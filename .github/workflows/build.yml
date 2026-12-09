@@ -1,0 +1,57 @@
+name: build
+
+on:
+  push:
+    branches: [ main, 'feature/**' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Cache de Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Permisos del wrapper
+        run: chmod +x ./gradlew
+
+      - name: Pruebas puras (sin Minecraft)
+        run: python3 tools/run_pure_tests.py
+
+      - name: clean build
+        run: ./gradlew clean build --stacktrace --no-daemon
+
+      - name: Publicar jars
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mzcheckpoint-jars
+          path: build/libs/*.jar
+          if-no-files-found: warn
+
+      - name: Publicar informes de error
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes-de-error
+          path: |
+            build/reports/**
+            **/hs_err_pid*.log
+          if-no-files-found: ignore

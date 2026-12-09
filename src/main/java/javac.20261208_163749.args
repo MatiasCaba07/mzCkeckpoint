@@ -1,5 +1,0 @@
--proc:none
--d
-/tmp/jc
--XDshould-stop.at=PARSE
-com/mzcheckpoint/leviathan/LeviathanEntity.java

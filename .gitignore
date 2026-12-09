@@ -1,0 +1,46 @@
+# ---- Gradle / Fabric Loom ----
+.gradle/
+build/
+/out/
+/bin/
+/run/
+/runs/
+/remappedSrc/
+*.log
+hs_err_pid*.log
+
+# ---- Java: salidas de javac sueltas (NO se ignoran los .class precompilados de src/main/resources, ver CLASES_PRECOMPILADAS.md) ----
+javac.*.args
+/src/main/java/javac.*.args
+tools/out/
+
+# ---- IDEs ----
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+*.code-workspace
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ---- SO ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Dependencias locales de terceros (opcionales, ver build.gradle): no se versionan ----
+/libs/*.jar
+
+# ---- Mundos / paquetes de mundo (cientos de MB; el mapa original vive en MatiasCaba07/mimundo) ----
+/ZeroCheckpoint_MundoBase_*.zip
+/saves/
