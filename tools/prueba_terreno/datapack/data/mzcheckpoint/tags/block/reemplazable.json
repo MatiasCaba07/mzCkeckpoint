@@ -1,0 +1,13 @@
+{
+ "values": [
+  "minecraft:air",
+  {
+   "id": "#minecraft:replaceable",
+   "required": false
+  },
+  {
+   "id": "#minecraft:flowers",
+   "required": false
+  }
+ ]
+}

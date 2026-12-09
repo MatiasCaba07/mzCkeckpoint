@@ -1,7 +1,9 @@
-# macro: $(x) $(z) = centro del chunk
-$execute positioned $(x) 64 $(z) run function mzcheckpoint:muestrear
-execute if score #n mz matches ..0 run tellraw @s {"text":"[prueba] chunks sin cargar: quedate quieto y repite.","color":"red"}
-tellraw @s [{"text":"[prueba] puntos="},{"score":{"name":"#n","objective":"mz"}},{"text":"/98 | suelo min="},{"score":{"name":"#min","objective":"mz"}},{"text":" max="},{"score":{"name":"#max","objective":"mz"}},{"text":" desnivel="},{"score":{"name":"#rango","objective":"mz"}},{"text":" (max 2) | puntos con agua="},{"score":{"name":"#agua","objective":"mz"}},{"text":" | puntos en estructura="},{"score":{"name":"#estr","objective":"mz"}}]
-execute if score #ok mz matches 1 run tellraw @s {"text":"[prueba] UBICACION VALIDA","color":"green"}
-execute unless score #ok mz matches 1 run tellraw @s {"text":"[prueba] UBICACION RECHAZADA","color":"red"}
-$execute if score #ok mz matches 1 if score #modo mz matches 1 positioned $(x) 64 $(z) run place structure mzcheckpoint:terrain_test
+# macro: $(x) $(z) = centro del chunk. Evalua y, si #modo=1 y hay categoria, coloca.
+$execute positioned $(x) 64 $(z) run function mzcheckpoint:evaluar
+tellraw @s [{"text":"[v3] ancla ","color":"gray"},{"score":{"name":"#x","objective":"mz"}},{"text":",","color":"gray"},{"score":{"name":"#z","objective":"mz"}},{"text":" | centro y=","color":"gray"},{"score":{"name":"#c","objective":"mz"}},{"text":" min=","color":"gray"},{"score":{"name":"#lo","objective":"mz"}},{"text":" max=","color":"gray"},{"score":{"name":"#hi","objective":"mz"}},{"text":" pendiente max=","color":"gray"},{"score":{"name":"#sl","objective":"mz"}},{"text":" sube sobre centro=","color":"gray"},{"score":{"name":"#hc","objective":"mz"}},{"text":" baja=","color":"gray"},{"score":{"name":"#cl","objective":"mz"}}]
+tellraw @s [{"text":"[v3] contadores: agua=","color":"gray"},{"score":{"name":"#agua","objective":"mz"}},{"text":" no-natural=","color":"gray"},{"score":{"name":"#malo","objective":"mz"}},{"text":" estructuras=","color":"gray"},{"score":{"name":"#estr","objective":"mz"}},{"text":" copa-huella=","color":"gray"},{"score":{"name":"#copa_i","objective":"mz"}},{"text":" copa-anillo=","color":"gray"},{"score":{"name":"#copa_r","objective":"mz"}},{"text":" subsuelo-raro=","color":"gray"},{"score":{"name":"#sub","objective":"mz"}},{"text":" sin-cargar=","color":"gray"},{"score":{"name":"#nocarga","objective":"mz"}}]
+execute if score #cat mz matches 1 run tellraw @s [{"text":"[v3] CATEGORIA 1: apto SIN terraformacion. H=","color":"green"},{"score":{"name":"#H","objective":"mz"}}]
+execute if score #cat mz matches 2 run tellraw @s [{"text":"[v3] CATEGORIA 2: apto CON terraformacion limitada. H=","color":"yellow"},{"score":{"name":"#H","objective":"mz"}},{"text":" (max admitida ","color":"gray"},{"score":{"name":"#Hmax","objective":"mz"}},{"text":")","color":"gray"}]
+execute if score #cat mz matches 0 run tellraw @s [{"text":"[v3] CATEGORIA 3: RECHAZADO (revisa los contadores)","color":"red"}]
+execute unless score #cat mz matches 1..2 if score #modo mz matches 1 run tellraw @s {"text":"[v3] no se coloco nada.","color":"red"}
+execute if score #cat mz matches 1..2 if score #modo mz matches 1 run function mzcheckpoint:colocar_todo with storage mzcheckpoint:t a
