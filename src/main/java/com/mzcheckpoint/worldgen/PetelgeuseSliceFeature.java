@@ -1,0 +1,39 @@
+package com.mzcheckpoint.worldgen;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+
+/** Places only the part of the temple that falls inside the chunk being decorated, so no neighbour chunk is ever written. */
+public final class PetelgeuseSliceFeature extends Feature<NoneFeatureConfiguration> {
+    public PetelgeuseSliceFeature() { super(NoneFeatureConfiguration.CODEC); }
+
+    @Override
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        WorldGenLevel level = context.level();
+        var server = level.getLevel().getServer();
+        int[] origin = ProtoLayout.get(server, level.getSeed());
+        ChunkPos chunk = new ChunkPos(context.origin());
+        BoundingBox box = new BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxY(), chunk.getMaxBlockZ());
+        boolean placed = false;
+        for (ProtoPlan.Piece piece : ProtoPlan.PIECES) {
+            if (!piece.touches(origin[0], origin[1], chunk.x, chunk.z)) continue;
+            Identifier id = Identifier.fromNamespaceAndPath("mzcheckpoint", "petelgeuse_temple/petelgeuse_temple/" + piece.name());
+            StructureTemplate template = server.getStructureManager().get(id)
+                .orElseThrow(() -> new IllegalStateException("[mzcheckpoint] falta la plantilla " + id));
+            BlockPos at = new BlockPos(origin[0] + piece.x(), ProtoPlan.SURFACE_Y - ProtoPlan.GROUND_IN_TEMPLATE + piece.y(), origin[1] + piece.z());
+            StructurePlaceSettings settings = new StructurePlaceSettings().setBoundingBox(box).setKnownShape(true);
+            template.placeInWorld(level, at, at, settings, context.random(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            placed = true;
+        }
+        return placed;
+    }
+}

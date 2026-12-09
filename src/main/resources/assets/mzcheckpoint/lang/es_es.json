@@ -1,4 +1,5 @@
 {
+  "generator.mzcheckpoint.rezero_proto": "RezeroMap (prototipo)",
   "block.mzcheckpoint.protection_crystal": "Cristal de Protección",
   "item.mzcheckpoint.protection_crystal.lore": "Colócalos en las esquinas y puntos de un rectángulo (4, 8, 16 o 32) para cerrar una barrera contra las Mabeasts.",
   "block.mzcheckpoint.carved_pillar": "Pilar tallado",

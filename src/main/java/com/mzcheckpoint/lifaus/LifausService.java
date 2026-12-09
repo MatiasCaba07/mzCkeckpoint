@@ -447,7 +447,10 @@ public final class LifausService implements ModInitializer {
 
     /** Terrain (once) then biome (once) for one chunk; false = the biome is not applied yet (retried later). */
     private static boolean processChunk(ServerLevel ow, LifausData d, int chx, int chz, long now) {
-        if (!d.hasTerrain(chx, chz)) levelChunk(ow, d, chx, chz);
+        if (!d.hasTerrain(chx, chz)) {
+            if (com.mzcheckpoint.worldgen.NaturalWorldgen.active(ow.getServer())) d.markTerrain(chx, chz);   // natural generation: never level, biome and the rest stay
+            else levelChunk(ow, d, chx, chz);
+        }
         if (d.hasBiome(chx, chz)) return true;
         if (now < biomeRetryAt) return false;
         d.markBiome(chx, chz);   // the natural Plains biome is kept: no custom biome is painted any more

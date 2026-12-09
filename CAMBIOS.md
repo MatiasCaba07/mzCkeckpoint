@@ -710,3 +710,9 @@ Modificados: LifausService, LeviathanPart/Entity/Entities/Service. Borrados: Lif
 - **Cámara caída del árbol:** la toma 10 ahora encuadra la réplica del árbol caído.
 - Prueba: `tools/.../ReplicaSim` (conteos y extensión) 0 fallos; SceneSim 0 fallos.
 - **Sigue SIN rehacerse:** cinemáticas A (aparición), B (clones), C (ojo), D (se come al jugador) y F (expulsión): solo se mejoró la colisión de cámara (hojas) y la toma del corte del estómago (E). Hace falta probarlas en el juego para decidir qué rehacer.
+
+## Prototipo de generación natural (templo de Petelgeuse) — 2026-12-09
+- Preset `mzcheckpoint:rezero_proto` (superficie plana, suelo y=63). Solo afecta a mundos creados con él.
+- `worldgen/`: layout por semilla guardado en `mzcheckpoint/rezero_layout.properties` y colocación del templo por recortes de chunk (sin mixins).
+- `LifausService`: en ese preset no se nivela terreno; el bioma y lo demás siguen igual.
+- Sin probar en Minecraft. No incluye adaptación del terreno (el preset es plano).

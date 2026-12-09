@@ -1,0 +1,35 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.7,
+  "temperature_modifier": "none",
+  "downfall": 0.5,
+  "effects": {
+    "sky_color": 9217950,
+    "fog_color": 13422808,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "grass_color": 9617525,
+    "foliage_color": 7899497
+  },
+  "carvers": [],
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "mzcheckpoint:petelgeuse_slice"
+    ]
+  ],
+  "spawners": {
+    "monster": [],
+    "creature": [],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "misc": []
+  },
+  "spawn_costs": {}
+}
