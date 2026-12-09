@@ -3,30 +3,14 @@
     "minecraft:overworld": {
       "type": "minecraft:overworld",
       "generator": {
-        "type": "minecraft:flat",
-        "settings": {
-          "biome": "mzcheckpoint:rezero_proto",
-          "features": true,
-          "lakes": false,
-          "structure_overrides": [],
-          "layers": [
-            {
-              "block": "minecraft:bedrock",
-              "height": 1
-            },
-            {
-              "block": "minecraft:stone",
-              "height": 123
-            },
-            {
-              "block": "minecraft:dirt",
-              "height": 3
-            },
-            {
-              "block": "minecraft:grass_block",
-              "height": 1
-            }
-          ]
+        "type": "minecraft:noise",
+        "settings": "minecraft:overworld",
+        "biome_source": {
+          "type": "mzcheckpoint:overworld",
+          "source": {
+            "type": "minecraft:multi_noise",
+            "preset": "minecraft:overworld"
+          }
         }
       }
     },

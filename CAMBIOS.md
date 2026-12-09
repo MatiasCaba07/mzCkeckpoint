@@ -716,3 +716,10 @@ Modificados: LifausService, LeviathanPart/Entity/Entities/Service. Borrados: Lif
 - `worldgen/`: layout por semilla guardado en `mzcheckpoint/rezero_layout.properties` y colocación del templo por recortes de chunk (sin mixins).
 - `LifausService`: en ese preset no se nivela terreno; el bioma y lo demás siguen igual.
 - Sin probar en Minecraft. No incluye adaptación del terreno (el preset es plano).
+
+## Corrección del prototipo natural — 2026-12-09
+- El preset ya no es plano: Overworld vanilla (ruido + multi_noise) con la fuente `mzcheckpoint:overworld`, que solo marca el mundo.
+- El templo se añade con `BiomeModifications` en el último paso; en el generador plano el paso usado antes se descartaba.
+- La altura se calcula con el generador (sin cargar chunks) y se guarda junto a x/z. No hay adaptación del terreno.
+- `tools/smoke/` arranca un servidor real (workflow `smoke`, commits con `[smoke-eula]`).
+- Los mundos creados con el preset plano anterior quedan obsoletos: crear uno nuevo.

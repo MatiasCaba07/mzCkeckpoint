@@ -97,10 +97,12 @@ for _ in range(60):
 assert layout.exists(), "no se creo el layout"
 first = layout.read_text()
 props = dict(l.split("=", 1) for l in first.splitlines() if "=" in l and not l.startswith("#"))
-ox, oz = int(props["petelgeuse.x"]), int(props["petelgeuse.z"]); oy = int(props.get("petelgeuse.y", 56))
+ox, oz = int(props["petelgeuse.x"]), int(props["petelgeuse.z"]); oy = int(props["petelgeuse.y"])
 print("LAYOUT", ox, oy, oz)
 s.load(ox + 80, oz, ox + 143, oz + 125)          # far (east) half first
-s.cmd("locate structure #minecraft:village"); time.sleep(20)
+n = len(s.lines); s.cmd("locate structure #minecraft:village")
+village = s.wait(r"nearest|Could not find", 120, n)
+s.load(0, 0, 255, 255)                            # ordinary terrain, away from the temple
 s.stop()
 s = Server()                                     # restart half way through the temple
 s.load(ox, oz, ox + 79, oz + 125)
@@ -129,5 +131,25 @@ print(f"BLOQUES {ok}/{total} = {100*ok/total:.2f}%  AIRE_OCUPADO {solid_air}/{ai
 print("DIFERENCIAS", bad.most_common(8))
 print("ENTIDADES plantilla", ents, "mundo", dict(found))
 print("BIOMAS", sorted(biomes))
+wild, heights, mobs = set(), set(), collections.Counter()
+for cx in range(16):
+    for cz in range(16):
+        c = world.chunk(cx, cz)
+        for sec in c["sections"]: wild.update(sec.get("biomes", {}).get("palette", []))
+        for v in c["Heightmaps"]["OCEAN_FLOOR"]:
+            heights.update((v >> (9 * k)) & 511 for k in range(7))
+        for e in (saved.chunk(cx, cz) or {}).get("Entities", []): mobs[e["id"]] += 1
+wanted = collections.Counter()
+for name in OFFSETS:
+    t = nbt(gzip.decompress((TEMPLATES / f"{name}.nbt").read_bytes()))
+    wanted.update(e["nbt"]["id"] for e in t.get("entities", []))
+print("TERRENO alturas distintas", len(heights), "biomas", sorted(wild))
+print("MOBS/ENTIDADES fuera del templo", dict(mobs))
+print("ENTIDADES esperadas", dict(wanted))
 assert ok / total >= 0.99, "el templo no esta colocado"
+assert len(heights) > 5, "terreno plano"
+assert "nearest" in village, "no hay aldeas vanilla"
+assert mobs, "no se generaron mobs"
+for k, n in wanted.items(): assert found[k] >= n, f"faltan entidades {k}"
+print("SMOKE OK")
 print("SMOKE OK")
