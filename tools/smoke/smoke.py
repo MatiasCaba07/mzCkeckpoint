@@ -99,13 +99,13 @@ first = layout.read_text()
 props = dict(l.split("=", 1) for l in first.splitlines() if "=" in l and not l.startswith("#"))
 ox, oz = int(props["petelgeuse.x"]), int(props["petelgeuse.z"]); oy = int(props["petelgeuse.y"])
 print("LAYOUT", ox, oy, oz)
-s.load(ox + 80, oz, ox + 143, oz + 125)          # far (east) half first
+s.load(ox + 80, oz - 48, ox + 191, oz + 173)          # far (east) half first
 n = len(s.lines); s.cmd("locate structure #minecraft:village")
 village = s.wait(r"nearest|Could not find", 120, n)
 s.load(0, 0, 255, 255)                            # ordinary terrain, away from the temple
 s.stop()
 s = Server()                                     # restart half way through the temple
-s.load(ox, oz, ox + 79, oz + 125)
+s.load(ox - 48, oz - 48, ox + 79, oz + 173)
 s.stop()
 assert layout.read_text() == first, "el layout cambio tras reiniciar"
 
@@ -152,5 +152,20 @@ assert "nearest" in village, "no hay aldeas vanilla"
 assert mobs, "no se generaron mobs"
 boats = sum(n for k, n in found.items() if k.endswith("_boat"))   # 1.20 "boat" is datafixed to one id per wood
 assert set(wanted) == {"minecraft:boat"} and boats == wanted["minecraft:boat"], f"botes {boats}"
+GROUND = {"minecraft:" + n for n in "stone dirt grass_block granite diorite andesite gravel sand coarse_dirt deepslate tuff".split()}
+mine = set()
+for name, (dx, dy, dz) in OFFSETS.items():
+    t = nbt(gzip.decompress((TEMPLATES / f"{name}.nbt").read_bytes()))
+    mine.update((dx + b["pos"][0], dy + b["pos"][1], dz + b["pos"][2]) for b in t["blocks"])
+buried = sum((x, y, z) not in mine and world.block(ox + x, oy + y, oz + z) in GROUND
+             for x in range(0, 144) for z in range(0, 126) for y in range(8, 95))
+def top(x, z): return next(y for y in range(200, -64, -1) if world.block(x, y, z) in GROUND) - oy
+rows = [list(map(int, l.split())) for l in (ROOT / "src/main/resources/data/mzcheckpoint/proto/petelgeuse_edge.txt").read_text().splitlines()]
+gaps = [abs(top(ox + x, oz - 1) - rows[0][x]) for x in range(144)] + [abs(top(ox + x, oz + 126) - rows[1][x]) for x in range(144)] \
+     + [abs(top(ox - 1, oz + z) - rows[2][z]) for z in range(126)] + [abs(top(ox + 144, oz + z) - rows[3][z]) for z in range(126)]
+smooth = sum(g <= 5 for g in gaps) / len(gaps)
+print(f"ENTERRADO bloques naturales sobre el templo: {buried}  BORDES unidos: {100*smooth:.1f}%")
+assert buried < 1500, "templo enterrado"
+assert smooth > 0.95, "cortes sin cerrar"
 print("SMOKE OK")
 print("SMOKE OK")

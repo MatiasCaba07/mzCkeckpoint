@@ -25,7 +25,10 @@ public final class PetelgeuseSliceFeature extends Feature<NoneFeatureConfigurati
         int[] origin = ProtoLayout.get(level.getLevel());
         ChunkPos chunk = new ChunkPos(context.origin());
         BoundingBox box = new BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxY(), chunk.getMaxBlockZ());
-        boolean placed = false;
+        boolean near = chunk.getMaxBlockX() >= origin[0] - ProtoPlan.SKIRT && chunk.getMinBlockX() < origin[0] + ProtoPlan.WIDTH + ProtoPlan.SKIRT
+            && chunk.getMaxBlockZ() >= origin[2] - ProtoPlan.SKIRT && chunk.getMinBlockZ() < origin[2] + ProtoPlan.DEPTH + ProtoPlan.SKIRT;
+        if (near) TempleTerrain.shape(level, chunk, origin);
+        boolean placed = near;
         for (ProtoPlan.Piece piece : ProtoPlan.PIECES) {
             if (!piece.touches(origin[0], origin[2], chunk.x, chunk.z)) continue;
             Identifier id = Identifier.fromNamespaceAndPath("mzcheckpoint", "petelgeuse_temple/petelgeuse_temple/" + piece.name());

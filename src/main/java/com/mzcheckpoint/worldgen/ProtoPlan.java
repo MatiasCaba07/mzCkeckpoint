@@ -22,6 +22,15 @@ public final class ProtoPlan {
         new Piece("p01_00", 48, 0, 0, 48, 48), new Piece("p01_01", 48, 4, 48, 48, 48), new Piece("p01_02", 48, 3, 96, 48, 30),
         new Piece("p02_00", 96, 1, 0, 48, 48), new Piece("p02_01", 96, 4, 48, 48, 48), new Piece("p02_02", 96, 0, 96, 48, 30)};
 
+    public static final int WIDTH = 144, DEPTH = 126, SKIRT = 48;
+
+    /** Ground height of a column outside the temple: smooth ramp from the edge of the export (d=0) to the natural ground (d=SKIRT). */
+    public static int slope(int edge, int natural, double d) {
+        double t = Math.max(0, Math.min(1, d / SKIRT));
+        t = t * t * (3 - 2 * t);
+        return (int) Math.round(edge + (natural - edge) * t);
+    }
+
     public static final int CANDIDATES = 24;
     public static final int SEA_LEVEL = 63;
 

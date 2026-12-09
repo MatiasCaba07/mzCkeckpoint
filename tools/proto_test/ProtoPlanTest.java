@@ -23,6 +23,7 @@ public class ProtoPlanTest {
             if (columns != (long) p.sx() * p.sz()) throw new AssertionError(p.name() + " " + columns);
         }
         if (ProtoPlan.score(new int[] {70, 74}) != 4 || ProtoPlan.score(new int[] {40, 74}) != 1034) throw new AssertionError("score");
+        if (ProtoPlan.slope(90, 60, 0) != 90 || ProtoPlan.slope(90, 60, ProtoPlan.SKIRT) != 60 || ProtoPlan.slope(90, 60, 24) != 75) throw new AssertionError("slope");
         System.out.println("ProtoPlanTest OK");
     }
 }
