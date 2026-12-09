@@ -1,0 +1,213 @@
+## Corrección de compilación: hitbox y bioma (2026-12-04)
+- **Causa 1:** 1.21.11 NO tiene API multipart genérica (ni `PartEntity`, `isMultipartEntity` ni `getParts`; solo el Ender Dragon está tratado aparte). `LeviathanPart` pasa a ser una entidad normal invisible (`mzcheckpoint:leviathan_part`, sin guardado, sin colisión) que el servidor mueve y redimensiona cada tick sobre la pose real; la ballena crea las que falten y cada parte se borra sola si su dueña desaparece. Se conservan las 22 cajas (cabeza/cuerpo/cola/aletas), `LeviathanHitboxes` y `hurtPart`/`lastHitZone`. Selección = partes; colisión física = solo caja principal contra el terreno (nada colisiona con jugadores); zonas de impacto = `lastHitZone`. Clones: `setClone(true)` → reacción visual (evento 2) y daño real 0 (`LeviathanHitboxes.appliedDamage`); aún no existen clones (Etapa 5).
+- **Causa 2:** `LevelChunkSection#setBiome` no existe con esa firma. Ahora se usa el mecanismo de `/fillbiome`: `ChunkAccess#fillBiomesFromNoise(BiomeResolver, Climate.Sampler)` con un resolver que conserva el bioma anterior fuera del cuadrado + `markUnsaved` + `resendBiomesForChunks`. El bioma sigue registrado por datapack.
+- Archivos: nuevo `client/leviathan/LeviathanPartRenderer`; modificados `LeviathanPart`, `LeviathanEntity`, `LeviathanEntities`, `LeviathanClient`, `LeviathanHitboxes`, `LifausService`, `LeviathanHitboxSim`, documentos. Nada eliminado.
+- Sin jars ni Gradle aquí: **no compilado**; solo pruebas puras (LeviathanHitboxSim 37, LeviathanSim 2695 OK) y revisión de sintaxis. APIs aún sin verificar: `Entity#hurtServer/isInvulnerableTo/refreshDimensions/getDimensions/shouldBeSaved`, `EntityType.Builder#noSave/noSummon`, `EntityDimensions.scalable`, `EntityRenderer(Context)/createRenderState`, `BlockPos.containing(double,double,double)`, `ChunkAccess#fillBiomesFromNoise/getNoiseBiome`, `ChunkMap#resendBiomesForChunks`.
+- Limitación: las partes se sincronizan por red como entidades (movimiento cada tick), así que la caja puede ir 1–3 ticks por detrás del modelo.
+
+## BIOMA EXCLUSIVO + HITBOX (2026-12-04) — estado real
+**Hecho (código + pruebas puras):** ver `ESTADO_DEL_PROYECTO.md`. Archivos en `CAMBIOS.md`.
+**Cómo funciona**
+1. Sitio (reglas v3): cualquier área seca de ~400x400 (sin agua ni bajo el nivel del mar, relieve ≤30, paso ≤10, fuera del Santuario/aldeas/cristales/Culto). Un mundo ya validado con v2 y SIN construir se vuelve a elegir; uno ya construido se conserva y no se nivela.
+2. Por cada chunk cargado de la región (cuadrado + falda de 32), cerca de un jugador (≤256), nearest-first y con presupuesto de 8 ms: `levelChunk` (relleno con tierra/césped, corte sin tocar bloques con entidad ni fluidos, limpia vegetación hasta el primer bloque ajeno) y `applyBiome`. El progreso se guarda (`e`/`b` en `lifaus.zlf`) y se marca antes de actuar: un reinicio no repite. Sin el datapack, el bioma se reintenta cada 60 s y el nivelado sigue.
+3. Después se construyen Árbol, pradera y arena como antes, solo sobre chunks ya nivelados.
+**Hitbox (zonas):** CABEZA/CUERPO/COLA + aletas, aletas traseras y velas como cajas propias; cubren x∈[-21,21], y∈[-0,3;16], z∈[-34;28] (62 bloques) y se reorientan cada tick. Colisión física: NO hay (la plataforma del lomo es la Etapa 6). Clones: cada instancia tiene sus propias partes; la regla “solo la original recibe daño” va en la Etapa 5 (`hurtPart` → `hurtServer`).
+**Limitaciones conocidas**
+- Las cajas se calculan con la pose de reposo (sin la ondulación de la cola ni el aleteo ni la mandíbula); error ≈ ±1–2 bloques en la cola.
+- Cada sub-caja es un AABB: en yaw diagonal es algo mayor que la pieza. Más rebanadas = más precisión (`LeviathanHitboxes.SLICE`).
+- El signo de pitch/alabeo del renderer sigue sin comprobarse en juego; el hitbox usa los mismos signos, así que si se invierten allí hay que invertirlos en `LeviathanHitboxes.pose`.
+- Los ids de las partes siguen al del padre (como el Ender Dragon); si otra entidad ocupara esos ids habría que reservarlos.
+- Sin comprobar en juego: que el bioma cargue (formato JSON 1.21.11: se usó el bloque `effects` clásico; si el juego rechaza el JSON, mirar el log y adaptar el bloque de colores), que se vea el color/niebla, y la nivelación sobre terreno real.
+**APIs sin verificar (sin jars):** `ServerLevel#registryAccess().lookupOrThrow(Registries.BIOME).get(key)`, `LevelChunk#getSectionsCount/getSection`, `LevelChunkSection#setBiome(x,y,z,Holder)`, `ChunkAccess#markUnsaved`, `ChunkMap#resendBiomesForChunks(List<ChunkAccess>)`, `ServerChunkCache#chunkMap` (acceso), `PartEntity(T)`/`getParent`, `Entity#setPosRaw/setBoundingBox/isMultipartEntity/getParts/setId/shouldBeSaved/is`, `hurtServer(ServerLevel,DamageSource,float)`, `Mth.floor`.
+**No hecho / pendiente:** compilar con Gradle; probar en juego (bioma, nivelado, niebla, hitbox con flechas/golpes en cabeza y cola, multijugador); biome tags/“sin spawn natural” más allá de spawners vacíos; vegetación propia del bioma (se usa la pradera existente); colisión física de la criatura.
+**Pruebas:** `LeviathanHitboxSim` (36), `LeviathanSim` (2695), `LifausTerrainSim` (19), `LifausPlainsSim` (25), `LifausFixSim` (163), `LifausSim` (17216): ejecutadas, OK. Comandos en el encabezado de cada una (`javac -cp ASM -sourcepath src/main/java ...`).
+**Próximo paso:** compilar en el PC del usuario (`.\gradlew.bat clean build`), corregir símbolos de las APIs de arriba, probar `/zerotree info`, `/zerotree tp` y golpear la ballena (`/zeroleviathan`) en cabeza/cola; luego Etapa 3.
+
+## MODELO: Hakugei del usuario (2026-12-04)
+El modelo del Leviathan ahora es el Hakugei propio del usuario (ver CAMBIOS.md). Halo y cuerno incluidos como huesos (`Halo`, `horn`). Escala en `import_hakugei.py --scale` (1.6). Verificado: 2695 comprobaciones puras (LeviathanSim) y silueta (previews/leviathan_hakugei). **No verificado en el juego:** signos de rotación de huesos (alas en V hacia arriba y aletas barridas hacia atrás según la silueta), altura/centro de giro, escala, UV de la textura 2048, nombres de huesos de animación (LeftTopWing, RightFlipper...). Texturas de daño listas pero NO enlazadas (Etapa 4). Hitbox 11,5x9 sin cambios (el modelo es mucho mayor; render sin culling).
+
+## ETAPA 2 — CORRECCIONES FINALES (2026-12-04)
+**Estado:** Etapa 2 corregida; código y pruebas puras OK; **sin Gradle y sin prueba en Minecraft**. Siguiente etapa exacta: 3 (aparición cinematográfica), solo tras compilar y probar esto.
+
+### 1. Niebla real
+- **Causa probable del fallo:** mixin con target String no remapeado → nunca aplicado. Corregido con clase literal. Si aun así no hay niebla, el log del cliente mostrará `lifaus: gancho de niebla NO instalado (...)` (firma distinta) o `el renderizador nunca llamo al gancho`.
+- **Implementado:** `LifausFogPlugin/Patch` inserta al inicio de `FogRenderer.applyFog(ByteBuffer,int,Vector4f,float*6)` (descriptor único, privado, sin nombres) una llamada de tinte del color y 6 llamadas `LifausFogHook.fog(valor, índice)`. Densidad 1 → ~11–12 bloques de visibilidad en terreno, y cielo/nubes ≤30 (cubre cielo y suelo); respiración ±7%; color gris-blanco. Densidad 0 = valores intactos (sin efecto fuera del encuentro).
+- **Por jugador:** servidor (`LifausService`) mantiene participantes; solo ellos, en el Overworld y a ≤300 bloques del árbol, reciben densidad (`LifausFogPayload`, % entero; cambio + refresco 100 ticks). Se apaga: `encounter stop`, desconexión (servidor y cliente), salir del área/dimensión, parada del servidor, error del tick (limpia participantes), pérdida de refresco (20 s en cliente), error en cliente.
+- **API para etapa 3:** `LifausService.addParticipant(p)`, `removeParticipant(uuid)`, `clearParticipants()`, `setEventFog(0..1)`.
+- **Pendiente/no verificado:** que `FogRenderer.applyFog` mantenga esa firma en 1.21.11 (solo confirmada por Yarn 1.21.7 + el paquete `net.minecraft.client.renderer.fog` en 1.21.11); aspecto visual real; interacción con otros mods de niebla/shaders.
+
+### 2. Ubicación en Plains
+- Reglas v2 en `LifausSite` (ver CAMBIOS.md). Bioma por `gen.getBiomeSource().getNoiseBiome(x>>2, y>>2, z>>2, randomState.sampler())`; aldeas por `ServerLevel.findNearestMapStructure(TagKey minecraft:village, pos, radioChunks, false)`. Si el bioma no puede leerse nunca se elige sitio (log una vez); si falla la consulta de aldeas se registra y se confía en la revisión de terreno al construir (bloques ajenos → descarta el sitio si nada se construyó).
+- No se modifica el terreno. Sin candidato apto: no se construye y la búsqueda continúa (progreso guardado). Sitio ya construido o FALLEN: nunca se mueve.
+- **APIs sin verificar (pueden fallar al compilar):** `BiomeSource#getNoiseBiome`, `RandomState#sampler`, `Holder#is(ResourceKey)`, `ServerLevel#findNearestMapStructure`, `EntityArgument.players()/getPlayers`, `TagKey.create(Registries.STRUCTURE, Identifier)`.
+- **Pruebas realizadas (puras):** LifausPlainsSim (28): Plains plano, bosque, solo Sunflower, parche Plains (cuadrado completo dentro), parche de 300x300 rechazado, colinas, montañas, pendientes, agua, bajo el mar, zona protegida, aldeas, todo bloqueado → ninguno, búsqueda por pasos == completa, determinismo, persistencia de reglas/FALLEN/búsqueda en curso. LifausFixSim 163 (incluye hook ASM ejecutado y tinte), LifausSim 17216.
+- **Pruebas NO realizadas:** Gradle, arranque del juego, niebla visible, búsqueda en un mundo real (tiempo hasta hallar un Plains 400x400; si el mundo no tiene ninguno en 600–6000 bloques no se construirá), multijugador, reinicio del servidor, Return by Death con el árbol, rendimiento del servidor durante la búsqueda.
+- **Dependencias:** `libs/respawnrecap-fabric-1.2.1-1.21.11.jar` (no estaba en el ZIP; necesaria para compilar).
+
+# LEVIATAN_PROGRESS.md — Jefe legendario: Ballena Gigante (Leviatán)
+Archivo oficial de control entre cuentas. **Leerlo antes de modificar. Nunca reiniciar la numeración ni borrar el historial.**
+
+## Estado
+- **Etapa actual:** 1 de 9 — MODELO Y ENTIDAD → **TERMINADA (entregada)**.
+- **Etapas terminadas:** 1.
+- **Etapa pendiente (siguiente cuenta):** 2 — GRAN ÁRBOL Y ESCENARIO (no iniciada).
+- Entrega de esta etapa: `Leviathan_Stage_01.zip`.
+
+## Qué se comprobó del ZIP recibido (`ZeroCheckpoint_COMPLETE_INTEGRATED_2.zip`)
+Presentes: Santuario, bosque, barrera, Return by Death/checkpoints, memorias, Jardín, Echidna, Mabeasts + ecosistema + audio, cristales de protección. **No existía nada de la ballena.** Culto de la Bruja: pendiente según `ESTADO_DEL_PROYECTO.md` (no tocado). Ningún sistema existente fue modificado salvo 2 líneas de `fabric.mod.json` y 1 clave en cada `lang/*.json`.
+
+## Funcionalidades implementadas en la Etapa 1
+- Modelo cúbico original: **39,75 × 23,0 × 14,5 bloques** (largo × ancho con aletas × alto con cuerno). Cuerpo: **11,5 de ancho × 8,5 de alto** (ver nota de proporciones).
+- Eliminadas las aletas centrales. **Aletas pectorales: NO existen** (decisión consciente; el interruptor es `PECTORAL_FINS` en `tools/art/leviathan_model.py`, por defecto `False`).
+- Aletas de cola giradas 90°: una a la izquierda y otra a la derecha (8 cubos escalonados, planos, en barrido hacia atrás) sobre una cola robusta de 3 segmentos articulados + muesca central.
+- Cuerno escalonado de 6 cubos + collar y contrafuertes, integrado al cráneo, inclinado hacia delante (visible de frente y de perfil, +5,5 bloques sobre la cabeza).
+- Cabeza diferenciada del torso: nuca/transición, cráneo ancho, mejillas, cejas, corona, hocico + punta, labios, ojos con cuenca, espiráculos, 10 dientes superiores + 2 frontales.
+- Mandíbula articulada (pieza `jaw`): 52° máx. → boca de **6,9 bloques** de apertura en la punta; lengua y 10 dientes inferiores + 2 frontales. Suficiente para la futura mecánica de ser tragado.
+- Torso con capas (núcleo, flancos, escalón inferior, placas laterales, lomo elevado, cresta, 4 placas dorsales + aleta dorsal escalonada), vientre diferenciado con 4 pliegues planos (no son aletas, sobresalen 2 unidades).
+- Textura original 1024×1024 (1 texel = 1/8 de bloque): dorso gris perla, flancos y vientre marfil, placas oscuras, aletas rosa-rojizas con nervaduras, cuerno de hueso con bandas, boca rosada, ojos rojos. Sin texturas oficiales de otros juegos.
+- Entidad `mzcheckpoint:leviathan` registrada (categoría MISC, hitbox 11,5×9, a prueba de fuego, sin spawn natural, persistente).
+- Vuelo básico dirigido por servidor (sin pathfinding): patrulla en anillo (28–52 bloques) alrededor del jugador más cercano (≤96) o de su “casa”, 12–26 bloques de altura sobre la referencia, ≥14 sobre el terreno 24 bloques por delante, correa de 120 bloques a casa, giro máx. 1,2°/tick, velocidad 0,35 b/tick (frena al girar), escapa hacia arriba si choca.
+- Rugido periódico (cada 12–24 s con jugador a ≤80 bloques): la mandíbula se abre/cierra (valor sincronizado 0..1). Sonido provisional: `ENDER_DRAGON_GROWL` grave (el sonido real es de la Etapa 3).
+- Renderer con escala ×2, cabeceo y alabeo del cuerpo entero alrededor de su centro; animación: respiración, balanceo de cabeza, onda de cola en 4 articulaciones, mandíbula.
+- Comandos de prueba (solo admins): `/zeroleviathan spawn | clear | info | mouth <0-100> | mouth auto`.
+
+## Jerarquía de piezas (nombres estables; no renombrar sin actualizar modelo y animación)
+```
+torso
+├─ head
+│  ├─ horn
+│  └─ jaw           (xRot > 0 abre)
+└─ tail_1
+   └─ tail_2
+      └─ tail_3
+         └─ fluke   (aletas laterales: fluke_r_A..D, fluke_l_A..D)
+```
+112 cubos en total. Cubos por nombre en `LeviathanLayout.java` (generado).
+
+## IDs y registros
+- Entidad: `mzcheckpoint:leviathan`. Capa de modelo: `mzcheckpoint:leviathan#main`. Textura: `assets/mzcheckpoint/textures/entity/leviathan.png`. Lang: `entity.mzcheckpoint.leviathan` (en_us/es_es).
+- `fabric.mod.json`: main → `leviathan.LeviathanEntities`, `leviathan.LeviathanService`; client → `client.leviathan.LeviathanClient`.
+- SynchedEntityData: `LeviathanEntity.MOUTH` (Float 0..1). NBT: `HasHome`, `HomeX/Y/Z`.
+
+## Archivos nuevos
+- `src/main/java/com/mzcheckpoint/leviathan/`: `LeviathanEntity`, `LeviathanEntities`, `LeviathanService`, `LeviathanFlight` (lógica pura), `LeviathanLayout` (**GENERADO**, no editar a mano).
+- `src/main/java/com/mzcheckpoint/client/leviathan/`: `LeviathanModel`, `LeviathanRenderer`, `LeviathanClient`.
+- `src/main/resources/assets/mzcheckpoint/textures/entity/leviathan.png` (**GENERADO**).
+- `tools/art/leviathan_model.py` (**fuente única de la geometría**), `tools/art/gen_leviathan.py` (genera Layout + textura), `tools/art/preview_leviathan.py` (vistas previas).
+- `tools/com/mzcheckpoint/leviathan/LeviathanSim.java` (pruebas de lógica).
+- `previews/leviathan_stage01/*.png` (11 vistas), este archivo.
+
+## Archivos modificados
+`src/main/resources/fabric.mod.json` (+2 entrypoints main, +1 client), `lang/en_us.json` y `lang/es_es.json` (+1 clave), `CAMBIOS.md` y `ESTADO_DEL_PROYECTO.md` (secciones añadidas al final/principio).
+**Para cambiar el modelo:** editar `leviathan_model.py` y ejecutar `python3 -I tools/art/gen_leviathan.py` (requiere Pillow + numpy) y luego `python3 -I tools/art/preview_leviathan.py`. No editar a mano Layout ni PNG.
+
+## Dependencias
+Las del proyecto (Fabric API 0.141.1+1.21.11, Loom 1.14.10, Java 21). Para los `libs/*.jar` que exige `build.gradle` ver `ESTADO_DEL_PROYECTO.md` (siguen ausentes del ZIP).
+
+## Compilación y pruebas — distinción obligatoria
+| Nivel | Resultado |
+|---|---|
+| Código escrito | Sí (8 clases Java). |
+| Pruebas de lógica | `LeviathanSim`: **957 comprobaciones OK** (dimensiones del briefing, jerarquía, ausencia de aletas `fin_*`, aletas de cola laterales, cola que se estrecha, cuerno, dientes, apertura de boca, UV sin solapes ni salidas de la textura, matemática de vuelo y 20 000 ticks de vuelo simulado). |
+| Recursos verificados | Textura y Layout regenerados de forma determinista; JSON de lang y `fabric.mod.json` validados; 11 vistas previas renderizadas con un rasterizador propio que usa la textura real, el mismo UV y el mismo orden de rotación (ZYX) que Java. **No es el render de Minecraft.** |
+| Compilación Gradle | **NO ejecutada.** Sin red (Gradle no se descarga) ni `libs/*.jar` ni jars de Minecraft. Solo se comprobó que la sintaxis de las clases nuevas no da errores de parseo con `javac` (los únicos errores son símbolos de Minecraft inexistentes aquí). |
+| Pruebas dentro de Minecraft | **NINGUNA.** |
+
+## Errores conocidos / riesgos para la siguiente cuenta
+1. **Compilar primero** en un PC con `.\gradlew.bat clean build`. APIs sin verificar (ver Javadoc de cada clase): `LivingEntityRenderer#scale(S,PoseStack)`, `#setupRotations(S,PoseStack,float,float)`, `Entity#noCulling`, `LivingEntity#travel(Vec3)`, `Entity#causeFallDamage(double,float,DamageSource)`, `Level#getNearestPlayer(Entity,double)`, `Level#hasChunkAt(BlockPos)`, `ServerLevel#getEntities(EntityTypeTest,Predicate)`, `SoundEvents.ENDER_DRAGON_GROWL`, `EntityType.Builder#fireImmune`.
+2. **Signos de cabeceo y alabeo en el renderer** (`LeviathanRenderer.setupRotations`) deducidos del marco de render de vanilla; si al volar sube el morro al descender o se inclina hacia fuera del giro, invertir el signo.
+3. **Altura del modelo**: la fórmula es `y_mundo = (24 − y_modelo)/8` con escala ×2 y pies de la entidad en y=24. Si la ballena aparece hundida/elevada, ajustar la constante 24 en `gen_leviathan.py` (`emit_java`, partes raíz) — es una sola traslación.
+4. **Hitbox**: solo cubre torso y cabeza (11,5×9). El modelo mide 39,75 de largo, así que **la cola no recibe golpes**. La Etapa 4 debe añadir hitboxes por partes (tipo Ender Dragon) o proyectar el daño; no se hizo ahora para no inventar un sistema de daño.
+5. Colisión: el vuelo usa colisión normal de bloques con la hitbox; contra terreno accidentado puede rozar y subir. Para el escenario abierto (Etapa 2, Llanuras de Lifaus) debería bastar.
+6. Return by Death: `Rewind` re-crea mobs vivos de un checkpoint con su tipo; no se probó cómo trata al Leviatán (Etapa 9). Probablemente haya que excluirlo o gestionarlo explícitamente.
+7. Vida 1000 y sin barra de jefe: son marcadores de posición (Etapa 4). Es vulnerable al daño normal ahora.
+8. Los dientes y el exterior de la mandíbula se ven bien en la vista previa, pero el contacto mandíbula/cráneo al abrir solo se comprobó en el rasterizador propio.
+9. Orientación de UV de la cara inferior (vientre) asumida como en el empaquetado vanilla; la textura del vientre es simétrica, así que un error sería invisible.
+
+## Notas de diseño y decisiones
+- **Proporciones:** largo 39,75 (objetivo 32–40), ancho con aletas 23 (18–24), ancho del cuerpo 11,5 (9–12), alto del cuerpo 8,5 (7–9), relación largo/ancho del cuerpo 3,5. Cumple el briefing y se verifica en `LeviathanSim`.
+- La imagen de referencia solo se tuvo como imagen del prompt (no como archivo en el ZIP): se respetó su silueta (cabeza grande tipo cachalote, boca baja con interior rojo, cola larga que se estrecha, aletas rosa-rojas) y se rediseñó el volumen.
+- Hay un jugador de referencia (Steve, 1,8 bloques) en las vistas 6a/6b.
+- Escala del modelo: 1 unidad = 1/8 de bloque, renderer ×2. Un texel de la textura = 1/8 de bloque (más grueso que los 16 px/bloque de vanilla, necesario para texturizar 40 bloques con una sola imagen).
+
+## Instrucciones para la cuenta de la Etapa 2
+1. Leer este archivo y `ESTADO_DEL_PROYECTO.md`. Compilar el ZIP si es posible y resolver los puntos 1–3 de “Errores conocidos” antes de añadir nada.
+2. Etapa 2: Gran Árbol de Flugel, Llanuras de Lifaus, generación controlada, ubicación persistente, zona del encuentro, niebla ambiental, árbol preparado para caer. Seguir el patrón de `barrier/SanctuaryLocation` y `structure/StructureService` (ubicación persistente por mundo, validación de terreno con `SiteRules`).
+3. No tocar los sistemas existentes (Echidna, Santuario, Jardín, Return by Death, checkpoints, memorias, Mabeasts, Culto de la Bruja). No añadir el Gran Conejo.
+4. Al terminar: backup nuevo (no sobrescribir ningún backup anterior; conservar siempre el ZIP de entrada), actualizar este archivo, `Leviathan_Stage_02.zip`, detenerse.
+
+## Historial
+- **Etapa 1** — modelo, textura, entidad, renderer, registro, vuelo básico, comandos de prueba, vistas previas. Backup previo: el ZIP recibido `ZeroCheckpoint_COMPLETE_INTEGRATED_2.zip`, sin modificar (no se incluyó copia dentro de este ZIP porque duplicaba 19 MB y superaba el límite de subida de 30 MB; conservarlo como Backup 00). Entrega: `Leviathan_Stage_01.zip`.
+
+---
+# ETAPA 2 — Escenario y Árbol de la Bruma (Gran Árbol de Flugel) — cuenta 2
+Nombres: «Árbol de la Bruma» (prompt nuevo) = «Gran Árbol de Flugel» (prompt anterior): es el mismo árbol; el código usa `lifaus`/`flugel`.
+
+## Implementado (paquete `com.mzcheckpoint.lifaus`, cliente `client/lifaus`)
+- `LifausSite`: sitio único por mundo, determinista (semilla + terreno del generador, sin cargar chunks), a 500–1300 bloques del origen y ≥500 de cualquier posible Santuario (1800–3000). Exige terreno plano y seco (reutiliza `SiteRules`, desnivel central ≤12, suelo ≤150) y elige entre 4 direcciones de caída la de pasillo (168×64) más despejado. Si ningún candidato es ideal usa el menos malo y lo registra en el log.
+- `GreatTreeModel`: el árbol es una FUNCIÓN pura `blockAt(dx,dy,dz)`: 152 de alto, tronco octogonal con corteza (radio 12,5 en la base → 3,8), 9 raíces (ninguna delante de la placa), 8 ramas, 8 pisos de copa (radio hasta 40, y 66–150), hebras colgantes, ~65 000 bloques. Zona de interacción reservada: **placa de resonancia** (`flugel_resonance_plate`, 3×3×2) en la cara de caída a y=1–3, alcanzable desde el suelo; `plateCenter()`, `approachCell()`, `hinge()`, `STUMP=8` listos para la Etapa 8.
+- `LifausService`: construcción PROGRESIVA por unidades (chunk × banda de 40), cada una una sola vez (progreso guardado, marcado antes de construir), presupuesto 8 ms/tick, solo chunks cargados y con un jugador a ≤256. Reemplaza solo aire, plantas, hojas y troncos naturales (+ suelo natural para tronco/raíces/placa); nunca fluidos, bloques con entidad ni construcciones. Todo pasa por `BlockJournal.unrecorded` (Return by Death no lo rebobina). Recuperación: `.bak` de la última copia buena, `fallen.flag`, unidad interrumpida no se repite. Estado INTACT/FALLING/FALLEN (FALLEN es final; FALLING al arrancar se cancela). API para la Etapa 8: `beginFall/completeFall/abortFall`, `plateCenterWorld`, `toWorld`, `model()`.
+- Pradera (`LifausMeadow`): flores (6 tipos), hierba, helechos, tierra con raíces y musgo bajo la copa, camino sinuoso hasta la placa, rocas escasas; una vez por chunk, solo sobre suelo natural libre. Zona registrada en `EcoProtection` (las Mabeasts no construyen ahí). **No es un bioma real** (un bioma por datapack no se puede añadir a mundos existentes): es un tramo llano elegido y decorado.
+- Bloques con texturas originales 32×32 (`tools/art/gen_flugel_resources.py`): `flugel_bark` (columna, **irrompible**), `flugel_resonance_plate` (irrompible), `flugel_leaves`, `flugel_leaves_pale`. Lang es/en. Entrypoints en `fabric.mod.json`.
+- Niebla base: `LifausFog` (matemática), `LifausFogPayload` (por jugador, % entero), `LifausClient` (suaviza 1%/tick y dibuja ≤6 partículas/2 ticks, solo con cielo visible). `LifausService.setEventFog(0..1)` para la Etapa 3. Objetivo de evento: `fogEnd(base,1)` = 10–15 bloques.
+- Comandos (admins): `/zerotree info|status` (centro, validación, estado, unidades y chunks hechos, placa), `tp` (a 48 bloques de la placa), `reset` + `reset confirm` (borra SOLO el progreso de generación y solo con el árbol INTACTO; no borra bloques), `fog <0-100>|auto`.
+
+## NO hecho / pendiente (honesto)
+- ~~Niebla de renderizado real NO implementada~~ → ver «Segunda pasada» abajo: implementada como gancho de bytecode verificado por firma; **nunca probada en el juego**.
+- Aún no hay modo de activar la niebla del evento por participantes (Etapa 3/5); el ambiente es solo ≤30 % alrededor del árbol.
+- ~~Arena sin ruinas~~ → hecha en la segunda pasada (sin probar en el juego).
+- APIs de Minecraft no verificadas (sin jars): están listadas en los Javadoc de `LifausService`, `LifausBlocks`, `LifausClient`.
+
+## Pruebas
+- Lógica pura (`tools/com/mzcheckpoint/lifaus/LifausSim.java`): **28 785 comprobaciones OK, 0 fallos** (determinismo, conectividad de madera, placa accesible, unidades, selección de sitio y separación del Santuario, persistencia/estados/archivos corruptos/reset, pradera, niebla).
+- Recursos: texturas y JSON generados y validados (JSON parsea). Vistas previas en `previews/lifaus_stage02/` (rasterizador propio con color medio de textura, NO es Minecraft).
+- Sintaxis Java de las clases nuevas: `javac` solo da errores de símbolos de Minecraft inexistentes aquí.
+- **NO se ejecutó** `gradlew clean build` (sin red/jars) **ni se probó en Minecraft** (construcción real, rendimiento, luz, multijugador, Return by Death).
+
+## Próxima cuenta
+1. `gradlew.bat clean build` y corregir las APIs no verificadas. 2. Probar en juego: `/zerotree tp`, ver construcción progresiva, `/zerotree fog 100`. 3. Añadir el mixin de niebla real. 4. Solo entonces, Etapa 3.
+
+
+---
+# ETAPA 2 — SEGUNDA PASADA (correcciones y completado; nada anterior se borró ni reescribió)
+## 1. Ubicación segura
+- `LifausSite.Avoid` (lo aporta `LifausService.avoid`): descarta candidatos si en la pradera (radio 126, rejilla de 42) hay: el **Santuario real** (≤330 de su centro, `BarrierService.location()`), **zonas protegidas** (`EcoProtection`: cristales de aldeas) o **sitios del Culto** (`CultService.nearSite`, 96). Ya no se confía en «500 del origen».
+- **Revisión previa (`preflight`)**: una vez, antes de construir nada, mira el bloque superior de una rejilla (paso 8, radio 60) de la parte CARGADA (centro cargado y ≥40 % de la rejilla). Si hay un bloque ajeno (casa, camino, aldea…) y todavía no se construyó nada (`canRelocate`: INTACT, sin progreso, sin preflight), **descarta el sitio y elige el siguiente** (persistido). Si ya no puede moverse, solo rellena espacio libre. No inspecciona subterráneos (el árbol nunca reemplaza nada que no sea suelo natural).
+- No se evita el punto de aparición del mundo: la API de spawn de 1.21.11 no está verificada; no hay `getSharedSpawnPos` en el proyecto. Los candidatos están ≥500 del origen.
+## 2. Arena (`LifausArena`, función pura, una vez por chunk, `a` en el archivo)
+Anillo de pavimento de piedra (r 38–41, con huecos), **8 piedras erguidas** (r 56, 6 de alto, farol arriba, fuera de los ejes), **6 muros en ruinas** con pilares rotos (r 64–92) y escombros; nada dentro de r 37 (raíces) ni en el pasillo de caída; sin bloques flotantes. Solo sobre suelo natural con aire encima; se detiene en el primer obstáculo.
+## 3. Niebla real del cliente (10–15 bloques)
+- `LifausFog.apply` (pura): con densidad 1 el fin de la niebla del terreno queda en 10–15 bloques (respiración ±7 %), inicio al 20 %, cielo y nubes se cierran también. Densidad 0 = valores intactos.
+- Mecanismo: `LifausFogPlugin` (plugin de Mixin con `LifausFogMarkerMixin` vacío, config **`mzcheckpoint.lifaus.mixins.json` con `"required": false`**, solo cliente). Busca en el renderer de niebla (`net.minecraft.client.renderer.fog.FogRenderer`) el **único** método con la firma `(ByteBuffer,int,Vector4f,float×6)V` (escritor del buffer de niebla; firma sin nombres, válida con cualquier mapeo) e inserta 6 llamadas a `LifausFogHook.fog(valor, índice)`. Si no hay exactamente 1 coincidencia o la clase no existe, **no toca nada** y deja una línea en el log («gancho de niebla instalado…» / «NO instalado…»). No usa nombres ni refmap de métodos.
+- Por jugador: el servidor envía el % (ya existía), `LifausClient` lo suaviza y lo copia a `LifausFogState.density`; el gancho lo lee. Se restablece a 0 al desconectar o ante cualquier error.
+- **Qué NO se pudo verificar:** que en 1.21.11 el método con esa firma sea de verdad el escritor de la niebla y que el orden de los 6 floats sea el supuesto (basado en la documentación yarn de 1.21.7 y en que 1.21.11 conserva el paquete `renderer.fog`). Si no coincide, la niebla real simplemente no aparece (o, en el peor caso, valores raros SOLO cuando la densidad > 0). Comprobar en el log y con `/zerotree fog 100`.
+## 4. Persistencia / FALLEN
+`completeFall` ahora escribe `fallen.flag` ANTES del archivo de datos (si el servidor muere entre ambos, FALLEN gana al arrancar). FALLEN: no construye, no se mueve (`canRelocate` falso), rechaza toda transición, sobrevive al archivo y al flag. Archivos de la versión anterior se leen sin pérdida. Unidades marcadas antes de construir + función pura = sin duplicados al reiniciar (probado en lógica).
+## 5. Comandos / Return by Death
+Revisados por lectura de código (no ejecutados): `/zerotree info|status|tp|reset [confirm]|fog <0-100>|auto`; `info` muestra arena y revisión previa. Todo bloque (árbol, pradera, arena) pasa por `BlockJournal.unrecorded`. Los bloques nunca reemplazan construcciones (solo aire, plantas, hojas/troncos naturales y suelo natural).
+## 6. Pruebas
+`LifausSim` intacto: **28 785 OK, 0 fallos**. Nuevo `LifausFixSim`: **167 OK, 0 fallos** (niebla 10–15, gancho ASM aplicado a una clase generada y ejecutada: densidad 0 intacta/1 → 10–15, idempotente, variante estática, 0 y 2 coincidencias sin tocar; arena; zonas a evitar incl. Santuario; reglas de reubicación/FALLEN/archivos). Total **28 952**. Comandos: `javac -cp asm.jar:asm-tree.jar -sourcepath src/main/java -d /tmp/lm tools/org/joml/Vector4f.java src/main/java/com/mzcheckpoint/client/lifaus/LifausFogHook.java tools/com/mzcheckpoint/lifaus/*.java` y ejecutar ambos `main`.
+**Compilado con Gradle: NO. Probado dentro de Minecraft: NADA.** `javac` de las clases con Minecraft solo da errores de símbolos inexistentes aquí.
+## Siguiente cuenta
+1. `gradlew.bat clean build` (APIs sin verificar listadas en los Javadoc). 2. En juego: `/zerotree tp`, ver construcción, ruinas, `/zerotree fog 100` y mirar el log por la línea del gancho. 3. Si el gancho no se instaló, localizar el escritor real de la niebla en 1.21.11 y ajustar `LifausFogPatch.DESC`/índices. 4. Etapa 3.
+
+## Etapa 3 - Aparicion (v16, SIN compilar ni probar en juego)
+Hecho: `leviathan/LeviathanIntro` (secuencia ~13 s: niebla 0->100% en 8 s, truenos/rugidos lejanos, mensajes, ballena creada 60 bloques sobre el arbol). Comando admin `/zeroleviathan intro [cancel]`. Una sola ejecucion a la vez; se rechaza si ya hay una ballena. Niebla al 100%: visibilidad ~5-8 bloques (`LifausFog.MIN_VISIBILITY`=5, factor 0.975).
+Pendiente: camara cinematica, sombra visual de la criatura, persistencia de "ya aparecio", disparo automatico (hoy solo por comando). Etapa 4 (combate) NO iniciada.
+Cielo gris: lluvia (sin truenos) durante el encuentro; se restaura el clima al terminar (v16).
+Niebla v17: el gancho SI se instala (log), pero con Sodium el terreno ignora la niebla del gancho; se agrega recorte temporal de distancia de render a 2 chunks (cliente) mientras densidad>50%.
+Etapa 3 v18: persistencia (intro.done en el mundo), /zeroleviathan intro force|reset. Camara cinematica y sombra visual NO hechas (requieren mixin de camara/render sin jars para verificar).
+Etapa 3 v19: camara de aparicion (solo rotacion de vista hacia la ballena, 4.5 s, IntroCamPayload + WhaleIntroClient + rama en CameraCinematicMixin). Sin compilar/probar. Falta: sombra visual.
+v20: quitado el recorte de distancia de render (el problema de niebla era Sodium). ETAPA 3 CERRADA: niebla, cielo gris, sonidos, camara, aparicion, persistencia. Sombra visual se pasa a la Etapa 5 (pista de sombra). Proxima: Etapa 4.
+v21: la camara de aparicion ahora lleva barras negras cinematicas (8.5%) y vineta, igual que las otras escenas (WhaleIntroClient.render via GameRendererMemoryMixin).
+v22: aparicion como escena completa en 1a persona: movimiento/salto congelados (modificadores transitorios), camara fija -> giro a la ballena -> empuje (dolly 7 bloques), barras negras; la ballena aparece a 30 bloques delante del jugador entre la niebla (densidad 85% durante el plano, 100% despues).
+
+## ETAPA 4 (2026-12-04) - codigo escrito, NO compilado, NO probado en Minecraft
+Ver CAMBIOS.md. Sonidos: solo vanilla como placeholder (sounds.json no tiene audios de la ballena). Pendiente/conocido: dano visual por texturas (solo humo), animacion de reaccion al golpe en el modelo, cliente: efectos de camara, sonidos propios, ajuste de balance (danos 6/14/18/18), APIs marcadas UNVERIFIED en LeviathanCombat. Siguiente tarea: ETAPA 5.
+
+## ETAPA 5 (2026-12-04) - codigo escrito, NO compilado, NO probado
+Ver CAMBIOS.md. Pendiente/limitaciones: la sombra son particulas de humo (no una sombra proyectada por render); la "silueta entre nubes" es solo la apertura global de niebla (revela tambien a los clones); sonidos = vanilla de reemplazo; niebla real depende de LifausFog (no se creo un segundo sistema); APIs sin verificar (sendParticles, hasChunkAt, LightningBolt, hurtMarked); balance de tiempos/danos sin probar; barra de vida sin cambios. Siguiente tarea: ETAPA 6 (no iniciada).
+
+## Correccion cinematica etapas 3 y 5 (2026-12-04) - sin compilar ni probar en juego. Ver CAMBIOS.md.
+
+## ETAPA 6 (2026-12-04) - codigo escrito, NO compilado, NO probado en juego. Ver CAMBIOS.md. Etapa 7 NO iniciada.

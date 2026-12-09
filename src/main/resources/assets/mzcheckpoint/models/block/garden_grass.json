@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mzcheckpoint:block/garden_grass",
+    "side": "mzcheckpoint:block/garden_grass_side",
+    "bottom": "mzcheckpoint:block/garden_soil",
+    "particle": "mzcheckpoint:block/garden_grass_side"
+  }
+}

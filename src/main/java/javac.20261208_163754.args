@@ -1,0 +1,5 @@
+-proc:none
+-d
+/tmp/jc
+-XDshould-stop.at=PARSE
+com/mzcheckpoint/Rewind.java

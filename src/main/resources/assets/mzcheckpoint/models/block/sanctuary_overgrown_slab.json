@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "mzcheckpoint:block/sanctuary_overgrown_stone",
+    "top": "mzcheckpoint:block/sanctuary_overgrown_stone",
+    "side": "mzcheckpoint:block/sanctuary_overgrown_stone"
+  }
+}

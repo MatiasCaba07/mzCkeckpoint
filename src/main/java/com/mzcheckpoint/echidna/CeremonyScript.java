@@ -1,0 +1,103 @@
+package com.mzcheckpoint.echidna;
+
+import java.util.ArrayDeque;
+import java.util.List;
+import java.util.function.Supplier;
+
+import com.mzcheckpoint.echidna.EchidnaDialogue.Beat;
+import com.mzcheckpoint.echidna.EchidnaDialogue.Ctx;
+import com.mzcheckpoint.echidna.EchidnaDialogue.Node;
+import com.mzcheckpoint.echidna.EchidnaDialogue.Opt;
+
+/**
+ * Pure state machine of the tea ceremony (no Minecraft imports; tested by EchidnaSim). {@link TeaCeremony} feeds it one tick at a time plus
+ * "is the player seated" and "chose X", and implements {@link Out} with the real effects.
+ * Flow: greeting -> wait for the player to sit -> pour -> intro (first time) or welcome_back -> menu of topics -> closing (tea shared) or leave_early.
+ * Standing up mid-ceremony plays {@code dismount_note} and waits for the player to sit again (without pouring twice).
+ */
+public final class CeremonyScript {
+    public enum Phase { IDLE, PLAY, WAIT_SEAT, MENU, DONE }
+
+    public interface Out {
+        void beat(Beat b);
+        void menu(String prompt, List<Opt> options);
+        /** The script finished: {@code tea} = true when the tea was shared (closing), false when the player left early. */
+        void finished(boolean tea);
+        /** A node began (lets the host persist what it means: intro done, topic seen). */
+        void nodeStarted(String id);
+    }
+
+    public static final int REMIND_TICKS = 20 * 25;
+
+    private final Supplier<Ctx> ctx;
+    private final Out out;
+    private final ArrayDeque<Beat> queue = new ArrayDeque<>();
+    private Phase phase = Phase.IDLE;
+    private String after = "menu";
+    private int hold, waited;
+    private boolean poured, wasSeated, reminded;
+    private List<Opt> offered = List.of();
+
+    public CeremonyScript(Supplier<Ctx> ctx, Out out) { this.ctx = ctx; this.out = out; }
+
+    public Phase phase() { return phase; }
+    public boolean poured() { return poured; }
+
+    public void start() {
+        poured = false; wasSeated = false; reminded = false;
+        play(ctx.get().introDone() ? "greet_return" : "greet_first");
+    }
+
+    private void play(String id) {
+        if (id.equals("menu_again")) { Ctx c = ctx.get(); offered = EchidnaDialogue.options(c); phase = Phase.MENU; out.menu(EchidnaDialogue.menuPrompt(c), offered); return; }
+        Node n = EchidnaDialogue.node(id, ctx.get());
+        if (n == null) { phase = Phase.DONE; out.finished(false); return; }
+        out.nodeStarted(id);
+        queue.clear(); queue.addAll(n.beats());
+        after = n.after(); hold = 0; phase = Phase.PLAY;
+        if (id.equals("pour")) poured = true;
+    }
+
+    /** Call once per server tick. */
+    public void tick(boolean seated) {
+        if (phase == Phase.IDLE || phase == Phase.DONE) return;
+        boolean stoodUp = wasSeated && !seated;
+        wasSeated = seated;
+        if (stoodUp && poured && phase != Phase.PLAY) { play("dismount_note"); return; }
+        switch (phase) {
+            case PLAY -> {
+                if (hold > 0) { hold--; return; }
+                Beat b = queue.poll();
+                if (b != null) { out.beat(b); hold = b.hold(); return; }
+                resolveAfter(seated);
+            }
+            case WAIT_SEAT -> {
+                if (seated) play(poured ? "menu_again" : "pour");
+                else if (++waited >= REMIND_TICKS && !reminded) { reminded = true; waited = 0; play("invite"); }
+            }
+            default -> { }
+        }
+    }
+
+    private void resolveAfter(boolean seated) {
+        switch (after) {
+            case "menu" -> {
+                if (poured && !seated) { play("dismount_note"); return; }
+                Ctx c = ctx.get(); offered = EchidnaDialogue.options(c); phase = Phase.MENU;
+                out.menu(EchidnaDialogue.menuPrompt(c), offered);
+            }
+            case "wait_seat" -> { phase = Phase.WAIT_SEAT; waited = 0; if (seated) play(poured ? "menu_again" : "pour"); }
+            case "end_done" -> { phase = Phase.DONE; out.finished(true); }
+            case "end_leave" -> { phase = Phase.DONE; out.finished(false); }
+            default -> play(after);
+        }
+    }
+
+    /** The player picked an option of the current menu. @return false if it was not on offer (or no menu is open). */
+    public boolean choose(String next) {
+        if (phase != Phase.MENU) return false;
+        for (Opt o : offered) if (o.next().equals(next)) { play(next); return true; }
+        return false;
+    }
+
+}

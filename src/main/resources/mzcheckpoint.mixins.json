@@ -1,0 +1,21 @@
+{
+    "required":  true,
+    "package":  "com.mzcheckpoint.mixin",
+    "compatibilityLevel":  "JAVA_21",
+    "mixins":  [
+                   "WorldMixin"
+               ],
+    "client":  [
+                   "GameRendererMemoryMixin",
+                   "RecapRendererGuardMixin",
+                   "RecapControllerStartMixin",
+                   "RecapControllerCancelMixin",
+                   "RecapAudioMixin",
+                   "RecapRespawnMixin",
+                   "CameraAccessor",
+                   "CameraCinematicMixin"
+               ],
+    "injectors":  {
+                      "defaultRequire":  1
+                  }
+}

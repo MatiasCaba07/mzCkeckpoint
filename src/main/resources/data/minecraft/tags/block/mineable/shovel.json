@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "mzcheckpoint:den_earth",
+    "mzcheckpoint:den_trampled",
+    "mzcheckpoint:den_hollow",
+    "mzcheckpoint:wallow_mud",
+    "mzcheckpoint:paw_mud",
+    "mzcheckpoint:pig_furrow",
+    "mzcheckpoint:pig_churned"
+  ]
+}

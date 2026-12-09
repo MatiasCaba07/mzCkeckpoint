@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "L": "minecraft:lapis_lazuli",
+    "D": "minecraft:diamond"
+  },
+  "pattern": [
+    "ALA",
+    "LDL",
+    "ALA"
+  ],
+  "result": {
+    "id": "mzcheckpoint:protection_crystal",
+    "count": 2
+  }
+}

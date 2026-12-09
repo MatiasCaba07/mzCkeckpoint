@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "mzcheckpoint:block/carved_pillar_top",
+    "side": "mzcheckpoint:block/carved_pillar"
+  }
+}

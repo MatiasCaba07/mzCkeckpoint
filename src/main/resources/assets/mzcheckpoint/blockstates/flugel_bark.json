@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "mzcheckpoint:block/flugel_bark"
+    },
+    "axis=z": {
+      "model": "mzcheckpoint:block/flugel_bark_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "mzcheckpoint:block/flugel_bark_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

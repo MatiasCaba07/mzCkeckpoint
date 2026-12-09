@@ -1,0 +1,1121 @@
+{
+  "death_chime": {
+    "sounds": [
+      "mzcheckpoint:death_chime"
+    ]
+  },
+  "alt_death_chime": {
+    "sounds": [
+      "mzcheckpoint:alt_death_chime"
+    ]
+  },
+  "loop_break": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:loop_break",
+        "stream": true
+      }
+    ]
+  },
+  "death_sfx": {
+    "sounds": [
+      "mzcheckpoint:death_sfx"
+    ]
+  },
+  "echidna.ceremony.closing_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/closing_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.closing_02": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/closing_02",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.death_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/death_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.death_02": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/death_02",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.death_03": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/death_03",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.death_04": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/death_04",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.death_05": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/death_05",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.death_06": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/death_06",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.death_07": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/death_07",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.future.deaths_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/future/deaths_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.future.deaths_06": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/future/deaths_06",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.dismount_note_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/dismount_note_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.dismount_note_02": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/dismount_note_02",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.future.farewell_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/future/farewell_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.greet_first_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/greet_first_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.greet_first_02": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/greet_first_02",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.greet_first_03": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/greet_first_03",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.greet_return_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/greet_return_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.greet_return_02": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/greet_return_02",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.future.greeting_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/future/greeting_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.future.greeting_02": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/future/greeting_02",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.intro_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/intro_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.intro_02": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/intro_02",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.intro_03": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/intro_03",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.intro_04": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/intro_04",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.invite_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/invite_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.leave_early_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/leave_early_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.leave_early_02": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/leave_early_02",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.future.mabeasts_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/future/mabeasts_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.pour_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/pour_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.scent_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/scent_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.scent_02": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/scent_02",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.scent_03": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/scent_03",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.scent_04": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/scent_04",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.scent_05": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/scent_05",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.scent_06": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/scent_06",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.future.secret_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/future/secret_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.future.tea_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/future/tea_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.future.tea_03": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/future/tea_03",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.trials_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/trials_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.trials_02": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/trials_02",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.trials_03": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/trials_03",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.trials_04": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/trials_04",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.welcome_back_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/welcome_back_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.welcome_back_02": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/welcome_back_02",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.welcome_back_03": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/welcome_back_03",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.welcome_back_04": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/welcome_back_04",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.who_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/who_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.who_02": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/who_02",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.who_03": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/who_03",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.who_repeat_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/who_repeat_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.who_repeat_02": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/who_repeat_02",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.why_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/why_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.why_02": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/why_02",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.why_03": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/why_03",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.why_repeat_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/why_repeat_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.future.witch_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/future/witch_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.pour_02": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/pour_02",
+        "stream": false
+      }
+    ]
+  },
+  "mabeast.wolgarm.ambient": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_ambient_1",
+        "stream": false,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_ambient_2",
+        "stream": false,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_ambient_3",
+        "stream": false,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "mabeast.wolgarm.growl": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_growl_1",
+        "stream": false,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_growl_2",
+        "stream": false,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_growl_3",
+        "stream": false,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "mabeast.wolgarm.howl": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_howl_1",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_howl_2",
+        "stream": false,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_howl_3",
+        "stream": false,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "mabeast.wolgarm.attack": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_attack_1",
+        "stream": false,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_attack_2",
+        "stream": false,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_attack_3",
+        "stream": false,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "mabeast.wolgarm.hurt": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_hurt_1",
+        "stream": false,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_hurt_2",
+        "stream": false,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_hurt_3",
+        "stream": false,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "mabeast.wolgarm.death": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_death_1",
+        "stream": false,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_death_2",
+        "stream": false,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "mabeast.rat.ambient": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/rat_ambient_1",
+        "stream": false,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "mzcheckpoint:mabeast/rat_ambient_2",
+        "stream": false,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "mzcheckpoint:mabeast/rat_ambient_3",
+        "stream": false,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "mzcheckpoint:mabeast/rat_ambient_4",
+        "stream": false,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "mabeast.rat.alert": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/rat_alert_1",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "mzcheckpoint:mabeast/rat_alert_2",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "mabeast.rat.flap": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/rat_flap_1",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "mzcheckpoint:mabeast/rat_flap_2",
+        "stream": false,
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "mabeast.rat.takeoff": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/rat_takeoff_1",
+        "stream": false,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "mabeast.rat.hurt": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/rat_hurt_1",
+        "stream": false,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "mzcheckpoint:mabeast/rat_hurt_2",
+        "stream": false,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "mabeast.rat.death": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/rat_death_1",
+        "stream": false,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "mabeast.wagpig.ambient": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_ambient_1",
+        "stream": false,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_ambient_2",
+        "stream": false,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_ambient_3",
+        "stream": false,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "mabeast.wagpig.warn": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_warn_1",
+        "stream": false,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_warn_2",
+        "stream": false,
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "mabeast.wagpig.charge": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_charge_1",
+        "stream": false,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_charge_2",
+        "stream": false,
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "mabeast.wagpig.impact": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_impact_1",
+        "stream": false,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_impact_2",
+        "stream": false,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "mabeast.wagpig.hurt": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_hurt_1",
+        "stream": false,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_hurt_2",
+        "stream": false,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "mabeast.wagpig.death": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_death_1",
+        "stream": false,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "mabeast.wolgarm.step_walk": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_step_walk_1",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_step_walk_2",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_step_walk_3",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "mabeast.wolgarm.step_run": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_step_run_1",
+        "stream": false,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_step_run_2",
+        "stream": false,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_step_run_3",
+        "stream": false,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "mabeast.wolgarm.brush": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_brush_1",
+        "stream": false,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_brush_2",
+        "stream": false,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "mabeast.wolgarm.howl_answer": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_howl_answer_1",
+        "stream": false,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_howl_answer_2",
+        "stream": false,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "mabeast.wolgarm.howl_far": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_howl_far_1",
+        "stream": false,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_howl_far_2",
+        "stream": false,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "mabeast.wolgarm.alert": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_alert_1",
+        "stream": false,
+        "attenuation_distance": 22
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wolgarm_alert_2",
+        "stream": false,
+        "attenuation_distance": 22
+      }
+    ]
+  },
+  "mabeast.rat.flap_fast": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/rat_flap_fast_1",
+        "stream": false,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "mzcheckpoint:mabeast/rat_flap_fast_2",
+        "stream": false,
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "mabeast.rat.call": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/rat_call_1",
+        "stream": false,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "mzcheckpoint:mabeast/rat_call_2",
+        "stream": false,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "mzcheckpoint:mabeast/rat_call_3",
+        "stream": false,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "mabeast.rat.reply": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/rat_reply_1",
+        "stream": false,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "mzcheckpoint:mabeast/rat_reply_2",
+        "stream": false,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "mabeast.wagpig.step": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_step_1",
+        "stream": false,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_step_2",
+        "stream": false,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_step_3",
+        "stream": false,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "mabeast.wagpig.step_run": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_step_run_1",
+        "stream": false,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_step_run_2",
+        "stream": false,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_step_run_3",
+        "stream": false,
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "mabeast.wagpig.alert": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_alert_1",
+        "stream": false,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "mzcheckpoint:mabeast/wagpig_alert_2",
+        "stream": false,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "whale.core_down": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/core_down",
+        "stream": false,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "whale.core_pulse": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/core_pulse",
+        "stream": false,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "whale.eye_hit": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/eye_hit",
+        "stream": false,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "whale.impact_final": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/impact_final",
+        "stream": false,
+        "attenuation_distance": 200
+      }
+    ]
+  },
+  "whale.inside_ambience": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/inside_ambience",
+        "stream": false,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "whale.mist_move": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/mist_move",
+        "stream": false,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "whale.resonance": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/resonance",
+        "stream": false,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "whale.roar": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/roar",
+        "stream": false,
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "whale.roar_far": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/roar_far",
+        "stream": false,
+        "attenuation_distance": 200
+      }
+    ]
+  },
+  "whale.roar_inner": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/roar_inner",
+        "stream": false,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "whale.roar_pain": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/roar_pain",
+        "stream": false,
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "whale.sky_rumble": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/sky_rumble",
+        "stream": false,
+        "attenuation_distance": 200
+      }
+    ]
+  },
+  "whale.swallow": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/swallow",
+        "stream": false,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "whale.tree_crack": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/tree_crack",
+        "stream": false,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "whale.tree_creak": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/tree_creak",
+        "stream": false,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "whale.valve_break": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/valve_break",
+        "stream": false,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "whale.warning": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/warning",
+        "stream": false,
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "whale.wedge_place": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/wedge_place",
+        "stream": false,
+        "attenuation_distance": 48
+      }
+    ]
+  }
+}

@@ -1,0 +1,187 @@
+package com.mzcheckpoint.echidna;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Echidna's script (pure Java, no Minecraft imports; tested by EchidnaSim). Personality: courteous, calm, never raises her voice; an insatiable
+ * hunger for knowledge ("Witch of Greed"); she never lies but never says everything; gentle, slightly unsettling curiosity about the player's Return by Death.
+ * Text is in Spanish and neutral in gender. Lines are written for this mod (they paraphrase her character, they do not quote the work).
+ * {@code {n}} is replaced by the player's name. Expression/gesture ints are those of {@link com.mzcheckpoint.echidna.EchidnaEntity}.
+ */
+public final class EchidnaDialogue {
+    private EchidnaDialogue() {}
+
+    public static final int T_WHO = 1, T_WHY = 2, T_SCENT = 4, T_DEATH = 8, T_TRIALS = 16;
+
+    /** One beat: she changes face/gesture and (optionally) speaks; {@code action} lines are stage directions (shown in italics). */
+    public record Beat(int expr, int gesture, int gestureTicks, String text, boolean action, String voice) {
+        public Beat(int expr, int gesture, int gestureTicks, String text, boolean action) { this(expr, gesture, gestureTicks, text, action, null); }
+        /** Ticks to wait before the next beat. A voiced line waits for the real clip length (+ a short gap), so two clips never overlap. */
+        public int hold() {
+            if (text == null) return Math.max(30, gestureTicks + 10);
+            int reading = Math.min(260, Math.max(30, 18 + (int) (text.length() * 1.7)));
+            return voice == null ? reading : Math.max(reading, VoiceTimings.ticks(voice) + VoiceTimings.GAP_TICKS);
+        }
+    }
+
+    public record Opt(String label, String next) {}
+
+    /** {@code after}: "menu", "wait_seat", "end_done", "end_leave" or the id of another node. */
+    public record Node(String id, List<Beat> beats, String after) {}
+
+    /** What the script knows about the player (read from the existing memory systems and the Garden file). */
+    public record Ctx(long deaths, int scentLevel, String cause, int teaCount, boolean introDone, int topics, int stage, long divergences) {}
+
+    public static final String[] IDS = {"greet_first", "greet_return", "invite", "pour", "intro", "welcome_back", "who", "why", "scent", "death", "trials",
+        "closing", "leave_early", "dismount_note"};
+
+    private static Beat s(int expr, int gesture, int gt, String text) { return new Beat(expr, gesture, gt, text, false); }
+    /** Spoken line: {@code voice} is the clip name under sounds/echidna/ceremony/. */
+    private static Beat v(int expr, int gesture, int gt, String voice, String text) { return new Beat(expr, gesture, gt, text, false, voice); }
+    /** Spoken line whose text has a dynamic value that the clip does not contain: voiced only when {@link VoiceTimings#PLAY_DYNAMIC}. */
+    private static Beat vd(int expr, int gesture, int gt, String voice, String text) { return new Beat(expr, gesture, gt, text, false, VoiceTimings.PLAY_DYNAMIC ? voice : null); }
+    private static Beat act(int expr, int gesture, int gt, String text) { return new Beat(expr, gesture, gt, text, true); }
+
+    private static final int SMILE = 0, OPEN = 1, CONTENT = 2, CURIOUS = 3, ENIGMA = 4;
+    private static final int NONE = 0, WAVE = 1, SIP = 2, THINK = 3, LEAN = 4, NOD = 5, POUR = 6;
+
+    public static int topicBit(String id) {
+        return switch (id) { case "who" -> T_WHO; case "why" -> T_WHY; case "scent" -> T_SCENT; case "death" -> T_DEATH; case "trials" -> T_TRIALS; default -> 0; };
+    }
+
+    /** "minecraft:zombie_villager" -> "zombie villager". Empty stays empty. */
+    public static String prettyCause(String c) {
+        if (c == null) return "";
+        int i = c.indexOf(':');
+        return (i >= 0 ? c.substring(i + 1) : c).replace('_', ' ').replace('.', ' ').trim();
+    }
+
+    public static String menuPrompt(Ctx c) {
+        return c.topics() == 0 ? "¿Qué te gustaría preguntarme?" : "¿Algo más que quieras saber?";
+    }
+
+    /** The choices on offer. Always at least "leave"; "closing" appears once something has been talked about. */
+    public static List<Opt> options(Ctx c) {
+        List<Opt> o = new ArrayList<>();
+        o.add(new Opt("¿Quién eres?", "who"));
+        o.add(new Opt("¿Por qué me recibes?", "why"));
+        o.add(new Opt("¿Notas algo extraño en mí?", "scent"));
+        o.add(new Opt(c.deaths() > 0 ? "Hablemos de mis muertes" : "¿Qué sabes de mis muertes?", "death"));
+        if ((c.topics() & (T_WHO | T_WHY)) == (T_WHO | T_WHY) || c.teaCount() > 0) o.add(new Opt("¿Qué son esas pruebas?", "trials"));
+        if (c.topics() != 0) o.add(new Opt("Dar las gracias y despedirme", "closing"));
+        o.add(new Opt("Irme ya", "leave_early"));
+        return o;
+    }
+
+    public static Node node(String id, Ctx c) {
+        List<Beat> b = new ArrayList<>();
+        String after = "menu";
+        boolean seen = (c.topics() & topicBit(id)) != 0;
+        switch (id) {
+            case "greet_first" -> {
+                b.add(v(OPEN, WAVE, 70, "greet_first_01", "...Oh. Una visita."));
+                b.add(v(CURIOUS, NONE, 0, "greet_first_02", "Hacía mucho que nadie cruzaba hasta aquí. Perdona la sorpresa: no suelo recibir invitados."));
+                b.add(v(SMILE, NOD, 14, "greet_first_03", "Ven, siéntate. El té todavía está caliente."));
+                after = "wait_seat";
+            }
+            case "greet_return" -> {
+                b.add(v(OPEN, WAVE, 60, "greet_return_01", "Has vuelto."));
+                b.add(v(SMILE, NONE, 0, "greet_return_02", "El té sigue caliente. Nunca se enfría cuando llegas tú, ¿te has fijado?"));
+                after = "wait_seat";
+            }
+            case "invite" -> {
+                b.add(v(SMILE, NOD, 14, "invite_01", "Siéntate, por favor. La silla de la izquierda es la tuya."));
+                after = "wait_seat";
+            }
+            case "pour" -> {
+                b.add(act(CONTENT, POUR, 60, "Echidna sirve el té en las dos tazas con un movimiento sereno."));
+                b.add(v(SMILE, NONE, 0, c.introDone() ? "pour_02" : "pour_01", c.introDone() ? "Pruébalo. Siempre sabe a lo que más necesitas recordar."
+                    : "Adelante, pruébalo. No hay nada en él que pueda dañarte. Aquí, nada puede."));
+                b.add(act(CONTENT, SIP, 50, "Echidna da un sorbo sin apartar la vista de {n}."));
+                after = c.introDone() ? "welcome_back" : "intro";
+            }
+            case "intro" -> {
+                b.add(v(CONTENT, NONE, 0, "intro_01", "Permíteme presentarme. Me llamo Echidna."));
+                b.add(v(SMILE, NONE, 0, "intro_02", "Aquí no hay prisa, ni hambre, ni sueño. Solo este jardín, esta mesa y lo que quieras traer a ella."));
+                b.add(vd(CURIOUS, THINK, 50, "intro_03", "Y tú traes mucho, {n}. Lo noté en cuanto cruzaste la puerta."));
+                b.add(v(ENIGMA, NONE, 0, "intro_04", "Hoy no te pediré nada. Pregunta lo que quieras: responderé lo que pueda. Lo que calle será porque no es el momento, nunca porque te mienta."));
+            }
+            case "welcome_back" -> {
+                b.add(v(SMILE, NOD, 14, c.teaCount() == 0 ? "welcome_back_01" : "welcome_back_02", c.teaCount() == 0 ? "Seguimos donde lo dejamos." : "Otra vez a la mesa. Me alegra que lo conviertas en costumbre."));
+                if (c.deaths() > 0) b.add(vd(CURIOUS, NONE, 0, "welcome_back_03", String.format(Locale.ROOT, "Tu cuenta ha crecido: ya van %d muertes. Cada una añade algo a lo que sé de ti.", c.deaths())));
+                else b.add(v(CURIOUS, NONE, 0, "welcome_back_04", "Tu registro sigue limpio: ni una sola muerte. Es raro. Me intriga cuánto durará."));
+            }
+            case "who" -> {
+                if (!seen) {
+                    b.add(v(CONTENT, NONE, 0, "who_01", "¿Quién soy? La Bruja de la Codicia. Así me llaman, y no me molesta: es exacto."));
+                    b.add(v(OPEN, NONE, 0, "who_02", "Quiero saber. Cómo funcionan las cosas, por qué la gente decide lo que decide. No puedo dejar de querer saberlo; es lo que soy."));
+                    b.add(v(SMILE, LEAN, 40, "who_03", "Y tú eres, con diferencia, la historia más interesante que ha cruzado esa puerta en mucho tiempo."));
+                } else {
+                    b.add(v(SMILE, NONE, 0, "who_repeat_01", "Ya te lo dije: soy quien no puede dejar de preguntar. Lo demás son detalles."));
+                    b.add(v(ENIGMA, NONE, 0, "who_repeat_02", "Si buscas otra respuesta, tendrás que preguntar de otra manera."));
+                }
+            }
+            case "why" -> {
+                if (!seen) {
+                    b.add(v(CURIOUS, NONE, 0, "why_01", "¿Por qué te recibo? Porque la puerta se abrió para ti, y las de este lugar no se abren por casualidad."));
+                    b.add(v(ENIGMA, NONE, 0, "why_02", "Tu rastro llegó hasta mí antes que tú. Quien carga con lo que tú cargas no pasa inadvertido."));
+                    b.add(v(SMILE, NONE, 0, "why_03", "En cuanto a mis motivos: tengo curiosidad. Es mi única debilidad y mi única virtud."));
+                } else {
+                    b.add(v(SMILE, NONE, 0, "why_repeat_01", "Sigue siendo la misma respuesta: la puerta se abrió y yo quise saber por qué."));
+                }
+            }
+            case "scent" -> {
+                b.add(act(CURIOUS, THINK, 40, "Echidna inspira suavemente, como si el aire le hablara."));
+                int lvl = Math.max(0, Math.min(4, c.scentLevel()));
+                String line = switch (Math.max(0, Math.min(4, c.scentLevel()))) {
+                    case 0 -> "No percibo nada raro en ti. Apenas el aire del bosque. Por ahora.";
+                    case 1 -> "Hay algo en ti, muy tenue. Un olor viejo y dulce, como una flor que empieza a marchitarse.";
+                    case 2 -> "El olor se ha vuelto firme. Alguien te sigue de cerca, aunque tú no la veas.";
+                    case 3 -> "Cada vez es más difícil ignorarlo. Esa presencia te rodea como la humedad antes de la tormenta.";
+                    default -> "Es abrumador. Debería preocuparte. A mí me fascina; ambas cosas pueden ser ciertas a la vez.";
+                };
+                b.add(v(c.scentLevel() >= 3 ? ENIGMA : CONTENT, NONE, 0, "scent_0" + (lvl + 1), line));
+                b.add(v(SMILE, NONE, 0, "scent_06", "No es algo que yo traiga. Es tuyo, y lo que hagas con ello también."));
+            }
+            case "death" -> {
+                if (c.deaths() == 0) {
+                    b.add(v(CURIOUS, NONE, 0, "death_01", "Todavía no has muerto en este mundo. Si ocurre, vuelve: me interesará cómo lo cuentas."));
+                    b.add(v(ENIGMA, NONE, 0, "death_02", "Y no hace falta que me expliques nada. Yo sé más de lo que digo."));
+                } else {
+                    b.add(act(CURIOUS, THINK, 50, "Echidna deja la taza y junta las manos, como quien hojea un libro."));
+                    b.add(vd(CURIOUS, NONE, 0, "death_03", String.format(Locale.ROOT, "Has muerto %d veces. La cifra no me inquieta; sí la manera en que regresas: sin heridas, con la memoria intacta.", c.deaths())));
+                    b.add(v(ENIGMA, NONE, 0, "death_04", "Volver a empezar con todo lo aprendido... Hay quien daría el alma por un don así. Y quien lo llamaría condena. ¿Tú qué dirías?"));
+                    String cause = prettyCause(c.cause());
+                    if (!cause.isEmpty()) b.add(vd(OPEN, NONE, 0, "death_05", "La última vez, según tu registro, fue: " + cause + ". Lo recuerdas, ¿verdad? Yo también, ahora."));
+                    if (c.divergences() > 0) b.add(vd(SMILE, NONE, 0, "death_06", String.format(Locale.ROOT, "Y has cambiado cosas: %d veces elegiste otro camino que antes. Eso sí es hermoso.", c.divergences())));
+                    b.add(v(SMILE, NONE, 0, "death_07", "No te preguntaré cómo funciona. Solo te diré que lo que sufres no te hace menos valiente ni menos tú."));
+                }
+            }
+            case "trials" -> {
+                b.add(v(CURIOUS, NONE, 0, "trials_01", "¿Pruebas? Veo que ya has oído que las ofrezco."));
+                b.add(v(ENIGMA, NONE, 0, "trials_02", "Me intriga ver cómo te enfrentas a lo que no puedes esquivar. Pero una prueba es un regalo que se entrega cuando el invitado está listo."));
+                b.add(v(SMILE, NOD, 14, c.teaCount() == 0 ? "trials_03" : "trials_04", c.teaCount() == 0 ? "Primero terminemos este té. Después, hablaremos." : "Aún no. Pero pronto. Sigue viniendo."));
+            }
+            case "closing" -> {
+                b.add(vd(SMILE, NOD, 14, "closing_01", "Ha sido un placer, {n}. Pocas veces una conversación me deja con más hambre que antes."));
+                b.add(act(CONTENT, SIP, 50, "Echidna apura su taza con calma."));
+                b.add(v(ENIGMA, WAVE, 70, "closing_02", "Vuelve cuando quieras. El té seguirá caliente. Siempre lo está para ti."));
+                after = "end_done";
+            }
+            case "leave_early" -> {
+                b.add(v(CURIOUS, NONE, 0, "leave_early_01", "¿Ya te vas? Qué lástima."));
+                b.add(v(SMILE, WAVE, 60, "leave_early_02", "No pasa nada. El jardín no se va a ninguna parte."));
+                after = "end_leave";
+            }
+            case "dismount_note" -> {
+                b.add(v(CURIOUS, NONE, 0, "dismount_note_01", "¿Te has levantado? No hay problema. Tómate el tiempo que necesites; yo no me muevo de aquí."));
+                b.add(v(SMILE, NOD, 14, "dismount_note_02", "Cuando quieras, vuelve a sentarte."));
+                after = "wait_seat";
+            }
+            default -> { return null; }
+        }
+        return new Node(id, b, after);
+    }
+}

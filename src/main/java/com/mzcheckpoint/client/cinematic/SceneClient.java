@@ -1,0 +1,151 @@
+package com.mzcheckpoint.client.cinematic;
+
+import com.mzcheckpoint.leviathan.LeviathanEntity;
+import com.mzcheckpoint.leviathan.SceneCamPayload;
+import com.mzcheckpoint.leviathan.SceneScript;
+import com.mzcheckpoint.leviathan.SceneScript.Shot;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Client side of the whale cinematics: plays the {@link SceneScript} the server sent (smooth shots, black fades, shake, caption, bars). The pose maths lives in
+ * {@link SceneScript#pose} (pure, tested). The camera is detached from the player (the real player model is drawn: see CameraCinematicMixin), kept out of blocks
+ * for close shots, and handed back by a final toPlayer shot (no pop). Ends by itself on disconnect, when there is no level, or on an empty script.
+ * rel shots follow the nearest LeviathanEntity (live position, found every 5 ticks, last known position kept if it vanishes for a moment) and fall back to
+ * the player's eye when none exists. UNVERIFIED: Camera/GuiGraphics calls shared with WhaleIntroClient, Entity#getPosition(float).
+ */
+public final class SceneClient implements ClientModInitializer {
+    private static SceneScript script;
+    private static int age = -1, total;
+    private static Entity whale;
+    private static double wx, wy, wz;
+    private static final double[] prevCam = new double[3], prevLook = new double[3], out = new double[6];
+    private static int shotIdx = -1;
+    private static boolean havePrev;
+
+    public static boolean active() { return script != null && age >= 0; }
+
+    @Override
+    public void onInitializeClient() {
+        ClientPlayNetworking.registerGlobalReceiver(SceneCamPayload.TYPE, (p, ctx) -> ctx.client().execute(() -> start(ctx.client(), p.script())));
+        ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> end());
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            if (script == null) return;
+            if (mc.level == null || mc.player == null || ++age > total) { end(); return; }
+            if (age % 5 == 0 && (whale == null || whale.isRemoved())) {
+                try { Entity best = null; double bd = Double.MAX_VALUE;
+                    for (var e : mc.level.getEntitiesOfClass(LeviathanEntity.class, mc.player.getBoundingBox().inflate(300))) { double d = e.distanceToSqr(mc.player); if (d < bd) { bd = d; best = e; } }
+                    whale = best; } catch (Throwable ignored) { whale = null; }
+            }
+        });
+    }
+
+    private static void start(Minecraft mc, SceneScript s) {
+        if (s == null || s.shots.isEmpty() || mc.player == null) { end(); return; }
+        script = s; total = s.total(); age = 0; shotIdx = -1; havePrev = false; whale = null;
+        var e = mc.player.getEyePosition(); wx = e.x; wy = e.y; wz = e.z;
+    }
+
+    private static void end() { script = null; age = -1; whale = null; havePrev = false; shotIdx = -1; }
+
+    /** The tick's shot index and local tick for the current time. */
+    private static int locate(double t, double[] local) {
+        double acc = 0;
+        for (int i = 0; i < script.shots.size(); i++) {
+            int d = script.shots.get(i).dur;
+            if (t < acc + d || i == script.shots.size() - 1) { local[0] = Math.min(d, t - acc); return i; }
+            acc += d;
+        }
+        return script.shots.size() - 1;
+    }
+
+    /** out: yaw, pitch, x, y, z. false = leave the camera alone. */
+    public static boolean pose(Minecraft mc, float partial, double[] o) {
+        if (script == null || age < 0 || mc.player == null || mc.level == null) return false;
+        try {
+            if (whale != null && !whale.isRemoved()) { Vec3 w = whale.getPosition(partial); wx = w.x; wy = w.y; wz = w.z; }
+            double t = age + partial; double[] loc = new double[1];
+            int i = locate(t, loc);
+            if (shotIdx < 0) { shotIdx = i; havePrev = false; }
+            while (shotIdx < i) {                                            // entering a new shot: it starts where the previous one ended (used by "cont" shots)
+                Shot pj = script.shots.get(shotIdx);
+                SceneScript.pose(pj, pj.dur, wx, wy, wz, havePrev ? prevCam : null, havePrev ? prevLook : null, out);
+                prevCam[0] = out[0]; prevCam[1] = out[1]; prevCam[2] = out[2]; prevLook[0] = out[3]; prevLook[1] = out[4]; prevLook[2] = out[5]; havePrev = true; shotIdx++;
+            }
+            Shot s = script.shots.get(i);
+            SceneScript.pose(s, loc[0], wx, wy, wz, havePrev ? prevCam : null, havePrev ? prevLook : null, out);
+            double cx = out[0], cy = out[1], cz = out[2], lx = out[3], ly = out[4], lz = out[5];
+            float u = (float) (s.linear ? Mth.clamp(loc[0] / s.dur, 0, 1) : SceneScript.smooth(loc[0] / s.dur));
+            double yaw = SceneScript.yawTo(lx - cx, lz - cz), pitch = SceneScript.pitchTo(lx - cx, ly - cy, lz - cz);
+            if (s.toPlayer) {                                                // hand-back: slide to the player's own view
+                Vec3 eye = mc.player.getEyePosition(partial); float py = mc.player.getViewYRot(partial), pp = mc.player.getViewXRot(partial);
+                double[] bl = new double[5]; SceneScript.blend(yaw, pitch, cx, cy, cz, eye.x, eye.y, eye.z, py, pp, u, bl);
+                yaw = bl[0]; pitch = bl[1]; cx = bl[2]; cy = bl[3]; cz = bl[4];
+            } else {
+                // never inside blocks: close shots are pulled in front of the first block between the look point and the camera
+                Vec3 look = new Vec3(lx, ly, lz), want = new Vec3(cx, cy, cz);
+                {       // camera collision: march from the look point to the camera and stop before the first SOLID NON-LEAF block. Leaves are ignored: the old ClipContext treated the 150k leaves of the Great Tree as walls and
+                        // collapsed every tree shot to 0.35 blocks from the look point inside the foliage (= sky / foliage only).
+                    Vec3 dv = want.subtract(look); double len = dv.length();
+                    for (double d = 0.5; d <= len; d += 0.5) {
+                        Vec3 q = look.add(dv.scale(d / len)); var bp = net.minecraft.core.BlockPos.containing(q); var st = mc.level.getBlockState(bp);
+                        if (st.isAir() || st.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock) continue;
+                        if (st.getCollisionShape(mc.level, bp).isEmpty()) continue;
+                        double use = Math.max(0.35, d - 0.8); want = look.add(dv.scale(use / len)); cx = want.x; cy = want.y; cz = want.z; break;
+                    }
+                }
+            }
+            {       // never inside the whale's body: if the camera is within a hit-zone box, push it out radially from the whale position
+                Vec3 cp = new Vec3(cx, cy, cz);
+                for (var part : mc.level.getEntitiesOfClass(com.mzcheckpoint.leviathan.LeviathanPart.class, new net.minecraft.world.phys.AABB(cp, cp).inflate(24))) {
+                    var bb = part.getBoundingBox().inflate(1.2);
+                    if (bb.contains(cp)) {
+                        Vec3 c0 = bb.getCenter(), out2 = cp.subtract(c0); if (out2.lengthSqr() < 1.0E-4) out2 = new Vec3(0, 1, 0);
+                        out2 = out2.normalize(); double step = 0; Vec3 q = cp;
+                        while (bb.contains(q) && step < 40) { step += 1.0; q = cp.add(out2.scale(step)); }
+                        cx = q.x; cy = q.y; cz = q.z; cp = q;
+                    }
+                }
+            }
+            double k = Math.min(1.0, age / 10.0) * Math.min(1.0, Math.max(0.0, (total - t) / 10.0)), sh = s.shake * k;
+            yaw += sh * Math.sin(t * 1.9) * 0.9; pitch += sh * Math.sin(t * 2.7 + 1.0) * 0.6;
+            o[0] = yaw; o[1] = Mth.clamp(pitch, -90.0, 90.0); o[2] = cx; o[3] = cy; o[4] = cz;
+            return true;
+        } catch (Throwable ex) { end(); return false; }
+    }
+
+    /** Bars, vignette, black fade, caption. */
+    public static void render(Minecraft mc, net.minecraft.client.gui.render.state.GuiRenderState state) {
+        if (script == null || age < 0) return;
+        try {
+            int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
+            var g = new net.minecraft.client.gui.GuiGraphics(mc, state, 0, 0);
+            double t = age, k = Mth.clamp(Math.min(t / 12.0, (total - t) / 12.0), 0.0, 1.0); k = k * k * (3 - 2 * k);
+            int bar = (int) (h * 0.085f * k);
+            if (bar > 0) { g.fill(0, 0, w, bar, 0xFF000000); g.fill(0, h - bar, w, h, 0xFF000000); }
+            SceneOverlay.vignette(g, w, h, (float) (0.45 * k));
+            double[] loc = new double[1]; int i = locate(t, loc); Shot s = script.shots.get(i);
+            double u = s.linear ? Mth.clamp(loc[0] / s.dur, 0, 1) : SceneScript.smooth(loc[0] / s.dur);
+            float fade = (float) SceneScript.lerp(s.fade0, s.fade1, u);
+            if (fade > 0.01f) g.fill(0, 0, w, h, ((int) (Mth.clamp(fade, 0f, 1f) * 255f) << 24));
+            if (!script.title.isEmpty() && t >= script.titleAt && t <= script.titleAt + script.titleLen) {
+                double a = Math.min(1.0, Math.min((t - script.titleAt) / 18.0, (script.titleAt + script.titleLen - t) / 18.0));
+                int alpha = (int) (Mth.clamp(a, 0.0, 1.0) * 255);
+                if (alpha > 8) {
+                    var f = mc.font; var ps = g.pose();
+                    ps.pushMatrix(); ps.translate(w / 2f, h * 0.42f); ps.scale(4f, 4f);
+                    g.drawString(f, script.title, -f.width(script.title) / 2, -4, (alpha << 24) | 0xF2F2F2, false);
+                    ps.popMatrix();
+                    if (!script.sub.isEmpty()) g.drawString(f, script.sub, (w - f.width(script.sub)) / 2, (int) (h * 0.42f) + 22, (alpha << 24) | 0xB8C4CC, false);
+                }
+            }
+        } catch (Throwable ignored) { }
+    }
+}

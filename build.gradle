@@ -1,0 +1,28 @@
+plugins {
+    id 'fabric-loom' version '1.14.10'
+}
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    if (file('libs/respawnrecap-fabric-1.2.1-1.21.11.jar').exists()) compileOnly files('libs/respawnrecap-fabric-1.2.1-1.21.11.jar')   // optional: absent from the ZIP, no source imports it
+    if (file('libs/mzcheckpoint-1.4.0-classes.jar').exists()) compileOnly files('libs/mzcheckpoint-1.4.0-classes.jar')   // optional: absent from the ZIP, no source imports it
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+    withSourcesJar()
+}
+
+// El mapa exportado (cientos de MB) no se duplica en el jar de fuentes.
+tasks.named('sourcesJar') { exclude 'rezero_map/**' }

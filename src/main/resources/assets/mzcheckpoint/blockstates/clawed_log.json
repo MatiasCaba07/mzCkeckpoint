@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "mzcheckpoint:block/clawed_log"
+    },
+    "axis=z": {
+      "model": "mzcheckpoint:block/clawed_log",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "mzcheckpoint:block/clawed_log",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

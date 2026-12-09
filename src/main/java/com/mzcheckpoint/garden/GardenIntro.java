@@ -1,0 +1,193 @@
+package com.mzcheckpoint.garden;
+
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.UUID;
+
+import com.mzcheckpoint.client.cinematic.GardenIntroTimeline;
+import com.mzcheckpoint.echidna.TeaCeremony;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.level.Level;
+
+/**
+ * Server side of the Garden entry cinematic. One {@link Session} per player (never global), so two players entering together do not
+ * interfere. The server owns every decision; the client only plays the picture:
+ *
+ *   FADING     BEGIN sent; the client falls and fades to black. Waits for the client's FADED ack, or {@link #FADE_FALLBACK} ticks.
+ *   TRANSFER   {@link GardenService#beginTransfer}: the existing flow (build if needed, chunk loaded, teleport) runs while the client is black.
+ *   AWAKENING  ARRIVED sent; the client wakes and stands. Waits for FINISHED (or {@link #AWAKEN_MAX}); only then Echidna's greeting starts.
+ *
+ * Every way out (disconnect, death, dimension change, timeouts, ABORTED) ends in {@link #cancel}, which sends CANCEL and forgets the player.
+ * Damage is denied while a session runs (the player is helpless in the niche for ~1.5 s). Return by Death and checkpoints are not touched.
+ * UNVERIFIED APIs: PayloadTypeRegistry.playC2S, ServerPlayNetworking.registerGlobalReceiver (context.player()/server()), ServerPlayNetworking.canSend.
+ */
+public final class GardenIntro implements ModInitializer {
+    static final int FADE_FALLBACK = 60 + 50, TRANSFER_MAX = 20 * 16, AWAKEN_MAX = 20 * 14, AFTER_COOLDOWN = 100;
+
+    private enum Stage { FADING, TRANSFER, AWAKENING }
+
+    private static final class Session {
+        final UUID id; Stage stage = Stage.FADING; long stageTick; boolean cinematic = true; Runnable after; int checks;
+        Session(UUID id, long now) { this.id = id; this.stageTick = now; }
+    }
+
+    private static final Map<UUID, Session> sessions = new HashMap<>();
+
+    @Override
+    public void onInitialize() {
+        PayloadTypeRegistry.playS2C().register(GardenCinematicPayload.TYPE, GardenCinematicPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(GardenCinematicAckPayload.TYPE, GardenCinematicAckPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(GardenCinematicAckPayload.TYPE, (payload, context) -> {
+            ServerPlayer p = context.player();
+            int action = payload.action();
+            context.server().execute(() -> { try { onAck(p, action); } catch (Throwable t) { System.out.println("[mzcheckpoint] intro del Jardin (ack): " + t); } });
+        });
+        ServerTickEvents.END_SERVER_TICK.register(s -> { try { tick(s); } catch (Throwable t) { System.out.println("[mzcheckpoint] intro del Jardin: " + t); } });
+        ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> forget(h.getPlayer().getUUID()));
+        ServerLifecycleEvents.SERVER_STARTED.register(s -> sessions.clear());
+        ServerLifecycleEvents.SERVER_STOPPED.register(s -> sessions.clear());
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, src, amount) -> !(e instanceof ServerPlayer p && sessions.containsKey(p.getUUID()))
+            || src.is(DamageTypeTags.BYPASSES_INVULNERABILITY));
+    }
+
+    // ------------------------------------------------------------------ API for GardenService
+    public static boolean isActive(UUID id) { Session s = sessions.get(id); return s != null && s.cinematic; }
+
+    /**
+     * Called by {@link GardenService#enter} once the entry is validated. True = the cinematic took over (the transfer is queued later by
+     * this class); false = this client cannot play it, use the plain transfer. Safe to call every few ticks: a running session is never restarted.
+     */
+    public static boolean begin(ServerPlayer p) {
+        if (sessions.containsKey(p.getUUID())) return true;
+        if (!ServerPlayNetworking.canSend(p, GardenCinematicPayload.TYPE)) return false;
+        MinecraftServer srv = p.level().getServer();
+        if (srv == null) return false;
+        Session s = new Session(p.getUUID(), srv.getTickCount());
+        sessions.put(p.getUUID(), s);
+        ServerPlayNetworking.send(p, new GardenCinematicPayload(GardenCinematicPayload.BEGIN, 0f, 0f));
+        return true;
+    }
+
+    /** Yaw of the arrival: looking at Echidna's chair (her position is not touched). */
+    public static float arrivalYaw() {
+        return GardenIntroTimeline.yawTo(GardenPlan.ARRIVAL[0], GardenPlan.ARRIVAL[2], TeaCeremony.ECHIDNA_CHAIR.getX() + 0.5, TeaCeremony.ECHIDNA_CHAIR.getZ() + 0.5);
+    }
+
+    public static float arrivalPitch() {
+        double eyeY = GardenPlan.SURFACE_Y + GardenPlan.ARRIVAL[1] + 1.62, faceY = TeaCeremony.ECH_Y + 1.35;
+        return Math.max(0f, Math.min(15f, GardenIntroTimeline.pitchTo(GardenPlan.ARRIVAL[0], eyeY, GardenPlan.ARRIVAL[2],
+            TeaCeremony.ECHIDNA_CHAIR.getX() + 0.5, faceY, TeaCeremony.ECHIDNA_CHAIR.getZ() + 0.5)));
+    }
+
+    /** The player is in the Garden (called by GardenService right after the teleport). {@code after} (Echidna's greeting) runs when the player is standing. */
+    public static void onArrived(ServerPlayer p, float yaw, float pitch, Runnable after) {
+        Session s = sessions.get(p.getUUID());
+        MinecraftServer srv = p.level().getServer();
+        if (s == null || srv == null) { after.run(); return; }
+        s.stage = Stage.AWAKENING; s.stageTick = srv.getTickCount(); s.after = after; s.checks = 0;
+        ServerPlayNetworking.send(p, new GardenCinematicPayload(GardenCinematicPayload.ARRIVED, yaw, pitch));
+    }
+
+    // ------------------------------------------------------------------ acks
+    private static void onAck(ServerPlayer p, int action) {
+        Session s = sessions.get(p.getUUID());
+        MinecraftServer srv = p.level().getServer();
+        if (s == null || srv == null) return;                       // nothing opened by the server: ignored
+        switch (action) {
+            case GardenCinematicAckPayload.FADED -> { if (s.stage == Stage.FADING) startTransfer(p, s, srv); }
+            case GardenCinematicAckPayload.DECLINED -> {
+                if (s.stage == Stage.FADING) { s.cinematic = false; startTransfer(p, s, srv); }
+            }
+            case GardenCinematicAckPayload.FINISHED -> { if (s.stage == Stage.AWAKENING) complete(p, s); }
+            case GardenCinematicAckPayload.ABORTED -> {
+                if (s.stage == Stage.AWAKENING) complete(p, s);
+                else { forget(p.getUUID()); GardenService.blockEnterFor(p, AFTER_COOLDOWN); }
+            }
+            default -> { }
+        }
+    }
+
+    private static void startTransfer(ServerPlayer p, Session s, MinecraftServer srv) {
+        if (!p.isAlive() || !p.level().dimension().equals(Level.OVERWORLD)) { cancel(p, s); return; }
+        s.stage = Stage.TRANSFER; s.stageTick = srv.getTickCount();
+        GardenService.beginTransfer(p);
+    }
+
+    private static void complete(ServerPlayer p, Session s) {
+        sessions.remove(s.id);
+        Runnable after = s.after; s.after = null;
+        if (after != null && p.isAlive() && p.level().dimension().equals(GardenService.DIM)) after.run();
+    }
+
+    private static void cancel(ServerPlayer p, Session s) {
+        sessions.remove(s.id);
+        GardenService.cancelTransfer(s.id);
+        if (p != null) {
+            try { if (ServerPlayNetworking.canSend(p, GardenCinematicPayload.TYPE)) ServerPlayNetworking.send(p, new GardenCinematicPayload(GardenCinematicPayload.CANCEL, 0f, 0f)); }
+            catch (Throwable ignored) { }
+            GardenService.blockEnterFor(p, AFTER_COOLDOWN);
+        }
+    }
+
+    private static void forget(UUID id) { sessions.remove(id); GardenService.cancelTransfer(id); }
+
+    // ------------------------------------------------------------------ per tick
+    private static void tick(MinecraftServer srv) {
+        if (sessions.isEmpty()) return;
+        long now = srv.getTickCount();
+        for (Iterator<Session> it = sessions.values().iterator(); it.hasNext();) {
+            Session s = it.next();
+            ServerPlayer p = srv.getPlayerList().getPlayer(s.id);
+            if (p == null) { it.remove(); GardenService.cancelTransfer(s.id); continue; }
+            long age = now - s.stageTick;
+            boolean dead = !p.isAlive() || p.isRemoved();
+            switch (s.stage) {
+                case FADING -> {
+                    if (dead || !p.level().dimension().equals(Level.OVERWORLD)) { it.remove(); cancelQuiet(p, s); }
+                    else if (age > FADE_FALLBACK) { startTransferSafe(p, s, srv); }
+                }
+                case TRANSFER -> {
+                    if (dead || age > TRANSFER_MAX) { it.remove(); cancelQuiet(p, s); }
+                }
+                case AWAKENING -> {
+                    if (dead || !p.level().dimension().equals(GardenService.DIM)) { it.remove(); cancelQuiet(p, s); }
+                    else {
+                        if (age == 10 || age == 30) ensureEchidna(p);   // dedupe / spawn her BEFORE the eyes open (never moves or resets an existing one)
+                        if (age > AWAKEN_MAX) { it.remove(); Runnable r = s.after; s.after = null; if (r != null) r.run(); }
+                    }
+                }
+            }
+        }
+    }
+
+    private static void startTransferSafe(ServerPlayer p, Session s, MinecraftServer srv) {
+        if (!p.isAlive() || !p.level().dimension().equals(Level.OVERWORLD)) return;
+        s.stage = Stage.TRANSFER; s.stageTick = srv.getTickCount();
+        GardenService.beginTransfer(p);
+    }
+
+    /** Iterator-safe variant of {@link #cancel}: the session is already removed by the caller. */
+    private static void cancelQuiet(ServerPlayer p, Session s) {
+        GardenService.cancelTransfer(s.id);
+        try { if (ServerPlayNetworking.canSend(p, GardenCinematicPayload.TYPE)) ServerPlayNetworking.send(p, new GardenCinematicPayload(GardenCinematicPayload.CANCEL, 0f, 0f)); }
+        catch (Throwable ignored) { }
+        GardenService.blockEnterFor(p, AFTER_COOLDOWN);
+    }
+
+    /** Echidna is made present (see TeaCeremony#ensurePresent) as soon as the player is in the Garden. */
+    public static void ensureEchidna(ServerPlayer p) {
+        if (p.level() instanceof ServerLevel gl && gl.dimension().equals(GardenService.DIM)) TeaCeremony.ensurePresent(gl);
+    }
+}

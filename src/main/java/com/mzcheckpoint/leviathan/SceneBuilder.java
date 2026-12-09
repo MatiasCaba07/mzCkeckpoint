@@ -1,0 +1,248 @@
+package com.mzcheckpoint.leviathan;
+
+import com.mzcheckpoint.leviathan.SceneScript.Shot;
+
+/**
+ * Pure builders of the camera scenes of the White Whale (no Minecraft types: unit-tested by tools/.../SceneSim, which checks smoothness of every shot,
+ * that no shot is degenerate and that every scene hands the view back). Coordinates are world coordinates except in shots marked rel (offsets from the whale).
+ * Wide shots (50-90 blocks) give the size; close-ups (eye, valves, core, wedge) sit 6-18 blocks away. Durations are ticks.
+ */
+public final class SceneBuilder {
+    private SceneBuilder() {}
+
+    public static final String TITLE = "BALLENA BLANCA";
+
+    /** Over-the-shoulder start: camera 3 blocks behind the player (relative to the target) and 1.3 up, looking 6 blocks ahead of the player towards the target. out = cam xyz, look xyz. */
+    private static double[] shoulder(double px, double py, double pz, double tx, double tz) {
+        double dx = tx - px, dz = tz - pz, l = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= l; dz /= l;
+        return new double[] { px - dx * 3, py + 1.3, pz - dz * 3, px + dx * 6, py + 1.0, pz + dz * 6 };
+    }
+
+    /** Appends a pan of the look point around a FIXED camera: spherical interpolation of the viewing direction in segments of at most 20 degrees (linear each, so the turn speed is constant and the look point never sweeps through the camera). */
+    private static void pan(SceneScript s, double cx, double cy, double cz, double[] a, double[] b, int dur, float shake, boolean first) {
+        double[] da = { a[0] - cx, a[1] - cy, a[2] - cz }, db = { b[0] - cx, b[1] - cy, b[2] - cz };
+        double la = Math.max(3.0, Math.sqrt(da[0] * da[0] + da[1] * da[1] + da[2] * da[2])), lb = Math.max(3.0, Math.sqrt(db[0] * db[0] + db[1] * db[1] + db[2] * db[2]));
+        double na = Math.max(1.0E-9, Math.sqrt(da[0] * da[0] + da[1] * da[1] + da[2] * da[2])); for (int k = 0; k < 3; k++) da[k] /= na;
+        double nb = Math.max(1.0E-9, Math.sqrt(db[0] * db[0] + db[1] * db[1] + db[2] * db[2])); for (int k = 0; k < 3; k++) db[k] /= nb;
+        double dot = Math.max(-1.0, Math.min(1.0, da[0] * db[0] + da[1] * db[1] + da[2] * db[2])), ang = Math.acos(dot);
+        int seg = Math.max(1, (int) Math.ceil(Math.toDegrees(ang) / 20.0));
+        double px = a[0], py = a[1], pz = a[2];
+        for (int i = 1; i <= seg; i++) {
+            double u = i / (double) seg, sn = Math.sin(ang), w0 = sn < 1.0E-6 ? 1 - u : Math.sin((1 - u) * ang) / sn, w1 = sn < 1.0E-6 ? u : Math.sin(u * ang) / sn, r = la + (lb - la) * u;
+            double dx = da[0] * w0 + db[0] * w1, dy = da[1] * w0 + db[1] * w1, dz = da[2] * w0 + db[2] * w1, dl = Math.max(1.0E-9, Math.sqrt(dx * dx + dy * dy + dz * dz));
+            double nx = cx + dx / dl * r, ny = cy + dy / dl * r, nz = cz + dz / dl * r;
+            Shot h = new Shot(Math.max(2, dur / seg)).look(px, py, pz, nx, ny, nz).cam(cx, cy, cz, cx, cy, cz).shake(shake);
+            if (seg > 1) h.linear();
+            if (!(first && i == 1)) h.cont();
+            s.add(h); px = nx; py = ny; pz = nz;
+        }
+    }
+
+    private static double fx(double yaw) { return -Math.sin(Math.toRadians(yaw)); }
+    private static double fz(double yaw) { return Math.cos(Math.toRadians(yaw)); }
+
+    /** Scene 1 (310 ticks). p = player's eye, yaw = where the player looks, (dx,dz) = flight direction of the whale pass. Third person on the player, sky shadow, search, whale seen assembling, title, hand-back. */
+    public static SceneScript intro(double px, double py, double pz, double yaw, double dx, double dz) {
+        double fx = fx(yaw), fz = fz(yaw), rx = -fz, rz = fx;                 // right-hand vector (horizontal)
+        double dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
+        double sx = -dz, sz = dx;                                            // side of the flight path
+        SceneScript s = new SceneScript();
+        s.add(new Shot(60).cam(px + fx * 5.5 + rx * 3.0, py + 0.7, pz + fz * 5.5 + rz * 3.0, px + fx * 4.2 - rx * 1.5, py + 0.9, pz + fz * 4.2 - rz * 1.5).look(px, py - 0.15, pz, px, py - 0.05, pz).shake(0.10F).fade(0.6F, 0F));       // reaction, third person
+        double c1x = px + fx * 4.2 - rx * 1.5, c1y = py + 0.9, c1z = pz + fz * 4.2 - rz * 1.5;                                                                              // where the reaction shot ends
+        double ul = Math.max(1.0E-3, Math.hypot(px - c1x, pz - c1z)), skx = c1x + (px - c1x) / ul * 40, sky = c1y + 55, skz = c1z + (pz - c1z) / ul * 40;      // straight up the line of sight: no swing through the zenith
+        pan(s, c1x, c1y, c1z, new double[] { px, py - 0.05, pz }, new double[] { skx, sky, skz }, 40, 0.18F, false);                                      // sky shadow
+        s.add(new Shot(100).rel().cam(0, 0, 0, sx * 62, 14, sz * 62).cont().look(skx, sky, skz, 0, 0, 0).shake(0.08F));                                         // searches the source
+        s.add(new Shot(70).rel().cam(sx * 62, 14, sz * 62, sx * 72, 18, sz * 72).look(0, 0, 0, dx * 6, 2, dz * 6).shake(0.04F));                                                      // wide: the whole body
+        s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
+        s.title(TITLE, "", 200, 70);
+        return s;
+    }
+
+    /** Scene 2a (110): the original stops, withdraws into the mist (rel wide) and fades; the view is handed back at the start of the silence. */
+    public static SceneScript withdraw(double wx, double wy, double wz, double px, double py, double pz) {
+        double dx = wx - px, dz = wz - pz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
+        SceneScript s = new SceneScript();
+        s.add(new Shot(80).rel().cam(-dx * 60 - dz * 25, 10, -dz * 60 + dx * 25, -dx * 74 - dz * 30, 16, -dz * 74 + dx * 30).look(0, 0, 0, 0, 3, 0).shake(0.05F));
+        s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
+        return s;
+    }
+
+    /** Scene 3 (30% reveal, 260): follow a retiring clone, the sky, the original high up, close on the head, and the eye. rel shots use the single remaining whale. */
+    public static SceneScript reveal(double cx, double cy, double cz, double cdx, double cdz, double px, double py, double pz,
+                                     double wyaw, double hx, double hy, double hz, double ex, double ey, double ez) {
+        double cl = Math.max(1.0E-3, Math.hypot(cdx, cdz)); cdx /= cl; cdz /= cl;
+        double wfx = fx(wyaw), wfz = fz(wyaw), wrx = -wfz, wrz = wfx;
+        SceneScript s = new SceneScript();
+        s.add(new Shot(60).cam(cx - cdx * 34 - cdz * 14, cy + 9, cz - cdz * 34 + cdx * 14, cx - cdx * 20 - cdz * 18, cy + 11, cz - cdz * 20 + cdx * 18).look(cx, cy, cz, cx + cdx * 40, cy + 2, cz + cdz * 40).shake(0.06F));
+        s.add(new Shot(40).cam(0, 0, 0, px - wfx * 2, py - 0.3, pz - wfz * 2).cont().look(cx + cdx * 40, cy + 2, cz + cdz * 40, px, py + 90, pz).shake(0.12F));              // to the sky
+        s.add(new Shot(55).rel().cam(0, 0, 0, wrx * 70 - wfx * 30, 6, wrz * 70 - wfz * 30).cont().look(px, py + 90, pz, 0, 0, 0).shake(0.1F));                              // the original above the fog
+        s.add(new Shot(65).rel().cam(0, 0, 0, hx + wfx * 30 + wrx * 16, hy + 8, hz + wfz * 30 + wrz * 16).cont().look(0, 0, 0, hx, hy, hz).shake(0.07F));                  // closing on the head
+        s.add(new Shot(40).rel().cam(0, 0, 0, ex + wfx * 14 + wrx * 10, ey + 3, ez + wfz * 14 + wrz * 10).cont().look(0, 0, 0, ex, ey, ez).shake(0.05F));                   // the eye
+        return s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
+    }
+
+    /** Eye strike (variant 0 = ranged, 1 = melee, 2 = assisted at the timeout; 100 ticks): impact at the eye, violent reaction, hand-back. e = eye (world), rel to the whale. */
+    public static SceneScript eyeHit(int variant, double wx, double wy, double wz, double ex, double ey, double ez, double wyaw, double px, double py, double pz) {
+        // 1) over the attacker's shoulder: the shot (trail of particles) travels to the eye; 2) push-in on the eye at the moment of impact; 3) reaction + wound; 4) hand-back. Shots 1-2 are absolute: the whale hovers still until tick 40 (WhaleFinale.steer).
+        double wfx = fx(wyaw), wfz = fz(wyaw), wrx = -wfz, wrz = wfx;
+        double ox = ex - wx, oy = ey - wy, oz = ez - wz;
+        double dx = ex - px, dz = ez - pz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
+        double sx = -dz, sz = dx, d = variant == 1 ? 9 : 16;
+        int dB = (int) Math.max(40, Math.min(90, Math.hypot(ex - px, ez - pz) / 1.9));        // the push-in covers the distance at <= ~2.9 blocks/tick (smoothstep peak)
+        SceneScript s = new SceneScript();
+        s.add(new Shot(30).cam(px - dx * 3 + sx * 1.6, py + 1.0, pz - dz * 3 + sz * 1.6, px - dx * 4 + sx * 2.4, py + 1.4, pz - dz * 4 + sz * 2.4).look(ex, ey, ez, ex, ey, ez).shake(0.1F));            // attacker in the foreground, eye in the distance
+        s.add(new Shot(dB).cam(0, 0, 0, ex - dx * 14 + sx * 8, ey + 2.0, ez - dz * 14 + sz * 8).cont().look(0, 0, 0, ex, ey, ez).shake(0.25F));                                                // impact close-up
+        s.add(new Shot(34).rel().cam(0, 0, 0, ex - dx * 17 + sx * 13 - wx, ey + 4.0 - wy, ez - dz * 17 + sz * 13 - wz).cont().look(ox, oy, oz, ox, oy - 2, oz).shake(variant == 1 ? 0.7F : 0.5F));   // reaction, the wound (the camera only drifts on its own side: it never crosses the head)
+        s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
+        return s;
+    }
+
+    /** Wounded transformation (150): the whale pulls away, the wounded eye, writhing, full body. */
+    public static SceneScript wounded(double wyaw, double ex, double ey, double ez, double wx, double wy, double wz) {
+        double wfx = fx(wyaw), wfz = fz(wyaw), wrx = -wfz, wrz = wfx, ox = ex - wx, oy = ey - wy, oz = ez - wz;
+        SceneScript s = new SceneScript();
+        s.add(new Shot(50).rel().cam(ox + wfx * 20 + wrx * 12, oy + 4, oz + wfz * 20 + wrz * 12, ox + wfx * 16 + wrx * 10, oy + 3, oz + wfz * 16 + wrz * 10).look(ox, oy, oz, ox, oy, oz).shake(0.35F));
+        s.add(new Shot(60).rel().cam(0, 0, 0, wrx * 85 - wfx * 20, 14, wrz * 85 - wfz * 20).cont().look(ox, oy, oz, 0, 0, 0).shake(0.15F));
+        s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
+        return s;
+    }
+
+    /** Interior transition (120): the whale approaches, opens its mouth, the camera goes in and fades to black. Mouth point m = in front of the head (world). */
+    public static SceneScript swallow(double wyaw, double wx, double wy, double wz, double mx, double my, double mz) {
+        // Sequence (190): 1) the whale descends on the player, 2) mouth open, the player in front of it, 3) it takes the player, 4) the camera goes into the mouth while the screen goes black, 5) black hold (interior sounds are played by the server). The black fully covers the camera before it crosses the head, so the inside is never revealed.
+        double wfx = fx(wyaw), wfz = fz(wyaw), wrx = -wfz, wrz = wfx, ox = mx - wx, oy = my - wy, oz = mz - wz;
+        SceneScript s = new SceneScript();
+        s.add(new Shot(45).rel().cam(ox + wfx * 36 + wrx * 6, oy + 7, oz + wfz * 36 + wrz * 6, ox + wfx * 28 + wrx * 6, oy + 4, oz + wfz * 28 + wrz * 6).look(ox, oy + 1, oz, ox, oy, oz).shake(0.1F));      // ahead of the player, the whale comes down
+        s.add(new Shot(40).rel().cam(0, 0, 0, ox + wfx * 20 + wrx * 7, oy + 2, oz + wfz * 20 + wrz * 7).cont().look(ox, oy + 1, oz, ox + wfx * 10, oy, oz + wfz * 10).shake(0.15F));                         // open mouth, the player in front
+        s.add(new Shot(35).rel().cam(0, 0, 0, ox + wfx * 10 + wrx * 3, oy + 1.5, oz + wfz * 10 + wrz * 3).cont().look(0, 0, 0, ox + wfx * 5, oy, oz + wfz * 5).fade(0F, 0.15F).shake(0.3F));                 // it takes the player
+        s.add(new Shot(40).rel().cam(0, 0, 0, ox + wfx * 3, oy + 0.5, oz + wfz * 3).cont().look(0, 0, 0, ox - wfx * 12, oy, oz - wfz * 12).fade(0.15F, 1F).shake(0.35F));                                    // into the mouth, progressive black
+        s.add(new Shot(30).rel().cam(ox + wfx * 3, oy + 0.5, oz + wfz * 3, ox + wfx * 3, oy + 0.5, oz + wfz * 3).look(ox - wfx * 12, oy, oz - wfz * 12, ox - wfx * 12, oy, oz - wfz * 12).fade(1F, 1F));       // black hold (camera stays OUTSIDE the head: never crosses the model)
+        return s;
+    }
+
+    /** Expulsion (150): fade in from black on the open mouth, the player is thrown out, the camera cuts to the landing zone and watches the fall, hand-back. m = mouth (world), l = landing (world). */
+    public static SceneScript expulsion(double wyaw, double wx, double wy, double wz, double mx, double my, double mz, double lx, double ly, double lz) {
+        double wfx = fx(wyaw), wfz = fz(wyaw), wrx = -wfz, wrz = wfx, ox = mx - wx, oy = my - wy, oz = mz - wz;
+        double dx = lx - mx, dz = lz - mz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
+        double sx = -dz, sz = dx;
+        SceneScript s = new SceneScript();
+        s.add(new Shot(25).rel().cam(ox + wfx * 22 + wrx * 12, oy + 3, oz + wfz * 22 + wrz * 12, ox + wfx * 20 + wrx * 11, oy + 3, oz + wfz * 20 + wrz * 11).look(ox, oy, oz, ox, oy, oz).fade(1F, 0F).shake(0.5F));
+        s.add(new Shot(30).rel().cam(0, 0, 0, ox + wfx * 34 + wrx * 22, oy + 8, oz + wfz * 34 + wrz * 22).cont().look(ox, oy, oz, ox + wfx * 6, oy - 4, oz + wfz * 6).shake(0.3F));
+        s.add(new Shot(55).cam(lx + sx * 16 - dx * 6, ly + 4, lz + sz * 16 - dz * 6, lx + sx * 11 - dx * 4, ly + 3, lz + sz * 11 - dz * 4).look(lx, ly + 45, lz, lx, ly + 3, lz).shake(0.1F));
+        s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
+        return s;
+    }
+
+    /** Interior tour (fade in from black; chamber points are world coordinates): valves in turn, the core hidden, hand-back. */
+    public static SceneScript interior(double px, double py, double pz, double[][] valves, double cx, double cy, double cz) {
+        SceneScript s = new SceneScript();
+        double ex = px, ey = py + 1.0, ez = pz;                                  // fixed camera at the player's head height, a little above
+        double yaw = SceneScript.yawTo(valves[0][0] - px, valves[0][2] - pz);
+        double[] start = { px - Math.sin(Math.toRadians(yaw + 70)) * 8, ey, pz + Math.cos(Math.toRadians(yaw + 70)) * 8 };
+        s.add(new Shot(12).cam(ex, ey, ez, ex, ey, ez).look(start[0], start[1], start[2], start[0], start[1], start[2]).fade(1F, 0F));         // opens from black
+        double[] cur = start;
+        for (double[] v : valves) { pan(s, ex, ey, ez, cur, new double[] { v[0], v[1], v[2] }, 54, 0.05F, false); s.add(new Shot(14).cam(ex, ey, ez, ex, ey, ez).look(v[0], v[1], v[2], v[0], v[1], v[2])); cur = new double[] { v[0], v[1], v[2] }; }
+        pan(s, ex, ey, ez, cur, new double[] { cx, cy + 3, cz }, 40, 0.08F, false);                                                           // the core stays hidden: a glance
+        s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
+        return s;
+    }
+
+    /** One valve breaking (45): over-the-shoulder look at the valve, strong shake, hand-back. */
+    public static SceneScript valve(double px, double py, double pz, double vx, double vy, double vz) {
+        double[] sh = shoulder(px, py, pz, vx, vz);
+        double dx = vx - px, dz = vz - pz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
+        SceneScript s = new SceneScript();
+        s.add(new Shot(28).cam(sh[0], sh[1], sh[2], px - dx * 5 - dz * 3, py + 2.2, pz - dz * 5 + dx * 3).look(px + (vx - px) * 0.5, py + 1, pz + (vz - pz) * 0.5, vx, vy, vz).shake(0.5F));
+        s.add(new Shot(36).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
+        return s;
+    }
+
+    /** Third valve (110): centre of the chamber, core exposed, internal roar. */
+    public static SceneScript coreExposed(double px, double py, double pz, double cx, double cy, double cz) {
+        double dx = px - cx, dz = pz - cz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
+        double[] sh = shoulder(px, py, pz, cx, cz);
+        SceneScript s = new SceneScript();
+        s.add(new Shot(30).cam(sh[0], sh[1], sh[2], cx + dx * 26, cy + 8, cz + dz * 26).look(sh[3], sh[4], sh[5], cx, cy, cz).shake(0.25F));
+        s.add(new Shot(50).cam(0, 0, 0, cx + dx * 15, cy + 5, cz + dz * 15).cont().look(0, 0, 0, cx, cy, cz).shake(0.35F));
+        s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
+        return s;
+    }
+
+    /** Stomach cut (120 ticks, fits EXIT_LEN): shoulder view of the weak zone, close-up of the slash (t 25-45), the stomach tearing open with the whale convulsing (t 45-70), fade to black. Camera stays inside the chamber (it never looks at the tree). */
+    public static SceneScript coreDown(double px, double py, double pz, double cx, double cy, double cz) {
+        double dx = px - cx, dz = pz - cz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
+        double sx = -dz, sz = dx;
+        double[] sh = shoulder(px, py, pz, cx, cz);
+        SceneScript s = new SceneScript();
+        s.add(new Shot(25).cam(sh[0], sh[1], sh[2], cx + dx * 12 + sx * 4, cy + 3, cz + dz * 12 + sz * 4).look(sh[3], sh[4], sh[5], cx, cy, cz).shake(0.2F));
+        s.add(new Shot(20).cam(0, 0, 0, cx + dx * 7 + sx * 3, cy + 2, cz + dz * 7 + sz * 3).cont().look(0, 0, 0, cx, cy, cz).shake(0.45F));
+        s.add(new Shot(25).cam(0, 0, 0, cx + dx * 11 - sx * 4, cy + 4, cz + dz * 11 - sz * 4).cont().look(0, 0, 0, cx, cy + 1, cz).shake(0.9F));
+        s.add(new Shot(50).cam(0, 0, 0, cx + dx * 16, cy + 6, cz + dz * 16).cont().look(0, 0, 0, cx, cy, cz).fade(0F, 1F).shake(0.6F));
+        return s;
+    }
+
+    /** Tree arrival (180; fade in from black): tree and whale framed wide, the base, the wedge, hand-back. t = tree base, top = crown. */
+    public static SceneScript treeIntro(double tx, double ty, double tz, double topY, double wx, double wy, double wz, double px, double py, double pz) {
+        double mx = (tx + wx) / 2, mz = (tz + wz) / 2, dx = wx - tx, dz = wz - tz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
+        double sx = -dz, sz = dx, midY = (ty + topY) / 2;
+        SceneScript s = new SceneScript();
+        s.add(new Shot(70).cam(mx + sx * 150, midY + 30, mz + sz * 150, mx + sx * 130, midY + 25, mz + sz * 130).look(mx, midY, mz, mx, midY, mz).fade(1F, 0F).shake(0.04F));
+        s.add(new Shot(70).cam(0, 0, 0, tx + sx * 16, ty + 6, tz + sz * 16).cont().look(0, 0, 0, tx, ty + 3, tz).shake(0.05F));
+        s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
+        return s;
+    }
+
+    /** Wedge placement (90): close on the base where the wedge glows, tree vibrates, the whale reacts in the background, back to the player. */
+    public static SceneScript wedge(double tx, double ty, double tz, double px, double py, double pz, double wx, double wy, double wz) {
+        double dx = px - tx, dz = pz - tz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
+        SceneScript s = new SceneScript();
+        double[] sh = shoulder(px, py, pz, tx, tz);
+        s.add(new Shot(40).cam(sh[0], sh[1], sh[2], tx + dx * 7, ty + 2.5, tz + dz * 7).look(sh[3], sh[4], sh[5], tx, ty + 1.5, tz).shake(0.15F));
+        pan(s, tx + dx * 7, ty + 2.5, tz + dz * 7, new double[] { tx, ty + 1.5, tz }, new double[] { (tx + wx) / 2, (ty + wy) / 2 + 20, (tz + wz) / 2 }, 36, 0.2F, false);      // the view goes up to the whale reacting (fixed camera, constant-speed pan)
+        s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
+        return s;
+    }
+
+    /** One QTE round reaction (20): quick, readable shot of the vibrating base; intensity 0..1 raises the shake. The player keeps control (not locked). */
+    public static SceneScript qteRound(double tx, double ty, double tz, double px, double py, double pz, float intensity) {
+        double dx = px - tx, dz = pz - tz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
+        SceneScript s = new SceneScript();
+        double[] sh = shoulder(px, py, pz, tx, tz);
+        s.add(new Shot(12).cam(sh[0], sh[1], sh[2], tx + dx * 18, ty + 8, tz + dz * 18).look(sh[3], sh[4], sh[5], tx, ty + 10, tz).shake(0.15F + 0.35F * intensity));
+        s.add(new Shot(24).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
+        return s;
+    }
+
+    /** End of the QTE: silence, the camera pulls back to the whole tree (90). */
+    public static SceneScript qtePullback(double tx, double ty, double tz, double topY, double px, double py, double pz) {
+        double dx = px - tx, dz = pz - tz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
+        double midY = (ty + topY) / 2;
+        SceneScript s = new SceneScript();
+        double[] sh = shoulder(px, py, pz, tx, tz);
+        s.add(new Shot(70).cam(sh[0], sh[1], sh[2], tx + dx * 120, midY, tz + dz * 120).look(sh[3], sh[4], sh[5], tx, midY + 10, tz).shake(0.1F));
+        s.add(new Shot(20).cam(0, 0, 0, tx + dx * 130, midY + 8, tz + dz * 130).cont().look(0, 0, 0, tx, midY + 10, tz).shake(0.06F));
+        return s;
+    }
+
+    /** Tree fall (590 total): base, rise along the trunk, wide with the whale, impact on the whale, the whale falls, the stump, hand-back. */
+    public static SceneScript treeFall(double tx, double ty, double tz, double topY, double wx, double wy, double wz, double px, double py, double pz) {
+        // 12 beats (~720 ticks). The server starts the collapse at tick FALL_DELAY (140) so beats 1-4 show the cut point / resonance / roots before anything falls. Wide shots are placed to the SIDE (perpendicular to the player-tree line) so the whole trajectory is in frame; none points at the sky only.
+        double dx = px - tx, dz = pz - tz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
+        double sx = -dz, sz = dx, mx = (tx + wx) / 2, mz = (tz + wz) / 2, midY = (ty + topY) / 2;
+        double wdx = wx - tx, wdz = wz - tz, wl = Math.max(1.0E-3, Math.hypot(wdx, wdz)); wdx /= wl; wdz /= wl;
+        SceneScript s = new SceneScript();
+        s.add(new Shot(50).cam(tx + dx * 9 + sx * 3, ty + 3, tz + dz * 9 + sz * 3, tx + dx * 8 + sx * 3.5, ty + 3.5, tz + dz * 8 + sz * 3.5).look(tx, ty + 4, tz, tx, ty + 5, tz).shake(0.3F));                     // 1 close-up of the cut point
+        s.add(new Shot(40).cam(0, 0, 0, tx + dx * 6 + sx * 2, ty + 3, tz + dz * 6 + sz * 2).cont().look(0, 0, 0, tx, ty + 6, tz).shake(0.6F));                                                             // 2 resonance
+        s.add(new Shot(50).cam(0, 0, 0, tx + dx * 24 + sx * 16, ty + 2, tz + dz * 24 + sz * 16).cont().look(0, 0, 0, tx, ty + 8, tz).shake(0.45F));                                                        // 3 trunk detaching, roots
+        s.add(new Shot(80).cam(0, 0, 0, tx + dx * 45 + sx * 34, midY, tz + dz * 45 + sz * 34).cont().look(0, 0, 0, tx, topY - 15, tz).shake(0.2F));                                                       // 4 the camera climbs the trunk
+        s.add(new Shot(70).cam(0, 0, 0, tx + sx * 125, midY + 20, tz + sz * 125).cont().look(0, 0, 0, tx, topY - 25, tz).shake(0.12F));                                                                   // 5 crown and branches begin to come down
+        s.add(new Shot(90).cam(0, 0, 0, mx + sx * 175, midY + 10, mz + sz * 175).cont().look(0, 0, 0, mx, midY - 10, mz).shake(0.08F));                                                                   // 6 the whole tree falling
+        s.add(new Shot(80).cam(0, 0, 0, wx + sx * 80 - wdx * 10, wy + 10, wz + sz * 80 - wdz * 10).cont().look(0, 0, 0, wx, wy, wz).shake(0.15F));                                                         // 7 the whale beneath it
+        s.add(new Shot(50).cam(0, 0, 0, wx + sx * 55, wy + 5, wz + sz * 55).cont().look(0, 0, 0, wx, wy, wz).shake(0.55F));                                                                                // 8 direct impact
+        s.add(new Shot(50).cam(0, 0, 0, wx + sx * 38, wy + 3, wz + sz * 38).cont().look(0, 0, 0, wx, wy, wz).shake(0.25F));                                                                                // 9 final reaction
+        s.add(new Shot(80).cam(0, 0, 0, tx + 82 + (sz < 0 ? 1 : -1) * 0, ty + 40, tz + 22 - 135).cont().look(0, 0, 0, tx + 82, ty + 14, tz + 22).shake(0.05F));      // (10) wide side view of the FELLED TREE replica (map.FinaleReplica: manifest rotated, +12..+150 east of the axis, 22 to the side) with the block whale under it                                                                      // 10 the fallen tree over the whale
+        s.add(new Shot(80).cam(0, 0, 0, tx + dx * 60 + sx * 40, ty + 25, tz + dz * 60 + sz * 40).cont().look(0, 0, 0, tx, ty + 8, tz).shake(0.03F));                                                       // 11 the stump, the battlefield afterwards
+        s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());                                                                                                                                         // 12 hand back
+        return s;
+    }
+}

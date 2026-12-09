@@ -1,0 +1,591 @@
+[
+ {
+  "event": "mabeast.wolgarm.ambient",
+  "file": "sounds/mabeast/wolgarm_ambient_1.ogg",
+  "seconds": 1.25,
+  "peak_db": -10.0,
+  "rms_db": -24.0,
+  "description": "Exhalacion profunda con un gruñido grave debajo"
+ },
+ {
+  "event": "mabeast.wolgarm.ambient",
+  "file": "sounds/mabeast/wolgarm_ambient_2.ogg",
+  "seconds": 1.05,
+  "peak_db": -8.800000190734863,
+  "rms_db": -24.0,
+  "description": "Dos resoplidos cortos y un retumbo de pecho"
+ },
+ {
+  "event": "mabeast.wolgarm.ambient",
+  "file": "sounds/mabeast/wolgarm_ambient_3.ogg",
+  "seconds": 0.85,
+  "peak_db": -14.5,
+  "rms_db": -24.0,
+  "description": "Quejido gutural corto con aire"
+ },
+ {
+  "event": "mabeast.wolgarm.growl",
+  "file": "sounds/mabeast/wolgarm_growl_1.ogg",
+  "seconds": 1.5,
+  "peak_db": -7.5,
+  "rms_db": -19.0,
+  "description": "Gruñido de amenaza sostenido, aspero, con capa oscura grave"
+ },
+ {
+  "event": "mabeast.wolgarm.growl",
+  "file": "sounds/mabeast/wolgarm_growl_2.ogg",
+  "seconds": 1.9,
+  "peak_db": -7.199999809265137,
+  "rms_db": -19.0,
+  "description": "Gruñido largo y mas rugoso"
+ },
+ {
+  "event": "mabeast.wolgarm.growl",
+  "file": "sounds/mabeast/wolgarm_growl_3.ogg",
+  "seconds": 1.2,
+  "peak_db": -8.199999809265137,
+  "rms_db": -19.0,
+  "description": "Gruñido corto y tenso"
+ },
+ {
+  "event": "mabeast.wolgarm.howl",
+  "file": "sounds/mabeast/wolgarm_howl_1.ogg",
+  "seconds": 2.4,
+  "peak_db": -11.899999618530273,
+  "rms_db": -20.0,
+  "description": "Aullido de manada: sube, sostiene con vibrato y se quiebra"
+ },
+ {
+  "event": "mabeast.wolgarm.howl",
+  "file": "sounds/mabeast/wolgarm_howl_2.ogg",
+  "seconds": 2.9,
+  "peak_db": -11.800000190734863,
+  "rms_db": -20.0,
+  "description": "Aullido largo y mas grave"
+ },
+ {
+  "event": "mabeast.wolgarm.howl",
+  "file": "sounds/mabeast/wolgarm_howl_3.ogg",
+  "seconds": 1.9,
+  "peak_db": -13.600000381469727,
+  "rms_db": -20.0,
+  "description": "Aullido corto, de llamada"
+ },
+ {
+  "event": "mabeast.wolgarm.attack",
+  "file": "sounds/mabeast/wolgarm_attack_1.ogg",
+  "seconds": 0.42,
+  "peak_db": -5.400000095367432,
+  "rms_db": -17.0,
+  "description": "Mordisco: chasquido de mandibula y ladrido gutural"
+ },
+ {
+  "event": "mabeast.wolgarm.attack",
+  "file": "sounds/mabeast/wolgarm_attack_2.ogg",
+  "seconds": 0.42,
+  "peak_db": -5.900000095367432,
+  "rms_db": -17.0,
+  "description": "Mordisco, variante"
+ },
+ {
+  "event": "mabeast.wolgarm.attack",
+  "file": "sounds/mabeast/wolgarm_attack_3.ogg",
+  "seconds": 0.42,
+  "peak_db": -5.599999904632568,
+  "rms_db": -17.0,
+  "description": "Mordisco, variante"
+ },
+ {
+  "event": "mabeast.wolgarm.hurt",
+  "file": "sounds/mabeast/wolgarm_hurt_1.ogg",
+  "seconds": 0.4,
+  "peak_db": -6.0,
+  "rms_db": -19.0,
+  "description": "Aullido de dolor agudo y roto"
+ },
+ {
+  "event": "mabeast.wolgarm.hurt",
+  "file": "sounds/mabeast/wolgarm_hurt_2.ogg",
+  "seconds": 0.4,
+  "peak_db": -9.100000381469727,
+  "rms_db": -19.0,
+  "description": "Aullido de dolor, variante"
+ },
+ {
+  "event": "mabeast.wolgarm.hurt",
+  "file": "sounds/mabeast/wolgarm_hurt_3.ogg",
+  "seconds": 0.4,
+  "peak_db": -7.599999904632568,
+  "rms_db": -19.0,
+  "description": "Aullido de dolor, variante"
+ },
+ {
+  "event": "mabeast.wolgarm.death",
+  "file": "sounds/mabeast/wolgarm_death_1.ogg",
+  "seconds": 2.15,
+  "peak_db": -9.899999618530273,
+  "rms_db": -20.0,
+  "description": "Lamento que cae en tono, la voz se rompe y queda un ultimo aliento"
+ },
+ {
+  "event": "mabeast.wolgarm.death",
+  "file": "sounds/mabeast/wolgarm_death_2.ogg",
+  "seconds": 1.85,
+  "peak_db": -10.899999618530273,
+  "rms_db": -20.0,
+  "description": "Lamento mas corto"
+ },
+ {
+  "event": "mabeast.rat.ambient",
+  "file": "sounds/mabeast/rat_ambient_1.ogg",
+  "seconds": 0.14,
+  "peak_db": -16.100000381469727,
+  "rms_db": -23.0,
+  "description": "Chillido corto con vibrato rapido"
+ },
+ {
+  "event": "mabeast.rat.ambient",
+  "file": "sounds/mabeast/rat_ambient_2.ogg",
+  "seconds": 0.34,
+  "peak_db": -14.699999809265137,
+  "rms_db": -21.0,
+  "description": "Graznido seco y nasal"
+ },
+ {
+  "event": "mabeast.rat.ambient",
+  "file": "sounds/mabeast/rat_ambient_3.ogg",
+  "seconds": 0.42,
+  "peak_db": -17.399999618530273,
+  "rms_db": -23.0,
+  "description": "Trino ascendente de curiosidad"
+ },
+ {
+  "event": "mabeast.rat.ambient",
+  "file": "sounds/mabeast/rat_ambient_4.ogg",
+  "seconds": 0.11,
+  "peak_db": -15.899999618530273,
+  "rms_db": -23.0,
+  "description": "Chillido muy agudo y breve"
+ },
+ {
+  "event": "mabeast.rat.alert",
+  "file": "sounds/mabeast/rat_alert_1.ogg",
+  "seconds": 0.5,
+  "peak_db": -10.5,
+  "rms_db": -21.0,
+  "description": "Tres chillidos secos ascendentes"
+ },
+ {
+  "event": "mabeast.rat.alert",
+  "file": "sounds/mabeast/rat_alert_2.ogg",
+  "seconds": 0.46,
+  "peak_db": -10.899999618530273,
+  "rms_db": -21.0,
+  "description": "Tres chillidos, variante"
+ },
+ {
+  "event": "mabeast.rat.flap",
+  "file": "sounds/mabeast/rat_flap_1.ogg",
+  "seconds": 0.34,
+  "peak_db": -13.5,
+  "rms_db": -27.0,
+  "description": "Dos aleteos de membrana de cuero"
+ },
+ {
+  "event": "mabeast.rat.flap",
+  "file": "sounds/mabeast/rat_flap_2.ogg",
+  "seconds": 0.42,
+  "peak_db": -14.100000381469727,
+  "rms_db": -27.0,
+  "description": "Tres aleteos rapidos"
+ },
+ {
+  "event": "mabeast.rat.takeoff",
+  "file": "sounds/mabeast/rat_takeoff_1.ogg",
+  "seconds": 0.7,
+  "peak_db": -12.0,
+  "rms_db": -24.0,
+  "description": "Despegue: aleteos que se aceleran y un chillido"
+ },
+ {
+  "event": "mabeast.rat.hurt",
+  "file": "sounds/mabeast/rat_hurt_1.ogg",
+  "seconds": 0.2,
+  "peak_db": -12.5,
+  "rms_db": -20.0,
+  "description": "Chillido agudo de dolor"
+ },
+ {
+  "event": "mabeast.rat.hurt",
+  "file": "sounds/mabeast/rat_hurt_2.ogg",
+  "seconds": 0.2,
+  "peak_db": -12.399999618530273,
+  "rms_db": -20.0,
+  "description": "Chillido de dolor, variante"
+ },
+ {
+  "event": "mabeast.rat.death",
+  "file": "sounds/mabeast/rat_death_1.ogg",
+  "seconds": 0.95,
+  "peak_db": -10.0,
+  "rms_db": -21.0,
+  "description": "Chillido que cae en tono con temblor y aleteo final"
+ },
+ {
+  "event": "mabeast.wagpig.ambient",
+  "file": "sounds/mabeast/wagpig_ambient_1.ogg",
+  "seconds": 1.7,
+  "peak_db": -8.399999618530273,
+  "rms_db": -23.0,
+  "description": "Respiracion profunda y pesada con rastro de flema"
+ },
+ {
+  "event": "mabeast.wagpig.ambient",
+  "file": "sounds/mabeast/wagpig_ambient_2.ogg",
+  "seconds": 0.36,
+  "peak_db": -6.5,
+  "rms_db": -20.0,
+  "description": "Resoplido nasal"
+ },
+ {
+  "event": "mabeast.wagpig.ambient",
+  "file": "sounds/mabeast/wagpig_ambient_3.ogg",
+  "seconds": 0.55,
+  "peak_db": -9.100000381469727,
+  "rms_db": -19.0,
+  "description": "Gruñido grave corto"
+ },
+ {
+  "event": "mabeast.wagpig.warn",
+  "file": "sounds/mabeast/wagpig_warn_1.ogg",
+  "seconds": 1.45,
+  "peak_db": -6.400000095367432,
+  "rms_db": -17.0,
+  "description": "Advertencia: resoplido y gruñido largo y rugoso"
+ },
+ {
+  "event": "mabeast.wagpig.warn",
+  "file": "sounds/mabeast/wagpig_warn_2.ogg",
+  "seconds": 1.2,
+  "peak_db": -6.300000190734863,
+  "rms_db": -17.0,
+  "description": "Advertencia, mas corta"
+ },
+ {
+  "event": "mabeast.wagpig.charge",
+  "file": "sounds/mabeast/wagpig_charge_1.ogg",
+  "seconds": 0.9,
+  "peak_db": -4.900000095367432,
+  "rms_db": -17.0,
+  "description": "Embestida: rugido que sube y cascos golpeando"
+ },
+ {
+  "event": "mabeast.wagpig.charge",
+  "file": "sounds/mabeast/wagpig_charge_2.ogg",
+  "seconds": 0.9,
+  "peak_db": -5.5,
+  "rms_db": -17.0,
+  "description": "Embestida, variante"
+ },
+ {
+  "event": "mabeast.wagpig.impact",
+  "file": "sounds/mabeast/wagpig_impact_1.ogg",
+  "seconds": 0.6,
+  "peak_db": -2.4000000953674316,
+  "rms_db": -16.0,
+  "description": "Impacto: golpe sordo, crujido y gruñido"
+ },
+ {
+  "event": "mabeast.wagpig.impact",
+  "file": "sounds/mabeast/wagpig_impact_2.ogg",
+  "seconds": 0.6,
+  "peak_db": -3.0,
+  "rms_db": -16.0,
+  "description": "Impacto, variante"
+ },
+ {
+  "event": "mabeast.wagpig.hurt",
+  "file": "sounds/mabeast/wagpig_hurt_1.ogg",
+  "seconds": 0.5,
+  "peak_db": -9.5,
+  "rms_db": -17.0,
+  "description": "Gruñido de dolor aspero"
+ },
+ {
+  "event": "mabeast.wagpig.hurt",
+  "file": "sounds/mabeast/wagpig_hurt_2.ogg",
+  "seconds": 0.5,
+  "peak_db": -9.600000381469727,
+  "rms_db": -17.0,
+  "description": "Gruñido de dolor, variante"
+ },
+ {
+  "event": "mabeast.wagpig.death",
+  "file": "sounds/mabeast/wagpig_death_1.ogg",
+  "seconds": 2.3,
+  "peak_db": -8.399999618530273,
+  "rms_db": -18.0,
+  "description": "Gemido grave que se apaga, jadeo con flema y golpe final"
+ },
+ {
+  "event": "mabeast.wolgarm.step_walk",
+  "file": "sounds/mabeast/wolgarm_step_walk_1.ogg",
+  "seconds": 0.16,
+  "peak_db": -18.299999237060547,
+  "rms_db": -30.0,
+  "description": "Pisada suave de una pata acolchada con un roce de garra",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wolgarm.step_walk",
+  "file": "sounds/mabeast/wolgarm_step_walk_2.ogg",
+  "seconds": 0.16,
+  "peak_db": -18.799999237060547,
+  "rms_db": -30.0,
+  "description": "Pisada suave de una pata acolchada con un roce de garra",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wolgarm.step_walk",
+  "file": "sounds/mabeast/wolgarm_step_walk_3.ogg",
+  "seconds": 0.16,
+  "peak_db": -17.799999237060547,
+  "rms_db": -30.0,
+  "description": "Pisada suave de una pata acolchada con un roce de garra",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wolgarm.step_run",
+  "file": "sounds/mabeast/wolgarm_step_run_1.ogg",
+  "seconds": 0.2,
+  "peak_db": -10.800000190734863,
+  "rms_db": -26.0,
+  "description": "Pisada de carrera: golpe seco y arañazo de garras",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wolgarm.step_run",
+  "file": "sounds/mabeast/wolgarm_step_run_2.ogg",
+  "seconds": 0.2,
+  "peak_db": -10.600000381469727,
+  "rms_db": -26.0,
+  "description": "Pisada de carrera: golpe seco y arañazo de garras",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wolgarm.step_run",
+  "file": "sounds/mabeast/wolgarm_step_run_3.ogg",
+  "seconds": 0.2,
+  "peak_db": -11.300000190734863,
+  "rms_db": -26.0,
+  "description": "Pisada de carrera: golpe seco y arañazo de garras",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wolgarm.brush",
+  "file": "sounds/mabeast/wolgarm_brush_1.ogg",
+  "seconds": 0.33,
+  "peak_db": -12.100000381469727,
+  "rms_db": -30.0,
+  "description": "Roce del pelaje con vegetacion",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wolgarm.brush",
+  "file": "sounds/mabeast/wolgarm_brush_2.ogg",
+  "seconds": 0.37,
+  "peak_db": -12.600000381469727,
+  "rms_db": -30.0,
+  "description": "Roce del pelaje con vegetacion",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wolgarm.howl_answer",
+  "file": "sounds/mabeast/wolgarm_howl_answer_1.ogg",
+  "seconds": 1.6,
+  "peak_db": -12.800000190734863,
+  "rms_db": -20.0,
+  "description": "Respuesta de la manada: aullido mas corto y agudo",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wolgarm.howl_answer",
+  "file": "sounds/mabeast/wolgarm_howl_answer_2.ogg",
+  "seconds": 1.4,
+  "peak_db": -12.699999809265137,
+  "rms_db": -20.0,
+  "description": "Respuesta de la manada, variante",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wolgarm.howl_far",
+  "file": "sounds/mabeast/wolgarm_howl_far_1.ogg",
+  "seconds": 4.0,
+  "peak_db": -20.5,
+  "rms_db": -30.0,
+  "description": "Aullido lejano: apagado, con eco largo y fino",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wolgarm.howl_far",
+  "file": "sounds/mabeast/wolgarm_howl_far_2.ogg",
+  "seconds": 4.5,
+  "peak_db": -20.399999618530273,
+  "rms_db": -30.0,
+  "description": "Aullido lejano grave",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wolgarm.alert",
+  "file": "sounds/mabeast/wolgarm_alert_1.ogg",
+  "seconds": 0.64,
+  "peak_db": -6.900000095367432,
+  "rms_db": -18.0,
+  "description": "Gruñido-ladrido de advertencia al detectar una amenaza",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wolgarm.alert",
+  "file": "sounds/mabeast/wolgarm_alert_2.ogg",
+  "seconds": 0.66,
+  "peak_db": -7.099999904632568,
+  "rms_db": -18.0,
+  "description": "Advertencia, variante",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.rat.flap_fast",
+  "file": "sounds/mabeast/rat_flap_fast_1.ogg",
+  "seconds": 0.38,
+  "peak_db": -11.300000190734863,
+  "rms_db": -25.0,
+  "description": "Cinco aleteos muy rapidos (huida)",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.rat.flap_fast",
+  "file": "sounds/mabeast/rat_flap_fast_2.ogg",
+  "seconds": 0.38,
+  "peak_db": -10.600000381469727,
+  "rms_db": -25.0,
+  "description": "Aleteos rapidos, variante",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.rat.call",
+  "file": "sounds/mabeast/rat_call_1.ogg",
+  "seconds": 0.36,
+  "peak_db": -15.699999809265137,
+  "rms_db": -24.0,
+  "description": "Llamada a otras ratas: dos notas que suben",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.rat.call",
+  "file": "sounds/mabeast/rat_call_2.ogg",
+  "seconds": 0.36,
+  "peak_db": -15.600000381469727,
+  "rms_db": -24.0,
+  "description": "Llamada a otras ratas: dos notas que suben",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.rat.call",
+  "file": "sounds/mabeast/rat_call_3.ogg",
+  "seconds": 0.36,
+  "peak_db": -15.600000381469727,
+  "rms_db": -24.0,
+  "description": "Llamada a otras ratas: dos notas que suben",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.rat.reply",
+  "file": "sounds/mabeast/rat_reply_1.ogg",
+  "seconds": 0.36,
+  "peak_db": -15.899999618530273,
+  "rms_db": -24.0,
+  "description": "Respuesta: dos notas que bajan, mas graves",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.rat.reply",
+  "file": "sounds/mabeast/rat_reply_2.ogg",
+  "seconds": 0.36,
+  "peak_db": -15.800000190734863,
+  "rms_db": -24.0,
+  "description": "Respuesta: dos notas que bajan, mas graves",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wagpig.step",
+  "file": "sounds/mabeast/wagpig_step_1.ogg",
+  "seconds": 0.3,
+  "peak_db": -12.0,
+  "rms_db": -24.0,
+  "description": "Pisada pesada sobre el terreno",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wagpig.step",
+  "file": "sounds/mabeast/wagpig_step_2.ogg",
+  "seconds": 0.3,
+  "peak_db": -12.5,
+  "rms_db": -24.0,
+  "description": "Pisada pesada sobre el terreno",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wagpig.step",
+  "file": "sounds/mabeast/wagpig_step_3.ogg",
+  "seconds": 0.3,
+  "peak_db": -12.0,
+  "rms_db": -24.0,
+  "description": "Pisada pesada sobre el terreno",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wagpig.step_run",
+  "file": "sounds/mabeast/wagpig_step_run_1.ogg",
+  "seconds": 0.34,
+  "peak_db": -8.800000190734863,
+  "rms_db": -21.0,
+  "description": "Pisada de embestida: golpe sordo y crujido de piedra",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wagpig.step_run",
+  "file": "sounds/mabeast/wagpig_step_run_2.ogg",
+  "seconds": 0.34,
+  "peak_db": -7.5,
+  "rms_db": -21.0,
+  "description": "Pisada de embestida: golpe sordo y crujido de piedra",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wagpig.step_run",
+  "file": "sounds/mabeast/wagpig_step_run_3.ogg",
+  "seconds": 0.34,
+  "peak_db": -8.399999618530273,
+  "rms_db": -21.0,
+  "description": "Pisada de embestida: golpe sordo y crujido de piedra",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wagpig.alert",
+  "file": "sounds/mabeast/wagpig_alert_1.ogg",
+  "seconds": 0.8,
+  "peak_db": -6.699999809265137,
+  "rms_db": -19.0,
+  "description": "Resoplido y gruñido previo a la embestida",
+  "batch2": true
+ },
+ {
+  "event": "mabeast.wagpig.alert",
+  "file": "sounds/mabeast/wagpig_alert_2.ogg",
+  "seconds": 0.8,
+  "peak_db": -6.5,
+  "rms_db": -19.0,
+  "description": "Resoplido de amenaza, variante",
+  "batch2": true
+ }
+]

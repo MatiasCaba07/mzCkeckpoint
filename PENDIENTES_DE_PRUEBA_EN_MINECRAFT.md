@@ -1,0 +1,39 @@
+# PENDIENTES_DE_PRUEBA_EN_MINECRAFT.md — hacer en una COPIA del mundo
+1. **Entrada:** abrir `ReZero_ZeroCheckpoint` varias veces; no debe expulsar (NPE `RezeroMap.admin`). Ver logs `[mzcheckpoint]`.
+2. **Migraciones:** primera apertura → `world_init.properties migration=3`; segunda apertura no repite; cortar el juego en medio de la limpieza y reabrir: reanuda (`cleanup3.txt`, respaldo en `mzcheckpoint/`).
+3. **Estatua:** limpiada solo en X109..335 / Z-1350..-1111 / Y≥206; la copa del árbol intacta; command blocks desactivados (`/gamerule`).
+4. **Sala del colgante:** entrada este abierta siempre; puerta oeste (tumba) sellada hasta salir del jardín; al volver del jardín se abre solo para ese jugador y queda abierta tras reiniciar/morir (Return by Death no la revierte). Probar con 2 jugadores.
+5. **Entrar/salir del jardín** con el colgante, regreso, dignidad.
+6. **Árbol:** `/zeromap arbol estado`, luego `/zeromap arbol caer`: cae por capas, nada fuera de la caja; reiniciar a mitad y comprobar reanudación; al final los chunks dejan de estar forzados (`/forceload query`); no se puede repetir.
+7. **Ballena:** fases 60% y 30% con jugadores desconectándose/muriendo en transición; clones sin daño/recompensa/barra.
+8. **Mabestias/Culto:** nidos y campamentos solo en bosque; patrullas por `dirt_path`; no dentro de zonas protegidas (Santuario, aldea, árbol); conteo de entidades (`/zeromap info`), TPS con varios jugadores.
+9. **Compilar:** `gradlew clean build --stacktrace` y pegar errores.
+
+## Ballena fases 3-5 (hacer en COPIA del mundo; `/zeroleviathan finale estado` muestra el paso)
+10. **Compilar** primero (`gradlew clean build --stacktrace`) y pegar errores: APIs sin verificar listadas en INFORME_BALLENA.md.
+11. **30%**: clones desaparecen (ninguno queda: `/zeroleviathan info`), cámara presenta a la original; probar tres veces: (A) flecha/bola de nieve a la cabeza, (B) salto + golpe a la cabeza (en el suelo debe avisar), (C) no hacer nada 35 s → resolución asistida. Mismo resultado; no se repite; con 2 jugadores solo cuenta el primer golpe.
+12. **Fase herida**: textura sangrante, partículas en el ojo, ataques más rápidos, jinetes siguen funcionando. Reiniciar el servidor en 30% y en 20% exactos: la transición debe disparar sola.
+13. **20%**: fauces, construcción de la cámara en (270,250,-1230) sin tirones; todos los participantes entran; romper/colocar bloques adentro NO funciona; 3 válvulas (5 golpes c/u) → núcleo rojo → 24 golpes; contracción cada 15 s (agacharse evita el daño); morir dentro (respawn y reingreso), desconectarse y volver, reiniciar con núcleo expuesto, Return by Death dentro.
+14. **5%**: ballena inmune, expulsión a la base del árbol, Cuña recibida (una por jugador), tirarla al suelo y volver a recibirla, clic derecho en la base (dos jugadores a la vez: una sola ejecución), QTE (fallar a propósito → repite), caída por capas con la ballena encima, muerte de la ballena, tocón permanente (madera ≤Y79), cámara de cámara interior desmontada, `/forceload query` vacío, Cuña purgada de inventarios.
+15. Reiniciar el servidor en cada paso (EYE, ENTRY a mitad de construcción, INSIDE, TREE, QTE, FALL a mitad) y comprobar reanudación sin estados contradictorios.
+16. Rendimiento (TPS) durante la construcción del interior y la caída; paquetes de partículas del ojo.
+
+## Corrección final 2026-12-08
+17. Construir una cabaña de roble (madera y hojas) y un cofre dentro de la caja del árbol (X80..211, Z-1350..-1230) y provocar la caída: solo debe desaparecer el árbol; el tocón (madera Y<=79) queda; `/zeromap arbol estado`.
+18. Reiniciar el servidor a mitad de la caída: se reanuda sin borrar nada ajeno; `/forceload query` sin chunks forzados al terminar y tras apagar.
+19. Corromper `mzcheckpoint/whale_finale.txt` (borrarlo, truncarlo): debe aparecer RECOVERED en el log y seguir en el mismo paso; corromper también `whale_finale.bak`: MODO SEGURO (ballena inmune, nadie atrapado) y `/zeroleviathan finale recuperar INSIDE`.
+20. Quitar `great_tree.bin` del JAR de prueba: la caída no debe arrancar y la Ballena debe terminar sola con error en el log.
+
+## Cinemáticas (hacer en COPIA del mundo; `/zeroescenas probar <escena>` permite ver cada plano sin pelear)
+21. **Compilar** (`gradlew clean build --stacktrace`) y pegar errores: APIs nuevas sin verificar en COMPILAR_EN_PC.md.
+22. **Intro**: aviso lejano que corta, silencio, rugido; cámara 3ª persona con el modelo del jugador visible; sombra; la ballena se arma pieza por pieza sin parpadeo ni duplicado; título BALLENA BLANCA; regreso suave; el combate arranca. Con niebla 70% ¿se ve el ensamblado a 55 bloques? (si no, acercar `sx*62` en SceneBuilder.intro).
+23. **Clones**: retirada con cámara, silencio hasta t=80, siluetas, pistas (destello+retumbar) durante el combate; clones sin barra/daño/premio.
+24. **30%**: clones se desarman; cámara: clon → cielo → original → cabeza → ojo; ventana de 30 s empieza al terminar; variantes A/B/asistido (encuadre propio, mismo resultado).
+25. **Herida** (150 ticks) y **entrada** (tragada, negro) — ¿el interior se construye antes de 120 ticks? (si no, se ve un salto).
+26. **Interior**: recorrido de válvulas, plano por válvula, tercera válvula (110 ticks, núcleo), contracciones sin cámara.
+27. **Apagado del núcleo → árbol → Cuña → QTE** (cada ronda: reacción corta sin bloquear; fallar repite) → retroceso → caída (¿coinciden impacto y plano? ajustar FALL_MIN y duraciones).
+28. **Multijugador** (2+): cámara propia, una sola ballena; uno se desconecta en plena escena: nada se bloquea; entrar tarde: estado correcto; morir en escena: se libera el bloqueo; Return by Death sigue igual.
+29. `/zeroescenas saltar` y `global on`: sin cámara/título/bloqueo, mismas fases/vida/progreso.
+30. Sonidos: volumen y distancia (attenuation_distance en sounds.json), carácter de los rugidos; regenerar si no convencen.
+31. Cámara sin atravesar bloques en los planos cercanos (válvulas, base del árbol, interior); sin mareo (giros/velocidades).
+32. TPS durante escenas (partículas de pistas, sombras) y que los chunks forzados se liberen al terminar.

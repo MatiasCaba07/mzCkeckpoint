@@ -1,0 +1,712 @@
+## Optimización de recursos (2026-12-06)
+Ver `OPTIMIZACION_RECURSOS.md`: PNG recomprimidos sin pérdida (verificados píxel a píxel) y 57 OGG de Echidna recomprimidos (calidad 4); recursos del JAR 5,60 → 4,76 MB (−15,0 %). Mismos nombres y rutas, sin cambios de código. Sin compilar ni probar en Minecraft (`gradlew` no pudo ejecutarse); los OGG de Echidna no se escucharon.
+
+## Auditoría de limpieza (2026-12-06): no se eliminó ningún archivo
+Ver `AUDITORIA_LIMPIEZA.md` (nada con obsolescencia demostrada; los `demos/*.wav`, `previews/` y recursos de la Ballena quedan como dudosos o reservados) e `INSTALACION_DEL_MUNDO.md` (instalación real: `instalar_mundo.bat`, no hay `.ps1`). No hay JAR: `gradlew` no pudo ejecutarse.
+
+## Mapa Re:Zero, Etapa 5 (2026-12-06): barrera del mapa y limpieza; SIN COMPILAR NI PROBAR EN MINECRAFT
+- **Barrera (`BarrierService`, `MapZones`):** ya no está pausada. En mundos de mapa rodea la ruina de la tumba y la aldea: centro -306,-1159, radio 224, 64 pilares (esquina más lejana a 216; MapSim lo comprueba). Conserva cristales, comandos `/zerobarrier`, persistencia, efectos, Return by Death. Un pilar nunca se coloca sobre obras humanas (`MapGuard`). El spawn del mapa (-204,65,-642) queda fuera.
+- **Migración 3 (`MapCleanup`):** quita la ballena de bloques identificada por medición (46.424 bloques no-aire en Y>=206, X 109..335, Z -1350..-1111; el árbol se respeta) con respaldo previo en `mzcheckpoint/backup_migracion3_ballena.txt`, 2 chunks cada 2 ticks, reanudable; y apaga los bloques de comandos con la regla de juego. Solo al terminar se guarda `migration=3`.
+- **Ballena Gigante:** NO se modificó. `MapTreeFall.start(server)` queda listo; la Ballena no tiene una fase posterior a stage 6 (15 %) donde conectarlo sin inventar su guion: al decidir cuándo cae el árbol, llamar a esa función (o `/zeromap arbol caer`).
+- `gradlew clean build` no se pudo ejecutar (sin red). MapSim 35/35.
+
+## CORRECCIÓN URGENTE (2026-12-06): NullPointerException en `RezeroMap.admin` desconectaba al jugador al entrar
+- **Causa:** `RezeroMap.admin` (línea 46) hacía `s.getServer().isSingleplayer()`. Brigadier evalúa `requires` también al enviar el árbol de comandos al jugador que entra, con una fuente cuyo servidor es `null` → NPE → desconexión.
+- **Corrección:** `admin` ahora comprueba `getServer() != null` (mismo resultado en el resto de casos). `MapTreeFall` usa esa misma función. Mismo arreglo en los dos `admin` de `CultService` y `EcosystemService`, que también se usan en `requires`.
+- `decide` y `prepare` (inicialización del mundo) capturan cualquier error y lo registran: un fallo ahí ya no puede sacar al jugador. `world_init.properties` y la inicialización única no cambian. Return by Death no se tocó. No se borra ni se recrea ningún mundo.
+- **Build:** `gradlew clean build` NO se pudo ejecutar aquí (el wrapper no puede descargar Gradle: sin red). NO probado en Minecraft.
+
+## Mapa Re:Zero, Etapa 4 (2026-12-06): Mabeasts y Culto activos en el mapa; SIN COMPILAR NI PROBAR EN MINECRAFT
+- `EcosystemService` y `CultService` ya no están pausados en mundos de mapa. Zonas protegidas fijas (`map/MapZones`: Santuario y árbol medidos; mansión, capital, castillo, coliseo y Pléyades con radios estimados) más `map/MapGuard` (no construyen sobre bloques de obra humana).
+- Nidos y cuevas de Mabeasts solo en bosque/bosque oscuro/taiga. Campamentos del Culto solo en bosque/taiga/bosque oscuro. Las patrullas del Culto aparecen sobre caminos (`dirt_path`, que son el 1,3 % de la superficie del mapa) y marchan siguiendo el camino.
+- `RezeroMap`: la migración 2 y su guardado ya no pueden tumbar el servidor (se registran y se reintentan).
+- No hay construcciones antiguas de Atalaya/árbol que limpiar en mundos de mapa: nunca se construyeron ahí.
+- Pendiente real: barrera nueva y pueblo protegido, limpieza de la ballena de bloques y bloques de comandos del mapa, conectar la Ballena a `MapTreeFall.start`.
+
+## Mapa Re:Zero, Etapa 3 (2026-12-05): Gran Árbol del mapa como árbol principal; SIN COMPILAR NI PROBAR EN MINECRAFT
+Ver `ARBOL_MAPA.md`. Nuevo: `map/MapTreeFall` (caída persistente, comando `/zeromap arbol caer|estado`, entrypoint). Modificado: `LifausService.load` (sitio fijo en mundos de mapa; no cancela una caída en curso), `fabric.mod.json`. Falta conectar la fase final de la Ballena a `MapTreeFall.start`.
+
+## Mapa Re:Zero, Etapa 2B parcial (2026-12-05): sala del colgante y puerta de la tumba; SIN COMPILAR NI PROBAR EN MINECRAFT
+Ver `SANTUARIO_MAPA.md`.
+- Nuevo: `map/MapSanctuary` (geometría pura), `map/SanctuaryBuilder` (migración 2 con respaldo), `map/TombDoor` (puerta por jugador, entrypoint en `fabric.mod.json`).
+- Modificado: `RezeroMap` (migración 2), `MapRules` (MIGRATION=2), `StructureService.gardenGatePos`, `GardenService.leave` (una línea), `MapSim` (26 OK).
+- Pendiente: Santuario antiguo, árbol, barrera, limpieza, Mabeasts, Culto. `gradlew clean build` no ejecutado (sin red).
+
+## Mundo base Re:Zero, Etapa 2A (2026-12-05): plantilla de mundo; mod SIN COMPILAR NI PROBAR EN MINECRAFT
+Ver `MUNDO_BASE.md`.
+- Nuevo: `tools/.../WorldInstaller` (pack/install), `instalar_mundo.bat|sh`, `empaquetar_mundo.bat|sh`, `MUNDO_BASE.md`.
+- Modificado: `map/RezeroMap` (detecta `mzcheckpoint/template.json`, inicialización única con `world_init.properties`), `map/MapRules`, `MapSim`, `mzcheckpoint.mixins.json`, `MAPA_REZERO.md`.
+- Eliminado: importador de chunks (`ChunkMapRezeroMixin`, `MapSource`, `MapPack`, `ExportarMapa`, `exportar_mapa.bat`); ya no hay 310 MB en el jar.
+- Probado: MapSim 21 OK; paquete e instalación con el mapa real. NO hecho: Santuario, árbol, barrera, limpieza, Mabeasts, Culto (Etapas 2B+); `gradlew clean build` (sin red).
+
+## Mapa Re:Zero, Etapa 1 (2026-12-05): exportador verificado; mod SIN COMPILAR NI PROBAR EN MINECRAFT
+Ver `MAPA_REZERO.md` y `AUDITORIA_MAPA_REZERO.md`.
+- Nuevo: paquete `map/`, `mixin/ChunkMapRezeroMixin`, `tools/com/mzcheckpoint/map/`, `exportar_mapa.bat`, comando `/zeromap info|tp`.
+- Modificado: `fabric.mod.json`, `mzcheckpoint.mixins.json`, `build.gradle` (sourcesJar), y una línea de pausa en mundos de mapa en `StructureService`, `BarrierService`, `ForestService`, `CultService`, `EcosystemService`, `LifausService`.
+- Conservado: ningún sistema eliminado; mundos existentes sin cambios.
+- Pendiente: Etapas 2 a 5. `gradlew clean build` no ejecutado (red bloqueada).
+
+## Corrección de compilación: hitbox y bioma (2026-12-04)
+- **Causa 1:** 1.21.11 NO tiene API multipart genérica (ni `PartEntity`, `isMultipartEntity` ni `getParts`; solo el Ender Dragon está tratado aparte). `LeviathanPart` pasa a ser una entidad normal invisible (`mzcheckpoint:leviathan_part`, sin guardado, sin colisión) que el servidor mueve y redimensiona cada tick sobre la pose real; la ballena crea las que falten y cada parte se borra sola si su dueña desaparece. Se conservan las 22 cajas (cabeza/cuerpo/cola/aletas), `LeviathanHitboxes` y `hurtPart`/`lastHitZone`. Selección = partes; colisión física = solo caja principal contra el terreno (nada colisiona con jugadores); zonas de impacto = `lastHitZone`. Clones: `setClone(true)` → reacción visual (evento 2) y daño real 0 (`LeviathanHitboxes.appliedDamage`); aún no existen clones (Etapa 5).
+- **Causa 2:** `LevelChunkSection#setBiome` no existe con esa firma. Ahora se usa el mecanismo de `/fillbiome`: `ChunkAccess#fillBiomesFromNoise(BiomeResolver, Climate.Sampler)` con un resolver que conserva el bioma anterior fuera del cuadrado + `markUnsaved` + `resendBiomesForChunks`. El bioma sigue registrado por datapack.
+- Archivos: nuevo `client/leviathan/LeviathanPartRenderer`; modificados `LeviathanPart`, `LeviathanEntity`, `LeviathanEntities`, `LeviathanClient`, `LeviathanHitboxes`, `LifausService`, `LeviathanHitboxSim`, documentos. Nada eliminado.
+- Sin jars ni Gradle aquí: **no compilado**; solo pruebas puras (LeviathanHitboxSim 37, LeviathanSim 2695 OK) y revisión de sintaxis. APIs aún sin verificar: `Entity#hurtServer/isInvulnerableTo/refreshDimensions/getDimensions/shouldBeSaved`, `EntityType.Builder#noSave/noSummon`, `EntityDimensions.scalable`, `EntityRenderer(Context)/createRenderState`, `BlockPos.containing(double,double,double)`, `ChunkAccess#fillBiomesFromNoise/getNoiseBiome`, `ChunkMap#resendBiomesForChunks`.
+- Limitación: las partes se sincronizan por red como entidades (movimiento cada tick), así que la caja puede ir 1–3 ticks por detrás del modelo.
+
+## Bioma exclusivo + hitbox multi-parte (2026-12-04)
+**Nuevos:** `lifaus/LifausTerrain` (geometría pura), `leviathan/LeviathanHitboxes` (cajas derivadas del modelo), `leviathan/LeviathanPart` (sub-caja), `data/mzcheckpoint/worldgen/biome/bruma_de_la_corona.json`, `tools/com/mzcheckpoint/lifaus/LifausTerrainSim.java`, `tools/com/mzcheckpoint/leviathan/LeviathanHitboxSim.java`.
+**Modificados:** `lifaus/LifausSite` (RULES=3: sin Plains, relieve tolerado 30/paso 10, baseY = mediana), `lifaus/LifausData` (progreso `e`/`b` de terreno y bioma; `levels()`), `lifaus/LifausService` (nivelado, asignación del bioma, niebla ambiental, pre-vuelo de radio 190, orden terreno→árbol→pradera→arena, info), `leviathan/LeviathanEntity` (multi-parte, `hurtPart`, `lastHitZone`, no seleccionable), `leviathan/LeviathanEntities` (solo comentario), `lang/es_es.json` y `en_us.json` (nombre del bioma), `tools/.../LifausPlainsSim` (ajustada a reglas v3), documentos. **Eliminados:** nada.
+
+## Ballena Gigante — Modelo del Leviathan reemplazado por el Hakugei del propio usuario (2026-12-04)
+**Origen:** `hakugeinew.geo.json` + texturas `hakugeinew{healthy,damaged,bloody,dying}.png` del mod rezeroexperience (del usuario). **Nuevo:** `tools/art/import_hakugei.py` (convierte Bedrock/Geckolib -> `LeviathanLayout`, 162 partes / 272 cubos; cubos con rotación propia pasan a partes hijas), texturas `leviathan.png` (healthy, 2048x2048) y `leviathan_{damaged,bloody,dying}.png` (aún sin usar; para las heridas progresivas de la Etapa 4), `previews/leviathan_hakugei/`. **Modificados:** `LeviathanLayout` (regenerado; `Part` ahora lleva rotación de reposo; escala 1.6 ⇒ ~60,6 bloques de largo, cuerpo 8, envergadura 45, alto 17), `LeviathanModel` (rotación de reposo + animación sobre los huesos del Hakugei; nombres estables torso/head/jaw/horn/tail_1..3 conservados), `LeviathanRenderer` (centro de giro según el modelo), `LeviathanSim` (comprobaciones del modelo nuevo). **No tocados:** entidad, registro, vuelo, hitbox. `gen_leviathan.py`/`preview_leviathan.py` quedan obsoletos (NO ejecutar gen_leviathan: sobrescribiría el layout). Sin Gradle ni prueba en juego.
+
+## Ballena Gigante — Etapa 2, correcciones finales: niebla real + Plains 400x400 (2026-12-04)
+**Niebla:** causa probable de "solo partículas": `LifausFogMarkerMixin` apuntaba a `FogRenderer` por String (`targets=`), que Loom NO remapea a nombres de producción, así que el gancho nunca se aplicaba. Ahora es `@Mixin(FogRenderer.class)` (clase literal, remapeada al compilar). El gancho (descriptor `(ByteBuffer,int,Vector4f,float x6)V`, confirmado contra la documentación Yarn de `FogRenderer.applyFog` 1.21.7) acorta las 6 distancias de niebla (terreno, distancia de render, cielo, nubes) y tiñe el color a gris-blanco. Se eliminaron las partículas. La niebla es solo para participantes del encuentro (nada de niebla ambiental para el resto), con refresco cada 100 ticks y expiración en cliente a los 20 s, desconexión, fin, salir del área/dimensión, parada del servidor o error. Comandos: `/zerotree encounter start <jugadores> | stop [jugadores] | list | density <0-100>` (reemplazan a `/zerotree fog`).
+**Ubicación:** `LifausSite` v2 (reglas `RULES=2`): bioma Plains real (centro 100% Plains, ≥90% Plains/Sunflower en 400x400), agua ≤2%, nada bajo el mar, relieve ≤14 en el área, pendiente ≤6 entre muestras de 25 bloques, centro ±24 con ≤5 de desnivel, sin zonas importantes (Santuario, cristales, Culto) en toda el área, sin aldeas a 300 (consulta `findNearestMapStructure`, solo para candidatos finalistas). Candidatos descartados, nunca "el menos malo": si ninguno sirve no se construye. Búsqueda progresiva (≤8 ms cada 2 ticks) con progreso guardado (`r` = candidato siguiente); sitio a 600..6000 del origen. Datos: nueva línea `g` (versión de reglas). Un sitio guardado con reglas viejas y SIN construcción se elige de nuevo; si ya hay construcción o FALLEN se conserva donde está.
+**Nuevos:** `tools/com/mzcheckpoint/lifaus/LifausPlainsSim.java`. **Modificados:** `LifausSite`, `LifausData`, `LifausService`, `LifausFog`, `LifausFogHook`, `LifausFogPatch`, `LifausFogMarkerMixin`, `LifausClient`, `LifausSim`/`LifausFixSim` (bloques de elección de sitio movidos a LifausPlainsSim), stub `tools/org/joml/Vector4f.java`, documentos. **Eliminados:** partículas del cliente; comandos `/zerotree fog`. Sin Gradle ni prueba en juego.
+
+## Ballena Gigante — Etapa 2, segunda pasada (2026-12-03)
+**Nuevos:** `lifaus/LifausArena`, `client/lifaus/{LifausFogState,LifausFogHook}`, `mixin/lifaus/{LifausFogPlugin,LifausFogPatch,LifausFogMarkerMixin}`, `mzcheckpoint.lifaus.mixins.json` (required:false), `tools/com/mzcheckpoint/lifaus/LifausFixSim.java`, `tools/org/joml/Vector4f.java` (stub de prueba). **Modificados (solo ampliados):** `LifausData` (arena, preflight, skip), `LifausSite` (zonas a evitar), `LifausFog` (apply), `LifausService` (evitar zonas, revision previa, arena, orden del flag), `LifausClient`, `fabric.mod.json` (segunda config de mixin, opcional), documentos. **Eliminados:** nada. Sin Gradle ni prueba en juego.
+
+## Ballena Gigante — Etapa 2: Llanuras de Lifaus y Árbol de la Bruma / Gran Árbol de Flugel (2026-12-03)
+**Nuevos:** paquete `lifaus/` (GreatTreeModel, LifausData, LifausSite, LifausMeadow, LifausFog, LifausFogPayload, LifausBlocks, LifausService), `client/lifaus/LifausClient`, `tools/com/mzcheckpoint/lifaus/LifausSim.java`, `tools/art/gen_flugel_resources.py`, `tools/art/preview_lifaus.py`, texturas/modelos/blockstates/items `flugel_*`, `previews/lifaus_stage02/`, `WHITE_WHALE_PROGRESS.md`.
+**Modificados:** `fabric.mod.json` (3 entrypoints), `lang/en_us.json` y `es_es.json` (4 claves), `LEVIATAN_PROGRESS.md`, `ESTADO_DEL_PROYECTO.md`, `CAMBIOS.md`. **Eliminados:** nada. Sin compilar con Gradle ni probado en juego; niebla de renderizado real pendiente (ver LEVIATAN_PROGRESS.md).
+
+## Echidna duplicada en la 2ª visita al Jardín (2026-12-03)
+**Hipótesis (sin confirmar en juego):** `TeaCeremony.ensureEchidna` solo ve entidades YA cargadas; en la 2ª entrada la Echidna guardada puede cargarse después de que se creó una nueva, quedando dos en la misma silla (parece una cabeza bajo otra). **Cambio:** `dedupeEchidna` (cada 20 ticks con jugadores en el Jardín) descarta todas menos la de la sesión activa (o la primera). Si el síntoma persiste, la causa es otra (ver tarea de diagnóstico en ESTADO).
+
+## Corrección tras primer build en Windows (2026-12-03)
+`CrystalService`: `AbstractVillager` en 1.21.11 está en `net.minecraft.world.entity.npc.villager` (import corregido). Era el único error de `compileJava` (2 ocurrencias del mismo símbolo).
+
+## Integración maestra (2026-12-03)
+Fusión de pack_hunt + audio_mabeasts_v2 + ecosystem + crystal_protection_system sobre v7. Conflictos resueltos a mano en `Wolgarm`, `MabeastGoals`, `Wagpig`, `BlackWingedRat`, `fabric.mod.json`, `pickaxe.json` y documentos (ver INTEGRACION.md). Añadido: zona `EcoProtection` de cristales en `EcosystemService`. `Wolgarm.tick()` unificado (manada + respuesta al aullido); `MabeastGoals.packLeader` unifica el líder guardado (v9) con el respaldo por UUID (audio).
+
+# Cuenta 5 - Ecosistema de las Mabeasts (2026-12-02)
+
+## Cuenta 5 (parte 4) - Radio del ecosistema ampliado a 32 bloques
+- `EcoModel.MAX_EXTENT` 24 -> **32**. Centro del sitio ahora a 32..95 bloques dentro de su región de 128: separación mínima entre sitios 65 > 64, así que las huellas de dos sitios nunca se solapan ni salen de su región.
+- Guarida: rastros de 9-12 pisadas (≈18-26 en total, llegan a ~30 bloques) y árbol marcado al final de cada uno; más vegetación aplastada y arbustos; un árbol marcado extra hasta 26 bloques.
+- Nido: plumas sueltas hasta ~28 bloques del nido y 3 troncos arañados cerca.
+- Territorio Wagpig: rocas, surcos, plantas aplastadas y 3 revolcaderos (de 2 bloques) repartidos hasta ~20 bloques (antes 10). Sigue siendo una zona pequeña, sin mazmorra.
+- `humanMade()` revisa ahora ±32 bloques (rejilla de 8) y aldeanos a 48; `areaLoaded` exige 34 bloques cargados; `DEN_ROAM` 32; aviso del Wagpig a 16 bloques (la embestida sigue a 8).
+- `EcoSim` actualizado (49 OK): máx. 32 bloques, separación ≥65, 18-26 pisadas, 3+ marcas por guarida.
+Nota: las frases anteriores sobre "radio ≤ 24" / "≤ 10" / "separación ≥ 49" quedan sustituidas por estas.
+
+## Cuenta 5 (parte 3) - Revisión de calidad del ecosistema
+Cambios (solo correcciones concretas; sin criaturas, sistemas ni bloques nuevos):
+1. **Huellas coherentes.** Antes las huellas empezaban a 7 bloques del centro (sueltas, desconectadas del hueco, que mide ~4) y su posición saltaba al cambiar el rumbo. Ahora: dos rastros que nacen en el borde del hueco, avanzan paso a paso (2 bloques, alternando izquierda/derecha como una marcha, con ligera curva) y terminan en un árbol marcado. `Mark.arg` de `PAW` identifica el rastro (0/1). No se añadió ningún sistema de huellas: es el mismo `paw_mud` y la misma forma de guarida.
+2. **Conexión rastro-sitio.** El barro de los árboles arañados ya no es una marca suelta: lo coloca `scratch()` al pie del tronco SOLO si encontró un tronco (antes quedaban charcos huérfanos). Los charcos de barro del Wagpig pasan a ser siempre de 2 bloques.
+3. **No tocar obra humana.** Nuevo `humanMade()`: se descarta el sitio si hay un aldeano a ≤40 bloques o tablas/puertas/vallas/escaleras/losas/muros/camas/cultivos/velas/senderos/antorchas/cofres en una rejilla de superficie. Evita aldeas de taiga y casas de jugadores.
+4. **Terreno y árboles.** Verificado por lectura de código: solo se sustituye la capa superior de tierra natural (etiqueta DIRT), nunca se excava; los bloques colocados exigen aire o plantas reemplazables; hojas/troncos/roca no se quitan; a lo sumo 2 troncos por árbol pasan a `clawed_log`, que está en el tag `logs` para que las hojas no se descompongan.
+5. **Límites.** Un sitio por región de 128 bloques (24% de regiones antes del filtro de bioma), separación mínima medida 61 bloques > 48 (huellas no se solapan). Las regiones sin candidato ya no se guardan (-76% del archivo `sites.zes`); si la tabla llegara a MAX (40 000), las regiones no se reevalúan en bucle (conjunto temporal). El archivo se guarda al instante tras construir un sitio (un cierre brusco ya no puede repetir una región).
+6. **Olor y Return by Death** (revisión): el olor sigue viniendo de `MabeastGoals.scentOf` -> `WitchModel.levelOf` (sin segundo sistema); cooldowns en ticks del servidor (el reloj del mundo se rebobina, el del servidor no); topes contando entidades vivas; silencio de 30 s tras cada ciclo nuevo; bloques en `BlockJournal.unrecorded`; `Rewind` no se modificó. No se encontraron duplicaciones posibles.
+7. **Texturas.** Revisadas las 14 (32x32 RGB, sin canal alfa): corregidas 3 costuras de tileado (surco, estratos de roca, fisuras de corteza y degradado de musgo vertical); rocas y corteza ajustadas a una paleta más oscura, coherente con el bosque. Comprobación de recursos: `tools/check_ecosystem_resources.py` -> 12 bloques, 14 texturas, 0 problemas.
+8. **APIs.** Sintaxis de los 6 archivos verificada con javac (solo parseo). `EntitySpawnReason.EVENT` sustituido por `COMMAND` (el que ya usa Rewind). Lista de símbolos aún sin verificar y qué probar si fallan: `COMPILAR_EN_PC.md`.
+Pruebas: `EcoSim` 49 OK (+6 de coherencia de rastros); `MabeastSim`, `WitchSim`, `ForestSim`, `SiteSim` OK. Archivos del proyecto previos modificados respecto del ZIP recibido: solo docs, `fabric.mod.json`, lang (añadidos) y `mineable/pickaxe.json` (añadidos). No compilado ni probado en Minecraft.
+
+## Cuenta 5 (parte 2) - Bloques y texturas originales del ecosistema
+Los rastros ya no usan bloques de vanilla: 12 bloques propios (`ecosystem/EcoBlocks`) con 14 texturas 32x32 ORIGINALES generadas por `tools/art/gen_ecosystem_textures.py` (mismo método que `gen_sanctuary_textures.py`; determinista, Pillow+numpy).
+- Bloques: `den_earth`, `den_trampled`, `den_hollow` (guaridas); `paw_mud` (huella en la cara superior), `wallow_mud`; `pig_furrow`, `pig_churned`, `boulder_rock`, `boulder_rock_mossy` (Wagpig); `nest_weave` (borde del nido), `black_feather` (alfombra, plumas y forro del nido); `clawed_log` (tronco arañado, con ejes x/y/z).
+- Recursos nuevos por bloque: blockstate, modelo, `items/*.json`, loot table, nombres en en_us/es_es; tags `mineable/{axe,shovel,pickaxe,hoe}`.
+- `clawed_log` se añade al tag `minecraft:logs` (data/minecraft/tags/block/logs.json) para que las hojas lo cuenten como tronco y no se descompongan.
+- `EcosystemService` ahora coloca estos bloques; ya no usa podzol, barro, cobblestone, alfombras vanilla ni troncos pelados. Plantas (arbusto seco, musgo) siguen siendo vanilla.
+- Los bloques están en la pestaña creativa "Bloques naturales".
+- Verificación: script de coherencia (12 bloques con blockstate/modelo/ítem/loot/lang/texturas: 0 problemas) y vista previa de las texturas. Sin compilar ni ver en Minecraft. Riesgos de API: `CarpetBlock(Properties)`, `SoundType.MUD/ROOTED_DIRT`, `CreativeModeTabs.NATURAL_BLOCKS`. La alfombra de plumas es opaca (sin transparencia) a propósito.
+- Para regenerar: `python3 tools/art/gen_ecosystem_textures.py src/main/resources/assets/mzcheckpoint/textures/block`.
+
+## Verificación previa
+Código real de Mabeasts presente: `mabeast/*` (Wolgarm, BlackWingedRat, Wagpig, reglas, objetivos, sonidos, registro y spawn por bioma), `client/mabeast/*`, `MabeastSim`. Registradas en `MabeastEntities` (entrypoint `main`). `WitchModel.levelOf` y `WitchService` existen; `MabeastGoals.scentOf` ya los usa. Pendientes de otras cuentas (texturas/sonidos) NO se tocaron. Compilación: no posible aquí.
+
+## Funcionalidades
+- **Guaridas de Wolgarm**: hueco de tierra pisada (podzol/tierra gruesa/raíces), lecho de musgo, tronco caído, arbustos secos, vegetación aplastada, 3 troncos arañados con barro, 2 rastros de huellas (barro alterno). Sin restos gráficos ni construcciones.
+- **Nidos de rata**: cuenco irregular de hojas persistentes con musgo, sobre la copa de un árbol alto o el borde de un acantilado; plumas (alfombra negra suelta) y troncos arañados; sin destruir árboles ni roca (solo se ocupa aire).
+- **Territorios de Wagpig** (radio ≤ 10): rocas desplazadas (1-2 bloques), cráteres de tierra enraizada, surcos, plantas aplastadas, charcos de barro.
+- **Eventos** (por jugador y sitio, ~1 comprobación/s, probabilidad baja + cooldown + tope): aparición de manada/bandada/Wagpig cerca del sitio; aviso lejano (aullido / plumas y chillido); manada que patrulla su territorio; ratas que revolotean; Wagpig que advierte (bufido, polvo, se gira) y embiste si el jugador sigue dentro. Silencio tras arrancar el servidor, tras cada ciclo nuevo y entre eventos del mismo jugador (30 s).
+- **Olor**: más probabilidad y alcance de los avisos (Wolgarm/rata), con olor ≥3 la manada se dirige al borde del territorio del jugador y se perciben partículas del rastro a ≤20 bloques. Wagpig no reacciona al olor (como ya estaba).
+- **Protección futura**: `EcoProtection` (zonas registrables). Hoy: Santuario (radio bosque 150 + 32 + huella). Se comprueba al construir y en cada evento (sitio, jugador y punto de aparición).
+- `/zeroeco` (admin/un jugador): estadísticas y sitios cercanos.
+
+## Archivos nuevos
+`ecosystem/{EcoModel,EcoRules,EcoSites,EcoProtection,EcosystemService}.java`, `tools/com/mzcheckpoint/ecosystem/EcoSim.java`.
+## Archivos modificados
+`src/main/resources/fabric.mod.json` (+1 entrypoint), `ESTADO_DEL_PROYECTO.md`, `CAMBIOS.md`, `MABEASTS.md`.
+
+## Pruebas
+`javac` + `EcoSim`: 43 OK (determinismo, densidad 24%, separación ≥49, especies por bioma, forma/radio de cada sitio, persistencia ZES1, protección, probabilidades/cooldowns). `MabeastSim`, `WitchSim`, `ForestSim` OK. `gradlew clean build`: NO ejecutado (wrapper sin red para Gradle 9.9.3; faltan `libs/*.jar`; además `gradlew.bat` es de Windows). Sin pruebas en Minecraft.
+
+## Pendiente / riesgos
+- Compilar: `.\gradlew.bat clean build` en Windows con red y los 2 JAR. Posibles errores de API en `EcosystemService` (lista en su Javadoc).
+- Ver en juego: aspecto de rastros, que las alfombras negras se lean como plumas, que los nidos sigan la copa, densidad de sitios.
+- Los sitios existen en regiones aún no visitadas; mundos antiguos los generan al explorar. Dos huellas de barro pueden caer en pasto (cosmético).
+- Gemas de aldea: no implementadas; solo el gancho.
+
+# Cuenta 6 - Cristales perimetrales de protección (2026-12-02)
+
+**Revisión 4:** aparición a prueba de todo: `Mob#checkSpawnRules` en las tres Mabeasts + `CrystalService.spawnAllowed/blocksSpawn`. API sin verificar: `Mob#checkSpawnRules(LevelAccessor,EntitySpawnReason)` y los nombres de `EntitySpawnReason`. Prueba en juego pendiente.
+
+**Revisión 3:** barrera dura contra cruces. `PerimeterGeometry.clampMove` + `CrystalService.guardMove` + `MabeastGoals.keepOut`, aplicado con un `move(MoverType,Vec3)` en Wolgarm, Wagpig y BlackWingedRat. `CrystalSim`: 1075 comprobaciones OK (2000 mobs simulados, 0 intrusiones). API sin verificar: `Entity#move(MoverType,Vec3)`, `Entity#getBbWidth`. Prueba en juego pendiente.
+
+**Revisión 2:** el cristal ya no es un cubo: es una gema pequeña con propiedad `facing` (suelo/techo/paredes, como el cúmulo de amatista), `noOcclusion`, se rompe si pierde su soporte y es destruido por pistones. Nuevas APIs sin verificar: `BlockBehaviour#canSurvive`, `#updateShape(...,ScheduledTickAccess,...)`, `#getShape`, `BlockStateProperties.FACING`, `BlockPlaceContext#getClickedFace`, `PushReaction.DESTROY`. Recursos nuevos: `models/block/protection_crystal(_active).json` (geometría de gema), `models/item/protection_crystal.json`, `textures/item/protection_crystal.png`; blockstate de 12 variantes.
+
+## Archivos nuevos
+- `src/main/java/com/mzcheckpoint/crystal/`: `CrystalRules` (constantes: `MAX_SEGMENT`=32, `MIN_SEGMENT`=4, `MAX_ADJACENT_DY`=24, margen/empuje de huida), `CPos`, `Perimeter`, `PerimeterGeometry`, `PerimeterRegistry`, `CrystalCodec` (todo puro, sin Minecraft); `ProtectionCrystalBlock`, `CrystalBlocks`, `CrystalService` (juego).
+- `tools/com/mzcheckpoint/crystal/CrystalSim.java`, `tools/art/gen_crystal_resources.py`, `CRISTALES.md`.
+- Recursos: `textures/block/protection_crystal(.png|_active.png)`, `models/block/protection_crystal(_active).json`, `blockstates/protection_crystal.json`, `items/protection_crystal.json`, `data/mzcheckpoint/recipe/protection_crystal.json`, `data/mzcheckpoint/loot_table/blocks/protection_crystal.json`.
+
+## Archivos modificados (mínimo)
+- `fabric.mod.json`: +2 entrypoints main (`CrystalBlocks`, `CrystalService`).
+- `lang/es_es.json`, `lang/en_us.json`: +2 claves (nombre y descripción).
+- `data/minecraft/tags/block/mineable/pickaxe.json`: +1 valor.
+- `mabeast/MabeastGoals.java`: +clase `AvoidPerimeter`; `nearest()` ignora jugadores dentro de una zona protegida.
+- `mabeast/Wolgarm.java`, `Wagpig.java`, `BlackWingedRat.java`: +1 línea cada una (registrar `AvoidPerimeter`); `Wagpig.tick`: +1 línea (no volver a un hogar protegido).
+- `mabeast/MabeastEntities.java`: las 3 reglas de aparición añaden `!CrystalService.isProtected(...)`.
+- Sin tocar: Echidna, voces, Santuario, Jardín, barrera del Santuario, Return by Death, checkpoints, memorias, modelos/animaciones/sonidos/texturas de las Mabeasts.
+
+## Compilación y pruebas
+- `.\gradlew.bat clean build`: **no ejecutado** (sin red ni jars; `build.gradle` además exige `libs/respawnrecap-fabric-1.2.1-1.21.11.jar` y `libs/mzcheckpoint-1.4.0-classes.jar`, ausentes del ZIP).
+- Hecho: `javac` de las clases de juego (solo errores de símbolos de Minecraft, ninguno de sintaxis); `CrystalSim` 1069/1069 OK; `MabeastSim` OK.
+- Cubierto por `CrystalSim` (pruebas 1-8, 12-15 del pliego, en lógica pura): 4/8/16/32 cristales en cualquier orden y con terreno irregular/tamaños impares; rechazo de incompletos (cada punto omitido, en cada nivel); rechazo de puntos corridos, fuera de línea, esquinas desalineadas, grupos sueltos; distancia máxima; interior/exterior sin radio; romper/reparar cada punto de cada nivel; mitades que no se activan; mejora/reducción/ampliación; varios perímetros superpuestos/cruzados/vecinos; persistencia (ida y vuelta, datos duplicados, líneas rotas, bandera activa manipulada); geometría de huida.
+- **Pendiente en Minecraft (no probado):** 9-11 y 16 de las pruebas (protección real, rechazo/huida de Mabeasts, aldeanos, `/summon`), colocar/romper con eventos reales, persistencia con el mundo real, multijugador, aspecto/partículas/sonidos, receta, modelo con estados.
+- APIs sin verificar (si falla la compilación, arreglo de una línea cada una): `BlockBehaviour#affectNeighborsAfterRemoval(BlockState,ServerLevel,BlockPos,boolean)` (1.21.5+), `#onPlace`, `#useWithoutItem`, `Block#animateTick`, `Item.Properties#component` + `ItemLore`, `PlayerBlockBreakEvents.AFTER`, `MinecraftServer#getAllLevels`, `ServerLevel#players`, `Level#hasChunkAt`, `PathNavigation#moveTo` (boolean), `ItemGroupEvents...FUNCTIONAL_BLOCKS`, formato de receta de 1.21.11 (`recipe/`, ingredientes como cadena).
+
+## Limitaciones conocidas
+- Un cristal pertenece a un solo perímetro; para reutilizar cristales de un perímetro incompleto en una estructura que no los contiene todos hay que romperlos y volver a colocarlos.
+- Un perímetro incompleto deja un registro inactivo mientras queden cristales suyos (se borra al retirar todos).
+- Si el jugador retira todos los cristales extra de un nivel superior, el perímetro baja de nivel automáticamente.
+- Tolerancia de redondeo de ±<1 bloque en puntos intermedios y mínimo de 4 bloques por tramo (decisiones mías; ajustables en `CrystalRules`/`PerimeterGeometry`).
+- Tras un cambio externo con el chunk descargado, el registro se corrige cuando la verificación cíclica llega a ese cristal (2 por tick, solo chunks cargados).
+- Si una Mabeast queda dentro de un recinto cerrado sin camino, solo recibe un pequeño empuje; puede tardar en salir.
+- No hay huevos de aparición ni logro/desbloqueo de receta en el libro (se puede craftear igual).
+
+---
+
+# Corrección Backup 15 - Echidna renderer (2026-12-02)
+
+## Error corregido
+`EchidnaModel.faceIndex` accedía a `s.entityId`, pero `EchidnaRenderer.State` no declaraba ese campo. Se agregó `public int entityId` al estado y se asigna en `extractRenderState` mediante `e.getId()`.
+
+Esto conserva el desfase individual del parpadeo entre instancias de Echidna; no se eliminó ni simplificó la lógica de parpadeo. No se modificaron otros comportamientos del personaje ni sistemas existentes.
+
+## Verificación
+- Inspección del cambio: el campo se declara en el estado y se inicializa desde la entidad real durante la extracción de estado.
+- `./gradlew clean build`: **no ejecutado hasta compilación**, porque Gradle Wrapper intentó descargar Gradle 9.9.3 y falló por falta de acceso a `services.gradle.org`.
+- El ZIP no incluye `libs/respawnrecap-fabric-1.2.1-1.21.11.jar` ni `libs/mzcheckpoint-1.4.0-classes.jar`; son dependencias declaradas como `compileOnly` en `build.gradle`.
+- No se afirma compilación exitosa ni prueba dentro de Minecraft.
+
+---
+
+# Cambios sobre ZeroCheckpoint 2.0.0-cinematica_1
+
+## Archivos modificados
+- `src/main/java/com/mzcheckpoint/ZeroCheckpoint.java` - restauracion, guardado, estado entre mundos.
+- `src/main/java/com/mzcheckpoint/CheckpointPolicy.java` - NUEVO, regla pura de seleccion de checkpoint.
+- `src/main/java/com/mzcheckpoint/DeathLog.java` - se quita `Result.started` (ya no se usa).
+- `src/main/java/com/mzcheckpoint/BlockJournal.java` - `reset()`.
+- `src/main/java/com/mzcheckpoint/client/cinematic/CinematicTiming.java` - curva de exposicion y proporciones del video.
+- `src/main/java/com/mzcheckpoint/client/cinematic/MemorySelector.java` - ritmo de cortes del video.
+- `src/main/java/com/mzcheckpoint/client/ReviveFilter.java` - vineta, tintes por fase, brillo de la meseta.
+- `CINEMATICA.md`, `CAMBIOS.md`, `tools/` (pruebas sin Minecraft).
+
+No se tocaron: maquina de estados, escena final, parpadeo, camara, audio, mixins, compat con Respawn Recap,
+`MemoryReel`, `ReviveCinematic`, grabadora de capturas, ni las clases precompiladas de `resources/`.
+
+## Pruebas sin Minecraft (Java 21)
+    javac -d /tmp/sim src/main/java/com/mzcheckpoint/DeathLog.java src/main/java/com/mzcheckpoint/CheckpointPolicy.java tools/com/mzcheckpoint/CheckpointSim.java
+    java -cp /tmp/sim com.mzcheckpoint.CheckpointSim
+    javac -d /tmp/tl -sourcepath src/main/java tools/com/mzcheckpoint/client/cinematic/TimelineCheck.java
+    java -cp /tmp/tl com.mzcheckpoint.client.cinematic.TimelineCheck
+
+---
+# Etapa 2 - memorias y registro de ciclos
+
+## Creados
+- `memory/MemoryBook, MemoryEntry, CycleRecord, MemoryType, CycleResult` - modelo (Java puro, todo acotado).
+- `memory/MemoryCodec, MemoryStore` - formato de texto versionado (`ZCM1`), guardado atomico, archivo danado -> `.corrupt`.
+- `memory/MemoryKeys` - limpieza de ids.
+- `memory/MemoryService` - pegamento con Fabric (solo escucha eventos).
+- `tools/com/mzcheckpoint/memory/MemorySim.java` - pruebas (166 comprobaciones).
+- `AUDITORIA.md`.
+
+## Modificados
+- `src/main/resources/fabric.mod.json` - segundo entrypoint `main`: `com.mzcheckpoint.memory.MemoryService`.
+
+## Que registra
+Ciclo por vida (id, inicio/fin, dimension, posicion del checkpoint al volver, posicion de muerte, causa, resultado, eventos, memorias nuevas), memorias unicas (lugar: dimension/bioma/zona de muerte; criatura que mato; tipo de muerte) y totales (muertes, ciclos, checkpoints usados). Archivo: `<mundo>/mzcheckpoint/memories/<uuid>.zcm`.
+Limites: 100 ciclos detallados, 1000 memorias, 24 eventos/ciclo, 96 caracteres por texto (los totales no se pierden al recortar).
+
+## Pruebas
+    M=src/main/java/com/mzcheckpoint/memory
+    javac -d /tmp/mem $M/{MemoryType,CycleResult,MemoryEntry,CycleRecord,MemoryBook,MemoryCodec,MemoryStore,MemoryKeys}.java tools/com/mzcheckpoint/memory/MemorySim.java
+    java -cp /tmp/mem com.mzcheckpoint.memory.MemorySim
+
+---
+# Etapa 3 - presencia y olor de la Bruja
+
+## Creados
+- `witch/WitchModel.java` - reglas puras (niveles, ganancia, probabilidades, enfriamientos, silueta). 
+- `witch/WitchService.java` - efectos y reacciones en el servidor (solo particulas/sonidos/efectos de vanilla) + comando `/zerowitch`.
+- `tools/com/mzcheckpoint/witch/WitchSim.java` - 27 comprobaciones.
+
+## Modificados
+- `memory/MemoryBook` (+olor 0..1000), `memory/MemoryCodec` (linea `w`, compatible con archivos de la Etapa 2), `memory/MemoryService` (suma olor al morir), `fabric.mod.json` (entrypoint `WitchService`).
+
+## Reglas
+Olor: +60 por muerte, +40 si el ciclo duro menos de 3 min, -5 por minuto vivo. Niveles 0-4 en 0/150/400/700/900.
+Nivel 1 susurros; 2 pulsos de oscuridad, sombra periferica y monstruos que detectan de mas lejos; 3 sombra en lugar visitado, mensajes tenues y animales que se alejan; 4 mas frecuente.
+Justicia: nada en nivel 0, 30 s de calma tras volver, enfriamiento (10/7/5/3,5 min), maximo 6 por ciclo, nada con menos de 3 corazones.
+Los eventos descubiertos quedan como memorias (`EVENT`) y en el ciclo.
+
+## Comandos de prueba (solo un jugador / LAN)
+`/zerowitch status` | `/zerowitch scent <0-1000>` | `/zerowitch event whisper|pulse|near|visited|message`
+
+## Pendiente de esta etapa
+Sonidos propios y texturas (hoy: vanilla). Configuracion (Etapa 8). Sombra visible para todos los jugadores cercanos, no solo para uno.
+
+---
+# Etapa 4 - puntos de divergencia y decisiones
+
+## Creados
+- `divergence/DivergenceRules.java` - puntos, opciones, resultados y reglas (puro).
+- `divergence/DivergenceService.java` - detecta las acciones y aplica los resultados (servidor).
+- `tools/com/mzcheckpoint/divergence/DivergenceSim.java` - 33 comprobaciones.
+
+## Modificados
+- `memory/MemoryBook` (decisiones, banderas de camino, divergencias, `previousDeath()`), `memory/MemoryCodec` (lineas `d`, `f`, `v`; compatible con archivos anteriores), `memory/MemoryService` (llama a `beforeDeath`), `fabric.mod.json`.
+
+## Puntos de divergencia
+| Punto | Opcion A | Opcion B |
+|---|---|---|
+| `villager_gift` | click derecho a un aldeano con comida (se entrega 1): heroe de la aldea 3 min | click derecho con espada/hacha: se asustan, olor +15 |
+| `wild_animal` | matar un animal: olor +25 | alimentar un animal: olor -25 |
+| `death_echo` | llegar a 6 bloques del lugar de la muerte anterior: monstruos cercanos brillan 10 s | morir (tras >60 s) sin haberte acercado: sin efecto |
+Una decision por punto y ciclo. Si difiere de la del ciclo anterior (CHANGED): resultado alternativo (heroe 6 min y olor -20; olor +25; +35; -40; brillo 20 s), particulas y cuenta como divergencia. Conocer ambas opciones de un punto desbloquea la memoria secreta `secret:both:<punto>`.
+El eco solo existe si el lugar de la muerte esta a 20+ bloques del checkpoint de este ciclo y en la misma dimension; una columna tenue de almas lo insinua a menos de 48 bloques.
+Comando: `/zerodivergence status`.
+
+---
+# Etapa 5 - Santuario de Memorias y lineas temporales
+
+## Creados
+- `sanctuary/SanctuarySnapshot` - copia acotada y de solo lectura del libro (40 ciclos, 80 decisiones, 150 memorias, <= 30000 caracteres); texto con formato propio, la lectura nunca lanza excepciones.
+- `sanctuary/SanctuaryModel` - arma el snapshot desde `MemoryBook` (solo lee) y calcula la distorsion segun el olor.
+- `sanctuary/SanctuaryText` - todo el texto que muestra la pantalla (puro, probado).
+- `sanctuary/SanctuaryPayload` (S2C) y `sanctuary/SanctuaryService` - comando `/zerosanctuary`.
+- `client/sanctuary/SanctuaryClient` y `SanctuaryScreen` - la pantalla. No abre durante la cinematica.
+- `tools/com/mzcheckpoint/sanctuary/SanctuarySim.java` - 47 comprobaciones.
+
+## Modificados
+- `fabric.mod.json` - entrypoints `SanctuaryService` (main) y `SanctuaryClient` (client). Nada mas.
+
+## Pantalla
+Tres pestanas: **Lineas** (espina temporal con un nodo por ciclo, rama dorada en los ciclos que tomaron otro camino, detalle del ciclo elegido), **Divergencias** (por punto: opciones tomadas, secreto, y una fila de celdas por ciclo para comparar resultados) y **Recuerdos** (por tipo, secretos en dorado).
+Con olor > 0 aparece bruma violeta, la espina se dobla y algunos textos tienen un eco violeta; todo crece con el nivel.
+Controles: botones Anterior/Siguiente o rueda del mouse (Lineas), rueda (Recuerdos), Esc o Cerrar.
+Sin tecla asignada por ahora (evita tocar la API de teclas sin poder compilar): se abre con `/zerosanctuary`.
+
+## Pruebas
+    javac -d /tmp/s -sourcepath src/main/java tools/com/mzcheckpoint/sanctuary/SanctuarySim.java
+    java -cp /tmp/s com.mzcheckpoint.sanctuary.SanctuarySim
+
+---
+# Etapa 6.1 - Progresion y estado del Santuario fisico
+
+## Creados (`realm/`)
+- `RealmConfig` (requisitos, limitados, por defecto si faltan/estan mal), `RealmRules` (fases NONE/SIGNS/HINTS/REACTION/WORTHY desde el `MemoryBook`, solo lectura), `RealmProgress` (estado por jugador: fase que nunca baja, barrera, puerta, visitas al Jardin, tes, punto de regreso, banderas; formato `ZCP1`), `RealmStore` (un archivo por jugador, guardado atomico, `.corrupt`), `RealmService` (servidor: carga/guarda, evalua cada 5 s, `/zerorealm status|phase <n>`).
+- `tools/com/mzcheckpoint/realm/RealmSim.java` - 35 comprobaciones.
+- Configuracion: `config/mzcheckpoint-sanctuary.properties` (se crea sola).
+- Archivos por jugador: `<mundo>/mzcheckpoint/realm/<uuid>.zcp`.
+
+## Modificados
+- `fabric.mod.json` (entrypoint `RealmService`). Nada mas.
+
+## Requisitos por defecto
+SIGNS: 1 muerte | HINTS: 5 muertes y 3 lugares | REACTION: 10 muertes y olor 2 | WORTHY: ademas 1 divergencia y 1 secreto.
+
+## Pruebas
+    javac -d /tmp/r -sourcepath src/main/java tools/com/mzcheckpoint/realm/RealmSim.java
+    java -cp /tmp/r com.mzcheckpoint.realm.RealmSim
+
+---
+# Etapa 6.2 - Barrera y senales
+
+## Creados (`barrier/`)
+- `BarrierGeometry` (cilindro, 24 pilares, empuje radial SIEMPRE hacia fuera, brujula), `SanctuaryLocation` (centro desde la semilla, 1800-3000 bloques del origen, alineado a 16; pilares colocados; formato `ZCL1` en `<mundo>/mzcheckpoint/realm/location.zcl`), `PushLimiter` (contra bucles: normal -> margen ancho -> pausa 10 s), `SignsModel` (senales por fase), `BarrierService` (servidor: rechazo, bienvenida, brillo, senales, pilares, bloque `mzcheckpoint:carved_pillar`).
+- Assets: blockstate, modelo, item, 2 texturas 16x16 (generadas), lang en/es. Bloque indestructible en supervivencia; /give mzcheckpoint:carved_pillar.
+- `tools/com/mzcheckpoint/barrier/BarrierSim.java` - 25 comprobaciones.
+
+## Modificados
+- `fabric.mod.json` (entrypoint `BarrierService`).
+- `BlockJournal`: nuevo `unrecorded(Runnable)`; los pilares (y la estructura de 6.3) NO entran al diario, asi la muerte no los deshace.
+
+## Comportamiento
+- Autorizado = fase WORTHY (guardada por jugador, nunca baja). Sin permiso, dentro del circulo -> teletransporte radial a 1.5 bloques fuera + cortina violeta + sonido + mensaje en barra. Con permiso: pasa, destello blanco + campanilla, `passBarrier()` una vez.
+- Espectadores exentos. Solo overworld. Pasajeros se bajan. Servidor decide todo.
+- Senales segun la fase de CADA jugador: SIGNS susurros/ceniza raros; HINTS ceniza que se inclina hacia el centro y un texto con rumbo (bandera `hint:direction`); REACTION cortina y pulsos en pilares a 40 bloques; WORTHY brillo calmo.
+- Pilares: 3x3 base, fuste 1x1, capitel 3x3, 10 de alto; solo reemplazan aire/reemplazables; cada pilar una sola vez (guardado).
+- Debug (un jugador): `/zerobarrier info`, `/zerobarrier tp` (a 8 bloques fuera). Con `/zerorealm phase 4` se prueba el paso.
+
+## Pruebas
+    javac -d /tmp/b -sourcepath src/main/java:tools tools/com/mzcheckpoint/barrier/BarrierSim.java
+    java -cp /tmp/b com.mzcheckpoint.barrier.BarrierSim
+
+---
+# Etapa 6.2b - /zerorealm reset
+
+## Problema
+La fase solo sube y se recalculaba cada 5 s desde el MemoryBook; ademas `barrierCrossed` quedaba guardado. Bajar la fase no bastaba: con las muertes viejas volvia a WORTHY en segundos.
+
+## Cambios
+- `RealmProgress`: `resetProgress(MemoryBook)` borra SOLO el progreso del Santuario (fase, cruce, puerta, visitas al Jardin, tes, banderas, punto de regreso) y guarda una LINEA BASE (muertes, divergencias, ciclo y los lugares/secretos del ciclo actual). Formato `ZCP1` ampliado con lineas `b` y `bi` (archivos viejos se leen igual). El MemoryBook solo se lee.
+- `RealmRules.Stats.of(book, progress)`: con linea base solo cuenta lo ganado DESPUES del reinicio (muertes, lugares, secretos, divergencias; nunca negativo). El olor sigue absoluto: es un estado de otro sistema, no un contador. Sin reinicio, igual que antes.
+- `RealmRules.mayCross(progress)`: unica regla de la barrera; `BarrierService` la usa (antes `phase == WORTHY` en linea).
+- `RealmService`: `/zerorealm reset` (progreso propio: un jugador o admin) y `/zerorealm reset <jugador>` (solo admin; el jugador lo resuelve el juego, online, sin parsear UUID). Guarda en disco en el acto. `/zerorealm status` muestra reinicios y requisitos desde el ultimo. Chequeo de admin aislado en `isAdmin(...)`.
+- NO toca: muertes, checkpoints, memorias, divergencias, secretos, olor, Return by Death, bosque, pilares, ubicacion.
+
+## Pruebas (logica pura; NO es una prueba dentro de Minecraft)
+    javac -d /tmp/rs -sourcepath src/main/java:tools tools/com/mzcheckpoint/realm/RealmResetSim.java
+    java -cp /tmp/rs com.mzcheckpoint.realm.RealmResetSim      # 33 comprobaciones
+Cubre: desbloquear, cruzar, reiniciar, rechazo, 20 comprobaciones sin re-desbloqueo, guardar/recargar (RealmStore nuevo), volver a cumplir requisitos, secreto viejo que no cuenta, libro intacto, otro jugador intacto, reinicio doble, libro nulo, 30 ciclos con reinicios.
+
+## Prueba en el juego (pendiente)
+/zerorealm phase 4 -> /zerobarrier tp -> caminar adentro (pasa) -> /zerorealm reset -> /zerobarrier info (fase NONE, cruzo false) -> caminar adentro (rechaza) -> salir y entrar (sigue bloqueada) -> /zerorealm status (muestra lo que falta) -> morir/cumplir otra vez o /zerorealm phase 4.
+
+---
+# Etapa 6.3a - Validacion del terreno del Santuario
+
+- `SiteRules` (puro): evalua una grilla de 16 bloques sobre el circulo de la barrera + 16 de margen: sin agua encima (superficie vs fondo), sin quedar bajo el nivel del mar, desnivel <= 28, sin cimas (y > 190), media >= mar + 2. Da una penalizacion para elegir el menos malo.
+- `SanctuaryLocation.candidate(seed, i)`: candidato 0 = el de 6.2; los demas se reparten por angulo aureo, siempre a 1800-3000 del origen. Nuevo `v` en `location.zcl` (validada, intento, penalizacion). Archivos de 6.2 con pilares puestos quedan validados (no se mueve lo ya construido); sin pilares se validan al cargar.
+- `BarrierService.validateSite`: muestrea el generador (`getBaseHeight`, sin cargar chunks), hasta 48 candidatos; si ninguno es apto usa el menos malo y lo registra en el log. Si el muestreo falla, reintenta en el proximo inicio. `/zerobarrier info` muestra validada/intento.
+- Pendiente: el spawn real no se consulta (se usa el origen como referencia); validar en juego en varias semillas.
+- Prueba: `javac -d /tmp/ss -sourcepath src/main/java:tools tools/com/mzcheckpoint/barrier/SiteSim.java && java -cp /tmp/ss com.mzcheckpoint.barrier.SiteSim` (18).
+
+---
+# Etapa 6.3b - Bosque oscuro
+
+## Creados (`forest/`)
+- `ForestModel` (puro): arboles deterministicos por semilla, 1 candidato con jitter por celda de 6x6 (separacion garantizada entre chunks, cada arbol pertenece a un solo chunk). Anillos: claro central <30 sin arboles; arboleda rala hasta la barrera (48); denso hasta 110; se aclara hasta 150. Sin arboles a 4 bloques de un pilar. Suelo en parches 5x5 (podzol / tierra gruesa / musgo) y plantas (helecho, arbusto seco, alfombra de musgo). ~12% de arboles muertos (sin hojas).
+- `ForestDone` (puro): chunks ya hechos, formato `ZCF1` en `<mundo>/mzcheckpoint/realm/forest.zcf`.
+- `ForestService` (servidor, entrypoint nuevo en fabric.mod.json): cada 2 s, por jugador, UN chunk cercano (<=4) aun no hecho y con sus 8 vecinos cargados. Todo dentro de `BlockJournal.unrecorded` (la muerte no lo deshace). Solo reemplaza aire/reemplazables/hojas; salta agua, lava y suelo no apto. Arboles: tronco de roble oscuro que se desvia cada 3-5 bloques, 2-5 ramas, raices sobre y bajo el suelo, copa irregular con hojas PERSISTENTES. Ambiente: ceniza y sonidos muy suaves solo cerca del jugador.
+- No toca la generacion del mundo: se agrega sobre el terreno ya generado.
+
+## Pendiente / limites conocidos
+- Niebla e iluminacion "de bioma" (color de niebla, cielo) requieren un bioma propio: NO se hizo todavia porque el formato JSON de biomas de 1.21.11 cambio y un JSON invalido impide abrir el mundo. Hace falta una copia de `data/minecraft/worldgen/biome/dark_forest.json` del jar de 1.21.11 para partir de un formato real.
+- Sonidos propios (ogg) y particulas propias: pendiente de assets.
+- Arboles vanilla preexistentes se mezclan con los nuevos.
+
+## Pruebas
+    javac -d /tmp/fs -sourcepath src/main/java:tools tools/com/mzcheckpoint/forest/ForestSim.java && java -cp /tmp/fs com.mzcheckpoint.forest.ForestSim   # 18, logica pura
+En el juego: /zerobarrier tp (queda a 8 bloques de la barrera, ya en la arboleda), esperar unos segundos, mirar alrededor y volar para ver el bosque generarse por chunks; morir y comprobar que sigue; salir y entrar.
+
+## 6.3b-fix: el bosque aparecia muy lento
+Antes: 1 chunk por jugador cada 2 s y solo hasta 4 chunks de distancia -> los arboles aparecian a la cara. Ahora: cada 2 ticks, hasta 12 chunks (toda la distancia de renderizado habitual), los mas cercanos primero, tantos como entren en un presupuesto de 8 ms por tick (siempre al menos uno). Si aun se ve aparecer cerca, subir `BUDGET_NANOS` o bajar la distancia de renderizado; si hay tirones, bajar `BUDGET_NANOS`.
+
+---
+# Etapa 6.3c - Santuario fisico
+
+## Creados (`structure/`)
+- `SanctuaryPlan` (puro, determinista): plano por columnas (lx, lz) de 37x37, 30 capas (-14..15). Muro exterior (anillo 18, almenas, tramos caidos, puerta sur de 3x4, nicho norte de la futura Puerta al Jardin con marco cincelado); alas: norte = salon del archivo (atril en (0,-16), columnas, techo), sur = pasillo de entrada + salas laterales (la sudeste sellada con rejas), este = sala del te SELLADA (reservada para Echidna, rejas) + 2 salas, oeste = biblioteca abierta + 2 salas; 4 patios de esquina (musgo, bancos, azaleas); galeria techada (8-10), colonnade (7, columnas de calcita y arcos) y claustro central con jardin de musgo/helechos/azaleas/arbustos secos y fuente con agua y farol. Ladrillos de piedra / musgosos / agrietados / cincelados (inscripciones), calcita, ceniza (alfombra gris), telaranas, faroles colgantes solo bajo techo, tejas de techo caidas. Anclas: atril, puerta al Jardin, sala del te, entrada.
+- `StructureState` (puro): altura del piso (se fija UNA vez) y chunks ya construidos; formato `ZCS1` en `<mundo>/mzcheckpoint/realm/structure.zcs`.
+- `StructureService` (servidor, entrypoint nuevo): decide el piso (mediana del terreno del generador, sin cargar chunks), y construye cada chunk de la huella (9 chunks aprox.) cuando esta cargado y hay un jugador a <160 bloques, dentro de un presupuesto de 10 ms por tick. Despeja lo que haya sobre el piso dentro de la huella (arboles incluidos) y rellena huecos debajo (cimientos). Todo en `BlockJournal.unrecorded`. Anclas publicas `lecternPos()`, `gardenGatePos()`, `teaRoomPos()`. Debug (un jugador): `/zerosanctuary info`, `/zerosanctuary tp` (frente a la puerta sur).
+
+## Pendiente de esta etapa
+- Atril: ya esta el bloque LECTERN de vanilla; falta que al usarlo abra el registro de memorias (siguiente paso).
+- Puerta al Jardin: por ahora relleno de basalto liso (`GATE_FILL`) en el nicho; se reemplaza por el bloque/animacion propios en 6.4.
+- Sala del te: sellada; se abre en 6.5.
+- Sin iluminacion exterior ni niebla (bioma propio pendiente).
+
+## Pruebas
+    javac -d /tmp/st -sourcepath src/main/java:tools tools/com/mzcheckpoint/structure/StructureSim.java && java -cp /tmp/st com.mzcheckpoint.structure.StructureSim   # 26, logica pura
+Incluye recorrido por BFS desde la puerta sur: atril, Puerta al Jardin, patios y salas accesibles; sala del te y sala sudeste selladas; 60 semillas con ruinas distintas. NO prueba como se ve ni la colocacion real.
+En el juego: acercarse al Santuario (el bosque ya rodea), `/zerosanctuary info`, `/zerosanctuary tp`, recorrerlo; morir y comprobar que sigue; salir y entrar.
+
+---
+# Etapa 6.4 - Registro de Memorias en el atril (Backup 09)
+
+## Creados
+- `sanctuary/RegistryBook.java` - contenido de cada capitulo a partir de un `SanctuarySnapshot` (puro). No inventa nada: un capitulo sin datos lo dice.
+- `sanctuary/RegistryPager.java` - maquetacion en paginas (ajuste de palabras, titulos sin huerfanos, sin hueco arriba). Puro: recibe la funcion de ancho de texto.
+- `tools/com/mzcheckpoint/sanctuary/RegistrySim.java` - 59 comprobaciones.
+
+## Modificados
+- `sanctuary/SanctuaryService.java` - interaccion fisica con el atril (validada en el servidor), `openFor(ServerPlayer)` con enfriamiento de 10 ticks,
+  proteccion del atril contra rotura en supervivencia, `/zerosanctuary` restringido a un jugador/admins.
+- `client/sanctuary/SanctuaryScreen.java` - reescrita: libro de dos paginas, marcadores, friso de marcas, ornamentos dorados, ceniza, brillo de vela,
+  paso de pagina y aparicion suave; la Bruja mancha el papel y hace vacilar la tinta. Botones de Minecraft solo como zonas de clic invisibles.
+
+## No se tocaron
+`StructureService`/`SanctuaryPlan` (el atril fisico sigue igual), bosque, barrera, `RealmService`, `MemoryBook`/`MemoryCodec`, cinematica, Recap, `BlockJournal`.
+`SanctuaryModel`, `SanctuarySnapshot`, `SanctuaryText`, `SanctuaryPayload` y `SanctuaryClient` quedan como estaban (Etapa 5).
+
+## Capitulos
+Ciclos (con columna vertebral y ramas doradas) | Muertes (causas y cronologia) | Recuerdos (criaturas, objetos, sucesos) | Decisiones (resumen y registro)
+Divergencias (cuadricula por ciclo, desvios con "antes/ahora") | Secretos (los descubiertos; los ocultos solo como ???) | Lugares (dimensiones, biomas, donde caiste)
+La Bruja (medidor de olor con los 4 umbrales y senales percibidas).
+
+## Pruebas
+    javac -d /tmp/r -sourcepath src/main/java tools/com/mzcheckpoint/sanctuary/RegistrySim.java && java -cp /tmp/r com.mzcheckpoint.sanctuary.RegistrySim
+Las 13 baterias de tools/ se re-ejecutaron: 0 fallos. La pantalla se comprobo ademas contra stubs de Minecraft (tipos y render a imagen); eso NO prueba las APIs reales.
+
+---
+# Backup 10 - Etapa 9.8 (muestra visual)
+Creados: `structure/SanctuaryBlocks.java`, `tools/art/gen_sanctuary_textures.py`, 8 PNG `textures/block/sanctuary_*.png`, 7 blockstates/items/models, 7 loot tables (`data/mzcheckpoint/loot_table/blocks`), `data/minecraft/tags/block/mineable/pickaxe.json`.
+Modificados: `fabric.mod.json` (entrypoint SanctuaryBlocks), `StructureService.java` (solo comando `/zerosanctuary swatch` + `placeSwatch`), lang en_us/es_es, docs de estado.
+No tocados: plano, dimensiones, ubicacion, bosque, barrera, progreso, atril, cinematica.
+Comprobado: JSON valido y referencias cruzadas completas (script); pruebas puras previas OK. No compilado ni probado en Minecraft.
+Regenerar texturas: `python3 tools/art/gen_sanctuary_textures.py src/main/resources/assets/mzcheckpoint/textures/block`
+
+---
+# Backup 11 - Rediseño del Santuario (templo escalonado)
+Reescritos: `structure/SanctuaryPlan.java` (plano v2), `structure/StructureState.java` (ZCS2 + migracion), `structure/StructureService.java` (`stateOf` con bloques propios, `def()`), `tools/.../StructureSim.java`, `tools/art/gen_sanctuary_textures.py` (paleta gris-azulada + musgo, 2 texturas nuevas).
+Nuevos bloques: `sanctuary_overgrown_stone`, `sanctuary_vine_relief`, `sanctuary_overgrown_stairs` (3 modelos de escalera + blockstate de 40 variantes, tag `minecraft:stairs`). Total: 10 bloques, 10 texturas PNG propias de 32x32 (+ las 2 antiguas de 16x16 de la barrera).
+Reemplazo vanilla -> propio: stone_bricks/mossy/cracked/chiseled -> `sanctuary_bricks/mossy_stone/cracked_stone/carved_stone`; calcita -> `sanctuary_pillar`/`sanctuary_tiles`; losas y fundacion -> propios; musgo denso -> `sanctuary_overgrown_stone`.
+Pruebas: 13 baterias puras OK (StructureSim 29). No compilado. No probado en Minecraft.
+
+---
+# Backup 12 - Catalogo de bloques
+Nuevos: `tools/art/gen_catalog_resources.py`; texturas `sanctuary_cornice/window_grille/inscription`; 18 bloques (escaleras/losas/muros de 4 familias, losa y muro musgosos, moldura, reja, inscripcion) con modelos, blockstates (muros multipart, escaleras 40 variantes, losas bottom/top/double), items, loot (losa doble = 2), lang en/es, tags `pickaxe/stairs/slabs/walls`.
+Modificado: `SanctuaryBlocks.java` (registro de catalogo). El plano y el aspecto del templo no cambian.
+
+---
+# Backup 13 - Puerta al Jardin
+Nuevos: `GardenGateBlock`, `GardenGateService`, 4 texturas, modelos/blockstate `sanctuary_garden_gate`, lang. Modificados: `StructureService.stateOf` (GATE_FILL), `fabric.mod.json`, `gen_sanctuary_textures.py`.
+
+---
+# Backup 14 - Jardin de los Recuerdos
+## Creados
+- `garden/GardenPlan, GardenBlocks, GardenService, EchidnaPrep`, `client/GardenClient`, `data/mzcheckpoint/dimension/garden.json`.
+- 8 bloques `garden_*` (texturas, modelos, blockstates, items, lang en/es), `tools/art/gen_garden_resources.py`, `tools/com/mzcheckpoint/garden/GardenPlanSim.java`.
+## Modificados
+- `structure/GardenGateService`: `onEnter` ahora es `GardenService::enter` (se elimina el mensaje temporal). El resto de la puerta no cambia.
+- `fabric.mod.json`: entrypoints `GardenBlocks`, `GardenService` (main) y `GardenClient` (client). `lang/en_us.json` y `es_es.json`: 8 claves nuevas.
+## Pruebas
+    javac -d /tmp/gp src/main/java/com/mzcheckpoint/garden/GardenPlan.java tools/com/mzcheckpoint/garden/GardenPlanSim.java && java -cp /tmp/gp com.mzcheckpoint.garden.GardenPlanSim
+    python3 tools/art/gen_garden_resources.py .
+No se tocaron: cinematica, Return by Death, checkpoints, memorias, divergencias, progreso, barrera, bosque, plano del Santuario, atril, puerta (salvo el gancho).
+- Backup 14 (correccion): import de BlockRenderLayerMap -> net.fabricmc.fabric.api.client.rendering.v1 (GardenClient).
+
+---
+# Backup 15 - Echidna y la primera ceremonia del te
+## Creados
+- `echidna/EchidnaLayout` (geometria + UV, fuente unica), `EchidnaDialogue` (14 nodos), `CeremonyScript` (maquina pura), `TeaCeremony` (servidor), `EchidnaEntity`, `EchidnaEntities`.
+- `client/echidna/EchidnaModel`, `EchidnaRenderer`, `EchidnaClient`.
+- `assets/mzcheckpoint/textures/entity/echidna.png` (512x512), `tools/art/gen_echidna_texture.py`, `tools/com/mzcheckpoint/echidna/EchidnaSim.java`, `reference/echidna/*` (atlas, faces y las imagenes de referencia originales).
+## Modificados
+- `garden/GardenService` (3 puntos: clic en silla, `leave`, `stageOf/setStage`), `garden/EchidnaPrep` (comentarios), `fabric.mod.json`, `lang/en_us.json`, `lang/es_es.json`, `ESTADO_DEL_PROYECTO.md`, este archivo.
+## Cambios respecto a los 3 Java parciales del chat anterior (que estaban cortados)
+- Se conservan constantes, firmas, IDs, tipos y las lineas de dialogo ya escritas (solo se les anadieron tildes). `EchidnaEntity`: hitbox 0.65x1.6 -> 0.65x1.85 (el modelo mide 1.875). `Ctx` gana un campo `divergences` al final.
+## Pruebas
+    javac -encoding UTF-8 -d /tmp/es src/main/java/com/mzcheckpoint/echidna/{EchidnaLayout,EchidnaDialogue,CeremonyScript}.java tools/com/mzcheckpoint/echidna/EchidnaSim.java
+    java -cp /tmp/es com.mzcheckpoint.echidna.EchidnaSim /tmp/layout.json
+    python3 tools/art/gen_echidna_texture.py /tmp/layout.json reference/echidna/faces.png src/main/resources/assets/mzcheckpoint/textures/entity/echidna.png
+(La textura se regenera cada vez que cambia el layout.)
+
+
+## Voces de Echidna (57 audios)
+- Nuevo: `echidna/VoiceTimings.java` (duración real de cada clip en ticks; `PLAY_DYNAMIC=false`), `echidna/EchidnaVoice.java` (registro de eventos y envío del sonido **solo al jugador de la ceremonia** vía paquete; `stop` al irse/terminar/reemplazar sesión).
+- `EchidnaDialogue.Beat`: campo `voice` (constructor de 5 args conservado). `hold()` = max(lectura, duración del clip + 12 ticks): nunca se solapan dos clips, sin pausas fijas. Textos y lógica sin cambios.
+- `TeaCeremony`: `EchidnaVoice.init()`, reproducción en `beat()` tras el subtítulo, `silence()` en `end()`/`release()`/reemplazo de sesión.
+- Las 6 líneas con valor dinámico ahora SÍ suenan (`PLAY_DYNAMIC=true`); sus subtítulos aún muestran el texto original con variable y deben igualarse a lo que dicen los audios.
+- Recursos: 57 OGG en `sounds/echidna/{ceremony,future}/`, claves en `sounds.json`.
+- Verificado: EchidnaSim 0 fallas; todas las referencias Java↔OGG↔sounds.json coinciden. **No compilado con Gradle** (sin red) ni probado en Minecraft.
+
+- `echidna_pour_02` integrado (variante `introDone` del nodo `pour`).
+
+## Modelo clásico tipo Alex (skin Slim)
+- `EchidnaModel.java` reescrito: solo cuboides vanilla (cabeza, torso, brazos de 3 px, piernas) + capas exteriores (hat/jacket/sleeves/pants) inflados 0,25/0,5. UV estándar de la skin 64x64, sin modificar sus píxeles.
+- Textura `echidna.png` ahora 64x80: skin intacta arriba + 5 caras de expresión (copias de la cara de la skin con unos pocos píxeles cambiados: boca, párpados, ceja) + colores planos para taza/tetera. Anterior en `reference/echidna/echidna_modelo_anterior.png`.
+- Animaciones por rotación de cuboides rígidos: sentarse (piernas pose "montado" vanilla), saludo, sorbo, pensar, inclinarse, asentir, servir, respiración, giro de cabeza, parpadeo y expresiones. Sin codos: el brazo rígido se levanta entero.
+- Se pierden las partes sin UV en la skin (falda, mechones, solapas, antebrazos): el cabello/vestido son los de las capas de la skin. `EchidnaLayout`/`EchidnaSim` quedan como código del modelo viejo (sin uso en el cliente).
+- No verificado visualmente ni compilado: ajustar ángulos de brazo (sorbo/servir) en juego.
+
+- Pelo trasero: cubo `hair` hijo de la cabeza (textura 64x96; píxeles copiados de la capa espalda del torso y borrados allí) para que gire con la cabeza.
+
+## Ecosistema de Mabeasts (ver MABEASTS.md)
+Wolgarm, Rata de Alas Negras y Wagpig: entidades, IA, aparición natural en bosques del Overworld, modelos cúbicos, texturas y sonidos propios, integración con el olor existente. Sin cambios en Echidna, Santuario, Jardín, checkpoints, Rewind, memorias ni ForestModel. Backup previo: `BACKUP_ZeroCheckpoint_v4_pre_mabeasts.zip`. Sin compilar ni probar en juego.
+
+## Mesa de Echidna
+`GardenPlan.TABLE_DZ = 1`: mesa, juego de té, poste y sombrilla movidos 1 bloque al sur; las sillas no se mueven. `VERSION` 2 hace que el Jardín se reconstruya al entrar (progreso y memorias intactos). GardenPlanSim: 16 OK.
+
+## v7 — Cabeza duplicada de Echidna + errores de compilación de Mabeasts
+**Causa real:** el cubo `hair` (tabla de pelo 8x12x1) añadido en v4 era hijo de `head` y colgaba 6 px por debajo del pivote del cuello; al girar la cabeza esa tabla, tan ancha como la cabeza, asomaba bajo el mentón como una segunda cabeza. No había segunda instancia del modelo, ni otra capa de renderer, ni cabeza heredada (EchidnaRenderer: un solo `EchidnaModel`, una sola textura).
+**Corrección (`EchidnaModel.java`):** el pelo trasero se divide en `hair_top` (6 px por encima del cuello, hijo de la cabeza, rígido con ella) y `hair_low` (6 px por debajo, hijo del cuerpo con pivote en el cuello, `yRot = 0,35 × giro de cabeza`). Misma textura (`echidna.png` sin cambios: las dos mitades usan las filas 0-5 y 6-11 de la copia existente).
+**Compilación (log del usuario, 3 errores, todos de Mabeasts):** `Villager` no existe en `net.minecraft.world.entity.npc` -> se comprueba con `EntityType.VILLAGER`; `Mob#restrictTo` no existe -> el territorio del Wagpig se aplica en `Wagpig#tick` (volver a casa si se aleja >14, soltar el objetivo a >24).
+**No tocado:** ceremonia, voces, Jardín, Santuario, Return by Death, memorias, olor, resto de Mabeasts.
+**Resultado de compilación:** no ejecutada aquí (sin red). Pruebas hechas: MabeastSim OK; comprobación de UV/píxeles de las dos mitades del pelo; sounds.json sin referencias rotas.
+
+---
+# v8 - Mabeasts: rediseño visual
+Nuevo `tools/art/gen_mabeast_models.py`; regenerados `MabeastLayout.java` y las 3 texturas; `MabeastModel` (PartPose con rotación y offsets relativos); `MabeastSim` ampliada; docs. Sin cambios en entidades, IA, sonidos, spawn, vuelo ni Echidna.
+
+---
+# v9 - Líder Wolgarm y PACK_HUNT
+Nuevos `PackLogic`, `PackHunt`, `PackSim`. `Wolgarm`: flag de líder sincronizado/guardado, `PackId`, retirada persistente, escala 1.45 por atributo, cerebro OBSERVE/FLEE/DESPERATE, melee condicionado, `die()` dispara la dispersión. `MabeastGoals`: `LeaderCommand`, `PackRetreat`, `escapePath`; `Pack` usa el líder guardado; `NoticePlayer`/`FollowScent` respetan la retirada. `MabeastEntities`: `PackHunt.init()`.
+
+---
+# Audio de las Mabeasts (cuenta 3)
+- Reemplazados los 9 sonidos anteriores por 41 archivos OGG originales (18 eventos, varias variantes por evento, `attenuation_distance` propia). Sintesis propia en `tools/audio/mabeast_synth.py` + `gen_mabeast_audio.py` (ver `AUDIO_MABEASTS.md`). Sin audio vanilla, sin muestras.
+- `sounds.json`: reescritas solo las entradas `mabeast.*` (las otras 62 intactas).
+- Java (minimo, solo conexion): `MabeastSounds` (+9 eventos y `play()`), `Wolgarm` (ataque, gruñido con objetivo, aullido ocasional), `Wagpig` (advertencia, embestida, impacto), `BlackWingedRat` (alerta, despegue, aleteo). Con enfriamientos; nada suena en cada tick.
+- `tools/art/gen_mabeasts.py` ya no regenera sonidos (sale antes) para no pisar los nuevos.
+- No tocado: Echidna y sus 57 audios (huella md5 identica), modelos, renderers, animaciones, IA, spawns, Santuario, checkpoints, memorias.
+- Pruebas: archivos/rutas/eventos verificados por script; `MabeastSim` OK. **Sin compilar con Gradle ni probar en Minecraft; sin escuchar los audios** (solo niveles, duraciones y espectrogramas).
+
+---
+# Audio de las Mabeasts - ampliacion (lote 2)
+- +29 OGG originales en 12 eventos nuevos (total 70 archivos / 30 eventos): pasos (Wolgarm caminar/correr, roce con vegetacion, Wagpig normal/embestida), aleteo rapido de la rata, llamadas y respuestas de las ratas, respuesta de manada y aullido lejano del Wolgarm, alertas de Wolgarm y Wagpig. Los 41 del lote 1 NO se tocaron (md5 identicos).
+- Java (solo conexion de sonido): `MabeastSounds` (+12 eventos, `running()`), `MabeastGoals` (+`packLeader`, y `Pack.leader()` lo reutiliza; mismo comportamiento), `Wolgarm` (`setTarget`, `tick`, `playStepSound`, ambient por estado, aullido del lider y respuestas), `Wagpig` (`setTarget`, `playStepSound`), `BlackWingedRat` (aleteo rapido y por velocidad, llamada/respuesta).
+- `tools/audio/`: `mabeast_synth2.py`, `gen_mabeast_audio2.py` (tambien genera `demos/`), `verify_mabeast_audio.py`.
+- `demos/`: DEMO_WOLGARM, DEMO_BLACK_WINGED_RAT, DEMO_WAGPIG (.wav + .mp3 + indice con tiempos).
+- No integrado con las etapas 6.1/6.2 del Santuario (otra linea): ver `INTEGRACION_PENDIENTE.md`.
+
+---
+# Leviatán — Etapa 1 (modelo y entidad)
+Nuevo paquete `leviathan/` (5 clases, una generada), `client/leviathan/` (3 clases), textura `leviathan.png` generada, herramientas `tools/art/{leviathan_model,gen_leviathan,preview_leviathan}.py`, `LeviathanSim`. Cambios en existentes: 3 líneas de `fabric.mod.json`, 1 clave de lang por idioma. Detalle completo, riesgos y APIs sin verificar: **LEVIATAN_PROGRESS.md**. Sin compilar con Gradle y sin probar en Minecraft.
+
+
+
+## Fusion (Ballena Blanca 2 + Cuevas + Jardin cinematico + Culto)
+Base: Ballena Blanca 2. Se anaden: cuevas de Wolgarm (DenCave, Eco*), cinematica de entrada al Jardin (GardenIntro*, mixins, TeaCeremony.ensurePresent), Culto de la Bruja (cult/, client/cult/, recursos). fabric.mod.json, lang y pickaxe.json unidos. Sin compilar (sin jars de Minecraft): compilar con gradle build en PC.
+
+
+## 2026-12-04 — Limpieza del árbol, comandos de bioma, rendimiento
+Modificados: LifausService, LeviathanPart/Entity/Entities/Service. Borrados: LifausMeadow, LifausArena, LifausSim, LifausFixSim. Nuevo: BIOMA_Y_RENDIMIENTO.md. Detalle en ese archivo.
+
+## Efecto visual de muerte + fix de compilacion
+- Integrado el efecto de Return by Death (ver EFECTO_MUERTE.md).
+- Fix: LeviathanService importaba ServerEntityEvents de `api.entity.event.v1`; el paquete correcto es `net.fabricmc.fabric.api.event.lifecycle.v1`.
+- Sin compilar con Gradle aqui; compilar con gradlew.bat clean build.
+
+## Cambios (v11) - bioma Lifaus sobre Plains natural
+- Sitio: anillo de ~5000 bloques de (0,0) (4800-5200), solo donde el bioma natural es Plains (centro + 8 puntos). RULES 5.
+- Ya no se pinta bioma propio: queda el Plains natural. El terreno se nivela como antes y se eliminan TODOS los troncos y hojas de la zona (cuadrado + falda).
+- Lag: comprobacion de zonas protegidas despues del terreno; max 1500 candidatos. Efecto de muerte eliminado.
+- No se reconstruyo el Gran Arbol (se elimino antes por rendimiento).
+- No compilado con Gradle aqui.
+- v12: se eliminaron las condiciones del area 400x400 (agua, relieve, pendiente...). Solo se exige Plains natural en el centro, sin zona importante ni aldea. El area ya no nivela el terreno: solo elimina troncos y hojas.
+
+## Etapa 3 - cinematica de aparicion (mejora parcial) - 2026-12-04
+- LifausFog.ENCOUNTER_DENSITY 1.0 -> 0.7 (niebla del encuentro al 70%).
+- LeviathanIntro: linea de tiempo 280 ticks (~14 s): ambiente/niebla 0-60, camara de descubrimiento desde 60, ballena creada en 110 (oculta por niebla, 40 bloques adelante / 28 arriba), rugidos lejano -> medio -> cercano (45/170/215), fin 280. Sonidos existentes reutilizados.
+- WhaleIntroClient: la camara sigue la posicion REAL de la ballena (cache cada 5 ticks); fase 1 cerca del jugador girando al cielo, fase 2 se aleja hasta 9 bloques. Barras y vigneta sin cambios.
+- Sin tocar: combate, IA, modelo, terreno, Arbol de la Bruma.
+
+## Etapa 4 - combate fase 1 (100% -> 60%) - 2026-12-04  [SIN COMPILAR, SIN PROBAR]
+- NUEVO leviathan/LeviathanCombat.java (servidor): estados IDLE/FLYING/APPROACH/TELEGRAPH/ATTACK/RECOVERY/DAMAGED/TRANSITION/DEFEATED; ataques EMBESTIDA, MORDIDA (solo zona HEAD), RAYO (anillo de particulas + rayo visual, punto fijado 15 ticks antes), PASADA AEREA (viento + empuje). Seleccion ponderada: sin repetir el ultimo, penaliza el anterior, segun distancia/altura; no ataca si el jugador esta bajo techo.
+- LeviathanEntity: hooks de steering (objetivo/velocidad/giro/aceleracion), tope de dano 6% por golpe, piso del 60% en fase 1, intocable en TRANSITION, humo progresivo (<80% vida, cliente), guardado CombatOn/Phase1Done, startCombat()/stopCombat().
+- Barra de vida unica (ServerBossEvent "Ballena Gigante"), solo jugadores a <180 bloques.
+- Transicion al 60%: ruge, asciende, queda volando sin ataques y llama a LeviathanCombat.PHASE_1_END (punto de conexion Etapa 5; nada de Etapa 5 implementado).
+- LeviathanIntro: la ballena nace invulnerable y el combate empieza al terminar la aparicion. Comando admin nuevo: /zeroleviathan combat.
+- LeviathanModel: aleteo de alas y cola mucho mas lento (cola ~46 ticks/ciclo, alas ~93 ticks/ciclo; antes ~11 y ~18) y alas algo mas amplias.
+- Hitboxes: ya existian por zonas (HEAD/BODY/TAIL) desde la Etapa 2; no se cambiaron.
+
+- (2026-12-04) Barra de vida: blanca, titulo 'Ballena Blanca'. Reaccion al golpe: sacudida breve de cabeza/torso (LeviathanRenderer.State.hurt, LeviathanModel). Sin compilar.
+
+- Heridas: leviathan_damaged.png se usa por debajo del 80% de vida (LeviathanRenderer, desde la vida sincronizada). Se quito el humo. bloody/dying reservadas para Etapa 5+. Sin compilar.
+
+- (2026-12-04) Se descarto la barra personalizada: vuelve la barra de vida estandar de Minecraft (ServerBossEvent), blanca, titulo 'Ballena Blanca'.
+
+- (2026-12-04) PARTE 16 barra de vida del jefe: LeviathanBarPayload + client/leviathan/LeviathanBarClient (arriba al centro, 'BALLENA GIGANTE', marco de acero oscuro con puntas, vida blanca, estela roja de dano, flash+temblor al golpe, porcentaje). Fuente unica: vida real de la entidad (servidor). Envio solo al cambiar vida + latido cada 3 s (cubre reconexion); a participantes o jugadores a <96 bloques. Clones y partes no la usan (startCombat ignora clones). Reemplaza la barra vanilla (ServerBossEvent eliminado). La barra vive con el combate: Etapa 5-8 deben mantener la misma entidad original y no llamar a stopCombat. SIN COMPILAR, SIN PROBAR.
+
+- (2026-12-04) Barra rediseñada tipo packs de texturas (alas/cuernos de acero, emblema de ballena, colmillos, nombre partido BALLENA | GIGANTE): textures/gui/leviathan_bar_frame.png (320x44) y _fill.png (240x10). Sin compilar.
+
+## Etapa 5 - original + dos clones (60% -> 30%) - 2026-12-04  [SIN COMPILAR, SIN PROBAR]
+- NUEVO leviathan/LeviathanClones.java (servidor): al 60% (LeviathanCombat.PHASE_1_END) la original sube a una orbita alta (+55 sobre el jugador) perdida en la niebla; clon 1 a los 4 s y clon 2 a los 11 s (90 bloques, 18 arriba, ocultos por la niebla). Maximo 2 clones, lista unica, se descartan solos si no tienen dueno, al morir/descargar la original (clear) y al llegar al 30% (retire).
+- Clones: misma entidad/modelo/textura (LeviathanEntity clone=true); inmortales (LeviathanHitboxes.appliedDamage = 0 para clones, ya existia), solo destello + sonido de golpe; espejan la VIDA de la original solo para mostrar las mismas heridas (nunca danan ni reducen la barra). Sin barra propia (la barra solo la envia la original), sin botin.
+- LeviathanCombat generalizado: la original en etapa 5 solo usa RAYO (cada 10-16 s); los clones usan EMBESTIDA/MORDIDA/PASADA (cada 7-12 s, nunca rayo). Regla: ninguna ballena inicia un ataque si otra esta en TELEGRAPH/ATTACK.
+- Pistas para hallar a la original (sin flecha ni marcador): 1) sombra grande de particulas de humo en el suelo bajo ella (28x10; los clones solo una mancha chica; no se dibuja si esta a <8 o >150 bloques de altura); 2) cada ~25-40 s el cielo se abre (niebla baja a 0.30 durante ~3 s); 3) aleteo grave (pitch 0.45, vol 7) y rugido lejano en su posicion REAL (los clones suenan mas agudos y bajos); 4) antes del rayo, destellos de energia/nubes alrededor de ella y apertura del cielo.
+- Niebla etapa 5: LeviathanClones.STAGE5_FOG = 0.80 (sube gradual desde 0.70, usa el mismo LifausService.setEventFog; sin segundo sistema).
+- Entidad: campo stage (4/5/6) guardado en NBT (compatible con Phase1Done); piso de vida 60% en etapa 4 y 30% en etapa 5-6; al 30% transicion (rugido, asciende), stage=6, clones se retiran y se llama a LeviathanCombat.PHASE_2_END (punto de conexion etapa 6). Si el servidor reinicia en etapa 5, la original reanuda y vuelve a generar los clones.
+- Comando de prueba: /zeroleviathan stage5.
+- NO hecho: cinematica del ojo, plataforma del lomo, etapas 6+.
+
+- Fix compilacion: LeviathanCombat.hideBar usa ServerLevel#getServer (Entity#getServer no existe en 1.21.11).
+
+- (2026-12-04) Fix ataques: embestida/mordida/pasada no llegaban al jugador porque el piso de altura (8 bloques sobre el suelo) mantenia el cuerpo por encima; ahora el ataque baja a clearance=3 y el objetivo de la embestida pasa a lock.y+3; la deteccion de impacto se ensancha (inflate 1.0/2.5/1.0). El rayo no cambia.
+
+## Correccion cinematica etapas 3 y 5 + avisos de ataque - 2026-12-04  [SIN COMPILAR hasta que lo hagas vos]
+- Representacion cinematica temporal: LeviathanEntity.startCine (mismo modelo/animaciones, vuelo guionado en linea recta, sin IA, partes, dano ni colision, no se guarda: si queda tras recarga se borra). La real se crea SOLO al final con la misma pose y velocidad (setFlightSpeed) y el original/clon real toma el control sin corte.
+- Etapa 3 (LeviathanIntro): niebla 0.7 -> se abre (t110-140) mientras la representacion cruza ~30 bloques sobre el jugador (empieza a ~54 bloques dentro de la niebla en t100, a 0.6 bl/tick) -> se cierra; swap a la ballena real en t250; combate recien en t280. La entidad real ya no se genera antes. Camara de la cinematica sigue a la entidad (rev. cabeza->cola al pasar).
+- Etapa 5 (LeviathanClones): rugidos desde distintas posiciones, sombras grandes (humo) de cada representacion, clon 1 (t80) y clon 2 (t200) entran como representaciones (90 bloques, +22 de altura, pasan por el costado) con la niebla abriendose; swap a clon real a ~32 bloques; camara modo 1 (t210, 110 ticks, movimiento congelado) muestra clon bajo -> otro -> original arriba; ataques habilitados en t340. Limpieza: clear()/retire() descartan clones, representaciones y descongelan jugadores.
+- IntroCamPayload gano campo mode (0 = una ballena, 1 = varias).
+- Ataques visibles: con niebla de 10-15 bloques la ballena preparaba el ataque a 45-75 bloques sin que se viera nada. Ahora la embestida/pasada marcan un carril de particulas en el suelo, la mordida un anillo, y suenan rugido y aleteo desde el lado de donde viene; distancias de aproximacion reducidas (50/45/45/55).
+- NO hecho / limitaciones: sin compilar ni probar en el juego; nubes = niebla (no hay nubes reales por entidad); la revelacion cabeza->cola depende de la apertura de niebla y la trayectoria, no de una mascara; el swap puede mostrar un salto minimo de animacion de aleteo.
+
+## ETAPA 6 - asalto al lomo (QTE, plataforma, equilibrio) - 2026-12-04  [SIN COMPILAR, SIN PROBAR]
+- Niebla: fija SIEMPRE en LifausFog.ENCOUNTER_DENSITY (70%) en etapas 3 y 5 (sin aperturas ni aumento); las pasadas cinematicas vuelan mas bajo (~14 bloques del jugador/clones) para que se vean dentro de la niebla.
+- Etapa 6 = stage 6 de la entidad (tras el 30%): original unica, mas agresiva (pausa 60-110 ticks), ataques de etapa 4 + nuevo ataque LOW (vuelo bajo lento a altura del cuerpo). Piso de vida provisional 15% (PHASE_3_FLOOR) hasta que la etapa 7 defina su umbral (no hay transicion).
+- NUEVO leviathan/LeviathanPlatform.java: plataforma en el marco de la ballena (TOP = mediana del dorso de las slices BODY, ZMIN..ZMAX = 76% central del torso, HX <= 6); toLocal/fromLocal usan LeviathanHitboxes.pose (misma transformacion del renderer: yaw, pitch y bank).
+- NUEVO leviathan/LeviathanRide.java (servidor): estados por jugador GRAB_QTE -> CLIMBING -> ON_BACK <-> BALANCE_QTE -> LOSING_BALANCE -> FALLING -> RECOVERING; oportunidad A (EMBESTIDA a altura del cuerpo) y B (LOW); ventana de agarre 30 ticks y de equilibrio 40 (configurables: GRAB_WINDOW, BALANCE_WINDOW, COOLDOWN); un solo QTE por jugador, ids por QTE; caida sin muerte (SLOW_FALLING hasta aterrizar); limpieza por muerte/Return by Death/desconexion/dimension/fin de combate (clearAll).
+- Maniobras de la ballena con jinetes (LeviathanRide.driving): giro izq/der, descenso, ascenso y sacudida; aviso 30 ticks (sonido + texto), activa 50; QTE por maniobra con teclas normales de Minecraft: izquierda, derecha, agacharse, saltar, correr x4 (sin KeyMapping nuevo).
+- NUEVO client/leviathan/LeviathanRideClient.java: carry del jugador con el lomo (coordenadas locales respecto de la pose anterior reaplicadas a la actual; suelo virtual dentro de la huella: camina, corre y salta; fuera de la huella cae), animacion de subida de 14 ticks, HUD del QTE. RidePackets: State, Qte (S2C) y Press (C2S).
+- Comando de prueba: /zeroleviathan stage6.
+- Los jinetes son inmunes a los ataques de la propia ballena mientras estan encima. Barra de vida sin cambios (una sola).
+- PENDIENTE / LIMITACIONES: sin compilar ni probar; la plataforma es virtual (cliente la sostiene, servidor valida; no hay colision real de motor); resetFlyingTicks() sin verificar; sin camara de vaiven/vibracion ni sonido de viento propio; cinematica de perdida del ojo NO implementada (la transicion al 30% sigue sin ella); sin pruebas de Return by Death ni multijugador; umbral de etapa 7 sin definir (piso 15% provisional).
+
+## 2026-12-07 — Auditoría (sin compilar ni probar en juego)
+- MapCleanup: lista blanca de 27 bloques medidos de la estatua (antes: todo no-aire salvo árbol).
+- MapTreeFall: chunks forzados durante la caída y liberados al terminar/arrancar sin caída pendiente.
+- TombDoor: limpieza de estado al desconectarse.
+- build.gradle: `libs/*.jar` opcionales (no están en el ZIP, nada los importa).
+- Nuevo tools/verificar_proyecto.py. Informes: INFORME_AUDITORIA.md, PRUEBAS_EJECUTADAS.md, PENDIENTES_DE_PRUEBA_EN_MINECRAFT.md.
+
+## 2026-12-07 (continuación) — Ballena Blanca fases 3-5 + árbol  [SIN COMPILAR, SIN PROBAR EN JUEGO]
+- NUEVO leviathan/FinaleState.java (estado puro y persistente), FinaleGeometry.java (cámara interior), WhaleFinale.java (lógica de servidor: ojo, herida, interior, cuña, QTE, caída, muerte); registrado en fabric.mod.json.
+- LeviathanCombat: PHASE_3_FLOOR 0.15→0.20; hook PHASE_3_END; stage 6→7 al 20%; `untouchable` desde stage 7; disparo de transición si se carga exactamente en un piso de vida (bug de bloqueo); `WhaleFinale.holds/steer` gobierna a la ballena durante los pasos del final.
+- LeviathanEntity: `finaleKill`, `hurtPart` avisa a WhaleFinale (ojo), inmunidad en stage>=7.
+- LeviathanService: PHASE_2_END→beginEye, PHASE_3_END→beginInside. LeviathanRenderer: texturas bloody (<=30%) y dying (<=8%).
+- MapTree: STUMP_TOP_Y y `removeInFall`; MapTreeFall: no quita madera del tocón, `remainingFraction`, libera chunks forzados en SERVER_STOPPING.
+- MapCleanup.STATUE pasa a public (el interior lo usa para no chocar con restos de la estatua).
+- Tests: tools/.../FinaleSim.java. Docs: INFORME_BALLENA.md, CLASES_PRECOMPILADAS.md.
+- NO se tocó: modelo, hitbox, ataques de fases 1-2, clones, aparición, niebla, Return by Death, .class precompiladas.
+
+## 2026-12-08 — Corrección final: propiedad de bloques + persistencia segura  [SIN COMPILAR, SIN PROBAR EN JUEGO]
+- NUEVO map/TreeManifest.java; NUEVO resources/data/mzcheckpoint/great_tree.bin; NUEVOS tools/generar_manifiesto_arbol.py y tools/mca_lector.py.
+- map/MapTreeFall.java: la capa usa `TreeManifest.clearLayer` (solo bloques del manifiesto); no arranca sin manifiesto; `available()`.
+- map/MapTree.java: eliminado `removeInFall` (material+caja ya no prueban propiedad); queda `STUMP_TOP_Y`.
+- NUEVO leviathan/FinaleStore.java (guardado con .bak + CRC, carga estricta, modo seguro); leviathan/FinaleState.java: `restore`, `markDirty`, `valveHitsOf`.
+- leviathan/WhaleFinale.java: usa FinaleStore, `locked()`, comando `/zeroleviathan finale recuperar <PASO>`, Cuña idempotente en EXIT, final sin manifiesto.
+- Tests: FinaleSim 178 (incluye TreeOwnershipSim y StoreSim). Prueba de mutación: con la regla rota (sin manifiesto) la prueba falla (243 ajenos perdidos).
+
+## 2026-12-08 — Cinemáticas completas de la Ballena Blanca  [SIN COMPILAR, SIN PROBAR EN JUEGO]
+- NUEVO leviathan/{SceneScript,SceneBuilder,SceneCamPayload,WhaleScenes,WhaleSounds}.java; NUEVO client/cinematic/SceneClient.java; fabric.mod.json (+WhaleScenes, +SceneClient).
+- mixin/CameraCinematicMixin (cámara de escenas + modelo real visible), mixin/GameRendererMemoryMixin (HUD de escenas).
+- LeviathanEntity: `REVEAL` sincronizado; LeviathanRenderer.State.reveal; LeviathanModel.assemble (ensamblado por partes).
+- LeviathanIntro: escena 1 (3ª persona, sombra, ensamblado, título, sonidos propios; 345 ticks). LeviathanClones: retirada con cámara, silencio, desarme de clones (40 ticks), pistas de combate, sonidos propios; `shadow` pasa a package-private.
+- WhaleFinale: escenas 3–11; EYE_OPEN=300, EYE_TIMEOUT=900, HIT_LEN=250, EXIT_LEN=120, FALL_MIN=420; QTE: primer aviso tras la escena de la Cuña, retroceso antes de la caída; se elimina `cam()`.
+- Barra de jefe: "BALLENA / BLANCA". 18 sonidos .ogg originales (assets/.../sounds/whale), sounds.json, tools/generar_sonidos_ballena.py.
+- Tests: tools/.../SceneSim.java (455 211 comprobaciones); verificar_proyecto.py ampliado (561).
+- NO se tocó: modelo (geometría), hitbox, ataques fases 1-2, clones (lógica), niebla, Return by Death, .class precompiladas, Santuario.
+
+## Sección 17 - Restauración ambiental (revisión)
+- Ya implementado y verificado por lectura: WhaleAftermath (una sola vez, idempotente), LeviathanIntro.restoreWeather (clima previo persistido en storm.prev), LifausService.encounterOver (niebla 0, sin participantes), onJoin, re-aplicación al arrancar con paso DONE.
+- Corregido: Rewind.restoreTimeAndWeather ya no restaura lluvia de un snapshot tomado durante la tormenta si la Ballena fue derrotada (archivo: Rewind.java).
+- NO compilado ni probado en Minecraft (sin red para Gradle en este entorno).
+
+## Entrega continuación (2026-12-08) — SIN compilar ni probar en Minecraft
+- **Combate fase 2:** revisado por lectura; ya cumple el reparto (original = solo rayo en órbita alta; clones = ataques físicos y pases bajos para montar). Sin cambios.
+- **Corte del estómago (9.2):** `SceneBuilder.coreDown` rehecha (120 ticks): vista desde el hombro, primer plano del tajo, apertura con convulsión, fundido; `WhaleFinale.tickExit` sincroniza partículas de tajo (ticks 22-45), apertura del núcleo + sonido + rugido (tick 45). Cámara solo dentro de la cámara interior. SceneSim: 0 fallos.
+- **Cadáver permanente (11.1):** `LeviathanEntity.makeCorpse` (stage 9): misma entidad/modelo, textura "dying" (vida 5%), sin IA, sin hitboxes, invulnerable, persistente por NBT; `WhaleFinale.finish` lo deja bajo el árbol en vez de matarlo; `/zerowhale reset` lo elimina.
+- **Árbol caído (11.1):** `map/FallenTree` (modelo procedural pequeño, ~5-10 mil bloques: tronco de 97 bloques al costado del tocón + copa), se coloca al terminar el derrumbe (`MapTreeFall`), solo en celdas de aire/reemplazables, con registro `fallen_tree.bin`; `MapTreeFall.restore` lo quita exactamente. No rota los ~200.000 bloques.
+- **Santuario:** `map/SanctuaryRoom` (una vez por mundo, con respaldo `backup_migracion4_sala.txt`): retira el bloque de comandos, tripwire y ganchos (los únicos mecanismos viejos medidos en el mapa real) y reestiliza TODA la sala (suelo, paredes, techo) a deepslate oscuro con pilares y faroles de almas; no toca el cuadrado del colgante ni las puertas. `map/SanctuaryDoor`: la puerta este se cierra al entrar con el collar (si aún no volvió del Jardín), no sella a nadie dentro, se libera a los 90 s y se abre al quedar vacía.
+- **2.2 sala delantera:** ya estaba implementado (`TombDoor.grant` al salir del Jardín, persistente por jugador, no depende de morir/reiniciar). Sin cambios.
+- **Pendiente real:** compilar (`gradlew clean build`), probar en juego todo lo anterior, cinemática de entrada a la boca/expulsión sin revisar a fondo, evaluación formal de cinemáticas híbridas (ver abajo).
+- **Cinemáticas híbridas (13), recomendación:** tiempo real con cámara controlada + fundido a negro para entrada a la boca, interior y escape (la geometría cambia entre escenarios: el negro oculta el corte); tiempo real para el corte del estómago y la caída del árbol (necesitan ver bloques/entidades vivas); no usar video externo (no está incluido en el mod y no sincroniza con multijugador).
+
+## Entrega 3 — combate (causa raíz medida), puertas, cámara — SIN compilar ni probar en Minecraft
+**Causa raíz de que la Ballena (fases 1, 2 y 3) no golpee** (hallada con `tools/.../CombatDyn.java`, dinámica de vuelo real con `LeviathanFlight` y las rebanadas de hitbox reales):
+- La embestida apuntaba a `lock + dir*90` a y+3: la pendiente hacia un punto a 130 bloques es ~5° (la traza se quedaba en pitch 5.2°) → cruzaba al jugador a ~13 bloques de altura. Además el pitch máximo era 18°. **Medido: 0 % de impactos.**
+- La mordida avanzaba a 0.6 b/tick durante 45 ticks (27 bloques) para una aproximación de 45: nunca llegaba. Además la cabeza está 11-28 bloques delante de la posición de la entidad.
+- Corrección común (`LeviathanCombat.strikeAim/strikeAhead`, `LeviathanEntity.steer`): picada que apunta a la posición bloqueada del jugador (pies justo bajo los suyos) y luego sigue de largo; pitch hasta 35° en ataques; telegraph gira 3°/tick para encarar; mordida a 0.9 b/tick, 75 ticks, cabeza sobre el jugador; ATTACK en modo fantasma (no choca con el terreno); detección de daño con barrido de la hitbox real (`LeviathanEntity.sweptHit`, mismas matemáticas que el render, sin depender de las entidades-zona que se actualizan cada 2 ticks); aletas anchas (±21) no dañan: el carril de esquiva es el cuerpo (±9, partículas ajustadas). Fase 3: embestida 1.3, mordida 1.1, telegraph 30 % más corto, recuperación 45 ticks. Clon B ahora también embiste (peso 2).
+- **Resultado simulado (400 intentos/caso, suelo plano, jugador quieto):** embestida 0 % → 90 %; mordida 0 % → 88 %; con esquiva de 12 bloques: 1 % y 6 %.
+- La original en fase 2 sigue solo con rayo (sin cambios).
+**Puertas:** `SanctuaryDoor` ya no depende de haber salido del Jardín (la prueba anterior probablemente fallaba porque el jugador ya estaba "granted"): se arma al ENTRAR por la puerta este con el collar. `TombDoor.realDoor`: la puerta del frente ahora es de BLOQUES REALES, cerrada por defecto, se abre solo cerca de un jugador desbloqueado.
+**Cámara:** `SceneClient`: la colisión ya no trata las 150k hojas del árbol como paredes (colapsaba toda toma del árbol a 0.35 bloques dentro del follaje = "solo cielo").
+**NO hecho en esta entrega:** rehacer las cinemáticas A-G de cero, árbol caído fiel al original (réplica del manifiesto), cadáver de bloques. El cadáver sigue siendo la entidad estática de la entrega 2. Fase 1 "niebla localizada": no existe como ataque separado (solo el FLYBY).
+
+## Entrega 4 — árbol caído fiel + cadáver de bloques — SIN compilar ni probar en Minecraft
+- **Árbol caído = el árbol real:** `map/FinaleReplica` rota el manifiesto del Árbol de la Bruma (mismas 44.848 maderas / 152.738 hojas: tronco, raíces, ramas, copa y proporciones) 90° y lo tiende a lo largo de +X, 22 bloques al costado del tocón. El lado de la copa que cae al suelo se aplasta; el superior conserva el 60 % de su altura. Madera = oak_wood y hojas persistentes, igual que la restauración. Se construye en rebanadas (3 capas por tick, sin pico de lag), solo sobre aire, con registro `finale_replica.bin` (se guarda cada 20 ticks y se reanuda tras reiniciar). `FallenTree` (tronco vanilla) eliminado.
+- **Cadáver de bloques:** voxelizado desde los cubos reales del modelo (cabeza, mandíbula, dientes, cuerno, torso, aletas, cola; 2.821 bloques, 62 de largo, ±22 de ancho, aplastada al 60 % de altura), blanco/gris con manchas de sangre, debajo del tronco. El modelo/entidad de combate NO se modifica (vuelve a morir con `finaleKill`; `makeCorpse` queda sin uso).
+- **Reset:** `MapTreeFall.restore` llama `FinaleReplica.remove`: borra solo las posiciones registradas que sigan siendo bloques de la paleta.
+- **Cámara caída del árbol:** la toma 10 ahora encuadra la réplica del árbol caído.
+- Prueba: `tools/.../ReplicaSim` (conteos y extensión) 0 fallos; SceneSim 0 fallos.
+- **Sigue SIN rehacerse:** cinemáticas A (aparición), B (clones), C (ojo), D (se come al jugador) y F (expulsión): solo se mejoró la colisión de cámara (hojas) y la toma del corte del estómago (E). Hace falta probarlas en el juego para decidir qué rehacer.

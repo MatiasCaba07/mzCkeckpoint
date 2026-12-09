@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "glow=0": {
+      "model": "mzcheckpoint:block/chamber_floor_0"
+    },
+    "glow=1": {
+      "model": "mzcheckpoint:block/chamber_floor_1"
+    },
+    "glow=2": {
+      "model": "mzcheckpoint:block/chamber_floor_2"
+    },
+    "glow=3": {
+      "model": "mzcheckpoint:block/chamber_floor_3"
+    }
+  }
+}

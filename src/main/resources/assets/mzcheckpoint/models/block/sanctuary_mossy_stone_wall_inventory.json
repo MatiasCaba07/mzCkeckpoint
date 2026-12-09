@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "mzcheckpoint:block/sanctuary_mossy_stone"
+  }
+}

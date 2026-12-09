@@ -1,0 +1,27 @@
+{
+  "flugel_bark": [
+    108,
+    115,
+    119
+  ],
+  "flugel_bark_top": [
+    129,
+    133,
+    138
+  ],
+  "flugel_leaves": [
+    50,
+    112,
+    85
+  ],
+  "flugel_leaves_pale": [
+    170,
+    195,
+    178
+  ],
+  "flugel_resonance_plate": [
+    74,
+    75,
+    67
+  ]
+}

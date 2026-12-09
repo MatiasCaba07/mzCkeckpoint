@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.mzcheckpoint.mixin.lifaus",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.mzcheckpoint.mixin.lifaus.LifausFogPlugin",
+  "client": [
+    "LifausFogMarkerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

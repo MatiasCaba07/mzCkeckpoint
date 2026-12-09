@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mzcheckpoint:block/sanctuary_overgrown_slab"
+    },
+    "type=top": {
+      "model": "mzcheckpoint:block/sanctuary_overgrown_slab_top"
+    },
+    "type=double": {
+      "model": "mzcheckpoint:block/sanctuary_overgrown_stone"
+    }
+  }
+}

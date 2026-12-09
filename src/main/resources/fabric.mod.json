@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "mzcheckpoint",
+  "version": "2.0.0",
+  "name": "Zero Checkpoint",
+  "description": "Return-by-death with Respawn Recap: restores position, inventory, XP, health, hunger, effects, blocks (+chest contents), mobs, dropped items, time and weather. Chime after the animation, animation only after a quiet period, death-loop protection.",
+  "authors": [
+    "personal use"
+  ],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.mzcheckpoint.ZeroCheckpoint",
+      "com.mzcheckpoint.map.RezeroMap",
+      "com.mzcheckpoint.map.TombDoor",
+      "com.mzcheckpoint.map.SanctuaryDoor",
+      "com.mzcheckpoint.map.MapTreeFall",
+      "com.mzcheckpoint.leviathan.WhaleFinale",
+      "com.mzcheckpoint.memory.MemoryService",
+      "com.mzcheckpoint.witch.WitchService",
+      "com.mzcheckpoint.divergence.DivergenceService",
+      "com.mzcheckpoint.sanctuary.SanctuaryService",
+      "com.mzcheckpoint.realm.RealmService",
+      "com.mzcheckpoint.barrier.BarrierService",
+      "com.mzcheckpoint.forest.ForestService",
+      "com.mzcheckpoint.structure.StructureService",
+      "com.mzcheckpoint.structure.SanctuaryBlocks",
+      "com.mzcheckpoint.structure.GardenGateService",
+      "com.mzcheckpoint.garden.GardenBlocks",
+      "com.mzcheckpoint.garden.GardenService",
+      "com.mzcheckpoint.garden.GardenIntro",
+      "com.mzcheckpoint.echidna.EchidnaEntities",
+      "com.mzcheckpoint.echidna.TeaCeremony",
+      "com.mzcheckpoint.mabeast.MabeastEntities",
+      "com.mzcheckpoint.ecosystem.EcoBlocks",
+      "com.mzcheckpoint.ecosystem.EcosystemService",
+      "com.mzcheckpoint.crystal.CrystalBlocks",
+      "com.mzcheckpoint.crystal.CrystalService",
+      "com.mzcheckpoint.cult.CultItems",
+      "com.mzcheckpoint.cult.CultEntities",
+      "com.mzcheckpoint.cult.CultService",
+      "com.mzcheckpoint.leviathan.LeviathanEntities",
+      "com.mzcheckpoint.leviathan.LeviathanService",
+      "com.mzcheckpoint.leviathan.WhaleScenes",
+      "com.mzcheckpoint.lifaus.LifausBlocks",
+      "com.mzcheckpoint.lifaus.LifausService",
+      "com.mzcheckpoint.garden.GardenPendant"
+    ],
+    "client": [
+      "com.mzcheckpoint.client.ZeroCheckpointClient",
+      "com.mzcheckpoint.client.ReplayGuard",
+      "com.mzcheckpoint.client.RestoreDoneClient",
+      "com.mzcheckpoint.client.MemoryFrameRecorder",
+      "com.mzcheckpoint.client.cinematic.CinematicClient",
+      "com.mzcheckpoint.client.sanctuary.SanctuaryClient",
+      "com.mzcheckpoint.client.GardenClient",
+      "com.mzcheckpoint.client.cinematic.GardenIntroClient",
+      "com.mzcheckpoint.client.echidna.EchidnaClient",
+      "com.mzcheckpoint.client.mabeast.MabeastClient",
+      "com.mzcheckpoint.client.cult.CultClient",
+      "com.mzcheckpoint.client.leviathan.LeviathanClient",
+      "com.mzcheckpoint.client.lifaus.LifausClient",
+      "com.mzcheckpoint.client.cinematic.WhaleIntroClient",
+      "com.mzcheckpoint.client.cinematic.SceneClient",
+      "com.mzcheckpoint.client.leviathan.LeviathanBarClient",
+      "com.mzcheckpoint.client.leviathan.LeviathanRideClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "respawnrecap": "*"
+  },
+  "mixins": [
+    "mzcheckpoint.mixins.json",
+    {"config": "mzcheckpoint.lifaus.mixins.json", "environment": "client"}
+  ]
+}

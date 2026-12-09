@@ -1,0 +1,316 @@
+package com.mzcheckpoint.witch;
+
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Random;
+import java.util.UUID;
+
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mzcheckpoint.memory.CycleRecord;
+import com.mzcheckpoint.memory.MemoryBook;
+import com.mzcheckpoint.memory.MemoryEntry;
+import com.mzcheckpoint.memory.MemoryKeys;
+import com.mzcheckpoint.memory.MemoryService;
+import com.mzcheckpoint.memory.MemoryType;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Stage 3 (server side): the Witch's presence and scent. Reads the scent from the player's MemoryBook and only
+ * uses vanilla particles / sounds / effects (no custom assets yet). Independent of the checkpoint system:
+ * every entry point is wrapped so an error here can never reach it.
+ *
+ * Debug commands (single-player / LAN only): /zerowitch status | scent <0-1000> | event <name>
+ */
+public final class WitchService implements ModInitializer {
+
+    private static final int REACT_TICKS = 100;
+    private static final int MAX_REACTING = 4;
+    private static final String[] MESSAGES = {
+        "...el aire huele a ceniza...", "...ya estuviste aqui...", "...algo te sigue...", "...no estas solo..."
+    };
+
+    private final Map<UUID, WitchModel.State> states = new HashMap<>();
+    private final Map<UUID, Apparition> apparitions = new HashMap<>();
+    private final Random rng = new Random();
+
+    private static final class Apparition {
+        final ServerLevel level;
+        final double x, y, z, awayX, awayZ, phase;
+        final int life;
+        int age;
+        Apparition(ServerLevel level, double x, double y, double z, double awayX, double awayZ, double phase, int life) {
+            this.level = level; this.x = x; this.y = y; this.z = z;
+            this.awayX = awayX; this.awayZ = awayZ; this.phase = phase; this.life = life;
+        }
+    }
+
+    @Override
+    public void onInitialize() {
+        ServerLifecycleEvents.SERVER_STARTING.register(s -> clear());
+        ServerLifecycleEvents.SERVER_STOPPED.register(s -> clear());
+        ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> {
+            UUID id = h.getPlayer().getUUID();
+            states.remove(id);
+            apparitions.remove(id);
+        });
+        ServerTickEvents.END_SERVER_TICK.register(server -> safe(() -> onTick(server)));
+
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+            dispatcher.register(Commands.literal("zerowitch")
+                .then(Commands.literal("status").executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    MemoryBook b = MemoryService.bookOf(p.getUUID());
+                    String msg = b == null ? "Sin memorias cargadas."
+                        : "Olor: " + b.scent() + " (nivel " + WitchModel.levelOf(b.scent()) + "/4)";
+                    ctx.getSource().sendSuccess(() -> Component.literal(msg), false);
+                    return 1;
+                }))
+                .then(Commands.literal("scent").then(Commands.argument("n", IntegerArgumentType.integer(0, MemoryBook.MAX_SCENT))
+                    .executes(ctx -> {
+                        if (!debugAllowed(ctx.getSource().getServer())) return deny(ctx.getSource());
+                        ServerPlayer p = ctx.getSource().getPlayerOrException();
+                        MemoryBook b = MemoryService.bookOf(p.getUUID());
+                        if (b == null) return 0;
+                        b.setScent(IntegerArgumentType.getInteger(ctx, "n"));
+                        ctx.getSource().sendSuccess(() -> Component.literal("Olor = " + b.scent()
+                            + " (nivel " + WitchModel.levelOf(b.scent()) + ")"), false);
+                        return 1;
+                    })))
+                .then(Commands.literal("event").then(Commands.argument("name", StringArgumentType.word())
+                    .executes(ctx -> {
+                        if (!debugAllowed(ctx.getSource().getServer())) return deny(ctx.getSource());
+                        ServerPlayer p = ctx.getSource().getPlayerOrException();
+                        MemoryBook b = MemoryService.bookOf(p.getUUID());
+                        WitchModel.Event e = parse(StringArgumentType.getString(ctx, "name"));
+                        if (b == null || e == null) {
+                            ctx.getSource().sendFailure(Component.literal("Eventos: whisper, pulse, near, visited, message"));
+                            return 0;
+                        }
+                        trigger(p, b, e);
+                        return 1;
+                    })))));
+    }
+
+    private static boolean debugAllowed(MinecraftServer server) { return server.isSingleplayer(); }
+
+    private static int deny(net.minecraft.commands.CommandSourceStack src) {
+        src.sendFailure(Component.literal("Solo disponible en mundos de un jugador."));
+        return 0;
+    }
+
+    private static WitchModel.Event parse(String s) {
+        return switch (s.toLowerCase()) {
+            case "whisper" -> WitchModel.Event.WHISPER;
+            case "pulse" -> WitchModel.Event.DARK_PULSE;
+            case "near" -> WitchModel.Event.APPARITION_NEAR;
+            case "visited" -> WitchModel.Event.APPARITION_VISITED;
+            case "message" -> WitchModel.Event.MESSAGE;
+            default -> null;
+        };
+    }
+
+    // ------------------------------------------------------------------ tick
+
+    private void onTick(MinecraftServer server) {
+        int now = server.getTickCount();
+        tickApparitions(server);
+
+        boolean check = now % WitchModel.CHECK_TICKS == 0;
+        boolean decay = now % WitchModel.DECAY_TICKS == 0;
+        boolean react = now % REACT_TICKS == 0;
+        if (!check && !decay && !react) return;
+
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            MemoryBook b = MemoryService.bookOf(p.getUUID());
+            CycleRecord cyc = b == null ? null : b.current();
+            if (b == null || cyc == null || p.getHealth() <= 0.0F || p.isSpectator()) continue;
+            try {
+                if (decay) b.addScent(-WitchModel.DECAY_PER_MINUTE);
+                if (react) reactCreatures(p, b);
+                if (check) {
+                    WitchModel.State st = states.computeIfAbsent(p.getUUID(), k -> new WitchModel.State());
+                    WitchModel.Event e = WitchModel.decide(b.scent(), System.currentTimeMillis(), cyc.id, cyc.startMs, st,
+                        p.getHealth(), findVisitedSpot(p, b) != null, rng);
+                    if (e != null) trigger(p, b, e);
+                }
+            } catch (Throwable t) {
+                System.out.println("[mzcheckpoint] bruja: error: " + t);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ the scent changes how creatures behave
+
+    private void reactCreatures(ServerPlayer p, MemoryBook b) {
+        int level = WitchModel.levelOf(b.scent());
+        if (level < 2 || p.isCreative()) return;
+        ServerLevel lv = (ServerLevel) p.level();
+        if (level >= 2) {
+            // hostile mobs smell the player from farther away than usual (they only pick a target, nothing else)
+            int n = 0;
+            for (Monster m : lv.getEntitiesOfClass(Monster.class, p.getBoundingBox().inflate(24.0))) {
+                if (n >= MAX_REACTING) break;
+                if (m.getTarget() == null) { m.setTarget(p); n++; }
+            }
+        }
+        if (level >= 3) {
+            // animals keep away from the player
+            int n = 0;
+            for (Animal a : lv.getEntitiesOfClass(Animal.class, p.getBoundingBox().inflate(10.0))) {
+                if (n >= MAX_REACTING) break;
+                Vec3 away = new Vec3(a.getX() - p.getX(), 0, a.getZ() - p.getZ());
+                if (away.lengthSqr() < 1.0E-4) continue;
+                away = away.normalize().scale(8.0);
+                a.getNavigation().moveTo(a.getX() + away.x, a.getY(), a.getZ() + away.z, 1.3);
+                n++;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ events
+
+    private void trigger(ServerPlayer p, MemoryBook b, WitchModel.Event e) {
+        ServerLevel lv = (ServerLevel) p.level();
+        switch (e) {
+            case WHISPER -> lv.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.WARDEN_NEARBY_CLOSE,
+                SoundSource.AMBIENT, 0.5F, 0.6F + rng.nextFloat() * 0.3F);
+            case DARK_PULSE -> {
+                p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0, false, false));
+                lv.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 0.7F, 0.8F);
+                lv.sendParticles(ParticleTypes.ASH, p.getX(), p.getY() + 1.0, p.getZ(), 30, 2.0, 1.0, 2.0, 0.01);
+            }
+            case MESSAGE -> {
+                p.displayClientMessage(Component.literal(MESSAGES[rng.nextInt(MESSAGES.length)]), true);
+                lv.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 0.4F, 0.7F);
+            }
+            case APPARITION_NEAR -> {
+                if (!spawnNear(p, lv)) return;
+            }
+            case APPARITION_VISITED -> {
+                MemoryEntry spot = findVisitedSpot(p, b);
+                if (spot == null || !spawnAt(p, lv, spot.x + 0.5, spot.z + 0.5)) {
+                    if (!spawnNear(p, lv)) return;
+                }
+            }
+        }
+        String id = "witch:" + e.name().toLowerCase();
+        String dim = MemoryKeys.cleanId(lv.dimension().toString());
+        b.recordEvent(id);
+        b.learn(MemoryType.EVENT, id, label(e), dim, (int) p.getX(), (int) p.getY(), (int) p.getZ(), true);
+    }
+
+    private static String label(WitchModel.Event e) {
+        return switch (e) {
+            case WHISPER -> "Un susurro sin dueno";
+            case DARK_PULSE -> "La oscuridad respiro";
+            case MESSAGE -> "Una voz en el aire";
+            case APPARITION_NEAR -> "Una sombra te observo";
+            case APPARITION_VISITED -> "Una sombra en un lugar conocido";
+        };
+    }
+
+    // ------------------------------------------------------------------ apparitions (the shadow figure)
+
+    private boolean spawnNear(ServerPlayer p, ServerLevel lv) {
+        for (int tries = 0; tries < 6; tries++) {
+            double side = (rng.nextBoolean() ? 1 : -1) * (70 + rng.nextInt(41)); // periphery, never straight ahead
+            double[] o = WitchModel.peripheralOffset(p.getYRot(), side, 12 + rng.nextInt(7));
+            if (spawnAt(p, lv, p.getX() + o[0], p.getZ() + o[1])) return true;
+        }
+        return false;
+    }
+
+    private boolean spawnAt(ServerPlayer p, ServerLevel lv, double x, double z) {
+        int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+        int top = (int) p.getY() + 4;
+        for (int y = top; y > top - 12; y--) {
+            BlockPos pos = new BlockPos(bx, y, bz);
+            if (!lv.hasChunkAt(pos)) return false;
+            BlockState here = lv.getBlockState(pos), up = lv.getBlockState(pos.above()), below = lv.getBlockState(pos.below());
+            if (here.isAir() && up.isAir() && !below.isAir() && below.getFluidState().isEmpty()) {
+                double dx = p.getX() - x, dz = p.getZ() - z, len = Math.sqrt(dx * dx + dz * dz);
+                if (len < 1.0E-3) return false;
+                // hair streams AWAY from the player
+                apparitions.put(p.getUUID(), new Apparition(lv, x, y, z, -dx / len, -dz / len,
+                    rng.nextDouble() * 6.28, 70 + rng.nextInt(50)));
+                lv.playSound(null, x, y, z, SoundEvents.WARDEN_NEARBY_CLOSE, SoundSource.AMBIENT, 0.35F, 0.5F);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private MemoryEntry findVisitedSpot(ServerPlayer p, MemoryBook b) {
+        String dim = MemoryKeys.cleanId(p.level().dimension().toString());
+        MemoryEntry pick = null;
+        int seen = 0;
+        for (MemoryEntry m : b.memories()) {
+            if (!m.hasPos || !m.dim.equals(dim)) continue;
+            double dx = m.x - p.getX(), dz = m.z - p.getZ(), d2 = dx * dx + dz * dz;
+            if (d2 < 12 * 12 || d2 > 48 * 48) continue;
+            if (rng.nextInt(++seen) == 0) pick = m; // uniform choice without allocating a list
+        }
+        return pick;
+    }
+
+    private void tickApparitions(MinecraftServer server) {
+        if (apparitions.isEmpty()) return;
+        Iterator<Map.Entry<UUID, Apparition>> it = apparitions.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<UUID, Apparition> en = it.next();
+            Apparition a = en.getValue();
+            ServerPlayer p = server.getPlayerList().getPlayer(en.getKey());
+            try {
+                boolean gone = p == null || p.getHealth() <= 0.0F || p.level() != a.level || ++a.age >= a.life;
+                if (!gone && a.age > 12) {
+                    Vec3 to = new Vec3(a.x - p.getX(), a.y + 1.2 - p.getEyeY(), a.z - p.getZ());
+                    if (to.lengthSqr() > 1.0E-4 && p.getLookAngle().dot(to.normalize()) > 0.96) gone = true; // it vanishes when looked at
+                }
+                if (gone) {
+                    a.level.sendParticles(ParticleTypes.SMOKE, a.x, a.y + 1.0, a.z, 25, 0.3, 0.8, 0.3, 0.02);
+                    it.remove();
+                    continue;
+                }
+                if (a.age % 2 == 0) {
+                    for (double[] o : WitchModel.silhouette(a.age, a.phase, a.awayX, a.awayZ)) {
+                        a.level.sendParticles(ParticleTypes.SQUID_INK, a.x + o[0], a.y + o[1], a.z + o[2], 1, 0.0, 0.0, 0.0, 0.0);
+                    }
+                }
+            } catch (Throwable t) {
+                System.out.println("[mzcheckpoint] bruja: error en aparicion: " + t);
+                it.remove();
+            }
+        }
+    }
+
+    private void clear() {
+        states.clear();
+        apparitions.clear();
+    }
+
+    private static void safe(Runnable r) {
+        try { r.run(); } catch (Throwable t) { System.out.println("[mzcheckpoint] bruja: error: " + t); }
+    }
+}

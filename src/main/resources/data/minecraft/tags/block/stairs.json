@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "mzcheckpoint:sanctuary_overgrown_stairs",
+    "mzcheckpoint:sanctuary_stone_stairs",
+    "mzcheckpoint:sanctuary_bricks_stairs",
+    "mzcheckpoint:sanctuary_mossy_stone_stairs",
+    "mzcheckpoint:sanctuary_cracked_stone_stairs"
+  ]
+}

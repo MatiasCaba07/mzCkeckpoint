@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "mzcheckpoint:sanctuary_stone_wall",
+    "mzcheckpoint:sanctuary_bricks_wall",
+    "mzcheckpoint:sanctuary_mossy_stone_wall",
+    "mzcheckpoint:sanctuary_cracked_stone_wall",
+    "mzcheckpoint:sanctuary_overgrown_wall"
+  ]
+}
