@@ -1,0 +1,258 @@
+{
+ "augria_desert/augria_capital/p01_02.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "filled_map_marco": 2
+  },
+  "integracion_sha256": "94b25a9a88fec3d1cd3d51a98ad52c5653ff86c0afee54a34ad63e872cf481aa",
+  "original_sha256": "0b76d8291b398bf5b0b87df57963d6cbcb4ddc83b0a093e04e4a9b9aa974a368"
+ },
+ "augria_desert/augria_capital/p02_02.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "filled_map_marco": 2,
+   "minecraft:end_portal": 9,
+   "minecraft:nether_portal": 8
+  },
+  "integracion_sha256": "0a40a0adaeccc0e5bba29931003ace4c66bd17b4f372fa1ff8e5edaa8a439f22",
+  "original_sha256": "efbdefc2f14807e54abeb5d13e77282b7e9587cd32fc3c26943f65e0ba82225c"
+ },
+ "augria_desert/augria_capital/p02_03.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:end_portal": 9,
+   "minecraft:nether_portal": 6
+  },
+  "integracion_sha256": "ef8c0ea4299106c8b53804c088638a1c7268a505b8f3aa3d705f04a58785a229",
+  "original_sha256": "2bf37c634933b3d0ea36fe500999119351bd2341b815ccb9bb9c4c4dc9bbe15e"
+ },
+ "independent_regions/elven_lake_city/p00_02.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:nether_portal": 9
+  },
+  "integracion_sha256": "116381236d06675d4c782b141b018b5435ce8b9c3377283e012ada5383a96f4c",
+  "original_sha256": "420423ed57d05a3e3c3ef34872084fa3f0e24e3520dd49231f8171357f9ccee1"
+ },
+ "independent_regions/elven_lake_city/p00_03.nbt": {
+  "cambios": {
+   "filled_map_cofre": 1,
+   "filled_map_marco": 1
+  },
+  "integracion_sha256": "feb28b250f490c1175940f923e0f3029744e9ff9265cadcd294e2ce1603ac12e",
+  "original_sha256": "9d96145ad1d879c1f0f1cd0589dee5171baf353a97c5b61ce9a88b2921fbe8d7"
+ },
+ "independent_regions/elven_lake_city/p01_03.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:end_portal": 9,
+   "minecraft:nether_portal": 6
+  },
+  "integracion_sha256": "6f845928ef2399667712121f99a5c7047d7371b46bc789506c9b9682c4d7aca0",
+  "original_sha256": "af1c71b5bb0d030d7c9b7cb7f93d2ce8e62257f6ca0a1257232b400b24d592fc"
+ },
+ "independent_regions/elven_lake_city/p01_04.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "filled_map_marco": 1
+  },
+  "integracion_sha256": "19808f3864c2e3b0585bd946783dd9ae4d194b6c76cb3e00150f8bcba6cdb8d3",
+  "original_sha256": "724e396d8627446a2c18a66382777f0ac611a913caf2398fc991143f406e5248"
+ },
+ "independent_regions/elven_lake_city/p02_00.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:nether_portal": 12
+  },
+  "integracion_sha256": "ef773321bb568ed811f71c0abd309fac25aa53fcc9974de8376beff6be0bbdb9",
+  "original_sha256": "d78fa9c9ef9957007ce53f2eb4e7591cf3d907009937079df45703f5a10094cc"
+ },
+ "independent_regions/elven_lake_city/p02_05.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:end_portal": 9
+  },
+  "integracion_sha256": "81830be2618bd3b65187da367612229d89aef67f79de1356303ffd60e0047ff1",
+  "original_sha256": "1ffde5b9a86fd8e10d04e1dbe28c1039f74bffbe91e6b7e35e80da503b2e12b9"
+ },
+ "independent_regions/elven_lake_city/p03_05.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "filled_map_marco": 1
+  },
+  "integracion_sha256": "878a0d969679ea5c4850672b7883d1ef9717efa20c9e55883b2cfa3d372afe3a",
+  "original_sha256": "585b397ff6bd8116249a8de1db7cd15c153cbd4657e9ed4453ab1110297d01fd"
+ },
+ "independent_regions/elven_lake_city/p03_06.nbt": {
+  "cambios": {
+   "filled_map_cofre": 2,
+   "filled_map_marco": 3
+  },
+  "integracion_sha256": "901ad6a9cb3f55ca80c897caedab8a9982708b6501882280378ecf65eb0664b6",
+  "original_sha256": "ae9b48a48696d2d2bca23836386ef4d604f20851be87b2bc4a6f0974f71d44cc"
+ },
+ "independent_regions/port_bloodsand/p00_02.nbt": {
+  "cambios": {
+   "filled_map_cofre": 6
+  },
+  "integracion_sha256": "10023d7a14de373bc13b45668d3e67e677d3b1bb64e880f799d4998684a8a1da",
+  "original_sha256": "9ebecb41c61bc654cac1ff5e7c552be503ae0f98e2d58d3e93f5004ac12c8f39"
+ },
+ "independent_regions/port_bloodsand/p01_03.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:nether_portal": 9
+  },
+  "integracion_sha256": "ceda06523645269c97b4345787a05a8724985e7344bfa1c713ada1fe852a7b30",
+  "original_sha256": "5b7caf05f328d3de3696503fd22e027b8d5640e00ba73777b7d471f231b2dc9a"
+ },
+ "independent_regions/port_bloodsand/p02_01.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:nether_portal": 9
+  },
+  "integracion_sha256": "7c729de92ee5e5e77f84f81a4289bf1790bcf13b6956e27ce3e4b8ac45e8016d",
+  "original_sha256": "202830745db7034e1638cf1726142ac6d3b048bdff1c4f3758bae3aad825c645"
+ },
+ "independent_regions/port_bloodsand/p02_04.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:nether_portal": 9
+  },
+  "integracion_sha256": "07888bd2ab6c05bb3e48ff1b58b52b53cc895962d345e4863a37108d252cfa9c",
+  "original_sha256": "b7fadf3b3d6068773542b55bace1c1336be0957da34e925549b39eb00291e848"
+ },
+ "independent_regions/port_bloodsand/p03_02.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:nether_portal": 6
+  },
+  "integracion_sha256": "b71b7601220d4e56f368b37245fe98b0d15d9a0d1f529e3b4648b32fc759fe07",
+  "original_sha256": "213b785a623a01a76f711b9462e16f487278f225079780453310e4f9936d9acd"
+ },
+ "independent_regions/port_bloodsand/p03_03.nbt": {
+  "cambios": {
+   "filled_map_cofre": 1
+  },
+  "integracion_sha256": "11969d5fe74427ef47f17718f171026c567954e99983444424c57202dfa59a13",
+  "original_sha256": "d7d209b16888f5c55ce1dc57591889e37aedd93c75f176eb795841ca7f2696ec"
+ },
+ "royal_capital/royal_capital/p06_14.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:nether_portal": 6
+  },
+  "integracion_sha256": "60b066eb5782ab7213db152f8260a30788ec827e1cef79125818fd84a17172db",
+  "original_sha256": "5474b0d091565686d13c1869c951b0518a40d985fda48a32ef8a4cbc47e39eca"
+ },
+ "royal_capital/royal_capital/p07_15.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:nether_portal": 6
+  },
+  "integracion_sha256": "1d2e1652969106c3da8a5c395272db6d4172016a8bb6dee5fd50ec188d387ce3",
+  "original_sha256": "3df7f6933120b9aef1acbf01a7c08d2e46afff40cc4eb5d55079925f1d9bd64e"
+ },
+ "royal_capital/royal_capital/p07_16.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:end_portal": 9,
+   "minecraft:nether_portal": 9
+  },
+  "integracion_sha256": "179657a44d88cee177b89bc51c0e1dbe0dd4dac860c912e4250efc22ecb5d7f6",
+  "original_sha256": "d0eb6d77ff0264a6229ec127a66d200d72d89a7abe9ba864d0ca8627febf8f2d"
+ },
+ "royal_capital/royal_capital/p09_13.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:end_portal": 9,
+   "minecraft:nether_portal": 8
+  },
+  "integracion_sha256": "76245b470091b62436331046c491031b2b1d7ca68ea7a316cba2b61c30d23fa3",
+  "original_sha256": "c085f67842a27f6bd5ceb55db3df4e779b3b396fee8146a8e7b6ecfa7c344703"
+ },
+ "royal_capital/royal_capital/p10_11.nbt": {
+  "cambios": {
+   "filled_map_cofre": 4
+  },
+  "integracion_sha256": "e4198feaf6f697c3f35b64c7f02199b7d63d49aff4dafe9ce7457a476a4b5ec0",
+  "original_sha256": "635df3f3d2e10997d175b05da464cf79cb8c31f98dcbf967901da9ff5404b04a"
+ },
+ "royal_capital/royal_capital/p10_13.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:end_portal": 9
+  },
+  "integracion_sha256": "a6f7e50a2c4de378e2a01768d640c7763336beb123c2624fbc04473e6b16f11c",
+  "original_sha256": "3b722b6045c7cdd86a356d6f81aae6782e8488d51b3cbe3378c7f2ccc59c4a00"
+ },
+ "royal_capital/royal_capital/p10_16.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:end_portal": 9,
+   "minecraft:nether_portal": 6
+  },
+  "integracion_sha256": "8f505a7392bfa7bc301fb00cfc8962dc5221f1d9494e8437a89c41e934e9a7af",
+  "original_sha256": "f55d91d8e3b80496447dd7d4694e0de68ed77107b559254932e72bbb51711c2c"
+ },
+ "royal_capital/royal_capital/p11_13.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:nether_portal": 8
+  },
+  "integracion_sha256": "537b8b7a3e9b7439274595001701b3858d2f04021ff6d72ad8c2087098197428",
+  "original_sha256": "6899101f4c0775fc121cc9e88627a23e2fc4006016cb49f2de2918bf2f3624fd"
+ },
+ "royal_capital/royal_capital/p12_10.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:end_portal": 9,
+   "minecraft:nether_portal": 6
+  },
+  "integracion_sha256": "dab450dad4230dedbb392b2e36567a9ec0bb8600056fac8e1f66e9dc10609952",
+  "original_sha256": "53a4ea21f73b76e7a08441e2c1903ff5af724b7010fa273281941b951cbea237"
+ },
+ "royal_capital/royal_capital/p12_14.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:nether_portal": 6
+  },
+  "integracion_sha256": "c545290f1d3c3c0af5df9f956744878430c07d940ebca812c63b40a100a85441",
+  "original_sha256": "c4c9c2744eda02b52ebefc6f2a9b90c111343c00f9ee382571bd736281b54e79"
+ },
+ "royal_capital/royal_capital/p14_15.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:end_portal": 9,
+   "minecraft:nether_portal": 12
+  },
+  "integracion_sha256": "58dc157a5b1fa271f109a5959d7a4f37711ed65e6820419b4d9e35e7291a9819",
+  "original_sha256": "0e80363f6005ac491af957ea43826e37b9fc66d1add97f47128ce77edb25539e"
+ },
+ "royal_capital/royal_capital/p16_15.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:nether_portal": 6
+  },
+  "integracion_sha256": "d6172be38105694be028ffec529712b3aaf2721484674ffea2d6a8dfe7e112e4",
+  "original_sha256": "58e49b461104435b755c27522c2207bca8fd9181531d5bb55c3998573f1f1a20"
+ },
+ "royal_capital/royal_capital/p17_11.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:end_portal": 9,
+   "minecraft:nether_portal": 12
+  },
+  "integracion_sha256": "b92a9ad3420a208d1d75f6b19e2617b679b41e056fbf09403e8950347f75ac5b",
+  "original_sha256": "30739d785f343627cd5a19513cd8570845241b2838ab51d670349676318339c2"
+ },
+ "territory_mathers/mathers/p01_12.nbt": {
+  "cambios": {
+   "filled_map_cofre": 0,
+   "minecraft:end_portal": 9,
+   "minecraft:nether_portal": 3
+  },
+  "integracion_sha256": "f324cb00ce35594fbeb3281fdb75d43371e90f251d04d1347154bae023dee8f0",
+  "original_sha256": "870dd4d2e8a5074a9ad8cb357841fdd341fea894f1fb7bb210bc2fba37caacb5"
+ }
+}
