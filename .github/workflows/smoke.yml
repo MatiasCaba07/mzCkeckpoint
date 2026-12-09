@@ -32,13 +32,6 @@ jobs:
           cp "$GITHUB_WORKSPACE"/build/libs/mzcheckpoint-*[0-9].jar mods/
           echo "eula=true" > eula.txt
       - run: python3 tools/smoke/smoke.py /tmp/server
-      - name: Codigo vanilla del generador plano (diagnostico)
-        if: always()
-        run: |
-          for J in $(find ~/.gradle .gradle -name '*.jar' -path '*minecraft*' | grep -v sources); do
-            javap -c -p -cp "$J" net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings > /tmp/flat.txt 2>/dev/null && break
-          done
-          grep -A90 'adjustGenerationSettings(' /tmp/flat.txt | grep -E "Decoration|ordinal|addFeature|LAKES" || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -150,6 +150,7 @@ assert ok / total >= 0.99, "el templo no esta colocado"
 assert len(heights) > 5, "terreno plano"
 assert "nearest" in village, "no hay aldeas vanilla"
 assert mobs, "no se generaron mobs"
-for k, n in wanted.items(): assert found[k] >= n, f"faltan entidades {k}"
+boats = sum(n for k, n in found.items() if k.endswith("_boat"))   # 1.20 "boat" is datafixed to one id per wood
+assert set(wanted) == {"minecraft:boat"} and boats == wanted["minecraft:boat"], f"botes {boats}"
 print("SMOKE OK")
 print("SMOKE OK")
