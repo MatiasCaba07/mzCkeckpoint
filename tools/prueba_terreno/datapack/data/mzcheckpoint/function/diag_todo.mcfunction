@@ -1,0 +1,9 @@
+function mzcheckpoint:diag_coord
+function mzcheckpoint:diag_carga
+function mzcheckpoint:diag_altura
+function mzcheckpoint:diag_agua
+function mzcheckpoint:diag_natural
+function mzcheckpoint:diag_copa
+function mzcheckpoint:diag_estructuras
+function mzcheckpoint:diag_tags
+function mzcheckpoint:diag_bioma

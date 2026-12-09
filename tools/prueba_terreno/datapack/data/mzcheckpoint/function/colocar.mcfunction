@@ -8,8 +8,12 @@ execute at @s align xz run summon marker ~ ~ ~ {Tags:["mza"]}
 execute store result score #x mz run data get entity @e[type=marker,tag=mza,limit=1] Pos[0]
 execute store result score #z mz run data get entity @e[type=marker,tag=mza,limit=1] Pos[2]
 kill @e[type=marker,tag=mza]
+scoreboard players operation #px mz = #x mz
+scoreboard players operation #pz mz = #z mz
 scoreboard players operation #x mz /= #16 mz
 scoreboard players operation #z mz /= #16 mz
+scoreboard players operation #cx mz = #x mz
+scoreboard players operation #cz mz = #z mz
 scoreboard players operation #var mz = #x mz
 scoreboard players operation #var mz += #z mz
 scoreboard players operation #var mz %= #2 mz

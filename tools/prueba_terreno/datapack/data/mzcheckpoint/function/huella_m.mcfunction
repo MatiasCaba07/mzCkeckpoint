@@ -1,4 +1,4 @@
-# de pie sobre el suelo DENTRO de la estructura (la y del jugador debe quedar dentro de la pieza)
+# 25 puntos dentro y 12 fuera, alrededor del ANCLA (hipotesis centrada)
 $execute positioned $(x) ~ $(z) positioned ~-24 ~ ~-24 if predicate mzcheckpoint:propia run scoreboard players add #in mz 1
 $execute positioned $(x) ~ $(z) positioned ~-24 ~ ~-12 if predicate mzcheckpoint:propia run scoreboard players add #in mz 1
 $execute positioned $(x) ~ $(z) positioned ~-24 ~ ~0 if predicate mzcheckpoint:propia run scoreboard players add #in mz 1
@@ -36,4 +36,3 @@ $execute positioned $(x) ~ $(z) positioned ~-40 ~ ~12 if predicate mzcheckpoint:
 $execute positioned $(x) ~ $(z) positioned ~40 ~ ~-12 if predicate mzcheckpoint:propia run scoreboard players add #out mz 1
 $execute positioned $(x) ~ $(z) positioned ~40 ~ ~0 if predicate mzcheckpoint:propia run scoreboard players add #out mz 1
 $execute positioned $(x) ~ $(z) positioned ~40 ~ ~12 if predicate mzcheckpoint:propia run scoreboard players add #out mz 1
-tellraw @s [{"text":"[v3] huella: dentro=","color":"gray"},{"score":{"name":"#in","objective":"mz"}},{"text":"/25 (esperado 25) | fuera-anillo=","color":"gray"},{"score":{"name":"#out","objective":"mz"}},{"text":"/12 (esperado 0)","color":"gray"}]

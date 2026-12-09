@@ -71,7 +71,9 @@ class VM:
                     if t[i + 4] == "matches": ok = s.rng(t[i + 5], s.sv(t[i + 2])); i += 6
                     else: a, b = s.sv(t[i + 2]), s.sv(t[i + 5]); ok = {">": a > b, "<": a < b, "=": a == b}[t[i + 4]]; i += 7
                 elif kind == "block": x, y, z = s.rel(pos, t[i + 2:i + 5]); ok = s.tagmatch(s.w.block(x, y, z), t[i + 5]); i += 6
-                elif kind == "predicate": ok = s.w.struct(pos[0], pos[2]); i += 3
+                elif kind == "predicate": ok = s.w.struct(pos[0], pos[2]) and t[i + 2].endswith(("estructura_vanilla", "estructura_aldea")); i += 3
+                elif kind == "entity": ok = s.probe is not None; i += 3
+                elif kind == "loaded": ok = not s.w.unl(pos[0], pos[2]); i += 5
                 elif kind == "biome": ok = False; i += 6
                 else: raise ValueError(cmd)
                 if ok == neg: return
@@ -79,7 +81,8 @@ class VM:
             else: raise ValueError("token " + k + " en " + cmd)
     def macro(s, l): return l.replace("$(x)", str(s.st["x"])).replace("$(z)", str(s.st["z"])).replace("$execute", "execute", 1)
     def runstore(s, cmd, name):
-        if "Pos[1]" in cmd and s.probe is not None: s.sc[name] = s.probe[1]
+        if cmd.startswith("place structure"): s.placed.append(cmd.split()[2]); s.sc[name] = 1
+        elif "Pos[1]" in cmd and s.probe is not None: s.sc[name] = s.probe[1]
         elif "Pos[0]" in cmd: s.sc[name] = s.player[0]
         elif "Pos[2]" in cmd: s.sc[name] = s.player[2]
         elif "scoreboard players get" in cmd: s.st["x" if name.startswith("#x") else "z"] = s.sv(cmd.split()[-2])
@@ -89,11 +92,10 @@ def entry(world, player=(24, 70, 40), modo=0):
     # el ancla se calcula igual que en probar.mcfunction, pero aqui el jugador viene dado
     cx, cz = (player[0] // 16) * 16 + 8, (player[2] // 16) * 16 + 8
     vm.st = {"x": cx, "z": cz}; vm.sc.update({"#16": 16, "#m1": -1, "#2": 2, "#var": ((cx // 16) + (cz // 16)) % 2, "#x": cx, "#z": cz})
-    vm.run("function mzcheckpoint:evaluar", [cx, 64, cz])
+    vm.run("function mzcheckpoint:medir", [cx, 64, cz])   # medir = evaluar + informe + (modo 1) colocar_todo
     return vm, cx, cz
-def terraform(vm, cx, cz):
-    for st in (1, 2, 3):
-        for l in FN[f"terra_{'ab'[vm.sv('#var')]}_{st}"]: vm.run(l, [cx, 64, cz])
+def terraform(vm, cx, cz):   # etapa_1 ya la lanzo colocar_todo; aqui se ejecutan las tareas programadas (schedule) en orden
+    while vm.sched: vm.run("function " + vm.sched.pop(0), [cx, 64, cz])
 if __name__ == "__main__":
     flat = lambda x, z: 64
     rnd = lambda x, z: 64 + (1 if (x // 9 + z // 7) % 3 == 0 else 0)
@@ -107,7 +109,7 @@ if __name__ == "__main__":
              ("chunk sin cargar", W(flat, unloaded=lambda x, z: x > 55), 0)]
     bad = 0
     for name, w, want in cases:
-        vm, cx, cz = entry(w); c = vm.sv("#cat"); keys = {k: vm.sv("#" + k) for k in ("c", "lo", "hi", "sl", "hc", "cl", "H", "agua", "malo", "estr", "copa_i", "sub", "nocarga")}
+        vm, cx, cz = entry(w, modo=1); c = vm.sv("#cat"); keys = {k: vm.sv("#" + k) for k in ("c", "lo", "hi", "sl", "hc", "cl", "H", "agua", "malo", "estr", "copa_i", "sub", "nocarga")}
         print(f"{name:38s} cat={c} H={keys['H']} {keys}")
         if want is not None and c != want: print("   !! ESPERADO cat", want); bad += 1
         if c == 2:

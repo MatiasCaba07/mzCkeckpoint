@@ -1,36 +1,46 @@
-# Prueba de terreno v3 — NO validada en Minecraft (solo simulación y análisis estático)
-Construcción 48×13×48 (NBT original `p02_01`, sin cambios). Sin generación natural (sin `structure_set`). Rama `feature/worldgen-regiones`.
+# Prueba de terreno v3.1 — diagnóstico por condición. NADA validado todavía en Minecraft.
 
-## Instalar (Minecraft 1.21.11, **usa una copia del mundo**)
-1. Copia `prueba_terreno_v3.zip` (o la carpeta `datapack/`) a `<mundo>/datapacks/`.
-2. En el mundo: `/reload` y comprueba con `/datapack list` que aparece activo. Si dice formato incompatible, anótalo (el `pack_format` de `pack.mcmeta` es hipótesis).
-3. Cheats activados. Permisos de operador nivel 2+.
+## Qué está validado y qué no
+| Nivel | Estado |
+|---|---|
+| JSON (pack.mcmeta, predicados, tags, estructuras) | validado con script (`lint_v3.py`) |
+| Referencias internas (funciones, tags, predicados) y JSON de `tellraw` | validado con `lint_v3.py` (lint propio, **no** es el parser de Minecraft) |
+| Sintaxis de comandos | **no validada**. Indicio: en tu prueba V3 `probar` se ejecutó y llegó a su línea final, así que `evaluar` cargó. No prueba la semántica |
+| Simulación (`simular_v3.py`) | solo lógica de contadores sobre terreno sintético; **no** demuestra nada de Minecraft |
+| Prueba real | solo lo que tú ejecutes y me pegues |
 
-## Comandos (de pie en el terreno; el ancla es el centro del chunk donde estás)
-- `/function mzcheckpoint:probar` — solo mide; imprime contadores y categoría.
-- `/function mzcheckpoint:colocar` — mide y, si no es rechazado, coloca la losa y terraforma en 3 etapas (1 tick entre etapas). **Modifica bloques.**
-- `/function mzcheckpoint:huella` — tras colocar: cuántos puntos de control caen dentro de la pieza (esperado 25/25 dentro, 0 fuera).
-- `/function mzcheckpoint:reiniciar` — limpia marcadores, scoreboard `mz` y tareas programadas. **No deshace bloques.**
+## Instalar (1.21.11, copia del mundo)
+Copia `prueba_terreno_v3.zip` a `<mundo>/datapacks/`, `/reload`, `/datapack list`. Cheats y OP.
 
-## Categorías
-1: sin terraformar. 2: terraformación limitada (solo bloques de la lista blanca `#mzcheckpoint:reemplazable`; material según bioma del ancla). 0/3: rechazado (montaña, agua, aldea/estructura cercana, árbol en la huella, suelo/subsuelo no natural, chunks sin cargar).
+## Comandos (de pie sobre el terreno)
+- `probar`: mide e imprime **un informe por condición** (valor, límite, `[ok]`/`[FALLA]`, primer punto que incumple como desplazamiento respecto al ancla). Nunca coloca.
+- `colocar`: igual, y si hay categoría 1/2 ejecuta `place structure` e informa si tuvo éxito; solo terraforma si se colocó.
+- `huella`: de pie **sobre la losa**, mide la pieza real con el predicado `structures` y la compara con lo evaluado.
+- `reiniciar`: limpia marcadores/scoreboard/schedules (no deshace bloques).
+- `diag_todo`: ejecuta todos los diagnósticos aislados. Individuales: `diag_coord`, `diag_carga`, `diag_altura`, `diag_agua`, `diag_natural`, `diag_copa`, `diag_estructuras`, `diag_tags`, `diag_bioma`.
 
-## Escenarios de prueba y qué observar
-1. **Llanura plana** → `probar`: categoría 1. `colocar`: entrada a ras, sin plataforma ni flotación.
-2. **Desniveles pequeños (1–2 bloques)** → categoría 1. Revisar que la losa no quede enterrada ni elevada más de ~1.
-3. **Ladera moderada / terreno ondulado** → categoría 2. Observar el terraplén: transición suave, sin escalones de más de ~1–2, sin huecos bajo la losa, material coherente con el bioma, y que no toque bloques de jugadores/árboles.
-4. **Montaña pronunciada** → rechazado; `colocar` no debe colocar nada ni cambiar bloques.
-5. **Cerca de aldea o agua** (o con árbol en la huella) → rechazado con el contador correspondiente (`estr`, `agua`, `copa_i`).
-En cualquier caso con colocación, correr `huella` y comprobar a ojo que la pieza coincide con la zona evaluada y que la entrada es accesible (no enterrada ni suspendida).
+Todos son `/function mzcheckpoint:<nombre>`.
+
+## Qué distingue cada diagnóstico
+| Tipo de fallo | Dónde se ve |
+|---|---|
+| Ejecución de comandos | "Unknown function"/error rojo al ejecutar, o `diag_bioma`/`diag_carga` no existen (no cargaron) |
+| Coordenadas | `diag_coord` (jugador→chunk→ancla→posición real tras `positioned`); `coord` en el informe |
+| Evaluador | línea `[!!] rechazo SIN condición identificada` o `[FALLA] H necesaria...` |
+| Predicados/tags | `diag_tags` (SI/NO por tag y predicado en el ancla), `diag_estructuras` (aldea/otras/propia separadas) |
+| Carga de chunks | `diag_carga` (no cargados / marcador no creado / lectura fallida) |
+| Colocación | `[colocar] ERROR DE COLOCACION` y mensaje rojo de Minecraft; luego `huella` |
+
+## Escenarios (cada uno: `probar`, y si es apto `colocar` + `huella`)
+1. Llanura plana → esperado cat 1. 2. Desniveles pequeños → cat 1. 3. Ladera moderada/ondulado → cat 2 (mirar transición, huecos, material). 4. Montaña → rechazo. 5. Cerca de aldea/agua/árbol en huella → rechazo con su línea `[FALLA]`.
 
 ## Cómo informar
-Por cada escenario pega: (a) la línea de contadores que imprime `probar`/`colocar`, (b) la línea de `huella`, (c) captura vista desde el lado de la entrada y otra lateral, (d) bioma, coordenadas, versión exacta y errores del log (`latest.log`) al hacer `/reload`.
+Pega **todas** las líneas `[v3.1]`/`[diag]`/`[huella]` (copia del chat o `latest.log`) de: `probar`, `diag_todo` y, si colocó, `huella`. Indica bioma y si hay agua/árboles cerca. Con eso se ve qué condición rechaza sin adivinar.
 
-## Hipótesis SIN verificar en juego
-Start del jigsaw centrado en el chunk (huella ancla−24…ancla+23); sintaxis `execute if biome`; tags `#minecraft:replaceable` e `is_mountain`; predicados `structures`; alineación real huella evaluada ↔ pieza colocada; `place structure` ignora beard.
+## Hipótesis SIN verificar
+- Inicio del jigsaw: la huella evaluada asume pieza centrada en el chunk (ancla−24…+23). Sospecha fuerte (de memoria del código de vanilla, no verificada aquí): el origen está en la **esquina** del chunk y la rotación es aleatoria alrededor de ese punto. `huella` imprime la posición medida relativa a la esquina (centrado → −16..31; esquina sin rotar → 0..47).
+- Sintaxis `execute if biome`, `execute if loaded`, tags `#minecraft:replaceable`/`is_mountain`, predicados `structures`, granularidad del predicado (se asume caja de la pieza).
+- El predicado `structures` solo ve la pieza si estás dentro de su caja.
 
-## Limitaciones
-Heightmaps no ven cuevas ni voladizos; solo se muestrea bioma en el ancla; solo 2 formas de terraplén; la entrada queda en lado desconocido (dentro de la losa plana, apron ~8–12 bloques); un datapack no puede rechazar durante la generación natural (requiere Java).
-
-## Simulación
-`python3 simular_v3.py` (terreno sintético; resultados en `resultados_simulacion_v3.txt`). Valida la lógica de las funciones, **no** las APIs de Minecraft. Regenerar datapack: `python3 generar_v3.py`.
+## Archivos
+`generar_v3.py` regenera el datapack; `simular_v3.py`, `lint_v3.py`; `DIAGNOSTICO_V3.md` (análisis).
