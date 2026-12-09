@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Boots a real 1.21.11 Fabric dedicated server with the preset, generates the temple area (half of it,
+restart, the other half, far side first) and compares the saved region files with the templates.
+Usage: smoke.py SERVER_DIR   (SERVER_DIR holds server.jar and mods/; eula.txt is written by the workflow)"""
+import collections, glob, gzip, io, os, pathlib, re, struct, subprocess, sys, threading, time, zlib
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SRV = pathlib.Path(sys.argv[1]).resolve()
+SEED = 8675309
+TEMPLATES = ROOT / "src/main/resources/data/mzcheckpoint/structure/petelgeuse_temple/petelgeuse_temple"
+OFFSETS = {"p00_00": (0,0,0), "p00_01": (0,1,48), "p00_02": (0,15,96), "p01_00": (48,0,0), "p01_01": (48,4,48),
+           "p01_02": (48,3,96), "p02_00": (96,1,0), "p02_01": (96,4,48), "p02_02": (96,0,96)}
+AIR = {"minecraft:air", "minecraft:cave_air", "minecraft:void_air"}
+RENAMED = {"minecraft:grass": "minecraft:short_grass", "minecraft:chain": "minecraft:iron_chain"}
+
+def nbt(data):
+    s = io.BytesIO(data)
+    def u(f): return struct.unpack(">" + f, s.read(struct.calcsize(f)))[0]
+    def text(): return s.read(u("H")).decode("utf-8", "replace")
+    def val(t):
+        if t in (1,2,3,4,5,6): return u("bhiqfd"[t-1])
+        if t == 7: return s.read(u("i"))
+        if t == 8: return text()
+        if t == 9:
+            e, n = u("b"), u("i"); return [val(e) for _ in range(n)]
+        if t == 10:
+            d = {}
+            while (e := u("b")): k = text(); d[k] = val(e)
+            return d
+        n = u("i"); f = "i" if t == 11 else "q"
+        return list(struct.unpack(">%d%s" % (n, f), s.read(n * struct.calcsize(f))))
+    t = u("b"); text(); return val(t)
+
+class Region:
+    def __init__(self, folder): self.folder, self.cache = folder, {}
+    def chunk(self, cx, cz):
+        if (cx, cz) not in self.cache:
+            p = self.folder / f"r.{cx>>5}.{cz>>5}.mca"; out = None
+            if p.exists():
+                b = p.read_bytes(); i = 4 * ((cx & 31) + 32 * (cz & 31)); off = int.from_bytes(b[i:i+3], "big") * 4096
+                if off:
+                    n = int.from_bytes(b[off:off+4], "big"); assert b[off+4] == 2, "compresion inesperada"
+                    out = nbt(zlib.decompress(b[off+5:off+4+n]))
+            self.cache[cx, cz] = out
+        return self.cache[cx, cz]
+    def block(self, x, y, z):
+        c = self.chunk(x >> 4, z >> 4)
+        if not c: return None
+        for sec in c["sections"]:
+            if sec["Y"] == y >> 4:
+                bs = sec["block_states"]; pal = bs["palette"]
+                if len(pal) == 1: return pal[0]["Name"]
+                bits = max(4, (len(pal) - 1).bit_length()); per = 64 // bits
+                i = (y & 15) * 256 + (z & 15) * 16 + (x & 15)
+                return pal[(bs["data"][i // per] >> (i % per * bits)) & ((1 << bits) - 1)]["Name"]
+        return "minecraft:air"
+
+class Server:
+    def __init__(self):
+        self.lines = []
+        self.p = subprocess.Popen(["java", "-Xmx3G", "-jar", "server.jar", "nogui"], cwd=SRV, text=True,
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        threading.Thread(target=self._read, daemon=True).start()
+        self.wait(r"Done \(", 600)
+    def _read(self):
+        for l in self.p.stdout:
+            self.lines.append(l)
+            if re.search(r"mzcheckpoint|ERROR|Exception|Done \(|nearest|Preparing", l): print(l, end="", flush=True)
+    def wait(self, rx, seconds, start=0):
+        end = time.time() + seconds
+        while time.time() < end:
+            for l in self.lines[start:]:
+                if re.search(rx, l): return l
+            if self.p.poll() is not None: sys.exit("el servidor se cerro:\n" + "".join(self.lines[-60:]))
+            time.sleep(0.5)
+        sys.exit("sin respuesta a " + rx + ":\n" + "".join(self.lines[-30:]))
+    def cmd(self, c): self.p.stdin.write(c + "\n"); self.p.stdin.flush()
+    def load(self, x0, z0, x1, z1):
+        self.cmd(f"forceload add {x0} {z0} {x1} {z1}")
+        for x in range(x0, x1 + 16, 16):
+            for z in range(z0, z1 + 16, 16):
+                for _ in range(600):
+                    n = len(self.lines); self.cmd(f"execute if loaded {min(x,x1)} 0 {min(z,z1)}")
+                    if "passed" in self.wait(r"Test (passed|failed)", 120, n): break
+                    time.sleep(0.5)
+        time.sleep(15)
+    def stop(self):
+        self.cmd("save-all flush"); self.wait(r"Saved the game", 300); self.cmd("stop"); self.p.wait(300)
+
+(SRV / "server.properties").write_text(f"level-type=mzcheckpoint\\:rezero_proto\nlevel-seed={SEED}\nonline-mode=false\n"
+    "max-tick-time=-1\npause-when-empty-seconds=0\nview-distance=4\n")
+layout = SRV / "world/mzcheckpoint/rezero_layout.properties"
+s = Server()
+for _ in range(60):
+    if layout.exists(): break
+    time.sleep(1)
+assert layout.exists(), "no se creo el layout"
+first = layout.read_text()
+props = dict(l.split("=", 1) for l in first.splitlines() if "=" in l and not l.startswith("#"))
+ox, oz = int(props["petelgeuse.x"]), int(props["petelgeuse.z"]); oy = int(props.get("petelgeuse.y", 56))
+print("LAYOUT", ox, oy, oz)
+s.load(ox + 80, oz, ox + 143, oz + 125)          # far (east) half first
+s.cmd("locate structure #minecraft:village"); time.sleep(20)
+s.stop()
+s = Server()                                     # restart half way through the temple
+s.load(ox, oz, ox + 79, oz + 125)
+s.stop()
+assert layout.read_text() == first, "el layout cambio tras reiniciar"
+
+world, total, ok, solid_air, air_total, bad, ents = Region(SRV / "world/region"), 0, 0, 0, 0, collections.Counter(), 0
+for name, (dx, dy, dz) in OFFSETS.items():
+    t = nbt(gzip.decompress((TEMPLATES / f"{name}.nbt").read_bytes())); pal = t.get("palette") or t["palettes"][0]
+    ents += len(t.get("entities", []))
+    for b in t["blocks"]:
+        want = pal[b["state"]]["Name"]; want = RENAMED.get(want, want)
+        got = world.block(ox + dx + b["pos"][0], oy + dy + b["pos"][1], oz + dz + b["pos"][2])
+        if want in AIR: air_total += 1; solid_air += got not in AIR
+        elif want not in ("minecraft:structure_void",):
+            total += 1; ok += got == want
+            if got != want: bad[want, got] += 1
+saved = Region(SRV / "world/entities"); found = collections.Counter()
+for cx in range(ox >> 4, (ox + 143 >> 4) + 1):
+    for cz in range(oz >> 4, (oz + 125 >> 4) + 1):
+        for e in (saved.chunk(cx, cz) or {}).get("Entities", []): found[e["id"]] += 1
+biomes = set()
+for c in list(world.cache.values()):
+    for sec in (c or {}).get("sections", []): biomes.update(sec.get("biomes", {}).get("palette", []))
+print(f"BLOQUES {ok}/{total} = {100*ok/total:.2f}%  AIRE_OCUPADO {solid_air}/{air_total}")
+print("DIFERENCIAS", bad.most_common(8))
+print("ENTIDADES plantilla", ents, "mundo", dict(found))
+print("BIOMAS", sorted(biomes))
+assert ok / total >= 0.99, "el templo no esta colocado"
+print("SMOKE OK")
