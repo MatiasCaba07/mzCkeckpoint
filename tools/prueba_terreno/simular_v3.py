@@ -118,7 +118,9 @@ if __name__ == "__main__":
                 while (x, y, z) in w.set: y += 1
                 return y
             filled = {(x, z) for (x, y, z) in w.set}; inside = [p for p in filled if cx - 24 <= p[0] <= cx + 23 and cz - 24 <= p[1] <= cz + 23]
-            maxstep = max(abs(hh(x, z) - hh(x + 1, z)) for x in range(cx - 50, cx + 50) for z in range(cz - 50, cz + 50) if (x, z) in filled or (x + 1, z) in filled)
+            inf = lambda x, z: cx - 24 <= x <= cx + 23 and cz - 24 <= z <= cz + 23   # huella: la losa no esta en w.set
+            maxstep = max([abs(hh(x, z) - hh(x + dx, z + dz)) for x in range(cx - 50, cx + 50) for z in range(cz - 50, cz + 50) for dx, dz in ((1, 0), (0, 1))
+                           if ((x, z) in filled or (x + dx, z + dz) in filled) and not inf(x, z) and not inf(x + dx, z + dz)] or [0])
             gaps = sum(1 for (x, y, z) in w.set if y > g0[(x, z)] and (x, y - 1, z) not in w.set and y - 1 >= g0[(x, z)] and y != g0[(x, z)])
             above = sum(1 for (x, y, z) in w.set if y > top - 1)
             edge = [hh(cx + 24 + 0, z) for z in range(cz - 20, cz + 20)]

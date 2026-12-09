@@ -1,9 +1,9 @@
 1 llanura plana                        cat=1 H=0 {'c': 64, 'lo': 64, 'hi': 64, 'sl': 0, 'hc': 0, 'cl': 0, 'H': 0, 'agua': 0, 'malo': 0, 'estr': 0, 'copa_i': 0, 'sub': 0, 'nocarga': 0}
 2 desniveles pequenos                  cat=1 H=1 {'c': 64, 'lo': 64, 'hi': 65, 'sl': 1, 'hc': 1, 'cl': 0, 'H': 1, 'agua': 0, 'malo': 0, 'estr': 0, 'copa_i': 0, 'sub': 0, 'nocarga': 0}
 2b ondulado suave                      cat=2 H=2 {'c': 63, 'lo': 61, 'hi': 67, 'sl': 2, 'hc': 4, 'cl': 2, 'H': 2, 'agua': 0, 'malo': 0, 'estr': 0, 'copa_i': 0, 'sub': 0, 'nocarga': 0}
-   terraplen: columnas=128 en-huella=0 salto-max-entre-columnas=2 huecos=0 bloques-sobre-losa=0 borde-este(top)=64..66 losa-top-y=65
+   terraplen: columnas=128 en-huella=0 salto-max-entre-columnas=1 huecos=0 bloques-sobre-losa=0 borde-este(top)=64..66 losa-top-y=65
 3 ladera moderada                      cat=2 H=2 {'c': 64, 'lo': 59, 'hi': 68, 'sl': 1, 'hc': 2, 'cl': 3, 'H': 2, 'agua': 0, 'malo': 0, 'estr': 0, 'copa_i': 0, 'sub': 0, 'nocarga': 0}
-   terraplen: columnas=798 en-huella=0 salto-max-entre-columnas=5 huecos=0 bloques-sobre-losa=0 borde-este(top)=66..66 losa-top-y=66
+   terraplen: columnas=798 en-huella=0 salto-max-entre-columnas=1 huecos=0 bloques-sobre-losa=0 borde-este(top)=66..66 losa-top-y=66
 4 montana pronunciada                  cat=0 H=0 {'c': 64, 'lo': 43, 'hi': 84, 'sl': 3, 'hc': 11, 'cl': 12, 'H': 0, 'agua': 0, 'malo': 0, 'estr': 0, 'copa_i': 0, 'sub': 0, 'nocarga': 0}
 5 aldea cerca (a 40 bloques)           cat=0 H=0 {'c': 64, 'lo': 64, 'hi': 64, 'sl': 0, 'hc': 0, 'cl': 0, 'H': 0, 'agua': 0, 'malo': 0, 'estr': 47, 'copa_i': 0, 'sub': 0, 'nocarga': 0}
 agua en el anillo                      cat=0 H=0 {'c': 64, 'lo': 64, 'hi': 64, 'sl': 0, 'hc': 0, 'cl': 0, 'H': 0, 'agua': 75, 'malo': 0, 'estr': 0, 'copa_i': 0, 'sub': 0, 'nocarga': 0}
