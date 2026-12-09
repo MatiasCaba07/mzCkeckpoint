@@ -1,9 +1,0 @@
-{
-  "structures": [{"structure": "mzcheckpoint:terrain_test", "weight": 1}],
-  "placement": {
-    "type": "minecraft:random_spread",
-    "salt": 1234567,
-    "spacing": 6,
-    "separation": 3
-  }
-}

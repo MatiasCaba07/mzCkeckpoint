@@ -1,6 +1,6 @@
 {
   "pack": {
-    "description": "mzcheckpoint: prueba de adaptacion de terreno (beard_box)",
+    "description": "mzcheckpoint: prueba v2: seleccion de terreno (sin generacion natural)",
     "min_format": 94,
     "max_format": 94
   }
