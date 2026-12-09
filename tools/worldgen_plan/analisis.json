@@ -1,0 +1,495 @@
+{
+ "regiones": {
+  "mathers": {
+   "dims": [
+    499,
+    119,
+    778
+   ],
+   "piezas": 161,
+   "bloques_no_aire": 2502178,
+   "origen_mathers": [
+    0,
+    0,
+    0
+   ],
+   "dimension": "overworld",
+   "columnas_bbox": 388222,
+   "columnas_con_bloques": 319238,
+   "columnas_con_suelo": 317631,
+   "cobertura_suelo_pct": 81.82,
+   "cobertura_bloques_pct": 82.23,
+   "suelo_moda": 19,
+   "suelo_percentiles_5_25_50_75_95": [
+    18,
+    19,
+    22,
+    23,
+    29
+   ],
+   "suelo_citado_antes": 22,
+   "duplicados_internos_de_voxel": 0,
+   "celdas16": [
+    32,
+    49
+   ],
+   "celdas_con_suelo": 1300
+  },
+  "sanctuary_village_tomb": {
+   "dims": [
+    409,
+    62,
+    271
+   ],
+   "piezas": 54,
+   "bloques_no_aire": 1027804,
+   "origen_mathers": [
+    -12,
+    12,
+    -271
+   ],
+   "dimension": "overworld",
+   "columnas_bbox": 110839,
+   "columnas_con_bloques": 110839,
+   "columnas_con_suelo": 109702,
+   "cobertura_suelo_pct": 98.97,
+   "cobertura_bloques_pct": 100.0,
+   "suelo_moda": 7,
+   "suelo_percentiles_5_25_50_75_95": [
+    6,
+    7,
+    7,
+    10,
+    22
+   ],
+   "suelo_citado_antes": 7,
+   "duplicados_internos_de_voxel": 0,
+   "celdas16": [
+    26,
+    17
+   ],
+   "celdas_con_suelo": 442
+  },
+  "sanctuary_snow_forest": {
+   "dims": [
+    860,
+    48,
+    873
+   ],
+   "piezas": 342,
+   "bloques_no_aire": 4301154,
+   "origen_mathers": null,
+   "dimension": "the_nether",
+   "columnas_bbox": 750780,
+   "columnas_con_bloques": 743461,
+   "columnas_con_suelo": 739926,
+   "cobertura_suelo_pct": 98.55,
+   "cobertura_bloques_pct": 99.03,
+   "suelo_moda": 1,
+   "suelo_percentiles_5_25_50_75_95": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "suelo_citado_antes": 1,
+   "duplicados_internos_de_voxel": 0,
+   "celdas16": [
+    54,
+    55
+   ],
+   "celdas_con_suelo": 2944
+  },
+  "petelgeuse_temple": {
+   "dims": [
+    144,
+    95,
+    126
+   ],
+   "piezas": 9,
+   "bloques_no_aire": 184860,
+   "origen_mathers": [
+    -144,
+    13,
+    395
+   ],
+   "dimension": "overworld",
+   "columnas_bbox": 18144,
+   "columnas_con_bloques": 18144,
+   "columnas_con_suelo": 18144,
+   "cobertura_suelo_pct": 100.0,
+   "cobertura_bloques_pct": 100.0,
+   "suelo_moda": 7,
+   "suelo_percentiles_5_25_50_75_95": [
+    5,
+    7,
+    12,
+    41,
+    66
+   ],
+   "suelo_citado_antes": 12,
+   "duplicados_internos_de_voxel": 0,
+   "celdas16": [
+    9,
+    8
+   ],
+   "celdas_con_suelo": 72
+  },
+  "royal_capital": {
+   "dims": [
+    1206,
+    231,
+    1151
+   ],
+   "piezas": 443,
+   "bloques_no_aire": 7593886,
+   "origen_mathers": [
+    111,
+    -10,
+    155
+   ],
+   "dimension": "overworld",
+   "columnas_bbox": 1388106,
+   "columnas_con_bloques": 941450,
+   "columnas_con_suelo": 835433,
+   "cobertura_suelo_pct": 60.19,
+   "cobertura_bloques_pct": 67.82,
+   "suelo_moda": 27,
+   "suelo_percentiles_5_25_50_75_95": [
+    26,
+    28,
+    33,
+    38,
+    52
+   ],
+   "suelo_citado_antes": 33,
+   "duplicados_internos_de_voxel": 0,
+   "celdas16": [
+    76,
+    72
+   ],
+   "celdas_con_suelo": 3574
+  },
+  "great_tree": {
+   "dims": [
+    181,
+    142,
+    239
+   ],
+   "piezas": 20,
+   "bloques_no_aire": 299975,
+   "origen_mathers": [
+    576,
+    21,
+    -413
+   ],
+   "dimension": "overworld",
+   "columnas_bbox": 43259,
+   "columnas_con_bloques": 43259,
+   "columnas_con_suelo": 43153,
+   "cobertura_suelo_pct": 99.75,
+   "cobertura_bloques_pct": 100.0,
+   "suelo_moda": 4,
+   "suelo_percentiles_5_25_50_75_95": [
+    3,
+    4,
+    4,
+    4,
+    4
+   ],
+   "suelo_citado_antes": 4,
+   "duplicados_internos_de_voxel": 0,
+   "celdas16": [
+    12,
+    15
+   ],
+   "celdas_con_suelo": 180
+  },
+  "augria_tower_ice": {
+   "dims": [
+    301,
+    285,
+    211
+   ],
+   "piezas": 35,
+   "bloques_no_aire": 478107,
+   "origen_mathers": [
+    486,
+    -10,
+    1595
+   ],
+   "dimension": "overworld",
+   "columnas_bbox": 63511,
+   "columnas_con_bloques": 63511,
+   "columnas_con_suelo": 63153,
+   "cobertura_suelo_pct": 99.44,
+   "cobertura_bloques_pct": 100.0,
+   "suelo_moda": 34,
+   "suelo_percentiles_5_25_50_75_95": [
+    27,
+    30,
+    33,
+    34,
+    40
+   ],
+   "suelo_citado_antes": 33,
+   "duplicados_internos_de_voxel": 0,
+   "celdas16": [
+    19,
+    14
+   ],
+   "celdas_con_suelo": 266
+  },
+  "augria_capital": {
+   "dims": [
+    187,
+    45,
+    206
+   ],
+   "piezas": 20,
+   "bloques_no_aire": 261532,
+   "origen_mathers": [
+    546,
+    10,
+    2420
+   ],
+   "dimension": "overworld",
+   "columnas_bbox": 38522,
+   "columnas_con_bloques": 38522,
+   "columnas_con_suelo": 31825,
+   "cobertura_suelo_pct": 82.62,
+   "cobertura_bloques_pct": 100.0,
+   "suelo_moda": 8,
+   "suelo_percentiles_5_25_50_75_95": [
+    6,
+    8,
+    11,
+    15,
+    26
+   ],
+   "suelo_citado_antes": 12,
+   "duplicados_internos_de_voxel": 0,
+   "celdas16": [
+    12,
+    13
+   ],
+   "celdas_con_suelo": 139
+  },
+  "augria_room_meadow": {
+   "dims": [
+    207,
+    51,
+    203
+   ],
+   "piezas": 21,
+   "bloques_no_aire": 117777,
+   "origen_mathers": null,
+   "dimension": "overworld",
+   "columnas_bbox": 42021,
+   "columnas_con_bloques": 33415,
+   "columnas_con_suelo": 33402,
+   "cobertura_suelo_pct": 79.49,
+   "cobertura_bloques_pct": 79.52,
+   "suelo_moda": 11,
+   "suelo_percentiles_5_25_50_75_95": [
+    9,
+    9,
+    11,
+    11,
+    13
+   ],
+   "suelo_citado_antes": 11,
+   "duplicados_internos_de_voxel": 0,
+   "celdas16": [
+    13,
+    13
+   ],
+   "celdas_con_suelo": 149
+  },
+  "augria_room_tunnel": {
+   "dims": [
+    239,
+    32,
+    45
+   ],
+   "piezas": 5,
+   "bloques_no_aire": 27809,
+   "origen_mathers": null,
+   "dimension": "overworld",
+   "columnas_bbox": 10755,
+   "columnas_con_bloques": 7557,
+   "columnas_con_suelo": 5543,
+   "cobertura_suelo_pct": 51.54,
+   "cobertura_bloques_pct": 70.26,
+   "suelo_moda": 3,
+   "suelo_percentiles_5_25_50_75_95": [
+    3,
+    3,
+    18,
+    27,
+    29
+   ],
+   "suelo_citado_antes": 23,
+   "duplicados_internos_de_voxel": 0,
+   "celdas16": [
+    15,
+    3
+   ],
+   "celdas_con_suelo": 45
+  },
+  "port_bloodsand": {
+   "dims": [
+    236,
+    76,
+    246
+   ],
+   "piezas": 30,
+   "bloques_no_aire": 515875,
+   "origen_mathers": [
+    1091,
+    -3,
+    1310
+   ],
+   "dimension": "overworld",
+   "columnas_bbox": 58056,
+   "columnas_con_bloques": 58056,
+   "columnas_con_suelo": 41898,
+   "cobertura_suelo_pct": 72.17,
+   "cobertura_bloques_pct": 100.0,
+   "suelo_moda": 21,
+   "suelo_percentiles_5_25_50_75_95": [
+    15,
+    20,
+    21,
+    22,
+    32
+   ],
+   "suelo_citado_antes": 21,
+   "duplicados_internos_de_voxel": 0,
+   "celdas16": [
+    15,
+    16
+   ],
+   "celdas_con_suelo": 199
+  },
+  "elven_lake_city": {
+   "dims": [
+    276,
+    117,
+    326
+   ],
+   "piezas": 42,
+   "bloques_no_aire": 795444,
+   "origen_mathers": [
+    -729,
+    -7,
+    2165
+   ],
+   "dimension": "overworld",
+   "columnas_bbox": 89976,
+   "columnas_con_bloques": 89976,
+   "columnas_con_suelo": 85106,
+   "cobertura_suelo_pct": 94.59,
+   "cobertura_bloques_pct": 100.0,
+   "suelo_moda": 23,
+   "suelo_percentiles_5_25_50_75_95": [
+    20,
+    23,
+    25,
+    29,
+    36
+   ],
+   "suelo_citado_antes": 25,
+   "duplicados_internos_de_voxel": 0,
+   "celdas16": [
+    18,
+    21
+   ],
+   "celdas_con_suelo": 376
+  },
+  "augria_roads": {
+   "dims": [
+    1550,
+    67,
+    1400
+   ],
+   "piezas": 120,
+   "bloques_no_aire": 270978,
+   "origen_mathers": [
+    -454,
+    11,
+    1275
+   ],
+   "dimension": "overworld",
+   "columnas_bbox": 2170000,
+   "columnas_con_bloques": 46500,
+   "columnas_con_suelo": 45953,
+   "cobertura_suelo_pct": 2.12,
+   "cobertura_bloques_pct": 2.14,
+   "suelo_moda": 7,
+   "suelo_percentiles_5_25_50_75_95": [
+    6,
+    8,
+    11,
+    14,
+    21
+   ],
+   "suelo_citado_antes": 11,
+   "duplicados_internos_de_voxel": 0,
+   "celdas16": [
+    97,
+    88
+   ],
+   "celdas_con_suelo": 440
+  }
+ },
+ "solapes_reales_voxel_no_aire": {
+  "mathers|sanctuary_village_tomb": 0,
+  "mathers|petelgeuse_temple": 0,
+  "mathers|royal_capital": 0,
+  "mathers|great_tree": 0,
+  "mathers|augria_tower_ice": 0,
+  "mathers|augria_capital": 0,
+  "mathers|port_bloodsand": 0,
+  "mathers|elven_lake_city": 0,
+  "mathers|augria_roads": 0,
+  "sanctuary_village_tomb|petelgeuse_temple": 0,
+  "sanctuary_village_tomb|royal_capital": 0,
+  "sanctuary_village_tomb|great_tree": 0,
+  "sanctuary_village_tomb|augria_tower_ice": 0,
+  "sanctuary_village_tomb|augria_capital": 0,
+  "sanctuary_village_tomb|port_bloodsand": 0,
+  "sanctuary_village_tomb|elven_lake_city": 0,
+  "sanctuary_village_tomb|augria_roads": 0,
+  "petelgeuse_temple|royal_capital": 0,
+  "petelgeuse_temple|great_tree": 0,
+  "petelgeuse_temple|augria_tower_ice": 0,
+  "petelgeuse_temple|augria_capital": 0,
+  "petelgeuse_temple|port_bloodsand": 0,
+  "petelgeuse_temple|elven_lake_city": 0,
+  "petelgeuse_temple|augria_roads": 0,
+  "royal_capital|great_tree": 0,
+  "royal_capital|augria_tower_ice": 0,
+  "royal_capital|augria_capital": 0,
+  "royal_capital|port_bloodsand": 0,
+  "royal_capital|elven_lake_city": 0,
+  "royal_capital|augria_roads": 0,
+  "great_tree|augria_tower_ice": 0,
+  "great_tree|augria_capital": 0,
+  "great_tree|port_bloodsand": 0,
+  "great_tree|elven_lake_city": 0,
+  "great_tree|augria_roads": 0,
+  "augria_tower_ice|augria_capital": 0,
+  "augria_tower_ice|port_bloodsand": 0,
+  "augria_tower_ice|elven_lake_city": 0,
+  "augria_tower_ice|augria_roads": 0,
+  "augria_capital|port_bloodsand": 0,
+  "augria_capital|elven_lake_city": 0,
+  "augria_capital|augria_roads": 0,
+  "port_bloodsand|elven_lake_city": 0,
+  "port_bloodsand|augria_roads": 0,
+  "elven_lake_city|augria_roads": 0
+ },
+ "generado_s": 4.6
+}

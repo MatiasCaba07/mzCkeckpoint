@@ -1,0 +1,220 @@
+{
+ "escenarios": [
+  {
+   "unidad": "royal_capital",
+   "ancla": "alineada",
+   "piezas": 443,
+   "chunks": 3773,
+   "bloques": 7593886,
+   "bloques_colocados": 7593886,
+   "chunks_faltantes": 0,
+   "chunks_sobrantes": 0,
+   "chunks_distintos": 0,
+   "chunks_con_bloques_duplicados": 0
+  },
+  {
+   "unidad": "royal_capital",
+   "ancla": "no alineada",
+   "piezas": 443,
+   "chunks": 3816,
+   "bloques": 7593886,
+   "bloques_colocados": 7593886,
+   "chunks_faltantes": 0,
+   "chunks_sobrantes": 0,
+   "chunks_distintos": 0,
+   "chunks_con_bloques_duplicados": 0
+  },
+  {
+   "unidad": "augria",
+   "ancla": "alineada",
+   "piezas": 247,
+   "chunks": 1557,
+   "bloques": 2321936,
+   "bloques_colocados": 2321936,
+   "chunks_faltantes": 0,
+   "chunks_sobrantes": 0,
+   "chunks_distintos": 0,
+   "chunks_con_bloques_duplicados": 0
+  },
+  {
+   "unidad": "augria",
+   "ancla": "no alineada",
+   "piezas": 247,
+   "chunks": 1555,
+   "bloques": 2321936,
+   "bloques_colocados": 2321936,
+   "chunks_faltantes": 0,
+   "chunks_sobrantes": 0,
+   "chunks_distintos": 0,
+   "chunks_con_bloques_duplicados": 0
+  },
+  {
+   "unidad": "mathers_group",
+   "ancla": "alineada",
+   "piezas": 170,
+   "chunks": 1381,
+   "bloques": 2687038,
+   "bloques_colocados": 2687038,
+   "chunks_faltantes": 0,
+   "chunks_sobrantes": 0,
+   "chunks_distintos": 0,
+   "chunks_con_bloques_duplicados": 0
+  },
+  {
+   "unidad": "mathers_group",
+   "ancla": "no alineada",
+   "piezas": 170,
+   "chunks": 1410,
+   "bloques": 2687038,
+   "bloques_colocados": 2687038,
+   "chunks_faltantes": 0,
+   "chunks_sobrantes": 0,
+   "chunks_distintos": 0,
+   "chunks_con_bloques_duplicados": 0
+  },
+  {
+   "unidad": "great_tree(retenida)",
+   "ancla": "alineada",
+   "piezas": 20,
+   "chunks": 180,
+   "bloques": 299975,
+   "bloques_colocados": 299975,
+   "chunks_faltantes": 0,
+   "chunks_sobrantes": 0,
+   "chunks_distintos": 0,
+   "chunks_con_bloques_duplicados": 0
+  },
+  {
+   "unidad": "great_tree(retenida)",
+   "ancla": "no alineada",
+   "piezas": 20,
+   "chunks": 192,
+   "bloques": 299975,
+   "bloques_colocados": 299975,
+   "chunks_faltantes": 0,
+   "chunks_sobrantes": 0,
+   "chunks_distintos": 0,
+   "chunks_con_bloques_duplicados": 0
+  },
+  {
+   "unidad": "augria_room_meadow(retenida)",
+   "ancla": "alineada",
+   "piezas": 21,
+   "chunks": 149,
+   "bloques": 117777,
+   "bloques_colocados": 117777,
+   "chunks_faltantes": 0,
+   "chunks_sobrantes": 0,
+   "chunks_distintos": 0,
+   "chunks_con_bloques_duplicados": 0
+  },
+  {
+   "unidad": "augria_room_meadow(retenida)",
+   "ancla": "no alineada",
+   "piezas": 21,
+   "chunks": 153,
+   "bloques": 117777,
+   "bloques_colocados": 117777,
+   "chunks_faltantes": 0,
+   "chunks_sobrantes": 0,
+   "chunks_distintos": 0,
+   "chunks_con_bloques_duplicados": 0
+  },
+  {
+   "unidad": "augria_room_tunnel(retenida)",
+   "ancla": "alineada",
+   "piezas": 5,
+   "chunks": 45,
+   "bloques": 27809,
+   "bloques_colocados": 27809,
+   "chunks_faltantes": 0,
+   "chunks_sobrantes": 0,
+   "chunks_distintos": 0,
+   "chunks_con_bloques_duplicados": 0
+  },
+  {
+   "unidad": "augria_room_tunnel(retenida)",
+   "ancla": "no alineada",
+   "piezas": 5,
+   "chunks": 47,
+   "bloques": 27809,
+   "bloques_colocados": 27809,
+   "chunks_faltantes": 0,
+   "chunks_sobrantes": 0,
+   "chunks_distintos": 0,
+   "chunks_con_bloques_duplicados": 0
+  },
+  {
+   "unidad": "sanctuary_village_tomb(retenida)",
+   "ancla": "alineada",
+   "piezas": 54,
+   "chunks": 442,
+   "bloques": 1027804,
+   "bloques_colocados": 1027804,
+   "chunks_faltantes": 0,
+   "chunks_sobrantes": 0,
+   "chunks_distintos": 0,
+   "chunks_con_bloques_duplicados": 0
+  },
+  {
+   "unidad": "sanctuary_village_tomb(retenida)",
+   "ancla": "no alineada",
+   "piezas": 54,
+   "chunks": 459,
+   "bloques": 1027804,
+   "bloques_colocados": 1027804,
+   "chunks_faltantes": 0,
+   "chunks_sobrantes": 0,
+   "chunks_distintos": 0,
+   "chunks_con_bloques_duplicados": 0
+  },
+  {
+   "unidad": "sanctuary_snow_forest(retenida)",
+   "ancla": "alineada",
+   "piezas": 342,
+   "chunks": 2970,
+   "bloques": 4301154,
+   "bloques_colocados": 4301154,
+   "chunks_faltantes": 0,
+   "chunks_sobrantes": 0,
+   "chunks_distintos": 0,
+   "chunks_con_bloques_duplicados": 0
+  },
+  {
+   "unidad": "sanctuary_snow_forest(retenida)",
+   "ancla": "no alineada",
+   "piezas": 342,
+   "chunks": 3023,
+   "bloques": 4301154,
+   "bloques_colocados": 4301154,
+   "chunks_faltantes": 0,
+   "chunks_sobrantes": 0,
+   "chunks_distintos": 0,
+   "chunks_con_bloques_duplicados": 0
+  }
+ ],
+ "mutaciones": [
+  {
+   "bug": "limite inclusivo (+1)",
+   "detectada": true,
+   "chunks_afectados": 1323
+  },
+  {
+   "bug": "desplazamiento 1 bloque",
+   "detectada": true,
+   "chunks_afectados": 1372
+  },
+  {
+   "bug": "pieza perdida",
+   "detectada": true,
+   "chunks_afectados": 1
+  }
+ ],
+ "totales": {
+  "piezas": 2604,
+  "chunks": 21152,
+  "bloques": 36754758,
+  "fallos": 0
+ },
+ "segundos": 10.8
+}

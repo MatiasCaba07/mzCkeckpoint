@@ -1,0 +1,58 @@
+{
+ "semillas": 300,
+ "unidades": 3,
+ "planes_ejecutados": 600,
+ "candidatos_evaluados": 62740,
+ "sondeos_de_terreno": 43200,
+ "comprobaciones": {
+  "pares region-Lifaus": 508500,
+  "pares region-region": 49
+ },
+ "asignadas": {
+  "royal_capital": 285,
+  "mathers_group": 54
+ },
+ "aldeas_a_suprimir_total": {
+  "royal_capital": 466,
+  "mathers_group": 40
+ },
+ "candidatos_santuario_supervivientes": {
+  "min": 41,
+  "mediana": 47,
+  "max": 48,
+  "de": 48
+ },
+ "errores": {
+  "augria": 300,
+  "mathers_group": 246,
+  "royal_capital": 15
+ },
+ "tiers": {
+  "royal_capital:P": 285,
+  "mathers_group:P": 54
+ },
+ "no_deterministas": 0,
+ "violaciones": {},
+ "motivos_de_error": {
+  "augria": {
+   "agua": 11622,
+   "spawn": 6055,
+   "fuera del radio permitido (reserva de Lifaus)": 4344,
+   "otra region": 3263
+  },
+  "mathers_group": {
+   "agua": 7682,
+   "relieve": 4126,
+   "otra region": 1084,
+   "spawn": 895
+  },
+  "royal_capital": {
+   "agua": 711,
+   "spawn": 126,
+   "fuera del radio permitido (reserva de Lifaus)": 38,
+   "relieve": 9
+  }
+ },
+ "segundos": 64.4,
+ "aviso": "terreno SINTETICO: valida algoritmo, limites y protecciones; las tasas de exito NO predicen Minecraft"
+}

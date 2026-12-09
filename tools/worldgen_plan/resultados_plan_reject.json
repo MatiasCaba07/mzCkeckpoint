@@ -1,0 +1,46 @@
+{
+ "semillas": 300,
+ "unidades": 3,
+ "planes_ejecutados": 600,
+ "candidatos_evaluados": 56156,
+ "sondeos_de_terreno": 43200,
+ "comprobaciones": {},
+ "asignadas": {},
+ "aldeas_a_suprimir_total": {},
+ "candidatos_santuario_supervivientes": {
+  "min": 48,
+  "mediana": 48,
+  "max": 48,
+  "de": 48
+ },
+ "errores": {
+  "royal_capital": 300,
+  "augria": 300,
+  "mathers_group": 300
+ },
+ "tiers": {},
+ "no_deterministas": 0,
+ "violaciones": {},
+ "motivos_de_error": {
+  "royal_capital": {
+   "aldea": 12004,
+   "spawn": 2614,
+   "agua": 1853,
+   "fuera del radio permitido (reserva de Lifaus)": 863
+  },
+  "augria": {
+   "aldea": 13960,
+   "spawn": 4948,
+   "fuera del radio permitido (reserva de Lifaus)": 3523,
+   "agua": 354
+  },
+  "mathers_group": {
+   "aldea": 7758,
+   "agua": 4459,
+   "relieve": 2183,
+   "spawn": 1008
+  }
+ },
+ "segundos": 38.5,
+ "aviso": "terreno SINTETICO: valida algoritmo, limites y protecciones; las tasas de exito NO predicen Minecraft"
+}

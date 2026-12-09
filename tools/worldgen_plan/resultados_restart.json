@@ -1,0 +1,97 @@
+{
+ "royal_capital": {
+  "chunks": 3839,
+  "bloques": 7593886,
+  "eventos_repetidos": {
+   "eventos": 7630,
+   "aplicados": 3839,
+   "mundo_igual_al_esperado": true,
+   "duplicados_aplicados": 0
+  },
+  "solo GENERATE": {
+   "ticks": 105,
+   "converge": true,
+   "reinicios": 5,
+   "chunks_sin_estructura": 3244,
+   "chunks_incorrectos": 0,
+   "reaplicaciones_idempotentes": 0
+  },
+  "GENERATE + recheck en CHUNK_LOAD": {
+   "ticks": 715,
+   "converge": true,
+   "reinicios": 14,
+   "chunks_sin_estructura": 0,
+   "chunks_incorrectos": 0,
+   "reaplicaciones_idempotentes": 249
+  },
+  "persistencia": {
+   "caidas_simuladas": 300,
+   "estados_corruptos": 0,
+   "recupera_de_bak_si_principal_corrupto": true
+  }
+ },
+ "augria": {
+  "chunks": 1528,
+  "bloques": 2321936,
+  "eventos_repetidos": {
+   "eventos": 3095,
+   "aplicados": 1528,
+   "mundo_igual_al_esperado": true,
+   "duplicados_aplicados": 0
+  },
+  "solo GENERATE": {
+   "ticks": 49,
+   "converge": true,
+   "reinicios": 1,
+   "chunks_sin_estructura": 1252,
+   "chunks_incorrectos": 0,
+   "reaplicaciones_idempotentes": 0
+  },
+  "GENERATE + recheck en CHUNK_LOAD": {
+   "ticks": 280,
+   "converge": true,
+   "reinicios": 2,
+   "chunks_sin_estructura": 0,
+   "chunks_incorrectos": 0,
+   "reaplicaciones_idempotentes": 67
+  },
+  "persistencia": {
+   "caidas_simuladas": 300,
+   "estados_corruptos": 0,
+   "recupera_de_bak_si_principal_corrupto": true
+  }
+ },
+ "mathers_group": {
+  "chunks": 1398,
+  "bloques": 2687038,
+  "eventos_repetidos": {
+   "eventos": 2762,
+   "aplicados": 1398,
+   "mundo_igual_al_esperado": true,
+   "duplicados_aplicados": 0
+  },
+  "solo GENERATE": {
+   "ticks": 103,
+   "converge": true,
+   "reinicios": 1,
+   "chunks_sin_estructura": 808,
+   "chunks_incorrectos": 0,
+   "reaplicaciones_idempotentes": 0
+  },
+  "GENERATE + recheck en CHUNK_LOAD": {
+   "ticks": 266,
+   "converge": true,
+   "reinicios": 6,
+   "chunks_sin_estructura": 0,
+   "chunks_incorrectos": 0,
+   "reaplicaciones_idempotentes": 115
+  },
+  "persistencia": {
+   "caidas_simuladas": 300,
+   "estados_corruptos": 0,
+   "recupera_de_bak_si_principal_corrupto": true
+  }
+ },
+ "fallos_totales": 0,
+ "segundos": 6.8
+}
