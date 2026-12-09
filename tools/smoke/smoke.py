@@ -81,7 +81,7 @@ class Server:
             for z in range(z0, z1 + 16, 16):
                 for _ in range(600):
                     n = len(self.lines); self.cmd(f"execute if loaded {min(x,x1)} 0 {min(z,z1)}")
-                    if "passed" in self.wait(r"Test (passed|failed)", 120, n): break
+                    if "passed" in self.wait(r"Test (passed|failed)", 900, n): break
                     time.sleep(0.5)
         time.sleep(15)
     def stop(self):

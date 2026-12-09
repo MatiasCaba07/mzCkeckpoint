@@ -5,6 +5,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -29,8 +30,6 @@ final class TempleTerrain {
     }
 
     static void shape(WorldGenLevel level, ChunkPos chunk, int[] origin) {
-        var generator = level.getLevel().getChunkSource().getGenerator();
-        var random = level.getLevel().getChunkSource().randomState();
         int base = origin[1] + ProtoPlan.GROUND_IN_TEMPLATE;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++)
@@ -39,7 +38,9 @@ final class TempleTerrain {
                 int nx = Math.max(0, Math.min(ProtoPlan.WIDTH - 1, rx)), nz = Math.max(0, Math.min(ProtoPlan.DEPTH - 1, rz));
                 double d = Math.hypot(rx - nx, rz - nz);
                 if (d >= ProtoPlan.SKIRT) continue;
-                int natural = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random) - 1;
+                // natural ground read from this chunk itself (cheap): skip air, water, plants and trees
+                int highest = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), natural = highest;
+                while (natural > level.getMinY() && !ground(level.getBlockState(pos.set(x, natural, z)))) natural--;
                 int target = base;
                 if (d > 0) {
                     int edge = rz < 0 ? EDGE[0][nx] : rz >= ProtoPlan.DEPTH ? EDGE[1][nx] : rx < 0 ? EDGE[2][nz] : EDGE[3][nz];
@@ -47,7 +48,6 @@ final class TempleTerrain {
                     double wobble = (Math.sin(x * 0.23) + Math.sin(z * 0.19) + Math.sin((x + z) * 0.11)) * 2.0;
                     target = ProtoPlan.slope(origin[1] + edge, natural, d + wobble * Math.min(1.0, d / 8));
                 }
-                int highest = Math.max(natural, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z));
                 for (int y = highest + 1; y > target; y--)
                     set(level, pos.set(x, y, z), y < ProtoPlan.SEA_LEVEL && natural < ProtoPlan.SEA_LEVEL - 1 ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState());
                 for (int y = Math.min(natural, target - 4) + 1; y <= target; y++) {
@@ -56,6 +56,9 @@ final class TempleTerrain {
                 }
             }
     }
+
+    @SuppressWarnings("deprecation")
+    private static boolean ground(BlockState s) { return s.blocksMotion() && !s.is(BlockTags.LEAVES) && !s.is(BlockTags.LOGS); }
 
     private static void set(WorldGenLevel level, BlockPos pos, BlockState state) {
         if (level.getBlockState(pos) != state) level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
