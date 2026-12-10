@@ -58,7 +58,7 @@ class Region:
 class Server:
     def __init__(self):
         self.lines = []
-        self.p = subprocess.Popen(["java", "-Xmx3G", "-jar", "server.jar", "nogui"], cwd=SRV, text=True,
+        self.p = subprocess.Popen(["java", "-Xmx3G", "-Dmzcheckpoint.diag=true", "-jar", "server.jar", "nogui"], cwd=SRV, text=True,
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         threading.Thread(target=self._read, daemon=True).start()
         self.wait(r"Done \(", 600)
@@ -114,8 +114,11 @@ def load(s, dim, x0, z0, x1, z1):
                 time.sleep(0.5)
     time.sleep(10)
 
-def command(s, c, rx):
-    n = len(s.lines); s.cmd(c); return s.wait(rx, 60, n)
+def command(s, c):
+    """Salida completa de un comando de consola. La consola se procesa en orden: se espera un marcador, no un tiempo fijo."""
+    n = len(s.lines); mark = f"fin-comando-{n}"
+    s.cmd(c); s.cmd("say " + mark); s.wait(mark, 600, n)
+    return "".join(s.lines[n:])
 
 fails = []
 def check(cond, msg):
@@ -125,7 +128,7 @@ def check(cond, msg):
 # ---- 1. normal world: the mod must not touch it
 write_props("world_normal", "minecraft\\:normal")
 s = Server()
-check("no usa el preset" in command(s, "rezero list", r"preset RezeroMap|Region|region|\[" ), "mundo normal: /rezero no actua")
+check("no usa el preset" in command(s, "rezero list"), "mundo normal: /rezero no actua")
 s.stop()
 check(not (SRV / "world_normal/mzcheckpoint/rezero_regions.properties").exists(), "mundo normal: sin layout de regiones")
 
@@ -154,12 +157,11 @@ for a in placed:
             check(math.hypot(dx, dz) >= 256, f"separacion {a}/{b} = {math.hypot(dx, dz):.0f}")
 
 # commands (console): list/info/help; reserved ones must not appear
-n = len(s.lines); s.cmd("rezero list"); time.sleep(4)
-out = "".join(s.lines[n:]); check(all(k in out for k in ("lugunica", "augria", "mathers", "sanctuary", "great_tree", "snow_forest")), "/rezero list muestra las 6 regiones")
+out = command(s, "rezero list"); check(all(k in out for k in ("lugunica", "augria", "mathers", "sanctuary", "great_tree", "snow_forest")), "/rezero list muestra las 6 regiones")
 check("pleiades" not in out.lower(), "/rezero list no muestra las reservadas")
-n = len(s.lines); s.cmd("rezero tp help"); time.sleep(2); check("great_tree" in "".join(s.lines[n:]), "/rezero tp help")
-n = len(s.lines); s.cmd("rezero info augria"); time.sleep(2); check("augria" in "".join(s.lines[n:]) and "huella" in "".join(s.lines[n:]), "/rezero info augria")
-n = len(s.lines); s.cmd("rezero tp pleiades_meadow"); time.sleep(2); check("reservado" in "".join(s.lines[n:]) or "desconocido" in "".join(s.lines[n:]), "/rezero tp rechaza destinos reservados")
+check("great_tree" in command(s, "rezero tp help"), "/rezero tp help")
+out = command(s, "rezero info augria"); check("augria" in out and "huella" in out, "/rezero info augria")
+out = command(s, "rezero tp pleiades_meadow"); check("reservado" in out or "desconocido" in out, "/rezero tp rechaza destinos reservados")
 
 # ---- 3. windows: far (east) half first, restart, then the west half
 WIN = 64

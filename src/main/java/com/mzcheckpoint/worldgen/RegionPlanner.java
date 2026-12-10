@@ -98,16 +98,8 @@ public final class RegionPlanner {
         if (rule == null) throw new IllegalStateException("sin regla de bioma para " + s.id());
         int x0 = ox + s.rx(), z0 = oz + s.rz();
         int nx = Math.max(2, s.sx() / STEP + 1), nz = Math.max(2, s.sz() / STEP + 1);
-        int total = 0, good = 0, bad = 0;
+        if (!biomeOk(s, rule, x0, z0, nx, nz, probe)) return null;
         int[] hs = new int[nx * nz];
-        for (int i = 0; i < nx; i++) for (int k = 0; k < nz; k++) {
-            int x = x0 + (int) ((long) i * (s.sx() - 1) / (nx - 1)), z = z0 + (int) ((long) k * (s.sz() - 1) / (nz - 1));
-            String b = probe.biome(x, z);
-            total++;
-            if (rule.allowed().contains(b)) good++;
-            if (RegionRules.forbidden(b)) bad++;
-        }
-        if (bad > total * 0.03 || good < total * rule.minFrac()) return null;
         int n = 0;
         for (int i = 0; i < nx; i++) for (int k = 0; k < nz; k++)
             hs[n++] = probe.height(x0 + (int) ((long) i * (s.sx() - 1) / (nx - 1)), z0 + (int) ((long) k * (s.sz() - 1) / (nz - 1)));
@@ -115,5 +107,45 @@ public final class RegionPlanner {
         int p10 = hs[hs.length / 10], p90 = hs[hs.length * 9 / 10], med = hs[hs.length / 2];
         if (p90 - p10 > rule.maxRelief() || p10 < SEA - 4) return null;
         return Math.max(med, SEA) - s.ground();
+    }
+
+    private static boolean biomeOk(RegionData.Structure s, RegionRules.Rule rule, int x0, int z0, int nx, int nz, Probe probe) {
+        int total = 0, good = 0, bad = 0;
+        for (int i = 0; i < nx; i++) for (int k = 0; k < nz; k++) {
+            int x = x0 + (int) ((long) i * (s.sx() - 1) / (nx - 1)), z = z0 + (int) ((long) k * (s.sz() - 1) / (nz - 1));
+            String b = probe.biome(x, z);
+            total++;
+            if (rule.allowed().contains(b)) good++;
+            if (RegionRules.forbidden(b)) bad++;
+        }
+        return bad <= total * 0.03 && good >= total * rule.minFrac();
+    }
+
+    /** Why a group has no site: candidates passing each construction alone (biome, biome+terrain) and the whole group without it. */
+    public static String diagnose(long seed, RegionData.Group g, Probe probe, int attempts) {
+        int size = g.structures().size(), tried = 0, all = 0;
+        int[] biome = new int[size], full = new int[size], without = new int[size];
+        for (int n = 0; n < attempts; n++) {
+            int[] o = candidate(seed, g, n);
+            if (!inRing(o[0], o[1], g.w(), g.d())) continue;
+            tried++;
+            boolean[] ok = new boolean[size];
+            int failed = 0;
+            for (int i = 0; i < size; i++) {
+                RegionData.Structure s = g.structures().get(i);
+                int x0 = o[0] + s.rx(), z0 = o[1] + s.rz();
+                if (biomeOk(s, RegionRules.RULES.get(s.id()), x0, z0, Math.max(2, s.sx() / STEP + 1), Math.max(2, s.sz() / STEP + 1), probe)) {
+                    biome[i]++;
+                    ok[i] = fit(s, o[0], o[1], probe) != null;
+                }
+                if (ok[i]) full[i]++; else failed++;
+            }
+            if (failed == 0) all++;
+            for (int i = 0; i < size; i++) if (failed == 0 || (failed == 1 && !ok[i])) without[i]++;
+        }
+        StringBuilder out = new StringBuilder(g.name() + ": candidatos=" + tried + " todo=" + all);
+        for (int i = 0; i < size; i++)
+            out.append("; ").append(g.structures().get(i).id()).append(" bioma=").append(biome[i]).append(" completo=").append(full[i]).append(" grupo_sin_ella=").append(without[i]);
+        return out.toString();
     }
 }

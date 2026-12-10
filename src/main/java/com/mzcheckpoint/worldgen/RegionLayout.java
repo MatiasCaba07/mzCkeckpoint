@@ -62,6 +62,8 @@ public final class RegionLayout {
                 save();
                 for (var pl : placed.values()) System.out.println("[mzcheckpoint] region " + pl.group() + " en x=" + pl.x() + " z=" + pl.z() + " (intento " + pl.attempt() + ")");
                 for (String u : unplaced) System.out.println("[mzcheckpoint] ADVERTENCIA: region " + u + " SIN SITIO valido en 1.500-10.000 bloques; no se genera");
+                if (Boolean.getBoolean("mzcheckpoint.diag")) for (RegionData.Group g : groups()) if (unplaced.contains(g.name()))
+                    System.out.println("[mzcheckpoint] diagnostico " + RegionPlanner.diagnose(server.overworld().getSeed(), g, new LiveProbe(server.overworld()), RegionPlanner.ATTEMPTS));
             }
         } catch (IOException e) { throw new UncheckedIOException("[mzcheckpoint] layout de regiones ilegible: " + f, e); }
         loadedFrom = f;

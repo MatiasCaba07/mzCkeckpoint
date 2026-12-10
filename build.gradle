@@ -26,3 +26,14 @@ java {
 
 // El mapa exportado (cientos de MB) no se duplica en el jar de fuentes.
 tasks.named('sourcesJar') { exclude 'rezero_map/**' }
+
+// Prueba con cliente real (crear mundo, salir, reentrar). El codigo vive en src/gametest y no entra en el jar.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'mzcheckpoint-gametest'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}
