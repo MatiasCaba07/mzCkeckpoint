@@ -1,3 +1,11 @@
+# Regiones: corrección de entrada al mundo y Augria (2026-12-10)
+
+- **"Datos del jugador no válidos":** causa confirmada en el `latest.log` del usuario: `NullPointerException` en `RezeroCommand.allowed` al enviar la lista de comandos al jugador que entra (fuente sin servidor). No era corrupción de datos. Corregido; `check_regions.py` ahora rechaza un permiso que use `getServer()` sin comprobar null. No se reprodujo ni se verificó con un cliente: probar en el juego.
+- **Augria:** con las 5 construcciones en un solo bloque no había sitio (semilla de prueba: 0 de 4474 candidatos). Se separó en tres sitios, sin cambiar sus reglas de bioma: `augria` (caminos, torre, capital), `port_bloodsand` y `elven_lake_city` (en el mapa original son "independent_regions"). Ya no conservan su posición relativa original (decisión de diseño). Se busca primero sobre desierto (Augria) y playa (puerto). El puerto exige además océano a 48 o 96 bloques de su huella.
+- Destinos nuevos: `/rezero tp port_bloodsand` y `/rezero tp elven_city`. 8 grupos (las 6 regiones originales; Augria en 3).
+- Fabric: `fabricloader >=0.17.3` (lo exige Fabric API 0.141.1). El rechazo de mods solo ocurrió en el entorno de desarrollo; el juego del usuario (Loader 0.20.1) cargaba bien. La prueba automática de cliente se retiró: las clases precompiladas (intermediary, ver CLASES_PRECOMPILADAS.md) no arrancan en desarrollo.
+- Usar un **mundo nuevo**: las ubicaciones se guardan por mundo y no se recalculan.
+
 ## Optimización de recursos (2026-12-06)
 Ver `OPTIMIZACION_RECURSOS.md`: PNG recomprimidos sin pérdida (verificados píxel a píxel) y 57 OGG de Echidna recomprimidos (calidad 4); recursos del JAR 5,60 → 4,76 MB (−15,0 %). Mismos nombres y rutas, sin cambios de código. Sin compilar ni probar en Minecraft (`gradlew` no pudo ejecutarse); los OGG de Echidna no se escucharon.
 

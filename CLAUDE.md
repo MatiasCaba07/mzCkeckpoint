@@ -17,12 +17,12 @@ Mod Fabric 1.21.11 (`com.mzcheckpoint`). El usuario habla español: responder en
 
 ## Worldgen natural (rama feature/worldgen-regiones)
 - Preset "RezeroMap (prototipo)": solo el templo de Petelgeuse (`worldgen/`, probado con CI y `tools/smoke`, y visto bien en el juego por el usuario). No tocar: es la prueba de regresión.
-- `data/mzcheckpoint/regions/regions.json` (generado por `tools/regiones/gen_regions.py`, validado por `check_regions.py`): 6 grupos aprobados. Pradera/túnel de Pléyades reservados.
-- Escrito pero SIN compilar ni ejecutar contra Minecraft: preset `rezero_map`, `RegionLayout/RegionFeature/RegionTerrain/RezeroCommand`, Nether Roof, `tools/smoke/smoke_regions.py`. Solo se ejecutó `RegionPlannerSim` (puro). Sin compilador local (maven Fabric 403) ni acceso a CI: leer primero el resultado de CI y corregir errores. Detalle en CAMBIOS.md.
+- `data/mzcheckpoint/regions/regions.json` (generado por `tools/regiones/gen_regions.py`, validado por `check_regions.py`): 8 grupos (Augria separada en augria, port_bloodsand, elven_lake_city). Pradera/túnel de Pléyades reservados.
+- Preset `rezero_map`: compila en CI y se prueba con `tools/smoke/smoke_regions.py` (commits con `[smoke-eula]`). Sin probar visualmente ni con jugadores. Detalle en CAMBIOS.md.
 - Aprobado: great_tree.bin solo modo mapa; LifausTerrain sin nivelar en natural; construcciones no exportadas fuera.
 
 ## Pendiente
-- Compilar con `.\gradlew.bat clean build` (no se pudo en el entorno de Claude: maven de Fabric/Mojang daban 403). Nada probado en Minecraft.
+- La compilación se hace en CI (workflow build); en el entorno de Claude maven de Fabric/Mojang dan 403.
 - Probar que 1.21.11 convierte bien las plantillas; revisar cortes de terreno y caminos del desierto.
 - Decidir la dimensión del bosque nevado del Santuario y de las salas remotas de Pléyades.
 - Diseñar (sin implementar aún) la generación por regiones: layout relativo a Mathers, sin solapes, sin pisar Santuario/zonas protegidas/construcciones de jugadores, con estado persistente.
