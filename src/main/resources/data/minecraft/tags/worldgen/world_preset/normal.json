@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mzcheckpoint:rezero_proto"
+    "mzcheckpoint:rezero_proto",
+    "mzcheckpoint:rezero_map"
   ]
 }

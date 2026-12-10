@@ -85,5 +85,6 @@
   "block.mzcheckpoint.flugel_leaves": "Flugel Canopy",
   "block.mzcheckpoint.flugel_leaves_pale": "Pale Flugel Canopy",
   "block.mzcheckpoint.flugel_resonance_plate": "Flugel Resonance Plate",
-  "biome.mzcheckpoint.bruma_de_la_corona": "Mist of the Crown"
+  "biome.mzcheckpoint.bruma_de_la_corona": "Mist of the Crown",
+  "generator.mzcheckpoint.rezero_map": "RezeroMap (regiones)"
 }

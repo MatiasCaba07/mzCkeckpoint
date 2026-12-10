@@ -1,0 +1,56 @@
+package com.mzcheckpoint.worldgen;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+
+/** Writes, for the chunk being decorated, only its own slice of every construction that reaches it (overworld groups and the Nether roof). */
+public final class RegionFeature extends Feature<NoneFeatureConfiguration> {
+    public RegionFeature() { super(NoneFeatureConfiguration.CODEC); }
+
+    @Override
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        WorldGenLevel level = context.level();
+        var server = level.getLevel().getServer();
+        var dim = level.getLevel().dimension();
+        boolean overworld = dim == Level.OVERWORLD, nether = dim == Level.NETHER;
+        if (!(overworld || nether) || !NaturalWorldgen.regionsActive(server)) return false;   // the feature is in the biomes of every world
+        RegionLayout.ensure(server);
+        ChunkPos chunk = new ChunkPos(context.origin());
+        BoundingBox box = new BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxY(), chunk.getMaxBlockZ());
+        boolean placed = false;
+        for (RegionData.Group g : RegionLayout.groups()) {
+            if (g.nether() != nether) continue;
+            RegionPlanner.Placement pl = RegionLayout.placement(g.name());
+            if (pl == null) continue;
+            boolean groupPlaced = false;
+            for (RegionData.Structure s : g.structures()) {
+                boolean shape = !nether && !s.id().equals("augria_roads");
+                if (!s.touches(pl.x(), pl.z(), chunk.x, chunk.z, shape ? RegionTerrain.SKIRT : 0)) continue;
+                int y0 = pl.y().get(s.id());
+                if (shape) RegionTerrain.shape(level, chunk, s, pl.x(), pl.z(), y0);
+                for (RegionData.Piece piece : s.pieces()) {
+                    if (!piece.touches(pl.x() + s.rx(), pl.z() + s.rz(), chunk.x, chunk.z)) continue;
+                    Identifier id = Identifier.fromNamespaceAndPath("mzcheckpoint", s.folder() + "/" + piece.name());
+                    StructureTemplate template = server.getStructureManager().get(id)
+                        .orElseThrow(() -> new IllegalStateException("[mzcheckpoint] falta la plantilla " + id));
+                    BlockPos at = new BlockPos(pl.x() + s.rx() + piece.x(), y0 + piece.y(), pl.z() + s.rz() + piece.z());
+                    StructurePlaceSettings settings = new StructurePlaceSettings().setBoundingBox(box).setKnownShape(true);
+                    template.placeInWorld(level, at, at, settings, context.random(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    placed = true; groupPlaced = true;
+                }
+            }
+            if (groupPlaced) RegionLayout.markGenerated(g.name());
+        }
+        return placed;
+    }
+}

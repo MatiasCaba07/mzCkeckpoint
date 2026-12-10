@@ -18,7 +18,7 @@ Mod Fabric 1.21.11 (`com.mzcheckpoint`). El usuario habla español: responder en
 ## Worldgen natural (rama feature/worldgen-regiones)
 - Preset "RezeroMap (prototipo)": solo el templo de Petelgeuse (`worldgen/`, probado con CI y `tools/smoke`, y visto bien en el juego por el usuario). No tocar: es la prueba de regresión.
 - `data/mzcheckpoint/regions/regions.json` (generado por `tools/regiones/gen_regions.py`, validado por `check_regions.py`): 6 grupos aprobados. Pradera/túnel de Pléyades reservados.
-- Falta: planificador multirregión en Java, Nether Roof, comandos `/rezero`, pruebas de servidor multirregión. Sin compilador local (maven Fabric 403): compila solo CI.
+- Escrito pero SIN compilar ni ejecutar contra Minecraft: preset `rezero_map`, `RegionLayout/RegionFeature/RegionTerrain/RezeroCommand`, Nether Roof, `tools/smoke/smoke_regions.py`. Solo se ejecutó `RegionPlannerSim` (puro). Sin compilador local (maven Fabric 403) ni acceso a CI: leer primero el resultado de CI y corregir errores. Detalle en CAMBIOS.md.
 - Aprobado: great_tree.bin solo modo mapa; LifausTerrain sin nivelar en natural; construcciones no exportadas fuera.
 
 ## Pendiente

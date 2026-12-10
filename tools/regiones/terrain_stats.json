@@ -1,0 +1,101 @@
+{
+ "royal_capital": {
+  "celdas": [
+   302,
+   288
+  ],
+  "bottom_moda": 23,
+  "celdas_con_contenido": 59192,
+  "bloques_por_columna_mediana": 6
+ },
+ "sanctuary_snow_forest": {
+  "celdas": [
+   215,
+   219
+  ],
+  "bottom_moda": 1,
+  "celdas_con_contenido": 46668,
+  "bloques_por_columna_mediana": 5
+ },
+ "mathers": {
+  "celdas": [
+   125,
+   195
+  ],
+  "bottom_moda": 15,
+  "celdas_con_contenido": 20052,
+  "bloques_por_columna_mediana": 6
+ },
+ "augria_roads": {
+  "celdas": [
+   388,
+   350
+  ],
+  "bottom_moda": 3,
+  "celdas_con_contenido": 3826,
+  "bloques_por_columna_mediana": 5
+ },
+ "sanctuary_village_tomb": {
+  "celdas": [
+   103,
+   68
+  ],
+  "bottom_moda": 3,
+  "celdas_con_contenido": 7004,
+  "bloques_por_columna_mediana": 9
+ },
+ "elven_lake_city": {
+  "celdas": [
+   69,
+   82
+  ],
+  "bottom_moda": 20,
+  "celdas_con_contenido": 5658,
+  "bloques_por_columna_mediana": 7
+ },
+ "augria_tower_ice": {
+  "celdas": [
+   76,
+   53
+  ],
+  "bottom_moda": 30,
+  "celdas_con_contenido": 4028,
+  "bloques_por_columna_mediana": 5
+ },
+ "port_bloodsand": {
+  "celdas": [
+   59,
+   62
+  ],
+  "bottom_moda": 16,
+  "celdas_con_contenido": 3658,
+  "bloques_por_columna_mediana": 6
+ },
+ "augria_capital": {
+  "celdas": [
+   47,
+   52
+  ],
+  "bottom_moda": 3,
+  "celdas_con_contenido": 2444,
+  "bloques_por_columna_mediana": 5
+ },
+ "great_tree": {
+  "celdas": [
+   46,
+   60
+  ],
+  "bottom_moda": 4,
+  "celdas_con_contenido": 2760,
+  "bloques_por_columna_mediana": 2
+ },
+ "petelgeuse_temple": {
+  "celdas": [
+   36,
+   32
+  ],
+  "bottom_moda": 4,
+  "celdas_con_contenido": 1152,
+  "bloques_por_columna_mediana": 9
+ }
+}

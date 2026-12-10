@@ -1,0 +1,113 @@
+package com.mzcheckpoint.worldgen;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+import java.util.Set;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.LevelResource;
+
+/** Persistent layout of all RezeroMap regions: chosen once from the seed and the real terrain, saved in mzcheckpoint/rezero_regions.properties, never moved. */
+public final class RegionLayout {
+    private RegionLayout() {}
+    public static final int VERSION = 1;
+    private static Path loadedFrom;
+    private static List<RegionData.Group> groups;
+    private static final Map<String, RegionPlanner.Placement> placed = new HashMap<>();
+    private static final Set<String> unplaced = new HashSet<>(), generated = new HashSet<>();
+    private static Path file;
+
+    public static synchronized List<RegionData.Group> groups() {
+        if (groups == null) {
+            try (var in = RegionLayout.class.getResourceAsStream("/data/mzcheckpoint/regions/regions.tsv")) {
+                groups = RegionData.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().toList());
+            } catch (IOException e) { throw new UncheckedIOException(e); }
+        }
+        return groups;
+    }
+
+    /** Called from worldgen threads and from commands. A damaged file is an error, never silently recomputed. */
+    public static synchronized void ensure(MinecraftServer server) {
+        Path f = server.getWorldPath(LevelResource.ROOT).resolve("mzcheckpoint").resolve("rezero_regions.properties");
+        if (f.equals(loadedFrom)) return;
+        placed.clear(); unplaced.clear(); generated.clear();
+        file = f;
+        try {
+            Properties p = new Properties();
+            if (Files.isRegularFile(f)) {
+                try (var in = Files.newBufferedReader(f)) { p.load(in); }
+                for (RegionData.Group g : groups()) {
+                    String st = p.getProperty(g.name() + ".status", "unplaced");
+                    if (st.equals("placed")) {
+                        Map<String, Integer> ys = new HashMap<>();
+                        for (RegionData.Structure s : g.structures()) ys.put(s.id(), Integer.parseInt(p.getProperty(g.name() + ".y." + s.id())));
+                        placed.put(g.name(), new RegionPlanner.Placement(g.name(), Integer.parseInt(p.getProperty(g.name() + ".x")), Integer.parseInt(p.getProperty(g.name() + ".z")), ys, 0));
+                    } else unplaced.add(g.name());
+                    if (Boolean.parseBoolean(p.getProperty(g.name() + ".generated", "false"))) generated.add(g.name());
+                }
+            } else {
+                var result = RegionPlanner.plan(server.overworld().getSeed(), groups(), new LiveProbe(server.overworld()));
+                placed.putAll(result.placed()); unplaced.addAll(result.unplaced());
+                save();
+                for (var pl : placed.values()) System.out.println("[mzcheckpoint] region " + pl.group() + " en x=" + pl.x() + " z=" + pl.z() + " (intento " + pl.attempt() + ")");
+                for (String u : unplaced) System.out.println("[mzcheckpoint] ADVERTENCIA: region " + u + " SIN SITIO valido en 1.500-10.000 bloques; no se genera");
+            }
+        } catch (IOException e) { throw new UncheckedIOException("[mzcheckpoint] layout de regiones ilegible: " + f, e); }
+        loadedFrom = f;
+    }
+
+    private static void save() throws IOException {
+        Properties p = new Properties();
+        p.setProperty("version", Integer.toString(VERSION));
+        for (RegionData.Group g : groups()) {
+            RegionPlanner.Placement pl = placed.get(g.name());
+            p.setProperty(g.name() + ".status", pl == null ? "unplaced" : "placed");
+            p.setProperty(g.name() + ".generated", Boolean.toString(generated.contains(g.name())));
+            if (pl == null) continue;
+            p.setProperty(g.name() + ".x", Integer.toString(pl.x()));
+            p.setProperty(g.name() + ".z", Integer.toString(pl.z()));
+            for (var e : pl.y().entrySet()) p.setProperty(g.name() + ".y." + e.getKey(), Integer.toString(e.getValue()));
+        }
+        Files.createDirectories(file.getParent());
+        Path tmp = file.resolveSibling("rezero_regions.tmp");
+        try (var out = Files.newBufferedWriter(tmp)) { p.store(out, "ZeroCheckpoint RezeroMap regions"); }
+        Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    public static synchronized RegionPlanner.Placement placement(String group) { return placed.get(group); }
+    public static synchronized boolean isUnplaced(String group) { return unplaced.contains(group); }
+    public static synchronized boolean isGenerated(String group) { return generated.contains(group); }
+
+    /** First slice of a region written: remembered so that /rezero can tell "already generated" from "only located". */
+    public static synchronized void markGenerated(String group) {
+        if (!generated.add(group)) return;
+        try { save(); } catch (IOException e) { throw new UncheckedIOException(e); }
+    }
+
+    public static synchronized void forget() { loadedFrom = null; placed.clear(); unplaced.clear(); generated.clear(); }
+
+    /** Biomes and ground heights straight from the generator: no chunk is loaded or generated. */
+    private record LiveProbe(ServerLevel level) implements RegionPlanner.Probe {
+        @Override public String biome(int x, int z) {
+            Climate.Sampler sampler = level.getChunkSource().randomState().sampler();
+            var holder = level.getChunkSource().getGenerator().getBiomeSource().getNoiseBiome(x >> 2, 70 >> 2, z >> 2, sampler);
+            String key = holder.unwrapKey().map(Object::toString).orElse("unknown");   // ResourceKey[minecraft:worldgen/biome / minecraft:plains]
+            int slash = key.lastIndexOf('/'), colon = key.lastIndexOf(':');
+            return key.substring(Math.max(slash + 1, colon + 1)).replace("]", "").trim();
+        }
+        @Override public int height(int x, int z) {
+            return level.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState()) - 1;
+        }
+    }
+}
