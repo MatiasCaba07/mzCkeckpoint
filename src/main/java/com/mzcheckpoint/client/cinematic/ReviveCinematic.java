@@ -3,6 +3,7 @@ package com.mzcheckpoint.client.cinematic;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mzcheckpoint.cinematic.RbdAckPayload;
 import com.mzcheckpoint.cinematic.RbdPayload;
@@ -185,7 +186,7 @@ public final class ReviveCinematic {
         if (phase == Phase.INACTIVE) return;
         try {
             if (mc.level == null || mc.player == null) { release(mc, false); return; }
-            if (mc.screen instanceof PauseScreen) { release(mc, false); return; }
+            if (mc.screen instanceof PauseScreen || (clock > 0.3 && InputConstants.isKeyDown(mc.getWindow(), 256))) { release(mc, false); return; }   // ESC skips
             advance(mc);
             if (clock > RbdTimeline.HARD_MAX_S) { release(mc, false); return; }
             RecapBridge.endReplay(mc);

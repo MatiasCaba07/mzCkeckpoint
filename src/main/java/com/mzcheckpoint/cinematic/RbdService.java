@@ -60,6 +60,6 @@ public final class RbdService implements ModInitializer {
     /** The checkpoint is back: from now the client needs at most the longest return (+ margin) to finish. */
     public static void restored(ServerPlayer p) {
         MinecraftServer s = p.level().getServer();
-        if (s != null) shield.computeIfPresent(p.getUUID(), (id, v) -> s.getTickCount() + 20L * 12);
+        if (s != null) shield.computeIfPresent(p.getUUID(), (id, v) -> s.getTickCount() + 20L * 20);
     }
 }

@@ -13,6 +13,16 @@ Causas encontradas: no se quitaba nada por encima de las plantillas (árboles y 
 - Prueba corta (`smoke_integracion.py`, CI, commit 930d422, semilla 8675309): mathers 100 % y port_bloodsand 96,9 % de una pieza, 0 bloques naturales encima. No cubre las demás regiones, laderas ni agua.
 - Aspecto, agua y laderas: **sin verificar en el juego**.
 
+## Cinemáticas rehechas: Return by Death, entrada y salida del Jardín (10-dic-2026)
+Ver `CINEMATICA.md` y `ANIMATIONS_PROGRESS.md`. Copia anterior: rama `backup/pre-cinematicas`.
+- Return by Death propio (no depende de Respawn Recap), en 3 niveles, con protección de daño mientras no hay control.
+- Entrada al Jardín con silencio, caída, despertar y plano de revelación. Salida nueva. 12 sonidos y 2 texturas originales.
+- Compartidos tocados: `ZeroCheckpoint.java` (aviso al morir y al restaurar), `GardenService`, `GardenIntro`,
+  `GardenGateService` (no reactivar hasta salir), mixins de cámara/render, `fabric.mod.json`, `sounds.json`.
+- Retirados por reemplazo: `MemoryReel`, `MemorySelector`, `ReviveFilter`, `CameraRig`, `CinematicTiming`, `ReviveAudio`,
+  `TimelineCheck`; entrypoints `ZeroCheckpointClient` y `ReplayGuard` (las clases siguen en el JAR, sin cargarse).
+- Sin probar en el juego.
+
 ## Augria: comparación de sitios (medición, commit e885c66, semilla 8675309, reglas previas al cambio de altura)
 Solo existen 5 sitios distintos (6333 candidatos revisados). Tramos válidos de 29: (5024,-2416) 5, actual; (3488,-7984) 9; (3632,-8384) 11, el mejor; (-3568,-1328) 9; (960,5120) 8. La selección de sitio no se modificó.
 

@@ -1,37 +1,33 @@
-# ZeroCheckpoint 2.0.0 - cinematica de muerte y reaparicion
+# Cinemáticas: Return by Death y Jardín
 
-Fases (todo en `com.mzcheckpoint.client.cinematic`, tiempos en `CinematicTiming`):
+Requieren el mod en cliente y servidor. Un cliente sin el mod ve la muerte, la entrada y la salida normales.
 
-1. MEMORIAS 13,351 s - capturas reales al azar (`MemorySelector`, una sola seleccion al iniciar), look del video
-   de referencia (`ReviveFilter`), cortes secos, curva de exposicion (`MemoryReel` + `CinematicTiming.envelope`).
-   El video de referencia dura 4,04 s y se estira entero sobre los 13,351 s (que nunca cambian). Proporciones medidas:
-   negro 6,2 % -> rampa oscura con dominante verde hasta ~31 % -> tramo medio verde hasta ~62 % (con un bache oscuro
-   cerca del 45 %) -> meseta brillante con dominante calida (magenta / violeta / ambar) hasta ~84 % -> un ultimo plano
-   que se hunde en negro. ~60 cortes de 1 a 3 fotogramas de referencia (1 fotograma = 0,138 s aqui).
-2. ESPERA - negro hasta que el servidor confirma la restauracion y el jugador esta de vuelta (max 25 s).
-3. ESCENA 6,4 s - modelo real del jugador en tercera persona (`CameraRig` + `CameraCinematicMixin`, que fuerza `detached`).
-4. PARPADEO 1,8 s - cierre de parpados, cambio a primera persona con los ojos cerrados, apertura, control devuelto.
+## Return by Death (`cinematic/`, `client/cinematic/ReviveCinematic`)
+El servidor avisa al morir (solo si hay checkpoint y el mundo no es extremo). La restauración no cambió.
 
-Cancelacion: la logica de Recap no se toco (ESC / shouldSkip -> `ReviveCinematic.cancel`). Cancelar nunca reproduce la escena final.
-Toda salida pasa por `ReviveCinematic.release`: camara, HUD, controles, grabadora, texturas, hilo y estado de Recap.
+| Nivel | Cuándo | Duración aprox. |
+|---|---|---|
+| Corto | cualquier muerte | 3,7 s + restauración |
+| Completo | tras 5 min sin morir (y la primera muerte) | 10,7 s |
+| Bucle | 10 muertes en 3 min | 13,3 s |
 
-Audio: el suspiro de Recap (`RecapSounds.tick`) solo se activa en el plano del rostro; el chime `death_chime` empieza
-`CHIME_DELAY_S` despues. Ajustes en `CinematicTiming` / `ReviveAudio`.
+Fases: muerte (silencio, color que se va, mano de sombra y latidos; el corto solo un latido) → recuerdos oscuros
+(en bucle, al revés) → negro hasta que el servidor restaura → regreso sin rebobinado. La causa cambia el inicio:
+caída, ahogo, fuego o enemigo (la mano entra desde su lado). El respawn es automático. ESC salta.
+Protección de daño mientras dura (con límite de tiempo). Con Respawn Recap instalado, su repetición se cierra.
 
-## Checkpoints (servidor)
+## Entrada al Jardín
+Sala del Colgante → silencio y polvo suspendido → colgante → desmayo → negro y tintineo de taza → ojos sobre el
+pasto → de pie → la cámara se aleja y muestra la colina, la sombrilla y a Echidna → control y saludo.
 
-Historial de 10 checkpoints por jugador (autoguardado cada 60 s, `HISTORY_SIZE`). Una muerte normal vuelve al mas
-reciente y no consume nada. Bucle de muertes (10 muertes en 3 min, `DeathLog`): el mas reciente es una trampa, se
-descarta y se vuelve UNO mas atras; cada bucle nuevo retrocede otro paso, hasta quedar el mas antiguo, que nunca se
-descarta. El historial no se vacia nunca (`CheckpointPolicy`). Los checkpoints viven en memoria: se descartan al
-cerrar el mundo (`ServerLifecycleEvents`) y se crea uno nuevo al entrar.
+## Salida del Jardín (silla agachado o `/zerogarden leave`)
+Viento y pétalos, la cámara se eleva, blanco desde los bordes → teletransporte (mismo destino de antes) → ojos que
+se abren en la sala, runas apagándose. La sala no vuelve a responder hasta que salgas de ella.
 
-Pruebas sin Minecraft: `tools/` (ver `CAMBIOS.md`).
+## Recursos
+Sonidos `sounds/cine/*.ogg` y texturas `textures/cinematic/*` son originales:
+`python3 tools/generar_cinematicas_assets.py`. Tiempos en `RbdTimeline` y `GardenIntroTimeline`.
 
-
-## Colgante de cristal (requisito del Jardin)
-Sin el colgante `mzcheckpoint:garden_pendant` (en cualquier parte del inventario) el Jardin no se abre: aviso en la barra de acciones. No se consume. Receta: SLS/S S/ D (string, lapis, diamante) y pestana Herramientas. En la cinematica, fase GLOW (2.2 s, solo cliente): el colgante sube, pulsa y estalla en luz azul; luego el flash lleva a la caida/desmayo. Sin compilar: probar con gradlew build.
-
-
-## Sala del Colgante (reemplaza el portal)
-El nicho del portal ya no existe. Al fondo del salon (lz -17..-10) hay una sala oscura de pizarra: puerta con runas en lz -9, 4 pilares con banda de runas, suelo con incrustaciones y vano trasero enmarcado. Apagada para todos; con el colgante y siendo digno (realm), al entrar se enciende en 4 pasos (bloques chamber_rune / chamber_floor, GLOW 0-3), luego arranca la cinematica (colgante brilla -> desmayo). El atril paso a (0,-5). SanctuaryPlan.VERSION=3: el santuario se reconstruye solo. StructureSim: 29/0.
+## Checkpoints (sin cambios)
+Historial de 10 por jugador (autoguardado cada 60 s). Una muerte normal vuelve al más reciente; en bucle de muertes
+se descarta y se vuelve uno más atrás. Viven en memoria.
