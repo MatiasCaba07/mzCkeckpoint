@@ -31,7 +31,7 @@ public final class RezeroCommand {
     }
 
     private static boolean allowed(CommandSourceStack s) {
-        return s.getServer().isSingleplayer() || Commands.hasPermission(Commands.LEVEL_ADMINS).test(s);
+        return (s.getServer() != null && s.getServer().isSingleplayer()) || Commands.hasPermission(Commands.LEVEL_ADMINS).test(s);
     }
 
     public static void register() {
