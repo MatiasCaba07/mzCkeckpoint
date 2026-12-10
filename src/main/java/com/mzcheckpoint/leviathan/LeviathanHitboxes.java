@@ -145,6 +145,29 @@ public final class LeviathanHitboxes {
         return new Slice(zone, (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2, (hi[0] - lo[0]) / 2, (hi[1] - lo[1]) / 2, (hi[2] - lo[2]) / 2);
     }
 
+    // ------------------------------------------------------------------ horn
+    private static double[] HORN_TIP;
+
+    /** Tip of the horn in the whale frame (blocks, pose 0/0/0, relative to the entity position; forward = +z): the centre of the 4 corners of the last horn segment that lie farthest forward. Same maths as the hit zones. */
+    public static synchronized double[] hornTip() {
+        if (HORN_TIP == null) {
+            double[][] best = null;
+            for (Item it : cubes()) if (it.part().equals("Horn_c4")) { best = it.corners().clone(); }
+            if (best == null) throw new IllegalStateException("Horn_c4 no existe en el modelo");
+            java.util.Arrays.sort(best, (a, b) -> Double.compare(b[2], a[2]));        // farthest forward first
+            double[] t = new double[3];
+            for (int i = 0; i < 4; i++) for (int a = 0; a < 3; a++) t[a] += best[i][a] / 4.0;
+            HORN_TIP = t;
+        }
+        return HORN_TIP.clone();
+    }
+
+    /** World position of the horn tip for a whale at (x,y,z) with the given yaw/pitch/bank (the same pose the renderer and the zones use). */
+    public static double[] hornTipWorld(double x, double y, double z, float yawDeg, float pitchDeg, float bankDeg) {
+        double[] t = hornTip(), r = pose(t[0], t[1], t[2], yawDeg, pitchDeg, bankDeg);
+        return new double[] {x + r[0], y + r[1], z + r[2]};
+    }
+
     // ------------------------------------------------------------------ live pose
     /** Same rotations and signs as LeviathanRenderer: bodyRot (yaw), pitch about the body centre, bank about the body centre. Returns the point relative to the entity position. */
     public static double[] pose(double x, double y, double z, float yawDeg, float pitchDeg, float bankDeg) {
