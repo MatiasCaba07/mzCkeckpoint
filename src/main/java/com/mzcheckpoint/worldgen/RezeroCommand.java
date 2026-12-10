@@ -92,7 +92,8 @@ public final class RezeroCommand {
             long skipped = roads.stream().filter(p.omitted()::contains).count();
             msg += ", tramos de camino: " + (roads.size() - skipped) + " colocados, " + skipped + " omitidos";
         }
-        s.sendSuccess(() -> Component.literal(msg), false);
+        String text = msg;
+        s.sendSuccess(() -> Component.literal(text), false);
         return 1;
     }
 
