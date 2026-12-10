@@ -10,6 +10,7 @@ Causas encontradas: no se quitaba nada por encima de las plantillas (árboles y 
 - Datos nuevos: `regions/terrain/*.col.gz` (de `gen_terrain.py`).
 - Los chunks ya generados no cambian: hace falta un mundo nuevo (o zonas sin explorar; las alturas guardadas de un mundo anterior se conservan).
 - Límites conocidos: bloques de estructuras vanilla (aldeas, etc.) no se borran; un árbol de un chunk vecino puede meter hojas en un patio abierto por debajo del techo.
+- Prueba corta (`smoke_integracion.py`, CI, commit 930d422, semilla 8675309): mathers 100 % y port_bloodsand 96,9 % de una pieza, 0 bloques naturales encima. No cubre las demás regiones, laderas ni agua.
 - Aspecto, agua y laderas: **sin verificar en el juego**.
 
 ## Augria: comparación de sitios (medición, commit e885c66, semilla 8675309, reglas previas al cambio de altura)

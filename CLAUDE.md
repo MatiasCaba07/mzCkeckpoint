@@ -18,7 +18,7 @@ Mod Fabric 1.21.11 (`com.mzcheckpoint`). El usuario habla español: responder en
 ## Worldgen natural (rama feature/worldgen-regiones)
 - Preset "RezeroMap (prototipo)": solo el templo de Petelgeuse (`worldgen/`, probado con CI y `tools/smoke`, y visto bien en el juego por el usuario). No tocar: es la prueba de regresión.
 - `data/mzcheckpoint/regions/regions.json` (generado por `tools/regiones/gen_regions.py`, validado por `check_regions.py`): 8 grupos (Augria separada en augria, port_bloodsand, elven_lake_city). Pradera/túnel de Pléyades reservados.
-- Preset `rezero_map`: compila en CI y se prueba con `tools/smoke/smoke_regions.py` (commits con `[smoke-eula]`). Sin probar visualmente ni con jugadores. Detalle en CAMBIOS.md.
+- Preset `rezero_map`: compila en CI y se prueba con `tools/smoke/smoke_regions.py` (commits con `[smoke-eula]`; `[augria-eula]` corre solo `smoke_integracion.py`, máx. 6 min; ninguna prueba automática debe pasar de 6 min sin consultar). Sin probar visualmente ni con jugadores. Detalle en CAMBIOS.md.
 - Aprobado: great_tree.bin solo modo mapa; LifausTerrain sin nivelar en natural; construcciones no exportadas fuera.
 
 ## Pendiente
