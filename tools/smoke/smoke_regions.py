@@ -89,7 +89,7 @@ class Server:
 
 
 TPL = ROOT / "src/main/resources/data/mzcheckpoint/structure"
-REF = {"royal_capital": "royal_capital", "augria": "augria_capital", "mathers_group": "mathers", "sanctuary": "sanctuary_village_tomb",
+REF = {"royal_capital": "royal_capital", "augria": "augria_capital", "port_bloodsand": "port_bloodsand", "elven_lake_city": "elven_lake_city", "mathers_group": "mathers", "sanctuary": "sanctuary_village_tomb",
        "great_tree": "great_tree", "snow_forest": "sanctuary_snow_forest"}
 DATA = [l.split("\t") for l in (ROOT / "src/main/resources/data/mzcheckpoint/regions/regions.tsv").read_text().splitlines() if l and l[0] != "#"]
 STRUCT = {}                                   # id -> (folder, rel, size, pieces)
@@ -157,7 +157,10 @@ for a in placed:
             check(math.hypot(dx, dz) >= 256, f"separacion {a}/{b} = {math.hypot(dx, dz):.0f}")
 
 # commands (console): list/info/help; reserved ones must not appear
-out = command(s, "rezero list"); check(all(k in out for k in ("lugunica", "augria", "mathers", "sanctuary", "great_tree", "snow_forest")), "/rezero list muestra las 6 regiones")
+out = command(s, "rezero list"); check(all(k in out for k in ("lugunica", "augria", "port_bloodsand", "elven_city", "mathers", "sanctuary", "great_tree", "snow_forest")), "/rezero list muestra los 8 destinos")
+check(len(placed) == len(GROUP), f"todas las regiones tienen sitio (faltan: {sorted(set(GROUP) - set(placed))})")
+check(int(P.get("snow_forest.y.sanctuary_snow_forest", "0")) >= 128, "snow_forest sobre el techo del Nether (y>=128)")
+check("Solo jugadores" in command(s, "rezero tp augria"), "/rezero tp desde consola no teletransporta")
 check("pleiades" not in out.lower(), "/rezero list no muestra las reservadas")
 check("great_tree" in command(s, "rezero tp help"), "/rezero tp help")
 out = command(s, "rezero info augria"); check("augria" in out and "huella" in out, "/rezero info augria")

@@ -25,7 +25,7 @@ public class RegionPlannerSim {
     public static void main(String[] a) throws Exception {
         Path f = Path.of("src/main/resources/data/mzcheckpoint/regions/regions.tsv");
         List<RegionData.Group> groups = RegionData.parse(Files.readAllLines(f));
-        check(groups.size() == 6, "6 grupos");
+        check(groups.size() == 8, "8 grupos");
         int pieces = groups.stream().flatMap(g -> g.structures().stream()).mapToInt(s -> s.pieces().size()).sum();
         check(pieces == 1276, "1276 piezas: " + pieces);
         for (RegionData.Group g : groups) for (RegionData.Structure s : g.structures()) check(RegionRules.RULES.containsKey(s.id()), "regla " + s.id());
@@ -56,7 +56,7 @@ public class RegionPlannerSim {
             // a world with only ocean must place nothing in the overworld (never a wrong biome)
             var sea = new RegionPlanner.Probe() { public String biome(int x, int z) { return "deep_ocean"; } public int height(int x, int z) { return 40; } };
             var none = RegionPlanner.plan(seed, groups, sea);
-            check(none.unplaced().size() == 5 && none.placed().keySet().equals(java.util.Set.of("snow_forest")), "oceano: " + none);
+            check(none.unplaced().size() == 7 && none.placed().keySet().equals(java.util.Set.of("snow_forest")), "oceano: " + none);
         }
         System.out.println("planificador: " + placedTotal + " colocadas, " + unplacedTotal + " sin sitio (mundo falso, 12 semillas)");
 

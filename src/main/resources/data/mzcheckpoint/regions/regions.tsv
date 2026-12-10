@@ -444,8 +444,8 @@ P	p25_08	1200	23	384	6	16	48
 P	p25_09	1200	23	432	6	16	48
 P	p25_10	1200	23	480	6	16	48
 P	p25_11	1200	23	528	6	15	48
-G	augria	overworld	2056	1400
-S	augria_roads	augria_desert/augria_roads	275	21	0	1550	67	1400	6
+G	augria	overworld	1550	1400
+S	augria_roads	augria_desert/augria_roads	0	21	0	1550	67	1400	6
 P	p00_04	0	2	192	48	5	48
 P	p00_21	0	3	1008	48	25	48
 P	p01_04	48	0	192	48	16	48
@@ -566,7 +566,7 @@ P	p32_03	1536	0	144	14	13	48
 P	p32_20	1536	5	960	14	12	48
 P	p32_21	1536	2	1008	14	12	48
 P	p32_22	1536	2	1056	14	5	48
-S	augria_tower_ice	augria_desert/augria_tower_ice	1215	0	320	301	285	211	33
+S	augria_tower_ice	augria_desert/augria_tower_ice	940	0	320	301	285	211	33
 P	p00_00	0	16	0	48	20	48
 P	p00_01	0	23	48	48	15	48
 P	p00_02	0	26	96	48	24	48
@@ -602,7 +602,7 @@ P	p06_01	288	28	48	13	8	48
 P	p06_02	288	23	96	13	14	48
 P	p06_03	288	23	144	13	13	48
 P	p06_04	288	29	192	13	7	19
-S	augria_capital	augria_desert/augria_capital	1275	20	1145	187	45	206	6
+S	augria_capital	augria_desert/augria_capital	1000	20	1145	187	45	206	6
 P	p00_00	0	2	0	48	16	48
 P	p00_01	0	4	48	48	34	48
 P	p00_02	0	8	96	48	30	48
@@ -623,7 +623,8 @@ P	p03_01	144	0	48	43	23	48
 P	p03_02	144	0	96	43	33	48
 P	p03_03	144	3	144	43	13	48
 P	p03_04	144	3	192	43	23	14
-S	port_bloodsand	independent_regions/port_bloodsand	1820	7	35	236	76	246	19
+G	port_bloodsand	overworld	236	246
+S	port_bloodsand	independent_regions/port_bloodsand	0	0	0	236	76	246	19
 P	p00_00	0	11	0	48	14	48
 P	p00_01	0	11	48	48	28	48
 P	p00_02	0	5	96	48	48	48
@@ -654,7 +655,8 @@ P	p04_02	192	0	96	44	45	48
 P	p04_03	192	2	144	44	40	48
 P	p04_04	192	16	192	44	10	48
 P	p04_05	192	10	240	44	17	6
-S	elven_lake_city	independent_regions/elven_lake_city	0	3	890	276	117	326	23
+G	elven_lake_city	overworld	276	326
+S	elven_lake_city	independent_regions/elven_lake_city	0	0	0	276	117	326	23
 P	p00_00	0	20	0	48	33	48
 P	p00_01	0	19	48	48	36	48
 P	p00_02	0	19	96	48	60	48

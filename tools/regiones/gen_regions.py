@@ -6,7 +6,9 @@ R = pathlib.Path(__file__).resolve().parents[2]
 M = {e["id"]: e for e in json.load(open(R / "ESTRUCTURAS_MANIFEST.json"))["estructuras"]}
 GROUPS = [  # nombre, dimension, ids, ordenes de colocacion (caminos debajo, construcciones encima)
     ("royal_capital", "overworld", ["royal_capital"]),
-    ("augria", "overworld", ["augria_roads", "augria_tower_ice", "augria_capital", "port_bloodsand", "elven_lake_city"]),
+    ("augria", "overworld", ["augria_roads", "augria_tower_ice", "augria_capital"]),
+    ("port_bloodsand", "overworld", ["port_bloodsand"]),      # en el mapa original son "independent_regions"
+    ("elven_lake_city", "overworld", ["elven_lake_city"]),
     ("mathers_group", "overworld", ["mathers", "petelgeuse_temple"]),
     ("sanctuary", "overworld", ["sanctuary_village_tomb"]),
     ("great_tree", "overworld", ["great_tree"]),

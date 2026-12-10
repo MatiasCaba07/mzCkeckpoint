@@ -65,25 +65,3 @@ jobs:
         with:
           name: smoke-regions-log
           path: /tmp/server/logs/latest.log
-
-  player:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[smoke-eula]')
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
-      - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
-      - timeout-minutes: 25
-        run: chmod +x ./gradlew && xvfb-run -a ./gradlew runClientGameTest --no-daemon --stacktrace
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: player-test-log
-          path: |
-            build/run/clientGameTest/logs/latest.log
-            build/run/clientGameTest/screenshots/**

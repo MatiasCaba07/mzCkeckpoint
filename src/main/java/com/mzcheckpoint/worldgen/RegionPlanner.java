@@ -2,6 +2,7 @@ package com.mzcheckpoint.worldgen;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,8 +45,10 @@ public final class RegionPlanner {
     private static Placement place(long seed, RegionData.Group g, Map<String, Placement> placed, Map<String, RegionData.Group> by, Probe probe) {
         List<RegionData.Structure> byCost = new ArrayList<>(g.structures());
         byCost.sort((a, b) -> Long.compare((long) a.sx() * a.sz(), (long) b.sx() * b.sz()));
-        for (int n = 0; n < ATTEMPTS; n++) {
-            int[] o = candidate(seed, g, n);
+        List<int[]> guided = guided(seed, g, probe);   // empty for most groups
+        for (int m = 0; m < guided.size() + ATTEMPTS; m++) {
+            int n = m - guided.size();
+            int[] o = n < 0 ? guided.get(m) : candidate(seed, g, n);
             if (!inRing(o[0], o[1], g.w(), g.d())) continue;
             // wide gap first (exploration), SEPARATION only after half the attempts
             if (!separated(g, o[0], o[1], placed, by, n < ATTEMPTS / 2 ? 1500 : SEPARATION)) continue;
@@ -56,9 +59,47 @@ public final class RegionPlanner {
                 if (y == null) { ok = false; break; }
                 ys.put(s.id(), y);
             } else for (RegionData.Structure s : g.structures()) ys.put(s.id(), 128);   // origin y is the roof (128) in the original map
-            if (ok) return new Placement(g.name(), o[0], o[1], ys, n);
+            if (ok) return new Placement(g.name(), o[0], o[1], ys, m);
         }
         return null;
+    }
+
+    /** Structure whose position is searched directly on the biome map, with the biome wanted there (outside it, for the port: its shore). */
+    private record Anchor(String structure, String biome, int step, boolean beside) {}
+    private static final Map<String, Anchor> ANCHORS = Map.of(
+        "augria", new Anchor("augria_capital", "desert", 192, false),
+        "port_bloodsand", new Anchor("port_bloodsand", "beach", 96, true));
+    private static final int MAX_GUIDED = 4000;
+
+    /** Candidates that put the anchor structure on (or next to) its biome, in seeded order. Same rules as any other candidate. */
+    private static List<int[]> guided(long seed, RegionData.Group g, Probe probe) {
+        Anchor a = ANCHORS.get(g.name());
+        List<int[]> out = new ArrayList<>();
+        if (a == null) return out;
+        RegionData.Structure s = g.structures().stream().filter(x -> x.id().equals(a.structure())).findFirst().orElseThrow();
+        for (int x = -MAX_DIST; x <= MAX_DIST; x += a.step()) for (int z = -MAX_DIST; z <= MAX_DIST; z += a.step()) {
+            double r = Math.hypot(x, z);
+            if (r < MIN_DIST || r > MAX_DIST || !probe.biome(x, z).equals(a.biome())) continue;
+            int cx = x - s.rx() - s.sx() / 2, cz = z - s.rz() - s.sz() / 2;
+            if (!a.beside()) out.add(new int[] {cx >> 4 << 4, cz >> 4 << 4});
+            else {   // the shore point lies 48 blocks outside one of the four sides
+                int dx = s.sx() / 2 + 48, dz = s.sz() / 2 + 48;
+                for (int[] d : new int[][] {{dx, 0}, {-dx, 0}, {0, dz}, {0, -dz}}) out.add(new int[] {(cx + d[0]) >> 4 << 4, (cz + d[1]) >> 4 << 4});
+            }
+        }
+        Collections.shuffle(out, new Random(seed ^ g.name().hashCode()));
+        return out.size() > MAX_GUIDED ? out.subList(0, MAX_GUIDED) : out;
+    }
+
+    /** The port needs real sea beside it: an ocean biome 48 or 96 blocks outside its footprint. */
+    static boolean coast(RegionData.Structure s, int x0, int z0, Probe probe) {
+        for (int m : new int[] {48, 96}) {
+            for (int x = x0 - m; x <= x0 + s.sx() + m; x += 32)
+                if (probe.biome(x, z0 - m).contains("ocean") || probe.biome(x, z0 + s.sz() + m).contains("ocean")) return true;
+            for (int z = z0 - m; z <= z0 + s.sz() + m; z += 32)
+                if (probe.biome(x0 - m, z).contains("ocean") || probe.biome(x0 + s.sx() + m, z).contains("ocean")) return true;
+        }
+        return false;
     }
 
     /** Chunk-aligned origin of the group's footprint, fixed by seed, group name and attempt. */
@@ -99,6 +140,7 @@ public final class RegionPlanner {
         int x0 = ox + s.rx(), z0 = oz + s.rz();
         int nx = Math.max(2, s.sx() / STEP + 1), nz = Math.max(2, s.sz() / STEP + 1);
         if (!biomeOk(s, rule, x0, z0, nx, nz, probe)) return null;
+        if (s.id().equals("port_bloodsand") && !coast(s, x0, z0, probe)) return null;
         int[] hs = new int[nx * nz];
         int n = 0;
         for (int i = 0; i < nx; i++) for (int k = 0; k < nz; k++)

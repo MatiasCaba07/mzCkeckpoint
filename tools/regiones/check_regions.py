@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Comprobaciones de datos (sin Minecraft): integridad de piezas, posiciones relativas, solapes y espacio disponible."""
-import gzip, io, json, pathlib, struct, sys
+import gzip, io, json, pathlib, re, struct, sys
 R = pathlib.Path(__file__).resolve().parents[2]
 D = json.load(open(R / "src/main/resources/data/mzcheckpoint/regions/regions.json"))
 M = {e["id"]: e for e in json.load(open(R / "ESTRUCTURAS_MANIFEST.json"))["estructuras"]}
@@ -50,5 +50,9 @@ for g in D["groups"]:
                 err.append(f"solape {g['name']}: {a['id']} {b['id']}")
 print("grupos", len(D["groups"]), "piezas", pieces, "reservadas", D["reserved"])
 for g in D["groups"]: print(" ", g["name"], g["dimension"], g["footprint"], len(g["structures"]), "construcciones")
+# la consola de funciones evalua los permisos sin servidor: getServer() siempre con comprobacion de null (causo "Datos del jugador no validos")
+for j in (R / "src/main/java").rglob("*.java"):
+    for m in re.finditer(r"boolean \w+\(CommandSourceStack \w+\)\s*\{[^}]*\}", j.read_text()):
+        if "getServer().isSingleplayer()" in m[0] and "!= null" not in m[0]: err.append(f"permiso sin comprobar servidor null: {j.name}")
 for e in err: print("ERROR", e)
 sys.exit(1 if err else 0)
