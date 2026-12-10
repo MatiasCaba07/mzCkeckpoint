@@ -1,3 +1,20 @@
+# Integración con el terreno (2026-12-10)
+
+Causas encontradas: no se quitaba nada por encima de las plantillas (árboles y montañas las atravesaban); cada construcción tomaba la altura media del suelo, que desplazaba su agua; el relleno bajo el terreno se limitaba a 14 bloques (montañas huecas) y las bases altas no tenían ladera (cortes rectos); los árboles de chunks vecinos caían sobre lo ya colocado.
+
+- Alturas: se usa la Y original del mapa (su agua está en Y=62, como el mar vanilla). `great_tree` sigue el suelo. Las reglas de elección de sitio no cambian.
+- Sobre cada columna construida se quitan solo bloques naturales. Debajo se rellena el hueco (sin límite en mathers y templo; 14 en el Gran Árbol; 32 en el resto).
+- Alrededor: rampa de 48 bloques que corta o rellena hasta el terreno natural. No rellena agua natural junto a agua de la región; en hondonadas secas hace un borde en vez de inundar.
+- Los árboles de chunks vecinos se retiran de encima de las construcciones.
+- `/rezero tp pleiades`: lleva a la Atalaya (`augria_tower_ice`). Las salas pradera y túnel siguen reservadas.
+- Datos nuevos: `regions/terrain/*.col.gz` (de `gen_terrain.py`).
+- Los chunks ya generados no cambian: hace falta un mundo nuevo (o zonas sin explorar; las alturas guardadas de un mundo anterior se conservan).
+- Límites conocidos: bloques de estructuras vanilla (aldeas, etc.) no se borran; un árbol de un chunk vecino puede meter hojas en un patio abierto por debajo del techo.
+- Aspecto, agua y laderas: **sin verificar en el juego**.
+
+## Augria: comparación de sitios (medición, commit e885c66, semilla 8675309, reglas previas al cambio de altura)
+Solo existen 5 sitios distintos (6333 candidatos revisados). Tramos válidos de 29: (5024,-2416) 5, actual; (3488,-7984) 9; (3632,-8384) 11, el mejor; (-3568,-1328) 9; (960,5120) 8. La selección de sitio no se modificó.
+
 # Augria: caminos por tramos (2026-12-10)
 
 - Verificado con `smoke_augria.py` (CI, semilla 8675309, commit f6d655c): torre y capital con sitio; 5 de 29 tramos colocados, 24 omitidos. El smoke completo no se volvió a ejecutar tras este cambio; persistencia de `augria.omitted` tras reiniciar sin probar.

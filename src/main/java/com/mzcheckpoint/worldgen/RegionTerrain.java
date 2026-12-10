@@ -3,7 +3,9 @@ package com.mzcheckpoint.worldgen;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
+import java.nio.ShortBuffer;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.zip.GZIPInputStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
@@ -14,80 +16,199 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * Fits a construction to the natural terrain without levelling it: under the exported shell the gap is filled (only when it is small), and
- * around it a smooth skirt of at most SKIRT blocks joins the structure's ground to the natural ground. Everything inside the template box is
- * replaced by the template itself afterwards. Columns without any exported block are not touched. Data: regions/terrain/ID.bin (4x4 cells).
+ * Joins a group of constructions to the vanilla terrain while a chunk is generated, before its templates are written.
+ * Only natural blocks are ever removed or replaced. Above every exported column: nothing natural stays. Under it: the gap is filled.
+ * Around it: a smooth ramp of REACH blocks from the construction's edge to the natural ground, cutting hills and filling hollows.
+ * Data: regions/terrain/ID.col.gz (per column: highest, lowest, ground and water-surface block, relative to the template origin; -1 = empty).
  */
 final class RegionTerrain {
     private RegionTerrain() {}
-    static final int SKIRT = 32, CELL = 4, MAX_FILL = 14;
-    private record Grid(int nx, int nz, short[] top, short[] bottom) {}
-    private static final ConcurrentHashMap<String, Grid> CACHE = new ConcurrentHashMap<>();
+    static final int REACH = 48, CELL = 4, MAX_FILL = 32, SEA_TOP = RegionPlanner.SEA - 1;
+    private record Columns(int sx, int sz, ShortBuffer top, ShortBuffer bottom, ShortBuffer ground, ShortBuffer water, boolean[] cells, int cx, int cz) {}
+    private static final ConcurrentHashMap<String, Columns> CACHE = new ConcurrentHashMap<>();
 
-    private static Grid grid(String id) {
+    private static Columns columns(String id) {
         return CACHE.computeIfAbsent(id, k -> {
-            try (var in = RegionTerrain.class.getResourceAsStream("/data/mzcheckpoint/regions/terrain/" + k + ".bin")) {
+            try (var in = new GZIPInputStream(RegionTerrain.class.getResourceAsStream("/data/mzcheckpoint/regions/terrain/" + k + ".col.gz"))) {
                 ByteBuffer b = ByteBuffer.wrap(in.readAllBytes());
-                int nx = b.getInt(), nz = b.getInt();
-                short[] top = new short[nx * nz], bottom = new short[nx * nz];
-                for (int i = 0; i < nx * nz; i++) { top[i] = b.getShort(); bottom[i] = b.getShort(); }
-                return new Grid(nx, nz, top, bottom);
+                int sx = b.getInt(), sz = b.getInt(), n = sx * sz;
+                ShortBuffer all = b.asShortBuffer();
+                ShortBuffer top = all.slice(0, n), bottom = all.slice(n, n), ground = all.slice(2 * n, n), water = all.slice(3 * n, n);
+                int cx = (sx + CELL - 1) / CELL, cz = (sz + CELL - 1) / CELL;
+                boolean[] cells = new boolean[cx * cz];
+                for (int z = 0; z < sz; z++) for (int x = 0; x < sx; x++) if (ground.get(z * sx + x) >= 0) cells[z / CELL * cx + x / CELL] = true;
+                return new Columns(sx, sz, top, bottom, ground, water, cells, cx, cz);
             } catch (IOException e) { throw new UncheckedIOException(e); }
         });
     }
 
-    static void shape(WorldGenLevel level, ChunkPos chunk, RegionData.Structure s, int ox, int oz, int y0) {
-        Grid g = grid(s.id());
-        int sx0 = ox + s.rx(), sz0 = oz + s.rz(), base = y0 + s.ground();
+    /** Constructions that are mountains: the whole gap under their shell is rock, and their ramps start at the mountain's own height. */
+    private static boolean mountain(String id) { return id.equals("mathers") || id.equals("petelgeuse_temple"); }
+
+    private static boolean skipped(RegionData.Structure s, RegionPlanner.Placement pl, int rx, int rz) {
+        if (!s.id().equals("augria_roads")) return false;
+        for (RegionData.Piece p : s.pieces())
+            if (rx >= p.x() && rx < p.x() + p.sx() && rz >= p.z() && rz < p.z() + p.sz()) return pl.omitted().contains(p.segment());
+        return false;
+    }
+
+    /** Highest world Y any construction of the group writes in this column, or MIN_VALUE. */
+    private static int topAt(RegionData.Group g, RegionPlanner.Placement pl, int x, int z) {
+        int best = Integer.MIN_VALUE;
+        for (RegionData.Structure s : g.structures()) {
+            int rx = x - pl.x() - s.rx(), rz = z - pl.z() - s.rz();
+            if (rx < 0 || rz < 0 || rx >= s.sx() || rz >= s.sz()) continue;
+            Columns c = columns(s.id());
+            int top = c.top.get(rz * c.sx + rx);
+            if (top >= 0 && !skipped(s, pl, rx, rz)) best = Math.max(best, pl.y().get(s.id()) + top);
+        }
+        return best;
+    }
+
+    /** Removes vegetation (never terrain) above the constructions of the group. */
+    static void trimVegetation(WorldGenLevel level, ChunkPos chunk, RegionData.Group g, RegionPlanner.Placement pl) {
+        if (g.structures().stream().noneMatch(s -> s.touches(pl.x(), pl.z(), chunk.x, chunk.z, 0))) return;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++)
             for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) {
-                int cx = Math.floorDiv(x - sx0, CELL), cz = Math.floorDiv(z - sz0, CELL);
-                boolean inside = cx >= 0 && cz >= 0 && cx < g.nx && cz < g.nz && g.top[cz * g.nx + cx] >= 0;
-                int highest = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), natural = highest;
-                if (inside) {
-                    int bottomY = y0 + g.bottom[cz * g.nx + cx];
-                    while (natural > level.getMinY() && !ground(level.getBlockState(pos.set(x, natural, z)))) natural--;
-                    if (bottomY - natural >= 1 && bottomY - natural <= MAX_FILL) fill(level, pos, x, z, natural + 1, bottomY - 1, bottomY - 1);
-                    continue;
-                }
-                // nearest exported cell within the skirt
-                double best = SKIRT; int bc = -1;
-                int r = SKIRT / CELL + 1;
-                for (int dz = -r; dz <= r; dz++) for (int dx = -r; dx <= r; dx++) {
-                    int qx = cx + dx, qz = cz + dz;
-                    if (qx < 0 || qz < 0 || qx >= g.nx || qz >= g.nz || g.top[qz * g.nx + qx] < 0) continue;
-                    double d = Math.hypot(sx0 + qx * CELL + CELL / 2.0 - x, sz0 + qz * CELL + CELL / 2.0 - z) - CELL;
-                    if (d < best) { best = d; bc = qz * g.nx + qx; }
-                }
-                if (bc < 0) continue;
-                int cellBottom = y0 + g.bottom[bc];
-                if (Math.abs(cellBottom + 3 - base) > 8) continue;   // a raised platform or a pit: no skirt, the template meets the terrain as exported
-                while (natural > level.getMinY() && !ground(level.getBlockState(pos.set(x, natural, z)))) natural--;
-                double wobble = (Math.sin(x * 0.23) + Math.sin(z * 0.19) + Math.sin((x + z) * 0.11)) * 2.0;
-                int target = slope(base, natural, Math.max(0, best + wobble * Math.min(1.0, best / 8)));
-                int sea = RegionPlanner.SEA;
-                for (int y = highest + 1; y > target; y--)
-                    set(level, pos.set(x, y, z), y < sea && natural < sea - 1 ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState());
-                for (int y = Math.min(natural, target - 4) + 1; y <= target; y++) {
-                    Block block = y == target && target >= sea - 1 ? Blocks.GRASS_BLOCK : y > target - 4 ? Blocks.DIRT : Blocks.STONE;
-                    set(level, pos.set(x, y, z), block.defaultBlockState());
-                }
+                int top = topAt(g, pl, x, z);
+                if (top == Integer.MIN_VALUE) continue;
+                for (int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); y > top; y--)
+                    if (vegetation(level.getBlockState(pos.set(x, y, z)))) set(level, pos, Blocks.AIR.defaultBlockState());
             }
     }
 
-    private static void fill(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z, int from, int to, int top) {
-        for (int y = from; y <= to; y++) set(level, pos.set(x, y, z), (y > top - 3 ? Blocks.DIRT : Blocks.STONE).defaultBlockState());
+    static void shape(WorldGenLevel level, ChunkPos chunk, RegionData.Group g, RegionPlanner.Placement pl) {
+        if (g.structures().stream().noneMatch(s -> s.touches(pl.x(), pl.z(), chunk.x, chunk.z, REACH))) return;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++)
+            for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) {
+                int top = topAt(g, pl, x, z);
+                if (top != Integer.MIN_VALUE) {
+                    clearAbove(level, pos, x, z, top);
+                    fillUnder(level, pos, x, z, g, pl);
+                } else ramp(level, pos, x, z, g, pl);
+            }
     }
 
-    static int slope(int edge, int natural, double d) {
-        double t = Math.max(0, Math.min(1, d / SKIRT));
+    private static void clearAbove(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z, int top) {
+        for (int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); y > top; y--) {
+            BlockState state = level.getBlockState(pos.set(x, y, z));
+            // sea water above a sunken part of a construction stays
+            if (natural(state) && !(y <= SEA_TOP && state.is(Blocks.WATER))) set(level, pos, Blocks.AIR.defaultBlockState());
+        }
+    }
+
+    private static void fillUnder(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z, RegionData.Group g, RegionPlanner.Placement pl) {
+        int bottom = Integer.MAX_VALUE;
+        String id = null;
+        for (RegionData.Structure s : g.structures()) {
+            int rx = x - pl.x() - s.rx(), rz = z - pl.z() - s.rz();
+            if (s.id().equals("augria_roads") || rx < 0 || rz < 0 || rx >= s.sx() || rz >= s.sz()) continue;   // no piers under roads
+            Columns c = columns(s.id());
+            int b = c.bottom.get(rz * c.sx + rx);
+            if (b >= 0 && pl.y().get(s.id()) + b < bottom) { bottom = pl.y().get(s.id()) + b; id = s.id(); }
+        }
+        if (id == null) return;
+        int ground = groundBelow(level, pos, x, z, level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z));
+        int gap = bottom - 1 - ground;
+        // a high gap under a crown or a platform is open on purpose, except in mountains
+        if (gap < 1 || (!mountain(id) && gap > (id.equals("great_tree") ? 14 : MAX_FILL))) return;
+        for (int y = ground + 1; y < bottom; y++)
+            set(level, pos.set(x, y, z), (y > bottom - 4 ? Blocks.DIRT : Blocks.STONE).defaultBlockState());
+    }
+
+    private static void ramp(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z, RegionData.Group g, RegionPlanner.Placement pl) {
+        double best = REACH;
+        int edge = Integer.MIN_VALUE, base = 0;
+        boolean raised = false, waterEdge = false;
+        for (RegionData.Structure s : g.structures()) {
+            if (s.id().equals("augria_roads") || !s.touches(pl.x(), pl.z(), x >> 4, z >> 4, REACH)) continue;
+            Columns c = columns(s.id());
+            int px = x - pl.x() - s.rx(), pz = z - pl.z() - s.rz(), r = REACH / CELL + 1;
+            int qx0 = Math.floorDiv(px, CELL), qz0 = Math.floorDiv(pz, CELL);
+            for (int qz = Math.max(0, qz0 - r); qz <= Math.min(c.cz - 1, qz0 + r); qz++)
+                for (int qx = Math.max(0, qx0 - r); qx <= Math.min(c.cx - 1, qx0 + r); qx++) {
+                    if (!c.cells[qz * c.cx + qx]) continue;
+                    // closest column of that cell
+                    int ex = Math.max(qx * CELL, Math.min(Math.min(c.sx, qx * CELL + CELL) - 1, px));
+                    int ez = Math.max(qz * CELL, Math.min(Math.min(c.sz, qz * CELL + CELL) - 1, pz));
+                    double d = Math.hypot(ex - px, ez - pz);
+                    if (d >= best || c.ground.get(ez * c.sx + ex) < 0) continue;
+                    best = d;
+                    int y0 = pl.y().get(s.id());
+                    int i = ez * c.sx + ex, bottom = c.bottom.get(i), water = c.water.get(i);
+                    // mountains start at their own height; elsewhere the walls do not count, only the shell under the surface
+                    edge = y0 + (mountain(s.id()) || water >= 0 ? c.ground.get(i) : Math.min(c.ground.get(i), bottom + 3));
+                    base = y0 + s.ground();
+                    raised = !mountain(s.id()) && y0 + bottom > Math.max(base, SEA_TOP) + 8;
+                    waterEdge = water >= 0 && y0 + water <= SEA_TOP + 1;
+                }
+        }
+        if (edge == Integer.MIN_VALUE) return;
+
+        int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+        boolean wet = level.getBlockState(pos.set(x, surface, z)).is(Blocks.WATER);
+        int natural = groundBelow(level, pos, x, z, surface);
+        BlockState cover = level.getBlockState(pos.set(x, natural, z));
+        double wobble = (Math.sin(x * 0.23) + Math.sin(z * 0.19) + Math.sin((x + z) * 0.11)) * 2.0;
+        double d = Math.max(0, best + wobble * Math.min(1.0, best / 8));
+        int target;
+        if (raised) target = Math.min(natural, ramp(Math.max(base, SEA_TOP), natural, d));   // open underneath: only cut
+        else if (waterEdge && wet) return;                                                    // natural water meets the construction's water
+        else if (waterEdge && natural < SEA_TOP) target = Math.max(natural, ramp(SEA_TOP + 1, natural, d));   // dry hollow: bank, do not flood
+        else target = ramp(edge, natural, d);
+
+        for (int y = surface; y > target; y--) {
+            BlockState state = level.getBlockState(pos.set(x, y, z));
+            if (!natural(state)) continue;
+            boolean water = y <= SEA_TOP && (wet || waterEdge);
+            set(level, pos, water ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState());
+        }
+        if (target == natural) return;
+        // keep the biome's own surface block on top of the new slope
+        if (cover.is(Blocks.STONE) || !natural(cover)) cover = (target >= SEA_TOP ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState();
+        for (int y = Math.min(natural, target - 4) + 1; y <= target; y++) {
+            BlockState state = level.getBlockState(pos.set(x, y, z));
+            if (state.isAir() || natural(state)) set(level, pos, y == target ? cover : (y > target - 4 ? Blocks.DIRT : Blocks.STONE).defaultBlockState());
+        }
+    }
+
+    static int ramp(int edge, int natural, double d) {
+        double t = Math.max(0, Math.min(1, d / REACH));
         t = t * t * (3 - 2 * t);
         return (int) Math.round(edge + (natural - edge) * t);
     }
 
     @SuppressWarnings("deprecation")
-    private static boolean ground(BlockState s) { return s.blocksMotion() && !s.is(BlockTags.LEAVES) && !s.is(BlockTags.LOGS); }
+    private static int groundBelow(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z, int from) {
+        int y = from;
+        while (y > level.getMinY()) {
+            BlockState s = level.getBlockState(pos.set(x, y, z));
+            if (s.blocksMotion() && !vegetation(s)) break;
+            y--;
+        }
+        return y;
+    }
+
+    private static boolean vegetation(BlockState s) {
+        return s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.is(BlockTags.FLOWERS) || s.is(BlockTags.SAPLINGS)
+            || s.is(Blocks.VINE) || s.is(Blocks.CACTUS) || s.is(Blocks.SUGAR_CANE) || s.is(Blocks.BAMBOO) || s.is(Blocks.BEE_NEST)
+            || s.is(Blocks.BROWN_MUSHROOM_BLOCK) || s.is(Blocks.RED_MUSHROOM_BLOCK) || s.is(Blocks.MUSHROOM_STEM)
+            || s.is(Blocks.PUMPKIN) || s.is(Blocks.MELON) || s.is(Blocks.MOSS_CARPET)
+            || (!s.isAir() && s.getFluidState().isEmpty() && s.canBeReplaced());
+    }
+
+    /** Blocks that vanilla terrain generation produces. Anything else (buildings, vanilla structures, players) is left alone. */
+    private static boolean natural(BlockState s) {
+        return vegetation(s) || s.is(Blocks.WATER) || s.is(Blocks.LAVA)
+            || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(BlockTags.TERRACOTTA)
+            || s.is(BlockTags.SNOW) || s.is(BlockTags.ICE) || s.is(BlockTags.COAL_ORES) || s.is(BlockTags.IRON_ORES) || s.is(BlockTags.COPPER_ORES)
+            || s.is(BlockTags.GOLD_ORES) || s.is(BlockTags.REDSTONE_ORES) || s.is(BlockTags.LAPIS_ORES) || s.is(BlockTags.DIAMOND_ORES)
+            || s.is(BlockTags.EMERALD_ORES) || s.is(Blocks.GRAVEL) || s.is(Blocks.CLAY) || s.is(Blocks.SANDSTONE) || s.is(Blocks.RED_SANDSTONE)
+            || s.is(Blocks.CALCITE) || s.is(Blocks.DRIPSTONE_BLOCK) || s.is(Blocks.POINTED_DRIPSTONE) || s.is(Blocks.MOSS_BLOCK)
+            || s.is(Blocks.RAW_IRON_BLOCK) || s.is(Blocks.RAW_COPPER_BLOCK);
+    }
 
     private static void set(WorldGenLevel level, BlockPos pos, BlockState state) {
         if (level.getBlockState(pos) != state) level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);

@@ -2,12 +2,14 @@
 """Por construccion: rejilla de celdas de 4x4 con altura maxima (top) y minima (bottom) de bloques no aire, relativas al origen.
 Salida: data/mzcheckpoint/regions/terrain/<id>.bin (int32 celdasX, celdasZ; luego por celda int16 top, int16 bottom; -1 = vacia)
 y estadisticas en tools/regiones/terrain_stats.json (suelo modal, grosor bajo la superficie). Uso: gen_terrain.py [ids...]"""
-import gzip, io, json, pathlib, struct, sys, collections
+import gzip, io, json, pathlib, re, struct, sys, collections
 from multiprocessing import Pool
 R = pathlib.Path(__file__).resolve().parents[2]
 D = json.load(open(R / "src/main/resources/data/mzcheckpoint/regions/regions.json"))
 AIR = {"minecraft:air", "minecraft:cave_air", "minecraft:void_air", "minecraft:structure_void"}
 S = struct.Struct(">")
+# lo que no cuenta como suelo: agua y vegetacion
+VEGETATION = re.compile(r"water|_log$|_wood$|_stem$|leaves|vine|short_grass|tall_grass|fern|bush|sapling|flower|mushroom|lily|kelp|seagrass|bamboo|sugar_cane|:snow$|dandelion|poppy|tulip|orchid|allium|daisy|cornflower|peony|lilac|rose")
 def read_piece(path):
     b = gzip.open(path).read(); pos = 0
     def u(f):
@@ -57,6 +59,7 @@ def one(s):
     sx, sy, sz = s["size"]; nx, nz = (sx + 3) // 4, (sz + 3) // 4
     top = [-1] * (nx * nz); bot = [10**6] * (nx * nz); thick = collections.Counter(); col = {}
     base = R / "src/main/resources/data/mzcheckpoint/structure" / s["folder"]
+    ct = [-1] * (sx * sz); cb = [-1] * (sx * sz); cs = [-1] * (sx * sz); cw = [-1] * (sx * sz)     # por columna: mas alto, mas bajo, suelo y superficie de agua
     for p in s["pieces"]:
         pal, bl = read_piece(base / (p["name"] + ".nbt"))
         ox, oy, oz = p["offset"]
@@ -66,11 +69,15 @@ def one(s):
             if gy > top[c]: top[c] = gy
             if gy < bot[c]: bot[c] = gy
             col[(gx, gz)] = col.get((gx, gz), 0) + 1
+            i = gz * sx + gx
+            ct[i] = max(ct[i], gy); cb[i] = gy if cb[i] < 0 else min(cb[i], gy)
+            if not VEGETATION.search(pal[st]): cs[i] = max(cs[i], gy)
+            if pal[st] == "minecraft:water": cw[i] = max(cw[i], gy)
     bot = [b if b < 10**6 else -1 for b in bot]
     mode = collections.Counter(b for b in bot if b >= 0).most_common(1)
-    out = struct.pack(">ii", nx, nz) + b"".join(struct.pack(">hh", t, b) for t, b in zip(top, bot))
     (R / "src/main/resources/data/mzcheckpoint/regions/terrain").mkdir(parents=True, exist_ok=True)
-    (R / f"src/main/resources/data/mzcheckpoint/regions/terrain/{s['id']}.bin").write_bytes(out)
+    (R / f"src/main/resources/data/mzcheckpoint/regions/terrain/{s['id']}.col.gz").write_bytes(
+        gzip.compress(struct.pack(">ii", sx, sz) + b"".join(struct.pack(f">{len(a)}h", *a) for a in (ct, cb, cs, cw)), 9, mtime=0))
     vals = sorted(col.values())
     return s["id"], {"celdas": [nx, nz], "bottom_moda": mode[0][0] if mode else 0, "celdas_con_contenido": sum(1 for t in top if t >= 0),
                      "bloques_por_columna_mediana": vals[len(vals) // 2] if vals else 0}

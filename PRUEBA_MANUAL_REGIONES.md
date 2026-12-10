@@ -11,7 +11,7 @@
 - `/rezero list`: destinos, coordenadas y estado.
 - `/rezero info <destino>`
 - `/rezero tp help`
-- `/rezero tp <destino>`: lugunica, augria, port_bloodsand, elven_city, mathers, sanctuary, great_tree, snow_forest.
+- `/rezero tp <destino>`: lugunica, augria, port_bloodsand, elven_city, mathers, sanctuary, great_tree, snow_forest, pleiades.
   El primer viaje genera los chunks y puede congelar el juego un rato. La construcción empieza 24 bloques al este.
 
 ## Qué revisar a mano (nada de esto está probado en el juego)
@@ -19,6 +19,9 @@
 - [ ] Un mundo anterior tuyo (en copia) entra sin "Datos del jugador no válidos".
 - [ ] `/rezero tp` a los 8 destinos: llegada segura, sin caídas ni quedar dentro de bloques.
 - [ ] Cada construcción: cortes de terreno, bordes, agua, caminos de Augria.
+- [ ] Mansión de Roswaal visible y montaña sin huecos; montaña y acantilado del templo completos.
+- [ ] Sin árboles ni cerros atravesando edificios; sin agua flotando ni paredes de agua en las costas; laderas sin cortes rectos.
+- [ ] Pléyades: `/rezero tp pleiades`.
 - [ ] Augria: `/rezero info augria` indica tramos colocados y omitidos; revisar cortes y desniveles de los caminos.
 - [ ] Port Bloodsand: el mar está cerca y del lado correcto del puerto (la orientación no se controla).
 - [ ] snow_forest: está sobre el techo del Nether (Y >= 128).

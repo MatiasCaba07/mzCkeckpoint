@@ -24,6 +24,7 @@ public final class RezeroCommand {
     static {
         DEST.put("lugunica", new String[] {"royal_capital", "royal_capital"});
         DEST.put("augria", new String[] {"augria", "augria_capital"});
+        DEST.put("pleiades", new String[] {"augria", "augria_tower_ice"});
         DEST.put("port_bloodsand", new String[] {"port_bloodsand", "port_bloodsand"});
         DEST.put("elven_city", new String[] {"elven_lake_city", "elven_lake_city"});
         DEST.put("mathers", new String[] {"mathers_group", "mathers"});

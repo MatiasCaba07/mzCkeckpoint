@@ -87,7 +87,7 @@ jobs:
           curl -sfL -o mods/fabric-api.jar https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.1%2B1.21.11/fabric-api-0.141.1%2B1.21.11.jar
           cp "$GITHUB_WORKSPACE"/build/libs/mzcheckpoint-*[0-9].jar mods/
           echo "eula=true" > eula.txt
-      - run: python3 tools/smoke/smoke_sites.py /tmp/server
+      - run: python3 tools/smoke/smoke_integracion.py /tmp/server
       - uses: actions/upload-artifact@v4
         if: always()
         with:

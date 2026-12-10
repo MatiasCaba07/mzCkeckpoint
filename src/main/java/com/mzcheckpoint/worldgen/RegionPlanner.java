@@ -49,6 +49,14 @@ public final class RegionPlanner {
     private static final String ROADS = "augria_roads", ROADS_REFERENCE = "augria_capital";
     private static final int ROAD_MAX_STEP = 20;   // design: how far the natural ground may be from the road level
 
+    /**
+     * World Y of the template origin in the original map (ESTRUCTURAS_MANIFEST.json). That map has its water surface at y=62, like the
+     * vanilla sea, so keeping it aligns every water body and the original heights between constructions. The site rules are unchanged.
+     * Not listed (great_tree: no sea-level water) = follows the natural ground.
+     */
+    static final Map<String, Integer> ORIGIN_Y = Map.of("royal_capital", 35, "mathers", 45, "petelgeuse_temple", 58, "sanctuary_village_tomb", 57,
+        "augria_tower_ice", 35, "augria_capital", 55, "port_bloodsand", 42, "elven_lake_city", 38);
+
     private static Placement place(long seed, RegionData.Group g, Map<String, Placement> placed, Map<String, RegionData.Group> by, Probe probe) {
         List<RegionData.Structure> byCost = new ArrayList<>(g.structures());
         byCost.removeIf(s -> s.id().equals(ROADS));
@@ -65,7 +73,7 @@ public final class RegionPlanner {
             if (!g.nether()) for (RegionData.Structure s : byCost) {
                 Integer y = fit(s, o[0], o[1], probe);
                 if (y == null) { ok = false; break; }
-                ys.put(s.id(), y);
+                ys.put(s.id(), ORIGIN_Y.getOrDefault(s.id(), y));
             } else for (RegionData.Structure s : g.structures()) ys.put(s.id(), 128);   // origin y is the roof (128) in the original map
             if (!ok) continue;
             Set<String> omitted = new TreeSet<>();
@@ -135,7 +143,7 @@ public final class RegionPlanner {
             Integer capital = fit(ref, o[0], o[1], probe);
             if (capital == null || core.stream().anyMatch(s -> s != ref && fit(s, o[0], o[1], probe) == null)) continue;
             found.add(o);
-            var report = roadReport(roads, o[0], o[1], capital + roads.ry() - ref.ry() + roads.ground(), probe);
+            var report = roadReport(roads, o[0], o[1], ORIGIN_Y.getOrDefault(ref.id(), capital) + roads.ry() - ref.ry() + roads.ground(), probe);
             StringBuilder out = new StringBuilder();
             for (Segment t : report) if (!t.causes().isEmpty())
                 out.append(' ').append(t.id()).append(':').append(String.join("+", t.causes()));
