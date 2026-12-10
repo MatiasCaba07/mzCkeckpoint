@@ -614,7 +614,7 @@ public final class WhaleFinale implements ModInitializer {
     private static final Set<Block> PALETTE = Set.of(Blocks.NETHER_WART_BLOCK, Blocks.PINK_TERRACOTTA, Blocks.BONE_BLOCK, Blocks.SHROOMLIGHT, Blocks.CRYING_OBSIDIAN, Blocks.REDSTONE_BLOCK, Blocks.OBSIDIAN);
 
     static FinaleGeometry geo(ServerLevel sl) {
-        if (RezeroMap.active()) return new FinaleGeometry(270, 250, -1230);
+        if (RezeroMap.active()) return new FinaleGeometry(270 + MapTree.SHIFT_X, 250 + MapTree.SHIFT_Y, -1230 + MapTree.SHIFT_Z);
         BlockPos c = LifausService.centre();
         return c == null ? null : new FinaleGeometry(c.getX() + 150, Math.min(c.getY() + 140, 280), c.getZ());
     }

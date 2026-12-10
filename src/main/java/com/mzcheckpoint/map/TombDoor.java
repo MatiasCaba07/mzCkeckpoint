@@ -34,6 +34,8 @@ import net.minecraft.world.level.storage.LevelResource;
 public final class TombDoor implements ModInitializer {
     private static final Set<UUID> granted = ConcurrentHashMap.newKeySet(), shownSealed = ConcurrentHashMap.newKeySet();
     private static Path file;
+    /** Horizontal distance from the middle room beyond which a player counts as having left the Sanctuary. */
+    static final double LEAVE_RADIUS = 96.0;
 
     @Override
     public void onInitialize() {
@@ -52,15 +54,25 @@ public final class TombDoor implements ModInitializer {
 
     public static boolean isOpenFor(UUID id) { return granted.contains(id); }
 
-    /** The player came back from the Garden: the tomb door is open for them from now on. */
-    public static void grant(ServerPlayer p) {
-        if (!RezeroMap.active() || file == null || !granted.add(p.getUUID())) return;
+    private static void save() {
         try {
             Files.createDirectories(file.getParent());
             Path tmp = file.resolveSibling("tomb_door.tmp");
             Files.write(tmp, new HashSet<>(granted).stream().map(UUID::toString).toList());
             Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) { System.out.println("[mzcheckpoint] no se pudo guardar tomb_door.txt: " + e); }
+    }
+
+    /** The player left the Sanctuary after finishing the course: the cycle starts over (tomb door shut for them, Garden gate usable again). Persisted. */
+    private static void revoke(ServerPlayer p) {
+        if (file == null || !granted.remove(p.getUUID())) return;
+        save();
+    }
+
+    /** The player came back from the Garden: the tomb door is open for them until they leave the Sanctuary (see {@link #revoke}). */
+    public static void grant(ServerPlayer p) {
+        if (!RezeroMap.active() || !MapFrame.sanctuaryOn() || file == null || !granted.add(p.getUUID())) return;
+        save();
         show(p, false);
         p.displayClientMessage(Component.literal("La puerta de la tumba se abre."), true);
     }
@@ -70,9 +82,9 @@ public final class TombDoor implements ModInitializer {
         boolean open = false;
         for (ServerPlayer p : ow.players()) {
             if (!p.isAlive() || !p.level().dimension().equals(Level.OVERWORLD)) continue;
-            if ((granted.contains(p.getUUID()) || p.isCreative() || p.isSpectator()) && Math.abs(p.getX() - MapSanctuary.TOMB_X) < 4.5 && Math.abs(p.getZ() + 1146.5) < 4.5 && p.getY() > MapSanctuary.FLOOR_Y - 2 && p.getY() < MapSanctuary.FLOOR_Y + 6) { open = true; break; }
+            if ((granted.contains(p.getUUID()) || p.isCreative() || p.isSpectator()) && Math.abs(p.getX() - MapSanctuary.TOMB_X) < 4.5 && Math.abs(p.getZ() - (MapSanctuary.TOMB_Z0 + 0.5)) < 4.5 && p.getY() > MapSanctuary.FLOOR_Y - 2 && p.getY() < MapSanctuary.FLOOR_Y + 6) { open = true; break; }
         }
-        ow.getChunk(MapSanctuary.TOMB_X >> 4, MapSanctuary.TOMB_Z0 >> 4);
+        if (!ow.hasChunkAt(new BlockPos(MapSanctuary.TOMB_X, MapSanctuary.TOMB_Y0, MapSanctuary.TOMB_Z0))) return;   // never load or generate the room just for its door
         for (int[] c : MapSanctuary.tombDoorCells()) {
             BlockPos bp = new BlockPos(c[0], c[1], c[2]); BlockState cur = ow.getBlockState(bp);
             if (open) { if (cur.is(Blocks.CHISELED_DEEPSLATE)) com.mzcheckpoint.BlockJournal.unrecorded(() -> ow.setBlock(bp, Blocks.AIR.defaultBlockState(), 3)); }
@@ -88,12 +100,15 @@ public final class TombDoor implements ModInitializer {
     }
 
     private static void tick(MinecraftServer s) {
-        if (!RezeroMap.active() || s.getTickCount() % 10 != 0) return;
+        if (!RezeroMap.active() || !MapFrame.sanctuaryOn() || s.getTickCount() % 10 != 0) return;
         ServerLevel ow = s.overworld();
+        double cx = (MapSanctuary.ROOM_X0 + MapSanctuary.ROOM_X1 + 1) / 2.0, cz = (MapSanctuary.ROOM_Z0 + MapSanctuary.ROOM_Z1 + 1) / 2.0;
+        for (ServerPlayer p : s.getPlayerList().getPlayers())                       // leaving the Sanctuary (far away or another dimension) ends the course: re-entering starts it again
+            if (granted.contains(p.getUUID()) && (!p.level().dimension().equals(Level.OVERWORLD) || Math.hypot(p.getX() - cx, p.getZ() - cz) > LEAVE_RADIUS)) revoke(p);
         realDoor(ow);
         for (ServerPlayer p : ow.players()) {
             if (!p.level().dimension().equals(Level.OVERWORLD)) continue;
-            boolean near = Math.abs(p.getX() - MapSanctuary.TOMB_X) < 48 && Math.abs(p.getZ() + 1146.5) < 48;
+            boolean near = Math.abs(p.getX() - MapSanctuary.TOMB_X) < 48 && Math.abs(p.getZ() - (MapSanctuary.TOMB_Z0 + 0.5)) < 48;
             boolean free = granted.contains(p.getUUID()) || p.isCreative() || p.isSpectator();
             if (!near || free) { if (shownSealed.contains(p.getUUID()) && (free || near)) show(p, false); continue; }
             show(p, true);                                                       // refreshed: chunk resends would otherwise show the open doorway

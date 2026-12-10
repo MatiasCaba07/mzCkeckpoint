@@ -29,8 +29,15 @@ import net.minecraft.world.level.storage.LevelResource;
  */
 final class SanctuaryRoom {
     private SanctuaryRoom() {}
-    static final int X0 = -493, X1 = -476, Z0 = -1155, Z1 = -1138, Y0 = 80, Y1 = 90;     // room shell incl. walls (interior X -492..-477, Z -1154..-1139)
-    static final int MX0 = -496, MX1 = -472, MZ0 = -1158, MZ1 = -1135, MY0 = 78, MY1 = 93;   // box searched for the old mechanisms
+    private static final int BX0 = -493, BX1 = -476, BZ0 = -1155, BZ1 = -1138, BY0 = 80, BY1 = 90, BMX0 = -496, BMX1 = -472, BMZ0 = -1158, BMZ1 = -1135, BMY0 = 78, BMY1 = 93;
+    /** World coordinates (map's own unless {@link #shift}ed by MapFrame). */
+    static volatile int X0 = BX0, X1 = BX1, Z0 = BZ0, Z1 = BZ1, Y0 = BY0, Y1 = BY1;     // room shell incl. walls (interior X -492..-477, Z -1154..-1139)
+    static volatile int MX0 = BMX0, MX1 = BMX1, MZ0 = BMZ0, MZ1 = BMZ1, MY0 = BMY0, MY1 = BMY1;   // box searched for the old mechanisms
+
+    static synchronized void shift(int dx, int dy, int dz) {
+        X0 = BX0 + dx; X1 = BX1 + dx; Z0 = BZ0 + dz; Z1 = BZ1 + dz; Y0 = BY0 + dy; Y1 = BY1 + dy;
+        MX0 = BMX0 + dx; MX1 = BMX1 + dx; MZ0 = BMZ0 + dz; MZ1 = BMZ1 + dz; MY0 = BMY0 + dy; MY1 = BMY1 + dy;
+    }
 
     static boolean isMechanism(BlockState s) {
         return s.is(Blocks.COMMAND_BLOCK) || s.is(Blocks.CHAIN_COMMAND_BLOCK) || s.is(Blocks.REPEATING_COMMAND_BLOCK) || s.is(Blocks.TRIPWIRE) || s.is(Blocks.TRIPWIRE_HOOK)
@@ -59,7 +66,7 @@ final class SanctuaryRoom {
     }
     private static <T extends Comparable<T>> BlockState copy(BlockState r, BlockState from, Property<T> p) { return r.hasProperty(p) ? r.setValue(p, from.getValue(p)) : r; }
 
-    private static boolean doorway(int x, int y, int z) { return (x == X0 || x == X1) && z >= -1148 && z <= -1145 && y >= 81 && y <= 84; }
+    static boolean doorway(int x, int y, int z) { return (x == X0 || x == X1) && z >= Z0 + 7 && z <= Z0 + 10 && y >= Y0 + 1 && y <= Y0 + 4; }
 
     static void runOnce(MinecraftServer server) throws IOException {
         Path dir = server.getWorldPath(LevelResource.ROOT).resolve("mzcheckpoint"), done = dir.resolve("sala_migracion4.done"), backup = dir.resolve("backup_migracion4_sala.txt");
@@ -99,9 +106,9 @@ final class SanctuaryRoom {
     /** Pilaster feet (Y81): interior cells next to the walls with 4 free cells above, away from the doorways and the pad. */
     private static List<BlockPos> pilasters(ServerLevel lv) {
         List<BlockPos> out = new ArrayList<>();
-        int[] zs = {-1153, -1151, -1142, -1140}, xs = {-491, -487, -483, -479};
-        for (int z : zs) { out.add(new BlockPos(X0 + 1, 81, z)); out.add(new BlockPos(X1 - 1, 81, z)); }
-        for (int x : xs) { out.add(new BlockPos(x, 81, Z0 + 1)); out.add(new BlockPos(x, 81, Z1 - 1)); }
+        int[] zs = {Z0 + 2, Z0 + 4, Z1 - 4, Z1 - 2}, xs = {X0 + 2, X0 + 6, X0 + 10, X0 + 14};
+        for (int z : zs) { out.add(new BlockPos(X0 + 1, Y0 + 1, z)); out.add(new BlockPos(X1 - 1, Y0 + 1, z)); }
+        for (int x : xs) { out.add(new BlockPos(x, Y0 + 1, Z0 + 1)); out.add(new BlockPos(x, Y0 + 1, Z1 - 1)); }
         out.removeIf(p -> MapSanctuary.kindAt(p.getX(), p.getY(), p.getZ()) != null || !lv.getBlockState(p.below()).isSolid()
             || !lv.getBlockState(p).isAir() || !lv.getBlockState(p.above()).isAir() || !lv.getBlockState(p.above(2)).isAir() || !lv.getBlockState(p.above(3)).isAir());
         return out;

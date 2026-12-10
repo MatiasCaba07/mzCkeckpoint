@@ -27,13 +27,13 @@ public final class RezeroMap implements ModInitializer {
     private static volatile boolean active;
 
     /** True in a Re:Zero world. The older builders (Sanctuary, barrier, forest, plains, dens, cult sites) pause there until later stages move them. */
-    public static boolean active() { return active; }
+    public static boolean active() { return active || MapFrame.regions(); }
 
     @Override
     public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTING.register(s -> { try { decide(s); } catch (Throwable t) { active = false; System.out.println("[mzcheckpoint] mundo base: fallo al detectar la plantilla: " + t); } });
-        ServerLifecycleEvents.SERVER_STARTED.register(s -> { try { prepare(s); } catch (Throwable t) { System.out.println("[mzcheckpoint] mundo base: fallo de inicializacion (el jugador entra igual): " + t); } });
-        ServerLifecycleEvents.SERVER_STOPPED.register(s -> { active = false; MapCleanup.stop(); });
+        ServerLifecycleEvents.SERVER_STARTED.register(s -> { try { MapFrame.init(s); } catch (Throwable t) { System.out.println("[mzcheckpoint] RezeroMap regiones: fallo al ubicar Santuario/arbol: " + t); } try { prepare(s); } catch (Throwable t) { System.out.println("[mzcheckpoint] mundo base: fallo de inicializacion (el jugador entra igual): " + t); } });
+        ServerLifecycleEvents.SERVER_STOPPED.register(s -> { active = false; MapFrame.reset(); MapCleanup.stop(); });
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> { try { MapCleanup.tick(s); } catch (Throwable t) { System.out.println("[mzcheckpoint] limpieza del mapa: " + t); MapCleanup.stop(); } });
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
             dispatcher.register(Commands.literal("zeromap").requires(RezeroMap::admin)

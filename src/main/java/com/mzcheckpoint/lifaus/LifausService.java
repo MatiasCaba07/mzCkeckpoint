@@ -208,7 +208,7 @@ public final class LifausService implements ModInitializer {
             log("ubicacion calculada desde la semilla: " + c[0] + "," + c[1]);
         }
         if (Files.isRegularFile(flag) && !d.isFallen()) { d.forceFallen(); log("fallen.flag presente: el Gran Arbol ya fue derribado, no se reconstruye"); }
-        if (com.mzcheckpoint.map.RezeroMap.active() && !d.isFallen()
+        if (com.mzcheckpoint.map.RezeroMap.active() && com.mzcheckpoint.map.MapFrame.treeOn() && !d.isFallen()
             && !(d.isValidated() && d.cx == com.mzcheckpoint.map.MapTree.AXIS_X && d.cz == com.mzcheckpoint.map.MapTree.AXIS_Z)) {
             d = new LifausData(com.mzcheckpoint.map.MapTree.AXIS_X, com.mzcheckpoint.map.MapTree.AXIS_Z);   // Re:Zero map: the Great Tree is the real one, no site search
             d.markValidated(0, 0, com.mzcheckpoint.map.MapTree.BASE_Y, 0);

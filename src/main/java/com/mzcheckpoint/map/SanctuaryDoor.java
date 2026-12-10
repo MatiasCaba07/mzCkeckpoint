@@ -25,7 +25,9 @@ import com.mzcheckpoint.BlockJournal;
  * empty of such players. The seal block (chiseled deepslate) is the only block this class ever removes. The state lives in the world blocks, so a restart / death / disconnect re-evaluates it.
  */
 public final class SanctuaryDoor implements ModInitializer {
-    static final int X = -476, Z0 = -1147, Z1 = -1146, Y0 = 81, Y1 = 83, RELEASE_TICKS = 20 * 90;
+    static final int RELEASE_TICKS = 20 * 90;
+    /** East doorway, derived from the room each tick (it moves with the region in a RezeroMap world). */
+    static int X = -476, Z0 = -1147, Z1 = -1146, Y0 = 81, Y1 = 83;
     private static long sealedAt = -1;
     private static boolean released;
 
@@ -41,8 +43,10 @@ public final class SanctuaryDoor implements ModInitializer {
 
     /** Armed = a pendant carrier who ENTERED the room (outside -> inside edge, any previous Garden grant ignored). Somebody who appears inside (back from the Garden) is never armed, so nobody is shut in on return. */
     private static void tick(MinecraftServer s) {
-        if (!RezeroMap.active() || s.getTickCount() % 5 != 0) return;
+        if (!RezeroMap.active() || !MapFrame.sanctuaryOn() || s.getTickCount() % 5 != 0) return;
+        X = MapSanctuary.ROOM_X1 + 1; Z0 = MapSanctuary.TOMB_Z0; Z1 = MapSanctuary.TOMB_Z1; Y0 = MapSanctuary.TOMB_Y0; Y1 = MapSanctuary.TOMB_Y1;
         ServerLevel lv = s.overworld();
+        if (!lv.hasChunkAt(new BlockPos(X, Y0, Z0))) return;                        // never load or generate the room just to look at its door
         java.util.Set<java.util.UUID> now = new java.util.HashSet<>();
         for (ServerPlayer p : lv.players()) {
             if (!p.isAlive() || p.isCreative() || p.isSpectator()) continue;
@@ -54,7 +58,7 @@ public final class SanctuaryDoor implements ModInitializer {
             if (p != null && p.getX() > MapSanctuary.ROOM_X1 - 6.0) armed.add(id);       // came in through the east door (not teleported to the middle of the room)
         }
         armed.retainAll(now); inside.clear(); inside.addAll(now);
-        boolean want = !armed.isEmpty();
+        boolean want = !armed.isEmpty() && com.mzcheckpoint.structure.GardenGateService.activating();   // the door shuts when the lit place is ACTIVATED, not on entering
         if (!want) { released = false; sealedAt = -1; }
         else if (sealedAt >= 0 && s.getTickCount() - sealedAt > RELEASE_TICKS) released = true;
         boolean close = want && !released;
@@ -66,7 +70,7 @@ public final class SanctuaryDoor implements ModInitializer {
             BlockJournal.unrecorded(() -> { for (int y = Y0; y <= Y1; y++) for (int z = Z0; z <= Z1; z++) { BlockPos p = new BlockPos(X, y, z); if (lv.getBlockState(p).isAir()) lv.setBlock(p, Blocks.CHISELED_DEEPSLATE.defaultBlockState(), Block.UPDATE_CLIENTS); } });
             sealedAt = s.getTickCount();
             lv.playSound(null, X + 0.5, Y0 + 1, Z0 + 1.0, SoundEvents.DEEPSLATE_BRICKS_PLACE, SoundSource.BLOCKS, 3.0F, 0.5F);
-            for (ServerPlayer p : lv.players()) if (p.getX() > MapSanctuary.ROOM_X0 - 2 && p.getX() < X + 2 && Math.abs(p.getZ() + 1146.5) < 12) p.displayClientMessage(Component.literal("La puerta se cierra a tus espaldas."), true);
+            for (ServerPlayer p : lv.players()) if (p.getX() > MapSanctuary.ROOM_X0 - 2 && p.getX() < X + 2 && Math.abs(p.getZ() - (Z0 + 0.5)) < 12) p.displayClientMessage(Component.literal("La puerta se cierra a tus espaldas."), true);
         } else if (!close && anySeal) {
             BlockJournal.unrecorded(() -> { for (int y = Y0; y <= Y1; y++) for (int z = Z0; z <= Z1; z++) if (sealBlock(lv, y, z)) lv.setBlock(new BlockPos(X, y, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS); });
             lv.playSound(null, X + 0.5, Y0 + 1, Z0 + 1.0, SoundEvents.DEEPSLATE_BRICKS_BREAK, SoundSource.BLOCKS, 3.0F, 0.6F);

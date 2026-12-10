@@ -80,7 +80,7 @@ public final class TreeManifest {
         if (raw.length < head || raw[0] != 'Z' || raw[1] != 'C' || raw[2] != 'T' || raw[3] != '1') throw new IllegalArgumentException("cabecera");
         ByteBuffer b = ByteBuffer.wrap(raw, 4, raw.length - 4);
         int[] h = new int[8]; for (int i = 0; i < 8; i++) h[i] = b.getInt();
-        if (h[0] != MapTree.X0 || h[1] != MapTree.Y0 || h[2] != MapTree.Z0 || h[3] != DX || h[4] != DY || h[5] != DZ) throw new IllegalArgumentException("caja distinta de MapTree");
+        if (h[0] != MapTree.ORG_X0 || h[1] != MapTree.ORG_Y0 || h[2] != MapTree.ORG_Z0 || h[3] != DX || h[4] != DY || h[5] != DZ) throw new IllegalArgumentException("caja distinta de MapTree");
         int n = (DX * DY * DZ + 7) / 8;
         if (raw.length != head + 2 * n) throw new IllegalArgumentException("tamano");
         byte[] sha = new byte[32]; b.get(sha);

@@ -142,6 +142,7 @@ public final class BarrierService implements ModInitializer {
         try {
             if (Files.isRegularFile(locFile)) l = SanctuaryLocation.read(new String(Files.readAllBytes(locFile), StandardCharsets.UTF_8));
         } catch (Exception e) { log("location.zcl ilegible: " + e); }
+        if (com.mzcheckpoint.map.RezeroMap.active() && !com.mzcheckpoint.map.MapFrame.sanctuaryOn()) { log("RezeroMap: la region del Santuario no tiene sitio valido; barrera desactivada"); return; }
         if (com.mzcheckpoint.map.RezeroMap.active()) {
             // Re:Zero map: the barrier encloses the real Sanctuary (tomb ruin) and the village next to it; no seed, no terrain search. A saved location of this same circle keeps its placed pillars.
             if (l == null || l.cx != com.mzcheckpoint.map.MapZones.BARRIER_X || l.cz != com.mzcheckpoint.map.MapZones.BARRIER_Z || l.radius != com.mzcheckpoint.map.MapZones.BARRIER_RADIUS || l.slots != com.mzcheckpoint.map.MapZones.BARRIER_SLOTS)

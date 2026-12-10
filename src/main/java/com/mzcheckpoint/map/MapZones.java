@@ -11,18 +11,37 @@ public final class MapZones {
     private MapZones() {}
 
     /** Barrier of the map: circle around the tomb ruin (X -504..-398, Z -1178..-1115) and the village (X -275..-107, Z -1242..-1075), measured: farthest corner is 216 from the centre. */
-    public static final int BARRIER_X = -306, BARRIER_Z = -1159, BARRIER_RADIUS = 224, BARRIER_SLOTS = 64;
+    private static final int B_BARRIER_X = -306, B_BARRIER_Z = -1159;
+    public static volatile int BARRIER_X = B_BARRIER_X, BARRIER_Z = B_BARRIER_Z;
+    public static final int BARRIER_RADIUS = 224, BARRIER_SLOTS = 64;
 
     public record Zone(String id, int x, int z, int radius, boolean measured) {}
 
-    public static final List<Zone> ALL = List.of(
-        new Zone("santuario", BARRIER_X, BARRIER_Z, BARRIER_RADIUS + 8, true),
-        new Zone("arbol", 152, -1288, 140, true),
-        new Zone("mansion", -206, -816, 110, false),
-        new Zone("capital", -9, -176, 260, false),
-        new Zone("castillo", 500, -736, 120, false),
-        new Zone("coliseo", 704, -431, 100, false),
-        new Zone("pleyades", 171, 739, 80, false));
+    private static List<Zone> templateZones() {
+        return List.of(
+            new Zone("santuario", BARRIER_X, BARRIER_Z, BARRIER_RADIUS + 8, true),
+            new Zone("arbol", 152, -1288, 140, true),
+            new Zone("mansion", -206, -816, 110, false),
+            new Zone("capital", -9, -176, 260, false),
+            new Zone("castillo", 500, -736, 120, false),
+            new Zone("coliseo", 704, -431, 100, false),
+            new Zone("pleyades", 171, 739, 80, false));
+    }
+
+    public static volatile List<Zone> ALL = templateZones();
+
+    /** RezeroMap (regions) world: only the two measured zones exist, moved with their regions; the estimated places of the original map do not. Pass dx/dz = null when a region is not placed. */
+    public static synchronized void configureRegions(int[] sanctuaryShiftXZ, int[] treeAxisXZ) {
+        BARRIER_X = B_BARRIER_X + (sanctuaryShiftXZ == null ? 0 : sanctuaryShiftXZ[0]);
+        BARRIER_Z = B_BARRIER_Z + (sanctuaryShiftXZ == null ? 0 : sanctuaryShiftXZ[1]);
+        var z = new java.util.ArrayList<Zone>();
+        if (sanctuaryShiftXZ != null) z.add(new Zone("santuario", BARRIER_X, BARRIER_Z, BARRIER_RADIUS + 8, true));
+        if (treeAxisXZ != null) z.add(new Zone("arbol", treeAxisXZ[0], treeAxisXZ[1], 140, true));
+        ALL = List.copyOf(z);
+    }
+
+    /** Back to the map's own zones (new server, template world). */
+    public static synchronized void reset() { BARRIER_X = B_BARRIER_X; BARRIER_Z = B_BARRIER_Z; ALL = templateZones(); }
 
     /** @param margin the footprint of what is about to be built, which must also be clear of the zone. */
     public static boolean contains(int x, int z, int margin) {

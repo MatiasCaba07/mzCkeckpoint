@@ -25,6 +25,7 @@ public final class RegionFeature extends Feature<NoneFeatureConfiguration> {
         boolean overworld = dim == Level.OVERWORLD, nether = dim == Level.NETHER;
         if (!(overworld || nether) || !NaturalWorldgen.regionsActive(server)) return false;   // the feature is in the biomes of every world
         RegionLayout.ensure(server);
+        com.mzcheckpoint.map.MapFrame.init(server);
         ChunkPos chunk = new ChunkPos(context.origin());
         BoundingBox box = new BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxY(), chunk.getMaxBlockZ());
         boolean placed = false;
@@ -55,6 +56,7 @@ public final class RegionFeature extends Feature<NoneFeatureConfiguration> {
                     placed = true; groupPlaced = true;
                 }
             }
+            if (g.name().equals("sanctuary") && com.mzcheckpoint.map.MapFrame.sanctuaryOn()) com.mzcheckpoint.map.SanctuaryGen.apply(level, box);   // dark restyle + pendant pad of the middle room
             if (groupPlaced) RegionLayout.markGenerated(g.name());
         }
         return placed;

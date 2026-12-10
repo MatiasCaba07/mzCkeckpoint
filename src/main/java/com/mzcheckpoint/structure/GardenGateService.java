@@ -75,7 +75,13 @@ public final class GardenGateService implements ModInitializer {
         return rp != null && RealmRules.mayCross(rp);
     }
 
-    private static boolean authorised(ServerPlayer p) { return worthy(p) && GardenPendant.has(p); }
+    /** Map / RezeroMap worlds: after coming back from the Garden the gate stays dead until the player leaves the Sanctuary and returns (TombDoor revokes the grant then). */
+    private static boolean courseDone(ServerPlayer p) { return com.mzcheckpoint.map.RezeroMap.active() && com.mzcheckpoint.map.TombDoor.isOpenFor(p.getUUID()); }
+
+    private static boolean authorised(ServerPlayer p) { return worthy(p) && GardenPendant.has(p) && !courseDone(p); }
+
+    /** True from the moment the lit place is activated until the room goes dark again (the entrance door is shut meanwhile: see SanctuaryDoor). */
+    public static boolean activating() { return startTick >= 0; }
 
     /** Inside the chamber (lz -17..-10, ax <= 5), standing on its floor. c = the back-wall anchor (lz -18). */
     private static boolean inside(ServerPlayer p, BlockPos c) {
@@ -110,7 +116,7 @@ public final class GardenGateService implements ModInitializer {
             for (ServerPlayer p : lv.players()) {
                 if (!inside(p, c)) continue;
                 if (authorised(p)) ok = true;
-                else if (now - hinted.getOrDefault(p.getUUID(), -1000L) >= 100) {
+                else if (!courseDone(p) && now - hinted.getOrDefault(p.getUUID(), -1000L) >= 100) {
                     hinted.put(p.getUUID(), now);
                     if (worthy(p)) p.displayClientMessage(Component.translatable("message.mzcheckpoint.pendant_missing"), true);
                     else { lv.sendParticles(ParticleTypes.ASH, p.getX(), p.getY() + 1.0, p.getZ(), 14, 0.6, 0.8, 0.6, 0.0); p.displayClientMessage(Component.literal("Las marcas no responden. Todavia no eres digno."), true); }
