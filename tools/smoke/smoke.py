@@ -159,6 +159,12 @@ for name, (dx, dy, dz) in OFFSETS.items():
     mine.update((dx + b["pos"][0], dy + b["pos"][1], dz + b["pos"][2]) for b in t["blocks"])
 buried = sum((x, y, z) not in mine and world.block(ox + x, oy + y, oz + z) in GROUND
              for x in range(0, 144) for z in range(0, 126) for y in range(8, 95))
+floor = [list(map(int, l.split())) for l in (ROOT / "src/main/resources/data/mzcheckpoint/proto/petelgeuse_floor.txt").read_text().splitlines()]
+fill = {(x, y, z) for z in range(126) for x in range(144) for y in range(8, floor[z][x])}
+hollow = sum(world.block(ox + x, oy + y, oz + z) in AIR for x, y, z in fill)
+buried -= sum(world.block(ox + x, oy + y, oz + z) in GROUND for x, y, z in fill - mine)
+print(f"MONTANA relleno {len(fill)}  huecos restantes {hollow}")
+assert hollow < 100, "montana hueca"
 def top(x, z): return next(y for y in range(200, -64, -1) if world.block(x, y, z) in GROUND) - oy
 rows = [list(map(int, l.split())) for l in (ROOT / "src/main/resources/data/mzcheckpoint/proto/petelgeuse_edge.txt").read_text().splitlines()]
 gaps = [abs(top(ox + x, oz - 1) - rows[0][x]) for x in range(144)] + [abs(top(ox + x, oz + 126) - rows[1][x]) for x in range(144)] \

@@ -20,10 +20,12 @@ import net.minecraft.world.level.levelgen.Heightmap;
 final class TempleTerrain {
     private TempleTerrain() {}
     /** Edge ground heights, relative to the temple origin: north (z=0), south, west (x=0), east. */
-    private static final int[][] EDGE = load();
+    private static final int[][] EDGE = load("petelgeuse_edge");
+    /** Lowest exported block of each column [z][x]: the export kept only a few blocks under the surface, the rest was lost. */
+    private static final int[][] FLOOR = load("petelgeuse_floor");
 
-    private static int[][] load() {
-        try (var in = TempleTerrain.class.getResourceAsStream("/data/mzcheckpoint/proto/petelgeuse_edge.txt")) {
+    private static int[][] load(String name) {
+        try (var in = TempleTerrain.class.getResourceAsStream("/data/mzcheckpoint/proto/" + name + ".txt")) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8).lines()
                 .map(l -> Arrays.stream(l.split(" ")).mapToInt(Integer::parseInt).toArray()).toArray(int[][]::new);
         } catch (IOException e) { throw new UncheckedIOException(e); }
@@ -54,6 +56,8 @@ final class TempleTerrain {
                     Block block = y == target && target >= ProtoPlan.SEA_LEVEL - 1 ? Blocks.GRASS_BLOCK : y > target - 4 ? Blocks.DIRT : Blocks.STONE;
                     set(level, pos.set(x, y, z), block.defaultBlockState());
                 }
+                if (d == 0)   // solid mountain: everything between the ground and the exported shell
+                    for (int y = base + 1; y < origin[1] + FLOOR[rz][rx]; y++) set(level, pos.set(x, y, z), Blocks.STONE.defaultBlockState());
             }
     }
 

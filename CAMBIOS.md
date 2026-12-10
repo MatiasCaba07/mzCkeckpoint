@@ -727,3 +727,5 @@ Modificados: LifausService, LeviathanPart/Entity/Entities/Service. Borrados: Lif
 ## Templo enterrado y cortes de la plantilla — 2026-12-09
 - `TempleTerrain`: durante la generación despeja el terreno natural sobre el nivel del templo, rellena huecos y crea laderas de 48 bloques desde los bordes (`proto/petelgeuse_edge.txt`).
 - Solo afecta chunks nuevos. Puede recortar estructuras vanilla que caigan en esa zona.
+
+- Montaña del templo rellena de piedra bajo la cáscara exportada (`proto/petelgeuse_floor.txt`). Una cueva natural que hubiera ahí no está en los datos.
