@@ -29,3 +29,12 @@ p = R / "src/main/resources/data/mzcheckpoint/regions/regions.json"
 p.parent.mkdir(parents=True, exist_ok=True)
 p.write_text(json.dumps(out, separators=(",", ":")))
 print(p, [(g["name"], g["footprint"]) for g in out["groups"]])
+
+t = ["# G name dim w d | S id folder rx ry rz sx sy sz | P name ox oy oz sx sy sz"]
+for g in out["groups"]:
+    t.append("\t".join(["G", g["name"], g["dimension"], str(g["footprint"][0]), str(g["footprint"][1])]))
+    for s in g["structures"]:
+        t.append("\t".join(["S", s["id"], s["folder"], *map(str, s["rel"]), *map(str, s["size"])]))
+        for q in s["pieces"]:
+            t.append("\t".join(["P", q["name"], *map(str, q["offset"]), *map(str, q["size"])]))
+(p.parent / "regions.tsv").write_text("\n".join(t) + "\n")
