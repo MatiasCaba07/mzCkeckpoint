@@ -78,7 +78,8 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
-      - run: chmod +x ./gradlew && xvfb-run -a ./gradlew runClientGameTest --no-daemon --stacktrace
+      - timeout-minutes: 25
+        run: chmod +x ./gradlew && xvfb-run -a ./gradlew runClientGameTest --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         if: always()
         with:
