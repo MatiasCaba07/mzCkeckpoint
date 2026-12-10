@@ -80,28 +80,44 @@ public final class RegionPlanner {
         return null;
     }
 
-    /** Stretches that fail the road rule (same biomes, share and relief as before) or lie too far above or below the road level. */
-    static Set<String> omittedRoads(RegionData.Structure s, int ox, int oz, int level, Probe probe) {
+    /** Measurements of one road stretch; heights are natural ground minus the road level. Empty causes = it is placed. */
+    record Segment(String id, int pieces, List<String> causes, int allowedPct, int forbiddenPct, int p10, int med, int p90, Map<String, Integer> biomes) {}
+
+    static List<Segment> roadReport(RegionData.Structure s, int ox, int oz, int level, Probe probe) {
         RegionRules.Rule rule = RegionRules.RULES.get(s.id());
         Map<String, List<RegionData.Piece>> segments = new TreeMap<>();
         for (RegionData.Piece p : s.pieces()) segments.computeIfAbsent(p.segment(), k -> new ArrayList<>()).add(p);
-        Set<String> omitted = new TreeSet<>();
+        List<Segment> out = new ArrayList<>();
         for (var e : segments.entrySet()) {
             int total = 0, good = 0, bad = 0;
             List<Integer> hs = new ArrayList<>();
+            Map<String, Integer> biomes = new TreeMap<>();
             for (RegionData.Piece p : e.getValue()) for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) {
                 int x = ox + s.rx() + p.x() + i * (p.sx() - 1) / 2, z = oz + s.rz() + p.z() + k * (p.sz() - 1) / 2;
                 String b = probe.biome(x, z);
                 total++;
+                biomes.merge(b, 1, Integer::sum);
                 if (rule.allowed().contains(b)) good++;
                 if (RegionRules.forbidden(b)) bad++;
                 hs.add(probe.height(x, z));
             }
             Collections.sort(hs);
             int p10 = hs.get(hs.size() / 10), p90 = hs.get(hs.size() * 9 / 10), med = Math.max(hs.get(hs.size() / 2), SEA);
-            if (bad > total * 0.03 || good < total * rule.minFrac() || p90 - p10 > rule.maxRelief() || p10 < SEA - 4 || Math.abs(med - level) > ROAD_MAX_STEP)
-                omitted.add(e.getKey());
+            List<String> causes = new ArrayList<>();
+            if (bad > total * 0.03) causes.add("bioma_prohibido");
+            if (good < total * rule.minFrac()) causes.add("bioma_insuficiente");
+            if (p90 - p10 > rule.maxRelief()) causes.add("relieve");
+            if (p10 < SEA - 4) causes.add("bajo_el_agua");
+            if (Math.abs(med - level) > ROAD_MAX_STEP) causes.add("altura");
+            out.add(new Segment(e.getKey(), e.getValue().size(), causes, 100 * good / total, 100 * bad / total, p10 - level, med - level, p90 - level, biomes));
         }
+        return out;
+    }
+
+    /** Stretches that fail the road rule (same biomes, share and relief as before) or lie too far above or below the road level. */
+    static Set<String> omittedRoads(RegionData.Structure s, int ox, int oz, int level, Probe probe) {
+        Set<String> omitted = new TreeSet<>();
+        for (Segment g : roadReport(s, ox, oz, level, probe)) if (!g.causes().isEmpty()) omitted.add(g.id());
         return omitted;
     }
 

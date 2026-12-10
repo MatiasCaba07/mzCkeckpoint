@@ -69,6 +69,12 @@ public final class RegionLayout {
                     System.out.println("[mzcheckpoint] caminos de Augria, tramos colocados " + roads.size() + ": " + roads);
                     System.out.println("[mzcheckpoint] caminos de Augria, tramos omitidos " + pl.omitted().size() + ": " + pl.omitted());
                 }
+                if (Boolean.getBoolean("mzcheckpoint.diag")) for (RegionData.Group g : groups()) for (RegionData.Structure st : g.structures())
+                    if (st.id().equals("augria_roads") && placed.containsKey(g.name())) {
+                        var pl = placed.get(g.name());
+                        for (var seg : RegionPlanner.roadReport(st, pl.x(), pl.z(), pl.y().get(st.id()) + st.ground(), new LiveProbe(server.overworld())))
+                            System.out.println("[mzcheckpoint] diagnostico tramo " + seg);
+                    }
                 for (String u : unplaced) System.out.println("[mzcheckpoint] ADVERTENCIA: region " + u + " SIN SITIO valido en 1.500-10.000 bloques; no se genera");
                 if (Boolean.getBoolean("mzcheckpoint.diag")) for (RegionData.Group g : groups()) if (unplaced.contains(g.name()))
                     System.out.println("[mzcheckpoint] diagnostico " + RegionPlanner.diagnose(server.overworld().getSeed(), g, new LiveProbe(server.overworld()), RegionPlanner.ATTEMPTS));
