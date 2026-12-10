@@ -58,7 +58,7 @@ public final class LeviathanEntity extends Mob {
     private boolean clone, combatOn, finaleKill;
     private boolean cine; private net.minecraft.world.phys.Vec3 cineDir; private double cineSpeed;   // temporary cinematic stand-in: same model, scripted path, no AI/parts/damage
     private int stage = 4;     // 4 = phase 1 (100-60%), 5 = original + two clones (60-30%), 6 = held at 30% (next stage connects here)
-    private LeviathanCombat combat;
+    private EncounterDirector combat;
 
     public LeviathanEntity(EntityType<? extends Mob> type, Level level) {
         super(type, level);
@@ -104,7 +104,7 @@ public final class LeviathanEntity extends Mob {
             if (tickCount % 80 == 0 && level() instanceof ServerLevel sl) sl.sendParticles(net.minecraft.core.particles.ParticleTypes.DAMAGE_INDICATOR, getX(), getY() + 6, getZ(), 6, 6, 3, 14, 0.0);
         } else if (!level().isClientSide()) {
             if (home == null) home = blockPosition();
-            if (combatOn && combat == null) combat = new LeviathanCombat(this);   // also resumes after a reload
+            if (combatOn && combat == null) combat = new EncounterDirector(this);   // also resumes after a reload
             if (stage == 5 && !clone && combatOn) LeviathanClones.register(this);      // resumes stage 5 after a reload
             if (combat != null && level() instanceof ServerLevel sl) combat.tick(sl);
             steer();
@@ -172,8 +172,9 @@ public final class LeviathanEntity extends Mob {
         }
         if (combat != null) {                                              // stage 4: single health pool, server side
             if (combat.untouchable() || WhaleFinale.untouchable(this)) return false;
-            real = Math.min(real, getMaxHealth() * LeviathanCombat.MAX_HIT_FRACTION);        // no single hit takes more than 6% of the bar
-            float floor = getMaxHealth() * (stage == 4 ? LeviathanCombat.PHASE_1_FLOOR : stage == 5 ? LeviathanCombat.PHASE_2_FLOOR : LeviathanCombat.PHASE_3_FLOOR);   // stage 6 (wounded) stops at 20%: from there only the core of the interior lowers it
+            real *= combat.responseMultiplier();                                              // the response window after an attack: the whale is slow and exposed
+            real = Math.min(real, getMaxHealth() * EncounterDirector.MAX_HIT_FRACTION);        // no single hit takes more than 6% of the bar
+            float floor = getMaxHealth() * (stage == 4 ? EncounterDirector.PHASE_1_FLOOR : stage == 5 ? EncounterDirector.PHASE_2_FLOOR : EncounterDirector.PHASE_3_FLOOR);   // stage 6 (wounded) stops at 20%: from there only the core of the interior lowers it
             real = Math.min(real, getHealth() - floor);                                        // phase 1 ends exactly at 60%, phase 2 at 30% (and it stays there after)
             if (real <= 0F) return false;
             boolean r = super.hurtServer(level, source, real);
@@ -185,7 +186,7 @@ public final class LeviathanEntity extends Mob {
 
     // ------------------------------------------------------------------ stage 4 hooks
     /** Server: starts the phase-1 fight (boss bar, attacks, damage rules). Called when the appearance ends and by /zeroleviathan combat. */
-    public void startCombat() { combatOn = true; setInvulnerable(false); if (combat == null) combat = new LeviathanCombat(this); }
+    public void startCombat() { combatOn = true; setInvulnerable(false); if (combat == null) combat = new EncounterDirector(this); }
     /** Server: end of the fight (death / unload): hides the custom boss bar. */
     public void stopCombat(boolean defeated) { if (combat != null) combat.stop(defeated); }
     /** Server: turns this entity into a cinematic stand-in flying along {@code dir} at {@code v} blocks/tick (no collision, damage, zones or AI). */
@@ -213,10 +214,10 @@ public final class LeviathanEntity extends Mob {
         if (combat != null) combat.stop(false);
         combat = null; stage = 4; finaleKill = false; clone = false; cine = false; lastHitZone = -1; hitCooldown = 0;
         releaseMouth(); setReveal(1F); setHealth(getMaxHealth()); setInvulnerable(false); noPhysics = false;
-        if (combatOn) combat = new LeviathanCombat(this);
+        if (combatOn) combat = new EncounterDirector(this);
     }
     public boolean combatOn() { return combatOn; }
-    public LeviathanCombat.State combatState() { return combat == null ? LeviathanCombat.State.IDLE : combat.state(); }
+    public EncounterDirector.State combatState() { return combat == null ? EncounterDirector.State.IDLE : combat.state(); }
     LeviathanPart[] parts() { return parts; }
 
     /** Server: swept hit test of the REAL body (same slices and pose maths as the hit zones and the renderer), sampled along the last tick's movement, so what the player sees hitting is what hits.
@@ -245,7 +246,7 @@ public final class LeviathanEntity extends Mob {
     private void steer() {
         Vec3 pos = position();
         if (horizontalCollision || verticalCollision) blocked++; else blocked = Math.max(0, blocked - 1);
-        Vec3 forced = combat != null ? combat.target : null;
+        Vec3 forced = combat != null ? combat.s.target : null;
         if (forced != null) forced = LeviathanArena.clamp(forced, LeviathanArena.RADIUS);                       // never chase a target out of the arena
         if (combat != null && !isClone() && LeviathanArena.outside(pos, LeviathanArena.RADIUS + 30)) { Vec3 c = LeviathanArena.centre(); if (c != null) forced = new Vec3(c.x, Math.max(pos.y, c.y + 45), c.z); }   // strayed: come back
         noPhysics = (LeviathanArena.underTree(pos.x, pos.z) && pos.y < com.mzcheckpoint.map.MapTree.CROWN_TOP_Y + 12) || (combat != null && combat.ghost());   // ghost = low strike run: the belly skims the ground without bumping (blocked->climb would abort the hit)    // the foliage of the Great Tree does not stop the whale (it flew above Y207 before)
@@ -260,17 +261,17 @@ public final class LeviathanEntity extends Mob {
         int ax = Mth.floor(pos.x + dir[0] * 24.0), az = Mth.floor(pos.z + dir[2] * 24.0);
         if (level().hasChunkAt(new BlockPos(ax, 64, az))) {
             double ground = LeviathanArena.groundY(level(), ax, az);
-            ty = Math.max(ty, ground + (forced != null ? combat.clearance : LeviathanFlight.CLEARANCE));
+            ty = Math.max(ty, ground + (forced != null ? combat.s.clearance : LeviathanFlight.CLEARANCE));
         }
         double dx = tx - pos.x, dy = ty - pos.y, dz = tz - pos.z;
         float wantYaw = LeviathanFlight.yawTo(dx, dz);
-        float yaw = LeviathanFlight.approachAngle(getYRot(), wantYaw, combat != null && combat.yawStep > 0 ? combat.yawStep : LeviathanFlight.MAX_YAW_STEP);
-        float pMax = combat != null && combat.pitchMax > 0 ? combat.pitchMax : LeviathanFlight.MAX_PITCH, pStep = combat != null && combat.pitchStep > 0 ? combat.pitchStep : LeviathanFlight.MAX_PITCH_STEP;   // strike runs may dive steeper
+        float yaw = LeviathanFlight.approachAngle(getYRot(), wantYaw, combat != null && combat.s.yawStep > 0 ? combat.s.yawStep : LeviathanFlight.MAX_YAW_STEP);
+        float pMax = combat != null && combat.s.pitchMax > 0 ? combat.s.pitchMax : LeviathanFlight.MAX_PITCH, pStep = combat != null && combat.s.pitchStep > 0 ? combat.s.pitchStep : LeviathanFlight.MAX_PITCH_STEP;   // strike runs may dive steeper
         float wantPitch = Mth.clamp(LeviathanFlight.pitchTo(dx, dy, dz), -pMax, pMax);
         float pitch = LeviathanFlight.approach(getXRot(), wantPitch, pStep);
         float err = LeviathanFlight.wrap(wantYaw - yaw);
-        boolean cs = combat != null && combat.speed >= 0;
-        speed = LeviathanFlight.approach((float) speed, (float) (cs ? combat.speed : LeviathanFlight.targetSpeed(err)), (float) (cs && combat.accel > 0 ? combat.accel : LeviathanFlight.ACCEL));
+        boolean cs = combat != null && combat.s.speed >= 0;
+        speed = LeviathanFlight.approach((float) speed, (float) (cs ? combat.s.speed : LeviathanFlight.targetSpeed(err)), (float) (cs && combat.s.accel > 0 ? combat.s.accel : LeviathanFlight.ACCEL));
         double[] d = LeviathanFlight.direction(yaw, pitch);
         setYRot(yaw); setXRot(pitch);
         yBodyRot = yaw; yHeadRot = yaw;

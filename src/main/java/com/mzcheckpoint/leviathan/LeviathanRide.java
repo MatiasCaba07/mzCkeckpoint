@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Stage 6 (SERVER, authoritative): grab opportunities, per-player QTE and ride state machine, and the whale's unseating manoeuvres.
  * Per player: GRAB_QTE -> CLIMBING -> ON_BACK <-> BALANCE_QTE -> LOSING_BALANCE -> FALLING -> RECOVERING (entry removed). One entry per player = never two QTE at
- * once; ids are per QTE, so a press of one player can never complete another's. Whale side: the existing combat machine (LeviathanCombat) provides the
+ * once; ids are per QTE, so a press of one player can never complete another's. Whale side: the existing combat machine (EncounterDirector) provides the
  * opportunities (A: CHARGE pass at body height, B: LOW pass, a slow descending pass) and, while somebody is on the back, hands the steering to {@link #driving}.
  * Falling never kills: slow falling is applied until landing, no damage. Everything is dropped on death, disconnect, dimension change, whale loss or end of fight.
  * UNVERIFIED APIs: ServerGamePacketListenerImpl#resetFlyingTicks, MobEffectInstance(Holder,int,int,boolean,boolean,boolean), Entity#hurtMarked.
@@ -38,7 +38,7 @@ public final class LeviathanRide {
     private static final Map<UUID, Long> cooldown = new HashMap<>();
     private static MinecraftServer srv;
     private static int nextQte = 1;
-    /** The boss (set by LeviathanCombat every tick while it is in stage 6). */
+    /** The boss (set by EncounterDirector every tick while it is in stage 6). */
     static LeviathanEntity boss;
     // whale manoeuvre machine: 0 idle, 1 telegraph, 2 active
     private static int mState, mTimer = 100, mKind = -1, mAge;
@@ -172,9 +172,9 @@ public final class LeviathanRide {
         rides.clear(); cooldown.clear(); mState = 0; mTimer = 100; boss = null;
     }
 
-    // ------------------------------------------------------------------------------------------ whale manoeuvres (steering for LeviathanCombat while somebody rides)
+    // ------------------------------------------------------------------------------------------ whale manoeuvres (steering for EncounterDirector while somebody rides)
     /** @return true when the whale is busy with riders: its steering (target/speed/yaw step) is set here and no attack is chosen. */
-    static boolean driving(LeviathanCombat c) {
+    static boolean driving(EncounterDirector c) {
         LeviathanEntity w = c.whale();
         if (ridersOn(w) == 0) return false;
         c.abortForRide();
@@ -182,7 +182,7 @@ public final class LeviathanRide {
         Vec3 fw = new Vec3(f[0], 0, f[2]);
         int ground = w.level() instanceof ServerLevel sl ? (int) LeviathanArena.groundY(sl, w.getX(), w.getZ()) : (int) w.getY() - 40;
         double y = Math.max(w.getY(), ground + 35);
-        c.target = w.position().add(fw.scale(40)).add(0, y - w.getY(), 0); c.speed = 0.45; c.clearance = 12.0;
+        c.s.target = w.position().add(fw.scale(40)).add(0, y - w.getY(), 0); c.s.speed = 0.45; c.s.clearance = 12.0;
         if (mState == 0) { if (--mTimer <= 0) { int k = w.getRandom().nextInt(5); if (k == mKind) k = (k + 1) % 5; mKind = k; mState = 1; mAge = 0; } return true; }
         mAge++;
         if (mState == 1) {                                               // warning: sound + text, nobody is thrown yet
@@ -194,10 +194,10 @@ public final class LeviathanRide {
             return true;
         }
         switch (mKind) {                                                 // active manoeuvre (50 ticks)
-            case 0, 1 -> { double a = Math.toRadians(mKind == 0 ? 90 : -90); c.target = w.position().add(rot(fw, a).scale(40)).add(0, y - w.getY(), 0); c.yawStep = 4.0F; }
-            case 2 -> { c.target = new Vec3(w.getX() + fw.x * 20, Math.max(ground + 14, w.getY() - 35), w.getZ() + fw.z * 20); c.speed = 0.8; }
-            case 3 -> { c.target = new Vec3(w.getX() + fw.x * 20, w.getY() + 35, w.getZ() + fw.z * 20); c.speed = 0.5; }
-            default -> { double a = Math.toRadians(((mAge / 8) % 2 == 0) ? 60 : -60); c.target = w.position().add(rot(fw, a).scale(30)).add(0, y - w.getY(), 0); c.yawStep = 6.0F; }
+            case 0, 1 -> { double a = Math.toRadians(mKind == 0 ? 90 : -90); c.s.target = w.position().add(rot(fw, a).scale(40)).add(0, y - w.getY(), 0); c.s.yawStep = 4.0F; }
+            case 2 -> { c.s.target = new Vec3(w.getX() + fw.x * 20, Math.max(ground + 14, w.getY() - 35), w.getZ() + fw.z * 20); c.s.speed = 0.8; }
+            case 3 -> { c.s.target = new Vec3(w.getX() + fw.x * 20, w.getY() + 35, w.getZ() + fw.z * 20); c.s.speed = 0.5; }
+            default -> { double a = Math.toRadians(((mAge / 8) % 2 == 0) ? 60 : -60); c.s.target = w.position().add(rot(fw, a).scale(30)).add(0, y - w.getY(), 0); c.s.yawStep = 6.0F; }
         }
         if (mAge >= 50) { mState = 0; mTimer = 120 + w.getRandom().nextInt(80); }
         return true;

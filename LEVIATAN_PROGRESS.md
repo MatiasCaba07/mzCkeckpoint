@@ -211,3 +211,11 @@ Ver CAMBIOS.md. Pendiente/limitaciones: la sombra son particulas de humo (no una
 ## Correccion cinematica etapas 3 y 5 (2026-12-04) - sin compilar ni probar en juego. Ver CAMBIOS.md.
 
 ## ETAPA 6 (2026-12-04) - codigo escrito, NO compilado, NO probado en juego. Ver CAMBIOS.md. Etapa 7 NO iniciada.
+
+## REWORK CINEMATOGRÁFICO — ETAPA 1: director modular (2026-12-10)
+**Hecho:** `LeviathanCombat` se eliminó y lo reemplaza una arquitectura nueva. Backup previo: rama `backup/pre-ballena-rework-901ba36`.
+- **Puro (probado, `FightSim`, 31 comprobaciones):** `fight/AttackDef` (tiempos por etapa, ventana de respuesta, pesos por rol y fase), `fight/AttackPlanner` (elección ponderada con memoria; si la memoria no deja opción —fase 2, único ataque— se ignora), `fight/EncounterState` + `EncounterStore` (estado persistente con CRC-32, escritura atómica, respaldo `.bak`, `*.corrupt-N`; un estado corrupto nunca bloquea la pelea: el dueño real de fase y vida sigue siendo la entidad).
+- **Servidor (NO compilado aquí, ver CI):** `EncounterDirector` (máquina APPROACH → TELEGRAPH → EXECUTE → CONSEQUENCE → RECOVERY; ventana de respuesta dentro de RECOVERY con daño ×1,25 vía `responseMultiplier()`), `AttackLogic` (qué hace cada ataque), `Attacks` (registro), `Steer` (salida de dirección de un tick). El estado se guarda en `<mundo>/mzcheckpoint/leviathan/encounter.txt`.
+- **Paridad:** los 5 ataques antiguos (embestida, mordida, pasada, pasada baja, rayo del cielo) se portaron 1:1 con sus números medidos; la única diferencia de comportamiento es la ventana de respuesta (+25 % de daño al recibir tras el ataque). Se reemplazan en la etapa 2.
+- Reconectado: `LeviathanEntity`, `LeviathanClones`, `LeviathanRide`, `WhaleFinale.steer`, `LeviathanService`.
+**Pendiente (honesto):** compilación real (CI), prueba en Minecraft, y todo el contenido nuevo: etapa 2 (aparición, ataques nuevos, Rayo del Cuerno), 3 (niebla/clones), 4 (ojo), 5 (interior «El Estómago»), 6 (final con `MapTreeFall.start`).

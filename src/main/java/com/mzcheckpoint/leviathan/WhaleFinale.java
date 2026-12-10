@@ -189,25 +189,25 @@ public final class WhaleFinale implements ModInitializer {
     }
 
     /** Steering of the held whale (fills the same fields the combat attacks use). */
-    static void steer(LeviathanCombat c, ServerLevel sl, LeviathanEntity w) {
-        c.clearance = 10.0; c.yawStep = 1.4F;
+    static void steer(EncounterDirector c, ServerLevel sl, LeviathanEntity w) {
+        c.s.clearance = 10.0; c.s.yawStep = 1.4F;
         ServerPlayer p = nearest(sl, w);
         Vec3 axis = new Vec3(axisX() + 0.5, 0, axisZ() + 0.5);
         double top = treeTopY() + 45;
         switch (st.step()) {
             case EYE -> {
-                if (age < EYE_OPEN || p == null) { c.target = p == null ? w.position() : p.position().add(Math.cos(age * 0.02) * 70, 45, Math.sin(age * 0.02) * 70); c.speed = LeviathanFlight.CRUISE; }
-                else { c.target = p.position().add(0, 5.5, 0); c.speed = 0.22; c.clearance = 3.0; }          // slow low pass: the head hangs within a jump of the player
+                if (age < EYE_OPEN || p == null) { c.s.target = p == null ? w.position() : p.position().add(Math.cos(age * 0.02) * 70, 45, Math.sin(age * 0.02) * 70); c.s.speed = LeviathanFlight.CRUISE; }
+                else { c.s.target = p.position().add(0, 5.5, 0); c.s.speed = 0.22; c.s.clearance = 3.0; }          // slow low pass: the head hangs within a jump of the player
             }
-            case EYE_HIT -> { if (age < 40) { c.target = w.position(); c.speed = 0.02; c.yawStep = 0.1F; }                     // hovers still while the shot travels (the camera of the impact shot is fixed)
-                else { c.target = w.position().add(Math.sin(age * 0.5) * 30, 18, Math.cos(age * 0.5) * 30); c.speed = 0.5; c.yawStep = 9.0F; } }
+            case EYE_HIT -> { if (age < 40) { c.s.target = w.position(); c.s.speed = 0.02; c.s.yawStep = 0.1F; }                     // hovers still while the shot travels (the camera of the impact shot is fixed)
+                else { c.s.target = w.position().add(Math.sin(age * 0.5) * 30, 18, Math.cos(age * 0.5) * 30); c.s.speed = 0.5; c.s.yawStep = 9.0F; } }
             case ENTRY -> {                                                              // descends onto the player: the HEAD (not the centre) arrives at the player
-                if (p == null) { c.target = w.position(); c.speed = 0.1; break; }
+                if (p == null) { c.s.target = w.position(); c.s.speed = 0.1; break; }
                 Vec3 off = eyeWorld(w).subtract(w.position()); Vec3 t = p.position().subtract(off.x, 0, off.z).add(0, 5, 0);
-                double dd = w.position().distanceTo(t); c.target = t; c.speed = dd > 30 ? 0.4 : Math.max(0.05, dd * 0.012); c.clearance = 3.0; c.yawStep = 2.0F; }
-            case EXIT -> { c.target = new Vec3(axis.x + 45, treeBaseY() + 45, axis.z); c.speed = 0.25; c.clearance = 8.0; }                // low over the arena: players are thrown out close to the ground
-            case FALL -> { c.target = new Vec3(axis.x, MapTree.CROWN_TOP_Y + 16, axis.z); c.speed = 0.15; }
-            default -> { double a = w.tickCount * 0.004; c.target = new Vec3(axis.x + Math.cos(a) * 55, top, axis.z + Math.sin(a) * 55); c.speed = 0.3; }
+                double dd = w.position().distanceTo(t); c.s.target = t; c.s.speed = dd > 30 ? 0.4 : Math.max(0.05, dd * 0.012); c.s.clearance = 3.0; c.s.yawStep = 2.0F; }
+            case EXIT -> { c.s.target = new Vec3(axis.x + 45, treeBaseY() + 45, axis.z); c.s.speed = 0.25; c.s.clearance = 8.0; }                // low over the arena: players are thrown out close to the ground
+            case FALL -> { c.s.target = new Vec3(axis.x, MapTree.CROWN_TOP_Y + 16, axis.z); c.s.speed = 0.15; }
+            default -> { double a = w.tickCount * 0.004; c.s.target = new Vec3(axis.x + Math.cos(a) * 55, top, axis.z + Math.sin(a) * 55); c.s.speed = 0.3; }
         }
     }
 

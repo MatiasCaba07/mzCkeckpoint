@@ -1,0 +1,323 @@
+package com.mzcheckpoint.leviathan;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+import com.mzcheckpoint.leviathan.Attacks.Entry;
+import com.mzcheckpoint.leviathan.fight.AttackPlanner;
+import com.mzcheckpoint.leviathan.fight.EncounterState;
+import com.mzcheckpoint.leviathan.fight.EncounterStore;
+import com.mzcheckpoint.leviathan.fight.Role;
+
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * SERVER ONLY. The encounter director of ONE whale (the original or a clone): it replaces the old LeviathanCombat. It owns the stage machine of every attack
+ * (APPROACH -> TELEGRAPH -> EXECUTE -> CONSEQUENCE -> RECOVERY, the response window lives inside RECOVERY), the choice of attacks (pure {@link AttackPlanner}, data in
+ * {@link Attacks}), the boss bar, the damage rules and the phase transitions. What an attack does is an {@link AttackLogic}; the entity only reads {@link #s} to steer.
+ * One attack at a time per whale (and never two whales telegraphing at once: {@link LeviathanClones#canStart}). Damage to players comes from the real body zones.
+ * The attack memory and the phase are persisted in {@link EncounterStore} (the entity still owns stage + health, which are authoritative).
+ * UNVERIFIED APIs (no Minecraft jars here): LightningBolt#setVisualOnly, EntityType#create(Level, EntitySpawnReason), ServerLevel#sendParticles, Entity#hurtMarked, DamageSources#mobAttack/magic, LevelResource.ROOT.
+ */
+public final class EncounterDirector {
+    public enum State { IDLE, FLYING, APPROACH, TELEGRAPH, ATTACK, CONSEQUENCE, RECOVERY, DAMAGED, TRANSITION, DEFEATED }
+
+    /** Called once, on the server, when the whale reaches 60% and the transition has finished (LeviathanClones.begin). */
+    public static Consumer<LeviathanEntity> PHASE_1_END = e -> { };
+    /** At 30% (the clones retire first; WhaleFinale.beginEye). */
+    public static Consumer<LeviathanEntity> PHASE_2_END = e -> { };
+    /** At 20% (swallowed: WhaleFinale.beginInside). */
+    public static Consumer<LeviathanEntity> PHASE_3_END = e -> { };
+    public static final float PHASE_1_FLOOR = 0.60F, PHASE_2_FLOOR = 0.30F, PHASE_3_FLOOR = 0.20F, MAX_HIT_FRACTION = 0.06F;
+
+    final LeviathanEntity w;
+    final Steer s = new Steer();
+    /** Shared with the attack logics (same package): the locked aim, the run direction and who this attack already hurt. */
+    Vec3 dir = Vec3.ZERO, lock = Vec3.ZERO;
+    final Set<UUID> hit = new HashSet<>();
+
+    private State state = State.FLYING;
+    private Entry cur;
+    private final AttackPlanner.Memory memory = new AttackPlanner.Memory();
+    private final EncounterState persisted = new EncounterState();
+    private boolean loaded;
+    private int timer = 120, age, damagedTicks, hurtSoundCd;
+    private final Set<UUID> barPlayers = new HashSet<>();      // who currently has the custom bar (drawn by client.leviathan.LeviathanBarClient)
+    private float lastSent = -1F;
+
+    EncounterDirector(LeviathanEntity w) { this.w = w; }
+
+    LeviathanEntity whale() { return w; }
+    /** A rider boarded: whatever attack was running ends safely; the manoeuvres of LeviathanRide steer the whale. */
+    void abortForRide() { if (state != State.FLYING && state != State.TRANSITION) { cur = null; hit.clear(); w.releaseMouth(); state = State.FLYING; age = 0; } timer = Math.max(timer, 60); }
+
+    /** True during a charge/bite strike run: the body skims the ground to really cross the player's height (see LeviathanEntity#steer). */
+    boolean ghost() { return state == State.ATTACK && cur != null && cur.logic().ghost(); }
+    /** Wounded original (stage 6+): faster, shorter telegraphs, shorter recovery. */
+    boolean aggr() { return !w.isClone() && w.stage() >= 6; }
+    boolean orig2() { return !w.isClone() && w.stage() == 5; }
+    /** 1-based phase of the fight (stage 4 -> 1 ... stage 8 -> 5). */
+    private int phase() { return Math.max(1, Math.min(5, w.stage() - 3)); }
+    private Role role() { if (!w.isClone()) return Role.ORIGINAL; return LeviathanClones.indexOf(w) == 0 ? Role.CLONE_A : Role.CLONE_B; }
+
+    public State state() { return damagedTicks > 0 && (state == State.FLYING || state == State.RECOVERY) ? State.DAMAGED : state; }
+    public boolean untouchable() { return state == State.TRANSITION || state == State.DEFEATED || w.stage() >= 7; }
+    /** Damage multiplier while the player has the response window of the last attack (the whale is slow and exposed). */
+    float responseMultiplier() { return state == State.RECOVERY && cur != null && cur.def().inWindow(age) ? (float) cur.def().windowBonus : 1F; }
+
+    void stop(boolean defeated) { hideBar(); if (defeated) state = State.DEFEATED; w.releaseMouth(); }
+
+    // ------------------------------------------------------------------------------------------ events from the entity
+    void onHurt(ServerLevel sl, boolean reachedFloor) {
+        damagedTicks = 12;
+        updateBar(sl, true);                                                  // immediate, so the bar reacts to the hit
+        if (hurtSoundCd <= 0) { hurtSoundCd = 25; snd(sl, SoundEvents.ENDER_DRAGON_HURT, 4.0F, 0.6F); }
+        if (reachedFloor && !w.isClone() && state != State.TRANSITION) { state = State.TRANSITION; age = 0; cur = null; hit.clear(); }
+    }
+
+    // ------------------------------------------------------------------------------------------ tick
+    void tick(ServerLevel sl) {
+        age++;
+        if (damagedTicks > 0) damagedTicks--;
+        if (hurtSoundCd > 0) hurtSoundCd--;
+        s.reset();
+        if (!loaded) { loaded = true; if (!w.isClone()) loadState(sl); }
+        if (w.tickCount % 10 == 0 && !w.isClone()) updateBar(sl, false);                      // sends only on change, plus a 3 s heartbeat (covers reconnects/dimension changes)
+        if (state == State.DEFEATED) return;
+        if (state == State.TRANSITION) { transition(sl); return; }
+        if (!w.isClone() && w.stage() < 7 && state != State.TRANSITION) {      // restart/reload exactly at a floor: the transition would never fire (damage is clamped to 0) -> fire it now
+            float floor = w.getMaxHealth() * (w.stage() == 4 ? PHASE_1_FLOOR : w.stage() == 5 ? PHASE_2_FLOOR : PHASE_3_FLOOR);
+            if (w.getHealth() <= floor + 0.01F && !(w.stage() == 6 && WhaleFinale.holds(w))) { state = State.TRANSITION; age = 0; cur = null; hit.clear(); return; }
+        }
+        if (WhaleFinale.holds(w)) { LeviathanRide.clearAll(); WhaleFinale.steer(this, sl, w); return; }     // finale steps drive the whale (no attacks, no riders)
+        if (w.isClone()) {                                                    // clones: only exist while the original fights; show the original's wounds, never own health
+            if (!LeviathanClones.owns(w)) { w.discard(); return; }
+            var o = LeviathanClones.original();
+            if (o != null && w.tickCount % 20 == 0) w.setHealth(Math.min(w.getMaxHealth(), o.getHealth()));
+            if (!LeviathanClones.attacksEnabled()) return;
+            if (LeviathanRide.driving(this)) return;                          // a player is on this clone: it performs the unseating manoeuvres
+        } else if (w.stage() >= 6) {                                          // stage 6: single whale, more aggressive; riders on the back take over the steering
+            LeviathanRide.boss = w;
+            if (LeviathanRide.driving(this)) return;
+        }
+        ServerPlayer p = nearestTarget(sl);
+        if (p == null || !p.level().equals(sl)) { if (state != State.FLYING) endAttack(sl); return; }
+        switch (state) {
+            case FLYING -> flying(sl, p);
+            case APPROACH -> approach(p);
+            case TELEGRAPH -> telegraph(sl, p);
+            case ATTACK -> attack(sl, p);
+            case CONSEQUENCE -> consequence(sl, p);
+            case RECOVERY -> recovery(sl, p);
+            default -> { }
+        }
+    }
+
+    private void go(State st) { state = st; age = 0; }
+
+    private void flying(ServerLevel sl, ServerPlayer p) {
+        if (orig2()) {                                                        // original: slow high orbit above the mist, lost from sight
+            double a = w.tickCount * 0.006;
+            s.target = p.position().add(Math.cos(a) * 60, 55, Math.sin(a) * 60); s.speed = LeviathanFlight.CRUISE; s.yawStep = 1.0F;
+        }
+        if (orig2() && !LeviathanClones.attacksEnabled()) return;           // stage-5 entrance cinematic still running
+        if (--timer > 0) return;
+        if (!LeviathanClones.canStart(w)) { timer = 20; return; }              // never two telegraphed/active attacks from different whales at once
+        if (!LeviathanArena.exposed(sl, p.blockPosition())) { timer = 40; return; }         // covered player: nothing here could be dodged, wait
+        cur = choose(p);
+        if (cur == null) { timer = 40; return; }
+        double a = w.getRandom().nextDouble() * Math.PI * 2;
+        dir = new Vec3(Math.cos(a), 0, Math.sin(a));
+        hit.clear();
+        go(State.APPROACH);
+    }
+
+    private Entry choose(ServerPlayer p) {
+        double dist = Math.hypot(w.getX() - p.getX(), w.getZ() - p.getZ());
+        var sit = new AttackPlanner.Situation(phase(), role(), dist, p.getY() - w.getY());
+        var def = AttackPlanner.pick(Attacks.DEFS, sit, memory, new java.util.Random(w.getRandom().nextLong()));
+        return def == null ? null : Attacks.ENTRIES.get(def.id);
+    }
+
+    private void approach(ServerPlayer p) {
+        Vec3 st = p.position().subtract(dir.scale(cur.logic().approachDist())).add(0, cur.logic().approachHeight() + (orig2() ? 23 : 0), 0);
+        s.target = st;
+        if (w.position().distanceTo(st) < 14.0 || age > cur.def().approachMax) go(State.TELEGRAPH);
+    }
+
+    private void telegraph(ServerLevel sl, ServerPlayer p) {
+        int len = cur.def().telegraphLen(aggr());
+        if (age < len - 15) {                                                 // the aim is frozen for the last 15 ticks (fair dodge)
+            lock = p.position();
+            Vec3 dd = lock.subtract(w.position()); dd = new Vec3(dd.x, 0, dd.z); if (dd.lengthSqr() > 1.0) dir = dd.normalize();
+        }
+        cur.logic().telegraph(this, sl, p, age, len);
+        if (age >= len) go(State.ATTACK);
+    }
+
+    private void attack(ServerLevel sl, ServerPlayer p) {
+        if (age == 1) {
+            Vec3 d = lock.subtract(w.position()); dir = new Vec3(d.x, 0, d.z); dir = dir.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : dir.normalize();
+            cur.logic().begin(this, sl);
+        }
+        if (cur.logic().execute(this, sl, p, age)) go(cur.def().consequence > 0 ? State.CONSEQUENCE : State.RECOVERY);
+    }
+
+    private void consequence(ServerLevel sl, ServerPlayer p) {
+        cur.logic().consequence(this, sl, p, age);
+        if (age >= cur.def().consequence) go(State.RECOVERY);
+    }
+
+    private void recovery(ServerLevel sl, ServerPlayer p) {
+        w.releaseMouth();
+        cur.logic().recovery(this, p);
+        if (age >= cur.def().recoveryLen(aggr())) endAttack(sl);
+    }
+
+    /** Default recovery: it climbs away slowly (the counter-attack window). */
+    void climbAway(ServerPlayer p) {
+        Vec3 f = new Vec3(dir.x, 0, dir.z);
+        s.target = w.position().add(f.scale(60)).add(0, Math.max(0, p.getY() + 22 - w.getY()), 0); s.speed = LeviathanFlight.CRUISE; s.accel = 0.01;
+    }
+
+    private void endAttack(ServerLevel sl) {
+        if (cur != null) memory.remember(cur.def().id);
+        cur = null; hit.clear(); w.releaseMouth();
+        timer = orig2() ? 200 + w.getRandom().nextInt(120) : (!w.isClone() && w.stage() >= 6) ? 60 + w.getRandom().nextInt(50) : w.isClone() ? 90 + w.getRandom().nextInt(70) : 70 + w.getRandom().nextInt(60);
+        go(State.FLYING);
+        saveState(sl);
+    }
+
+    // ------------------------------------------------------------------------------------------ persistence (attack memory + bookkeeping; the entity owns phase and health)
+    private java.nio.file.Path storeDir(ServerLevel sl) { return sl.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("mzcheckpoint").resolve("leviathan"); }
+
+    private void loadState(ServerLevel sl) {
+        EncounterStore.Loaded l = EncounterStore.load(storeDir(sl));
+        if (l.status() == EncounterStore.Status.CORRUPT) System.out.println("[mzcheckpoint] director: encounter.txt corrupto, se usa estado nuevo (copia conservada como *.corrupt-N)");
+        if (l.state().original() != null && l.state().original().equals(w.getUUID())) memory.restore(l.state().last(), l.state().last2());   // same whale (a reload): keep its rhythm; a different/new whale starts clean
+        persisted.setOriginal(w.getUUID());
+        persisted.setPhase(phase());
+    }
+
+    private void saveState(ServerLevel sl) {
+        if (w.isClone() || !loaded) return;
+        try {
+            persisted.setPhase(phase()); persisted.setOriginal(w.getUUID()); persisted.setMemory(memory.last(), memory.last2());
+            EncounterStore.save(storeDir(sl), persisted);
+        } catch (java.io.IOException | RuntimeException e) { System.out.println("[mzcheckpoint] director: no se pudo guardar el estado: " + e); }
+    }
+
+    // ------------------------------------------------------------------------------------------ strike geometry
+    double strikeAhead(Vec3 pos, double off) { return (lock.x - dir.x * off - pos.x) * dir.x + (lock.z - dir.z * off - pos.z) * dir.z; }
+    /** Strike profile: home on the (shifted) lock point while it is more than 12 blocks ahead, then run on through at the same level. */
+    Vec3 strikeAim(double ahead, double run, double off) {
+        double ax = lock.x - dir.x * off, az = lock.z - dir.z * off;
+        return ahead > 12 ? new Vec3(ax, lock.y - 0.4, az) : new Vec3(ax + dir.x * run, lock.y - 0.4, az + dir.z * run);
+    }
+
+    // ------------------------------------------------------------------------------------------ beam (provisional sky strike)
+    void strike(ServerLevel sl) {
+        double gy = LeviathanArena.groundY(sl, lock.x, lock.z);
+        LightningBolt lb = EntityType.LIGHTNING_BOLT.create(sl, EntitySpawnReason.TRIGGERED);
+        if (lb != null) { lb.setPos(lock.x, gy, lock.z); lb.setVisualOnly(true); sl.addFreshEntity(lb); }   // visual only: no fire, no vanilla damage
+        sl.sendParticles(ParticleTypes.END_ROD, lock.x, gy + 1, lock.z, 40, 2.5, 3.0, 2.5, 0.2);
+        for (ServerPlayer q : sl.players()) {
+            if (q.isCreative() || q.isSpectator() || !q.isAlive() || LeviathanRide.isRiding(q.getUUID())) continue;
+            if (Math.hypot(q.getX() - lock.x, q.getZ() - lock.z) <= 5.0 && Math.abs(q.getY() - gy) < 12) q.hurtServer(sl, sl.damageSources().magic(), 18.0F);
+        }
+        w.forceMouth(0F);
+    }
+
+    /** Danger lane on the ground (two rows of particles, 18 blocks apart: the fins reach +-8.6) along the charge/pass direction through the locked aim point. */
+    void lane(ServerLevel sl, Vec3 c, Vec3 d, int ahead, int behind) {
+        Vec3 rt = new Vec3(-d.z, 0, d.x);
+        for (int st = -behind; st <= ahead; st += 6)
+            for (int side = -1; side <= 1; side += 2) {
+                double x = c.x + d.x * st + rt.x * 9 * side, z = c.z + d.z * st + rt.z * 9 * side;
+                double gy = LeviathanArena.groundY(sl, x, z) + 0.3;
+                sl.sendParticles(ParticleTypes.END_ROD, x, gy, z, 1, 0, 0.1, 0, 0.0);
+            }
+    }
+
+    void ring(ServerLevel sl, Vec3 c, double r, int n) {
+        double gy = LeviathanArena.groundY(sl, c.x, c.z) + 0.3;
+        for (int i = 0; i < n; i++) {
+            double a = Math.PI * 2 * i / n;
+            sl.sendParticles(ParticleTypes.END_ROD, c.x + Math.cos(a) * r, gy, c.z + Math.sin(a) * r, 1, 0, 0.1, 0, 0.0);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------ damage to players (from the real zones)
+    void damagePlayers(ServerLevel sl, boolean headOnly, float dmg, double kb) {
+        for (ServerPlayer q : sl.players()) {
+            if (!q.isAlive() || q.isSpectator() || q.isCreative() || hit.contains(q.getUUID()) || LeviathanRide.isRiding(q.getUUID())) continue;     // riders are on the whale itself
+            if (q.distanceToSqr(w) > 90.0 * 90.0) continue;
+            if (!w.sweptHit(q.getBoundingBox().inflate(0.6, 0.4, 0.6), headOnly)) continue;          // the real body along the last tick's path (same maths as renderer and zones)
+            hit.add(q.getUUID());
+            q.hurtServer(sl, sl.damageSources().mobAttack(w), dmg);
+            Vec3 push = q.position().subtract(w.position()); push = new Vec3(push.x, 0, push.z); push = push.lengthSqr() < 1.0E-4 ? dir : push.normalize();
+            q.setDeltaMovement(q.getDeltaMovement().add(push.x * kb, 0.45, push.z * kb)); q.hurtMarked = true;
+            sl.sendParticles(ParticleTypes.EXPLOSION, q.getX(), q.getY() + 1, q.getZ(), 1, 0, 0, 0, 0);
+            sl.playSound(null, q.getX(), q.getY(), q.getZ(), SoundEvents.ENDER_DRAGON_HURT, SoundSource.HOSTILE, 2.0F, 0.7F);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------ transition at 60 / 30 / 20 %
+    private void transition(ServerLevel sl) {
+        Vec3 f = new Vec3(LeviathanFlight.direction(w.getYRot(), 0F)[0], 0, LeviathanFlight.direction(w.getYRot(), 0F)[2]);
+        s.target = w.position().add(f.scale(60)).add(0, 25, 0); s.speed = 0.2; s.yawStep = 0.6F;
+        if (age == 1) { w.forceMouth(1F); snd(sl, SoundEvents.ENDER_DRAGON_GROWL, 10.0F, 0.4F); }
+        if (age == 60) w.forceMouth(0F);
+        if (age >= 100) {                                                     // consistent end state: flying, then the next phase takes over
+            w.releaseMouth(); state = State.FLYING; timer = 150; cur = null;
+            if (w.stage() == 4) { w.setStage(5); saveState(sl); PHASE_1_END.accept(w); }                // 60%: stage 5 (LeviathanClones.begin)
+            else if (w.stage() == 5) { w.setStage(6); saveState(sl); LeviathanClones.retire(); PHASE_2_END.accept(w); }    // 30%: eye-strike cinematic (WhaleFinale.beginEye), then the wounded whale
+            else if (w.stage() == 6) { w.setStage(7); saveState(sl); PHASE_3_END.accept(w); }                              // 20%: swallowed, interior (WhaleFinale.beginInside)
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------ helpers
+    private ServerPlayer nearestTarget(ServerLevel sl) {
+        ServerPlayer best = null; double bd = 96.0 * 96.0;
+        for (ServerPlayer p : sl.players()) { if (!p.isAlive() || p.isSpectator()) continue; double d = p.distanceToSqr(w); if (d < bd) { bd = d; best = p; } }
+        return best;
+    }
+
+    /** Sends the real health (0..1) to the participants (or anybody within 96 blocks of the fight). Not every tick: on change, on force, and every 60 ticks. */
+    private void updateBar(ServerLevel sl, boolean force) {
+        float prog = Math.max(0F, Math.min(1F, w.getHealth() / w.getMaxHealth()));
+        boolean changed = force || Math.abs(prog - lastSent) > 0.0005F, beat = w.tickCount % 60 == 0;
+        if (!changed && !beat) return;
+        lastSent = prog;
+        for (ServerPlayer p : sl.players()) {
+            boolean eligible = p.isAlive() && (isParticipant(p) || p.distanceToSqr(w) < 96.0 * 96.0);
+            if (eligible) { barPlayers.add(p.getUUID()); send(p, new LeviathanBarPayload(prog, true)); }
+            else if (barPlayers.remove(p.getUUID())) send(p, new LeviathanBarPayload(prog, false));
+        }
+    }
+
+    private static boolean isParticipant(ServerPlayer p) { return com.mzcheckpoint.lifaus.LifausService.isParticipant(p.getUUID()); }
+
+    private void hideBar() {
+        if (w.level() instanceof ServerLevel sl0)
+            for (UUID id : barPlayers) { ServerPlayer p = sl0.getServer().getPlayerList().getPlayer(id); if (p != null) send(p, new LeviathanBarPayload(0F, false)); }
+        barPlayers.clear(); lastSent = -1F;
+    }
+
+    private static void send(ServerPlayer p, LeviathanBarPayload pl) {
+        if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(p, LeviathanBarPayload.TYPE)) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, pl);
+    }
+
+    void snd(ServerLevel sl, SoundEvent e, float vol, float pitch) { sl.playSound(null, w.getX(), w.getY(), w.getZ(), e, SoundSource.HOSTILE, vol, pitch); }
+}

@@ -75,7 +75,7 @@ public final class LeviathanClones {
     /** The original left the world (unload / death): a later reload may start stage 5 again. */
     static void forget() { begunFor = null; }
     public static boolean owns(LeviathanEntity e) { return active && clones.contains(e); }
-    public static boolean attacksEnabled() { var o = original(); return o != null && !retire && o.stage() == 5 && o.combatState() != LeviathanCombat.State.TRANSITION && t >= READY_T; }
+    public static boolean attacksEnabled() { var o = original(); return o != null && !retire && o.stage() == 5 && o.combatState() != EncounterDirector.State.TRANSITION && t >= READY_T; }
     public static void dip() { }   // fog is constant (70%): kept so callers need no change
     static void retire() { retire = true; retireT = 0; }
     static boolean retiring() { return active && retire; }
@@ -89,7 +89,7 @@ public final class LeviathanClones {
         for (LeviathanEntity c : clones) if (c != e && busy(c)) return false;
         return true;
     }
-    private static boolean busy(LeviathanEntity x) { var s = x.combatState(); return s == LeviathanCombat.State.TELEGRAPH || s == LeviathanCombat.State.ATTACK; }
+    private static boolean busy(LeviathanEntity x) { var s = x.combatState(); return s == EncounterDirector.State.TELEGRAPH || s == EncounterDirector.State.ATTACK || s == EncounterDirector.State.CONSEQUENCE; }
 
     /** Fight over / interrupted: clones and stand-ins removed, players unfrozen, nothing keeps running. */
     public static void clear() {

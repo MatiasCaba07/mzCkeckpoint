@@ -36,9 +36,9 @@ public final class LeviathanService implements ModInitializer {
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(srv -> LeviathanPart.flushDeferred());
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(LeviathanIntro::tick);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(LeviathanClones::tick);
-        LeviathanCombat.PHASE_1_END = LeviathanClones::begin;
-        LeviathanCombat.PHASE_2_END = WhaleFinale::beginEye;
-        LeviathanCombat.PHASE_3_END = WhaleFinale::beginInside;
+        EncounterDirector.PHASE_1_END = LeviathanClones::begin;
+        EncounterDirector.PHASE_2_END = WhaleFinale::beginEye;
+        EncounterDirector.PHASE_3_END = WhaleFinale::beginInside;
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(RidePackets.State.TYPE, RidePackets.State.CODEC);
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(RidePackets.Qte.TYPE, RidePackets.Qte.CODEC);
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playC2S().register(RidePackets.Press.TYPE, RidePackets.Press.CODEC);
