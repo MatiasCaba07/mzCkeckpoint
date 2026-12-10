@@ -121,6 +121,30 @@ public final class RegionPlanner {
         return omitted;
     }
 
+    /** Diagnostic only: up to max distinct sites (256+ apart) that pass the current core rules, in the order place() tries them. */
+    static void reportSites(long seed, RegionData.Group g, Probe probe, int max, long budgetMs) {
+        long end = System.currentTimeMillis() + budgetMs;
+        var core = g.structures().stream().filter(s -> !s.id().equals(ROADS)).toList();
+        var roads = g.structures().stream().filter(s -> s.id().equals(ROADS)).findFirst().orElseThrow();
+        var ref = core.stream().filter(s -> s.id().equals(ROADS_REFERENCE)).findFirst().orElseThrow();
+        List<int[]> guided = guided(seed, g, probe), found = new ArrayList<>();
+        int m = 0;
+        for (; m < guided.size() + ATTEMPTS && found.size() < max && System.currentTimeMillis() < end; m++) {
+            int[] o = m < guided.size() ? guided.get(m) : candidate(seed, g, m - guided.size());
+            if (!inRing(o[0], o[1], g.w(), g.d()) || found.stream().anyMatch(f -> Math.hypot(f[0] - o[0], f[1] - o[1]) < 256)) continue;
+            Integer capital = fit(ref, o[0], o[1], probe);
+            if (capital == null || core.stream().anyMatch(s -> s != ref && fit(s, o[0], o[1], probe) == null)) continue;
+            found.add(o);
+            var report = roadReport(roads, o[0], o[1], capital + roads.ry() - ref.ry() + roads.ground(), probe);
+            StringBuilder out = new StringBuilder();
+            for (Segment t : report) if (!t.causes().isEmpty())
+                out.append(' ').append(t.id()).append(':').append(String.join("+", t.causes()));
+            System.out.println("[mzcheckpoint] SITIO " + found.size() + " x=" + o[0] + " z=" + o[1] + " validos=" + report.stream().filter(t -> t.causes().isEmpty()).count()
+                + "/" + report.size() + " omitidos=" + out);
+        }
+        System.out.println("[mzcheckpoint] FIN sitios=" + found.size() + " candidatos_revisados=" + m + " de " + (guided.size() + ATTEMPTS));
+    }
+
     /** Structure whose position is searched directly on the biome map, with the biome wanted there (outside it, for the port: its shore). */
     private record Anchor(String structure, String biome, int step, boolean beside) {}
     private static final Map<String, Anchor> ANCHORS = Map.of(

@@ -75,6 +75,8 @@ public final class RegionLayout {
                         for (var seg : RegionPlanner.roadReport(st, pl.x(), pl.z(), pl.y().get(st.id()) + st.ground(), new LiveProbe(server.overworld())))
                             System.out.println("[mzcheckpoint] diagnostico tramo " + seg);
                     }
+                if (Boolean.getBoolean("mzcheckpoint.sites")) for (RegionData.Group g : groups()) if (g.name().equals("augria"))
+                    RegionPlanner.reportSites(server.overworld().getSeed(), g, new LiveProbe(server.overworld()), 20, 100_000);
                 for (String u : unplaced) System.out.println("[mzcheckpoint] ADVERTENCIA: region " + u + " SIN SITIO valido en 1.500-10.000 bloques; no se genera");
                 if (Boolean.getBoolean("mzcheckpoint.diag")) for (RegionData.Group g : groups()) if (unplaced.contains(g.name()))
                     System.out.println("[mzcheckpoint] diagnostico " + RegionPlanner.diagnose(server.overworld().getSeed(), g, new LiveProbe(server.overworld()), RegionPlanner.ATTEMPTS));
