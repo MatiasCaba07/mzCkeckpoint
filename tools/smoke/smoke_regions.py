@@ -178,6 +178,21 @@ for g, (x0, z0, x1, z1, cx, _) in win.items(): load(s, dimname(g), cx, z0, x1, z
 s.stop()
 s = Server()
 for g, (x0, z0, x1, z1, cx, _) in win.items(): load(s, dimname(g), x0, z0, cx - 1, z1)
+# Augria roads: one placed stretch away from the buildings must exist in the world, one omitted stretch must not
+road_checks = []
+if "augria" in placed:
+    folder, rel, size, pieces, _ = STRUCT["augria_roads"]; omitted = set(P.get("augria.omitted", "").split(",")) - {""}
+    def clear(p):
+        (px, py, pz), (qx, qy, qz) = p[1], p[2]; x, z = rel[0] + px, rel[2] + pz
+        return all(x > r[0] + n[0] + 48 or x + qx < r[0] - 48 or z > r[2] + n[2] + 48 or z + qz < r[2] - 48 for _, r, n, _, _ in (STRUCT["augria_tower_ice"], STRUCT["augria_capital"]))
+    segs = {f"t{p[1][0] // 192}_{p[1][2] // 192}" for p in pieces}
+    print("CAMINOS tramos", len(segs), "omitidos", len(omitted), sorted(omitted))
+    check(len(segs - omitted) > 0, f"augria: {len(segs - omitted)} tramos de camino colocados de {len(segs)}")
+    for want_placed in (True, False):
+        c = [p for p in pieces if clear(p) and (f"t{p[1][0] // 192}_{p[1][2] // 192}" not in omitted) == want_placed]
+        if not c: print("CAMINOS sin pieza para comprobar:", "colocada" if want_placed else "omitida"); continue
+        p = c[len(c) // 2]; x, z = placed["augria"][0] + rel[0] + p[1][0], placed["augria"][1] + rel[2] + p[1][2]
+        load(s, "minecraft:overworld", x, z, x + p[2][0] - 1, z + p[2][2] - 1); road_checks.append((want_placed, p, x, z))
 n = len(s.lines); s.cmd("rezero list"); time.sleep(3)
 check("generada" in "".join(s.lines[n:]), "/rezero list marca regiones generadas")
 s.stop()
@@ -210,5 +225,15 @@ for g, (x0, z0, x1, z1, cx, nether) in win.items():
         for ccz in range(z0 >> 4, (z1 >> 4) + 1):
             for e in (ents_world.chunk(ccx, ccz) or {}).get("Entities", []): seen[tuple(e.get("UUID", []))] += 1
     check(all(v == 1 for v in seen.values()), f"{g}: sin entidades duplicadas ({len(seen)})")
+for want_placed, (name, (px, py, pz), size_p), bx, bz in road_checks:
+    world = Region(SRV / "world/region"); y0 = int(P["augria.y.augria_roads"])
+    t = nbt(gzip.decompress((TPL / STRUCT["augria_roads"][0] / f"{name}.nbt").read_bytes())); pal = t.get("palette") or t["palettes"][0]
+    total = ok = 0
+    for b in t["blocks"]:
+        want = pal[b["state"]]["Name"]; want = RENAMED.get(want, want)
+        if want in AIR or want == "minecraft:structure_void": continue
+        total += 1; ok += world.block(bx + b["pos"][0], y0 + py + b["pos"][1], bz + b["pos"][2]) == want
+    pct = 100 * ok / max(1, total)
+    check(pct >= 95 if want_placed else pct < 95, f"augria camino {name} {'colocado' if want_placed else 'omitido'}: {pct:.1f}% de {total} bloques")
 print("RESUMEN", "FALLOS " + "; ".join(fails) if fails else "SMOKE REGIONES OK")
 sys.exit(1 if fails else 0)

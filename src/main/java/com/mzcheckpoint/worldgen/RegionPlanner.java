@@ -7,6 +7,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * Chooses where every region goes, once per world (the caller persists the result). Pure: the world is reached through {@link Probe}.
@@ -24,8 +27,8 @@ public final class RegionPlanner {
         int height(int x, int z);
     }
 
-    /** y per construction id is the world Y of the template origin. */
-    public record Placement(String group, int x, int z, Map<String, Integer> y, int attempt) {}
+    /** y per construction id is the world Y of the template origin; omitted are the road stretches the terrain does not admit. */
+    public record Placement(String group, int x, int z, Map<String, Integer> y, Set<String> omitted, int attempt) {}
     public record Result(Map<String, Placement> placed, List<String> unplaced) {}
 
     public static Result plan(long seed, List<RegionData.Group> groups, Probe probe) {
@@ -42,8 +45,13 @@ public final class RegionPlanner {
         return new Result(placed, unplaced);
     }
 
+    /** Roads do not decide whether the site is valid: each stretch is accepted or omitted afterwards, at the original offsets. */
+    private static final String ROADS = "augria_roads", ROADS_REFERENCE = "augria_capital";
+    private static final int ROAD_MAX_STEP = 20;   // design: how far the natural ground may be from the road level
+
     private static Placement place(long seed, RegionData.Group g, Map<String, Placement> placed, Map<String, RegionData.Group> by, Probe probe) {
         List<RegionData.Structure> byCost = new ArrayList<>(g.structures());
+        byCost.removeIf(s -> s.id().equals(ROADS));
         byCost.sort((a, b) -> Long.compare((long) a.sx() * a.sz(), (long) b.sx() * b.sz()));
         List<int[]> guided = guided(seed, g, probe);   // empty for most groups
         for (int m = 0; m < guided.size() + ATTEMPTS; m++) {
@@ -59,9 +67,42 @@ public final class RegionPlanner {
                 if (y == null) { ok = false; break; }
                 ys.put(s.id(), y);
             } else for (RegionData.Structure s : g.structures()) ys.put(s.id(), 128);   // origin y is the roof (128) in the original map
-            if (ok) return new Placement(g.name(), o[0], o[1], ys, m);
+            if (!ok) continue;
+            Set<String> omitted = new TreeSet<>();
+            for (RegionData.Structure s : g.structures()) if (s.id().equals(ROADS)) {
+                // same vertical offset to the capital as in the original map, so the connection is kept
+                int y = ys.get(ROADS_REFERENCE) + s.ry() - g.structures().stream().filter(x -> x.id().equals(ROADS_REFERENCE)).findFirst().orElseThrow().ry();
+                ys.put(ROADS, y);
+                omitted.addAll(omittedRoads(s, o[0], o[1], y + s.ground(), probe));
+            }
+            return new Placement(g.name(), o[0], o[1], ys, omitted, m);
         }
         return null;
+    }
+
+    /** Stretches that fail the road rule (same biomes, share and relief as before) or lie too far above or below the road level. */
+    static Set<String> omittedRoads(RegionData.Structure s, int ox, int oz, int level, Probe probe) {
+        RegionRules.Rule rule = RegionRules.RULES.get(s.id());
+        Map<String, List<RegionData.Piece>> segments = new TreeMap<>();
+        for (RegionData.Piece p : s.pieces()) segments.computeIfAbsent(p.segment(), k -> new ArrayList<>()).add(p);
+        Set<String> omitted = new TreeSet<>();
+        for (var e : segments.entrySet()) {
+            int total = 0, good = 0, bad = 0;
+            List<Integer> hs = new ArrayList<>();
+            for (RegionData.Piece p : e.getValue()) for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) {
+                int x = ox + s.rx() + p.x() + i * (p.sx() - 1) / 2, z = oz + s.rz() + p.z() + k * (p.sz() - 1) / 2;
+                String b = probe.biome(x, z);
+                total++;
+                if (rule.allowed().contains(b)) good++;
+                if (RegionRules.forbidden(b)) bad++;
+                hs.add(probe.height(x, z));
+            }
+            Collections.sort(hs);
+            int p10 = hs.get(hs.size() / 10), p90 = hs.get(hs.size() * 9 / 10), med = Math.max(hs.get(hs.size() / 2), SEA);
+            if (bad > total * 0.03 || good < total * rule.minFrac() || p90 - p10 > rule.maxRelief() || p10 < SEA - 4 || Math.abs(med - level) > ROAD_MAX_STEP)
+                omitted.add(e.getKey());
+        }
+        return omitted;
     }
 
     /** Structure whose position is searched directly on the biome map, with the biome wanted there (outside it, for the port: its shore). */
@@ -165,7 +206,8 @@ public final class RegionPlanner {
 
     /** Why a group has no site: candidates passing each construction alone (biome, biome+terrain) and the whole group without it. */
     public static String diagnose(long seed, RegionData.Group g, Probe probe, int attempts) {
-        int size = g.structures().size(), tried = 0, all = 0;
+        List<RegionData.Structure> core = g.structures().stream().filter(s -> !s.id().equals(ROADS)).toList();
+        int size = core.size(), tried = 0, all = 0;
         int[] biome = new int[size], full = new int[size], without = new int[size];
         for (int n = 0; n < attempts; n++) {
             int[] o = candidate(seed, g, n);
@@ -174,7 +216,7 @@ public final class RegionPlanner {
             boolean[] ok = new boolean[size];
             int failed = 0;
             for (int i = 0; i < size; i++) {
-                RegionData.Structure s = g.structures().get(i);
+                RegionData.Structure s = core.get(i);
                 int x0 = o[0] + s.rx(), z0 = o[1] + s.rz();
                 if (biomeOk(s, RegionRules.RULES.get(s.id()), x0, z0, Math.max(2, s.sx() / STEP + 1), Math.max(2, s.sz() / STEP + 1), probe)) {
                     biome[i]++;
@@ -187,7 +229,7 @@ public final class RegionPlanner {
         }
         StringBuilder out = new StringBuilder(g.name() + ": candidatos=" + tried + " todo=" + all);
         for (int i = 0; i < size; i++)
-            out.append("; ").append(g.structures().get(i).id()).append(" bioma=").append(biome[i]).append(" completo=").append(full[i]).append(" grupo_sin_ella=").append(without[i]);
+            out.append("; ").append(core.get(i).id()).append(" bioma=").append(biome[i]).append(" completo=").append(full[i]).append(" grupo_sin_ella=").append(without[i]);
         return out.toString();
     }
 }

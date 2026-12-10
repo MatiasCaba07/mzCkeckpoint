@@ -87,6 +87,11 @@ public final class RezeroCommand {
         var g = RegionLayout.groups().stream().filter(x -> x.name().equals(d[0])).findFirst().orElseThrow();
         String msg = name + ": dimension " + dim(d[0]) + ", huella " + g.w() + "x" + g.d() + ", " + state(d[0])
             + (p == null ? "" : ", esquina x=" + p.x() + " z=" + p.z() + ", construcciones: " + g.structures().size());
+        var roads = RegionLayout.roadSegments(g);
+        if (p != null && !roads.isEmpty()) {
+            long skipped = roads.stream().filter(p.omitted()::contains).count();
+            msg += ", tramos de camino: " + (roads.size() - skipped) + " colocados, " + skipped + " omitidos";
+        }
         s.sendSuccess(() -> Component.literal(msg), false);
         return 1;
     }

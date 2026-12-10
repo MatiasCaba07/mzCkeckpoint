@@ -33,13 +33,19 @@ public final class RegionFeature extends Feature<NoneFeatureConfiguration> {
             RegionPlanner.Placement pl = RegionLayout.placement(g.name());
             if (pl == null) continue;
             boolean groupPlaced = false;
+            // all terrain shaping first: the skirt of one construction must not cut the roads that reach it
             for (RegionData.Structure s : g.structures()) {
                 boolean shape = !nether && !s.id().equals("augria_roads");
                 if (!s.touches(pl.x(), pl.z(), chunk.x, chunk.z, shape ? RegionTerrain.SKIRT : 0)) continue;
                 int y0 = pl.y().get(s.id());
                 if (shape) RegionTerrain.shape(level, chunk, s, pl.x(), pl.z(), y0);
+            }
+            for (RegionData.Structure s : g.structures()) {
+                if (!s.touches(pl.x(), pl.z(), chunk.x, chunk.z, 0)) continue;
+                int y0 = pl.y().get(s.id());
+                boolean roads = s.id().equals("augria_roads");
                 for (RegionData.Piece piece : s.pieces()) {
-                    if (!piece.touches(pl.x() + s.rx(), pl.z() + s.rz(), chunk.x, chunk.z)) continue;
+                    if (!piece.touches(pl.x() + s.rx(), pl.z() + s.rz(), chunk.x, chunk.z) || roads && pl.omitted().contains(piece.segment())) continue;
                     Identifier id = Identifier.fromNamespaceAndPath("mzcheckpoint", s.folder() + "/" + piece.name());
                     StructureTemplate template = server.getStructureManager().get(id)
                         .orElseThrow(() -> new IllegalStateException("[mzcheckpoint] falta la plantilla " + id));

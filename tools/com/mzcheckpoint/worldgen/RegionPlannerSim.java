@@ -49,6 +49,7 @@ public class RegionPlannerSim {
                 }
                 if (g.nether()) continue;
                 for (var s : g.structures()) {   // biome honesty: re-evaluate what was placed
+                    if (s.id().equals("augria_roads")) continue;   // por tramos, ver abajo
                     check(p.y().containsKey(s.id()), "sin y " + s.id());
                     check(RegionPlanner.fit(s, p.x(), p.z(), probe) != null, "bioma incorrecto " + s.id() + " seed " + seed);
                 }
@@ -59,6 +60,25 @@ public class RegionPlannerSim {
             check(none.unplaced().size() == 7 && none.placed().keySet().equals(java.util.Set.of("snow_forest")), "oceano: " + none);
         }
         System.out.println("planificador: " + placedTotal + " colocadas, " + unplacedTotal + " sin sitio (mundo falso, 12 semillas)");
+
+        // roads never decide the site: with forest everywhere but around the capital, Augria still places and omits stretches
+        var augria = groups.stream().filter(g -> g.name().equals("augria")).findFirst().orElseThrow();
+        var cap = augria.structures().stream().filter(s -> s.id().equals("augria_capital")).findFirst().orElseThrow();
+        var tower = augria.structures().stream().filter(s -> s.id().equals("augria_tower_ice")).findFirst().orElseThrow();
+        var roads = augria.structures().stream().filter(s -> s.id().equals("augria_roads")).findFirst().orElseThrow();
+        int ax = 3200, az = 0;
+        var island = new RegionPlanner.Probe() {
+            public String biome(int x, int z) {
+                for (var s : List.of(cap, tower)) if (x >= ax + s.rx() && x < ax + s.rx() + s.sx() && z >= az + s.rz() && z < az + s.rz() + s.sz()) return "desert";
+                return "forest";
+            }
+            public int height(int x, int z) { return 70; }
+        };
+        check(RegionPlanner.fit(cap, ax, az, island) != null && RegionPlanner.fit(tower, ax, az, island) != null, "nucleo");
+        var omitted = RegionPlanner.omittedRoads(roads, ax, az, 71, island);
+        long all = roads.pieces().stream().map(RegionData.Piece::segment).distinct().count();
+        check(!omitted.isEmpty() && omitted.size() < all, "tramos: omitidos " + omitted.size() + " de " + all);
+        System.out.println("caminos: " + (all - omitted.size()) + " tramos de " + all + " junto a torre y capital");
 
         // every piece column belongs to exactly one slice per chunk: area covered == piece area, any origin
         Random rnd = new Random(7);

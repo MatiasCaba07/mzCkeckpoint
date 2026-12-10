@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -52,7 +53,8 @@ public final class RegionLayout {
                     if (st.equals("placed")) {
                         Map<String, Integer> ys = new HashMap<>();
                         for (RegionData.Structure s : g.structures()) ys.put(s.id(), Integer.parseInt(p.getProperty(g.name() + ".y." + s.id())));
-                        placed.put(g.name(), new RegionPlanner.Placement(g.name(), Integer.parseInt(p.getProperty(g.name() + ".x")), Integer.parseInt(p.getProperty(g.name() + ".z")), ys, 0));
+                        placed.put(g.name(), new RegionPlanner.Placement(g.name(), Integer.parseInt(p.getProperty(g.name() + ".x")), Integer.parseInt(p.getProperty(g.name() + ".z")), ys,
+                            new HashSet<>(Arrays.asList(p.getProperty(g.name() + ".omitted", "").split(","))), 0));
                     } else unplaced.add(g.name());
                     if (Boolean.parseBoolean(p.getProperty(g.name() + ".generated", "false"))) generated.add(g.name());
                 }
@@ -61,6 +63,12 @@ public final class RegionLayout {
                 placed.putAll(result.placed()); unplaced.addAll(result.unplaced());
                 save();
                 for (var pl : placed.values()) System.out.println("[mzcheckpoint] region " + pl.group() + " en x=" + pl.x() + " z=" + pl.z() + " (intento " + pl.attempt() + ")");
+                for (var pl : placed.values()) for (RegionData.Group g : groups()) if (g.name().equals(pl.group()) && g.name().equals("augria")) {
+                    var roads = roadSegments(g);
+                    roads.removeAll(pl.omitted());
+                    System.out.println("[mzcheckpoint] caminos de Augria, tramos colocados " + roads.size() + ": " + roads);
+                    System.out.println("[mzcheckpoint] caminos de Augria, tramos omitidos " + pl.omitted().size() + ": " + pl.omitted());
+                }
                 for (String u : unplaced) System.out.println("[mzcheckpoint] ADVERTENCIA: region " + u + " SIN SITIO valido en 1.500-10.000 bloques; no se genera");
                 if (Boolean.getBoolean("mzcheckpoint.diag")) for (RegionData.Group g : groups()) if (unplaced.contains(g.name()))
                     System.out.println("[mzcheckpoint] diagnostico " + RegionPlanner.diagnose(server.overworld().getSeed(), g, new LiveProbe(server.overworld()), RegionPlanner.ATTEMPTS));
@@ -79,12 +87,20 @@ public final class RegionLayout {
             if (pl == null) continue;
             p.setProperty(g.name() + ".x", Integer.toString(pl.x()));
             p.setProperty(g.name() + ".z", Integer.toString(pl.z()));
+            p.setProperty(g.name() + ".omitted", String.join(",", pl.omitted()));
             for (var e : pl.y().entrySet()) p.setProperty(g.name() + ".y." + e.getKey(), Integer.toString(e.getValue()));
         }
         Files.createDirectories(file.getParent());
         Path tmp = file.resolveSibling("rezero_regions.tmp");
         try (var out = Files.newBufferedWriter(tmp)) { p.store(out, "ZeroCheckpoint RezeroMap regions"); }
         Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    /** All road stretches of a group (empty when it has no roads). */
+    public static java.util.TreeSet<String> roadSegments(RegionData.Group g) {
+        var out = new java.util.TreeSet<String>();
+        for (RegionData.Structure s : g.structures()) if (s.id().equals("augria_roads")) for (RegionData.Piece p : s.pieces()) out.add(p.segment());
+        return out;
     }
 
     public static synchronized RegionPlanner.Placement placement(String group) { return placed.get(group); }

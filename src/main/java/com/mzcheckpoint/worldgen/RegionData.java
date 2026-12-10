@@ -7,6 +7,8 @@ import java.util.List;
 public final class RegionData {
     private RegionData() {}
     public record Piece(String name, int x, int y, int z, int sx, int sy, int sz) {
+        /** Road stretch this piece belongs to: a fixed 192x192 tile of the original layout. */
+        public String segment() { return "t" + x / 192 + "_" + z / 192; }
         public boolean touches(int ox, int oz, int chunkX, int chunkZ) {
             int x0 = ox + x, z0 = oz + z, cx = chunkX << 4, cz = chunkZ << 4;
             return x0 <= cx + 15 && x0 + sx - 1 >= cx && z0 <= cz + 15 && z0 + sz - 1 >= cz;

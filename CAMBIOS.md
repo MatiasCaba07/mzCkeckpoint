@@ -1,3 +1,10 @@
+# Augria: caminos por tramos (2026-12-10)
+
+- Causa: la caja completa de `augria_roads` (1550x1400) se validaba como una construcción más y dejaba a torre y capital sin sitio.
+- El sitio lo deciden solo la torre y la capital (mismas reglas). Los caminos se dividen en tramos de 192x192 sobre la disposición original; cada tramo usa la misma regla de bioma y relieve y además se omite si el suelo queda a más de 20 bloques del nivel del camino (valor de diseño). Offsets X/Z originales; la altura mantiene la diferencia original con la capital.
+- Los tramos omitidos quedan en `rezero_regions.properties` (`augria.omitted`), en el log y en `/rezero info augria`. Un camino con tramos omitidos queda cortado ahí.
+- Toda la modelación de terreno de un grupo se hace antes de colocar sus plantillas, para que la ladera de un edificio no corte caminos.
+
 # Regiones: corrección de entrada al mundo y Augria (2026-12-10)
 
 - **"Datos del jugador no válidos":** causa confirmada en el `latest.log` del usuario: `NullPointerException` en `RezeroCommand.allowed` al enviar la lista de comandos al jugador que entra (fuente sin servidor). No era corrupción de datos. Corregido; `check_regions.py` ahora rechaza un permiso que use `getServer()` sin comprobar null. No se reprodujo ni se verificó con un cliente: probar en el juego.

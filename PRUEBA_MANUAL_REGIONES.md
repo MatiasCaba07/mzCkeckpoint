@@ -19,6 +19,7 @@
 - [ ] Un mundo anterior tuyo (en copia) entra sin "Datos del jugador no válidos".
 - [ ] `/rezero tp` a los 8 destinos: llegada segura, sin caídas ni quedar dentro de bloques.
 - [ ] Cada construcción: cortes de terreno, bordes, agua, caminos de Augria.
+- [ ] Augria: `/rezero info augria` indica tramos colocados y omitidos; revisar cortes y desniveles de los caminos.
 - [ ] Port Bloodsand: el mar está cerca y del lado correcto del puerto (la orientación no se controla).
 - [ ] snow_forest: está sobre el techo del Nether (Y >= 128).
 - [ ] Reiniciar: `/rezero list` muestra las mismas coordenadas.
