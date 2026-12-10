@@ -12,6 +12,7 @@
   "entrypoints": {
     "main": [
       "com.mzcheckpoint.ZeroCheckpoint",
+      "com.mzcheckpoint.cinematic.RbdService",
       "com.mzcheckpoint.map.RezeroMap",
       "com.mzcheckpoint.map.TombDoor",
       "com.mzcheckpoint.worldgen.NaturalWorldgen",
@@ -49,14 +50,13 @@
       "com.mzcheckpoint.garden.GardenPendant"
     ],
     "client": [
-      "com.mzcheckpoint.client.ZeroCheckpointClient",
-      "com.mzcheckpoint.client.ReplayGuard",
       "com.mzcheckpoint.client.RestoreDoneClient",
       "com.mzcheckpoint.client.MemoryFrameRecorder",
       "com.mzcheckpoint.client.cinematic.CinematicClient",
       "com.mzcheckpoint.client.sanctuary.SanctuaryClient",
       "com.mzcheckpoint.client.GardenClient",
       "com.mzcheckpoint.client.cinematic.GardenIntroClient",
+      "com.mzcheckpoint.client.cinematic.GardenExitClient",
       "com.mzcheckpoint.client.echidna.EchidnaClient",
       "com.mzcheckpoint.client.mabeast.MabeastClient",
       "com.mzcheckpoint.client.cult.CultClient",

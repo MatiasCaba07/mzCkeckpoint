@@ -156,18 +156,31 @@ public final class GardenService implements ModInitializer {
         else EchidnaPrep.onArrive.accept(p, visits, stage);
     }
 
+    /** Facing of the player back in the Sanctuary. */
+    static final float RETURN_YAW = 180.0F;
+
+    /** Leave the Garden: with the mod on the client the exit cinematic plays first, otherwise it is immediate. */
     public static void leave(ServerPlayer p) {
         com.mzcheckpoint.echidna.TeaCeremony.release(p);   // stand up / forget the tea ceremony first
         MinecraftServer s = p.level().getServer();
+        if (s == null || StructureService.gardenGatePos() == null) { p.displayClientMessage(Component.literal("El Santuario aun no esta listo."), true); return; }
+        if (!GardenIntro.beginExit(p)) completeLeave(p);
+    }
+
+    /** The teleport home. False = the Sanctuary is not available. */
+    static boolean completeLeave(ServerPlayer p) {
+        MinecraftServer s = p.level().getServer();
         BlockPos g = StructureService.gardenGatePos();
         ServerLevel ow = s == null ? null : s.overworld();
-        if (ow == null || g == null) { p.displayClientMessage(Component.literal("El Santuario aun no esta listo."), true); return; }
+        if (ow == null || g == null) { p.displayClientMessage(Component.literal("El Santuario aun no esta listo."), true); return false; }
         if (!ow.hasChunkAt(g)) ow.getChunk(g.getX() >> 4, g.getZ() >> 4);
-        p.teleportTo(ow, g.getX() + 0.5, g.getY(), g.getZ() + 2.5, Set.<Relative>of(), 180.0F, 0.0F, true);   // 2 blocks in front of the niche, looking at it
+        p.teleportTo(ow, g.getX() + 0.5, g.getY(), g.getZ() + 2.5, Set.<Relative>of(), RETURN_YAW, 0.0F, true);   // 2 blocks in front of the niche, looking at it
         p.fallDistance = 0;
         noEnterUntil.put(p.getUUID(), (long) s.getTickCount() + LEAVE_COOLDOWN);
+        com.mzcheckpoint.structure.GardenGateService.onReturned(p);   // no re-entry until the player steps out; the runes die one by one
         com.mzcheckpoint.map.TombDoor.grant(p);   // Re:Zero map: the tomb door opens for this player (no-op in other worlds)
         p.displayClientMessage(Component.literal("Despiertas en el Santuario."), true);
+        return true;
     }
 
     /** Persistent stage of a player (EchidnaPrep: 0 never met, 1 met, 2 tea shared). Safe to call any time; 0 if the world is not loaded. */

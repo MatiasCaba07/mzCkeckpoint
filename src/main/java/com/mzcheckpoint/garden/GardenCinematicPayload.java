@@ -7,7 +7,7 @@ import net.minecraft.resources.Identifier;
 
 /** Server -> client: drives the Garden entry cinematic of ONE player. BEGIN: start; ARRIVED: the player is now in the Garden (yaw/pitch of arrival); CANCEL: give everything back. */
 public record GardenCinematicPayload(int action, float yaw, float pitch) implements CustomPacketPayload {
-    public static final int BEGIN = 0, ARRIVED = 1, CANCEL = 2;
+    public static final int BEGIN = 0, ARRIVED = 1, CANCEL = 2, BEGIN_EXIT = 3, EXIT_ARRIVED = 4;
 
     public static final Type<GardenCinematicPayload> TYPE =
         new Type<>(Identifier.fromNamespaceAndPath("mzcheckpoint", "garden_cinematic"));

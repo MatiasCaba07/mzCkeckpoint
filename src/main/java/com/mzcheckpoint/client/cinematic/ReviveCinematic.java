@@ -1,390 +1,323 @@
 package com.mzcheckpoint.client.cinematic;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mzcheckpoint.cinematic.RbdAckPayload;
+import com.mzcheckpoint.cinematic.RbdPayload;
+import com.mzcheckpoint.cinematic.RbdTimeline;
+import com.mzcheckpoint.cinematic.RbdTimeline.Cause;
+import com.mzcheckpoint.cinematic.RbdTimeline.Tier;
 import com.mzcheckpoint.client.MemoryFrameRecorder;
 import com.mzcheckpoint.client.RestoreDoneClient;
 
-import net.minecraft.client.CameraType;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.render.state.GuiRenderState;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.Identifier;
 
 /**
- * Controller of the death / revive cinematic. It replaces the previous presentation completely.
- *
- *   MEMORIES (13.351 s)  random real captures of the match with the "return by death" look (MemoryReel)
- *   AWAIT                black until the server reports the restore and the player is back in the world
- *   SCENE    (6.4 s)     the REAL player model in third person: wide shot -> push-in -> face (CameraRig)
- *   BLINK    (1.8 s)     eyelids close, back to first person, eyelids open, control returned
- *
- * Every way out of the cinematic ends in {@link #release}, which gives the game back: camera, HUD, input,
- * recorder, textures, worker thread, Recap state. Cancelling never plays the third-person scene.
- *
- * Threading: everything here runs on the client thread (tick, render, mixins). The only other thread is the
- * image filter inside MemoryReel, which touches plain int arrays only.
+ * Return by Death (client). Started by the server's {@link RbdPayload}; presentation only, the restore is untouched.
+ * Phases: DEATH -> MEMORIES -> VOID -> RETURN (numbers in {@link RbdTimeline}). It asks for the respawn itself.
+ * ESC (pause screen) skips. Every way out goes through {@link #release}. Everything runs on the client thread.
+ * If Respawn Recap is installed its death replay is ended at once, so there is a single presentation.
  */
 public final class ReviveCinematic {
     private ReviveCinematic() {}
 
-    private enum Phase { INACTIVE, MEMORIES, AWAIT, SCENE, BLINK }
+    private enum Phase { INACTIVE, DEATH, MEMORIES, VOID, RETURN }
+
+    private static final Identifier HAND = Cine.id("textures/cinematic/shadow_hand.png");
+    private static final Identifier MIASMA = Cine.id("textures/cinematic/miasma.png");
+    private static final int FRAME_W = 480;
 
     private static Phase phase = Phase.INACTIVE;
-    private static long startedAt, awaitStartedAt, sceneStartedAt, blinkStartedAt, completedAt;
-    private static Boolean restoreResult;
-    private static int settleTicks;
-
-    private static MemoryReel reel;
-
-    // scene state
-    private static boolean faceFired, chimeStarted, recapTicking, swapDone, hudDone;
-    private static long chimeAt;
+    private static Tier tier = Tier.SHORT;
+    private static Cause cause = Cause.OTHER;
+    private static float fromYaw;
+    private static double clock, phaseStart;
+    private static long lastNs;
+    private static int beatIdx, memorySounded, respawnWait, settle;
+    private static boolean restored, savedHide;
     private static float frozenYaw, frozenPitch;
-    private static boolean yawFrozen;
+    private static boolean frozenView;
 
-    // camera / HUD of the player, restored on every way out
-    private static CameraType savedCamera;
-    private static boolean savedHideGui;
-    private static boolean cameraTaken;
+    /** frames.get(0) = the instant of death in colour, get(1) = the same in grey; then the memories, oldest first. */
+    private static final List<Identifier> frames = new ArrayList<>();
+    private static int frameH, memories;
 
-    // Recap calls the mixins swallowed while the cinematic was running; they are replayed on the way out
     private static boolean deferredStopPlayback, deferredSoundStop;
-    private static int audioTail;
 
     // ------------------------------------------------------------------ public state
-
     public static boolean isActive() { return phase != Phase.INACTIVE; }
-
-    /** Recap's own renderer stays muted while we run, and for a short recovery window after a completed run. */
-    public static boolean shouldHideRecapRenderer() {
-        if (phase != Phase.INACTIVE) return true;
-        return completedAt != 0L && System.nanoTime() - completedAt < CinematicTiming.RECAP_RENDER_MUTE_NS;
-    }
-
-    /** Camera: true while the camera must be detached so the real player model is drawn. */
-    public static boolean wantsDetachedCamera() {
-        return phase == Phase.SCENE || (phase == Phase.BLINK && !swapDone);
-    }
-
-    /** Camera: progress 0..1 of the third-person path, or -1 when the camera is not ours. */
-    public static float sceneProgress() {
-        if (phase == Phase.SCENE) {
-            return CinematicTiming.clamp01((float) (System.nanoTime() - sceneStartedAt) / (float) CinematicTiming.SCENE_NS);
-        }
-        if (phase == Phase.BLINK && !swapDone) return 1f;
-        return -1f;
-    }
-
-    public static float sceneYaw() { return frozenYaw; }
-
-    // ------------------------------------------------------------------ Recap hooks (mixins)
-
+    public static boolean shouldHideRecapRenderer() { return phase != Phase.INACTIVE; }
     public static void noteDeferredStopPlayback() { deferredStopPlayback = true; }
-
     public static void noteDeferredSoundStop() { deferredSoundStop = true; }
+    /** Recap started its replay: ours replaces it (see tick). */
+    public static void onRecapDeathReplay(Minecraft mc) { }
 
-    /** Called when Recap starts its death replay. Same legacy rule as before decides if the animation plays. */
-    public static void onRecapDeathReplay(Minecraft mc) {
-        // Repeated calls (Recap can start its replay more than once) must not restart a running cinematic
-        // nor take a second, empty snapshot.
-        if (phase != Phase.INACTIVE) {
-            System.out.println("[ZeroCheckpoint] startDeathReplay repetido ignorado (cinematica en curso)");
-            return;
-        }
-        if (MemoryFrameRecorder.isFrozen()) {
-            // nothing owns the freeze while we are INACTIVE: it is stale (e.g. left by a previous world)
-            MemoryFrameRecorder.resume();
-        }
-        if (MemoryFrameRecorder.frameCount() == 0) {
-            System.out.println("[ZeroCheckpoint] Sin capturas disponibles: no se inicia la cinematica");
-            return;
-        }
-        if (!RecapBridge.allowReplay()) {
-            System.out.println("[ZeroCheckpoint] Cinematica omitida por la politica de muertes");
-            return;
-        }
-        start(mc);
+    /** Extra rotation of the first-person camera: out = {yaw, pitch}. False = leave the camera alone. */
+    public static boolean cameraOffset(float[] out) {
+        if (phase != Phase.RETURN) return false;
+        out[0] = 0f;
+        out[1] = RbdTimeline.headPitch(tier, elapsed());
+        return true;
     }
 
     // ------------------------------------------------------------------ start / stop
-
-    private static void start(Minecraft mc) {
-        flushAudioTail(mc);
-        RestoreDoneClient.clear();
-        deferredStopPlayback = false;
-        deferredSoundStop = false;
-        completedAt = 0L;
-        ReviveAudio.reset();
-
-        List<NativeImage> frames = MemoryFrameRecorder.createFrozenSnapshot();
-        if (frames == null || frames.isEmpty()) {
-            MemoryFrameRecorder.closeSnapshot(frames);
-            MemoryFrameRecorder.resume();
-            System.out.println("[ZeroCheckpoint] No hay capturas para reproducir");
-            return;
+    static void onPayload(Minecraft mc, RbdPayload p) {
+        if (mc.player == null || mc.level == null) return;
+        if (phase != Phase.INACTIVE) release(mc, false);
+        try {
+            tier = Tier.values()[Math.floorMod(p.tier(), Tier.values().length)];
+            cause = Cause.values()[Math.floorMod(p.cause(), Cause.values().length)];
+            fromYaw = p.fromYaw();
+            RestoreDoneClient.clear();
+            restored = false;
+            clock = 0; phaseStart = 0; lastNs = System.nanoTime();
+            beatIdx = 0; memorySounded = -1; respawnWait = 0; settle = 0;
+            frozenView = false;
+            savedHide = mc.options.hideGui;
+            phase = Phase.DEATH;
+            buildFrames(mc);
+            mc.options.hideGui = true;
+            mc.getSoundManager().stop();                                   // the world goes silent
+            if (tier != Tier.SHORT) Cine.play(mc, "hand", 0.9f, tier == Tier.LOOP ? 0.84f : 1.0f);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            release(mc, false);
         }
-        // the one and only random selection of the whole sequence
-        reel = MemoryReel.open(mc, frames, new Random(System.nanoTime()));
-        if (reel == null) {
-            MemoryFrameRecorder.resume();
-            return;
-        }
-        restoreResult = null;
-        settleTicks = 0;
-        faceFired = chimeStarted = recapTicking = swapDone = hudDone = false;
-        yawFrozen = false;
-        startedAt = System.nanoTime();
-        phase = Phase.MEMORIES;
-        System.out.println("[ZeroCheckpoint] Memoria: " + frames.size() + " capturas, " + reel.shotCount() + " planos");
     }
 
-    /** The player cancelled (ESC / confirmed skip). No third-person scene. */
-    public static void cancel(Minecraft mc) {
+    /** Player skipped (ESC) or Recap's own skip. */
+    public static void cancel(Minecraft mc) { if (phase != Phase.INACTIVE) release(mc, false); }
+
+    private static void release(Minecraft mc, boolean completed) {
         if (phase == Phase.INACTIVE) return;
-        System.out.println("[ZeroCheckpoint] Cinematica cancelada");
-        release(mc, false, false);
-    }
-
-    /** Something went wrong: hand the whole game back, including Recap. */
-    public static void abort(Minecraft mc, String reason) {
-        if (phase == Phase.INACTIVE) return;
-        System.err.println("[ZeroCheckpoint] Cinematica abortada: " + reason);
-        release(mc, true, false);
-    }
-
-    private static void finish(Minecraft mc) {
-        System.out.println("[ZeroCheckpoint] Escena final completada (restauracion=" + restoreResult + ")");
-        release(mc, true, true);
-    }
-
-    /**
-     * The single way out. Order matters: the phase goes to INACTIVE first so nothing of the cinematic can draw
-     * or lock input afterwards, then every resource is returned.
-     */
-    private static void release(Minecraft mc, boolean forceRecap, boolean completed) {
         phase = Phase.INACTIVE;
-        yawFrozen = false;
-        closeReel(mc);
-        restoreCamera(mc);
-        restoreResult = null;
-        RestoreDoneClient.clear();
-        MemoryFrameRecorder.resume();
-
-        if (completed) {
-            completedAt = System.nanoTime();
-            RecapBridge.markChimeHandled();
-        } else {
-            ReviveAudio.stopOwned(mc);
-            if (ReviveAudio.chimePlayed()) RecapBridge.markChimeHandled();
+        frozenView = false;
+        try {
+            mc.options.hideGui = savedHide;
+            freeFrames(mc);
+            RestoreDoneClient.clear();
+            MemoryFrameRecorder.resume();
+            if (deferredStopPlayback) RecapBridge.stopPlayback(mc);
+            if (deferredSoundStop) RecapBridge.stopSounds(mc);
+            // skipped while still dead: respawn anyway, a death screen must never be left behind a skip
+            if (!completed && mc.player != null && mc.player.isDeadOrDying()) mc.player.respawn();
+            if (ClientPlayNetworking.canSend(RbdAckPayload.TYPE)) ClientPlayNetworking.send(new RbdAckPayload(completed));
+        } catch (Throwable t) {
+            t.printStackTrace();
         }
-
-        boolean stopPlayback = forceRecap || deferredStopPlayback;
-        boolean stopSounds = forceRecap || deferredSoundStop;
-        deferredStopPlayback = false;
-        deferredSoundStop = false;
-        if (stopPlayback) {
-            RecapBridge.stopTimeline();
-            RecapBridge.stopPlayback(mc);
-        }
-        if (stopSounds) {
-            if (completed) audioTail = CinematicTiming.AUDIO_TAIL_TICKS; // let the sigh / chime ring out
-            else RecapBridge.stopSounds(mc);
-        }
-        if (!completed) flushAudioTail(mc);
+        deferredStopPlayback = deferredSoundStop = false;
     }
 
-    private static void closeReel(Minecraft mc) {
-        if (reel != null) {
-            reel.close(mc);
-            reel = null;
+    // ------------------------------------------------------------------ frozen images
+    private static void buildFrames(Minecraft mc) {
+        MemoryFrameRecorder.freeze();
+        int count = MemoryFrameRecorder.frameCount();
+        if (count == 0) return;
+        try {
+            addFrame(mc, 0, 0f, 1f);
+            addFrame(mc, 0, 1f, 0.8f);
+            int n = Math.min(RbdTimeline.memoryCount(tier), count);
+            for (int i = n - 1; i >= 0; i--) addFrame(mc, (int) ((long) i * (count - 1) / Math.max(1, n - 1)), 0.75f, 0.7f);
+            memories = n;
+        } catch (Throwable t) {
+            System.err.println("[ZeroCheckpoint] imagenes de la muerte: " + t);
         }
     }
 
-    private static void flushAudioTail(Minecraft mc) {
-        if (audioTail > 0) {
-            audioTail = 0;
-            RecapBridge.stopSounds(mc);
+    /** One captured frame, desaturated and darkened once on the CPU, as a texture. */
+    private static void addFrame(Minecraft mc, int newestIndex, float grey, float light) {
+        try (NativeImage src = MemoryFrameRecorder.copyNewestFirst(newestIndex)) {
+            if (src == null) return;
+            frameH = Math.max(2, FRAME_W * src.getHeight() / src.getWidth());
+            NativeImage img = new NativeImage(FRAME_W, frameH, false);
+            for (int y = 0; y < frameH; y++) for (int x = 0; x < FRAME_W; x++) {
+                int c = src.getPixel(x * src.getWidth() / FRAME_W, y * src.getHeight() / frameH);
+                int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+                int l = (r * 77 + g * 150 + b * 29) >> 8;
+                r = (int) ((r + (l - r) * grey) * light);
+                g = (int) ((g + (l - g) * grey) * light);
+                b = (int) ((b + (l - b) * grey) * Math.min(1f, light * (1f + 0.12f * grey)));
+                img.setPixel(x, y, 0xFF000000 | (r << 16) | (g << 8) | b);
+            }
+            Identifier id = Cine.id("rbd_frame_" + frames.size());
+            DynamicTexture tex = new DynamicTexture(() -> "ZeroCheckpoint return by death", img);
+            mc.getTextureManager().register(id, tex);
+            tex.upload();
+            frames.add(id);
         }
     }
 
-    // ------------------------------------------------------------------ input lock (start of every tick)
+    private static void freeFrames(Minecraft mc) {
+        for (Identifier id : frames) mc.getTextureManager().release(id);
+        frames.clear();
+        memories = 0;
+    }
+
+    // ------------------------------------------------------------------ clock / ticks
+    private static void advance(Minecraft mc) {
+        long now = System.nanoTime();
+        double dt = Math.min(0.1, (now - lastNs) / 1e9);
+        lastNs = now;
+        if (!mc.isPaused()) clock += dt;
+    }
+
+    private static float elapsed() { return (float) (clock - phaseStart); }
+
+    private static void next(Phase p) { phase = p; phaseStart = clock; }
 
     public static void lockInput(Minecraft mc) {
         if (phase == Phase.INACTIVE) return;
-        try {
-            KeyMapping.releaseAll();
-            if (yawFrozen && mc.player != null) {
-                mc.player.setYRot(frozenYaw);
-                mc.player.setXRot(frozenPitch);
-            }
-        } catch (Throwable t) {
-            System.err.println("[ZeroCheckpoint] bloqueo de controles: " + t);
-        }
+        KeyMapping.releaseAll();
+        if (frozenView && mc.player != null) { mc.player.setYRot(frozenYaw); mc.player.setXRot(frozenPitch); }
     }
 
-    // ------------------------------------------------------------------ tick (end of every tick)
-
     public static void tick(Minecraft mc) {
-        if (phase == Phase.INACTIVE) {
-            if (audioTail > 0 && --audioTail == 0) RecapBridge.stopSounds(mc);
-            return;
-        }
+        if (phase == Phase.INACTIVE) return;
         try {
-            long now = System.nanoTime();
-            if (mc.level == null || mc.player == null) { cancel(mc); return; }
-            if (now - startedAt > CinematicTiming.HARD_TIMEOUT_NS) { abort(mc, "tiempo maximo"); return; }
-
+            if (mc.level == null || mc.player == null) { release(mc, false); return; }
+            if (mc.screen instanceof PauseScreen) { release(mc, false); return; }
+            advance(mc);
+            if (clock > RbdTimeline.HARD_MAX_S) { release(mc, false); return; }
+            RecapBridge.endReplay(mc);
             Boolean r = RestoreDoneClient.consumeRestoreResult();
-            if (r != null) restoreResult = r;
-
+            if (r != null) restored = true;
+            float t = elapsed();
             switch (phase) {
-                case MEMORIES -> {
-                    if (now - startedAt >= CinematicTiming.MEMORY_NS) {
-                        closeReel(mc); // frees the textures and the captures as soon as they are not needed
-                        awaitStartedAt = now;
-                        settleTicks = 0;
-                        phase = Phase.AWAIT;
-                        System.out.println("[ZeroCheckpoint] Memoria reproducida; esperando restauracion");
+                case DEATH -> {
+                    float[] beats = RbdTimeline.beats(tier);
+                    if (beatIdx < beats.length && t >= beats[beatIdx]) { Cine.play(mc, "heartbeat", 1.0f, 1.0f - 0.03f * beatIdx); beatIdx++; }
+                    if (t >= RbdTimeline.deathS(tier)) {
+                        askRespawn(mc);
+                        if (tier == Tier.LOOP) Cine.play(mc, "loop", 0.9f, 1.0f);
+                        next(RbdTimeline.memoriesS(tier) > 0 ? Phase.MEMORIES : Phase.VOID);
                     }
                 }
-                case AWAIT -> tickAwait(mc, now);
-                case SCENE -> tickScene(mc, now);
-                case BLINK -> tickBlink(mc, now);
+                case MEMORIES -> {
+                    askRespawn(mc);
+                    int i = RbdTimeline.memoryIndex(tier, t, memories);
+                    if (i >= 0 && i != memorySounded) { memorySounded = i; Cine.play(mc, "memory", 0.5f, tier == Tier.LOOP ? 0.8f : 1.0f); }
+                    if (t >= RbdTimeline.memoriesS(tier)) next(Phase.VOID);
+                }
+                case VOID -> {
+                    askRespawn(mc);
+                    if (t > RbdTimeline.VOID_MAX_S) { release(mc, false); return; }
+                    boolean back = restored && !mc.player.isDeadOrDying() && mc.level.hasChunkAt(mc.player.blockPosition());
+                    settle = back ? settle + 1 : 0;
+                    if (t >= RbdTimeline.voidMinS(tier) && settle >= 10) {
+                        frozenYaw = mc.player.getYRot(); frozenPitch = mc.player.getXRot(); frozenView = true;
+                        freeFrames(mc);
+                        next(Phase.RETURN);
+                        Cine.play(mc, "comeback", 0.9f, 1.0f);
+                        Cine.play(mc, "gasp", 1.0f, 1.0f);
+                    }
+                }
+                case RETURN -> { if (t >= RbdTimeline.returnS(tier)) release(mc, true); }
                 default -> { }
             }
         } catch (Throwable t) {
             t.printStackTrace();
-            abort(mc, "error en tick: " + t);
+            release(mc, false);
         }
     }
 
-    private static void tickAwait(Minecraft mc, long now) {
-        if (now - awaitStartedAt > CinematicTiming.AWAIT_MAX_NS) { abort(mc, "sin respuesta de la restauracion"); return; }
-        if (restoreResult == null || mc.player.isDeadOrDying()) return;
-        settleTicks++;
-        boolean chunkReady = mc.level.hasChunkAt(mc.player.blockPosition());
-        if (settleTicks >= CinematicTiming.SETTLE_TICKS && (chunkReady || settleTicks > 60)) beginScene(mc, now);
+    private static void askRespawn(Minecraft mc) {
+        if (mc.player.isDeadOrDying() && --respawnWait <= 0) { mc.player.respawn(); respawnWait = 40; }
     }
 
-    private static void beginScene(Minecraft mc, long now) {
-        takeCamera(mc);
-        frozenYaw = mc.player.getYRot();
-        frozenPitch = mc.player.getXRot();
-        yawFrozen = true;
-        sceneStartedAt = now;
-        phase = Phase.SCENE;
-        System.out.println("[ZeroCheckpoint] Restauracion lista (" + restoreResult + "); escena final en tercera persona");
-    }
-
-    private static void tickScene(Minecraft mc, long now) {
-        if (mc.player.isDeadOrDying()) { cancel(mc); return; }
-        float p = CinematicTiming.clamp01((float) (now - sceneStartedAt) / (float) CinematicTiming.SCENE_NS);
-        audioStep(mc, now, p);
-        if (p >= 1f) {
-            blinkStartedAt = now;
-            swapDone = false;
-            hudDone = false;
-            phase = Phase.BLINK;
-        }
-    }
-
-    private static void tickBlink(Minecraft mc, long now) {
-        if (mc.player.isDeadOrDying()) { cancel(mc); return; }
-        audioStep(mc, now, 1f);
-        float b = (now - blinkStartedAt) / 1e9f;
-        if (!swapDone && b >= CinematicTiming.BLINK_SWAP_S) {
-            // eyelids are closed: third person -> first person
-            try { mc.options.setCameraType(savedCamera != null ? savedCamera : CameraType.FIRST_PERSON); }
-            catch (Throwable t) { System.err.println("[ZeroCheckpoint] camara: " + t); }
-            swapDone = true;
-        }
-        if (!hudDone && b >= CinematicTiming.BLINK_HUD_S) {
-            try { mc.options.hideGui = savedHideGui; }
-            catch (Throwable t) { System.err.println("[ZeroCheckpoint] hud: " + t); }
-            hudDone = true;
-        }
-        if (now - blinkStartedAt >= CinematicTiming.BLINK_NS) finish(mc);
-    }
-
-    /** The audio of the final moment, driven by the face close-up (see ReviveAudio). */
-    private static void audioStep(Minecraft mc, long now, float p) {
-        if (!faceFired && p >= CameraRig.FACE_AT) {
-            faceFired = true;
-            recapTicking = true;
-            chimeAt = now + (long) (CinematicTiming.CHIME_DELAY_S * 1e9f);
-            System.out.println("[ZeroCheckpoint] Plano del rostro: suspiro / revivir");
-        }
-        if (recapTicking) RecapBridge.tickSounds(mc);
-        if (faceFired && !chimeStarted && now >= chimeAt) {
-            chimeStarted = true;
-            ReviveAudio.playChime(mc);
-        }
-    }
-
-    // ------------------------------------------------------------------ camera / HUD of the player
-
-    private static void takeCamera(Minecraft mc) {
-        try {
-            if (!cameraTaken) {
-                savedCamera = mc.options.getCameraType();
-                savedHideGui = mc.options.hideGui;
-                cameraTaken = true;
-            }
-            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-            mc.options.hideGui = true;
-        } catch (Throwable t) {
-            System.err.println("[ZeroCheckpoint] camara: " + t);
-        }
-    }
-
-    private static void restoreCamera(Minecraft mc) {
-        if (!cameraTaken || mc == null) return;
-        try {
-            if (!swapDone) mc.options.setCameraType(savedCamera != null ? savedCamera : CameraType.FIRST_PERSON);
-            if (!hudDone) mc.options.hideGui = savedHideGui;
-        } catch (Throwable t) {
-            System.err.println("[ZeroCheckpoint] camara: " + t);
-        }
-        cameraTaken = false;
-        swapDone = false;
-        hudDone = false;
-    }
-
-    // ------------------------------------------------------------------ render
-
-    /** Called right before the GUI is rendered, on top of the world and of every screen. */
+    // ------------------------------------------------------------------ drawing (over the world and every screen)
     public static void render(Minecraft mc, GuiRenderState state) {
         if (phase == Phase.INACTIVE) return;
         try {
-            int w = mc.getWindow().getGuiScaledWidth();
-            int h = mc.getWindow().getGuiScaledHeight();
+            advance(mc);
+            int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
             GuiGraphics g = new GuiGraphics(mc, state, 0, 0);
-            long now = System.nanoTime();
+            float t = elapsed();
             switch (phase) {
+                case DEATH -> death(g, w, h, t);
                 case MEMORIES -> {
-                    if (reel != null) reel.render(g, w, h, now - startedAt);
-                    else g.fill(0, 0, w, h, 0xFF000000);
+                    g.fill(0, 0, w, h, 0xFF000000);
+                    int i = RbdTimeline.memoryIndex(tier, t, memories);
+                    float a = RbdTimeline.memoryAlpha(tier, t, memories);
+                    if (i >= 0 && 2 + i < frames.size()) frame(g, w, h, 2 + i, 1.06f + 0.05f * (t % 0.5f), 0, 0, a);
+                    miasma(g, w, h, 0.95f, 1.15f + 0.05f * (float) Math.sin(t * 2.0));
                 }
-                case AWAIT -> g.fill(0, 0, w, h, 0xFF000000);
-                case SCENE -> {
-                    long el = now - sceneStartedAt;
-                    SceneOverlay.renderScene(g, w, h, CinematicTiming.clamp01((float) el / (float) CinematicTiming.SCENE_NS), el);
-                }
-                case BLINK -> {
-                    long bl = now - blinkStartedAt;
-                    float b = bl / 1e9f;
-                    if (!swapDone) SceneOverlay.renderScene(g, w, h, 1f, CinematicTiming.SCENE_NS + bl);
-                    else SceneOverlay.vignette(g, w, h, 0.45f * (1f - CinematicTiming.smooth((b - 0.9f) / 0.9f)));
-                    SceneOverlay.eyelids(g, w, h, CinematicTiming.aperture(b));
+                case VOID -> g.fill(0, 0, w, h, 0xFF000000);
+                case RETURN -> {
+                    SceneOverlay.vignette(g, w, h, RbdTimeline.returnVignette(tier, t));
+                    SceneOverlay.eyelids(g, w, h, RbdTimeline.aperture(tier, t));
                 }
                 default -> { }
             }
         } catch (Throwable t) {
             t.printStackTrace();
-            abort(mc, "error de renderizado: " + t);
+            release(mc, false);
         }
+    }
+
+    private static void death(GuiGraphics g, int w, int h, float t) {
+        float pulse = RbdTimeline.pulse(tier, t);
+        float grey = RbdTimeline.grey(tier, t);
+        g.fill(0, 0, w, h, 0xFF000000);
+        if (frames.size() >= 2) {
+            float zoom = 1.02f + 0.04f * pulse;
+            int dy = cause == Cause.FALL ? (int) (-h * 0.10f * RbdTimeline.smooth(t / 0.5f)) : 0;   // the ground rushes up
+            if (cause == Cause.FALL) zoom += 0.2f * RbdTimeline.smooth(t / 0.5f);
+            frame(g, w, h, 0, zoom, 0, dy, 1f);
+            frame(g, w, h, 1, zoom, 0, dy, grey);
+        }
+        if (cause == Cause.DROWN) g.fill(0, 0, w, h, Cine.argb(0.35f, 0x0A3A55));
+        if (cause == Cause.FIRE) {
+            g.fillGradient(0, h * 2 / 3, w, h, 0x00FF5A10, Cine.argb(0.55f * (1f - grey * 0.5f), 0xFF5A10));
+            g.fillGradient(0, 0, w, h / 5, Cine.argb(0.25f, 0xC02800), 0x00C02800);
+        }
+        float reach = RbdTimeline.reach(tier, t);
+        if (reach > 0f) {
+            miasma(g, w, h, reach, 1.6f - 0.5f * reach - 0.05f * pulse);
+            hand(g, w, h, reach, pulse, side(), 1.0f);
+            if (tier == Tier.LOOP) {
+                hand(g, w, h, reach * 0.92f, pulse, side() + 125f, 0.8f);
+                hand(g, w, h, reach * 0.84f, pulse, side() - 118f, 0.7f);
+            }
+        }
+        SceneOverlay.vignette(g, w, h, 0.3f + 0.4f * grey + 0.3f * pulse);
+        float black = RbdTimeline.black(tier, t);
+        if (black > 0f) g.fill(0, 0, w, h, Cine.argb(black, 0));
+    }
+
+    /** Screen angle the hand comes from (0 = from below): the side of the attacker; otherwise from below. */
+    private static float side() { return cause == Cause.MOB ? fromYaw : 0f; }
+
+    private static void hand(GuiGraphics g, int w, int h, float reach, float pulse, float angle, float size) {
+        float len = h * 1.15f * size, wid = len / 2f;
+        float edge = (float) Math.hypot(w, h) / 2f;
+        float tip = edge * (1.0f - reach) - h * 0.04f * pulse;                 // distance of the fingertips from the centre
+        g.pose().pushMatrix();
+        g.pose().translate(w / 2f, h / 2f);
+        g.pose().rotate((float) Math.toRadians(angle));
+        g.blit(RenderPipelines.GUI_TEXTURED, HAND, (int) (-wid / 2f), (int) tip, 0f, 0f, (int) wid, (int) len, 256, 512, 256, 512,
+                Cine.argb(Math.min(1f, reach * 3f), 0xFFFFFF));
+        g.pose().popMatrix();
+    }
+
+    private static void miasma(GuiGraphics g, int w, int h, float alpha, float scale) {
+        int mw = (int) (w * scale), mh = (int) (h * scale);
+        g.blit(RenderPipelines.GUI_TEXTURED, MIASMA, (w - mw) / 2, (h - mh) / 2, 0f, 0f, mw, mh, 512, 288, 512, 288, Cine.argb(alpha, 0xFFFFFF));
+    }
+
+    private static void frame(GuiGraphics g, int w, int h, int idx, float zoom, int dx, int dy, float alpha) {
+        if (alpha <= 0.003f) return;
+        int dw = (int) (w * zoom), dh = (int) (h * zoom);
+        g.blit(RenderPipelines.GUI_TEXTURED, frames.get(idx), (w - dw) / 2 + dx, (h - dh) / 2 + dy, 0f, 0f, dw, dh,
+                FRAME_W, frameH, FRAME_W, frameH, Cine.argb(alpha, 0xFFFFFF));
     }
 }

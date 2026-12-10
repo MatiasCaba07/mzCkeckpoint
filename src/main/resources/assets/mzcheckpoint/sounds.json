@@ -1117,5 +1117,17 @@
         "attenuation_distance": 48
       }
     ]
-  }
+  },
+  "cine.heartbeat": {"sounds": ["mzcheckpoint:cine/heartbeat"]},
+  "cine.hand": {"sounds": ["mzcheckpoint:cine/hand"]},
+  "cine.memory": {"sounds": ["mzcheckpoint:cine/memory"]},
+  "cine.gasp": {"sounds": ["mzcheckpoint:cine/gasp"]},
+  "cine.comeback": {"sounds": ["mzcheckpoint:cine/comeback"]},
+  "cine.loop": {"sounds": ["mzcheckpoint:cine/loop"]},
+  "cine.invite": {"sounds": ["mzcheckpoint:cine/invite"]},
+  "cine.clink": {"sounds": ["mzcheckpoint:cine/clink"]},
+  "cine.wind": {"sounds": ["mzcheckpoint:cine/wind"]},
+  "cine.bloom": {"sounds": ["mzcheckpoint:cine/bloom"]},
+  "cine.close": {"sounds": ["mzcheckpoint:cine/close"]},
+  "cine.drip": {"sounds": ["mzcheckpoint:cine/drip"]}
 }

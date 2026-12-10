@@ -2,6 +2,7 @@ package com.mzcheckpoint.client.cinematic;
 
 import com.mzcheckpoint.garden.GardenCinematicAckPayload;
 import com.mzcheckpoint.garden.GardenCinematicPayload;
+import com.mzcheckpoint.garden.GardenPlan;
 import com.mzcheckpoint.garden.GardenService;
 import com.mzcheckpoint.echidna.EchidnaEntity;
 
@@ -14,12 +15,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.render.state.GuiRenderState;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -36,10 +32,11 @@ import net.minecraft.world.phys.Vec3;
  * UNVERIFIED APIs: ClientPlayNetworking.send/canSend, Minecraft#isPaused, Level#getEntitiesOfClass (client level), Entity#yRotO/xRotO.
  */
 public final class GardenIntroClient implements ClientModInitializer {
-    private enum Phase { IDLE, GLOW, FALL, DARK, WAKE, RISE }
+    private enum Phase { IDLE, GLOW, FALL, DARK, WAKE, RISE, REVEAL }
 
     private static Phase phase = Phase.IDLE;
-    private static double clock, runStart, glowStart, darkStart, wakeStart, riseStart;
+    private static double clock, runStart, glowStart, darkStart, wakeStart, riseStart, revealStart;
+    private static boolean soundClink;
     private static long lastNs;
     private static float frozenYaw, frozenPitch, finalYaw, finalPitch;
     private static boolean arrived, sentFaded, soundFall, soundGlow, hudDone, cameraTaken, savedHide;
@@ -55,10 +52,14 @@ public final class GardenIntroClient implements ClientModInitializer {
     }
 
     public static boolean isActive() { return phase != Phase.IDLE; }
+    /** The player model must be drawn: the camera is away from the head. */
+    public static boolean wantsDetached() { return phase == Phase.REVEAL && GardenIntroTimeline.revealWeight((float) (clock - revealStart)) > 0.12f; }
 
     // ------------------------------------------------------------------ server messages
     private static void onPayload(Minecraft mc, GardenCinematicPayload p) {
         try {
+            if (p.action() == GardenCinematicPayload.BEGIN_EXIT || p.action() == GardenCinematicPayload.EXIT_ARRIVED) { GardenExitClient.onPayload(mc, p); return; }
+            if (p.action() == GardenCinematicPayload.CANCEL) GardenExitClient.release(mc, -1);
             switch (p.action()) {
                 case GardenCinematicPayload.BEGIN -> {
                     if (phase != Phase.IDLE) return;                                   // never restarted
@@ -78,7 +79,7 @@ public final class GardenIntroClient implements ClientModInitializer {
         }
     }
 
-    private static void ack(int action) {
+    static void ack(int action) {
         try { if (ClientPlayNetworking.canSend(GardenCinematicAckPayload.TYPE)) ClientPlayNetworking.send(new GardenCinematicAckPayload(action)); }
         catch (Throwable t) { System.err.println("[ZeroCheckpoint] ack de la cinematica: " + t); }
     }
@@ -86,7 +87,7 @@ public final class GardenIntroClient implements ClientModInitializer {
     // ------------------------------------------------------------------ lifecycle
     private static void start(Minecraft mc) {
         frozenYaw = mc.player.getYRot(); frozenPitch = mc.player.getXRot();
-        arrived = sentFaded = soundFall = soundGlow = hudDone = false;
+        arrived = sentFaded = soundFall = soundGlow = soundClink = hudDone = false;
         readyTicks = 0;
         lastNs = System.nanoTime();
         clock = 0; runStart = 0;
@@ -97,7 +98,8 @@ public final class GardenIntroClient implements ClientModInitializer {
         } catch (Throwable t) { System.err.println("[ZeroCheckpoint] camara: " + t); }
         glowStart = clock;
         phase = Phase.GLOW;
-        play(mc, "block.amethyst_block.chime", 0.5f, 1.4f);
+        mc.getSoundManager().stop();                       // the invitation: every other sound goes away
+        Cine.play(mc, "invite", 0.8f, 1.0f);
     }
 
     /** The single way out: gives back camera, HUD, input and state. {@code ackAction} < 0 = tell the server nothing. */
@@ -147,11 +149,10 @@ public final class GardenIntroClient implements ClientModInitializer {
             switch (phase) {
                 case GLOW -> {
                     float g = (float) (clock - glowStart);
-                    if (!soundGlow && g >= 1.3f) { soundGlow = true; play(mc, "block.beacon.activate", 0.6f, 1.9f); }
-                    if (g >= GardenIntroTimeline.GLOW_S) { phase = Phase.FALL; runStart = clock; play(mc, "block.amethyst_cluster.break", 0.8f, 0.6f); }
+                    if (g >= GardenIntroTimeline.GLOW_S) { phase = Phase.FALL; runStart = clock; }
                 }
                 case FALL -> {
-                    if (!soundFall && t >= 0.5f) { soundFall = true; play(mc, "block.amethyst_block.resonate", 0.30f, 0.5f); }
+                    if (!soundFall && t >= 0.5f) { soundFall = true; Cine.play(mc, "heartbeat", 0.8f, 0.8f); }
                     if (t >= GardenIntroTimeline.FALL_END_S) {
                         phase = Phase.DARK; darkStart = clock; readyTicks = 0;
                         if (!sentFaded) { sentFaded = true; ack(GardenCinematicAckPayload.FADED); }
@@ -159,6 +160,7 @@ public final class GardenIntroClient implements ClientModInitializer {
                 }
                 case DARK -> {
                     float d = (float) (clock - darkStart);
+                    if (!soundClink && d >= 0.7f) { soundClink = true; Cine.play(mc, "clink", 0.9f, 1.0f); }
                     if (d > GardenIntroTimeline.DARK_MAX_S) { System.err.println("[ZeroCheckpoint] El Jardin no estuvo listo a tiempo"); release(mc, GardenCinematicAckPayload.ABORTED); return; }
                     boolean ready = arrived && d >= GardenIntroTimeline.DARK_MIN_S && mc.screen == null
                         && mc.level.dimension().equals(GardenService.DIM) && chunksReady(mc) && echidnaReady(mc, d);
@@ -167,10 +169,9 @@ public final class GardenIntroClient implements ClientModInitializer {
                 }
                 case WAKE -> { if (clock - wakeStart >= GardenIntroTimeline.WAKE_S) { phase = Phase.RISE; riseStart = clock; } }
                 case RISE -> {
-                    float r = (float) (clock - riseStart);
-                    if (!hudDone && r >= GardenIntroTimeline.RISE_S * 0.9f) { mc.options.hideGui = savedHide; hudDone = true; }
-                    if (r >= GardenIntroTimeline.RISE_S) release(mc, GardenCinematicAckPayload.FINISHED);
+                    if (clock - riseStart >= GardenIntroTimeline.RISE_S) { phase = Phase.REVEAL; revealStart = clock; Cine.play(mc, "bloom", 0.8f, 1.0f); }
                 }
+                case REVEAL -> { if (clock - revealStart >= GardenIntroTimeline.REVEAL_S) release(mc, GardenCinematicAckPayload.FINISHED); }
                 default -> { }
             }
         } catch (Throwable t) {
@@ -185,7 +186,7 @@ public final class GardenIntroClient implements ClientModInitializer {
             mc.player.yRotO = finalYaw; mc.player.xRotO = finalPitch;       // no interpolation pop at the end
         } catch (Throwable t) { System.err.println("[ZeroCheckpoint] rotacion de llegada: " + t); }
         phase = Phase.WAKE; wakeStart = clock;
-        play(mc, "block.amethyst_block.chime", 0.30f, 1.0f);
+        Cine.play(mc, "wind", 0.7f, 1.0f);
     }
 
     /** The ground around the player (and so the sky and the table) is on the client, not a loading screen. */
@@ -203,13 +204,6 @@ public final class GardenIntroClient implements ClientModInitializer {
         return !mc.level.getEntitiesOfClass(EchidnaEntity.class, new AABB(p.x - 12, p.y - 6, p.z - 12, p.x + 12, p.y + 8, p.z + 12)).isEmpty();
     }
 
-    private static void play(Minecraft mc, String vanillaId, float vol, float pitch) {
-        try {
-            mc.getSoundManager().play(new SimpleSoundInstance(Identifier.fromNamespaceAndPath("minecraft", vanillaId), SoundSource.MASTER, vol, pitch,
-                RandomSource.create(), false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true));
-        } catch (Throwable t) { System.err.println("[ZeroCheckpoint] sonido " + vanillaId + ": " + t); }
-    }
-
     // ------------------------------------------------------------------ camera (CameraCinematicMixin)
     /** Fills {@code pos} (x,y,z) and {@code rot} (yaw,pitch); false = leave the camera alone. */
     public static boolean cameraPose(Minecraft mc, float partial, double[] pos, float[] rot) {
@@ -222,6 +216,12 @@ public final class GardenIntroClient implements ClientModInitializer {
             case FALL -> { yawB = frozenYaw; GardenIntroTimeline.fall((float) (clock - runStart), frozenYaw, frozenPitch, eye, o); }
             case WAKE -> { yawB = finalYaw; GardenIntroTimeline.wake((float) (clock - wakeStart), finalYaw, eye, o); }
             case RISE -> { yawB = finalYaw; GardenIntroTimeline.rise((float) (clock - riseStart), finalYaw, finalPitch, eye, o); }
+            case REVEAL -> {
+                Vec3 at = mc.player.getPosition(partial);
+                GardenIntroTimeline.crane(new double[] {at.x, at.y + eye, at.z}, table(), finalYaw, finalPitch,
+                    GardenIntroTimeline.revealWeight((float) (clock - revealStart)), 6.0, 4.5, 3.0, pos, rot);
+                return true;
+            }
             default -> { return false; }
         }
         Vec3 base = mc.player.getPosition(partial);
@@ -231,6 +231,21 @@ public final class GardenIntroClient implements ClientModInitializer {
         pos[1] = Math.max(base.y + 0.22, base.y + eye + o.dy);            // never through the ground
         rot[0] = o.yaw; rot[1] = o.pitch;
         return true;
+    }
+
+    /** What the crane shots look at: the tea table under the parasol. */
+    static double[] table() { return new double[] {0.5, GardenPlan.SURFACE_Y + 2.2, 0.5 + GardenPlan.TABLE_DZ}; }
+
+    /** The world loses its colour and the dust stops in mid air: motes that drift, slow down and hang. */
+    private static void drawStillness(GuiGraphics g, int w, int h, float t) {
+        g.fill(0, 0, w, h, Cine.argb(0.42f * GardenIntroTimeline.smooth(t / 1.4f), 0x6E727C));
+        float travel = (1f - (float) Math.exp(-t * 2.2f)) * 0.5f;
+        for (int i = 0; i < 70; i++) {
+            float a = (i * 0.618034f) % 1f, b = (i * 0.414214f) % 1f;
+            int x = (int) ((a + (b - 0.5f) * 0.12f * travel) * w), y = (int) ((b - 0.10f * travel * (a + 0.3f)) * h);
+            int s = i % 9 == 0 ? 2 : 1;
+            g.fill(x, y, x + s, y + s, Cine.argb(0.75f * GardenIntroTimeline.smooth(t / 0.5f), 0xE6F0FF));
+        }
     }
 
     // ------------------------------------------------------------------ pendant (GLOW phase): drawn with plain fills, no textures
@@ -244,8 +259,7 @@ public final class GardenIntroClient implements ClientModInitializer {
         float sway = (float) Math.sin(t * 2.3) * 2.5f * (1f - k * 0.6f);
         int cx = w / 2 + (int) sway, cy = (int) (h * (1.05f - 0.43f * rise)), r = Math.max(10, h / 14);
         int top = Math.max(0, cy - r - h);
-        float dark = 0.45f * GardenIntroTimeline.smooth(t / 0.6f);
-        g.fill(0, 0, w, h, ((int) (dark * 255f) << 24));                              // dim the world so the crystal reads
+        drawStillness(g, w, h, t);
         for (int y = 0; y < cy - r; y++) {                                           // black cord: a V from the shoulders to the crystal
             float u = (float) y / Math.max(1, cy - r);
             int xo = (int) (w * 0.20f * (1f - u) + 3f * u);

@@ -23,8 +23,10 @@ public final class GardenIntroTimeline {
     public static float flash(float t) { return 0.8f * (1f - smooth(t / 0.55f)); }
     public static final float CONTACT_S = 0.45f, FALL_S = 1.15f;
     public static final float FALL_END_S = CONTACT_S + FALL_S;       // screen fully black here
-    public static final float DARK_MIN_S = 2.4f;
-    public static final float WAKE_S = 1.35f, RISE_S = 2.30f;
+    public static final float DARK_MIN_S = 1.8f;
+    public static final float WAKE_S = 1.35f, RISE_S = 1.90f;
+    /** After standing: the camera cranes back and shows the hill, the sky, the parasol and Echidna. */
+    public static final float REVEAL_S = 3.0f;
     /** Hard limits (client): waiting for the Garden in the dark, and the whole thing. */
     public static final float DARK_MAX_S = 18f, TOTAL_MAX_S = 40f;
 
@@ -106,6 +108,43 @@ public final class GardenIntroTimeline {
         if (u >= 1f) { o.back = 0; o.side = 0; o.dy = 0; o.yaw = yawF; o.pitch = pitchF; }
     }
     public static float riseVignette(float r) { return 0.45f * (1f - smooth(r / (RISE_S * 0.85f))); }
+
+    // ------------------------------------------------------------------ crane shots (reveal of the Garden, exit)
+    /** Weight of the crane: eases out to 1, holds, eases back to exactly 0. */
+    public static float revealWeight(float t) {
+        float u = clamp01(t / REVEAL_S);
+        return u < 0.42f ? smooth(u / 0.42f) : u < 0.68f ? 1f : 1f - smooth((u - 0.68f) / 0.32f);
+    }
+
+    /**
+     * Camera pulled away from {@code table}: {@code w}=0 is exactly the first-person eye and rotation; w=1 is {@code back}
+     * blocks further from the table, {@code up} higher and {@code side} to the right, looking at it. out = {x,y,z}, rot = {yaw,pitch}.
+     */
+    public static void crane(double[] eye, double[] table, float yaw0, float pitch0, float w, double back, double up, double side,
+                             double[] out, float[] rot) {
+        double dx = eye[0] - table[0], dz = eye[2] - table[2], len = Math.max(1e-3, Math.hypot(dx, dz));
+        dx /= len; dz /= len;
+        out[0] = eye[0] + (dx * back + dz * side) * w;
+        out[1] = eye[1] + up * w;
+        out[2] = eye[2] + (dz * back - dx * side) * w;
+        float yaw = yawTo(out[0], out[2], table[0], table[2]), pitch = pitchTo(out[0], out[1], out[2], table[0], table[1], table[2]);
+        float d = ((yaw - yaw0) % 360f + 540f) % 360f - 180f;
+        float k = smooth(Math.min(1f, w * 1.6f));
+        rot[0] = yaw0 + d * k;
+        rot[1] = pitch0 + (pitch - pitch0) * k;
+    }
+
+    // ------------------------------------------------------------------ exit: the dream closes, waking in the stone chamber
+    public static final float EXIT_LIFT_S = 3.2f, EXIT_WHITE_S = 0.8f, EXIT_DARK_MIN_S = 0.8f, EXIT_WAKE_S = 2.6f;
+    /** White creeping in from the edges (0..1), then the full white. */
+    public static float exitEdges(float t) { return smooth((t - 0.6f) / (EXIT_LIFT_S - 0.6f)); }
+    public static float exitWhite(float t) { return smooth((t - (EXIT_LIFT_S - 1.1f)) / 1.1f); }
+    /** Eyes opening in the chamber: slow, with one closing again on the way. */
+    public static float exitAperture(float t) {
+        if (t < 0.7f) return 0.28f * smooth(t / 0.7f);
+        if (t < 1.1f) return 0.28f - 0.24f * smooth((t - 0.7f) / 0.4f);
+        return 0.04f + 0.96f * smooth((t - 1.1f) / 1.2f);
+    }
 
     // ------------------------------------------------------------------ facing the Echidna
     /** Minecraft yaw (0 = south, 90 = west, 180 = north) that looks from (fx,fz) to (tx,tz). */

@@ -11,7 +11,7 @@ import net.minecraft.resources.Identifier;
  * FINISHED: the player is standing again; DECLINED: the client cannot play it (no cinematic, go on at once); ABORTED: the client gave up.
  */
 public record GardenCinematicAckPayload(int action) implements CustomPacketPayload {
-    public static final int FADED = 0, FINISHED = 1, DECLINED = 2, ABORTED = 3;
+    public static final int FADED = 0, FINISHED = 1, DECLINED = 2, ABORTED = 3, WHITE = 4;
 
     public static final Type<GardenCinematicAckPayload> TYPE =
         new Type<>(Identifier.fromNamespaceAndPath("mzcheckpoint", "garden_cinematic_ack"));

@@ -37,6 +37,7 @@ public abstract class GameRendererMemoryMixin {
     ) {
         ReviveCinematic.render(minecraft, guiRenderState);
         GardenIntroClient.render(minecraft, guiRenderState);
+        com.mzcheckpoint.client.cinematic.GardenExitClient.render(minecraft, guiRenderState);
         com.mzcheckpoint.client.cinematic.WhaleIntroClient.render(minecraft, guiRenderState);
         com.mzcheckpoint.client.cinematic.SceneClient.render(minecraft, guiRenderState);
         com.mzcheckpoint.client.leviathan.LeviathanBarClient.render(minecraft, guiRenderState);

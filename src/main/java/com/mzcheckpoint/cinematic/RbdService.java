@@ -1,0 +1,65 @@
+package com.mzcheckpoint.cinematic;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Server side of the Return by Death cinematic. It never touches checkpoints: it only tells the client how to play the
+ * death and keeps the returned player safe while their controls are locked (bounded by a deadline).
+ */
+public final class RbdService implements ModInitializer {
+    /** Per player: server tick until which damage is denied. */
+    private static final Map<UUID, Long> shield = new ConcurrentHashMap<>();
+
+    @Override
+    public void onInitialize() {
+        PayloadTypeRegistry.playS2C().register(RbdPayload.TYPE, RbdPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(RbdAckPayload.TYPE, RbdAckPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(RbdAckPayload.TYPE, (payload, context) -> {
+            UUID id = context.player().getUUID();
+            context.server().execute(() -> shield.remove(id));
+        });
+        ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> shield.remove(h.getPlayer().getUUID()));
+        ServerLifecycleEvents.SERVER_STOPPED.register(s -> shield.clear());
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, src, amount) -> {
+            if (!(e instanceof ServerPlayer p) || src.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
+            Long until = shield.get(p.getUUID());
+            return until == null || p.level().getServer().getTickCount() >= until;
+        });
+    }
+
+    /** The player just died and there IS a checkpoint to return to. */
+    public static void begin(ServerPlayer p, boolean loop, boolean quiet, DamageSource source) {
+        MinecraftServer s = p.level().getServer();
+        if (s == null || s.isHardcore() || !ServerPlayNetworking.canSend(p, RbdPayload.TYPE)) return;
+        RbdTimeline.Cause cause = source.is(DamageTypeTags.IS_FALL) ? RbdTimeline.Cause.FALL
+                : source.is(DamageTypeTags.IS_DROWNING) ? RbdTimeline.Cause.DROWN
+                : source.is(DamageTypeTags.IS_FIRE) ? RbdTimeline.Cause.FIRE
+                : source.getEntity() != null && source.getEntity() != p ? RbdTimeline.Cause.MOB : RbdTimeline.Cause.OTHER;
+        float from = 0f;
+        Vec3 at = source.getSourcePosition();
+        if (at != null) from = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-(at.x - p.getX()), at.z - p.getZ())) - p.getYRot());
+        shield.put(p.getUUID(), s.getTickCount() + 20L * (long) RbdTimeline.HARD_MAX_S);
+        ServerPlayNetworking.send(p, new RbdPayload(RbdTimeline.tier(loop, quiet).ordinal(), cause.ordinal(), from));
+    }
+
+    /** The checkpoint is back: from now the client needs at most the longest return (+ margin) to finish. */
+    public static void restored(ServerPlayer p) {
+        MinecraftServer s = p.level().getServer();
+        if (s != null) shield.computeIfPresent(p.getUUID(), (id, v) -> s.getTickCount() + 20L * 12);
+    }
+}

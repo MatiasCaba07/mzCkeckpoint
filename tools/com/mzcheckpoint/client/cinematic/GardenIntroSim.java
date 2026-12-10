@@ -13,11 +13,11 @@ public final class GardenIntroSim {
     public static void main(String[] a) {
         GardenIntroTimeline.Pose o = new GardenIntroTimeline.Pose(), q = new GardenIntroTimeline.Pose();
         // total nominal duration 7..9 s
-        float total = GardenIntroTimeline.FALL_END_S + GardenIntroTimeline.DARK_MIN_S + GardenIntroTimeline.WAKE_S + GardenIntroTimeline.RISE_S;
-        check(total >= 7f && total <= 9f, "duracion total " + total);
+        float total = GardenIntroTimeline.FALL_END_S + GardenIntroTimeline.DARK_MIN_S + GardenIntroTimeline.WAKE_S + GardenIntroTimeline.RISE_S + GardenIntroTimeline.REVEAL_S;
+        check(total >= 8f && total <= 11f, "duracion total " + total);
         check(GardenIntroTimeline.CONTACT_S >= 0.3f && GardenIntroTimeline.CONTACT_S <= 0.5f, "fase 1 0.3-0.5 s");
         check(GardenIntroTimeline.FALL_S >= 0.8f && GardenIntroTimeline.FALL_S <= 1.2f, "fase 2 0.8-1.2 s");
-        check(GardenIntroTimeline.DARK_MIN_S >= 2f && GardenIntroTimeline.DARK_MIN_S <= 3f, "fase 3 2-3 s");
+        check(GardenIntroTimeline.DARK_MIN_S >= 1.5f && GardenIntroTimeline.DARK_MIN_S <= 2.5f, "fase 3 1.5-2.5 s");
         check(GardenIntroTimeline.WAKE_S >= 1f && GardenIntroTimeline.WAKE_S <= 1.5f, "fase 4 1-1.5 s");
         check(GardenIntroTimeline.RISE_S >= 1.5f && GardenIntroTimeline.RISE_S <= 2.5f, "fase 5 1.5-2.5 s");
 
@@ -89,6 +89,21 @@ public final class GardenIntroSim {
         // the table pole (0.5, 1.5) does not hide her: distance from the pole to the line of sight > 0.9
         double t = ((0.5 - 0.5) * dx + (1.5 - 5.5) * dz) / (len * len), px = 0.5 + dx * t, pz = 5.5 + dz * t;
         check(Math.hypot(px - 0.5, pz - 1.5) > 0.9, "el mastil no tapa a Echidna");
+        // crane shots: start and end exactly on the first-person view, never below the eye, continuous
+        double[] eyeP = {0.5, 130.62, 5.5}, table = {0.5, 130.2, 1.5}, p = new double[3], prevP = null; float[] r = new float[2];
+        check(GardenIntroTimeline.revealWeight(0f) == 0f && GardenIntroTimeline.revealWeight(GardenIntroTimeline.REVEAL_S) == 0f, "reveal empieza y termina en los ojos");
+        GardenIntroTimeline.crane(eyeP, table, 180f, 5f, 0f, 6, 4.5, 3, p, r);
+        check(p[0] == eyeP[0] && p[1] == eyeP[1] && p[2] == eyeP[2] && r[0] == 180f && r[1] == 5f, "grua con peso 0 = primera persona");
+        double worst = 0, low = 999;
+        for (int i2 = 0; i2 <= 600; i2++) {
+            GardenIntroTimeline.crane(eyeP, table, 180f, 5f, GardenIntroTimeline.revealWeight(i2 / 200f), 6, 4.5, 3, p, r);
+            low = Math.min(low, p[1] - eyeP[1]);
+            if (prevP != null) worst = Math.max(worst, Math.hypot(Math.hypot(p[0] - prevP[0], p[1] - prevP[1]), p[2] - prevP[2]));
+            prevP = p.clone();
+        }
+        check(low >= 0 && worst < 0.12, "grua continua y sobre los ojos (paso " + worst + ")");
+        check(GardenIntroTimeline.exitWhite(GardenIntroTimeline.EXIT_LIFT_S) == 1f, "la salida llega a blanco total antes del teletransporte");
+        check(GardenIntroTimeline.exitAperture(0f) == 0f && Math.abs(GardenIntroTimeline.exitAperture(GardenIntroTimeline.EXIT_WAKE_S) - 1f) < 1e-4f, "los ojos terminan abiertos");
         System.out.println(ok + " OK, " + fails + " fallas  (total " + total + " s)");
         System.exit(fails == 0 ? 0 : 1);
     }

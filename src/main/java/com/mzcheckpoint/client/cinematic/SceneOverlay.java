@@ -2,36 +2,9 @@ package com.mzcheckpoint.client.cinematic;
 
 import net.minecraft.client.gui.GuiGraphics;
 
-/** 2D layers drawn over the real world during the third-person scene and the final blink. */
+/** 2D layers drawn over the real world by the cinematics. */
 final class SceneOverlay {
     private SceneOverlay() {}
-
-    /** Third-person scene: fade in from black with an impact flash, cinematic bars, vignette. */
-    static void renderScene(GuiGraphics g, int w, int h, float p, long elNs) {
-        float t = elNs / 1e9f;
-
-        // restrained grade, strongest in the wide shot
-        float grade = 0.10f * (1f - CinematicTiming.smooth((p - 0.3f) / 0.5f));
-        if (grade > 0.005f) g.fill(0, 0, w, h, ((int) (grade * 255f) << 24) | 0x00103040);
-
-        // cinematic bars
-        int bar = (int) (h * 0.085f * CinematicTiming.smooth(p / 0.10f));
-        if (bar > 0) {
-            g.fill(0, 0, w, bar, 0xFF000000);
-            g.fill(0, h - bar, w, h, 0xFF000000);
-        }
-
-        vignette(g, w, h, 0.35f + 0.35f * CinematicTiming.smooth((p - 0.46f) / 0.40f));
-
-        // impact flash right after the fade starts
-        float flash = Math.max(0f, 1f - t / 0.70f);
-        flash = flash * flash * 0.35f * CinematicTiming.smooth(t / 0.12f);
-        if (flash > 0.01f) g.fill(0, 0, w, h, ((int) (flash * 255f) << 24) | 0x00FFFFFF);
-
-        // fade in from the black of the restore
-        float black = 1f - CinematicTiming.smooth(t / CinematicTiming.SCENE_FADE_IN_S);
-        if (black > 0.003f) g.fill(0, 0, w, h, ((int) (black * 255f) << 24));
-    }
 
     /** Soft vignette: gradients from the top/bottom and stacked strips from the sides. */
     static void vignette(GuiGraphics g, int w, int h, float strength) {
@@ -57,7 +30,7 @@ final class SceneOverlay {
         final int strips = 48;
         int cy = h / 2;
         int soft = Math.max(2, (int) (h * 0.04f));
-        float roundness = 1f - CinematicTiming.smooth((aperture - 0.7f) / 0.3f); // 0 once wide open: flat lids
+        float roundness = 1f - com.mzcheckpoint.cinematic.RbdTimeline.smooth((aperture - 0.7f) / 0.3f); // 0 once wide open: flat lids
         for (int s = 0; s < strips; s++) {
             int x0 = w * s / strips, x1 = w * (s + 1) / strips;
             float xm = ((x0 + x1) * 0.5f / w) * 2f - 1f;

@@ -133,6 +133,10 @@ public class ZeroCheckpoint implements ModInitializer {
                 if (r.loop()) {
                     loopPending.add(id);
                 }
+
+                // cinematic only when there is something to return to
+                ArrayDeque<Checkpoint> h = history.get(id);
+                if (h != null && !h.isEmpty()) com.mzcheckpoint.cinematic.RbdService.begin(p, r.loop(), r.quiet(), source);
             }
         });
 
@@ -224,6 +228,7 @@ public class ZeroCheckpoint implements ModInitializer {
                 }
                 if (blocksDone && j.entitiesDone && j.playerReapplied) {
                     sendRestoreDone(p, j.playerReappliedSuccess);
+                    com.mzcheckpoint.cinematic.RbdService.restored(p);
                     it.remove();
                 }
             } catch (Throwable t) {

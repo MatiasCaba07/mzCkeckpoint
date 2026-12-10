@@ -3,10 +3,7 @@ package com.mzcheckpoint.mixin;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,24 +11,20 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.mzcheckpoint.client.cinematic.CameraRig;
 import com.mzcheckpoint.client.cinematic.GardenIntroClient;
 import com.mzcheckpoint.client.cinematic.ReviveCinematic;
 
 /**
- * Takes over the camera during the revive scene.
- *
- * 1. The "detached" flag of Camera#setup is forced to true: that is what makes the renderer draw the REAL
- *    player model (skin, armour, held items, animations). Without it the player is skipped as in first person
- *    and the scene looks like a first-person camera floating around an empty spot.
- * 2. Wide impact shot -> push-in to the face (CameraRig), kept out of blocks.
+ * Camera of the cinematics: whale scenes, Garden entry / exit and the return-by-death head movement.
+ * "detached" is forced where the real player model must be drawn.
  */
 @Mixin(Camera.class)
 public abstract class CameraCinematicMixin {
 
     @ModifyVariable(method = "setup", at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private boolean mzcheckpoint$forceDetached(boolean detached) {
-        return detached || ReviveCinematic.wantsDetachedCamera() || com.mzcheckpoint.client.cinematic.SceneClient.active() || com.mzcheckpoint.client.cinematic.WhaleIntroClient.active();     // detached = the first-person hand/arm is not drawn during any whale scene
+        return detached || GardenIntroClient.wantsDetached() || com.mzcheckpoint.client.cinematic.GardenExitClient.wantsDetached()
+            || com.mzcheckpoint.client.cinematic.SceneClient.active() || com.mzcheckpoint.client.cinematic.WhaleIntroClient.active();     // detached = the first-person hand/arm is not drawn during any whale scene
     }
 
     @Inject(method = "setup", at = @At("TAIL"), remap = true)
@@ -62,33 +55,19 @@ public abstract class CameraCinematicMixin {
             }
             return;
         }
-        float p = ReviveCinematic.sceneProgress();
-        if (p < 0f) return;
-        if (mc.player == null) return;
-
-        Vec3 pos = mc.player.getPosition(partialTick);
-        CameraRig.Cam c = new CameraRig.Cam();
-        CameraRig.compute(p, pos.x, pos.y, pos.z, ReviveCinematic.sceneYaw(), mc.player.getEyeHeight(), c);
-
-        // do not put the camera inside blocks: pull it in front of the first block between the target and it
-        Vec3 target = new Vec3(c.tx, c.ty, c.tz);
-        Vec3 want = new Vec3(c.x, c.y, c.z);
-        try {
-            var hit = level.clip(new ClipContext(target, want, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
-            if (hit.getType() != HitResult.Type.MISS) {
-                Vec3 dir = want.subtract(target);
-                double len = dir.length();
-                double hitLen = hit.getLocation().subtract(target).length();
-                if (len > 1.0E-4) {
-                    double use = Math.max(0.35, hitLen - 0.25);
-                    want = target.add(dir.scale(Math.min(len, use) / len));
-                }
+        if (com.mzcheckpoint.client.cinematic.GardenExitClient.isActive()) {   // Garden exit: the camera leaves the table behind
+            double[] ep = new double[3];
+            float[] er = new float[2];
+            if (com.mzcheckpoint.client.cinematic.GardenExitClient.cameraPose(mc, partialTick, ep, er)) {
+                CameraAccessor ea = (CameraAccessor) (Object) this;
+                ea.mzcheckpoint$setPosition(ep[0], ep[1], ep[2]);
+                ea.mzcheckpoint$setRotation(er[0], er[1]);
             }
-        } catch (Throwable ignored) { }
-        c.x = want.x; c.y = want.y; c.z = want.z;
-
-        CameraAccessor acc = (CameraAccessor) (Object) this;
-        acc.mzcheckpoint$setPosition(c.x, c.y, c.z);
-        acc.mzcheckpoint$setRotation(CameraRig.yawTo(c) + c.shakeYaw, CameraRig.pitchTo(c) + c.shakePitch);
+            return;
+        }
+        float[] off = new float[2];
+        if (ReviveCinematic.cameraOffset(off)) {                   // Return by Death: the head jerks up on arrival
+            ((CameraAccessor) this).mzcheckpoint$setRotation(entity.getViewYRot(partialTick) + off[0], entity.getViewXRot(partialTick) + off[1]);
+        }
     }
 }

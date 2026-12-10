@@ -35,8 +35,10 @@ import net.minecraft.world.level.Level;
  */
 public final class GardenIntro implements ModInitializer {
     static final int FADE_FALLBACK = 60 + 50, TRANSFER_MAX = 20 * 16, AWAKEN_MAX = 20 * 14, AFTER_COOLDOWN = 100;
+    static final int CLOSING_MAX = 20 * 7, WAKING_OUT_MAX = 20 * 10;
 
-    private enum Stage { FADING, TRANSFER, AWAKENING }
+    /** Entry: FADING -> TRANSFER -> AWAKENING. Exit: CLOSING (dream closes, then the teleport) -> WAKING_OUT. */
+    private enum Stage { FADING, TRANSFER, AWAKENING, CLOSING, WAKING_OUT }
 
     private static final class Session {
         final UUID id; Stage stage = Stage.FADING; long stageTick; boolean cinematic = true; Runnable after; int checks;
@@ -80,6 +82,35 @@ public final class GardenIntro implements ModInitializer {
         return true;
     }
 
+    /** Leaving the Garden. True = the exit cinematic took over (the teleport happens when the screen is white). */
+    static boolean beginExit(ServerPlayer p) {
+        if (sessions.containsKey(p.getUUID())) return true;
+        MinecraftServer srv = p.level().getServer();
+        if (srv == null || !ServerPlayNetworking.canSend(p, GardenCinematicPayload.TYPE)) return false;
+        Session s = new Session(p.getUUID(), srv.getTickCount());
+        s.stage = Stage.CLOSING; s.cinematic = false;
+        sessions.put(p.getUUID(), s);
+        ServerPlayNetworking.send(p, new GardenCinematicPayload(GardenCinematicPayload.BEGIN_EXIT, 0f, 0f));
+        return true;
+    }
+
+    /** Teleport home (the existing exit flow) and let the client wake up there. The caller keeps or drops the session. */
+    private static boolean finishExit(ServerPlayer p, Session s, MinecraftServer srv) {
+        s.stage = Stage.WAKING_OUT; s.stageTick = srv.getTickCount();
+        if (!GardenService.completeLeave(p)) return false;
+        ServerPlayNetworking.send(p, new GardenCinematicPayload(GardenCinematicPayload.EXIT_ARRIVED, GardenService.RETURN_YAW, 0f));
+        return true;
+    }
+
+    private static void exitOrCancel(ServerPlayer p, Session s, MinecraftServer srv) {
+        if (!finishExit(p, s, srv)) { sessions.remove(s.id); sendCancel(p); }
+    }
+
+    private static void sendCancel(ServerPlayer p) {
+        try { if (ServerPlayNetworking.canSend(p, GardenCinematicPayload.TYPE)) ServerPlayNetworking.send(p, new GardenCinematicPayload(GardenCinematicPayload.CANCEL, 0f, 0f)); }
+        catch (Throwable ignored) { }
+    }
+
     /** Yaw of the arrival: looking at Echidna's chair (her position is not touched). */
     public static float arrivalYaw() {
         return GardenIntroTimeline.yawTo(GardenPlan.ARRIVAL[0], GardenPlan.ARRIVAL[2], TeaCeremony.ECHIDNA_CHAIR.getX() + 0.5, TeaCeremony.ECHIDNA_CHAIR.getZ() + 0.5);
@@ -105,6 +136,11 @@ public final class GardenIntro implements ModInitializer {
         Session s = sessions.get(p.getUUID());
         MinecraftServer srv = p.level().getServer();
         if (s == null || srv == null) return;                       // nothing opened by the server: ignored
+        if (s.stage == Stage.CLOSING) { exitOrCancel(p, s, srv); return; }   // white, declined or aborted: the player asked to leave
+        if (s.stage == Stage.WAKING_OUT) {
+            if (action == GardenCinematicAckPayload.FINISHED || action == GardenCinematicAckPayload.ABORTED) sessions.remove(s.id);
+            return;
+        }
         switch (action) {
             case GardenCinematicAckPayload.FADED -> { if (s.stage == Stage.FADING) startTransfer(p, s, srv); }
             case GardenCinematicAckPayload.DECLINED -> {
@@ -161,6 +197,11 @@ public final class GardenIntro implements ModInitializer {
                 case TRANSFER -> {
                     if (dead || age > TRANSFER_MAX) { it.remove(); cancelQuiet(p, s); }
                 }
+                case CLOSING -> {
+                    if (dead || !p.level().dimension().equals(GardenService.DIM)) { it.remove(); sendCancel(p); }
+                    else if (age > CLOSING_MAX && !finishExit(p, s, srv)) { it.remove(); sendCancel(p); }
+                }
+                case WAKING_OUT -> { if (dead || age > WAKING_OUT_MAX) { it.remove(); sendCancel(p); } }
                 case AWAKENING -> {
                     if (dead || !p.level().dimension().equals(GardenService.DIM)) { it.remove(); cancelQuiet(p, s); }
                     else {

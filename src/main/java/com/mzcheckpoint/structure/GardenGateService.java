@@ -54,6 +54,15 @@ public final class GardenGateService implements ModInitializer {
     private static int curGlow = 0;
     private static final Map<UUID, Long> hinted = new HashMap<>();
 
+    private static int fadeStart = -1;                     // runes dying after a return (-1 = no)
+    /** Just back from the Garden: must leave the chamber before it can answer them again. */
+    private static final java.util.Set<UUID> mustStepOut = new java.util.HashSet<>();
+
+    public static void onReturned(ServerPlayer p) {
+        mustStepOut.add(p.getUUID());
+        if (startTick < 0) { curGlow = -1; fadeStart = (int) p.level().getServer().getTickCount(); }
+    }
+
     private static Block reg(String name, int[] light) {
         ResourceKey<Block> bk = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("mzcheckpoint", name));
         Block b = new GardenGateBlock(BlockBehaviour.Properties.of().strength(-1.0F, 3600000.0F).sound(SoundType.DEEPSLATE_TILES)
@@ -66,6 +75,7 @@ public final class GardenGateService implements ModInitializer {
         BLOCK = reg("sanctuary_garden_gate", new int[] {2, 6, 10, 14});
         RUNE = reg("chamber_rune", new int[] {0, 5, 9, 13});
         GLOWFLOOR = reg("chamber_floor", new int[] {0, 3, 6, 9});
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> { mustStepOut.clear(); fadeStart = -1; startTick = -1; curGlow = 0; });
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, be) -> !(state.getBlock() instanceof GardenGateBlock) || player.isCreative());
         ServerTickEvents.END_SERVER_TICK.register(s -> { try { tick(s); } catch (Throwable t) { System.out.println("[mzcheckpoint] sala del colgante: " + t); } });
     }
@@ -78,7 +88,7 @@ public final class GardenGateService implements ModInitializer {
     /** Map / RezeroMap worlds: after coming back from the Garden the gate stays dead until the player leaves the Sanctuary and returns (TombDoor revokes the grant then). */
     private static boolean courseDone(ServerPlayer p) { return com.mzcheckpoint.map.RezeroMap.active() && com.mzcheckpoint.map.TombDoor.isOpenFor(p.getUUID()); }
 
-    private static boolean authorised(ServerPlayer p) { return worthy(p) && GardenPendant.has(p) && !courseDone(p); }
+    private static boolean authorised(ServerPlayer p) { return worthy(p) && GardenPendant.has(p) && !courseDone(p) && !mustStepOut.contains(p.getUUID()); }
 
     /** True from the moment the lit place is activated until the room goes dark again (the entrance door is shut meanwhile: see SanctuaryDoor). */
     public static boolean activating() { return startTick >= 0; }
@@ -109,20 +119,27 @@ public final class GardenGateService implements ModInitializer {
         ServerLevel lv = server.overworld();
         if (c == null || !lv.hasChunkAt(c)) return;
         double x = c.getX() + 0.5, y = c.getY() + 1.5, z = c.getZ() + 5.0;           // middle of the chamber
+        for (ServerPlayer p : lv.players()) if (mustStepOut.contains(p.getUUID()) && !inside(p, c)) mustStepOut.remove(p.getUUID());
         if (startTick < 0) {
+            if (fadeStart >= 0) {                                                     // one step per second: 3, 2, 1, dark
+                int left = 3 - ((int) now - fadeStart) / 20;
+                setGlow(lv, c, Math.max(0, left));
+                if (left <= 0) fadeStart = -1;
+                return;
+            }
             BlockPos probe = c.offset(0, -1, 6);                                      // floor spine: a room left lit by a stopped server goes dark again
             if (now % 100 == 0 && lv.getBlockState(probe).getBlock() instanceof GardenGateBlock && lv.getBlockState(probe).getValue(GardenGateBlock.GLOW) != 0) { curGlow = -1; setGlow(lv, c, 0); }
             boolean ok = false;
             for (ServerPlayer p : lv.players()) {
                 if (!inside(p, c)) continue;
                 if (authorised(p)) ok = true;
-                else if (!courseDone(p) && now - hinted.getOrDefault(p.getUUID(), -1000L) >= 100) {
+                else if (!courseDone(p) && !mustStepOut.contains(p.getUUID()) && now - hinted.getOrDefault(p.getUUID(), -1000L) >= 100) {
                     hinted.put(p.getUUID(), now);
                     if (worthy(p)) p.displayClientMessage(Component.translatable("message.mzcheckpoint.pendant_missing"), true);
                     else { lv.sendParticles(ParticleTypes.ASH, p.getX(), p.getY() + 1.0, p.getZ(), 14, 0.6, 0.8, 0.6, 0.0); p.displayClientMessage(Component.literal("Las marcas no responden. Todavia no eres digno."), true); }
                 }
             }
-            if (ok) { startTick = (int) now; lv.getPlayers(pl -> authorised(pl) && inside(pl, c)).forEach(pl -> { if (RealmService.progressOf(pl.getUUID()) != null) RealmService.progressOf(pl.getUUID()).openGate(); }); }
+            if (ok) { fadeStart = -1; startTick = (int) now; lv.getPlayers(pl -> authorised(pl) && inside(pl, c)).forEach(pl -> { if (RealmService.progressOf(pl.getUUID()) != null) RealmService.progressOf(pl.getUUID()).openGate(); }); }
             return;
         }
         int t = (int) (now - startTick);
