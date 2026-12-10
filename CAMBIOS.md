@@ -1,5 +1,7 @@
 # Augria: caminos por tramos (2026-12-10)
 
+- Verificado con `smoke_augria.py` (CI, semilla 8675309, commit f6d655c): torre y capital con sitio; 5 de 29 tramos colocados, 24 omitidos. El smoke completo no se volvió a ejecutar tras este cambio; persistencia de `augria.omitted` tras reiniciar sin probar.
+
 - Causa: la caja completa de `augria_roads` (1550x1400) se validaba como una construcción más y dejaba a torre y capital sin sitio.
 - El sitio lo deciden solo la torre y la capital (mismas reglas). Los caminos se dividen en tramos de 192x192 sobre la disposición original; cada tramo usa la misma regla de bioma y relieve y además se omite si el suelo queda a más de 20 bloques del nivel del camino (valor de diseño). Offsets X/Z originales; la altura mantiene la diferencia original con la capital.
 - Los tramos omitidos quedan en `rezero_regions.properties` (`augria.omitted`), en el log y en `/rezero info augria`. Un camino con tramos omitidos queda cortado ahí.
