@@ -15,6 +15,12 @@ Mod Fabric 1.21.11 (`com.mzcheckpoint`). El usuario habla español: responder en
 - Extractor: `tools/extractor_rezero/` (ver su LEEME; necesita el mundo y un escaneo previo, no probado en máquina limpia).
 - Excluido a propósito: ciudad moderna, mansión nevada, campo de té de Echidna, Gran Gusano, estatuas de Mediocaballo y Ballena Blanca.
 
+## Worldgen natural (rama feature/worldgen-regiones)
+- Preset "RezeroMap (prototipo)": solo el templo de Petelgeuse (`worldgen/`, probado con CI y `tools/smoke`, y visto bien en el juego por el usuario). No tocar: es la prueba de regresión.
+- `data/mzcheckpoint/regions/regions.json` (generado por `tools/regiones/gen_regions.py`, validado por `check_regions.py`): 6 grupos aprobados. Pradera/túnel de Pléyades reservados.
+- Falta: planificador multirregión en Java, Nether Roof, comandos `/rezero`, pruebas de servidor multirregión. Sin compilador local (maven Fabric 403): compila solo CI.
+- Aprobado: great_tree.bin solo modo mapa; LifausTerrain sin nivelar en natural; construcciones no exportadas fuera.
+
 ## Pendiente
 - Compilar con `.\gradlew.bat clean build` (no se pudo en el entorno de Claude: maven de Fabric/Mojang daban 403). Nada probado en Minecraft.
 - Probar que 1.21.11 convierte bien las plantillas; revisar cortes de terreno y caminos del desierto.

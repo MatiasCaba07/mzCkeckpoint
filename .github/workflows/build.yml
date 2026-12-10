@@ -35,6 +35,9 @@ jobs:
       - name: Pruebas puras (sin Minecraft)
         run: python3 tools/run_pure_tests.py
 
+      - name: Integridad de regiones
+        run: python3 -I tools/regiones/check_regions.py
+
       - name: clean build
         run: ./gradlew clean build --stacktrace --no-daemon
 

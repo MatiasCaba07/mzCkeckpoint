@@ -729,3 +729,9 @@ Modificados: LifausService, LeviathanPart/Entity/Entities/Service. Borrados: Lif
 - Solo afecta chunks nuevos. Puede recortar estructuras vanilla que caigan en esa zona.
 
 - Montaña del templo rellena de piedra bajo la cáscara exportada (`proto/petelgeuse_floor.txt`). Una cueva natural que hubiera ahí no está en los datos.
+
+## Regiones RezeroMap: capa de datos — 2026-12-09
+- `tools/regiones/gen_regions.py` genera `data/mzcheckpoint/regions/regions.json`: 6 grupos (`royal_capital`, `augria`, `mathers_group`, `sanctuary`, `great_tree`, `snow_forest` en el techo del Nether) con posiciones relativas al ancla de cada grupo, sin coordenadas absolutas ni rotaciones. Excluidas: `augria_room_meadow`, `augria_room_tunnel` (reservadas), 26 piezas.
+- `tools/regiones/check_regions.py` (paso nuevo de CI): existencia y tamaño NBT de las 1.276 piezas frente al manifiesto, sin duplicados ni solapes entre piezas ni entre construcciones (los caminos de Augria pasan por las demás a propósito). Resultado local: sin errores.
+- Huellas: royal_capital 1206x1151, augria 2056x1400, mathers_group 643x778, sanctuary 409x271, great_tree 181x239, snow_forest 860x873.
+- NO hecho todavía: generalizar el Java, planificador de regiones, Nether Roof, comandos `/rezero`. El preset del templo no se tocó. Backup: rama `backup/pre-regiones-b7feacc`.
