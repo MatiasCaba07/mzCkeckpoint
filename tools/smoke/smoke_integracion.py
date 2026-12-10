@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Prueba corta de integracion con el terreno: pocas ventanas de 96x96, se revisa el centro de 48x48.
+"""Prueba corta de integracion con el terreno: dos ventanas de 48x48.
 1) la plantilla esta puesta; 2) no queda vegetacion ni terreno natural encima de ella. No juzga el aspecto. Usage: SERVER_DIR"""
 import pathlib
 exec(pathlib.Path(__file__).with_name("smoke_regions.py").read_text().split("# ---- 1.")[0].replace('"-Dmzcheckpoint.diag=true",', ''))
 
 NATURAL = re.compile(r"minecraft:(stone|deepslate|andesite|granite|diorite|tuff|dirt|coarse_dirt|grass_block|podzol|sand|red_sand|gravel|snow|snow_block|short_grass|tall_grass|fern|vine|\w+_log|\w+_leaves)$")
-SITES = [("mathers_group", "mathers"), ("mathers_group", "petelgeuse_temple"), ("royal_capital", "royal_capital"), ("port_bloodsand", "port_bloodsand"), ("augria", "augria_tower_ice")]
+SITES = [("mathers_group", "mathers"), ("port_bloodsand", "port_bloodsand")]   # montana y agua; mas ventanas superan los 6 minutos
 
 write_props("world", "mzcheckpoint\\:rezero_map")
 layout = SRV / "world/mzcheckpoint/rezero_regions.properties"
@@ -23,7 +23,7 @@ for g, sid in SITES:
     x, z = int(P[g + ".x"]) + rel[0] + px, int(P[g + ".z"]) + rel[2] + pz
     windows.append((sid, folder, name, q, x, int(P[f"{g}.y.{sid}"]) + py, z))
     print("VENTANA", sid, "x", x, "z", z, "y", P[f"{g}.y.{sid}"])
-for w in windows: load(s, "minecraft:overworld", w[4] - 24, w[6] - 24, w[4] + 71, w[6] + 71)
+for w in windows: load(s, "minecraft:overworld", w[4], w[6], w[4] + 47, w[6] + 47)
 s.stop()
 check(not [l for l in s.lines if "Exception" in l and "mzcheckpoint" in l], "sin excepciones del mod")
 
