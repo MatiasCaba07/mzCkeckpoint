@@ -37,7 +37,7 @@ public final class RbdSim {
         check(inside && list.size() < 500, "recortes dentro de las texturas (" + list.size() + " piezas)");
         check(RbdTimeline.memoryIndex(Tier.FULL, 0f, 7) == 0 && RbdTimeline.memoryIndex(Tier.LOOP, 0f, 12) == 11, "el bucle recuerda al reves");
         check(RbdTimeline.memoryIndex(Tier.FULL, 99f, 7) == 6 && RbdTimeline.memoryIndex(Tier.LOOP, 99f, 12) == 0, "indices acotados");
-        check(RbdTimeline.memoryIndex(Tier.FULL, 1f, 0) == -1 && RbdTimeline.memoryAlpha(Tier.FULL, 1f, 0) == 0f, "sin capturas no hay recuerdos");
+        check(RbdTimeline.memoryIndex(Tier.FULL, 1f, 0) == -1 && RbdTimeline.memoryProgress(Tier.FULL, 1f, 0) == 0f, "sin capturas no hay recuerdos");
         System.out.println(ok + " OK, " + fails + " fallos");
         if (fails > 0) System.exit(1);
     }

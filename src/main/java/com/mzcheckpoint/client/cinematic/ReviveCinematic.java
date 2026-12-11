@@ -139,7 +139,7 @@ public final class ReviveCinematic {
             addFrame(mc, 0, 0f, 1f, 480);
             addFrame(mc, 0, 1f, 0.8f, 480);
             int n = Math.min(RbdTimeline.memoryCount(tier), count);
-            for (int i = n - 1; i >= 0; i--) addFrame(mc, (int) ((long) i * (count - 1) / Math.max(1, n - 1)), 0.75f, 0.7f, 480);
+            for (int i = n - 1; i >= 0; i--) addFrame(mc, (int) ((long) i * (count - 1) / Math.max(1, n - 1)), 0.15f, 1f, 480);
             memories = n;
         } catch (Throwable t) {
             System.err.println("[ZeroCheckpoint] imagenes de la muerte: " + t);
@@ -251,10 +251,13 @@ public final class ReviveCinematic {
 
     // ------------------------------------------------------------------ drawing (over the world and every screen)
     public static void render(Minecraft mc, GuiRenderState state) {
-        if (phase == Phase.INACTIVE) {                                   // SHORT: fade from black, input already free
-            float k = fadeFromNs == 0 ? 1f : (System.nanoTime() - fadeFromNs) / 1e9f / RbdTimeline.SHORT_FADE_S;
+        if (phase == Phase.INACTIVE) {                                   // SHORT: the eyes open, input already free
+            float k = fadeFromNs == 0 ? 1f : (System.nanoTime() - fadeFromNs) / 1e9f / RbdTimeline.SHORT_WAKE_S;
             if (k >= 1f) { fadeFromNs = 0; return; }
-            new GuiGraphics(mc, state, 0, 0).fill(0, 0, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), Cine.argb(1f - k, 0));
+            int sw = mc.getWindow().getGuiScaledWidth(), sh = mc.getWindow().getGuiScaledHeight();
+            GuiGraphics wake = new GuiGraphics(mc, state, 0, 0);
+            SceneOverlay.vignette(wake, sw, sh, 0.8f * (1f - RbdTimeline.smooth(k)));
+            SceneOverlay.eyelids(wake, sw, sh, RbdTimeline.wakeAperture(k * RbdTimeline.SHORT_WAKE_S));
             return;
         }
         try {
@@ -264,15 +267,7 @@ public final class ReviveCinematic {
             float t = elapsed();
             switch (phase) {
                 case DEATH -> death(g, w, h, t);
-                case MEMORIES -> {
-                    g.fill(0, 0, w, h, 0xFF000000);
-                    int i = RbdTimeline.memoryIndex(tier, t, memories);
-                    float a = RbdTimeline.memoryAlpha(tier, t, memories);
-                    if (i >= 0 && 2 + i < frames.size()) frame(g, w, h, 2 + i, 1.06f + 0.05f * (t % 0.5f), 0, 0, a);
-                    sprites.clear();
-                    ShadowFx.miasma(sprites, w, h, (float) clock, 0.8f);
-                    draw(g);
-                }
+                case MEMORIES -> memories(g, w, h, t);
                 case VOID -> g.fill(0, 0, w, h, 0xFF000000);
                 case RETURN -> {
                     SceneOverlay.vignette(g, w, h, RbdTimeline.returnVignette(tier, t));
@@ -284,6 +279,42 @@ public final class ReviveCinematic {
             t.printStackTrace();
             release(mc, false);
         }
+    }
+
+    /**
+     * The run flashing past: dim fragments that melt into each other, pushing forward, smeared outwards from the centre,
+     * tinted deep green at first and rose/violet towards the end, inside a heavy vignette.
+     */
+    private static void memories(GuiGraphics g, int w, int h, float t) {
+        g.fill(0, 0, w, h, 0xFF000000);
+        int i = RbdTimeline.memoryIndex(tier, t, memories);
+        if (i < 0 || 2 + i >= frames.size()) return;
+        float u = RbdTimeline.memoryProgress(tier, t, memories);
+        float warm = RbdTimeline.smooth((t / RbdTimeline.memoriesS(tier) - 0.38f) / 0.25f);
+        int tint = mix(0x86B594, 0xE3AEDC, warm);
+        int before = RbdTimeline.memoryIndex(tier, Math.max(0f, t - RbdTimeline.memoriesS(tier) / memories), memories);
+        float in = before == i ? 1f : RbdTimeline.smooth(u / 0.4f);
+        if (in < 1f && 2 + before < frames.size()) smear(g, w, h, 2 + before, 1.14f + 0.08f * u, 1f, tint);
+        smear(g, w, h, 2 + i, 1.02f + 0.12f * u, in, tint);
+        // coloured light leaking over the picture
+        g.fillGradient(0, 0, w, h * 2 / 3, Cine.argb(0.22f * warm, 0xC0508C), 0);
+        g.fillGradient(0, h / 3, w, h, 0, Cine.argb(0.20f, warm > 0.5f ? 0x2A2A70 : 0x14462A));
+        SceneOverlay.vignette(g, w, h, 1f);
+        SceneOverlay.vignette(g, w, h, 0.55f);
+        g.fill(0, 0, w, h, Cine.argb(1f - 0.88f * RbdTimeline.memoryLight(tier, t), 0));
+    }
+
+    /** A frame plus fainter, larger copies of itself: a zoom blur from the centre. */
+    private static void smear(GuiGraphics g, int w, int h, int idx, float zoom, float alpha, int tint) {
+        frame(g, w, h, idx, zoom, 0, 0, alpha, tint);
+        for (int k = 1; k <= 6; k++) frame(g, w, h, idx, zoom * (1f + 0.022f * k), 0, 0, alpha * (0.30f - 0.035f * k), tint);
+    }
+
+    private static int mix(int a, int b, float k) {
+        int r = (int) ((a >> 16 & 255) + ((b >> 16 & 255) - (a >> 16 & 255)) * k);
+        int g = (int) ((a >> 8 & 255) + ((b >> 8 & 255) - (a >> 8 & 255)) * k);
+        int bl = (int) ((a & 255) + ((b & 255) - (a & 255)) * k);
+        return r << 16 | g << 8 | bl;
     }
 
     private static void death(GuiGraphics g, int w, int h, float t) {
@@ -336,9 +367,13 @@ public final class ReviveCinematic {
     }
 
     private static void frame(GuiGraphics g, int w, int h, int idx, float zoom, int dx, int dy, float alpha) {
+        frame(g, w, h, idx, zoom, dx, dy, alpha, 0xFFFFFF);
+    }
+
+    private static void frame(GuiGraphics g, int w, int h, int idx, float zoom, int dx, int dy, float alpha, int tint) {
         if (alpha <= 0.003f) return;
         int dw = (int) (w * zoom), dh = (int) (h * zoom);
         g.blit(RenderPipelines.GUI_TEXTURED, frames.get(idx), (w - dw) / 2 + dx, (h - dh) / 2 + dy, 0f, 0f, dw, dh,
-                frameW, frameH, frameW, frameH, Cine.argb(alpha, 0xFFFFFF));
+                frameW, frameH, frameW, frameH, Cine.argb(alpha, tint));
     }
 }

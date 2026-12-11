@@ -1,3 +1,10 @@
+## Cinemáticas: salpicadura, despertar y recuerdos (11-dic-2026)
+- La sangre ya no aparece toda junta: barre la pantalla desde el lado del estallido, cada gota vuela, impacta y se expande.
+- Muerte común: al reaparecer se abren los ojos (sin bloquear el control), en vez del fundido desde negro.
+- Recuerdos (versiones completa y bucle): estilo de montaje con desenfoque radial, tinte verde y luego rosa/violeta,
+  viñeta fuerte y fundidos entre capturas de la propia partida. No incluye fotogramas del anime.
+- Sin compilar ni probar (a pedido).
+
 ## Muerte común: salpicadura de estallido (11-dic-2026)
 La sangre ya no crece sobre la pantalla: llegan 110 gotas de golpe desde fuera de cuadro, estiradas en la dirección
 del impacto. Sin probar en el juego.

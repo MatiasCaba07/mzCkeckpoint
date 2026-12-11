@@ -78,12 +78,14 @@ public final class ShadowFx {
     }
 
     // ------------------------------------------------------------ blood
-    /** Everything has hit the screen by then. */
-    public static final float BURST_S = 0.07f;
+    /** Every drop has hit the screen by then. */
+    public static final float BURST_S = 0.40f;
+    private static final float FLIGHT_S = 0.10f;
 
     /**
-     * Something bursts off screen, toward {@code from} (degrees on screen: 0 = right, 90 = below), and the drops hit
-     * the glass in one instant, stretched along their flight. Afterwards the heavy ones run down.
+     * Something bursts off screen, toward {@code from} (degrees on screen: 0 = right, 90 = below). The spray sweeps
+     * across the screen: each drop flies in from that side (near ones first), smacks onto the glass, spreads, and the
+     * heavy ones run down.
      */
     public static void blood(List<Sprite> out, int w, int h, float t, float from) {
         if (t < 0f) return;
@@ -94,24 +96,32 @@ public final class ShadowFx {
             boolean big = i < 11, mist = i >= 60;
             float spread = (hash(i, 21) - 0.5f) * (big ? 1.25f : 1.7f);
             float dist = far * (big ? 0.22f + 0.52f * hash(i, 22) : 0.12f + 0.88f * hash(i, 22));
-            float px = ox + (float) Math.cos(aim + spread) * dist, py = oy + (float) Math.sin(aim + spread) * dist;
-            float k = (t - BURST_S * 0.7f * dist / far) / 0.035f;
-            if (k <= 0f) continue;
-            k = Math.min(1f, k);
+            float dx = (float) Math.cos(aim + spread), dy = (float) Math.sin(aim + spread);
+            float land = FLIGHT_S + (BURST_S - FLIGHT_S) * (0.72f * Math.min(1f, dist / far) + 0.28f * hash(i, 24));
+            float f = (t - (land - FLIGHT_S)) / FLIGHT_S;                    // 0 = leaves the burst, 1 = hits
+            if (f <= 0f) continue;
             float size = h * (big ? 0.30f + 0.26f * hash(i, 23) : mist ? 0.04f + 0.09f * hash(i, 23) : 0.10f + 0.15f * hash(i, 23));
             float stretch = 1f + (dist / far) * (big ? 0.55f : 1.1f);
-            float hit = 1.18f - 0.18f * k;                                   // squashes onto the glass
             int variant = mist ? 3 : big ? i % 3 : (i % 5 == 0 ? 3 : i % 3);
-            float len = size * stretch * hit, wid = size * hit;
-            if (big && i % 2 == 0) {                                          // heavy ones run down
-                float run = RbdTimeline.smooth((t - 0.14f - 0.03f * i) / 0.8f);
-                if (run > 0f) {
-                    float dw = h * (0.018f + 0.016f * hash(i, 25)), dh = h * (0.07f + 0.22f * hash(i, 26)) * run;
-                    out.add(new Sprite(DRIP, 0, 0, 0, px - dw / 2, py, dw, dh, 0, 0, 64, 440, 1f));
-                    out.add(new Sprite(DRIP, 0, 0, 0, px - dw / 2, py + dh - 0.5f, dw, dw * 72f / 64f, 0, 440, 64, 72, 1f));
+            float px, py, len, wid, alpha;
+            if (f < 1f) {                                                    // in flight: thin streak along its path
+                float d = dist * f * (2f - f);                               // the air brakes it
+                px = ox + dx * d; py = oy + dy * d;
+                len = size * stretch * 0.9f; wid = size * 0.30f; alpha = 0.55f + 0.45f * f;
+            } else {                                                         // impact: it spreads on the glass
+                float k = Math.min(1f, (t - land) / 0.09f), spreadK = 0.62f + 0.38f * k * (2f - k);
+                px = ox + dx * dist; py = oy + dy * dist;
+                len = size * stretch * spreadK; wid = size * spreadK; alpha = 1f;
+                if (big && i % 2 == 0) {                                     // heavy ones run down
+                    float run = RbdTimeline.smooth((t - land - 0.08f) / 0.8f);
+                    if (run > 0f) {
+                        float dw = h * (0.018f + 0.016f * hash(i, 25)), dh = h * (0.07f + 0.22f * hash(i, 26)) * run;
+                        out.add(new Sprite(DRIP, 0, 0, 0, px - dw / 2, py, dw, dh, 0, 0, 64, 440, 1f));
+                        out.add(new Sprite(DRIP, 0, 0, 0, px - dw / 2, py + dh - 0.5f, dw, dw * 72f / 64f, 0, 440, 64, 72, 1f));
+                    }
                 }
             }
-            out.add(new Sprite(BLOOD, px, py, aim + spread, -len / 2, -wid / 2, len, wid, variant * 512, 0, 512, 512, k));
+            out.add(new Sprite(BLOOD, px, py, aim + spread, -len / 2, -wid / 2, len, wid, variant * 512, 0, 512, 512, alpha));
         }
     }
 }

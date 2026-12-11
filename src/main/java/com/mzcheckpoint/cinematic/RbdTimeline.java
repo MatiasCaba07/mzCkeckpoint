@@ -19,14 +19,19 @@ public final class RbdTimeline {
 
     // LOOP: death + memories + void = 13.35 s, the length of loop_break.ogg, so it ends as the player reappears.
     // SHORT: only blood and black; no memories, no return: control comes back as soon as the player is alive.
-    public static float deathS(Tier t)    { return t == Tier.SHORT ? 1.0f : t == Tier.FULL ? 5.0f : 6.4f; }
+    public static float deathS(Tier t)    { return t == Tier.SHORT ? 1.25f : t == Tier.FULL ? 5.0f : 6.4f; }
     public static float memoriesS(Tier t) { return t == Tier.SHORT ? 0f   : t == Tier.FULL ? 2.6f : 5.9f; }
     public static float voidMinS(Tier t)  { return t == Tier.SHORT ? 0f   : t == Tier.FULL ? 0.7f : 1.05f; }
     public static float returnS(Tier t)   { return t == Tier.SHORT ? 0f   : t == Tier.FULL ? 2.4f : 2.6f; }
     /** SHORT: the respawn is asked a bit before the screen is fully black, so no time is wasted. */
-    public static float respawnAtS(Tier t) { return t == Tier.SHORT ? 0.7f : deathS(t); }
-    /** SHORT: non-blocking fade from black, with the player already in control. */
-    public static final float SHORT_FADE_S = 0.35f;
+    public static float respawnAtS(Tier t) { return t == Tier.SHORT ? 0.95f : deathS(t); }
+    /** SHORT: the eyes open on the world, without blocking: the player is already in control. */
+    public static final float SHORT_WAKE_S = 0.8f;
+    /** 0 = eyes closed, 1 = open: they part a little, hesitate, then open wide. */
+    public static float wakeAperture(float w) {
+        float u = clamp01(w / SHORT_WAKE_S);
+        return 0.22f * smooth(u / 0.30f) + 0.78f * smooth((u - 0.42f) / 0.58f);
+    }
     public static float totalS(Tier t)    { return deathS(t) + memoriesS(t) + voidMinS(t) + returnS(t); }
     public static int memoryCount(Tier t) { return t == Tier.SHORT ? 0 : t == Tier.FULL ? 7 : 12; }
     /** The client gives up waiting for the restore, and the whole thing, after these. */
@@ -56,7 +61,7 @@ public final class RbdTimeline {
     }
     /** Black over the frozen world: hard and early on SHORT, closing at the end otherwise. */
     public static float black(Tier tier, float t) {
-        if (tier == Tier.SHORT) return smooth((t - 0.62f) / 0.33f);
+        if (tier == Tier.SHORT) return smooth((t - 0.88f) / 0.32f);
         return smooth((t - (deathS(tier) - 0.55f)) / 0.45f);
     }
 
@@ -68,11 +73,13 @@ public final class RbdTimeline {
         i = Math.max(0, Math.min(count - 1, i));
         return tier == Tier.LOOP ? count - 1 - i : i;
     }
-    /** Visibility of the fragment on screen: fades in and out, black between two of them. */
-    public static float memoryAlpha(Tier tier, float m, int count) {
-        if (count <= 0 || m < 0 || m >= memoriesS(tier)) return 0f;
-        float u = (m / memoriesS(tier) * count) % 1f;
-        return (float) Math.pow(Math.sin(Math.PI * u), 0.7) * 0.85f;
+    /** Progress 0..1 inside the fragment on screen. */
+    public static float memoryProgress(Tier tier, float m, int count) {
+        return count <= 0 ? 0f : (clamp01(m / memoriesS(tier)) * count) % 1f;
+    }
+    /** The whole montage comes out of black and sinks back into it; between fragments there is no black. */
+    public static float memoryLight(Tier tier, float m) {
+        return smooth(m / 0.45f) * smooth((memoriesS(tier) - m) / 0.55f);
     }
 
     // ------------------------------------------------------------ RETURN (r = seconds since the cut to the restored world)
