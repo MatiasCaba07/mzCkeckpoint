@@ -22,7 +22,9 @@ def core_mask(s, sx, sz, built, ct, cs, cw):
     queda el terreno natural, unido con la rampa. Borde: lo construido + huecos cerrados + radio irregular (ruido determinista)."""
     if s["id"] == "augria_roads": return ct >= 0
     b = built.copy()
-    if s["id"] == "great_tree": b |= (ct - cs > 1) & (cs >= 0)            # copa y tronco del arbol
+    if s["id"] == "great_tree":                                           # copa y tronco del arbol: solo el conjunto mas grande, no los arboles sueltos del borde
+        m = (ct - cs > 1) & (cs >= 0); lab, k = ndimage.label(ndimage.binary_dilation(m, iterations=3))
+        if k: b |= m & (lab == 1 + int(np.argmax(ndimage.sum(np.ones_like(lab), lab, range(1, k + 1)))))
     if s["id"] in MOUNTAINS: b |= cs > s["ground"] + 4                    # la montana entera
     if s["id"] in WET: b |= cw >= 0
     if not b.any(): return b
@@ -101,12 +103,13 @@ def one(s):
             if not TERRAIN.match(pal[st]): built[gz, gx] = True
             if pal[st] == "minecraft:water": cw[i] = max(cw[i], gy)
     core = core_mask(s, sx, sz, built, np.array(ct).reshape(sz, sx), np.array(cs).reshape(sz, sx), np.array(cw).reshape(sz, sx))
+    depth = [int(v) for v in np.minimum(15, ndimage.distance_transform_edt(np.pad(core, 1))[1:-1, 1:-1]).astype(int).ravel()]   # columnas hasta el borde de la huella (0 = fuera)
     stats_core = int(core.sum()); core = [int(v) for v in core.ravel()]
     bot = [b if b < 10**6 else -1 for b in bot]
     mode = collections.Counter(b for b in bot if b >= 0).most_common(1)
     (R / "src/main/resources/data/mzcheckpoint/regions/terrain").mkdir(parents=True, exist_ok=True)
     (R / f"src/main/resources/data/mzcheckpoint/regions/terrain/{s['id']}.col.gz").write_bytes(
-        gzip.compress(struct.pack(">ii", sx, sz) + b"".join(struct.pack(f">{len(a)}h", *a) for a in (ct, cb, cs, cw, core)), 9, mtime=0))
+        gzip.compress(struct.pack(">ii", sx, sz) + b"".join(struct.pack(f">{len(a)}h", *a) for a in (ct, cb, cs, cw, core, depth)), 9, mtime=0))
     vals = sorted(col.values())
     return s["id"], {"celdas": [nx, nz], "bottom_moda": mode[0][0] if mode else 0, "columnas_nucleo": stats_core, "columnas_rectangulo": sx * sz, "celdas_con_contenido": sum(1 for t in top if t >= 0),
                      "bloques_por_columna_mediana": vals[len(vals) // 2] if vals else 0}

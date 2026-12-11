@@ -101,6 +101,7 @@ for g, sid, x0, z0, x1, z1, ox, oz, core in wins:
     leaves = np.array([[bool(NAMES[Z][X] and "leaves" in NAMES[Z][X]) for X in range(W)] for Z in range(W)])
     print(f"MEDIDAS {g}: columnas contorno {int(edge.sum())}; salto medio {dh[edge].mean():.2f}; saltos>=3 en banda {int(steep.sum())} (piedra/tierra desnuda {bare}); "
           f"hojas dentro de la huella {leaves[foot].mean():.2f}, fuera {leaves[~foot].mean():.2f}")
+    print("  sin color asignado:", collections.Counter(n for row in NAMES for n in row if n and color(n) == (170, 60, 170)).most_common(6))
     c = collections.Counter(NAMES[Z][X] for Z, X in zip(*np.nonzero(ring)) if NAMES[Z][X]); print("  superficie en la banda:", c.most_common(8))
 print("RESUMEN", "FALLOS " + "; ".join(fails) if fails else "VISTA OK")
 sys.exit(1 if fails else 0)

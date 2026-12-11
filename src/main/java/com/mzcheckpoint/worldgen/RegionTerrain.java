@@ -24,7 +24,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 final class RegionTerrain {
     private RegionTerrain() {}
     static final int REACH = 48, CELL = 4, MAX_FILL = 32, SEA_TOP = RegionPlanner.SEA - 1;
-    private record Columns(int sx, int sz, ShortBuffer top, ShortBuffer bottom, ShortBuffer ground, ShortBuffer water, ShortBuffer core, boolean[] cells, int cx, int cz) {}
+    private record Columns(int sx, int sz, ShortBuffer top, ShortBuffer bottom, ShortBuffer ground, ShortBuffer water, ShortBuffer core, ShortBuffer depth, boolean[] cells, int cx, int cz) {}
     private static final ConcurrentHashMap<String, Columns> CACHE = new ConcurrentHashMap<>();
 
     private static Columns columns(String id) {
@@ -33,11 +33,11 @@ final class RegionTerrain {
                 ByteBuffer b = ByteBuffer.wrap(in.readAllBytes());
                 int sx = b.getInt(), sz = b.getInt(), n = sx * sz;
                 ShortBuffer all = b.asShortBuffer();
-                ShortBuffer top = all.slice(0, n), bottom = all.slice(n, n), ground = all.slice(2 * n, n), water = all.slice(3 * n, n), core = all.slice(4 * n, n);
+                ShortBuffer top = all.slice(0, n), bottom = all.slice(n, n), ground = all.slice(2 * n, n), water = all.slice(3 * n, n), core = all.slice(4 * n, n), depth = all.slice(5 * n, n);
                 int cx = (sx + CELL - 1) / CELL, cz = (sz + CELL - 1) / CELL;
                 boolean[] cells = new boolean[cx * cz];
                 for (int z = 0; z < sz; z++) for (int x = 0; x < sx; x++) if (ground.get(z * sx + x) >= 0 && core.get(z * sx + x) != 0) cells[z / CELL * cx + x / CELL] = true;
-                return new Columns(sx, sz, top, bottom, ground, water, core, cells, cx, cz);
+                return new Columns(sx, sz, top, bottom, ground, water, core, depth, cells, cx, cz);
             } catch (IOException e) { throw new UncheckedIOException(e); }
         });
     }
@@ -46,6 +46,12 @@ final class RegionTerrain {
     static boolean core(String id, int rx, int rz) {
         Columns c = columns(id);
         return rx >= 0 && rz >= 0 && rx < c.sx && rz < c.sz && c.core.get(rz * c.sx + rx) != 0;
+    }
+
+    /** Columns from the edge of the footprint inwards (1 at the edge), 0 outside the footprint. */
+    static int depth(String id, int rx, int rz) {
+        Columns c = columns(id);
+        return rx >= 0 && rz >= 0 && rx < c.sx && rz < c.sz ? c.depth.get(rz * c.sx + rx) : 0;
     }
 
     /** Constructions that are mountains: the whole gap under their shell is rock, and their ramps start at the mountain's own height. */
