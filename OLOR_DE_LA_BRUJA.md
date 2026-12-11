@@ -64,26 +64,66 @@ El olor es el **miasma de la Bruja de la Envidia** que queda pegado a quien vuel
   Las reacciones de las mabeasts (`mabeast/`, `ecosystem/`) y del Culto (`cult/`) se mantienen. Se profundizan en M3.
 - **Lo que no cambia:** los eventos de presencia actuales de `WitchService` (susurro, pulso, silueta, mensaje). Se reemplazan en M2.
 
-## 4. Lo que ve el jugador (revisado: presencia sutil en segundo plano)
-- **Qué representa:** la sombra negra de la Bruja en los bordes de la vista (`client/witch/WitchClient.java`; reglas en `witch/ShadowVeil.java`; textura `textures/gui/witch_shadow.png` de `tools/generar_sombra_olor.py`). **Es una adaptación:** el olor es olfativo y quien lo lleva no lo percibe. Usa como referencia canónica la sombra negra de la Bruja, más presente cuantas más muertes se acumulan.
-- **Pautas de comodidad (las del usuario):**
+## 4. Lo que ve el jugador (rediseño: presencia que invade los bordes)
+- **Qué representa:** la sombra negra de la Bruja invadiendo poco a poco los bordes de la percepción (`client/witch/WitchClient.java`; reglas puras en `witch/ShadowVeil.java`; texturas generadas por `tools/generar_sombra_olor.py`).
+- **Es una adaptación:** el olor es olfativo y quien lo lleva no lo percibe.
+- **Base canónica de la estética:**
+  - la sombra de la Bruja es negra;
+  - envuelve y retiene; en el arco 4 lo engulle todo;
+  - se hace más presente cuantas más muertes se acumulan.
+- **Detalles sin verificar:** el aspecto mate, como de tinta o alquitrán, y su avance por el suelo los recuerdo del anime pero no los confirmé; están pendientes de revisión.
+- **Lo que no usa:** las manos y el "te amo" son momentos canónicos concretos (el tabú y Return by Death), así que no aparecen aquí como relleno ambiental.
 
-| Pauta | Cómo se cumple |
-|---|---|
-| Centro despejado | El 60 % × 60 % central de la textura tiene alfa 0. Solo el 26 % de la pantalla, en la franja exterior, puede oscurecerse. |
-| No tapar nada importante | Se dibuja **debajo** del HUD (barra rápida, vida, chat y menús quedan encima). Solo toca los bordes. |
-| Sin parpadeos, flashes, distorsión ni movimiento | Es una sola imagen fija. Solo cambia su opacidad, y despacio. |
-| Intensidad máxima muy baja | 16 % en las esquinas y de noche con el olor al máximo; unos 8 % de día; el oscurecimiento medio de la pantalla es de unos 3 %. |
-| Crece sin llamar la atención | Tarda unos 25 s en llegar a su máximo. El nivel 1 permanente no dibuja nada. |
-| Se retira en combate, cinemáticas y visión difícil | Se retira en ~1 s en estos casos: recibir daño o atacar en los últimos 10 s, criatura hostil a menos de 16 bloques, cinemáticas del mod, ceguera, efecto Oscuridad, bajo el agua, en lava, vida ≤ 3 corazones, F1, espectador y el Jardín. |
-| Regulable o desactivable | `config/mzcheckpoint-client.properties` (`witchShadow=0..100`, 0 = desactivada) o `/zerosombra <0-100>` / `/zerosombra off` / `/zerosombra`. **Solo es visual:** el olor y sus consecuencias en el servidor no cambian. |
+### Técnica (analizada para Fabric 1.21.11)
+- **Elegida: capas procedurales en el HUD** (`HudElementRegistry`).
+  - Son 5 quads con textura por fotograma, sin shaders y sin leer la pantalla.
+  - Es compatible con Sodium e Iris y no toca los mixins de la instancia de cinemáticas.
+- **Descartadas por ahora:**
+  - **Shader de postprocesado:** choca con Iris y obliga a un mixin sobre `GameRenderer`, que está en uso por otra instancia.
+  - **Pipeline propio:** la API de render cambió en 1.21.6 y versiones posteriores, y no se puede verificar sin compilar.
 
-- **Sesión larga simulada** (`ScentSim`, 4 h con ciclo día/noche, muertes y combates):
-  - pico de 0,149;
-  - visible el 89 % del tiempo, casi siempre por debajo de 0,1;
-  - sin saltos: el paso máximo por tick es de 0,0086;
-  - unos 200 cambios de dirección en 4 h, todos lentos, provocados por entrar y salir de combate o por la luz.
-- **La comodidad real en el juego no está comprobada.** No puedo ejecutar Minecraft; está en la lista de pruebas manuales.
+### Capas (todas negro puro, con el 60 % × 60 % central transparente garantizado)
+
+| Capa | Peso | Contenido | Movimiento |
+|---|---|---|---|
+| Borde | 50 % | Franja densa contra el borde | 17 fotogramas que se transforman, con fundido de 1,9 s cada uno |
+| Frente | 35 % | Frente irregular como tinta que avanza | 23 fotogramas con fundido de 2,7 s cada uno, más una deriva de hasta 2,5 × 1,5 px de GUI |
+| Bruma | 15 % | Degradado muy tenue y amplio | Fija |
+
+- **Sin repetición reconocible:** 17 y 23 son primos entre sí, cada secuencia es un bucle sin salto y la forma se transforma en lugar de deslizarse.
+- **Avance y repliegue:** cada capa se escala alrededor del centro, siempre a 1,03 o más y nunca hacia dentro.
+  - Con poca presencia, la sombra queda replegada hacia fuera.
+  - Al crecer el olor, avanza.
+  - Encima tiene una deriva lenta de ruido no periódico, con celdas de 20 a 30 s.
+  - El frente se desplaza como mucho 0,33 px de GUI por segundo.
+- **Tope de opacidad:** los pesos de las capas y de los fundidos suman 1, así que la composición nunca supera la opacidad que decide `ShadowVeil`, con un máximo del 16 %.
+- **Siluetas ocasionales:** no van en esta capa. Corresponden a M2 (manifestaciones), con reglas y frecuencias propias.
+
+### Pautas de comodidad (sin cambios)
+- Opacidad máxima del 16 %, unos 8 % de día.
+- Se dibuja debajo del HUD.
+- Tarda unos 25 s en aparecer.
+- En el nivel 1 permanente no dibuja nada.
+- Sin flashes, parpadeos ni distorsión.
+- Se retira en alrededor de 1 s en estos casos:
+  - combate: recibir daño o atacar en los últimos 10 s, o un hostil a menos de 16 bloques;
+  - cinemáticas;
+  - ceguera u Oscuridad;
+  - bajo el agua o en lava;
+  - vida de 3 corazones o menos;
+  - F1, espectador o el Jardín.
+- `/zerosombra <0-100>` y `/zerosombra off`, o `config/mzcheckpoint-client.properties` (`witchShadow`). **Solo es visual:** el olor, sus niveles y sus consecuencias siguen en el servidor sin cambios.
+
+### Validación
+- **Pruebas puras** (`ScentSim`, 46 comprobaciones):
+  - pesos que suman 1;
+  - deriva continua y no periódica;
+  - escala de 1,03 o más;
+  - velocidad del frente;
+  - bucle de fotogramas sin salto;
+  - sesión simulada de 4 h sin saltos.
+- **Generador de texturas:** comprueba que el centro es transparente.
+- **No está validado visualmente ni en comodidad dentro de Minecraft.** Está pendiente de tu prueba.
 
 ## 5. Datos y multijugador
 - **Formato del guardado:** sigue siendo ZCM1. Se añade el registro `w2 <sedimento> <fresco>` y se sigue escribiendo el total en `w`, así que una versión anterior del mod lo lee sin problemas.

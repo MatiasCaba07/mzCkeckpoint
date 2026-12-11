@@ -38,8 +38,17 @@ import net.minecraft.world.entity.monster.Enemy;
  * What it represents (ADAPTATION, see OLOR_DE_LA_BRUJA.md section 4): not the smell (the one who carries it cannot
  * smell it) but the Witch of Envy's black shadow, more present as returns accumulate.
  *
- * Comfort: a single still image (no motion, no pulse, no flicker), clear centre, drawn under the HUD, very low
- * maximum opacity; withdraws in about 1 s during combat (hurt or attacking in the last 10 s, or a hostile creature
+ * Redesign (layers of depth, slow organic motion): three layers drawn under the HUD, all pure black, all with the
+ * central 60% x 60% fully transparent ({@code tools/generar_sombra_olor.py}):
+ *  - rim: dense band against the edge, 17 seamless frames crossfaded (1.9 s each);
+ *  - front: irregular ink-like front, 23 seamless frames crossfaded (2.7 s each), slow sub-pixel drift;
+ *  - haze: very faint wide gradient, still.
+ * Each layer is scaled around the centre (always >= 1, never inwards): the shadow advances as the presence grows,
+ * withdraws as it fades or in combat, and wanders very slowly with non-periodic noise. Layer weights add up to 1, so
+ * the composite never passes the opacity decided by {@link ShadowVeil} (max 16%). No flashes, no flicker, no
+ * distortion; cost: 5 textured quads per frame, no shaders, no screen reads (compatible with Sodium/Iris).
+ *
+ * Comfort: clear centre, drawn under the HUD, very low maximum opacity; withdraws in about 1 s during combat (hurt or attacking in the last 10 s, or a hostile creature
  * within 16 blocks), cinematics, impaired vision (blindness, darkness effect, underwater, lava, low health), with
  * the HUD hidden, in spectator and in Echidna's Garden.
  *
@@ -52,9 +61,12 @@ import net.minecraft.world.entity.monster.Enemy;
  * GuiGraphics#blit 13-argument variant with color (the same one ReviveCinematic uses).
  */
 public final class WitchClient implements ClientModInitializer {
-    private static final Identifier SHADOW = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/gui/witch_shadow.png");
+    private static final Identifier RIM = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/gui/witch_shadow_rim.png");
+    private static final Identifier FRONT = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/gui/witch_shadow_front.png");
+    private static final Identifier HAZE = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/gui/witch_shadow_haze.png");
     private static final Identifier LAYER = Identifier.fromNamespaceAndPath("mzcheckpoint", "witch_shadow");
-    private static final int TEX_W = 512, TEX_H = 288;
+    private static final int TEX_W = 256, TEX_H = 144;   // one frame
+    private static final long START = System.nanoTime();
     private static final String CONFIG = "mzcheckpoint-client.properties";
     private static final int COMBAT_TICKS = 200;
     private static final double ENEMY_RADIUS = 16.0;
@@ -135,15 +147,42 @@ public final class WitchClient implements ClientModInitializer {
         }
     }
 
-    /** A single still image under the HUD; only its opacity changes, and slowly. */
+    /** Three layers under the HUD; only opacity, scale and a tiny drift change, all slowly. */
     private static void render(GuiGraphics g, DeltaTracker delta) {
         if (shown <= 0F) return;
         try {
             Minecraft mc = Minecraft.getInstance();
             int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
-            int a = Math.max(1, Math.round(255F * shown));
-            g.blit(RenderPipelines.GUI_TEXTURED, SHADOW, 0, 0, 0F, 0F, w, h, TEX_W, TEX_H, TEX_W, TEX_H, (a << 24) | 0xFFFFFF);
+            double t = (System.nanoTime() - START) / 1e9;
+            // haze: still, widest, faintest
+            layer(g, HAZE, 0, 1, w, h, ShadowVeil.layerScale(shown, t, 11L, 29.0), 0F, 0F, shown * ShadowVeil.W_HAZE);
+            // rim: dense band, slowly morphing
+            double[] rf = ShadowVeil.frame(t, ShadowVeil.RIM_FRAMES, ShadowVeil.RIM_SEC_PER_FRAME);
+            float rs = ShadowVeil.layerScale(shown, t, 21L, 23.0);
+            layer(g, RIM, (int) rf[0], ShadowVeil.RIM_FRAMES, w, h, rs, 0F, 0F, shown * ShadowVeil.W_RIM * (float) (1 - rf[2]));
+            layer(g, RIM, (int) rf[1], ShadowVeil.RIM_FRAMES, w, h, rs, 0F, 0F, shown * ShadowVeil.W_RIM * (float) rf[2]);
+            // front: irregular ink-like front, morphing, drifting a couple of pixels
+            double[] ff = ShadowVeil.frame(t, ShadowVeil.FRONT_FRAMES, ShadowVeil.FRONT_SEC_PER_FRAME);
+            float fs = ShadowVeil.layerScale(shown, t, 31L, 31.0);
+            float ox = (float) (ShadowVeil.wander(41L, t, 19.0) * ShadowVeil.MAX_DRIFT_X);
+            float oy = (float) (ShadowVeil.wander(43L, t, 27.0) * ShadowVeil.MAX_DRIFT_Y);
+            layer(g, FRONT, (int) ff[0], ShadowVeil.FRONT_FRAMES, w, h, fs, ox, oy, shown * ShadowVeil.W_FRONT * (float) (1 - ff[2]));
+            layer(g, FRONT, (int) ff[1], ShadowVeil.FRONT_FRAMES, w, h, fs, ox, oy, shown * ShadowVeil.W_FRONT * (float) ff[2]);
         } catch (Throwable ignored) { }
+    }
+
+    /** One frame of a vertical strip, stretched to the screen, scaled around the centre (scale >= 1) and offset. */
+    private static void layer(GuiGraphics g, Identifier tex, int frame, int frames, int w, int h,
+                              float scale, float ox, float oy, float opacity) {
+        int a = Math.round(255F * opacity);
+        if (a <= 0) return;
+        g.pose().pushMatrix();
+        g.pose().translate(w / 2F + ox, h / 2F + oy);
+        g.pose().scale(scale * w / TEX_W, scale * h / TEX_H);
+        g.pose().translate(-TEX_W / 2F, -TEX_H / 2F);
+        g.blit(RenderPipelines.GUI_TEXTURED, tex, 0, 0, 0F, (float) (frame * TEX_H), TEX_W, TEX_H, TEX_W, TEX_H,
+            TEX_W, TEX_H * frames, (Math.min(255, a) << 24) | 0xFFFFFF);
+        g.pose().popMatrix();
     }
 
     // ------------------------------------------------------------------ client configuration

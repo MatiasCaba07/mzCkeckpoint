@@ -51,3 +51,5 @@
 9. Sombra en combate: al recibir daño, al atacar o con un hostil cerca, se retira en ~1 s y vuelve despacio al terminar.
 10. Sesión larga (1-2 h) con el olor alto: comprobar que no cansa la vista ni distrae. Si molesta, bajar `ShadowVeil.MAX_OPACITY`.
 11. Archivo `<mundo>/mzcheckpoint/witch.properties`: cambiar `freshHalfLifeMinutes` y reiniciar; `/zerowitch status` muestra la nueva vida media.
+12. Rediseño de la sombra: se ve como una presencia que invade los bordes y no como un marco o un filtro. El movimiento no distrae: lo ideal es notarlo solo al prestar atención. No se ve ningún salto cuando la secuencia vuelve a empezar (unos 32 s para el borde y 62 s para el frente).
+13. Rendimiento: con la sombra al máximo, los FPS son iguales que con `/zerosombra off`. Probar también con Sodium e Iris si se usan.

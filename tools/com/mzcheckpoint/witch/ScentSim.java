@@ -136,6 +136,40 @@ public final class ScentSim {
         check(maxStep <= ShadowVeil.FALL_PER_TICK + 0.001F, "sesion de 4 h: sin saltos (paso maximo " + String.format("%.4f", maxStep) + ")");
         check(reversals <= 4 * 60, "sesion de 4 h: sin parpadeos (" + reversals + " cambios de sentido, menos de 1 por minuto)");
 
+        System.out.println("Sombra visual: capas y movimiento lento (rediseno)");
+        check(Math.abs(ShadowVeil.W_RIM + ShadowVeil.W_FRONT + ShadowVeil.W_HAZE - 1F) < 1e-6,
+            "los pesos de las capas suman 1: la composicion nunca supera la opacidad decidida (max " + ShadowVeil.MAX_OPACITY + ")");
+        double wmin = 9, wmax = -9, maxDw = 0;
+        for (int i = 0; i < 60 * 60 * 60; i++) {           // 1 h a 60 fps
+            double t = i / 60.0, wv = ShadowVeil.wander(31L, t, 31.0);
+            wmin = Math.min(wmin, wv); wmax = Math.max(wmax, wv);
+            if (i > 0) maxDw = Math.max(maxDw, Math.abs(wv - ShadowVeil.wander(31L, t - 1 / 60.0, 31.0)));
+        }
+        check(wmin >= -1 && wmax <= 1 && wmax - wmin > 1.0, "la deriva cubre su rango [-1,1] (" + String.format("%.2f..%.2f", wmin, wmax) + ")");
+        check(maxDw < 0.002, "la deriva es continua: cambio maximo por fotograma " + String.format("%.5f", maxDw));
+        boolean periodic = true;
+        for (int k = 1; k <= 40 && periodic; k++) {
+            double lag = k * 31.0, diff = 0;
+            for (int i = 0; i < 2000; i++) diff = Math.max(diff, Math.abs(ShadowVeil.wander(31L, i * 1.7, 31.0) - ShadowVeil.wander(31L, i * 1.7 + lag, 31.0)));
+            periodic = diff < 0.05;
+        }
+        check(!periodic, "la deriva no se repite con un periodo multiplo de su celda");
+        float sMin = 9, sMax = 0; double maxEdgeSpeed = 0;
+        for (int i = 0; i < 60 * 60 * 30; i++) {
+            double t = i / 60.0;
+            float sc = ShadowVeil.layerScale(ShadowVeil.MAX_OPACITY, t, 21L, 23.0);
+            sMin = Math.min(sMin, sc); sMax = Math.max(sMax, sc);
+            if (i > 0) maxEdgeSpeed = Math.max(maxEdgeSpeed, Math.abs(sc - ShadowVeil.layerScale(ShadowVeil.MAX_OPACITY, t - 1 / 60.0, 21L, 23.0)) * 60 * 427 / 2);
+        }
+        check(sMin >= ShadowVeil.OVERSCAN, "la escala nunca baja de " + ShadowVeil.OVERSCAN + ": la sombra nunca entra en el centro despejado");
+        check(maxEdgeSpeed < 1.5, "avance/repliegue lento: el frente se mueve como mucho " + String.format("%.2f", maxEdgeSpeed) + " px de GUI por segundo");
+        check(ShadowVeil.layerScale(0.01F, 100, 21L, 23.0) > ShadowVeil.layerScale(ShadowVeil.MAX_OPACITY, 100, 21L, 23.0) + 0.1,
+            "con poca presencia la sombra esta replegada; con mas, avanza");
+        double[] fr = ShadowVeil.frame(17 * 1.9 - 1e-9, 17, 1.9);
+        check((int) fr[0] == 16 && (int) fr[1] == 0, "el bucle de fotogramas enlaza el ultimo con el primero");
+        double[] f2 = ShadowVeil.frame(5.0, 17, 1.9);
+        check((int) f2[0] == 2 && Math.abs(f2[2] - (5.0 / 1.9 - 2)) < 1e-9, "fundido entre fotogramas continuo");
+
         System.out.println(checks + " comprobaciones, " + failures + " fallos");
         if (failures > 0) System.exit(1);
     }

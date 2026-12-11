@@ -1,3 +1,10 @@
+## M1: rediseño visual de la sombra (11-dic-2026)
+- La imagen fija se sustituye por tres capas procedurales (borde, frente y bruma), todas en negro puro y con el centro despejado.
+- Las formas se transforman despacio: secuencias de 17 y 23 fotogramas en bucle sin salto.
+- La sombra avanza cuando crece el olor y se repliega cuando baja, en combate o en cinemáticas, con una deriva lenta no periódica.
+- No usa shaders. Mantiene el tope del 16 %, `/zerosombra` y el cálculo del olor sin cambios.
+- Detalle en la sección 4 de `OLOR_DE_LA_BRUJA.md`. Pruebas puras: ScentSim 46/46. Sin validar en Minecraft.
+
 ## M1: aclaraciones (11-dic-2026)
 - La vida media del olor fresco ya se puede configurar por mundo, en `<mundo>/mzcheckpoint/witch.properties` (`freshHalfLifeMinutes`). Por defecto son 12 minutos, y es una adaptación, no algo del canon.
 - La sombra de los bordes de la pantalla es ahora una presencia muy sutil:

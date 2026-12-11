@@ -63,6 +63,16 @@ No se tocan: `leviathan/`, `garden/`, las cinemáticas (`cinematic/`, `client/ci
 - **Tabú:** la propuesta está ampliada con referencias en la sección 6 de `OLOR_DE_LA_BRUJA.md`. **No está implementado.**
 - **Coordinación:** no hay ninguna otra sesión alcanzable desde esta. La coordinación con la instancia de cinemáticas (`MemoryFrameRecorder`, `RbdSim`) queda pendiente y pasa por el usuario.
 
+## M1, rediseño visual de la sombra (11-dic-2026)
+Se hizo a pedido del usuario.
+- **Cambio:** tres capas procedurales con movimiento lento en lugar de la imagen fija.
+- **Archivos:**
+  - `client/witch/WitchClient.java` (dibujo);
+  - `witch/ShadowVeil.java` (reglas puras);
+  - `tools/generar_sombra_olor.py`;
+  - texturas `witch_shadow_rim.png`, `witch_shadow_front.png` y `witch_shadow_haze.png`; se elimina `witch_shadow.png`.
+- **Pruebas:** ScentSim 46/46. Sin validación visual en Minecraft.
+
 ## Notas de coordinación
 - **`RbdSim` falla en el HEAD recibido:** "SHORT: la muerte termina en negro". La instancia de cinemáticas cambió la muerte común a un solo parpadeo en 8de3a93 y no actualizó la prueba. No toqué ni la prueba ni `run_pure_tests.py`.
   - El paso "Pruebas puras" del CI corta antes de Gradle mientras esto siga así.
