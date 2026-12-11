@@ -1,0 +1,24 @@
+# M3 — Mabeasts, ecosistema y cristales (parte 1: maldición del Wolgarm, cristales, Rewind)
+
+Estado: **escrito, NO compilado con Gradle (solo CI), NO probado en Minecraft.** Pruebas puras: `CurseSim` 26/26.
+
+## Canon vs adaptación
+| Elemento | Canon confirmado | Adaptación (no canon) |
+|---|---|---|
+| Maldición | El Wolgarm maldice por contacto y se alimenta del maná de la víctima a través de la maldición; se activa cuando el Wolgarm repone su maná (~medio día). Maldiciones "entrelazadas" no se deshacen: solo matando a los lanzadores. | "Medio día" = 12 000 ticks (medio día de Minecraft). Una maldición por lanzador y jugador, tope 8. El drenaje es daño mágico periódico + Debilidad/Hambre (cada 10 s). Un lanzador no visto 3 días con la maldición activa se da por perdido y la rompe (evita un bloqueo sin salida). |
+| Return by Death | Vuelve a antes del mordisco: la maldición no existe. | Se borran las lanzadas después del checkpoint y se vuelven a ligar las rotas después de él (el Rewind recrea al lobo). |
+| Aullido | — | El lanzador aúllase de lejos (1/3 de los drenajes, <96 bloques) para que el jugador pueda rastrearlo. |
+| Despawn | — | Un Wolgarm con maldiciones ligadas no desaparece, para que se lo pueda encontrar y matar. |
+
+Corrección a la auditoría: la Rata Alada Negra y el Wagpig **sí** son mabestias canónicas (la afirmación contraria de la auditoría era errónea). Sus conductas no están detalladas en las fuentes: cualquier comportamiento que se les dé es adaptación. Tampoco es canon que el Wolgarm sea nocturno.
+El diseño de activación cambió respecto a mi propuesta anterior ("noche + cercanía") al canon: medio día después del mordisco, mientras el lanzador vive.
+No se implementa "morir dormido" ni el desvío de Beatrice (no hay NPCs).
+
+## Cambios
+- `mabeast/CurseBook` (lógica pura), `mabeast/CurseService` (tick, drenaje, guardado `<mundo>/mzcheckpoint/curses.zwc`, `/zerocurse status|clear` solo admin; suspendida en creativo/espectador y en el Jardín), cableado en `Wolgarm` (mordisco, muerte, `casterSeen`, sin despawn de lanzadores) e `init` desde `MabeastEntities`. Se reemplaza el efecto Hambre del mordisco por la maldición.
+- `Rewind`: ahora `public`; gancho `Listener` (se avisa al restaurar con jugador y tiempo del checkpoint); interfaz `RewindAware` para guardar/restaurar estado propio de un mob (Wolgarm: líder/manada/retirada; Wagpig: hogar). Los guardados antiguos no se ven afectados.
+- Cristales: `PackHunt.trySpawn` respeta perímetros protegidos; `EcosystemService.place()` rechaza colocaciones dentro de zona protegida (margen 2) y los eventos de sitio usan margen 12.
+- `Wagpig` ahora persiste su hogar en NBT.
+
+## Pendiente de M3 (no hecho)
+Reacciones de especies al olor (Wolgarm atraído [canon]; Rata centinela y Wagpig territorial [adaptaciones]), simulación abstracta de actividad lejana, ciclo día/noche y caza como adaptaciones documentadas, repartir `spawnCave` en ticks.

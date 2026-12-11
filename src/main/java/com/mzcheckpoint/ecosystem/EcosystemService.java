@@ -94,6 +94,9 @@ public final class EcosystemService implements ModInitializer {
     private final Map<UUID, Long> cycleStart = new HashMap<>(), lastEvent = new HashMap<>();
 
     /** Per-site cooldowns (server ticks, memory only: a restart begins quiet anyway). */
+    /** M3: margins so no spawn or event of a site touches a protected zone (crystal perimeters included). */
+    static final int PLACE_MARGIN = 2, SITE_EVENT_MARGIN = 12;
+
     private static final class State { long cueNext, spawnNext, moveNext, warnNext, alertUntil, sniffNext; }
 
     @Override
@@ -594,7 +597,7 @@ public final class EcosystemService implements ModInitializer {
         int n = 0;
         for (Site s : sites.near(p.getX(), p.getZ(), EcoRules.EVENT_RANGE)) {
             if (n++ >= 3) break;
-            if (EcoProtection.isProtected(OVERWORLD, s.x(), s.z(), 0)) continue;
+            if (EcoProtection.isProtected(OVERWORLD, s.x(), s.z(), SITE_EVENT_MARGIN)) continue;   // M3: the whole site area, not only its centre
             State st = states.computeIfAbsent(s.key(), k -> new State());
             double d = Math.hypot(s.x() + 0.5 - p.getX(), s.z() + 0.5 - p.getZ());
             boolean fired = switch (s.kind()) {
@@ -740,7 +743,9 @@ public final class EcosystemService implements ModInitializer {
         return false;
     }
 
+    /** Every ecosystem spawn goes through here: never inside (or within 2 blocks of) any protected zone (crystals included). */
     private <T extends Mob> boolean place(ServerLevel lv, EntityType<T> type, double x, double y, double z) {
+        if (EcoProtection.isProtected(OVERWORLD, (int) Math.floor(x), (int) Math.floor(z), PLACE_MARGIN)) return false;
         T e = type.create(lv, EntitySpawnReason.COMMAND);
         if (e == null) return false;
         e.setPos(x, y, z);

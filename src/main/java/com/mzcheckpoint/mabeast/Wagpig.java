@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * {@link MabeastRules#WAGPIG_WARN} blocks of it or hit it, then charges; it never strays more than {@link MabeastRules#WAGPIG_LEASH} blocks from where it first stood.
  * Not affected by the Witch scent. UNVERIFIED APIs: Attributes.ATTACK_KNOCKBACK/ARMOR.
  */
-public final class Wagpig extends PathfinderMob {
+public final class Wagpig extends PathfinderMob implements com.mzcheckpoint.RewindAware {
     private BlockPos home;
     private int lastCharge = -100, lastAlert = -200;
 
@@ -49,7 +49,24 @@ public final class Wagpig extends PathfinderMob {
         targetSelector.addGoal(2, new MabeastGoals.NoticePlayer(this, scent -> MabeastRules.WAGPIG_WARN, true));
     }
 
-    /** Territory = where it was first seen (lazy: the spawn position is not known in the constructor), enforced here because Mob#restrictTo does not exist in 1.21.11. Not saved: a reloaded Wagpig adopts its new spot. */
+    // ---- territory persistence (M3): saved with the entity and restored by Return by Death, so it never adopts a new spot
+    @Override
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) {
+        super.addAdditionalSaveData(out);
+        out.putBoolean("HasHome", home != null);
+        if (home != null) { out.putInt("HomeX", home.getX()); out.putInt("HomeY", home.getY()); out.putInt("HomeZ", home.getZ()); }
+    }
+
+    @Override
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
+        super.readAdditionalSaveData(in);
+        home = in.getBooleanOr("HasHome", false) ? new BlockPos(in.getIntOr("HomeX", 0), in.getIntOr("HomeY", 0), in.getIntOr("HomeZ", 0)) : null;
+    }
+
+    @Override public Object rewindState() { return home; }
+    @Override public void restoreRewind(Object o) { if (o instanceof BlockPos b) home = b; }
+
+    /** Territory = where it was first seen (lazy: the spawn position is not known in the constructor), enforced here because Mob#restrictTo does not exist in 1.21.11. Saved since M3 (older Wagpigs without it adopt their current spot once). */
     @Override
     public void tick() {
         super.tick();

@@ -46,7 +46,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * addTransientModifier/removeModifier(Identifier), AttributeModifier(Identifier,double,Operation), ServerLevel#getEntity(UUID), Monster#doHurtTarget(ServerLevel,Entity), AvoidEntityGoal(PathfinderMob,Class,float,double,double,Predicate), Monster.createMonsterAttributes,
  * Mob#getAmbientSound/getHurtSound/getDeathSound.
  */
-public final class Wolgarm extends Monster {
+public final class Wolgarm extends Monster implements com.mzcheckpoint.RewindAware {
     private static final int HUNGER_COOLDOWN = 2400;
     private static final EntityDataAccessor<Boolean> LEADER = SynchedEntityData.defineId(Wolgarm.class, EntityDataSerializers.BOOLEAN);
     private static final Identifier MOD_SCALE = Identifier.fromNamespaceAndPath("mzcheckpoint", "leader_scale"), MOD_HEALTH = Identifier.fromNamespaceAndPath("mzcheckpoint", "leader_health"),
@@ -114,6 +114,20 @@ public final class Wolgarm extends Monster {
         if (on) atk.addTransientModifier(new AttributeModifier(MOD_FURY, PackLogic.FURY_DAMAGE_BONUS, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
     }
 
+    // ---- Return by Death (M3): the pack comes back exactly as it was at the checkpoint (a dead leader returns AS leader)
+    private record RewindState(boolean leader, UUID pack, boolean retreating, boolean reinforcement) {}
+
+    @Override public Object rewindState() { return new RewindState(isLeader(), packId, retreating, reinforcement); }
+
+    @Override
+    public void restoreRewind(Object o) {
+        if (!(o instanceof RewindState s)) return;
+        if (s.leader() && !isLeader()) { entityData.set(LEADER, true); applyLeaderTraits(false); }
+        else if (!s.leader() && isLeader()) unmakeLeader();
+        packId = s.pack(); retreating = s.retreating(); reinforcement = s.reinforcement(); leaderMissing = 0;
+        brain = LeaderState.OBSERVE; setFury(false);
+    }
+
     // ---- persistence
     @Override
     protected void addAdditionalSaveData(ValueOutput out) {
@@ -167,6 +181,7 @@ public final class Wolgarm extends Monster {
 
     private void serverPackTick(ServerLevel sl) {
         if (isLeader() && !traitsApplied) applyLeaderTraits(false);
+        if (tickCount % 100 == 7) CurseService.casterSeen(this);                    // curses stay bound to a living caster
         if (retreating) { if (tickCount % 5 == 0) retreatTick(sl); return; }
         int phase = (tickCount + getId()) % 20;
         if (phase == 0) maintainPack(sl);
@@ -245,17 +260,18 @@ public final class Wolgarm extends Monster {
             if (p.hasLineOfSight(this)) seen = true;
         }
         hiddenTicks = (nearest >= PackLogic.RETREAT_DISTANCE && !seen) ? hiddenTicks + 5 : 0;
-        if (PackLogic.mayDespawn(nearest, seen, hiddenTicks) || (retreatTicks > PackLogic.RETREAT_MAX_TICKS && nearest >= PackLogic.RETREAT_DISTANCE && !seen)) discard();
+        if (PackLogic.mayDespawn(nearest, seen, hiddenTicks) || (retreatTicks > PackLogic.RETREAT_MAX_TICKS && nearest >= PackLogic.RETREAT_DISTANCE && !seen)) { if (!CurseService.isCaster(getUUID())) discard(); }
     }
 
     /** A leader in a live hunt never despawns for being far/idle (the hunt ends by itself if it is abandoned). */
-    @Override public boolean removeWhenFarAway(double d) { return !(isLeader() && PackHunt.active(packId)) && super.removeWhenFarAway(d); }
+    @Override public boolean removeWhenFarAway(double d) { return !(isLeader() && PackHunt.active(packId)) && !CurseService.isCaster(getUUID()) && super.removeWhenFarAway(d); }
 
     /** Leader death (any cause: player, mob, void): every wolf of his pack retreats; reinforcements stop. */
     @Override
     public void die(DamageSource src) {
         super.die(src);
         if (isLeader() && level() instanceof ServerLevel sl) PackHunt.onLeaderDeath(sl, this);
+        if (level() instanceof ServerLevel) CurseService.casterDied(this);
     }
 
     /** Hungry = has not bitten for a while; the curse (Hunger) is only cast then. */
@@ -263,9 +279,10 @@ public final class Wolgarm extends Monster {
     public boolean doHurtTarget(ServerLevel level, Entity target) {
         boolean hit = super.doHurtTarget(level, target);
         if (hit) MabeastSounds.play(this, MabeastSounds.WOLGARM_ATTACK, 1.0F);
-        if (hit && target instanceof Player p && tickCount - lastFed >= HUNGER_COOLDOWN) {
+        // Canon: the bite leaves a curse bound to this wolf (CurseService); it only breaks when the caster dies.
+        if (hit && target instanceof net.minecraft.server.level.ServerPlayer sp && tickCount - lastFed >= HUNGER_COOLDOWN) {
             lastFed = tickCount;
-            p.addEffect(new MobEffectInstance(MobEffects.HUNGER, 200, 0));
+            CurseService.bite(sp, this);
         }
         return hit;
     }

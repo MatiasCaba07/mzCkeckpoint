@@ -111,6 +111,8 @@ public final class PackHunt {
             int y = sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             BlockPos pos = new BlockPos(x, y, z);
             if (Math.abs(y - pl.getY()) > 12 || nearSanctuary(pos) || !solidGround(sl, pos)) continue;
+            // M3: protection crystals are absolute: no reinforcement appears inside (or within 3 blocks of) an active perimeter
+            if (com.mzcheckpoint.crystal.CrystalService.intersectsProtected(sl, x - 3, z - 3, x + 3, z + 3)) continue;
             if (sl.getNearestPlayer(x + 0.5, y, z + 0.5, PackLogic.SPAWN_PLAYER_CLEARANCE, false) != null) continue;      // never on top of anybody
             Wolgarm w = new Wolgarm(MabeastEntities.WOLGARM, sl);
             w.setPos(x + 0.5, y, z + 0.5);

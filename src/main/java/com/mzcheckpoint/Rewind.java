@@ -30,7 +30,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** Snapshot / restore of everything that is not a block: mobs, dropped items, time and weather. */
-final class Rewind {
+public final class Rewind {
     private Rewind() {}
 
     /** Horizontal radius (blocks) around the checkpoint that is rewound. */
@@ -52,6 +52,7 @@ final class Rewind {
         boolean nameVisible;
         final List<MobEffectInstance> effects = new ArrayList<>();
         ItemStack[] equipment;
+        Object extra;   // RewindAware state (mod entities), null otherwise
     }
 
     static final class ItemSnap {
@@ -66,6 +67,8 @@ final class Rewind {
         double cx, cy, cz;
         BlockJournal.Seg seg;
         long dayTime;
+        long gameTime;        // overworld game time when the checkpoint was taken (monotonic)
+        UUID owner;           // the player standing exactly at the capture point (null if none)
         boolean raining, thundering;
         boolean mobsComplete = true;
         boolean itemsComplete = true;
@@ -96,6 +99,9 @@ final class Rewind {
         s.seg = BlockJournal.startSegment();
         try {
             ServerLevel overworld = level.getServer().overworld();
+            s.gameTime = overworld.getGameTime();
+            for (net.minecraft.server.level.ServerPlayer sp : level.players())
+                if (sp.distanceToSqr(x, y, z) < 1.0E-4) { s.owner = sp.getUUID(); break; }
             s.dayTime = overworld.getDayTime();
             s.raining = overworld.isRaining();
             s.thundering = overworld.isThundering();
@@ -134,6 +140,9 @@ final class Rewind {
                     m.motion = le.getDeltaMovement();
                     m.name = le.getCustomName();
                     m.nameVisible = le.isCustomNameVisible();
+                    if (le instanceof RewindAware ra) {
+                        try { m.extra = ra.rewindState(); } catch (Throwable t) { warn("estado propio", t); }
+                    }
                     for (MobEffectInstance ef : le.getActiveEffects()) m.effects.add(new MobEffectInstance(ef));
                     m.equipment = new ItemStack[SLOTS.length];
                     for (int i = 0; i < SLOTS.length; i++) {
@@ -172,8 +181,29 @@ final class Rewind {
         }
     }
 
+    /**
+     * Systems with their own world state that Return by Death must roll back (e.g. the Wolgarm's curses, M3).
+     * Called once per restore, after the entities, with the owner of the checkpoint (may be null) and the overworld
+     * game time at which it was taken. Errors are contained.
+     */
+    public interface Listener { void restored(ServerLevel level, UUID owner, long checkpointGameTime); }
+
+    private static final List<Listener> LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void addListener(Listener l) { LISTENERS.add(l); }
+
     /** Mobs and dropped items. Call this AFTER the blocks are back. */
     static void restoreEntities(ServerLevel level, WorldSnap s) {
+        try {
+            restoreEntitiesImpl(level, s);
+        } finally {
+            for (Listener l : LISTENERS) {
+                try { l.restored(level, s.owner, s.gameTime); } catch (Throwable t) { warn("oyente de restauracion", t); }
+            }
+        }
+    }
+
+    private static void restoreEntitiesImpl(ServerLevel level, WorldSnap s) {
         Map<UUID, MobSnap> wantedMobs = new HashMap<>();
         for (MobSnap m : s.mobs) wantedMobs.put(m.id, m);
         Map<UUID, ItemSnap> wantedItems = new HashMap<>();
@@ -260,6 +290,9 @@ final class Rewind {
         e.setXRot(m.pitch);
         e.setDeltaMovement(m.motion);
         e.setRemainingFireTicks(m.fire);
+        if (m.extra != null && e instanceof RewindAware ra) {
+            try { ra.restoreRewind(m.extra); } catch (Throwable t) { warn("estado propio", t); }
+        }
         if (e instanceof LivingEntity le) {
             le.setHealth(Math.max(1.0F, Math.min(le.getMaxHealth(), m.health)));
             le.setAbsorptionAmount(m.absorption);

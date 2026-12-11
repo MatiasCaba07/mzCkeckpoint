@@ -53,3 +53,8 @@
 11. Archivo `<mundo>/mzcheckpoint/witch.properties`: cambiar `freshHalfLifeMinutes` y reiniciar; `/zerowitch status` muestra la nueva vida media.
 12. Rediseño de la sombra: se ve como una presencia que invade los bordes y no como un marco o un filtro. El movimiento no distrae: lo ideal es notarlo solo al prestar atención. No se ve ningún salto cuando la secuencia vuelve a empezar (unos 32 s para el borde y 62 s para el frente).
 13. Rendimiento: con la sombra al máximo, los FPS son iguales que con `/zerosombra off`. Probar también con Sodium e Iris si se usan.
+14. Maldicion: que un Wolgarm te muerda (sin Return by Death) y comprobar `/zerocurse status`; 10 min despues (12000 ticks) empieza el drenaje (Debilidad, Hambre, dano suave, aullido lejano del lanzador). Matar al lobo la rompe.
+15. Dos lobos que te muerdan = dos maldiciones; solo se rompe la del que muere.
+16. Return by Death a un checkpoint anterior al mordisco: la maldicion desaparece; si moriste tras matar al lobo, vuelve ligada y el lobo reaparece.
+17. Cerrar y abrir el mundo: las maldiciones siguen (`curses.zwc`). Un lobo maldiciente no desaparece al alejarse.
+18. Cristales: refuerzos de manada y eventos del ecosistema no aparecen dentro del perimetro protegido.
