@@ -62,8 +62,8 @@ public final class SceneBuilder {
         double ul = Math.max(1.0E-3, Math.hypot(px - c1x, pz - c1z)), skx = c1x + (px - c1x) / ul * 40, sky = c1y + 55, skz = c1z + (pz - c1z) / ul * 40;      // straight up the line of sight: no swing through the zenith
         pan(s, c1x, c1y, c1z, new double[] { px, py - 0.05, pz }, new double[] { skx, sky, skz }, 40, 0.26F, false);                                      // sky shadow
         s.add(new Shot(100).rel().cam(0, 0, 0, sx * 62, 14, sz * 62).cont().look(skx, sky, skz, 0, 0, 0).shake(0.08F));                                         // searches the source
-        s.add(new Shot(40).rel().cam(sx * 62, 14, sz * 62, sx * 68, 16, sz * 68).look(0, 0, 0, dx * 6, 2, dz * 6).shake(0.04F));                                                      // wide: the whole body
-        s.add(new Shot(30).cam(0, 0, 0, px + sx * 10, py + 1.0, pz + sz * 10).cont().look(0, 0, 0, px + dx * 12, py + 30, pz + dz * 12).shake(0.22F));                                 // ground level: the body passes overhead, rumble rising
+        s.add(new Shot(40).rel().cam(sx * 62, 14, sz * 62, sx * 68, 16, sz * 68).look(0, 0, 0, dx * 6, 2, dz * 6).shake(0.04F, 0.14F));                                                      // wide: the whole body
+        s.add(new Shot(30).cam(0, 0, 0, px + sx * 10, py + 1.0, pz + sz * 10).cont().look(0, 0, 0, px + dx * 12, py + 30, pz + dz * 12).shake(0.12F, 0.4F).flash(0.7F, 0F));                                 // ground level: the body passes overhead, rumble rising
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         s.title(TITLE, "La Calamidad de la Niebla", 200, 70);
         return s;
@@ -73,7 +73,7 @@ public final class SceneBuilder {
     public static SceneScript withdraw(double wx, double wy, double wz, double px, double py, double pz) {
         double dx = wx - px, dz = wz - pz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
         SceneScript s = new SceneScript();
-        s.add(new Shot(80).rel().cam(-dx * 60 - dz * 25, 10, -dz * 60 + dx * 25, -dx * 74 - dz * 30, 16, -dz * 74 + dx * 30).look(0, 0, 0, 0, 3, 0).shake(0.05F));
+        s.add(new Shot(80).rel().cam(-dx * 60 - dz * 25, 10, -dz * 60 + dx * 25, -dx * 74 - dz * 30, 16, -dz * 74 + dx * 30).look(0, 0, 0, 0, 3, 0).shake(0.05F, 0.22F).fade(0F, 0.35F));
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
@@ -102,8 +102,8 @@ public final class SceneBuilder {
         int dB = (int) Math.max(40, Math.min(90, Math.hypot(ex - px, ez - pz) / 1.9));        // the push-in covers the distance at <= ~2.9 blocks/tick (smoothstep peak)
         SceneScript s = new SceneScript();
         s.add(new Shot(30).cam(px - dx * 3 + sx * 1.6, py + 1.0, pz - dz * 3 + sz * 1.6, px - dx * 4 + sx * 2.4, py + 1.4, pz - dz * 4 + sz * 2.4).look(ex, ey, ez, ex, ey, ez).shake(0.1F));            // attacker in the foreground, eye in the distance
-        s.add(new Shot(dB).cam(0, 0, 0, ex - dx * 14 + sx * 8, ey + 2.0, ez - dz * 14 + sz * 8).cont().look(0, 0, 0, ex, ey, ez).shake(0.25F));                                                // impact close-up
-        s.add(new Shot(34).rel().cam(0, 0, 0, ex - dx * 17 + sx * 13 - wx, ey + 4.0 - wy, ez - dz * 17 + sz * 13 - wz).cont().look(ox, oy, oz, ox, oy - 2, oz).shake(variant == 1 ? 0.7F : 0.5F));   // reaction, the wound (the camera only drifts on its own side: it never crosses the head)
+        s.add(new Shot(dB).cam(0, 0, 0, ex - dx * 14 + sx * 8, ey + 2.0, ez - dz * 14 + sz * 8).cont().look(0, 0, 0, ex, ey, ez).shake(0.1F, 0.4F));                                                // impact close-up
+        s.add(new Shot(34).rel().cam(0, 0, 0, ex - dx * 17 + sx * 13 - wx, ey + 4.0 - wy, ez - dz * 17 + sz * 13 - wz).cont().look(ox, oy, oz, ox, oy - 2, oz).shake(variant == 1 ? 0.7F : 0.5F).flash(0.85F, 0F));   // reaction, the wound (the camera only drifts on its own side: it never crosses the head)
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
@@ -112,7 +112,7 @@ public final class SceneBuilder {
     public static SceneScript wounded(double wyaw, double ex, double ey, double ez, double wx, double wy, double wz) {
         double wfx = fx(wyaw), wfz = fz(wyaw), wrx = -wfz, wrz = wfx, ox = ex - wx, oy = ey - wy, oz = ez - wz;
         SceneScript s = new SceneScript();
-        s.add(new Shot(50).rel().cam(ox + wfx * 20 + wrx * 12, oy + 4, oz + wfz * 20 + wrz * 12, ox + wfx * 16 + wrx * 10, oy + 3, oz + wfz * 16 + wrz * 10).look(ox, oy, oz, ox, oy, oz).shake(0.35F));
+        s.add(new Shot(50).rel().cam(ox + wfx * 20 + wrx * 12, oy + 4, oz + wfz * 20 + wrz * 12, ox + wfx * 16 + wrx * 10, oy + 3, oz + wfz * 16 + wrz * 10).look(ox, oy, oz, ox, oy, oz).shake(0.35F).flash(0.55F, 0F));
         s.add(new Shot(60).rel().cam(0, 0, 0, wrx * 85 - wfx * 20, 14, wrz * 85 - wfz * 20).cont().look(ox, oy, oz, 0, 0, 0).shake(0.15F));
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
@@ -126,7 +126,7 @@ public final class SceneBuilder {
         s.add(new Shot(45).rel().cam(ox + wfx * 36 + wrx * 6, oy + 7, oz + wfz * 36 + wrz * 6, ox + wfx * 28 + wrx * 6, oy + 4, oz + wfz * 28 + wrz * 6).look(ox, oy + 1, oz, ox, oy, oz).shake(0.1F));      // ahead of the player, the whale comes down
         s.add(new Shot(40).rel().cam(0, 0, 0, ox + wfx * 20 + wrx * 7, oy + 2, oz + wfz * 20 + wrz * 7).cont().look(ox, oy + 1, oz, ox + wfx * 10, oy, oz + wfz * 10).shake(0.15F));                         // open mouth, the player in front
         s.add(new Shot(35).rel().cam(0, 0, 0, ox + wfx * 10 + wrx * 3, oy + 1.5, oz + wfz * 10 + wrz * 3).cont().look(0, 0, 0, ox + wfx * 5, oy, oz + wfz * 5).fade(0F, 0.15F).shake(0.3F));                 // it takes the player
-        s.add(new Shot(40).rel().cam(0, 0, 0, ox + wfx * 3, oy + 0.5, oz + wfz * 3).cont().look(0, 0, 0, ox - wfx * 12, oy, oz - wfz * 12).fade(0.15F, 1F).shake(0.35F));                                    // into the mouth, progressive black
+        s.add(new Shot(40).rel().cam(0, 0, 0, ox + wfx * 3, oy + 0.5, oz + wfz * 3).cont().look(0, 0, 0, ox - wfx * 12, oy, oz - wfz * 12).fade(0.15F, 1F).shake(0.2F, 0.6F));                                    // into the mouth, progressive black
         s.add(new Shot(30).rel().cam(ox + wfx * 3, oy + 0.5, oz + wfz * 3, ox + wfx * 3, oy + 0.5, oz + wfz * 3).look(ox - wfx * 12, oy, oz - wfz * 12, ox - wfx * 12, oy, oz - wfz * 12).fade(1F, 1F));       // black hold (camera stays OUTSIDE the head: never crosses the model)
         return s;
     }
@@ -185,7 +185,7 @@ public final class SceneBuilder {
         double sx = -dz, sz = dx;
         double[] sh = shoulder(px, py, pz, cx, cz);
         SceneScript s = new SceneScript();
-        s.add(new Shot(25).cam(sh[0], sh[1], sh[2], cx + dx * 12 + sx * 4, cy + 3, cz + dz * 12 + sz * 4).look(sh[3], sh[4], sh[5], cx, cy, cz).shake(0.2F));
+        s.add(new Shot(25).cam(sh[0], sh[1], sh[2], cx + dx * 12 + sx * 4, cy + 3, cz + dz * 12 + sz * 4).look(sh[3], sh[4], sh[5], cx, cy, cz).shake(0.2F).flash(0.8F, 0F));
         s.add(new Shot(20).cam(0, 0, 0, cx + dx * 7 + sx * 3, cy + 2, cz + dz * 7 + sz * 3).cont().look(0, 0, 0, cx, cy, cz).shake(0.45F));
         s.add(new Shot(25).cam(0, 0, 0, cx + dx * 11 - sx * 4, cy + 4, cz + dz * 11 - sz * 4).cont().look(0, 0, 0, cx, cy + 1, cz).shake(0.9F));
         s.add(new Shot(50).cam(0, 0, 0, cx + dx * 16, cy + 6, cz + dz * 16).cont().look(0, 0, 0, cx, cy, cz).fade(0F, 1F).shake(0.6F));
@@ -219,7 +219,7 @@ public final class SceneBuilder {
         double dx = px - tx, dz = pz - tz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
         SceneScript s = new SceneScript();
         double[] sh = shoulder(px, py, pz, tx, tz);
-        s.add(new Shot(12).cam(sh[0], sh[1], sh[2], tx + dx * 18, ty + 8, tz + dz * 18).look(sh[3], sh[4], sh[5], tx, ty + 10, tz).shake(0.15F + 0.35F * intensity));
+        s.add(new Shot(12).cam(sh[0], sh[1], sh[2], tx + dx * 18, ty + 8, tz + dz * 18).look(sh[3], sh[4], sh[5], tx, ty + 10, tz).shake(0.15F + 0.35F * intensity).flash(0.5F, 0F));
         s.add(new Shot(24).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
@@ -243,13 +243,13 @@ public final class SceneBuilder {
         double wdx = wx - tx, wdz = wz - tz, wl = Math.max(1.0E-3, Math.hypot(wdx, wdz)); wdx /= wl; wdz /= wl;
         SceneScript s = new SceneScript();
         s.add(new Shot(50).cam(tx + dx * 9 + sx * 3, ty + 3, tz + dz * 9 + sz * 3, tx + dx * 8 + sx * 3.5, ty + 3.5, tz + dz * 8 + sz * 3.5).look(tx, ty + 4, tz, tx, ty + 5, tz).shake(0.3F));                     // 1 close-up of the cut point
-        s.add(new Shot(40).cam(0, 0, 0, tx + dx * 6 + sx * 2, ty + 3, tz + dz * 6 + sz * 2).cont().look(0, 0, 0, tx, ty + 6, tz).shake(0.6F));                                                             // 2 resonance
+        s.add(new Shot(40).cam(0, 0, 0, tx + dx * 6 + sx * 2, ty + 3, tz + dz * 6 + sz * 2).cont().look(0, 0, 0, tx, ty + 6, tz).shake(0.3F, 0.8F));                                                             // 2 resonance
         s.add(new Shot(50).cam(0, 0, 0, tx + dx * 24 + sx * 16, ty + 2, tz + dz * 24 + sz * 16).cont().look(0, 0, 0, tx, ty + 8, tz).shake(0.45F));                                                        // 3 trunk detaching, roots
         s.add(new Shot(80).cam(0, 0, 0, tx + dx * 45 + sx * 34, midY, tz + dz * 45 + sz * 34).cont().look(0, 0, 0, tx, topY - 15, tz).shake(0.2F));                                                       // 4 the camera climbs the trunk
         s.add(new Shot(70).cam(0, 0, 0, tx + sx * 125, midY + 20, tz + sz * 125).cont().look(0, 0, 0, tx, topY - 25, tz).shake(0.12F));                                                                   // 5 crown and branches begin to come down
         s.add(new Shot(90).cam(0, 0, 0, mx + sx * 175, midY + 10, mz + sz * 175).cont().look(0, 0, 0, mx, midY - 10, mz).shake(0.08F));                                                                   // 6 the whole tree falling
         s.add(new Shot(80).cam(0, 0, 0, wx + sx * 80 - wdx * 10, wy + 10, wz + sz * 80 - wdz * 10).cont().look(0, 0, 0, wx, wy, wz).shake(0.15F));                                                         // 7 the whale beneath it
-        s.add(new Shot(50).cam(0, 0, 0, wx + sx * 55, wy + 5, wz + sz * 55).cont().look(0, 0, 0, wx, wy, wz).shake(0.55F));                                                                                // 8 direct impact
+        s.add(new Shot(50).cam(0, 0, 0, wx + sx * 55, wy + 5, wz + sz * 55).cont().look(0, 0, 0, wx, wy, wz).shake(0.55F).flash(1F, 0F));                                                                                // 8 direct impact
         s.add(new Shot(50).cam(0, 0, 0, wx + sx * 38, wy + 3, wz + sz * 38).cont().look(0, 0, 0, wx, wy, wz).shake(0.25F));                                                                                // 9 final reaction
         s.add(new Shot(80).cam(0, 0, 0, tx + 82 + (sz < 0 ? 1 : -1) * 0, ty + 40, tz + 22 - 135).cont().look(0, 0, 0, tx + 82, ty + 14, tz + 22).shake(0.05F));      // (10) wide side view of the FELLED TREE replica (map.FinaleReplica: manifest rotated, +12..+150 east of the axis, 22 to the side) with the block whale under it                                                                      // 10 the fallen tree over the whale
         s.add(new Shot(80).cam(0, 0, 0, tx + dx * 60 + sx * 40, ty + 25, tz + dz * 60 + sz * 40).cont().look(0, 0, 0, tx, ty + 8, tz).shake(0.03F));                                                       // 11 the stump, the battlefield afterwards

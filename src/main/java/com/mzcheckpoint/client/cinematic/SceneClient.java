@@ -114,8 +114,10 @@ public final class SceneClient implements ClientModInitializer {
                     }
                 }
             }
-            double k = Math.min(1.0, age / 10.0) * Math.min(1.0, Math.max(0.0, (total - t) / 10.0)), sh = s.shake * k;
+            double k = Math.min(1.0, age / 10.0) * Math.min(1.0, Math.max(0.0, (total - t) / 10.0)), sh = s.shakeAt(u) * k;
             yaw += sh * Math.sin(t * 1.9) * 0.9; pitch += sh * Math.sin(t * 2.7 + 1.0) * 0.6;
+            yaw += sh * (Math.sin(t * 6.3) * 0.35 + Math.sin(t * 11.1 + 2.0) * 0.2); pitch += sh * Math.sin(t * 8.7 + 0.5) * 0.3;       // rumble: fast tremor on top of the slow sway
+            yaw += k * 0.12 * Math.sin(t * 0.41); pitch += k * 0.08 * Math.sin(t * 0.33 + 1.3);                                           // handheld drift: the camera is never perfectly still
             o[0] = yaw; o[1] = Mth.clamp(pitch, -90.0, 90.0); o[2] = cx; o[3] = cy; o[4] = cz;
             return true;
         } catch (Throwable ex) { end(); return false; }
@@ -135,6 +137,8 @@ public final class SceneClient implements ClientModInitializer {
             double u = s.linear ? Mth.clamp(loc[0] / s.dur, 0, 1) : SceneScript.smooth(loc[0] / s.dur);
             float fade = (float) SceneScript.lerp(s.fade0, s.fade1, u);
             if (fade > 0.01f) g.fill(0, 0, w, h, ((int) (Mth.clamp(fade, 0f, 1f) * 255f) << 24));
+            float fl = (float) SceneScript.lerp(s.flash0, s.flash1, u);
+            if (fl > 0.01f) g.fill(0, 0, w, h, ((int) (Mth.clamp(fl, 0f, 1f) * 255f) << 24) | 0xE8EEFF);                  // white-blue flash
             if (!script.title.isEmpty() && t >= script.titleAt && t <= script.titleAt + script.titleLen) {
                 double a = Math.min(1.0, Math.min((t - script.titleAt) / 18.0, (script.titleAt + script.titleLen - t) / 18.0));
                 int alpha = (int) (Mth.clamp(a, 0.0, 1.0) * 255);

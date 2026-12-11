@@ -17,7 +17,7 @@ public final class SceneScript {
         public int dur;
         public boolean rel, cont, toPlayer, linear;
         public final double[] cam = new double[6], look = new double[6];   // from xyz, to xyz
-        public float fade0, fade1, shake;
+        public float fade0, fade1, shake, shake1 = -1F, flash0, flash1;
         public Shot(int dur) { this.dur = Math.max(1, dur); }
         public Shot rel() { rel = true; return this; }
         public Shot cont() { cont = true; return this; }
@@ -27,6 +27,11 @@ public final class SceneScript {
         public Shot look(double ax, double ay, double az, double bx, double by, double bz) { look[0] = ax; look[1] = ay; look[2] = az; look[3] = bx; look[4] = by; look[5] = bz; return this; }
         public Shot fade(float a, float b) { fade0 = a; fade1 = b; return this; }
         public Shot shake(float s) { shake = s; return this; }
+        /** Shake that ramps from {@code a} to {@code b} across the shot (tension build-up). */
+        public Shot shake(float a, float b) { shake = a; shake1 = b; return this; }
+        /** White flash overlay (lightning, impact): alpha 0..1 ramping across the shot. */
+        public Shot flash(float a, float b) { flash0 = a; flash1 = b; return this; }
+        public float shakeAt(double u) { return shake1 < 0F ? shake : (float) lerp(shake, shake1, u); }
     }
 
     public final List<Shot> shots = new ArrayList<>();

@@ -21,7 +21,7 @@ public record SceneCamPayload(SceneScript script) implements CustomPacketPayload
             SceneScript.Shot h = s.shots.get(i);
             b.writeVarInt(Math.max(1, Math.min(SceneScript.MAX_TICKS, h.dur)));
             b.writeByte((h.rel ? 1 : 0) | (h.cont ? 2 : 0) | (h.toPlayer ? 4 : 0) | (h.linear ? 8 : 0));
-            doubles(b, h.cam); doubles(b, h.look); b.writeFloat(h.fade0); b.writeFloat(h.fade1); b.writeFloat(h.shake);
+            doubles(b, h.cam); doubles(b, h.look); b.writeFloat(h.fade0); b.writeFloat(h.fade1); b.writeFloat(h.shake); b.writeFloat(h.shake1); b.writeFloat(h.flash0); b.writeFloat(h.flash1);
         }
         b.writeUtf(s.title, 48); b.writeUtf(s.sub, 96); b.writeVarInt(s.titleAt); b.writeVarInt(s.titleLen);
     }
@@ -32,7 +32,7 @@ public record SceneCamPayload(SceneScript script) implements CustomPacketPayload
         for (int i = 0; i < n; i++) {
             SceneScript.Shot h = new SceneScript.Shot(Math.max(1, Math.min(SceneScript.MAX_TICKS, b.readVarInt())));
             int f = b.readByte(); h.rel = (f & 1) != 0; h.cont = (f & 2) != 0; h.toPlayer = (f & 4) != 0; h.linear = (f & 8) != 0;
-            read(b, h.cam); read(b, h.look); h.fade0 = b.readFloat(); h.fade1 = b.readFloat(); h.shake = b.readFloat();
+            read(b, h.cam); read(b, h.look); h.fade0 = b.readFloat(); h.fade1 = b.readFloat(); h.shake = b.readFloat(); h.shake1 = b.readFloat(); h.flash0 = b.readFloat(); h.flash1 = b.readFloat();
             s.shots.add(h);
         }
         s.title = b.readUtf(48); s.sub = b.readUtf(96); s.titleAt = b.readVarInt(); s.titleLen = b.readVarInt();
