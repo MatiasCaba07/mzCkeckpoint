@@ -238,3 +238,5 @@ Ver CAMBIOS.md. Pendiente/limitaciones: la sombra son particulas de humo (no una
 - Aparición: 4 latidos (`CORE_PULSE`) que se aceleran dentro del silencio antes del rugido lejano. El título de la escena ya existía en `SceneBuilder.intro`.
 - Geometría pura nueva `fight/ShockGeom` (+6 comprobaciones en `FightSim`, total 54 OK).
 - **Pendiente / no hecho**: Barrido de cola (necesita modo de golpe por zona de cola en `sweptHit`), apagado de música del Aullido. Sin ver en el juego: sensación, tiempos y balance.
+- Aparición (rework real, 2b'): el plano ancho final se divide (40 ticks ancho + 30 ticks a ras de suelo mirando hacia arriba, temblor creciente); total sigue en 310 ticks. Subtítulo del título "La Calamidad de la Niebla". Sin ver en el juego.
+- **Pendiente**: rework del resto de animaciones (retirada, revelado 30 %, herida, interior, final) — se hace por etapas.

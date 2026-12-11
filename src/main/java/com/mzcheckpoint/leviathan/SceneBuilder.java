@@ -52,9 +52,10 @@ public final class SceneBuilder {
         double ul = Math.max(1.0E-3, Math.hypot(px - c1x, pz - c1z)), skx = c1x + (px - c1x) / ul * 40, sky = c1y + 55, skz = c1z + (pz - c1z) / ul * 40;      // straight up the line of sight: no swing through the zenith
         pan(s, c1x, c1y, c1z, new double[] { px, py - 0.05, pz }, new double[] { skx, sky, skz }, 40, 0.18F, false);                                      // sky shadow
         s.add(new Shot(100).rel().cam(0, 0, 0, sx * 62, 14, sz * 62).cont().look(skx, sky, skz, 0, 0, 0).shake(0.08F));                                         // searches the source
-        s.add(new Shot(70).rel().cam(sx * 62, 14, sz * 62, sx * 72, 18, sz * 72).look(0, 0, 0, dx * 6, 2, dz * 6).shake(0.04F));                                                      // wide: the whole body
+        s.add(new Shot(40).rel().cam(sx * 62, 14, sz * 62, sx * 68, 16, sz * 68).look(0, 0, 0, dx * 6, 2, dz * 6).shake(0.04F));                                                      // wide: the whole body
+        s.add(new Shot(30).cam(0, 0, 0, px + sx * 10, py + 1.0, pz + sz * 10).cont().look(0, 0, 0, px + dx * 12, py + 30, pz + dz * 12).shake(0.22F));                                 // ground level: the body passes overhead, rumble rising
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
-        s.title(TITLE, "", 200, 70);
+        s.title(TITLE, "La Calamidad de la Niebla", 200, 70);
         return s;
     }
 
