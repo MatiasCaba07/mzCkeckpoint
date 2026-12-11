@@ -210,7 +210,13 @@ public final class EncounterDirector {
     }
 
     private void endAttack(ServerLevel sl) {
-        if (cur != null) memory.remember(cur.def().id);
+        if (cur != null) {
+            memory.remember(cur.def().id);
+            String id = cur.def().id;
+            if (Attacks.CHARGE.equals(id) || Attacks.BITE.equals(id) || Attacks.FLYBY.equals(id) || Attacks.LOW.equals(id) || Attacks.PLUNGE.equals(id))      // measurable: did the strike get to the player?
+                System.out.println("[mzcheckpoint] ballena " + id + (w.isClone() ? " (clon)" : "") + ": acerco minimo al jugador " + (minNear == Double.MAX_VALUE ? "sin dato" : String.format(java.util.Locale.ROOT, "%.1f bloques", minNear)) + ", golpe " + (landedHit ? "SI" : "NO"));
+        }
+        minNear = Double.MAX_VALUE; landedHit = false;
         cur = null; hit.clear(); w.releaseMouth();
         timer = orig2() ? 200 + w.getRandom().nextInt(120) : (!w.isClone() && w.stage() >= 6) ? 60 + w.getRandom().nextInt(50) : w.isClone() ? 90 + w.getRandom().nextInt(70) : 70 + w.getRandom().nextInt(60);
         go(State.FLYING);
@@ -285,6 +291,32 @@ public final class EncounterDirector {
     }
 
     // ------------------------------------------------------------------------------------------ damage to players (from the real zones)
+    /** Closest a player got to the whale's body axis during the current strike (logged at the end of the attack, so "it never reaches me" can be measured). */
+    private double minNear = Double.MAX_VALUE;
+    private boolean landedHit;
+
+    /**
+     * Proximity hit on top of {@link #damagePlayers}: any player within {@code radius} blocks of the body axis (from the horn tip back {@code back} blocks) is hit, so a pass that
+     * clearly goes over a player always counts, whatever the slice maths say. Same once-per-player rule, same knockback and sounds.
+     */
+    void damageNear(ServerLevel sl, double back, double radius, float dmg, double kb) {
+        Vec3 tip = tip(); double[] f = com.mzcheckpoint.leviathan.fight.BeamGeom.dir(w.getYRot(), w.getXRot());
+        double[] a = {tip.x, tip.y, tip.z}, b = {tip.x - f[0] * back, tip.y - f[1] * back, tip.z - f[2] * back};
+        for (ServerPlayer q : sl.players()) {
+            if (!q.isAlive() || q.isSpectator() || q.isCreative() || LeviathanRide.isRiding(q.getUUID())) continue;
+            Vec3 c = q.getBoundingBox().getCenter();
+            double dd = com.mzcheckpoint.leviathan.fight.BeamGeom.segDist(a, b, new double[] {c.x, c.y, c.z});
+            minNear = Math.min(minNear, dd);
+            if (dd > radius || hit.contains(q.getUUID())) continue;
+            hit.add(q.getUUID()); landedHit = true;
+            q.hurtServer(sl, sl.damageSources().mobAttack(w), dmg);
+            Vec3 push = q.position().subtract(w.position()); push = new Vec3(push.x, 0, push.z); push = push.lengthSqr() < 1.0E-4 ? dir : push.normalize();
+            q.setDeltaMovement(q.getDeltaMovement().add(push.x * kb, 0.45, push.z * kb)); q.hurtMarked = true;
+            sl.sendParticles(ParticleTypes.EXPLOSION, q.getX(), q.getY() + 1, q.getZ(), 1, 0, 0, 0, 0);
+            sl.playSound(null, q.getX(), q.getY(), q.getZ(), SoundEvents.ENDER_DRAGON_HURT, SoundSource.HOSTILE, 2.0F, 0.7F);
+        }
+    }
+
     void damagePlayers(ServerLevel sl, boolean headOnly, float dmg, double kb) {
         for (ServerPlayer q : sl.players()) {
             if (!q.isAlive() || q.isSpectator() || q.isCreative() || hit.contains(q.getUUID()) || LeviathanRide.isRiding(q.getUUID())) continue;     // riders are on the whale itself

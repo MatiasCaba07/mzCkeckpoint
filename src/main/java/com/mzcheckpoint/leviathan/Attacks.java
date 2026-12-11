@@ -75,7 +75,7 @@ final class Attacks {
             double ahead = d.strikeAhead(pos, 0);
             // ROOT-CAUSE FIX (measured, tools CombatDyn): aiming at lock+dir*90 made the whale cross the player ~11 blocks too high; it now homes on the player's own position (the belly skims the ground), then runs on through.
             Steer s = d.s; s.target = d.strikeAim(ahead, 90, 0); s.speed = d.aggr() ? 1.3 : 1.0; s.accel = 0.05; s.yawStep = 1.2F; s.clearance = 0.6; s.pitchMax = 35F; s.pitchStep = 2.0F;
-            if ((age & 1) == 0) d.damagePlayers(sl, false, 14.0F, 1.6);
+            if ((age & 1) == 0) { d.damagePlayers(sl, false, 14.0F, 1.6); d.damageNear(sl, 30.0, 4.5, 14.0F, 1.6); }
             if ((age & 3) == 0) LeviathanRide.offer(sl, d.w);                   // stage 6, opportunity A: the charge passes at body height
             return age >= D_CHARGE.execute || ahead < -45;
         }
@@ -96,7 +96,7 @@ final class Attacks {
             double ahead = d.strikeAhead(pos, 18);                          // the HEAD (slices 11..28 ahead of the entity position) must arrive over the player: aim the entity 18 behind him
             Steer s = d.s; s.target = d.strikeAim(ahead, 30, 18); s.speed = d.aggr() ? 1.1 : 0.9; s.accel = 0.05; s.yawStep = 1.2F; s.clearance = 0.6; s.pitchMax = 35F; s.pitchStep = 2.0F;
             if (age > 55) d.w.forceMouth(0F);
-            if ((age & 1) == 0 && age > 8 && age < 65) d.damagePlayers(sl, true, 18.0F, 1.0);   // head/jaw zones only
+            if ((age & 1) == 0 && age > 8 && age < 65) { d.damagePlayers(sl, true, 18.0F, 1.0); d.damageNear(sl, 8.0, 5.0, 18.0F, 1.0); }   // head/jaw zones only, plus a proximity check around the head
             return age >= D_BITE.execute || ahead < -25;
         }
         public boolean ghost() { return true; }
@@ -216,6 +216,14 @@ final class Attacks {
                 d.hit.add(q.getUUID());
                 q.hurtServer(sl, sl.damageSources().magic(), d.aggr() ? 20.0F : 16.0F);
                 q.setDeltaMovement(q.getDeltaMovement().add(dir[0] * 0.9, 0.5, dir[2] * 0.9)); q.hurtMarked = true;
+            }
+            if (pwr > 0.05F) {                                                      // the visible beam itself: a continuous column of big violet dust + a white core from the horn to the end, seen from any distance
+                DustParticleOptions body = new DustParticleOptions(0xA25CFF, 2.2F + 1.2F * pwr);
+                for (double k = 0.5; k < reach; k += 1.0) {
+                    double px = tip.x + dir[0] * k, py = tip.y + dir[1] * k, pz = tip.z + dir[2] * k;
+                    sl.sendParticles(body, true, true, px, py, pz, 1, 0.12, 0.12, 0.12, 0.0);
+                    if (((int) k & 1) == 0) sl.sendParticles(ParticleTypes.END_ROD, true, true, px, py, pz, 1, 0.05, 0.05, 0.05, 0.0);
+                }
             }
             d.fx(sl, ParticleTypes.ELECTRIC_SPARK, tip, 6, 0.8, 0.1);
             d.fx(sl, VIOLET, tip, 6, 1.2, 0.0);

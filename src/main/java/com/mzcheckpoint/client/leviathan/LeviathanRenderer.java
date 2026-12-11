@@ -67,7 +67,7 @@ public final class LeviathanRenderer extends LivingEntityRenderer<LeviathanEntit
         ps.translate(o[0], o[1], o[2]);                                                    // horn tip, relative to the entity position
         ps.mulPose(new Quaternionf().rotationTo(0F, 1F, 0F, (float) d[0], (float) d[1], (float) d[2]));       // the vanilla beam grows along +y: aim it
         ps.translate(-0.5F, 0.0F, -0.5F);                                                  // cancel the block-centring the vanilla beam applies (+0.5, +0.5)
-        BeaconRenderer.submitBeaconBeam(ps, c, BeaconRenderer.BEAM_LOCATION, 1.0F, s.ageInTicks, 0, (int) Math.ceil(s.beamLen), ARGB.color(255, 196, 128, 255), 0.5F * s.beamPwr, 1.0F * s.beamPwr);
+        BeaconRenderer.submitBeaconBeam(ps, c, BEAM_TEXTURE, 1.0F, s.ageInTicks, 0, (int) Math.ceil(s.beamLen), ARGB.color(255, 196, 128, 255), 0.5F * s.beamPwr, 1.0F * s.beamPwr);
         ps.popPose();
     }
 
@@ -85,6 +85,8 @@ public final class LeviathanRenderer extends LivingEntityRenderer<LeviathanEntit
     }
 
     private static final Identifier TEXTURE_BLOODY = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/leviathan_bloody.png"), TEXTURE_DYING = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/leviathan_dying.png");
+    /** Own beam texture (violet energy with a white core), replaces the vanilla beacon texture. */
+    private static final Identifier BEAM_TEXTURE = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/horn_beam.png");
     private static final Identifier TEXTURE_WOUNDED = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/leviathan_wounded.png");   // bloody + the lost eye (-x side): phase 3
     private static final Identifier TEXTURE_DAMAGED = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/leviathan_damaged.png");
 
