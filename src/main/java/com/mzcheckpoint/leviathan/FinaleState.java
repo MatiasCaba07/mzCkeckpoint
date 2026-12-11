@@ -17,7 +17,7 @@ import java.util.UUID;
 public final class FinaleState {
     public enum Step { NONE, EYE, EYE_HIT, WOUNDED, ENTRY, INSIDE, EXIT, TREE, QTE, FALL, DONE }
 
-    public static final float HP_EYE = 0.30F, HP_INSIDE = 0.20F, HP_FINAL = 0.05F;
+    public static final float HP_EYE = 0.30F, HP_INSIDE = 0.20F, HP_FINAL = 0.05F, HP_CORE_START = 0.14F, HP_PER_VALVE = 0.02F;
     public static final int VALVES = 3, VALVE_HITS = 5, CORE_HITS = 24, MAX_MEMBERS = 16;
     public static final int WEDGE_NONE = 0, WEDGE_GIVEN = 1, WEDGE_PLACED = 2;
     public static final int EYE_NONE = 0, EYE_RANGED = 1, EYE_MELEE = 2, EYE_ASSISTED = 3;
@@ -71,7 +71,11 @@ public final class FinaleState {
     }
     public boolean coreDead() { return coreHits >= CORE_HITS; }
     /** Whale health fraction implied by the core damage: 20% (no hits) down to exactly 5% (core dead). */
-    public static float healthAfterCore(int hits) { int h = Math.max(0, Math.min(CORE_HITS, hits)); return HP_INSIDE - (HP_INSIDE - HP_FINAL) * h / CORE_HITS; }
+    public static float healthAfterCore(int hits) { int h = Math.max(0, Math.min(CORE_HITS, hits)); return HP_CORE_START - (HP_CORE_START - HP_FINAL) * h / CORE_HITS; }
+    /** 20% inside; each destroyed valve takes 2 points (20 -> 14%); the core then takes it from 14% to 5%. */
+    public static float healthAfterValves(int valvesDead) { return HP_INSIDE - HP_PER_VALVE * Math.max(0, Math.min(VALVES, valvesDead)); }
+    /** Valve progress regresses when its exhaust window closes before it broke (never touches a dead valve). @return true when something was reset. */
+    public boolean resetValve(int i) { if (step != Step.INSIDE || i < 0 || i >= VALVES || valveHits[i] <= 0 || valveHits[i] >= VALVE_HITS) return false; valveHits[i] = 0; dirty = true; return true; }
 
     // ---- wedge (Cuña de Resonancia de Flugel)
     public boolean grantWedge() { if (step.ordinal() < Step.EXIT.ordinal() || wedge != WEDGE_NONE) return false; wedge = WEDGE_GIVEN; dirty = true; return true; }

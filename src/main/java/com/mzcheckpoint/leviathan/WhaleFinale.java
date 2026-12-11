@@ -17,6 +17,8 @@ import com.mzcheckpoint.lifaus.LifausData;
 import com.mzcheckpoint.lifaus.LifausService;
 import com.mzcheckpoint.map.MapTree;
 import com.mzcheckpoint.map.MapTreeFall;
+import com.mzcheckpoint.leviathan.fight.ShockGeom;
+import com.mzcheckpoint.leviathan.fight.StomachCycle;
 import com.mzcheckpoint.map.RezeroMap;
 
 import net.fabricmc.api.ModInitializer;
@@ -67,7 +69,7 @@ import net.minecraft.world.phys.Vec3;
  * DamageSource#getDirectEntity/getEntity, ServerLevel#setChunkForced, ServerPlayer#teleportTo(ServerLevel,double,double,double,Set,float,float,boolean), Inventory#add.
  */
 public final class WhaleFinale implements ModInitializer {
-    static final int EYE_OPEN = 300, EYE_TIMEOUT = 900, HIT_LEN = 380, ENTRY_MIN = 190, EXIT_LEN = 120, EXPEL_LEN = 150, FALL_DELAY = 140, FALL_MIN = 600, PULLBACK = 90, WEDGE_SCENE = 90, QTE_WINDOW = 60, QTE_GAP = 30, CONTRACTION = 300;
+    static final int EYE_OPEN = 300, EYE_TIMEOUT = 900, HIT_LEN = 380, ENTRY_MIN = 190, EXIT_LEN = 120, EXPEL_LEN = 150, FALL_DELAY = 140, FALL_MIN = 600, PULLBACK = 90, WEDGE_SCENE = 90, QTE_WINDOW = 60, QTE_GAP = 30;
     private static final int[] QTE_SEQ = {0, 1, 2, 0, 1};                 // 0 jump, 1 sneak, 2 sprint
     private static final String[] QTE_TXT = {"¡SALTA!", "¡AGÁCHATE!", "¡CORRE! (sprint)"};
 
@@ -319,32 +321,106 @@ public final class WhaleFinale implements ModInitializer {
             return;
         }
         if (!st.advance(Step.INSIDE)) return;
-        age = 0; fixturesOk = false;
+        age = 0; fixturesOk = false; resetStomach();
         int[] e = g.entry();
         for (ServerPlayer p : members(sl, w)) { st.addMember(p.getUUID()); tp(p, sl, e[0] + 0.5, e[1], e[2] + 0.5); }
-        msgAll(sl, "Estás dentro de la Ballena. Rompe las 3 válvulas luminosas y destruye el núcleo.");
+        msgAll(sl, "Estás dentro de la Ballena. El estómago digiere en ciclos: sube a las cornisas cuando suba el ácido, golpea cada válvula solo cuando quede abierta y agotada, y luego destruye el núcleo cuando lata.");
         final double[][] vs = new double[FinaleState.VALVES][]; for (int i = 0; i < vs.length; i++) { int[] v = g.valve(i); vs[i] = new double[] { v[0] + 0.5, v[1] + 1.5, v[2] + 0.5 }; }
         final int[] ck = g.core();
         WhaleScenes.play(members(sl, w), pl -> { var pe = pl.getEyePosition(); return SceneBuilder.interior(pe.x, pe.y, pe.z, vs, ck[0] + 0.5, ck[1] + 0.5, ck[2] + 0.5); }, true);
         sl.playSound(null, e[0] + 0.5, e[1], e[2] + 0.5, WhaleSounds.INSIDE_AMBIENCE, SoundSource.HOSTILE, 3.0F, 1.0F);
     }
 
+    // ---- stomach state (phase 4, in-memory: a restart simply begins a new calm; valve progress and kills persist in FinaleState)
+    private static final java.util.Random STOM = new java.util.Random();
+    private static final int[] valveShown = new int[FinaleState.VALVES];           // 0 closed, 1 open/exhausted (broken valves are skipped)
+    private static int coreShown = -1, waveStart = -1;
+    private static final java.util.Set<UUID> waveHit = new java.util.HashSet<>();
+    private static final List<double[]> drips = new ArrayList<>();                 // {x, z, fireAt}
+
+    private static void resetStomach() { java.util.Arrays.fill(valveShown, 0); coreShown = -1; waveStart = -1; waveHit.clear(); drips.clear(); }
+    private static boolean[] deadMask() { boolean[] d = new boolean[FinaleState.VALVES]; for (int i = 0; i < d.length; i++) d[i] = st.valveDead(i); return d; }
+    private static List<ServerPlayer> fighters(ServerLevel sl, FinaleGeometry g) { List<ServerPlayer> r = new ArrayList<>(); for (ServerPlayer p : insideMembers(sl, g)) if (!p.isCreative()) r.add(p); return r; }
+
     private static void tickInside(ServerLevel sl, LeviathanEntity w) {
         FinaleGeometry g = geo(sl);
         if (g == null) return;
         if (!fixturesOk && age > 5) { fixtures(sl, g); fixturesOk = true; }
         if (age % 160 == 0 && age > 0) { int[] a = g.entry(); sl.playSound(null, a[0] + 0.5, a[1], a[2] + 0.5, WhaleSounds.INSIDE_AMBIENCE, SoundSource.HOSTILE, 3.0F, 1.0F); }
+        int[] k = g.core();
+        List<ServerPlayer> ps = fighters(sl, g);
+        boolean[] dead = deadMask();
+        StomachCycle.Phase ph = StomachCycle.phase(age);
+        int ct = StomachCycle.at(age), vv = StomachCycle.ventValve(age, dead);
         if (age % 20 == 0) {
-            int[] k = g.core();
             sl.playSound(null, k[0], k[1], k[2], WhaleSounds.CORE_PULSE, SoundSource.HOSTILE, 3.0F, st.coreExposed() ? 1.25F : 0.85F);
             sl.sendParticles(ParticleTypes.CRIMSON_SPORE, k[0] + 0.5, k[1] + 3, k[2] + 0.5, 12, 8, 3, 8, 0.0);
-            for (int i = 0; i < FinaleState.VALVES; i++) if (!st.valveDead(i)) { int[] v = g.valve(i); sl.sendParticles(ParticleTypes.END_ROD, v[0] + 0.5, v[1] + 2, v[2] + 0.5, 3, 0.6, 0.6, 0.6, 0.01); }
         }
-        if (age % CONTRACTION == CONTRACTION - 40) { msgAll(sl, "¡La Ballena se contrae! Agáchate."); int[] k = g.core(); sl.playSound(null, k[0], k[1], k[2], WhaleSounds.ROAR_INNER, SoundSource.HOSTILE, 5.0F, 1.0F); }       // felt, no camera: sound + shake of particles
-        if (age % CONTRACTION == CONTRACTION - 10) for (ServerPlayer p : insideMembers(sl, g)) sl.sendParticles(ParticleTypes.CRIMSON_SPORE, p.getX(), p.getY() + 1, p.getZ(), 25, 4, 2, 4, 0.02);
-        if (age % CONTRACTION == 0) for (ServerPlayer p : insideMembers(sl, g)) if (!p.isShiftKeyDown()) {
-            p.hurtServer(sl, sl.damageSources().generic(), 4.0F);
-            p.setDeltaMovement(p.getDeltaMovement().add(0, 0.5, 0)); p.hurtMarked = true;
+        // --- cycle announcements (sound first, text second: the room is readable without the chat)
+        if (ct == StomachCycle.T_RISE) { sl.playSound(null, k[0], k[1], k[2], WhaleSounds.ROAR_INNER, SoundSource.HOSTILE, 6.0F, 0.6F); msgAll(sl, "Algo gorgotea en el fondo... ¡sube a las cornisas!"); }
+        if (ct == StomachCycle.T_VENT && vv >= 0) { int[] v = g.valve(vv); sl.playSound(null, v[0], v[1], v[2], SoundEvents.PUFFER_FISH_BLOW_UP, SoundSource.HOSTILE, 6.0F, 0.5F); msgAll(sl, "Una válvula empieza a exhalar..."); }
+        if (ct == StomachCycle.T_VENT + StomachCycle.EXHAUST_FROM && vv >= 0) { int[] v = g.valve(vv); sl.playSound(null, v[0], v[1], v[2], WhaleSounds.CORE_PULSE, SoundSource.HOSTILE, 6.0F, 0.5F); msgAll(sl, "¡La válvula quedó abierta y agotada! ¡Golpéala ahora!"); }
+        if (ph == StomachCycle.Phase.VENT && vv >= 0 && age % 4 == 0) { int[] v = g.valve(vv); sl.sendParticles(ParticleTypes.CLOUD, v[0] + 0.5, v[1] + 1.5, v[2] + 0.5, 6, 1.2, 1.2, 1.2, 0.04); }
+        // --- valves: closed (lit) or open while exhausted. Blocks change only on transitions.
+        for (int i = 0; i < FinaleState.VALVES; i++) {
+            if (st.valveDead(i)) continue;
+            final int want = StomachCycle.exhausted(age, i, dead) ? 1 : 0;
+            if (want != valveShown[i]) { valveShown[i] = want; final int[] c = g.valve(i); BlockJournal.unrecorded(() -> setPatch(sl, c, want == 1 ? Blocks.CRYING_OBSIDIAN : Blocks.SHROOMLIGHT)); }
+            if (want == 0 && age % 20 == 0) { int[] v = g.valve(i); sl.sendParticles(ParticleTypes.END_ROD, v[0] + 0.5, v[1] + 2, v[2] + 0.5, 3, 0.6, 0.6, 0.6, 0.01); }
+        }
+        if (StomachCycle.windowClosed(age)) for (int i = 0; i < FinaleState.VALVES; i++) if (st.resetValve(i)) { msgAll(sl, "La válvula se cierra y se recompone: hay que golpearla sin pausa."); save(); }
+        // --- acid: rises in RISE, drains in DRAIN; below the surface it burns (ledges stay dry)
+        double acid = StomachCycle.acid(age), surface = g.floorTop() + 1.0;
+        if (acid > 0.05) {
+            if (age % 3 == 0) for (int n = 0; n < 14; n++) {
+                double a = STOM.nextDouble() * Math.PI * 2, r = Math.sqrt(STOM.nextDouble()) * 19.0, x = g.cx + 0.5 + Math.cos(a) * r, z = g.cz + 0.5 + Math.sin(a) * r;
+                if (g.inHollow((int) Math.floor(x), g.floorTop() + 1, (int) Math.floor(z))) sl.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0x8BFF2A, 1.5F), x, surface + acid, z, 1, 0.0, 0.0, 0.0, 0.0);
+            }
+            if (age % 10 == 0) for (ServerPlayer p : ps) if (StomachCycle.submerged(p.getY() - surface, acid)) {
+                p.hurtServer(sl, sl.damageSources().magic(), 2.0F);
+                sl.sendParticles(ParticleTypes.ITEM_SLIME, p.getX(), p.getY() + 0.5, p.getZ(), 6, 0.3, 0.3, 0.3, 0.05);
+            }
+        }
+        // --- drips (Gotera): a ring marks the spot, 25 ticks later acid falls there
+        if (ph != StomachCycle.Phase.CONTRACT && age % 60 == 30 && !ps.isEmpty()) {
+            ServerPlayer t = ps.get(STOM.nextInt(ps.size()));
+            double dx = t.getX() + (STOM.nextDouble() - 0.5) * 5, dz = t.getZ() + (STOM.nextDouble() - 0.5) * 5;
+            if (g.inHollow((int) Math.floor(dx), g.floorTop() + 1, (int) Math.floor(dz))) drips.add(new double[] {dx, dz, age + 25});
+        }
+        for (java.util.Iterator<double[]> it = drips.iterator(); it.hasNext();) {
+            double[] d = it.next();
+            if (age % 3 == 0) for (int n = 0; n < 12; n++) { double a = Math.PI * 2 * n / 12; sl.sendParticles(ParticleTypes.CRIMSON_SPORE, d[0] + Math.cos(a) * 1.6, surface + 0.2, d[1] + Math.sin(a) * 1.6, 1, 0, 0.05, 0, 0.0); }
+            if (age >= d[2]) {
+                it.remove();
+                sl.playSound(null, d[0], surface, d[1], SoundEvents.SLIME_BLOCK_BREAK, SoundSource.HOSTILE, 3.0F, 0.6F);
+                sl.sendParticles(ParticleTypes.ITEM_SLIME, d[0], surface + 0.5, d[1], 30, 0.8, 0.4, 0.8, 0.1);
+                for (ServerPlayer p : ps) if (Math.hypot(p.getX() - d[0], p.getZ() - d[1]) <= 1.8 && p.getY() - surface < 1.5) p.hurtServer(sl, sl.damageSources().magic(), 5.0F);
+            }
+        }
+        // --- contraction: a felt warning, then a pulse (crouch to ride it out); the peristaltic wave follows
+        if (StomachCycle.contractionWarning(age)) { msgAll(sl, "¡La Ballena se contrae! Agáchate."); sl.playSound(null, k[0], k[1], k[2], WhaleSounds.ROAR_INNER, SoundSource.HOSTILE, 5.0F, 1.0F); }
+        if (ct == StomachCycle.T_DRAIN - 10) for (ServerPlayer p : ps) sl.sendParticles(ParticleTypes.CRIMSON_SPORE, p.getX(), p.getY() + 1, p.getZ(), 25, 4, 2, 4, 0.02);
+        if (StomachCycle.contractionPulse(age)) {
+            for (ServerPlayer p : ps) if (!p.isShiftKeyDown()) { p.hurtServer(sl, sl.damageSources().generic(), 4.0F); p.setDeltaMovement(p.getDeltaMovement().add(0, 0.5, 0)); p.hurtMarked = true; }
+            waveStart = age + 20; waveHit.clear();
+        }
+        if (waveStart >= 0 && age >= waveStart) {           // Ola: leaves the core along the floor; jump it (or stand on a ledge)
+            double r = ShockGeom.radius(age - waveStart + 1, 0.55, 22.0);
+            if (age % 2 == 0) for (int n = 0; n < 40; n++) {
+                double a = Math.PI * 2 * n / 40, x = k[0] + 0.5 + Math.cos(a) * r, z = k[2] + 0.5 + Math.sin(a) * r;
+                if (g.inHollow((int) Math.floor(x), g.floorTop() + 1, (int) Math.floor(z))) sl.sendParticles(ParticleTypes.SMOKE, x, surface + 0.3, z, 1, 0.1, 0.1, 0.1, 0.0);
+            }
+            for (ServerPlayer p : ps) {
+                if (waveHit.contains(p.getUUID())) continue;
+                if (!ShockGeom.hits(Math.hypot(p.getX() - k[0] - 0.5, p.getZ() - k[2] - 0.5), r, 1.5, p.getY() - surface, 0.9)) continue;
+                waveHit.add(p.getUUID()); p.hurtServer(sl, sl.damageSources().generic(), 4.0F); p.setDeltaMovement(p.getDeltaMovement().add(0, 0.4, 0)); p.hurtMarked = true;
+            }
+            if (r >= 22.0) waveStart = -1;
+        }
+        // --- core: it beats once exposed (open = red = vulnerable, closed = rebounds the hit)
+        if (st.coreExposed() && !st.coreDead()) {
+            final int want = StomachCycle.coreOpen(age) ? 1 : 0;
+            if (want != coreShown) { coreShown = want; BlockJournal.unrecorded(() -> setCluster(sl, k, want == 1 ? Blocks.REDSTONE_BLOCK : Blocks.CRYING_OBSIDIAN)); sl.playSound(null, k[0], k[1], k[2], WhaleSounds.CORE_PULSE, SoundSource.HOSTILE, 5.0F, want == 1 ? 1.4F : 0.6F); }
         }
         if (st.coreDead()) finishCore(sl, w);
     }
@@ -493,6 +569,7 @@ public final class WhaleFinale implements ModInitializer {
     }
 
     private static void valveHit(ServerLevel sl, FinaleGeometry g, ServerPlayer p, int v) {
+        if (!st.valveDead(v) && !StomachCycle.exhausted(age, v, deadMask())) { p.displayClientMessage(Component.literal("La válvula está cerrada: espera a que exhale y quede agotada."), true); sl.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.6F, 1.6F); return; }
         int r = st.hitValve(v);
         int[] c = g.valve(v);
         if (r == 0) { p.displayClientMessage(Component.literal(st.valveDead(v) ? "Esa válvula ya está rota." : "Nada ocurre."), true); return; }
@@ -501,6 +578,7 @@ public final class WhaleFinale implements ModInitializer {
         if (r == 2) {
             BlockJournal.unrecorded(() -> setPatch(sl, c, Blocks.OBSIDIAN));
             msgAll(sl, "Válvula rota (" + st.valvesDead() + "/3).");
+            { LeviathanEntity wv = whale(sl); if (wv != null) wv.setHealth(Math.max(1.0F, wv.getMaxHealth() * FinaleState.healthAfterValves(st.valvesDead()))); }
             sl.playSound(null, c[0], c[1], c[2], WhaleSounds.VALVE_BREAK, SoundSource.HOSTILE, 6.0F, 1.0F);
             sl.sendParticles(ParticleTypes.EXPLOSION, c[0] + 0.5, c[1] + 1.5, c[2] + 0.5, 6, 1.5, 1.5, 1.5, 0.05);
             sl.sendParticles(ParticleTypes.CRIMSON_SPORE, c[0] + 0.5, c[1] + 1.5, c[2] + 0.5, 60, 6, 4, 6, 0.05);          // interior visual reaction
@@ -517,7 +595,15 @@ public final class WhaleFinale implements ModInitializer {
     }
 
     private static void coreHit(ServerLevel sl, FinaleGeometry g, ServerPlayer p, BlockPos pos) {
+        if (st.coreExposed() && !StomachCycle.coreOpen(age)) {            // systole: the core is shut and throws the hit back
+            p.displayClientMessage(Component.literal("El núcleo está cerrado: espera a que lata."), true);
+            Vec3 push = p.position().subtract(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5); push = new Vec3(push.x, 0, push.z); push = push.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : push.normalize();
+            p.setDeltaMovement(p.getDeltaMovement().add(push.x * 0.8, 0.3, push.z * 0.8)); p.hurtMarked = true;
+            sl.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.0F, 1.4F);
+            return;
+        }
         int r = st.hitCore();
+        for (int extra = Math.max(1, Math.min(4, (int) Math.round(p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) / 3.0))) - 1; extra > 0 && r == 1; extra--) r = st.hitCore();    // a stronger weapon counts for more
         if (r == 0) { p.displayClientMessage(Component.literal("El núcleo está protegido: rompe las 3 válvulas."), true); return; }
         LeviathanEntity w = whale(sl);
         if (w != null) w.setHealth(Math.max(1.0F, w.getMaxHealth() * FinaleState.healthAfterCore(st.coreHits())));
@@ -654,6 +740,7 @@ public final class WhaleFinale implements ModInitializer {
             for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) sl.setBlock(new BlockPos(k[0] + dx, g.floorTop() + 1, k[2] + dz), Blocks.BONE_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
             setCluster(sl, k, st.coreDead() || st.step().ordinal() >= Step.EXIT.ordinal() ? Blocks.AIR : st.coreExposed() ? Blocks.REDSTONE_BLOCK : Blocks.CRYING_OBSIDIAN);
             for (int i = 0; i < FinaleState.VALVES; i++) setPatch(sl, g.valve(i), st.valveDead(i) ? Blocks.OBSIDIAN : Blocks.SHROOMLIGHT);
+            for (int i = 0; i < FinaleState.VALVES; i++) for (int[] c : g.ledge(i)) { BlockPos bp = new BlockPos(c[0], c[1], c[2]); if (sl.getBlockState(bp).isAir()) sl.setBlock(bp, Blocks.BONE_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS); }      // dry ledges against the acid
             for (int rz = -16; rz <= 16; rz += 8) for (int a = 0; a <= 180; a += 4) {                      // bone ribs along the ceiling
                 double sc = Math.sqrt(Math.max(0, 1.0 - Math.pow(rz / (double) (FinaleGeometry.C - 1), 2)));
                 int x = (int) Math.round(g.cx + Math.cos(Math.toRadians(a)) * (FinaleGeometry.A - 2.5) * sc), y = (int) Math.round(g.cy + Math.sin(Math.toRadians(a)) * (FinaleGeometry.B - 2.5) * sc);

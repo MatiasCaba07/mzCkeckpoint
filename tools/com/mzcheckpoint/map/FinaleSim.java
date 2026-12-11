@@ -24,10 +24,10 @@ public final class FinaleSim {
 
         // ---- phase thresholds are ordered 100 > 60 > 30 > 20 > 5 > 0
         check(0.60F > FinaleState.HP_EYE && FinaleState.HP_EYE > FinaleState.HP_INSIDE && FinaleState.HP_INSIDE > FinaleState.HP_FINAL && FinaleState.HP_FINAL > 0F, "umbrales 60>30>20>5>0");
-        check(FinaleState.healthAfterCore(0) == FinaleState.HP_INSIDE, "nucleo sin golpes = 20%");
+        check(FinaleState.healthAfterCore(0) == FinaleState.HP_CORE_START && Math.abs(FinaleState.healthAfterValves(3) - FinaleState.HP_CORE_START) < 1e-6 && FinaleState.healthAfterValves(0) == FinaleState.HP_INSIDE, "tres valvulas rotas = 14%, nucleo sin golpes = 14%");
         check(Math.abs(FinaleState.healthAfterCore(FinaleState.CORE_HITS) - FinaleState.HP_FINAL) < 1e-6, "nucleo destruido = exactamente 5%");
         float prev = 1F; boolean mono = true; for (int h = 0; h <= FinaleState.CORE_HITS; h++) { float v = FinaleState.healthAfterCore(h); if (v > prev) mono = false; prev = v; }
-        check(mono && FinaleState.healthAfterCore(999) == FinaleState.healthAfterCore(FinaleState.CORE_HITS) && FinaleState.healthAfterCore(-4) == FinaleState.HP_INSIDE, "salud decrece monotona y se acota");
+        check(mono && FinaleState.healthAfterCore(999) == FinaleState.healthAfterCore(FinaleState.CORE_HITS) && FinaleState.healthAfterCore(-4) == FinaleState.HP_CORE_START, "salud decrece monotona y se acota");
 
         // ---- eye strike: one method, only in EYE, once
         s = at(Step.EYE);

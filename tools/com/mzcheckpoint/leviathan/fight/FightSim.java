@@ -146,6 +146,24 @@ public final class FightSim {
           ok(rate, "la densidad nunca salta mas que RATE por tick");
           ok(sum[2] > sum[1] && sum[3] >= sum[2] - 0.02, "mas niebla media cuanto mas avanza la pelea");
           for (int chunks : new int[] {8, 10}) { double end = chunks * 16 * (1 - 0.975 * FogDirector.DENSE_D); ok(end >= 10 && end <= 15.5, "visibilidad densa " + end + " bloques con " + chunks + " chunks"); } }
+        // StomachCycle
+        ok(StomachCycle.LEN == 800 && StomachCycle.CALM == 120 && StomachCycle.RISE == 300 && StomachCycle.VENT == 120 && StomachCycle.CONTRACT == 100 && StomachCycle.DRAIN == 160, "ciclo de 40 s: 6/15/6/5/8");
+        ok(StomachCycle.acid(0) == 0 && StomachCycle.acid(StomachCycle.T_VENT) == StomachCycle.ACID_MAX && Math.abs(StomachCycle.acid(StomachCycle.T_DRAIN + StomachCycle.DRAIN)) < 1e-9, "acido: 0 en calma, maximo al ventear, 0 al drenar");
+        { boolean up = true, down = true; double pa = -1; for (int k = StomachCycle.T_RISE; k <= StomachCycle.T_VENT; k++) { double a2 = StomachCycle.acid(k); up &= a2 >= pa; pa = a2; } pa = 9; for (int k = StomachCycle.T_DRAIN; k <= StomachCycle.LEN; k++) { double a2 = StomachCycle.acid(k); down &= a2 <= pa; pa = a2; } ok(up && down, "el acido sube y baja sin saltos de direccion"); }
+        { boolean[] none = {false, false, false}; int[] seen = new int[3]; for (int c = 0; c < 9; c++) seen[StomachCycle.ventValve((long) c * StomachCycle.LEN, none)]++; ok(seen[0] == 3 && seen[1] == 3 && seen[2] == 3, "las valvulas ventean por turnos");
+          boolean[] one = {false, true, false}; boolean skipDead = true; for (int c = 0; c < 8; c++) skipDead &= StomachCycle.ventValve((long) c * StomachCycle.LEN, one) != 1; ok(skipDead, "una valvula rota no vuelve a ventear");
+          ok(StomachCycle.ventValve(0, new boolean[] {true, true, true}) == -1, "sin valvulas vivas no hay venteo");
+          int open = 0; int v0 = StomachCycle.ventValve(0, none); for (int k = 0; k < StomachCycle.LEN; k++) if (StomachCycle.exhausted(k, v0, none)) open++; ok(open == 100, "ventana de agotamiento de exactamente 100 ticks (5 s): " + open);
+          boolean other = false; for (int k = 0; k < StomachCycle.LEN; k++) for (int v = 0; v < 3; v++) if (v != v0 && StomachCycle.exhausted(k, v, none)) other = true; ok(!other, "solo la valvula que venteo se puede golpear");
+          ok(!StomachCycle.exhausted(StomachCycle.T_VENT + 5, v0, none) && !StomachCycle.exhausted(StomachCycle.T_CONTRACT, v0, none), "cerrada antes de abrirse y tras la ventana"); }
+        ok(StomachCycle.submerged(0.0, 1.0) && !StomachCycle.submerged(2.0, 1.8) && !StomachCycle.submerged(0.0, 0.0), "sumergido solo bajo el nivel del acido");
+        ok(StomachCycle.coreOpen(0) && !StomachCycle.coreOpen(StomachCycle.CORE_OPEN) && StomachCycle.coreOpen(StomachCycle.CORE_BEAT), "el nucleo late: abierto 50 ticks, cerrado 30");
+        // ledges (FinaleGeometry)
+        { var g = new com.mzcheckpoint.leviathan.FinaleGeometry(1000, 80, -500); java.util.HashSet<String> all = new java.util.HashSet<>(); boolean inH = true, dup = false, clear = true, top = true; int[] en = g.entry(), co = g.core();
+          for (int v = 0; v < 3; v++) for (int[] c : g.ledge(v)) { inH &= g.inHollow(c[0], c[1], c[2]); dup |= !all.add(c[0] + "," + c[1] + "," + c[2]);
+              clear &= !(c[0] == en[0] && c[2] == en[2]) && !(Math.abs(c[0] - co[0]) <= 2 && Math.abs(c[2] - co[2]) <= 2) && g.valveAt(c[0], c[1], c[2]) < 0; top &= c[3] == 2 ? c[1] == g.floorTop() + 2 : c[1] == g.floorTop() + 1; }
+          ok(inH, "las cornisas estan dentro del hueco"); ok(!dup, "las cornisas no se solapan"); ok(clear, "las cornisas no tapan la entrada, el nucleo ni las valvulas"); ok(top, "alturas de cornisa 1 y 2");
+          ok(g.ledge(0).length == 49 + 25, "cornisa de 7x7 + 5x5"); }
         System.out.println((bad == 0 ? "OK " : "FALLO ") + n + " comprobaciones, " + bad + " fallos");
         if (bad != 0) System.exit(1);
     }

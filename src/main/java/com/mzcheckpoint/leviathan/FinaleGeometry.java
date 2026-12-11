@@ -31,6 +31,21 @@ public final class FinaleGeometry {
         double a = Math.toRadians(90 + 120.0 * i + 30);
         return new int[] {(int) Math.round(cx + Math.cos(a) * 21.0), floorTop() + 4, (int) Math.round(cz + Math.sin(a) * 21.0)};
     }
+    /**
+     * Dry ground against the acid: in front of valve i, a two-step ledge (7x7 one block high, 5x5 two blocks high) centred 15.5 blocks from the axis along the valve's direction.
+     * Standing on the top step (feet 2 blocks over the floor surface) is above the acid's maximum level. Cells are {x, y, z, height} (height 1 or 2 = layer).
+     */
+    public int[][] ledge(int i) {
+        double a = Math.toRadians(90 + 120.0 * i + 30);
+        int mx = (int) Math.round(cx + Math.cos(a) * 15.5), mz = (int) Math.round(cz + Math.sin(a) * 15.5);
+        java.util.ArrayList<int[]> r = new java.util.ArrayList<>();
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+            r.add(new int[] {mx + dx, floorTop() + 1, mz + dz, 1});
+            if (Math.abs(dx) <= 2 && Math.abs(dz) <= 2) r.add(new int[] {mx + dx, floorTop() + 2, mz + dz, 2});
+        }
+        return r.toArray(new int[0][]);
+    }
+
     /** Which valve (0..2) owns this block, or -1: within 1 block of the valve centre (a 3x3x3 patch). */
     public int valveAt(int x, int y, int z) {
         for (int i = 0; i < FinaleState.VALVES; i++) { int[] v = valve(i); if (Math.abs(x - v[0]) <= 1 && Math.abs(y - v[1]) <= 1 && Math.abs(z - v[2]) <= 1) return i; }
