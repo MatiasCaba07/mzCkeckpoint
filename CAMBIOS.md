@@ -890,3 +890,4 @@ Maldicion del Wolgarm canonica (`CurseBook`, `CurseService`, `/zerocurse`), reem
 
 ## Rework M2 (2026-12-11)
 `ScentConfig.ambientManifestations` (false por defecto) gobierna el director de susurros/pulsos/figura/mensajes en `WitchService`; no se borra codigo. `ScentSim` 48 OK. Ver `MANIFESTACIONES_M2.md`.
+Rework M2 desde cero: `PresenceModel`, `PresencePayload`, `WitchService.handRises` (+ `/zerowitch hand`), `WitchClient.renderHand`, textura `witch_hand.png` + generador. `PresenceSim` 13 OK. Sin compilar en Gradle ni validar en juego.

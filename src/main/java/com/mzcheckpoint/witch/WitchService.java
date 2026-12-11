@@ -58,6 +58,7 @@ public final class WitchService implements ModInitializer {
     };
 
     private final Map<UUID, WitchModel.State> states = new HashMap<>();
+    private final Map<UUID, PresenceModel.State> presence = new HashMap<>();
     private final Map<UUID, Apparition> apparitions = new HashMap<>();
     /** Last values sent to each player (total, fresh bucket, shielded, tick). */
     private final Map<UUID, int[]> lastSent = new HashMap<>();
@@ -77,6 +78,7 @@ public final class WitchService implements ModInitializer {
     @Override
     public void onInitialize() {
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(ScentPayload.TYPE, ScentPayload.CODEC);
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(PresencePayload.TYPE, PresencePayload.CODEC);
         ServerLifecycleEvents.SERVER_STARTING.register(s -> clear());
         ServerLifecycleEvents.SERVER_STARTED.register(s -> safe(() -> loadConfig(s)));
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> clear());
@@ -85,6 +87,7 @@ public final class WitchService implements ModInitializer {
             states.remove(id);
             apparitions.remove(id);
             lastSent.remove(id);
+            presence.remove(id);
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> safe(() -> onTick(server)));
 
@@ -112,6 +115,12 @@ public final class WitchService implements ModInitializer {
                             + " (nivel " + WitchModel.levelOf(b.scent()) + ")"), false);
                         return 1;
                     })))
+                .then(Commands.literal("hand").executes(ctx -> {
+                    if (!debugAllowed(ctx.getSource().getServer())) return deny(ctx.getSource());
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    handRises(p, (ServerLevel) p.level());
+                    return 1;
+                }))
                 .then(Commands.literal("event").then(Commands.argument("name", StringArgumentType.word())
                     .executes(ctx -> {
                         if (!debugAllowed(ctx.getSource().getServer())) return deny(ctx.getSource());
@@ -163,6 +172,12 @@ public final class WitchService implements ModInitializer {
             if (b == null || cyc == null || p.getHealth() <= 0.0F || p.isSpectator()) continue;
             try {
                 if (decay) b.decayScentMinute();
+                if (check && !shielded(p)) {
+                    PresenceModel.State ps = presence.computeIfAbsent(p.getUUID(), k -> new PresenceModel.State());
+                    ServerLevel plv = (ServerLevel) p.level();
+                    boolean hostile = !plv.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class, p.getBoundingBox().inflate(16.0), m -> m.isAlive()).isEmpty();
+                    if (PresenceModel.decide(b.scent(), System.currentTimeMillis(), cyc.id, cyc.startMs, ps, p.getHealth(), hostile, rng)) handRises(p, plv);
+                }
                 if (check && ambientOn && !shielded(p)) {   // M2: the random ambient director is not canon, off by default
                     WitchModel.State st = states.computeIfAbsent(p.getUUID(), k -> new WitchModel.State());
                     WitchModel.Event e = WitchModel.decide(b.scent(), System.currentTimeMillis(), cyc.id, cyc.startMs, st,
@@ -233,6 +248,17 @@ public final class WitchService implements ModInitializer {
             case APPARITION_NEAR -> "Una sombra te observo";
             case APPARITION_VISITED -> "Una sombra en un lugar conocido";
         };
+    }
+
+    /** M2 (adaptation of the canon hand on the heart; harmless): creatures nearby stand still, a heartbeat, the client draws the arms. */
+    private void handRises(ServerPlayer p, ServerLevel lv) {
+        int dur = PresenceModel.DURATION_TICKS;
+        for (net.minecraft.world.entity.LivingEntity e : lv.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, p.getBoundingBox().inflate(24.0),
+                x -> !(x instanceof net.minecraft.world.entity.player.Player) && x.isAlive()))
+            e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, dur + 10, 9, false, false, false));
+        lv.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 0.8F, 0.7F);
+        if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(p, PresencePayload.TYPE))
+            net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new PresencePayload(dur));
     }
 
     // ------------------------------------------------------------------ apparitions (the shadow figure)
@@ -334,6 +360,7 @@ public final class WitchService implements ModInitializer {
 
     private void clear() {
         states.clear();
+        presence.clear();
         apparitions.clear();
         lastSent.clear();
     }

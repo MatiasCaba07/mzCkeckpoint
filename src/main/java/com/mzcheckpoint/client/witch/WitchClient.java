@@ -78,6 +78,8 @@ public final class WitchClient implements ClientModInitializer {
     private static float darkness;    // 0 = full light, 1 = darkness (smoothed)
     private static int combat;        // ticks left of "in combat"
     private static int age;
+    private static int handDur, handAge;   // M2: the Witch's hand (ticks)
+    private static final Identifier HAND = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/gui/witch_hand.png");
     private static int intensity = 100;
 
     @Override
@@ -86,6 +88,7 @@ public final class WitchClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(ScentPayload.TYPE, (p, ctx) -> ctx.client().execute(() -> {
             total = p.total(); fresh = p.fresh(); shielded = p.shielded(); known = true; sinceUpdate = 0;
         }));
+        ClientPlayNetworking.registerGlobalReceiver(com.mzcheckpoint.witch.PresencePayload.TYPE, (p, ctx) -> ctx.client().execute(() -> { handDur = p.ticks(); handAge = 0; }));
         ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> reset());
         ClientTickEvents.END_CLIENT_TICK.register(WitchClient::tick);
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
@@ -108,11 +111,12 @@ public final class WitchClient implements ClientModInitializer {
                 }))));
     }
 
-    private static void reset() { known = false; total = fresh = 0; shown = 0F; darkness = 0F; combat = 0; }
+    private static void reset() { handDur = 0; handAge = 0; known = false; total = fresh = 0; shown = 0F; darkness = 0F; combat = 0; }
 
     private static void tick(Minecraft mc) {
         if (mc.level == null || mc.player == null) { if (known) reset(); return; }
         age++;
+        if (handDur > 0 && ++handAge >= handDur) handDur = 0;
         if (++sinceUpdate > 1200) known = false;              // the server sends at least every 30 s
         if (mc.player.hurtTime > 0) combat = COMBAT_TICKS;
         else if (combat > 0) combat--;
@@ -149,6 +153,7 @@ public final class WitchClient implements ClientModInitializer {
 
     /** Three layers under the HUD; only opacity, scale and a tiny drift change, all slowly. */
     private static void render(GuiGraphics g, DeltaTracker delta) {
+        renderHand(g);
         if (shown <= 0F) return;
         try {
             Minecraft mc = Minecraft.getInstance();
@@ -168,6 +173,22 @@ public final class WitchClient implements ClientModInitializer {
             float oy = (float) (ShadowVeil.wander(43L, t, 27.0) * ShadowVeil.MAX_DRIFT_Y);
             layer(g, FRONT, (int) ff[0], ShadowVeil.FRONT_FRAMES, w, h, fs, ox, oy, shown * ShadowVeil.W_FRONT * (float) (1 - ff[2]));
             layer(g, FRONT, (int) ff[1], ShadowVeil.FRONT_FRAMES, w, h, fs, ox, oy, shown * ShadowVeil.W_FRONT * (float) ff[2]);
+        } catch (Throwable ignored) { }
+    }
+
+    /** M2: shadow arms rising from the lower edge toward the chest, slowly in and out; follows /zerosombra and the same suppression rules (no combat, cinematics, low health). */
+    private static void renderHand(GuiGraphics g) {
+        if (handDur <= 0 || intensity <= 0) return;
+        try {
+            Minecraft mc = Minecraft.getInstance();
+            if (hidden(mc)) return;
+            float env = com.mzcheckpoint.witch.PresenceModel.envelope(handAge, handDur);
+            int a = Math.round(255F * 0.6F * env * intensity / 100F);
+            if (a <= 0) return;
+            int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
+            int size = Math.round(h * 0.9F);
+            int x = (w - size) / 2, y = h - size + Math.round((1F - env) * h * 0.30F);   // rises as it strengthens
+            g.blit(RenderPipelines.GUI_TEXTURED, HAND, x, y, 0F, 0F, size, size, 256, 256, 256, 256, (Math.min(255, a) << 24) | 0xFFFFFF);
         } catch (Throwable ignored) { }
     }
 
