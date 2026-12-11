@@ -20,5 +20,5 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x ./gradlew
-      - name: compileJava (temporal, solo compila: no corre pruebas puras)
+      - name: "compileJava (temporal, solo compila)"
         run: ./gradlew compileJava compileClientJava --stacktrace --no-daemon 2>&1 | tail -80
