@@ -32,25 +32,22 @@ public final class WitchSim {
         check(WitchModel.levelOf(0) == 0 && WitchModel.levelOf(149) == 0, "0..149 = nivel 0");
         check(WitchModel.levelOf(150) == 1 && WitchModel.levelOf(399) == 1, "150..399 = nivel 1");
         check(WitchModel.levelOf(400) == 2 && WitchModel.levelOf(700) == 3 && WitchModel.levelOf(900) == 4 && WitchModel.levelOf(1000) == 4, "umbrales 400/700/900");
-        check(WitchModel.gainOnDeath(10_000) == 100 && WitchModel.gainOnDeath(600_000) == 60, "ganancia: 100 si muere rapido, 60 si no");
 
-        System.out.println("Progresion gradual (muertes rapidas seguidas)");
+        System.out.println("Progresion gradual (muertes seguidas, sin tiempo para que se disipe)");
         MemoryBook b = new MemoryBook();
         int[] firstLevelAt = new int[5];
         for (int d = 1; d <= 30; d++) {
-            b.addScent(WitchModel.gainOnDeath(30_000));
+            b.addScentOnDeath();
             int lv = WitchModel.levelOf(b.scent());
             if (firstLevelAt[lv] == 0) firstLevelAt[lv] = d;
         }
-        check(firstLevelAt[1] == 2, "nivel 1 en la muerte 2 (" + firstLevelAt[1] + ")");
-        check(firstLevelAt[2] == 4 && firstLevelAt[3] == 7 && firstLevelAt[4] == 9, "niveles 2/3/4 en las muertes 4/7/9 (" + firstLevelAt[2] + "/" + firstLevelAt[3] + "/" + firstLevelAt[4] + ")");
+        check(firstLevelAt[1] == 1 && firstLevelAt[2] == 3 && firstLevelAt[3] == 5 && firstLevelAt[4] == 6,
+            "niveles 1/2/3/4 en las muertes 1/3/5/6 (" + firstLevelAt[1] + "/" + firstLevelAt[2] + "/" + firstLevelAt[3] + "/" + firstLevelAt[4] + ")");
         check(b.scent() == MemoryBook.MAX_SCENT, "el olor esta acotado a " + MemoryBook.MAX_SCENT);
         b.addScent(-5000);
-        check(b.scent() == 0, "no baja de 0");
-        // decay: 5 per minute alive
+        check(b.scent() == b.scentSediment() && b.scentFresh() == 0, "un cambio negativo solo quita olor fresco, nunca el sedimento");
         b.setScent(400);
-        for (int m = 0; m < 20; m++) b.addScent(-WitchModel.DECAY_PER_MINUTE);
-        check(b.scent() == 300, "20 min vivo restan 100 (" + b.scent() + ")");
+        check(b.scent() == 400, "setScent fija el total");
 
         System.out.println("Persistencia del olor");
         b.setScent(777);

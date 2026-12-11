@@ -37,3 +37,13 @@
 30. Sonidos: volumen y distancia (attenuation_distance en sounds.json), carácter de los rugidos; regenerar si no convencen.
 31. Cámara sin atravesar bloques en los planos cercanos (válvulas, base del árbol, interior); sin mareo (giros/velocidades).
 32. TPS durante escenas (partículas de pistas, sombras) y que los chunks forzados se liberen al terminar.
+
+
+## M1: Olor de la Bruja (11-dic-2026)
+1. `/zerowitch status` muestra el total, el sedimento y el olor fresco; con un mundo antiguo, el total es el mismo que antes de actualizar.
+2. `/zerowitch scent 0`: no hay sombra en los bordes. Con `scent 450` / `750` / `950` la sombra crece y se nota más de noche o en cuevas que de día.
+3. Morir y volver: la sombra es más intensa justo después y se atenúa en los minutos siguientes.
+4. En el Jardín de Echidna no hay sombra, eventos ni susurros. Al salir, la sombra vuelve con un fundido.
+5. Durante la cinemática de Return by Death y las del Jardín no se dibuja la sombra. Con F1 tampoco.
+6. Multijugador: cada jugador ve solo su propio nivel.
+7. Los monstruos vanilla ya no te persiguen por el olor; los Wolgarm sí reaccionan, como antes.

@@ -32,7 +32,7 @@ public final class MemoryBook {
     private final LinkedHashMap<String, MemoryEntry> memories = new LinkedHashMap<>();
     private int nextCycleId = 1;
     private long deaths, cyclesStarted, checkpointsUsed;
-    private int scent;
+    private int scentSediment, scentFresh;   // see witch/ScentModel
     private final ArrayDeque<Decision> decisions = new ArrayDeque<>();
     private final LinkedHashSet<String> flags = new LinkedHashSet<>();
     private long divergences;
@@ -225,14 +225,32 @@ public final class MemoryBook {
 
     // ------------------------------------------------------------------ witch's scent (stage 3)
 
-    public int scent() { return scent; }
+    /** Total scent 0..1000 (sediment + fresh), the value every other system reads. */
+    public int scent() { return com.mzcheckpoint.witch.ScentModel.total(scentSediment, scentFresh); }
+    public int scentSediment() { return scentSediment; }
+    public int scentFresh() { return scentFresh; }
 
+    /** Positive adds fresh scent; negative only removes fresh scent (the sediment of past returns stays). */
     public void addScent(int delta) {
-        int n = Math.max(0, Math.min(MAX_SCENT, scent + delta));
-        if (n != scent) { scent = n; dirty = true; }
+        setScentLayers(com.mzcheckpoint.witch.ScentModel.add(scentSediment, scentFresh, delta));
     }
 
-    public void setScent(int value) { scent = 0; addScent(value); }
+    /** Debug: total = value, keeping as much sediment as possible. */
+    public void setScent(int value) { setScentLayers(com.mzcheckpoint.witch.ScentModel.setTotal(scentSediment, value)); }
+
+    /** A return by death adds to both layers. */
+    public void addScentOnDeath() { setScentLayers(com.mzcheckpoint.witch.ScentModel.onDeath(scentSediment, scentFresh)); }
+
+    /** One minute of life: the fresh layer thins out. */
+    public void decayScentMinute() {
+        setScentLayers(new int[] {scentSediment, com.mzcheckpoint.witch.ScentModel.decayFreshMinute(scentFresh)});
+    }
+
+    private void setScentLayers(int[] sf) {
+        int s = com.mzcheckpoint.witch.ScentModel.clampSediment(sf[0]);
+        int f = com.mzcheckpoint.witch.ScentModel.clampFresh(s, sf[1]);
+        if (s != scentSediment || f != scentFresh) { scentSediment = s; scentFresh = f; dirty = true; }
+    }
 
     // ------------------------------------------------------------------ read access / state
 
@@ -272,7 +290,16 @@ public final class MemoryBook {
         return new Decision(cycle, clip(point), clip(option), kind);
     }
 
-    void restoreScent(int v) { this.scent = Math.max(0, Math.min(MAX_SCENT, v)); }
+    /** Old single-number save (ZCM1 "w" record without "w2"): split into layers by the deaths already suffered. */
+    void restoreScent(int v) {
+        int[] sf = com.mzcheckpoint.witch.ScentModel.migrate(v, deaths);
+        scentSediment = sf[0]; scentFresh = sf[1];
+    }
+
+    void restoreScentLayers(int sediment, int fresh) {
+        scentSediment = com.mzcheckpoint.witch.ScentModel.clampSediment(sediment);
+        scentFresh = com.mzcheckpoint.witch.ScentModel.clampFresh(scentSediment, fresh);
+    }
 
     void restoreCycle(CycleRecord c) {
         // keep ids strictly increasing and unique even if the file was edited by hand

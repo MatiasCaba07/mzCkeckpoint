@@ -5,8 +5,8 @@ import java.util.Random;
 /**
  * Rules of the Witch's presence and scent (pure logic, no Minecraft classes, tested offline).
  *
- * SCENT (0..1000, stored in the MemoryBook): grows with every death (more when the player dies again quickly),
- * fades slowly while the player lives. Its LEVEL (0..4) decides what can happen and how often.
+ * SCENT (0..1000, stored in the MemoryBook as two layers, see {@link ScentModel}): the miasma of the Witch of Envy.
+ * Its LEVEL (0..4) decides what can happen and how often.
  *
  * Fairness: nothing at level 0, a quiet period after every return, a cooldown between events, a cap per cycle,
  * nothing when the player is nearly dead. Events are rare (a check every 10 s with a low chance).
@@ -19,9 +19,7 @@ public final class WitchModel {
     public static final int[] LEVEL_AT = {0, 150, 400, 700, 900};
     public static final int CHECK_TICKS = 200;
     public static final int DECAY_TICKS = 1200;
-    public static final int DECAY_PER_MINUTE = 5;
     public static final long QUIET_AFTER_CYCLE_MS = 30_000L;
-    public static final long RAPID_DEATH_MS = 180_000L;
     public static final int MAX_EVENTS_PER_CYCLE = 6;
     public static final float MIN_HEALTH = 6.0F;
 
@@ -32,11 +30,6 @@ public final class WitchModel {
         int lv = 0;
         for (int i = 1; i < LEVEL_AT.length; i++) if (scent >= LEVEL_AT[i]) lv = i;
         return lv;
-    }
-
-    /** Scent gained by one death: 60, +40 when the cycle lasted less than 3 minutes. */
-    public static int gainOnDeath(long cycleDurationMs) {
-        return 60 + (cycleDurationMs >= 0 && cycleDurationMs < RAPID_DEATH_MS ? 40 : 0);
     }
 
     public static double chance(int level) { return CHANCE[clamp(level)]; }

@@ -65,7 +65,8 @@
       "com.mzcheckpoint.client.cinematic.WhaleIntroClient",
       "com.mzcheckpoint.client.cinematic.SceneClient",
       "com.mzcheckpoint.client.leviathan.LeviathanBarClient",
-      "com.mzcheckpoint.client.leviathan.LeviathanRideClient"
+      "com.mzcheckpoint.client.leviathan.LeviathanRideClient",
+      "com.mzcheckpoint.client.witch.WitchClient"
     ]
   },
   "depends": {

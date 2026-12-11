@@ -101,7 +101,7 @@ public final class MemoryService implements ModInitializer {
         try { com.mzcheckpoint.divergence.DivergenceService.beforeDeath(p, b); }
         catch (Throwable t) { log("divergencia: " + t); }
         CycleRecord ended = b.endCycleByDeath(System.currentTimeMillis(), dim, x, y, z, cause);
-        b.addScent(com.mzcheckpoint.witch.WitchModel.gainOnDeath(ended.endMs - ended.startMs));
+        b.addScentOnDeath();   // the miasma of the Witch of Envy thickens with every return (witch/ScentModel)
         b.learn(MemoryType.DEATH, cause, MemoryKeys.label(cause), dim, x, y, z, true);
         if (source.getEntity() != null) {
             String id = BuiltInRegistries.ENTITY_TYPE.getKey(source.getEntity().getType()).toString();

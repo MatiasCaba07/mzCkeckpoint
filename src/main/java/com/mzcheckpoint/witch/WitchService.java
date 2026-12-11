@@ -31,28 +31,36 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Stage 3 (server side): the Witch's presence and scent. Reads the scent from the player's MemoryBook and only
- * uses vanilla particles / sounds / effects (no custom assets yet). Independent of the checkpoint system:
+ * Stage 3 (server side): the Witch's presence and scent. Reads the scent from the player's MemoryBook (two layers, see
+ * {@link ScentModel}), thins the fresh layer while the player lives and sends each player their own scent
+ * ({@link ScentPayload}) so the client can show the Witch's shadow. Independent of the checkpoint system:
  * every entry point is wrapped so an error here can never reach it.
+ *
+ * Canon rules applied here (sources in OLOR_DE_LA_BRUJA.md):
+ *  - the scent is perceived by others (mabeasts, the Cult, some people), never by the one who carries it: the
+ *    reactions of the mabeasts live in mabeast/ and ecosystem/, the Cult's in cult/.
+ *  - Echidna's Garden is shielded from the Witch of Envy's influence: nothing of the Witch happens there.
+ * Removed (M1): vanilla monsters targeting the player and vanilla animals fleeing because of the scent. Nothing in
+ * the canon says ordinary creatures smell the Witch; the scent's effect on creatures is the mabeasts' (canon).
  *
  * Debug commands (single-player / LAN only): /zerowitch status | scent <0-1000> | event <name>
  */
 public final class WitchService implements ModInitializer {
 
-    private static final int REACT_TICKS = 100;
-    private static final int MAX_REACTING = 4;
+    private static final int SYNC_TICKS = 20;
+    private static final int SYNC_FORCE_TICKS = 600;
     private static final String[] MESSAGES = {
         "...el aire huele a ceniza...", "...ya estuviste aqui...", "...algo te sigue...", "...no estas solo..."
     };
 
     private final Map<UUID, WitchModel.State> states = new HashMap<>();
     private final Map<UUID, Apparition> apparitions = new HashMap<>();
+    /** Last values sent to each player (total, fresh bucket, shielded, tick). */
+    private final Map<UUID, int[]> lastSent = new HashMap<>();
     private final Random rng = new Random();
 
     private static final class Apparition {
@@ -68,12 +76,14 @@ public final class WitchService implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(ScentPayload.TYPE, ScentPayload.CODEC);
         ServerLifecycleEvents.SERVER_STARTING.register(s -> clear());
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> clear());
         ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> {
             UUID id = h.getPlayer().getUUID();
             states.remove(id);
             apparitions.remove(id);
+            lastSent.remove(id);
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> safe(() -> onTick(server)));
 
@@ -83,7 +93,9 @@ public final class WitchService implements ModInitializer {
                     ServerPlayer p = ctx.getSource().getPlayerOrException();
                     MemoryBook b = MemoryService.bookOf(p.getUUID());
                     String msg = b == null ? "Sin memorias cargadas."
-                        : "Olor: " + b.scent() + " (nivel " + WitchModel.levelOf(b.scent()) + "/4)";
+                        : "Olor: " + b.scent() + " (nivel " + WitchModel.levelOf(b.scent()) + "/4) | sedimento "
+                          + b.scentSediment() + "/" + ScentModel.SEDIMENT_CAP + " | fresco " + b.scentFresh()
+                          + (shielded(p) ? " | protegido de la Bruja (Jardin)" : "");
                     ctx.getSource().sendSuccess(() -> Component.literal(msg), false);
                     return 1;
                 }))
@@ -139,17 +151,17 @@ public final class WitchService implements ModInitializer {
 
         boolean check = now % WitchModel.CHECK_TICKS == 0;
         boolean decay = now % WitchModel.DECAY_TICKS == 0;
-        boolean react = now % REACT_TICKS == 0;
-        if (!check && !decay && !react) return;
+        boolean sync = now % SYNC_TICKS == 0;
+        if (!check && !decay && !sync) return;
 
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             MemoryBook b = MemoryService.bookOf(p.getUUID());
+            if (sync && b != null) safe(() -> sync(p, b, now));
             CycleRecord cyc = b == null ? null : b.current();
             if (b == null || cyc == null || p.getHealth() <= 0.0F || p.isSpectator()) continue;
             try {
-                if (decay) b.addScent(-WitchModel.DECAY_PER_MINUTE);
-                if (react) reactCreatures(p, b);
-                if (check) {
+                if (decay) b.decayScentMinute();
+                if (check && !shielded(p)) {
                     WitchModel.State st = states.computeIfAbsent(p.getUUID(), k -> new WitchModel.State());
                     WitchModel.Event e = WitchModel.decide(b.scent(), System.currentTimeMillis(), cyc.id, cyc.startMs, st,
                         p.getHealth(), findVisitedSpot(p, b) != null, rng);
@@ -161,32 +173,22 @@ public final class WitchService implements ModInitializer {
         }
     }
 
-    // ------------------------------------------------------------------ the scent changes how creatures behave
+    // ------------------------------------------------------------------ the scent, as each client sees it
 
-    private void reactCreatures(ServerPlayer p, MemoryBook b) {
-        int level = WitchModel.levelOf(b.scent());
-        if (level < 2 || p.isCreative()) return;
-        ServerLevel lv = (ServerLevel) p.level();
-        if (level >= 2) {
-            // hostile mobs smell the player from farther away than usual (they only pick a target, nothing else)
-            int n = 0;
-            for (Monster m : lv.getEntitiesOfClass(Monster.class, p.getBoundingBox().inflate(24.0))) {
-                if (n >= MAX_REACTING) break;
-                if (m.getTarget() == null) { m.setTarget(p); n++; }
-            }
-        }
-        if (level >= 3) {
-            // animals keep away from the player
-            int n = 0;
-            for (Animal a : lv.getEntitiesOfClass(Animal.class, p.getBoundingBox().inflate(10.0))) {
-                if (n >= MAX_REACTING) break;
-                Vec3 away = new Vec3(a.getX() - p.getX(), 0, a.getZ() - p.getZ());
-                if (away.lengthSqr() < 1.0E-4) continue;
-                away = away.normalize().scale(8.0);
-                a.getNavigation().moveTo(a.getX() + away.x, a.getY(), a.getZ() + away.z, 1.3);
-                n++;
-            }
-        }
+    /** Echidna's Garden is shielded from the Witch of Envy (canon: there Subaru can speak of Return by Death). */
+    static boolean shielded(ServerPlayer p) {
+        return p.level().dimension().equals(com.mzcheckpoint.garden.GardenService.DIM);
+    }
+
+    /** Sends the player their own scent when it changes enough to matter, or at least every 30 s. */
+    private void sync(ServerPlayer p, MemoryBook b, int now) {
+        int total = b.scent(), fresh = b.scentFresh(), sh = shielded(p) ? 1 : 0;
+        int[] last = lastSent.get(p.getUUID());
+        boolean changed = last == null || Math.abs(last[0] - total) >= 10 || Math.abs(last[1] - fresh) >= 10 || last[2] != sh
+            || (total == 0) != (last[0] == 0) || now - last[3] >= SYNC_FORCE_TICKS;
+        if (!changed || !net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(p, ScentPayload.TYPE)) return;
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new ScentPayload(total, fresh, sh == 1));
+        lastSent.put(p.getUUID(), new int[] {total, fresh, sh, now});
     }
 
     // ------------------------------------------------------------------ events
@@ -308,6 +310,7 @@ public final class WitchService implements ModInitializer {
     private void clear() {
         states.clear();
         apparitions.clear();
+        lastSent.clear();
     }
 
     private static void safe(Runnable r) {

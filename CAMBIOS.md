@@ -1,3 +1,13 @@
+## M1: Olor de la Bruja en dos capas (11-dic-2026)
+- El olor (miasma de la Bruja de la Envidia) pasa a tener dos capas: sedimento, que sube +20 por muerte con tope de 600 y nunca baja (canon), y olor fresco, que sube +150 por muerte y se disipa con una vida media de 12 min (adaptación).
+- El total y los niveles mantienen su significado para el resto de sistemas.
+- Guardado compatible: se añade el registro `w2` y se migra el valor antiguo sin perder nada.
+- Nada de la Bruja ocurre en el Jardín de Echidna.
+- Se retira la reacción de los monstruos y animales vanilla al olor.
+- Sombra en los bordes de la vista según el olor de cada jugador (`client/witch/WitchClient`).
+- Detalle y fuentes en `OLOR_DE_LA_BRUJA.md`; progreso en `SYSTEMS_REWORK_PROGRESS.md`.
+- Pruebas puras en verde (ScentSim 19/19). Sin compilar con Gradle ni probar en Minecraft.
+
 ## Parpadeo en la muerte común; manos y miasma en los recuerdos (11-dic-2026)
 - Muerte común: se quitan la sangre y los efectos; queda solo un parpadeo.
 - Completa y bucle: las manos y el miasma siguen visibles durante los recuerdos y el negro.

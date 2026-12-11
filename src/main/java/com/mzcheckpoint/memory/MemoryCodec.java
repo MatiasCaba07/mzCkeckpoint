@@ -16,7 +16,8 @@ public final class MemoryCodec {
         sb.append(HEADER).append('\n');
         sb.append("n\t").append(b.nextCycleId()).append('\n');
         sb.append("s\t").append(b.deaths()).append('\t').append(b.cyclesStarted()).append('\t').append(b.checkpointsUsed()).append('\n');
-        sb.append("w\t").append(b.scent()).append('\n');
+        sb.append("w\t").append(b.scent()).append('\n');                       // total: still read by older versions
+        sb.append("w2\t").append(b.scentSediment()).append('\t').append(b.scentFresh()).append('\n');   // layers (ignored by older versions)
         sb.append("v\t").append(b.divergences()).append('\n');
         for (MemoryBook.Decision d : b.decisions()) {
             sb.append("d\t").append(d.cycle).append('\t').append(esc(d.point)).append('\t').append(esc(d.option)).append('\t').append(d.kind.name()).append('\n');
@@ -48,6 +49,8 @@ public final class MemoryCodec {
         if (lines.length == 0 || !HEADER.equals(lines[0].trim())) return null;
         MemoryBook b = new MemoryBook();
         CycleRecord lastCycle = null;
+        int legacyScent = -1;
+        boolean layered = false;
         for (int i = 1; i < lines.length; i++) {
             String line = lines[i];
             if (line.isEmpty()) continue;
@@ -56,7 +59,8 @@ public final class MemoryCodec {
                 switch (f[0]) {
                     case "n" -> b.restore(Integer.parseInt(f[1]), b.deaths(), b.cyclesStarted(), b.checkpointsUsed());
                     case "s" -> b.restore(b.nextCycleId(), Long.parseLong(f[1]), Long.parseLong(f[2]), Long.parseLong(f[3]));
-                    case "w" -> b.restoreScent(Integer.parseInt(f[1]));
+                    case "w" -> legacyScent = Integer.parseInt(f[1]);
+                    case "w2" -> { b.restoreScentLayers(Integer.parseInt(f[1]), Integer.parseInt(f[2])); layered = true; }
                     case "v" -> b.restoreDivergences(Long.parseLong(f[1]));
                     case "d" -> {
                         String point = unesc(f[2]), option = unesc(f[3]);
@@ -102,6 +106,7 @@ public final class MemoryCodec {
                 // damaged line: skip it, keep everything else
             }
         }
+        if (!layered && legacyScent >= 0) b.restoreScent(legacyScent);   // save from before the two layers
         b.finishRestore();
         return b;
     }
