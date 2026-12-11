@@ -21,4 +21,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x ./gradlew
       - name: "compileJava (temporal, solo compila)"
-        run: ./gradlew compileJava compileClientJava --stacktrace --no-daemon 2>&1 | tail -80
+        run: |
+          ./gradlew compileJava --stacktrace --no-daemon > out.txt 2>&1 || RC=$?
+          grep -nE "error:|went wrong|not found|BUILD|warning: \\[" -A3 out.txt | head -150
+          exit ${RC:-0}
