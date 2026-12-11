@@ -365,7 +365,7 @@ public final class WhaleFinale implements ModInitializer {
         for (int i = 0; i < FinaleState.VALVES; i++) {
             if (st.valveDead(i)) continue;
             final int want = StomachCycle.exhausted(age, i, dead) ? 1 : 0;
-            if (want != valveShown[i]) { valveShown[i] = want; final int[] c = g.valve(i); BlockJournal.unrecorded(() -> setPatch(sl, c, want == 1 ? Blocks.CRYING_OBSIDIAN : Blocks.SHROOMLIGHT)); }
+            if (want != valveShown[i]) { valveShown[i] = want; final int[] c = g.valve(i); BlockJournal.unrecorded(() -> setPatch(sl, c, want == 1 ? WhaleBlocks.VALVE_OPEN : WhaleBlocks.VALVE)); }
             if (want == 0 && age % 20 == 0) { int[] v = g.valve(i); sl.sendParticles(ParticleTypes.END_ROD, v[0] + 0.5, v[1] + 2, v[2] + 0.5, 3, 0.6, 0.6, 0.6, 0.01); }
         }
         if (StomachCycle.windowClosed(age)) for (int i = 0; i < FinaleState.VALVES; i++) if (st.resetValve(i)) { msgAll(sl, "La válvula se cierra y se recompone: hay que golpearla sin pausa."); save(); }
@@ -420,7 +420,7 @@ public final class WhaleFinale implements ModInitializer {
         // --- core: it beats once exposed (open = red = vulnerable, closed = rebounds the hit)
         if (st.coreExposed() && !st.coreDead()) {
             final int want = StomachCycle.coreOpen(age) ? 1 : 0;
-            if (want != coreShown) { coreShown = want; BlockJournal.unrecorded(() -> setCluster(sl, k, want == 1 ? Blocks.REDSTONE_BLOCK : Blocks.CRYING_OBSIDIAN)); sl.playSound(null, k[0], k[1], k[2], WhaleSounds.CORE_PULSE, SoundSource.HOSTILE, 5.0F, want == 1 ? 1.4F : 0.6F); }
+            if (want != coreShown) { coreShown = want; BlockJournal.unrecorded(() -> setCluster(sl, k, want == 1 ? WhaleBlocks.CORE_OPEN : WhaleBlocks.CORE)); sl.playSound(null, k[0], k[1], k[2], WhaleSounds.CORE_PULSE, SoundSource.HOSTILE, 5.0F, want == 1 ? 1.4F : 0.6F); }
         }
         if (st.coreDead()) finishCore(sl, w);
     }
@@ -576,7 +576,7 @@ public final class WhaleFinale implements ModInitializer {
         sl.sendParticles(ParticleTypes.CRIMSON_SPORE, c[0] + 0.5, c[1] + 0.5, c[2] + 0.5, 10, 1, 1, 1, 0.05);
         sl.playSound(null, c[0], c[1], c[2], SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 2.0F, 0.6F);
         if (r == 2) {
-            BlockJournal.unrecorded(() -> setPatch(sl, c, Blocks.OBSIDIAN));
+            BlockJournal.unrecorded(() -> setPatch(sl, c, WhaleBlocks.VALVE_BROKEN));
             msgAll(sl, "Válvula rota (" + st.valvesDead() + "/3).");
             { LeviathanEntity wv = whale(sl); if (wv != null) wv.setHealth(Math.max(1.0F, wv.getMaxHealth() * FinaleState.healthAfterValves(st.valvesDead()))); }
             sl.playSound(null, c[0], c[1], c[2], WhaleSounds.VALVE_BREAK, SoundSource.HOSTILE, 6.0F, 1.0F);
@@ -584,7 +584,7 @@ public final class WhaleFinale implements ModInitializer {
             sl.sendParticles(ParticleTypes.CRIMSON_SPORE, c[0] + 0.5, c[1] + 1.5, c[2] + 0.5, 60, 6, 4, 6, 0.05);          // interior visual reaction
             final double vx = c[0] + 0.5, vy = c[1] + 1.5, vz = c[2] + 0.5;
             if (st.coreExposed()) {
-                int[] k = g.core(); BlockJournal.unrecorded(() -> setCluster(sl, k, Blocks.REDSTONE_BLOCK)); msgAll(sl, "¡El núcleo queda expuesto! Golpéalo.");
+                int[] k = g.core(); BlockJournal.unrecorded(() -> setCluster(sl, k, WhaleBlocks.CORE_OPEN)); msgAll(sl, "¡El núcleo queda expuesto! Golpéalo.");
                 sl.playSound(null, k[0], k[1], k[2], WhaleSounds.ROAR_INNER, SoundSource.HOSTILE, 8.0F, 1.0F);
                 WhaleScenes.play(insideMembers(sl, g), pl -> { var pe = pl.getEyePosition(); return SceneBuilder.coreExposed(pe.x, pe.y, pe.z, k[0] + 0.5, k[1] + 0.5, k[2] + 0.5); }, true);
             } else {
@@ -697,7 +697,13 @@ public final class WhaleFinale implements ModInitializer {
     private static int MapTreeBase() { return MapTree.BASE_Y; }
 
     // ------------------------------------------------------------------------------------------ interior build
-    private static final Set<Block> PALETTE = Set.of(Blocks.NETHER_WART_BLOCK, Blocks.PINK_TERRACOTTA, Blocks.BONE_BLOCK, Blocks.SHROOMLIGHT, Blocks.CRYING_OBSIDIAN, Blocks.REDSTONE_BLOCK, Blocks.OBSIDIAN);
+    private static Set<Block> palette;
+    /** Blocks the interior is made of: the own blocks plus the vanilla ones older versions used (so an interior built before this change is still dismantled). Built lazily: the own blocks exist only after mod init. */
+    private static Set<Block> palette() {
+        if (palette == null) palette = Set.of(WhaleBlocks.FLESH, WhaleBlocks.FLESH_LIT, WhaleBlocks.FLOOR, WhaleBlocks.BONE, WhaleBlocks.VALVE, WhaleBlocks.VALVE_OPEN, WhaleBlocks.VALVE_BROKEN, WhaleBlocks.CORE, WhaleBlocks.CORE_OPEN,
+            Blocks.NETHER_WART_BLOCK, Blocks.PINK_TERRACOTTA, Blocks.BONE_BLOCK, Blocks.SHROOMLIGHT, Blocks.CRYING_OBSIDIAN, Blocks.REDSTONE_BLOCK, Blocks.OBSIDIAN);
+        return palette;
+    }
 
     static FinaleGeometry geo(ServerLevel sl) {
         if (RezeroMap.active()) return new FinaleGeometry(270 + MapTree.SHIFT_X, 250 + MapTree.SHIFT_Y, -1230 + MapTree.SHIFT_Z);
@@ -718,7 +724,7 @@ public final class WhaleFinale implements ModInitializer {
             if (!g.inOuter(x, y, z)) continue;
             BlockPos p = new BlockPos(x, y, z);
             Block b = sl.getBlockState(p).getBlock();
-            boolean mine = sl.getBlockState(p).isAir() || PALETTE.contains(b) || RezeroMap.isStatueBlock(b);
+            boolean mine = sl.getBlockState(p).isAir() || palette().contains(b) || RezeroMap.isStatueBlock(b);
             if (!mine) { siteBlocked = true; System.out.println("[mzcheckpoint] interior bloqueado por " + b + " en " + p + ": se omite"); return; }
             (g.inHollow(x, y, z) ? hollow : flesh).add(p);
         }
@@ -726,7 +732,7 @@ public final class WhaleFinale implements ModInitializer {
             for (BlockPos p : hollow) if (!sl.getBlockState(p).isAir()) sl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             for (BlockPos p : flesh) {
                 boolean light = ((p.getX() * 73856093) ^ (p.getY() * 19349663) ^ (p.getZ() * 83492791)) % 37 == 0;
-                Block b = (p.getY() <= g.floorTop() && g.inOuter(p.getX(), p.getY() + 3, p.getZ()) && Math.abs(p.getY() - g.floorTop()) < 2) ? Blocks.PINK_TERRACOTTA : light ? Blocks.SHROOMLIGHT : Blocks.NETHER_WART_BLOCK;
+                Block b = (p.getY() <= g.floorTop() && g.inOuter(p.getX(), p.getY() + 3, p.getZ()) && Math.abs(p.getY() - g.floorTop()) < 2) ? WhaleBlocks.FLOOR : light ? WhaleBlocks.FLESH_LIT : WhaleBlocks.FLESH;
                 sl.setBlock(p, b.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
         });
@@ -737,15 +743,15 @@ public final class WhaleFinale implements ModInitializer {
     private static void fixtures(ServerLevel sl, FinaleGeometry g) {
         BlockJournal.unrecorded(() -> {
             int[] k = g.core();
-            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) sl.setBlock(new BlockPos(k[0] + dx, g.floorTop() + 1, k[2] + dz), Blocks.BONE_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
-            setCluster(sl, k, st.coreDead() || st.step().ordinal() >= Step.EXIT.ordinal() ? Blocks.AIR : st.coreExposed() ? Blocks.REDSTONE_BLOCK : Blocks.CRYING_OBSIDIAN);
-            for (int i = 0; i < FinaleState.VALVES; i++) setPatch(sl, g.valve(i), st.valveDead(i) ? Blocks.OBSIDIAN : Blocks.SHROOMLIGHT);
-            for (int i = 0; i < FinaleState.VALVES; i++) for (int[] c : g.ledge(i)) { BlockPos bp = new BlockPos(c[0], c[1], c[2]); if (sl.getBlockState(bp).isAir()) sl.setBlock(bp, Blocks.BONE_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS); }      // dry ledges against the acid
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) sl.setBlock(new BlockPos(k[0] + dx, g.floorTop() + 1, k[2] + dz), WhaleBlocks.BONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+            setCluster(sl, k, st.coreDead() || st.step().ordinal() >= Step.EXIT.ordinal() ? Blocks.AIR : st.coreExposed() ? WhaleBlocks.CORE_OPEN : WhaleBlocks.CORE);
+            for (int i = 0; i < FinaleState.VALVES; i++) setPatch(sl, g.valve(i), st.valveDead(i) ? WhaleBlocks.VALVE_BROKEN : WhaleBlocks.VALVE);
+            for (int i = 0; i < FinaleState.VALVES; i++) for (int[] c : g.ledge(i)) { BlockPos bp = new BlockPos(c[0], c[1], c[2]); if (sl.getBlockState(bp).isAir()) sl.setBlock(bp, WhaleBlocks.BONE.defaultBlockState(), Block.UPDATE_CLIENTS); }      // dry ledges against the acid
             for (int rz = -16; rz <= 16; rz += 8) for (int a = 0; a <= 180; a += 4) {                      // bone ribs along the ceiling
                 double sc = Math.sqrt(Math.max(0, 1.0 - Math.pow(rz / (double) (FinaleGeometry.C - 1), 2)));
                 int x = (int) Math.round(g.cx + Math.cos(Math.toRadians(a)) * (FinaleGeometry.A - 2.5) * sc), y = (int) Math.round(g.cy + Math.sin(Math.toRadians(a)) * (FinaleGeometry.B - 2.5) * sc);
                 BlockPos p = new BlockPos(x, y, g.cz + rz);
-                if (y > g.floorTop() + 5 && sl.getBlockState(p).isAir()) sl.setBlock(p, Blocks.BONE_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+                if (y > g.floorTop() + 5 && sl.getBlockState(p).isAir()) sl.setBlock(p, WhaleBlocks.BONE.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
         });
     }
@@ -765,7 +771,7 @@ public final class WhaleFinale implements ModInitializer {
             for (int y = g.minY(); y <= g.maxY(); y++) for (int z = g.minZ(); z <= g.maxZ(); z++) {
                 if (!g.inOuter(x, y, z)) continue;
                 BlockPos p = new BlockPos(x, y, z);
-                if (PALETTE.contains(sl.getBlockState(p).getBlock())) sl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                if (palette().contains(sl.getBlockState(p).getBlock())) sl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
         });
         dismantleSlice++;

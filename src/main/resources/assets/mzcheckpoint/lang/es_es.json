@@ -86,5 +86,14 @@
   "block.mzcheckpoint.flugel_leaves_pale": "Copa clara de Flugel",
   "block.mzcheckpoint.flugel_resonance_plate": "Placa de resonancia de Flugel",
   "biome.mzcheckpoint.bruma_de_la_corona": "Bruma de la Corona",
-  "generator.mzcheckpoint.rezero_map": "RezeroMap (regiones)"
+  "generator.mzcheckpoint.rezero_map": "RezeroMap (regiones)",
+  "block.mzcheckpoint.whale_flesh": "Carne de Ballena",
+  "block.mzcheckpoint.whale_flesh_lit": "Carne de Ballena luminosa",
+  "block.mzcheckpoint.whale_floor": "Suelo del Estomago",
+  "block.mzcheckpoint.whale_bone": "Hueso de Ballena",
+  "block.mzcheckpoint.whale_valve": "Valvula de Ballena",
+  "block.mzcheckpoint.whale_valve_open": "Valvula agotada",
+  "block.mzcheckpoint.whale_valve_broken": "Valvula rota",
+  "block.mzcheckpoint.whale_core": "Nucleo de Ballena",
+  "block.mzcheckpoint.whale_core_open": "Nucleo latiendo"
 }

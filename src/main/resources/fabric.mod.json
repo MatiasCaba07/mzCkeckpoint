@@ -30,6 +30,7 @@
       "com.mzcheckpoint.structure.SanctuaryBlocks",
       "com.mzcheckpoint.structure.GardenGateService",
       "com.mzcheckpoint.garden.GardenBlocks",
+      "com.mzcheckpoint.leviathan.WhaleBlocks",
       "com.mzcheckpoint.garden.GardenService",
       "com.mzcheckpoint.garden.GardenIntro",
       "com.mzcheckpoint.echidna.EchidnaEntities",
