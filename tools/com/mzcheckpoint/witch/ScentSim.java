@@ -170,6 +170,8 @@ public final class ScentSim {
         double[] f2 = ShadowVeil.frame(5.0, 17, 1.9);
         check((int) f2[0] == 2 && Math.abs(f2[2] - (5.0 / 1.9 - 2)) < 1e-9, "fundido entre fotogramas continuo");
 
+        check(!ScentConfig.parse("").ambientManifestations && !ScentConfig.defaults().ambientManifestations, "manifestaciones ambientales apagadas por defecto");
+        check(ScentConfig.parse("ambientManifestations=true").ambientManifestations && !ScentConfig.parse(ScentConfig.defaults().toText()).ambientManifestations, "ambientManifestations se lee y se escribe");
         System.out.println(checks + " comprobaciones, " + failures + " fallos");
         if (failures > 0) System.exit(1);
     }

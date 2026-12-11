@@ -163,7 +163,7 @@ public final class WitchService implements ModInitializer {
             if (b == null || cyc == null || p.getHealth() <= 0.0F || p.isSpectator()) continue;
             try {
                 if (decay) b.decayScentMinute();
-                if (check && !shielded(p)) {
+                if (check && ambientOn && !shielded(p)) {   // M2: the random ambient director is not canon, off by default
                     WitchModel.State st = states.computeIfAbsent(p.getUUID(), k -> new WitchModel.State());
                     WitchModel.Event e = WitchModel.decide(b.scent(), System.currentTimeMillis(), cyc.id, cyc.startMs, st,
                         p.getHealth(), findVisitedSpot(p, b) != null, rng);
@@ -310,6 +310,8 @@ public final class WitchService implements ModInitializer {
     }
 
     /** Reads (or creates with the defaults) {@code <world>/mzcheckpoint/witch.properties}. Adaptation values only. */
+    private static volatile boolean ambientOn;
+
     private static void loadConfig(MinecraftServer server) {
         java.nio.file.Path f = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)
             .resolve("mzcheckpoint").resolve("witch.properties");
@@ -327,6 +329,7 @@ public final class WitchService implements ModInitializer {
             cfg = ScentConfig.defaults();
         }
         ScentModel.setFreshHalfLifeMin(cfg.freshHalfLifeMinutes);
+        ambientOn = cfg.ambientManifestations;
     }
 
     private void clear() {

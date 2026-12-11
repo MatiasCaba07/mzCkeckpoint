@@ -92,3 +92,6 @@ Se hizo a pedido del usuario.
 ## M3 parte 1 (maldicion del Wolgarm, cristales, Rewind) — en curso
 - Hecho (sin compilar en Gradle, sin probar en juego): CurseBook/CurseService (CurseSim 26/26), cableado en Wolgarm, hook Rewind + RewindAware, cierre de huecos de cristales. Detalle y canon/adaptacion en `MABEASTS_M3.md`.
 - Pendiente de M3: reacciones al olor, actividad lejana abstracta, dia/noche y caza, `spawnCave` por ticks.
+
+## M2 (apariciones) — hecho como retirada de lo no canon
+Director ambiental apagado por defecto (`ambientManifestations`), ver `MANIFESTACIONES_M2.md`. El tabú (mano negra) sigue esperando aprobación.

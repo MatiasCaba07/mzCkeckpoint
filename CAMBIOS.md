@@ -887,3 +887,6 @@ Nuevo: ataque `horn_beam` (reemplaza `sky_beam`), `fight/BeamGeom`, `LeviathanGl
 Nuevos ataques `howl` y `plunge` en `Attacks.java` (registrados en `DEFS`/`ENTRIES`), `fight/ShockGeom.java`, latidos en `LeviathanIntro`. Probado: pruebas puras (`FightSim` 54 OK); compilación pendiente de CI. Sin comprobar en el juego.
 ## Rework M3 parte 1 (2026-12-11)
 Maldicion del Wolgarm canonica (`CurseBook`, `CurseService`, `/zerocurse`), reemplaza el efecto Hambre; `Rewind` publico con listener y `RewindAware` (Wolgarm, Wagpig); Wagpig guarda su hogar; cristales: `PackHunt.trySpawn` y `EcosystemService.place()`/eventos respetan perimetros. Tests: `CurseSim` 26 OK. Ver `MABEASTS_M3.md`. Sin compilar con Gradle ni probar en juego.
+
+## Rework M2 (2026-12-11)
+`ScentConfig.ambientManifestations` (false por defecto) gobierna el director de susurros/pulsos/figura/mensajes en `WitchService`; no se borra codigo. `ScentSim` 48 OK. Ver `MANIFESTACIONES_M2.md`.

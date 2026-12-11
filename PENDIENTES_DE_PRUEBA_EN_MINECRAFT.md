@@ -58,3 +58,5 @@
 16. Return by Death a un checkpoint anterior al mordisco: la maldicion desaparece; si moriste tras matar al lobo, vuelve ligada y el lobo reaparece.
 17. Cerrar y abrir el mundo: las maldiciones siguen (`curses.zwc`). Un lobo maldiciente no desaparece al alejarse.
 18. Cristales: refuerzos de manada y eventos del ecosistema no aparecen dentro del perimetro protegido.
+19. Con olor alto (`/zerowitch scent 900`) y sin tocar la config: no aparecen susurros, pulsos, mensajes ni figura de sombra; la sombra visual y las mabestias siguen reaccionando.
+20. Poner `ambientManifestations=true` en `witch.properties` y reiniciar: vuelven los eventos antiguos.
