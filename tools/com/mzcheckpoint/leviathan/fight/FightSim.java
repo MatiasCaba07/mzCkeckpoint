@@ -129,6 +129,13 @@ public final class FightSim {
         ok(Math.abs(BeamGeom.charge(64, 24, 64, 94) - 0.55F) < 1e-6 && BeamGeom.charge(94, 24, 64, 94) == 1F && BeamGeom.charge(130, 24, 64, 94) == 1F, "brillo 0.55 al terminar la advertencia y 1 al acumular");
         float pc = -1; boolean mono = true; for (int k = 0; k <= 134; k++) { float c = BeamGeom.charge(k, 24, 64, 94); mono &= c >= pc - 1e-6; pc = c; } ok(mono, "el brillo nunca baja durante el aviso (progresivo)");
         ok(BeamGeom.envelope(0, 3, 20, 6) == 0F && BeamGeom.envelope(3, 3, 20, 6) == 1F && BeamGeom.envelope(10, 3, 20, 6) == 1F && BeamGeom.envelope(20, 3, 20, 6) < 0.25F && BeamGeom.envelope(21, 3, 20, 6) == 0F, "envolvente del rayo: sube, meseta, se apaga");
+        // ShockGeom (Aullido / Zambullida)
+        ok(ShockGeom.radius(10, 1.1, 55) == 11.0 && ShockGeom.radius(500, 1.1, 55) == 55.0 && ShockGeom.radius(-3, 1.1, 55) == 0.0, "radio de la onda");
+        ok(ShockGeom.hits(20, 20.5, 2.0, 0.0, 0.9), "en el suelo dentro de la banda recibe");
+        ok(!ShockGeom.hits(20, 25.0, 2.0, 0.0, 0.9) && !ShockGeom.hits(20, 15.0, 2.0, 0.0, 0.9), "fuera de la banda no recibe");
+        ok(!ShockGeom.hits(20, 20.0, 2.0, 1.2, 0.9), "saltar (apice 1.25) esquiva la onda");
+        ok(ShockGeom.crossTicks(2.0, 1.1) > 3 && ShockGeom.crossTicks(2.0, 1.1) < 12, "el cruce dura menos que un salto (~12 ticks) y mas que 3");
+        boolean mono2 = true; double pr = -1; for (int k = 0; k <= 70; k++) { double rr = ShockGeom.radius(k, 1.1, 55); mono2 &= rr >= pr; pr = rr; } ok(mono2, "el radio nunca decrece");
         System.out.println((bad == 0 ? "OK " : "FALLO ") + n + " comprobaciones, " + bad + " fallos");
         if (bad != 0) System.exit(1);
     }

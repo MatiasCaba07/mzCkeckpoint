@@ -882,3 +882,6 @@ Propuesta y limites en `PROPUESTA_REGIONBLENDING.md`. Backup: rama `backup/pre-r
 
 ## Ballena: Rayo del Cuerno (etapa 2a, 2026-12-10)
 Nuevo: ataque `horn_beam` (reemplaza `sky_beam`), `fight/BeamGeom`, `LeviathanGlowLayer`, dibujo del rayo en `LeviathanRenderer`, datos sincronizados CHARGE/BEAM_LEN/BEAM_PWR/AIM_YAW/AIM_PITCH en `LeviathanEntity`, `LeviathanHitboxes.hornTip/hornTipWorld`, sonidos `whale.horn_*` (+3 entradas en sounds.json y en `WhaleSounds`), texturas `leviathan_glow*.png`, generadores `tools/generar_glow_ballena.py` y `tools/generar_sonidos_rayo.py`. (La sonda temporal de APIs se usó y se eliminó.) Probado: `FightSim` 48 OK. Sin probar en juego.
+
+## Ballena: etapa 2b (Aullido, Zambullida, latidos de aparición)
+Nuevos ataques `howl` y `plunge` en `Attacks.java` (registrados en `DEFS`/`ENTRIES`), `fight/ShockGeom.java`, latidos en `LeviathanIntro`. Probado: pruebas puras (`FightSim` 54 OK); compilación pendiente de CI. Sin comprobar en el juego.

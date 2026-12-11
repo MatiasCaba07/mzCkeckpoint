@@ -6,6 +6,7 @@ import java.util.Map;
 import com.mzcheckpoint.leviathan.fight.AttackDef;
 import com.mzcheckpoint.leviathan.fight.BeamGeom;
 import com.mzcheckpoint.leviathan.fight.Role;
+import com.mzcheckpoint.leviathan.fight.ShockGeom;
 
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -24,7 +25,7 @@ final class Attacks {
 
     record Entry(AttackDef def, AttackLogic logic) {}
 
-    static final String CHARGE = "charge", BITE = "bite", HORN_BEAM = "horn_beam", FLYBY = "flyby", LOW = "low";
+    static final String CHARGE = "charge", BITE = "bite", HORN_BEAM = "horn_beam", HOWL = "howl", PLUNGE = "plunge", FLYBY = "flyby", LOW = "low";
 
     // timing + odds (weights: phase 1 = 100-60%, 2 = clones, 3 = wounded). Window = counter-attack opening inside the recovery (x1.25 damage).
     static final AttackDef D_CHARGE = AttackDef.of(CHARGE).telegraph(50, 0.7).execute(100).recovery(70, 45).window(5, 45, 1.25)
@@ -39,10 +40,18 @@ final class Attacks {
     static final AttackDef D_LOW = AttackDef.of(LOW).telegraph(40, 0.7).execute(140).recovery(70, 45).window(5, 45, 1.25)
         .weight(Role.ORIGINAL, 3, 3, 3).weight(Role.CLONE_A, 2, 2, 3).weight(Role.CLONE_B, 2, 2, 3).build();
 
-    static final List<AttackDef> DEFS = List.of(D_CHARGE, D_BITE, D_HORN_BEAM, D_FLYBY, D_LOW);
+    /** Howl: the whale hovers, opens its jaw and inhales (70 ticks), then a ground shockwave expands 1.1 blocks/tick up to 55 blocks. Jump to clear it. Original only, phases 1 and 3. */
+    static final AttackDef D_HOWL = AttackDef.of(HOWL).approachMax(220).telegraph(70, 0.8).execute(55).consequence(10).recovery(60, 45).window(5, 50, 1.3)
+        .weight(Role.ORIGINAL, 1, 1, 2).weight(Role.ORIGINAL, 3, 3, 2.5).build();
+    /** Plunge: climbs above the locked point (ground ring grows), dives onto it, impact burst (radius 8); stuck low and exposed afterwards. Original only, phases 1 and 3. */
+    static final AttackDef D_PLUNGE = AttackDef.of(PLUNGE).approachMax(220).telegraph(80, 0.8).execute(70).consequence(25).recovery(60, 45).window(0, 55, 1.5)
+        .weight(Role.ORIGINAL, 1, 1, 2).weight(Role.ORIGINAL, 3, 3, 2).above(0.3).build();
+
+    static final List<AttackDef> DEFS = List.of(D_CHARGE, D_BITE, D_HORN_BEAM, D_HOWL, D_PLUNGE, D_FLYBY, D_LOW);
     static final Map<String, Entry> ENTRIES = Map.of(
         CHARGE, new Entry(D_CHARGE, new Charge()), BITE, new Entry(D_BITE, new Bite()), HORN_BEAM, new Entry(D_HORN_BEAM, new HornBeam()),
-        FLYBY, new Entry(D_FLYBY, new Flyby()), LOW, new Entry(D_LOW, new Low()));
+        FLYBY, new Entry(D_FLYBY, new Flyby()), LOW, new Entry(D_LOW, new Low()),
+        HOWL, new Entry(D_HOWL, new Howl()), PLUNGE, new Entry(D_PLUNGE, new Plunge()));
 
     /** Ground warning shared by the strike attacks: lane (or ring for the bite) at the locked aim, plus sounds from the incoming side. The whale itself is usually inside the mist. */
     private static void warn(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age, int len, boolean ring) {
@@ -232,5 +241,94 @@ final class Attacks {
             Steer s = d.s; s.target = d.w.position().add(0, 6, 0); s.speed = 0.03; s.yawStep = 0.3F;          // hovers, exposed: the response window
             if (d.w.level() instanceof ServerLevel sl && d.w.tickCount % 4 == 0) LeviathanRide.offer(sl, d.w);
         }
+    }
+
+    /** Howl. TELEGRAPH: hovers over the player, jaw open, air is drawn into the mouth, a ring pulses on the ground below (the future wave centre, frozen). EXECUTE: ring expands; only grounded players in the band are hit. */
+    static final class Howl implements AttackLogic {
+        static final double SPEED = 1.1, MAX = 55, HALF = 2.0, CLEAR = 0.9;
+        public double approachDist() { return 20; }
+        public double approachHeight() { return 16; }
+        public void telegraph(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age, int len) {
+            Steer s = d.s; s.target = d.lock.add(0, 16, 0); s.speed = 0.05; s.yawStep = 1.0F; s.pitchMax = 20F; s.pitchStep = 0.8F; s.clearance = 8.0;
+            d.w.forceMouth(Math.min(1F, age / 30F));
+            Vec3 mouth = d.tip().add(0, -3, 0);
+            if (age == 1) d.snd(sl, WhaleSounds.ROAR, 9.0F, 0.6F);
+            if (age % 2 == 0) d.fx(sl, ParticleTypes.CLOUD, mouth.add(d.dir.x * 6, 2, d.dir.z * 6), 3, 4.0, -0.2);   // inhale
+            if (age % 6 == 0) d.ring(sl, groundCentre(d), 3.0 + 9.0 * age / len, 14 + age / 4);                       // pulsing ground ring that closes in on the centre
+        }
+        static Vec3 groundCentre(EncounterDirector d) { return new Vec3(d.w.getX(), LeviathanArena.groundY((ServerLevel) d.w.level(), d.w.getX(), d.w.getZ()), d.w.getZ()); }
+        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, WhaleSounds.ROAR, 14.0F, 0.5F); d.fx(sl, ParticleTypes.CLOUD, d.tip(), 30, 3.0, 0.4); }
+        public boolean execute(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
+            Steer s = d.s; s.target = d.w.position(); s.speed = 0.01; s.yawStep = 0.2F;
+            Vec3 c = groundCentre(d);
+            double r = ShockGeom.radius(age, SPEED, MAX);
+            int n = 24 + (int) r * 2;
+            for (int i = 0; i < n; i++) {
+                double a = Math.PI * 2 * i / n, x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
+                double gy = LeviathanArena.groundY(sl, x, z) + 0.2;
+                d.fx(sl, ParticleTypes.CLOUD, new Vec3(x, gy, z), 1, 0.2, 0.02);
+                if ((i & 3) == 0) d.fx(sl, ParticleTypes.END_ROD, new Vec3(x, gy + 0.4, z), 1, 0.1, 0.0);
+            }
+            if (age % 8 == 1) sl.playSound(null, c.x, c.y, c.z, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 10.0F, 0.5F);
+            for (ServerPlayer q : sl.players()) {
+                if (!q.isAlive() || q.isSpectator() || q.isCreative() || d.hit.contains(q.getUUID()) || LeviathanRide.isRiding(q.getUUID())) continue;
+                double dist = Math.hypot(q.getX() - c.x, q.getZ() - c.z);
+                double feet = q.getY() - LeviathanArena.groundY(sl, q.getX(), q.getZ());
+                if (!ShockGeom.hits(dist, r, HALF, feet, CLEAR)) continue;
+                d.hit.add(q.getUUID());
+                q.hurtServer(sl, sl.damageSources().magic(), d.aggr() ? 13.0F : 10.0F);
+                Vec3 push = new Vec3(q.getX() - c.x, 0, q.getZ() - c.z); push = push.lengthSqr() < 1.0E-4 ? d.dir : push.normalize();
+                q.setDeltaMovement(q.getDeltaMovement().add(push.x * 1.0, 0.35, push.z * 1.0)); q.hurtMarked = true;
+            }
+            return age >= D_HOWL.execute;
+        }
+        public void consequence(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) { Steer s = d.s; s.target = d.w.position(); s.speed = 0.02; d.w.releaseMouth(); }
+        public void recovery(EncounterDirector d, ServerPlayer p) {
+            Steer s = d.s; s.target = d.w.position().add(0, 4, 0); s.speed = 0.03; s.yawStep = 0.3F;
+            if (d.w.level() instanceof ServerLevel sl && d.w.tickCount % 4 == 0) LeviathanRide.offer(sl, d.w);
+        }
+    }
+
+    /** Plunge. TELEGRAPH: climbs to ~30 above the locked point while a ring on the ground grows and closes; the point freezes 15 ticks before. EXECUTE: dives onto it; on arrival (or after 70 ticks) an impact burst hurts grounded players within 8 blocks. */
+    static final class Plunge implements AttackLogic {
+        static final double BURST = 8.0, CLIMB = 30;
+        private boolean landed;
+        public double approachDist() { return 15; }
+        public double approachHeight() { return 30; }
+        public void telegraph(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age, int len) {
+            Steer s = d.s; s.target = d.lock.add(0, CLIMB, 0); s.speed = 0.25; s.yawStep = 2.0F; s.pitchMax = 60F; s.pitchStep = 1.5F; s.clearance = 10.0;
+            if (age == 1) { landed = false; d.snd(sl, WhaleSounds.ROAR, 9.0F, 0.7F); }
+            if (age % (age > len - 20 ? 3 : 6) == 0) d.ring(sl, d.lock, BURST, age > len - 20 ? 32 : 16);
+            if (age == len - 20) sl.playSound(null, d.lock.x, d.lock.y + 20, d.lock.z, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 10.0F, 0.4F);
+        }
+        public void begin(EncounterDirector d, ServerLevel sl) { landed = false; d.snd(sl, SoundEvents.ENDER_DRAGON_FLAP, 10.0F, 0.5F); }
+        public boolean execute(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
+            Vec3 pos = d.w.position();
+            Steer s = d.s; s.target = d.lock.add(0, 1.0, 0); s.speed = 1.5; s.accel = 0.08; s.yawStep = 2.5F; s.pitchMax = 80F; s.pitchStep = 4.0F; s.clearance = 0.6;
+            if ((age & 1) == 0) d.damagePlayers(sl, true, 20.0F, 1.4);
+            double gy = LeviathanArena.groundY(sl, pos.x, pos.z);
+            if (age >= 8 && (pos.y - gy < 6.0 || age >= D_PLUNGE.execute - 1) && !landed) { landed = true; impact(d, sl, pos, gy); return true; }
+            return age >= D_PLUNGE.execute;
+        }
+        private void impact(EncounterDirector d, ServerLevel sl, Vec3 pos, double gy) {
+            Vec3 c = new Vec3(pos.x, gy, pos.z);
+            sl.playSound(null, c.x, c.y, c.z, WhaleSounds.IMPACT_FINAL, SoundSource.HOSTILE, 12.0F, 1.2F);
+            d.fx(sl, ParticleTypes.EXPLOSION, c.add(0, 1, 0), 10, 5.0, 0.0);
+            d.fx(sl, ParticleTypes.CLOUD, c.add(0, 1, 0), 60, 6.0, 0.3);
+            for (ServerPlayer q : sl.players()) {
+                if (!q.isAlive() || q.isSpectator() || q.isCreative() || d.hit.contains(q.getUUID()) || LeviathanRide.isRiding(q.getUUID())) continue;
+                double dist = Math.hypot(q.getX() - c.x, q.getZ() - c.z);
+                if (dist > BURST || ShockGeom.airborne(q.getY() - LeviathanArena.groundY(sl, q.getX(), q.getZ()), 1.2)) continue;
+                d.hit.add(q.getUUID());
+                q.hurtServer(sl, sl.damageSources().mobAttack(d.w), d.aggr() ? 16.0F : 12.0F);
+                Vec3 push = new Vec3(q.getX() - c.x, 0, q.getZ() - c.z); push = push.lengthSqr() < 1.0E-4 ? d.dir : push.normalize();
+                q.setDeltaMovement(q.getDeltaMovement().add(push.x * 1.2, 0.5, push.z * 1.2)); q.hurtMarked = true;
+            }
+        }
+        public void consequence(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
+            Steer s = d.s; s.target = d.w.position(); s.speed = 0.02; s.yawStep = 0.2F;       // dazed, low: reachable
+            if (age % 4 == 0) { d.fx(sl, ParticleTypes.CLOUD, d.w.position(), 6, 4.0, 0.05); LeviathanRide.offer(sl, d.w); }
+        }
+        public boolean ghost() { return true; }
     }
 }

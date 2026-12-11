@@ -111,6 +111,7 @@ public final class LeviathanIntro {
                 case 0 -> msg(ps, "El aire se vuelve denso...");
                 case 8 -> farAll(ps, WhaleSounds.WARNING, 70, 12, 3.0F, 1.0F);                 // strange distant warning: it cuts off abruptly (the file itself ends at full level)
                 case SHOT_AT -> { msg(ps, "Algo enorme se mueve sobre la niebla."); startShot(ps); }
+                case 40, 52, 62, 70 -> farAll(ps, WhaleSounds.CORE_PULSE, 8, 0, 1.6F + (t - 40) * 0.02F, 0.6F + (t - 40) * 0.006F);   // heartbeat that speeds up inside the silence, before the roar
                 case 75 -> farAll(ps, WhaleSounds.ROAR_FAR, 120, 45, 5.0F, 1.0F);                // after the silence: deep distant roar
                 case 100 -> farAll(ps, WhaleSounds.MIST_MOVE, 50, 20, 2.0F, 1.0F);
                 case CINE_AT -> startCine(ow);                                                // stand-in starts far away inside the mist (nothing real is spawned yet)

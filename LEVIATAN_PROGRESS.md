@@ -231,3 +231,10 @@ Ver CAMBIOS.md. Pendiente/limitaciones: la sombra son particulas de humo (no una
 - APIs de render comprobadas con una sonda temporal en CI (javap sobre los jars reales de 1.21.11); la sonda ya se eliminó.
 **Hallazgos:** (1) la textura "herida/sangrienta" (30 %) NO cambia los ojos; solo la "moribunda" borra el ojo -x (`head_5`): la pérdida del ojo de la fase 3 hoy no se ve → se resuelve en la etapa de la fase 3. (2) El rayo y el brillo usan el render de eyes/baliza: radios, color y comportamiento con niebla sin verificar en juego.
 **Pendiente de esta etapa:** aparición cinematográfica y el resto del repertorio nuevo (Aullido, Zambullida/Emboscada, Barrido de cola); variante de dos rayos en fase 3.
+
+## Etapa 2b — Aullido, Zambullida y latidos de aparición
+- **Aullido (`howl`)**: la ballena flota 16 bloques sobre el jugador, abre la mandíbula e inhala (70 ticks, anillo en el suelo que se cierra); onda de choque en el suelo (1,1 bloques/tick, hasta 55, banda ±2). Solo golpea a quien está en el suelo: **saltar la esquiva** (pies >0,9 sobre el suelo). Daño 10 (13 herida). Solo original, fases 1 y 3.
+- **Zambullida (`plunge`)**: sube ~30 sobre el punto marcado (anillo de 8 bloques que se acelera; el punto se congela 15 ticks antes), se lanza en picada y al llegar estalla (radio 8, daño 12/16, solo a quien está en el suelo). Queda baja y aturdida 25 ticks, luego ventana de contraataque ×1,5. Solo original, fases 1 y 3.
+- Aparición: 4 latidos (`CORE_PULSE`) que se aceleran dentro del silencio antes del rugido lejano. El título de la escena ya existía en `SceneBuilder.intro`.
+- Geometría pura nueva `fight/ShockGeom` (+6 comprobaciones en `FightSim`, total 54 OK).
+- **Pendiente / no hecho**: Barrido de cola (necesita modo de golpe por zona de cola en `sweptHit`), apagado de música del Aullido. Sin ver en el juego: sensación, tiempos y balance.
