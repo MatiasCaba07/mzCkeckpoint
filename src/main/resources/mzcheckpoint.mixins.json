@@ -13,7 +13,8 @@
                    "RecapAudioMixin",
                    "RecapRespawnMixin",
                    "CameraAccessor",
-                   "CameraCinematicMixin"
+                   "CameraCinematicMixin",
+                   "SceneFovMixin"
                ],
     "injectors":  {
                       "defaultRequire":  1

@@ -36,6 +36,7 @@ public abstract class CameraCinematicMixin {
             CameraAccessor sa = (CameraAccessor) (Object) this;
             sa.mzcheckpoint$setPosition(sc[2], sc[3], sc[4]);
             sa.mzcheckpoint$setRotation((float) sc[0], (float) sc[1]);
+            com.mzcheckpoint.client.cinematic.SceneClient.applyRoll(this);
             return;
         }
         double[] wi = new double[5];

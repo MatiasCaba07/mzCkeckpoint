@@ -30,6 +30,25 @@ public final class SceneClient implements ClientModInitializer {
     private static int shotIdx = -1;
     private static boolean havePrev;
 
+    private static float fovMul = 1F, rollDeg = 0F;
+    private static java.lang.reflect.Field rotField;
+    private static boolean rotLooked;
+
+    /** FOV multiplier of the running scene (1 when none). */
+    public static float fovMul() { return script != null && age >= 0 ? fovMul : 1F; }
+
+    /** Applies the scene's roll to the camera's rotation quaternion. Found by TYPE through reflection (names differ between mappings); if it is not there the roll is simply skipped. */
+    public static void applyRoll(Object camera) {
+        if (script == null || age < 0 || Math.abs(rollDeg) < 0.01F) return;
+        try {
+            if (!rotLooked) {
+                rotLooked = true;
+                for (var f : camera.getClass().getDeclaredFields()) if (f.getType() == org.joml.Quaternionf.class && !java.lang.reflect.Modifier.isStatic(f.getModifiers())) { f.setAccessible(true); rotField = f; break; }
+            }
+            if (rotField != null) ((org.joml.Quaternionf) rotField.get(camera)).rotateZ((float) Math.toRadians(rollDeg));
+        } catch (Throwable ignored) { rotField = null; }
+    }
+
     public static boolean active() { return script != null && age >= 0; }
 
     @Override
@@ -53,7 +72,7 @@ public final class SceneClient implements ClientModInitializer {
         var e = mc.player.getEyePosition(); wx = e.x; wy = e.y; wz = e.z;
     }
 
-    private static void end() { script = null; age = -1; whale = null; havePrev = false; shotIdx = -1; }
+    private static void end() { fovMul = 1F; rollDeg = 0F; script = null; age = -1; whale = null; havePrev = false; shotIdx = -1; }
 
     /** The tick's shot index and local tick for the current time. */
     private static int locate(double t, double[] local) {
@@ -118,6 +137,8 @@ public final class SceneClient implements ClientModInitializer {
             yaw += sh * Math.sin(t * 1.9) * 0.9; pitch += sh * Math.sin(t * 2.7 + 1.0) * 0.6;
             yaw += sh * (Math.sin(t * 6.3) * 0.35 + Math.sin(t * 11.1 + 2.0) * 0.2); pitch += sh * Math.sin(t * 8.7 + 0.5) * 0.3;       // rumble: fast tremor on top of the slow sway
             yaw += k * 0.12 * Math.sin(t * 0.41); pitch += k * 0.08 * Math.sin(t * 0.33 + 1.3);                                           // handheld drift: the camera is never perfectly still
+            fovMul = (float) SceneScript.lerp(s.fov0, s.fov1, u);
+            rollDeg = (float) (SceneScript.lerp(s.roll0, s.roll1, u) + sh * 3.0 * Math.sin(t * 1.1) * k);                       // sway: the horizon rocks with the tremor
             o[0] = yaw; o[1] = Mth.clamp(pitch, -90.0, 90.0); o[2] = cx; o[3] = cy; o[4] = cz;
             return true;
         } catch (Throwable ex) { end(); return false; }

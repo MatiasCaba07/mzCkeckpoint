@@ -17,7 +17,7 @@ public final class SceneScript {
         public int dur;
         public boolean rel, cont, toPlayer, linear;
         public final double[] cam = new double[6], look = new double[6];   // from xyz, to xyz
-        public float fade0, fade1, shake, shake1 = -1F, flash0, flash1;
+        public float fade0, fade1, shake, shake1 = -1F, flash0, flash1, fov0 = 1F, fov1 = 1F, roll0, roll1;
         public Shot(int dur) { this.dur = Math.max(1, dur); }
         public Shot rel() { rel = true; return this; }
         public Shot cont() { cont = true; return this; }
@@ -31,6 +31,10 @@ public final class SceneScript {
         public Shot shake(float a, float b) { shake = a; shake1 = b; return this; }
         /** White flash overlay (lightning, impact): alpha 0..1 ramping across the shot. */
         public Shot flash(float a, float b) { flash0 = a; flash1 = b; return this; }
+        /** Field-of-view multiplier ramping across the shot (1 = normal, below 1 = zoom in, above 1 = wide). */
+        public Shot fov(float a, float b) { fov0 = a; fov1 = b; return this; }
+        /** Camera roll in degrees ramping across the shot (the tilted horizon of a staggering camera). */
+        public Shot roll(float a, float b) { roll0 = a; roll1 = b; return this; }
         public float shakeAt(double u) { return shake1 < 0F ? shake : (float) lerp(shake, shake1, u); }
     }
 
