@@ -28,9 +28,12 @@ public final class RbdSim {
         check(RbdTimeline.aperture(Tier.SHORT, 0f) == 1f && RbdTimeline.headPitch(Tier.SHORT, 0f) == 0f, "la corta no toca los ojos ni la camara");
         java.util.List<ShadowFx.Sprite> list = new java.util.ArrayList<>();
         ShadowFx.hands(list, Tier.SHORT, 640, 360, 1f, 1f, 0f, 0f); check(list.isEmpty(), "sin manos en la corta");
-        ShadowFx.hands(list, Tier.LOOP, 640, 360, 1f, 1f, 0f, 0f); ShadowFx.miasma(list, 640, 360, 1f, 1f); ShadowFx.blood(list, 640, 360, 1f);
+        ShadowFx.hands(list, Tier.LOOP, 640, 360, 1f, 1f, 0f, 0f); ShadowFx.miasma(list, 640, 360, 1f, 1f); ShadowFx.blood(list, 640, 360, 1f, 180f);
         boolean inside = true;
         for (ShadowFx.Sprite s : list) if (s.u() < 0 || s.v() < 0 || s.u() + s.uw() > ShadowFx.SIZE[s.tex()][0] || s.v() + s.vh() > ShadowFx.SIZE[s.tex()][1] || Float.isNaN(s.x() + s.y() + s.w() + s.h()) || s.alpha() < 0 || s.alpha() > 1) inside = false;
+        java.util.List<ShadowFx.Sprite> drops = new java.util.ArrayList<>();
+        ShadowFx.blood(drops, 640, 360, ShadowFx.BURST_S + 0.04f, 0f);
+        check(drops.stream().filter(s -> s.tex() == ShadowFx.BLOOD && s.alpha() == 1f).count() == 110, "toda la salpicadura llega en un instante");
         check(inside && list.size() < 500, "recortes dentro de las texturas (" + list.size() + " piezas)");
         check(RbdTimeline.memoryIndex(Tier.FULL, 0f, 7) == 0 && RbdTimeline.memoryIndex(Tier.LOOP, 0f, 12) == 11, "el bucle recuerda al reves");
         check(RbdTimeline.memoryIndex(Tier.FULL, 99f, 7) == 6 && RbdTimeline.memoryIndex(Tier.LOOP, 99f, 12) == 0, "indices acotados");

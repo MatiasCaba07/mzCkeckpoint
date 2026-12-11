@@ -1,3 +1,7 @@
+## Muerte común: salpicadura de estallido (11-dic-2026)
+La sangre ya no crece sobre la pantalla: llegan 110 gotas de golpe desde fuera de cuadro, estiradas en la dirección
+del impacto. Sin probar en el juego.
+
 ## Return by Death: correcciones tras la prueba en el juego (11-dic-2026)
 - Vuelven los audios originales (`death_sfx`, `death_chime`, `loop_break`) en sus momentos de antes.
 - Manos y miasma rehechos como animación (cuadros en bucle + movimiento en tiempo real).

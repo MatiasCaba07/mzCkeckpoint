@@ -31,8 +31,10 @@ public final class ShadowPreview {
                 scene(g, grey);
                 List<ShadowFx.Sprite> list = new ArrayList<>();
                 if (tier == RbdTimeline.Tier.SHORT) {
-                    fill(g, 0x4A0004, 0.45f * RbdTimeline.smooth(t / 0.55f));
-                    ShadowFx.blood(list, W, H, t);
+                    float bt = t - 0.25f;                                       // a beat of clean scenery before the burst
+                    if (bt >= 0f) fill(g, 0x6A0006, 0.38f * (1f - RbdTimeline.smooth(bt / 0.3f)) + 0.12f);
+                    ShadowFx.blood(list, W, H, bt, 195f);
+                    t = bt;
                 } else {
                     float reach = RbdTimeline.reach(tier, t);
                     ShadowFx.miasma(list, W, H, t, Math.max(grey * 0.35f, reach));

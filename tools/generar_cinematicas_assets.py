@@ -179,32 +179,42 @@ def puffs():
     save("miasma.png", sheet_rgb, sheet_a)
 
 def blood():
-    """Cuatro salpicaduras y una gota que chorrea."""
+    """Salpicaduras de impacto (viajan hacia +x: cola atras, cabeza adelante) y una gota que chorrea."""
     s = 512
     sheet_rgb = np.zeros((s, s * 4, 3)); sheet_a = np.zeros((s, s * 4))
     yy, xx = np.mgrid[0:s, 0:s].astype(float)
     for v in range(4):
         m = Image.new("L", (s, s), 0); d = ImageDraw.Draw(m)
         def dot(x, y, r): d.ellipse([x - r, y - r, x + r, y + r], fill=255)
-        for _ in range(30):
-            ang = rng.uniform(0, 6.283); dist = abs(rng.normal(0, 38))
-            dot(256 + np.cos(ang) * dist, 256 + np.sin(ang) * dist, rng.uniform(22, 54))
-        for _ in range(26):                                              # chorros hacia afuera
-            ang = rng.uniform(0, 6.283); reach = rng.uniform(100, 235); r = rng.uniform(5, 13)
-            for k in range(14):
-                u = k / 13; dot(256 + np.cos(ang) * reach * u, 256 + np.sin(ang) * reach * u, r * (1 - u) + 1.2)
-            dot(256 + np.cos(ang) * reach * 1.03, 256 + np.sin(ang) * reach * 1.03, r * rng.uniform(0.35, 0.8))
-        for _ in range(110):
-            ang = rng.uniform(0, 6.283); dist = rng.uniform(90, 246)
-            dot(256 + np.cos(ang) * dist, 256 + np.sin(ang) * dist, rng.uniform(0.8, 4.5))
-        raw = np.asarray(m.filter(ImageFilter.GaussianBlur(2.2)), float) / 255
+        def streak(x0, y0, x1, y1, r0, r1):
+            for k in range(60):
+                u = k / 59; dot(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, r0 + (r1 - r0) * u ** 1.6)
+        if v < 2:                      # gota grande que llega estirada, con la cabeza gorda y gotitas por delante
+            hx = 340; streak(70, 256, hx, 256, 3, 40 - v * 8)
+            for _ in range(9): dot(hx + rng.uniform(-28, 18), 256 + rng.uniform(-30, 30), rng.uniform(12, 30 - v * 6))
+            for _ in range(11):
+                ang = rng.uniform(-1.0, 1.0); reach = rng.uniform(55, 150); r = rng.uniform(4, 9)
+                streak(hx, 256 + rng.uniform(-18, 18), hx + np.cos(ang) * reach, 256 + np.sin(ang) * reach, r, 1.5)
+                dot(hx + np.cos(ang) * reach * 1.08, 256 + np.sin(ang) * reach * 1.08, r * 0.7)
+            for _ in range(60): dot(rng.uniform(250, 500), 256 + rng.normal(0, 70), rng.uniform(1, 5))
+        elif v == 2:                   # impacto casi redondo con picos cortos
+            for _ in range(14): dot(256 + rng.normal(0, 26), 256 + rng.normal(0, 26), rng.uniform(24, 52))
+            for _ in range(22):
+                ang = rng.uniform(-3.14, 3.14); reach = rng.uniform(75, 150 + 70 * max(0, np.cos(ang)))
+                streak(256, 256, 256 + np.cos(ang) * reach, 256 + np.sin(ang) * reach, rng.uniform(5, 11), 1.5)
+                dot(256 + np.cos(ang) * reach * 1.1, 256 + np.sin(ang) * reach * 1.1, rng.uniform(3, 7))
+        else:                          # rocio: muchas gotas finas alargadas
+            for _ in range(85):
+                x = rng.uniform(40, 440); y = 256 + rng.normal(0, 80); ln = rng.uniform(4, 40); r = rng.uniform(1.8, 8)
+                streak(x, y, x + ln, y + (y - 256) * ln / 420, r * 0.3, r)
+        raw = np.asarray(m.filter(ImageFilter.GaussianBlur(1.6)), float) / 255
         n1, n2, n3 = fbm(s, s, (10, 10)), fbm(s, s, (10, 10)), fbm(s, s, (6, 6))
-        body = np.clip((sample(raw, xx + (n1 - 0.5) * 34, yy + (n2 - 0.5) * 34) - 0.32) * 4, 0, 1)
-        thick = np.asarray(Image.fromarray((body * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9)), float) / 255
-        shine = np.clip(thick - np.roll(thick, 7, axis=0), 0, 1) * body
-        red = 150 - thick * 78 + (n3 - 0.5) * 50 + shine * 190
+        body = np.clip((sample(raw, xx + (n1 - 0.5) * 18, yy + (n2 - 0.5) * 18) - 0.30) * 4, 0, 1)
+        thick = np.asarray(Image.fromarray((body * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(7)), float) / 255
+        shine = np.clip(thick - np.roll(thick, 6, axis=0), 0, 1) * body
+        red = 158 - thick * 80 + (n3 - 0.5) * 50 + shine * 190
         sheet_rgb[:, v * s:(v + 1) * s] = np.dstack([red, 2 + shine * 60, 5 + shine * 55])
-        sheet_a[:, v * s:(v + 1) * s] = body * (0.80 + 0.18 * thick)
+        sheet_a[:, v * s:(v + 1) * s] = body * (0.82 + 0.16 * thick)
     save("blood.png", sheet_rgb, sheet_a)
     w, h = 64, 512
     m = Image.new("L", (w, h), 0); d = ImageDraw.Draw(m)

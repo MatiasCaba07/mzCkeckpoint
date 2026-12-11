@@ -44,7 +44,7 @@ public final class ReviveCinematic {
     private static Phase phase = Phase.INACTIVE;
     private static Tier tier = Tier.SHORT;
     private static Cause cause = Cause.OTHER;
-    private static float fromYaw;
+    private static float fromYaw, bloodFrom;
     private static double clock, phaseStart;
     private static long lastNs;
     private static int beatIdx, respawnWait, settle;
@@ -84,6 +84,8 @@ public final class ReviveCinematic {
             tier = Tier.values()[Math.floorMod(p.tier(), Tier.values().length)];
             cause = Cause.values()[Math.floorMod(p.cause(), Cause.values().length)];
             fromYaw = p.fromYaw();
+            // the burst comes from the attacker's side; otherwise from a different side each time
+            bloodFrom = cause == Cause.MOB ? fromYaw - 90f : (float) (Math.random() * 360.0);
             RestoreDoneClient.clear();
             restored = false;
             clock = 0; phaseStart = 0; lastNs = System.nanoTime();
@@ -302,8 +304,8 @@ public final class ReviveCinematic {
         }
         sprites.clear();
         if (tier == Tier.SHORT) {
-            g.fill(0, 0, w, h, Cine.argb(0.45f * RbdTimeline.smooth(t / 0.55f), 0x4A0004));
-            ShadowFx.blood(sprites, w, h, t);
+            g.fill(0, 0, w, h, Cine.argb(0.38f * (1f - RbdTimeline.smooth(t / 0.3f)) + 0.12f, 0x6A0006));   // flash of the impact
+            ShadowFx.blood(sprites, w, h, t, bloodFrom);
             draw(g);
         } else {
             float reach = RbdTimeline.reach(tier, t);

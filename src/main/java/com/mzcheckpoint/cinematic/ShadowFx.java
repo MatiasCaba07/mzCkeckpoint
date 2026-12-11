@@ -78,28 +78,40 @@ public final class ShadowFx {
     }
 
     // ------------------------------------------------------------ blood
-    /** {x, y (screen fraction), size (screen heights), start (s)} */
-    private static final float[][] SPLATS = {
-            {0.66f, 0.36f, 0.82f, 0.00f}, {0.20f, 0.24f, 0.66f, 0.08f}, {0.40f, 0.66f, 0.74f, 0.15f}, {0.88f, 0.70f, 0.80f, 0.22f},
-            {0.07f, 0.78f, 0.90f, 0.28f}, {0.50f, 0.07f, 0.70f, 0.34f}, {0.93f, 0.12f, 0.72f, 0.39f}, {0.48f, 0.46f, 1.10f, 0.44f}};
+    /** Everything has hit the screen by then. */
+    public static final float BURST_S = 0.07f;
 
-    public static void blood(List<Sprite> out, int w, int h, float t) {
-        for (int i = 0; i < SPLATS.length; i++) {
-            float[] s = SPLATS[i];
-            float k = RbdTimeline.clamp01((t - s[3]) / 0.16f);
+    /**
+     * Something bursts off screen, toward {@code from} (degrees on screen: 0 = right, 90 = below), and the drops hit
+     * the glass in one instant, stretched along their flight. Afterwards the heavy ones run down.
+     */
+    public static void blood(List<Sprite> out, int w, int h, float t, float from) {
+        if (t < 0f) return;
+        double a = Math.toRadians(from);
+        float ox = w / 2f + (float) Math.cos(a) * w * 0.68f, oy = h / 2f + (float) Math.sin(a) * h * 0.80f;
+        float aim = (float) Math.atan2(h / 2f - oy, w / 2f - ox), far = (float) Math.hypot(w, h) * 1.05f;
+        for (int i = 0; i < 110; i++) {
+            boolean big = i < 11, mist = i >= 60;
+            float spread = (hash(i, 21) - 0.5f) * (big ? 1.25f : 1.7f);
+            float dist = far * (big ? 0.22f + 0.52f * hash(i, 22) : 0.12f + 0.88f * hash(i, 22));
+            float px = ox + (float) Math.cos(aim + spread) * dist, py = oy + (float) Math.sin(aim + spread) * dist;
+            float k = (t - BURST_S * 0.7f * dist / far) / 0.035f;
             if (k <= 0f) continue;
-            float grow = 0.55f + 0.45f * (1f - (1f - k) * (1f - k) * (1f - k)) + 0.05f * (t - s[3]);
-            float size = h * s[2] * grow, px = w * s[0], py = h * s[1];
-            // two or three drips run down from the splat
-            for (int d = 0; d < 2 + i % 2; d++) {
-                float run = RbdTimeline.smooth((t - s[3] - 0.12f - 0.07f * d) / 0.85f);
-                if (run <= 0f) continue;
-                float dw = h * (0.030f + 0.022f * hash(i, d + 7)), dh = h * (0.10f + 0.34f * hash(i, d + 11)) * run;
-                float dx = px + (hash(i, d + 3) - 0.5f) * size * 0.30f - dw / 2;
-                out.add(new Sprite(DRIP, 0, 0, 0, dx, py, dw, dh, 0, 0, 64, 440, 1f));
-                out.add(new Sprite(DRIP, 0, 0, 0, dx, py + dh - 0.5f, dw, dw * 72f / 64f, 0, 440, 64, 72, 1f));
+            k = Math.min(1f, k);
+            float size = h * (big ? 0.30f + 0.26f * hash(i, 23) : mist ? 0.04f + 0.09f * hash(i, 23) : 0.10f + 0.15f * hash(i, 23));
+            float stretch = 1f + (dist / far) * (big ? 0.55f : 1.1f);
+            float hit = 1.18f - 0.18f * k;                                   // squashes onto the glass
+            int variant = mist ? 3 : big ? i % 3 : (i % 5 == 0 ? 3 : i % 3);
+            float len = size * stretch * hit, wid = size * hit;
+            if (big && i % 2 == 0) {                                          // heavy ones run down
+                float run = RbdTimeline.smooth((t - 0.14f - 0.03f * i) / 0.8f);
+                if (run > 0f) {
+                    float dw = h * (0.018f + 0.016f * hash(i, 25)), dh = h * (0.07f + 0.22f * hash(i, 26)) * run;
+                    out.add(new Sprite(DRIP, 0, 0, 0, px - dw / 2, py, dw, dh, 0, 0, 64, 440, 1f));
+                    out.add(new Sprite(DRIP, 0, 0, 0, px - dw / 2, py + dh - 0.5f, dw, dw * 72f / 64f, 0, 440, 64, 72, 1f));
+                }
             }
-            out.add(new Sprite(BLOOD, px, py, hash(i, 1) * 6.283f, -size / 2, -size / 2, size, size, (i % 4) * 512, 0, 512, 512, Math.min(1f, k * 2.5f)));
+            out.add(new Sprite(BLOOD, px, py, aim + spread, -len / 2, -wid / 2, len, wid, variant * 512, 0, 512, 512, k));
         }
     }
 }
