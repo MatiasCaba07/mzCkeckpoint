@@ -251,3 +251,6 @@ Ver CAMBIOS.md. Pendiente/limitaciones: la sombra son particulas de humo (no una
 - `EncounterDirector.stepFog` (solo la original, etapas 4–6, no durante la aparición) aplica la densidad con `LifausService.setEventFog`; los clones (fase 2) leen `EncounterDirector.fogNow()` en vez de la constante 0,7. Avisos sonoros: `MIST_MOVE` al empezar ROLLING, `ROAR_FAR` al abrirse el claro (BREAK).
 - Ya existían (de antes, sin cambios): sombra de los clones, pistas de la original (`LeviathanClones.clue`), no dan vida ni recompensa. Las nubes/siluetas de relámpago extra quedan pendientes.
 - Pruebas: `FightSim` 60 OK (ciclo completo, límites, tasa de cambio, más niebla a más avance, visibilidad 10–15,5 bloques). Sin compilar ni ver en el juego.
+
+## Fase 3 — ojo perdido visible
+- Nueva textura `leviathan_wounded.png` (copia de `leviathan_bloody.png` con el ojo del lado -x, 9×9 px en (286..294, 499..507), sustituido por una cuenca sangrante tomando los píxeles de `leviathan_dying.png`; 137 px distintos). `LeviathanRenderer` la usa en `wound == 2` (30 %–8 %). Las texturas originales no se tocaron. Comprobado solo en una vista recortada de la textura, no en el juego.

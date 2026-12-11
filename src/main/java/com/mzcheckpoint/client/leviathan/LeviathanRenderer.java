@@ -85,7 +85,8 @@ public final class LeviathanRenderer extends LivingEntityRenderer<LeviathanEntit
     }
 
     private static final Identifier TEXTURE_BLOODY = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/leviathan_bloody.png"), TEXTURE_DYING = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/leviathan_dying.png");
+    private static final Identifier TEXTURE_WOUNDED = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/leviathan_wounded.png");   // bloody + the lost eye (-x side): phase 3
     private static final Identifier TEXTURE_DAMAGED = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/leviathan_damaged.png");
 
-    @Override public Identifier getTextureLocation(State s) { return s.wound >= 3 ? TEXTURE_DYING : s.wound == 2 ? TEXTURE_BLOODY : s.wound == 1 ? TEXTURE_DAMAGED : TEXTURE; }
+    @Override public Identifier getTextureLocation(State s) { return s.wound >= 3 ? TEXTURE_DYING : s.wound == 2 ? TEXTURE_WOUNDED : s.wound == 1 ? TEXTURE_DAMAGED : TEXTURE; }
 }
