@@ -228,6 +228,6 @@ Ver CAMBIOS.md. Pendiente/limitaciones: la sombra son particulas de humo (no una
 - Sincronización: datos de la entidad `CHARGE`, `BEAM_LEN`, `BEAM_PWR`, `AIM_YAW`, `AIM_PITCH`; el director apaga todo si el ataque se interrumpe (montura, transición, final).
 - Cliente: `LeviathanGlowLayer` (capa emisiva `RenderTypes.eyes`, intensidad = carga) y rayo dibujado en `LeviathanRenderer#submit` con la geometría del rayo de baliza, girada hacia la dirección y movida a la punta.
 - Texturas nuevas `leviathan_glow.png` y `leviathan_glow_one_eye.png` (generadas por `tools/generar_glow_ballena.py` a partir de la textura original, que no se modifica). Sonidos nuevos `whale.horn_charge/horn_beam/horn_impact` (sintetizados por `tools/generar_sonidos_rayo.py`).
-- APIs de render comprobadas con una sonda en CI (javap sobre los jars reales de 1.21.11): `tools/apiprobe` + `.github/workflows/apiprobe.yml` (TEMPORALES, se eliminan al cerrar la etapa).
+- APIs de render comprobadas con una sonda temporal en CI (javap sobre los jars reales de 1.21.11); la sonda ya se eliminó.
 **Hallazgos:** (1) la textura "herida/sangrienta" (30 %) NO cambia los ojos; solo la "moribunda" borra el ojo -x (`head_5`): la pérdida del ojo de la fase 3 hoy no se ve → se resuelve en la etapa de la fase 3. (2) El rayo y el brillo usan el render de eyes/baliza: radios, color y comportamiento con niebla sin verificar en juego.
 **Pendiente de esta etapa:** aparición cinematográfica y el resto del repertorio nuevo (Aullido, Zambullida/Emboscada, Barrido de cola); variante de dos rayos en fase 3.
