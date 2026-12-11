@@ -3,7 +3,7 @@ package com.mzcheckpoint.cinematic;
 /**
  * Every rule and number of the Return by Death cinematic (pure: no Minecraft classes, tested by tools/.../RbdSim).
  *
- *   DEATH     the world stops, goes silent and loses its colour; the shadow reaches in; heartbeats; black
+ *   DEATH     SHORT: blood stains the screen, black. Others: silence, colour drains, the Witch's hands, heartbeats, black
  *   MEMORIES  (FULL / LOOP) dark fragments of the run; in a LOOP they go backwards
  *   VOID      black until the server has restored the checkpoint (at least voidMin)
  *   RETURN    no rewind effect: the restored world is simply there; breath, the head jerks up, control comes back
@@ -17,16 +17,22 @@ public final class RbdTimeline {
 
     public static Tier tier(boolean loop, boolean quiet) { return loop ? Tier.LOOP : quiet ? Tier.FULL : Tier.SHORT; }
 
-    public static float deathS(Tier t)    { return t == Tier.SHORT ? 1.2f : t == Tier.FULL ? 5.0f : 5.6f; }
-    public static float memoriesS(Tier t) { return t == Tier.SHORT ? 0f   : t == Tier.FULL ? 2.6f : 4.2f; }
-    public static float voidMinS(Tier t)  { return t == Tier.SHORT ? 0.9f : t == Tier.FULL ? 0.7f : 0.9f; }
-    public static float returnS(Tier t)   { return t == Tier.SHORT ? 1.6f : t == Tier.FULL ? 2.4f : 2.6f; }
+    // LOOP: death + memories + void = 13.35 s, the length of loop_break.ogg, so it ends as the player reappears.
+    // SHORT: only blood and black; no memories, no return: control comes back as soon as the player is alive.
+    public static float deathS(Tier t)    { return t == Tier.SHORT ? 1.0f : t == Tier.FULL ? 5.0f : 6.4f; }
+    public static float memoriesS(Tier t) { return t == Tier.SHORT ? 0f   : t == Tier.FULL ? 2.6f : 5.9f; }
+    public static float voidMinS(Tier t)  { return t == Tier.SHORT ? 0f   : t == Tier.FULL ? 0.7f : 1.05f; }
+    public static float returnS(Tier t)   { return t == Tier.SHORT ? 0f   : t == Tier.FULL ? 2.4f : 2.6f; }
+    /** SHORT: the respawn is asked a bit before the screen is fully black, so no time is wasted. */
+    public static float respawnAtS(Tier t) { return t == Tier.SHORT ? 0.7f : deathS(t); }
+    /** SHORT: non-blocking fade from black, with the player already in control. */
+    public static final float SHORT_FADE_S = 0.35f;
     public static float totalS(Tier t)    { return deathS(t) + memoriesS(t) + voidMinS(t) + returnS(t); }
     public static int memoryCount(Tier t) { return t == Tier.SHORT ? 0 : t == Tier.FULL ? 7 : 12; }
     /** The client gives up waiting for the restore, and the whole thing, after these. */
     public static final float VOID_MAX_S = 20f, HARD_MAX_S = 45f;
 
-    private static final float[] BEATS_SHORT = {0.50f}, BEATS_FULL = {1.7f, 2.9f, 3.9f}, BEATS_LOOP = {1.5f, 2.5f, 3.4f, 4.2f, 4.8f};
+    private static final float[] BEATS_SHORT = {}, BEATS_FULL = {1.7f, 2.9f, 3.9f}, BEATS_LOOP = {1.5f, 2.7f, 3.8f, 4.7f, 5.5f};
 
     public static float[] beats(Tier t) { return t == Tier.SHORT ? BEATS_SHORT : t == Tier.FULL ? BEATS_FULL : BEATS_LOOP; }
 
@@ -42,15 +48,15 @@ public final class RbdTimeline {
 
     // ------------------------------------------------------------ DEATH (t = seconds since the death)
     /** 0 = full colour, 1 = grey. The first instant is untouched: the world simply stops. */
-    public static float grey(Tier tier, float t) { return tier == Tier.SHORT ? smooth((t - 0.35f) / 0.3f) : smooth((t - 0.45f) / 1.4f); }
+    public static float grey(Tier tier, float t) { return tier == Tier.SHORT ? 0f : smooth((t - 0.45f) / 1.4f); }
     /** 0 = no hand, 1 = fingers closed on the chest. SHORT deaths show no hand at all. */
     public static float reach(Tier tier, float t) {
         if (tier == Tier.SHORT) return 0f;
-        return smooth((t - 1.0f) / (deathS(tier) - 1.6f));
+        return smooth((t - 0.7f) / (deathS(tier) - 2.1f));
     }
     /** Black over the frozen world: hard and early on SHORT, closing at the end otherwise. */
     public static float black(Tier tier, float t) {
-        if (tier == Tier.SHORT) return t >= 0.85f ? 1f : 0f;
+        if (tier == Tier.SHORT) return smooth((t - 0.62f) / 0.33f);
         return smooth((t - (deathS(tier) - 0.55f)) / 0.45f);
     }
 
@@ -70,14 +76,14 @@ public final class RbdTimeline {
     }
 
     // ------------------------------------------------------------ RETURN (r = seconds since the cut to the restored world)
-    /** Eye opening. SHORT is a hard cut (always 1), as in the anime; the others open the eyes. */
-    public static float aperture(Tier tier, float r) { return tier == Tier.SHORT ? 1f : smooth(r / (returnS(tier) * 0.45f)); }
+    /** Eye opening. */
+    public static float aperture(Tier tier, float r) { return returnS(tier) <= 0f ? 1f : smooth(r / (returnS(tier) * 0.45f)); }
     /** Degrees added to the pitch: the head hangs and jerks up. Ends at exactly 0. */
     public static float headPitch(Tier tier, float r) {
-        float amp = tier == Tier.SHORT ? 13f : 22f, dur = tier == Tier.SHORT ? 0.55f : returnS(tier) * 0.75f;
+        float dur = returnS(tier) * 0.75f;
+        if (dur <= 0f) return 0f;
         float u = clamp01(r / dur);
-        if (u >= 1f) return 0f;
-        return amp * (float) (Math.cos(u * Math.PI * 1.5) * (1 - u));
+        return u >= 1f ? 0f : 22f * (float) (Math.cos(u * Math.PI * 1.5) * (1 - u));
     }
-    public static float returnVignette(Tier tier, float r) { return 0.8f * (1f - smooth(r / returnS(tier))); }
+    public static float returnVignette(Tier tier, float r) { return returnS(tier) <= 0f ? 0f : 0.8f * (1f - smooth(r / returnS(tier))); }
 }

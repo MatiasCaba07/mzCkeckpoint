@@ -10,8 +10,9 @@ public final class RbdSim {
     public static void main(String[] a) {
         check(RbdTimeline.tier(true, false) == Tier.LOOP && RbdTimeline.tier(true, true) == Tier.LOOP, "bucle manda");
         check(RbdTimeline.tier(false, true) == Tier.FULL && RbdTimeline.tier(false, false) == Tier.SHORT, "niveles");
-        check(RbdTimeline.totalS(Tier.SHORT) <= 4f, "corta <= 4 s: " + RbdTimeline.totalS(Tier.SHORT));
-        check(RbdTimeline.totalS(Tier.FULL) <= 11f && RbdTimeline.totalS(Tier.LOOP) <= 14f, "largas acotadas");
+        check(RbdTimeline.totalS(Tier.SHORT) <= 1.01f, "corta ~1 s y sin regreso bloqueado: " + RbdTimeline.totalS(Tier.SHORT));
+        check(Math.abs(RbdTimeline.deathS(Tier.LOOP) + RbdTimeline.memoriesS(Tier.LOOP) + RbdTimeline.voidMinS(Tier.LOOP) - 13.35f) < 0.06f, "el bucle dura lo que loop_break");
+        check(RbdTimeline.totalS(Tier.FULL) <= 11f && RbdTimeline.totalS(Tier.LOOP) <= 16f, "largas acotadas");
         for (Tier t : Tier.values()) {
             check(RbdTimeline.totalS(t) + RbdTimeline.VOID_MAX_S < RbdTimeline.HARD_MAX_S, t + ": hay margen antes del limite duro");
             for (float b : RbdTimeline.beats(t)) check(b > 0 && b < RbdTimeline.deathS(t), t + ": latido dentro de la muerte");
@@ -24,7 +25,13 @@ public final class RbdSim {
             check(worst < 2f, t + ": sin saltos de camara (" + worst + ")");
         }
         check(RbdTimeline.reach(Tier.SHORT, 1.0f) == 0f, "la corta no muestra manos");
-        check(RbdTimeline.aperture(Tier.SHORT, 0f) == 1f, "la corta vuelve con corte seco");
+        check(RbdTimeline.aperture(Tier.SHORT, 0f) == 1f && RbdTimeline.headPitch(Tier.SHORT, 0f) == 0f, "la corta no toca los ojos ni la camara");
+        java.util.List<ShadowFx.Sprite> list = new java.util.ArrayList<>();
+        ShadowFx.hands(list, Tier.SHORT, 640, 360, 1f, 1f, 0f, 0f); check(list.isEmpty(), "sin manos en la corta");
+        ShadowFx.hands(list, Tier.LOOP, 640, 360, 1f, 1f, 0f, 0f); ShadowFx.miasma(list, 640, 360, 1f, 1f); ShadowFx.blood(list, 640, 360, 1f);
+        boolean inside = true;
+        for (ShadowFx.Sprite s : list) if (s.u() < 0 || s.v() < 0 || s.u() + s.uw() > ShadowFx.SIZE[s.tex()][0] || s.v() + s.vh() > ShadowFx.SIZE[s.tex()][1] || Float.isNaN(s.x() + s.y() + s.w() + s.h()) || s.alpha() < 0 || s.alpha() > 1) inside = false;
+        check(inside && list.size() < 500, "recortes dentro de las texturas (" + list.size() + " piezas)");
         check(RbdTimeline.memoryIndex(Tier.FULL, 0f, 7) == 0 && RbdTimeline.memoryIndex(Tier.LOOP, 0f, 12) == 11, "el bucle recuerda al reves");
         check(RbdTimeline.memoryIndex(Tier.FULL, 99f, 7) == 6 && RbdTimeline.memoryIndex(Tier.LOOP, 99f, 12) == 0, "indices acotados");
         check(RbdTimeline.memoryIndex(Tier.FULL, 1f, 0) == -1 && RbdTimeline.memoryAlpha(Tier.FULL, 1f, 0) == 0f, "sin capturas no hay recuerdos");

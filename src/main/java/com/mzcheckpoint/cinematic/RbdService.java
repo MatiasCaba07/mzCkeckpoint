@@ -31,7 +31,8 @@ public final class RbdService implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(RbdAckPayload.TYPE, RbdAckPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(RbdAckPayload.TYPE, (payload, context) -> {
             UUID id = context.player().getUUID();
-            context.server().execute(() -> shield.remove(id));
+            // one more second: the restored entities arrive a few ticks after the player
+            context.server().execute(() -> shield.computeIfPresent(id, (k, v) -> (long) context.server().getTickCount() + 20L));
         });
         ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> shield.remove(h.getPlayer().getUUID()));
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> shield.clear());

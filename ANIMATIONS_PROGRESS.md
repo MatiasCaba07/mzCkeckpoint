@@ -2,7 +2,7 @@
 
 | Secuencia | Código | Compila (CI) | Pruebas de lógica | Visto en el juego |
 |---|---|---|---|---|
-| Return by Death (3 niveles) | listo | sí | RbdSim 36/0 | **no** |
+| Return by Death (3 niveles) | listo, corregido 11-dic | sí | RbdSim 38/0 | versión anterior; falta la nueva |
 | Entrada al Jardín | listo | sí | GardenIntroSim 34/0 | **no** |
 | Salida del Jardín | listo | sí | GardenIntroSim (grúa, blanco, ojos) | **no** |
 

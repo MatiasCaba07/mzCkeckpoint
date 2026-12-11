@@ -1,3 +1,9 @@
+## Return by Death: correcciones tras la prueba en el juego (11-dic-2026)
+- Vuelven los audios originales (`death_sfx`, `death_chime`, `loop_break`) en sus momentos de antes.
+- Manos y miasma rehechos como animación (cuadros en bucle + movimiento en tiempo real).
+- Muerte común: sangre, negro y control inmediato al reaparecer (sin gris, sin parpadeo, sin cámara forzada).
+- Retirados los sonidos sintetizados que los reemplazaban (`hand`, `loop`, `memory`, `comeback`).
+
 # Integración con el terreno (2026-12-10)
 
 Causas encontradas: no se quitaba nada por encima de las plantillas (árboles y montañas las atravesaban); cada construcción tomaba la altura media del suelo, que desplazaba su agua; el relleno bajo el terreno se limitaba a 14 bloques (montañas huecas) y las bases altas no tenían ladera (cortes rectos); los árboles de chunks vecinos caían sobre lo ya colocado.

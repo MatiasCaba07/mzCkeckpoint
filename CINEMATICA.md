@@ -7,14 +7,19 @@ El servidor avisa al morir (solo si hay checkpoint y el mundo no es extremo). La
 
 | Nivel | Cuándo | Duración aprox. |
 |---|---|---|
-| Corto | cualquier muerte | 3,7 s + restauración |
+| Corto | cualquier muerte | ~1 s, control apenas reaparecés |
 | Completo | tras 5 min sin morir (y la primera muerte) | 10,7 s |
-| Bucle | 10 muertes en 3 min | 13,3 s |
+| Bucle | 10 muertes en 3 min | 16 s |
 
-Fases: muerte (silencio, color que se va, mano de sombra y latidos; el corto solo un latido) → recuerdos oscuros
+**Audio original del mod:** corto `death_sfx` al reaparecer; completo `death_chime` al reaparecer; bucle `loop_break`
+durante la animación y `death_chime` al reaparecer.
+
+Corto: la pantalla se mancha de sangre, negro y reaparición (fundido de 0,35 s que no bloquea).
+Completo y bucle: silencio, color que se va, miasma y manos de la Bruja (3 o 7 brazos animados) → recuerdos oscuros
 (en bucle, al revés) → negro hasta que el servidor restaura → regreso sin rebobinado. La causa cambia el inicio:
-caída, ahogo, fuego o enemigo (la mano entra desde su lado). El respawn es automático. ESC salta.
+caída, ahogo, fuego o enemigo (las manos entran desde su lado). El respawn es automático. ESC salta.
 Protección de daño mientras dura (con límite de tiempo). Con Respawn Recap instalado, su repetición se cierra.
+La disposición en pantalla está en `cinematic/ShadowFx`; vista previa sin juego: `tools/.../ShadowPreview`.
 
 ## Entrada al Jardín
 Sala del Colgante → silencio y polvo suspendido → colgante → desmayo → negro y tintineo de taza → ojos sobre el

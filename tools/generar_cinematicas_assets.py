@@ -37,31 +37,10 @@ def heartbeat():
         i = int(at * SR); x[i:i + len(s)] += g * s
     return x
 
-def hand():            # masa de sombra que se acerca: graves que baten + susurro sin palabras
-    d = 3.4; k = t(d)
-    drone = sine(41, d) + sine(43.4, d) + 0.5 * sine(61.7, d) + 0.35 * sine(87.9, d)
-    breath = hp(lp(noise(d), 2600), 900) * (0.5 + 0.5 * np.sin(2 * np.pi * (3.1 * k + 0.7 * k * k))) ** 3
-    return env(reverb(env((drone * 0.28 + breath * 0.55) * (k / d) ** 1.4, 0.4, 0.12), 1.0), 0.05, 0.5)
-
-def memory():          # un recuerdo que pasa
-    d = 0.55; k = t(d)
-    s = hp(lp(noise(d), 4200), 500) * np.sin(np.pi * k / d) ** 3 + 0.2 * sine(523.3, d) * np.exp(-k * 7)
-    return reverb(s, 0.7, 0.5)
-
 def gasp():            # bocanada de aire
     d = 0.75; k = t(d)
     s = hp(lp(noise(d), 3200), 700) * (np.clip(k / 0.42, 0, 1) ** 2) * np.exp(-np.clip(k - 0.45, 0, None) * 14)
     return env(s + 0.25 * lp(hp(noise(d), 300), 900) * np.sin(np.pi * k / d) ** 2, 0.02, 0.2)
-
-def comeback():        # el mundo vuelve de golpe
-    d = 1.8; k = t(d)
-    air = hp(lp(noise(d), 5000), 250) * np.exp(-k * 2.4)
-    return env(air + thump(48, d) * 0.9, 0.004, 0.6)
-
-def loop():            # el punto de regreso retrocede
-    d = 3.8; k = t(d)
-    s = sum(np.sin(2 * np.pi * f * k * (1 - 0.045 * k)) for f in (110, 116.5, 164.8, 233.1)) * 0.25
-    return env(reverb(s + 0.2 * lp(noise(d), 700) * (k / d), 1.4, 0.45), 0.9, 1.4)
 
 def invite():          # campanas lentas de cristal
     x = np.zeros(int(3.0 * SR))
@@ -97,7 +76,7 @@ def drip():            # gota en la sala de piedra
     s = np.sin(2 * np.pi * (900 * k + 2600 * k * k)) * np.exp(-k * 22)
     return reverb(np.pad(s, (0, int(0.1 * SR))), 2.4, 0.55)
 
-SOUNDS = {"heartbeat": heartbeat, "hand": hand, "memory": memory, "gasp": gasp, "comeback": comeback, "loop": loop,
+SOUNDS = {"heartbeat": heartbeat, "gasp": gasp,
           "invite": invite, "clink": clink, "wind": wind, "bloom": bloom, "close": close, "drip": drip}
 
 def write_ogg(name, x):
@@ -106,50 +85,152 @@ def write_ogg(name, x):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
                     "-c:a", "libvorbis", "-q:a", "4", "-bitexact", out], input=x.astype("<f4").tobytes(), check=True)
 
-def smoke(w, h, cell):
-    a = rng.uniform(0, 1, (h // cell + 2, w // cell + 2))
-    return np.asarray(Image.fromarray((a * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), float) / 255
+def tile_noise(w, h, cells):
+    """Ruido de valores que se repite sin costura en ambos ejes."""
+    cx, cy = cells
+    g = rng.uniform(0, 1, (cy, cx))
+    x = np.arange(w) * cx / w; y = np.arange(h) * cy / h
+    x0 = x.astype(int); y0 = y.astype(int); fx = x - x0; fy = y - y0
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy)
+    a = g[y0 % cy][:, x0 % cx]; b = g[y0 % cy][:, (x0 + 1) % cx]; c = g[(y0 + 1) % cy][:, x0 % cx]; d = g[(y0 + 1) % cy][:, (x0 + 1) % cx]
+    return (a + (b - a) * fx) * (1 - fy[:, None]) + (c + (d - c) * fx) * fy[:, None]
 
-def hand_png():        # brazo de sombra apuntando hacia arriba; nace en el borde inferior
-    w, h = 256, 512
+def fbm(w, h, cells):
+    cx, cy = cells
+    return sum(tile_noise(w, h, (cx << i, cy << i)) * 0.5 ** i for i in range(4)) / 1.875
+
+def sample(a, x, y):
+    h, w = a.shape
+    x = np.clip(x, 0, w - 1.001); y = np.clip(y, 0, h - 1.001)
+    x0 = x.astype(int); y0 = y.astype(int); fx = x - x0; fy = y - y0
+    return (a[y0, x0] * (1 - fx) + a[y0, x0 + 1] * fx) * (1 - fy) + (a[y0 + 1, x0] * (1 - fx) + a[y0 + 1, x0 + 1] * fx) * fy
+
+def save(name, rgb, alpha):
+    Image.fromarray(np.dstack([rgb, alpha * 255]).clip(0, 255).astype(np.uint8), "RGBA").save(
+        os.path.join(ROOT, "textures", "cinematic", name), optimize=True)
+
+HAND_FW, HAND_FH, HAND_COLS, HAND_ROWS = 256, 640, 6, 4
+
+def hand_flipbook():
+    """24 cuadros en bucle: brazo de sombra que ondula, dedos largos que se cierran y humo que se desprende."""
+    w, h, n = HAND_FW, HAND_FH, HAND_COLS * HAND_ROWS
+    warp_x, warp_y = fbm(w, h, (4, 8)), fbm(w, h, (4, 8))
+    wisp, veins = fbm(w, h, (5, 9)), fbm(w, h, (9, 14))
+    yy, xx = np.mgrid[0:h, 0:w].astype(float)
+    sheet_rgb = np.zeros((h * HAND_ROWS, w * HAND_COLS, 3)); sheet_a = np.zeros((h * HAND_ROWS, w * HAND_COLS))
+    for f in range(n):
+        ph = f / n; a = 2 * np.pi * ph
+        m = Image.new("L", (w * 2, h * 2), 0); d = ImageDraw.Draw(m)
+        def chain(pts, r0, r1):
+            for i in range(len(pts) - 1):
+                for k in range(8):
+                    u = (i + k / 8) / (len(pts) - 1)
+                    p = pts[i] + (pts[i + 1] - pts[i]) * (k / 8); r = (r0 + (r1 - r0) * u ** 0.8) * 2
+                    d.ellipse([p[0] * 2 - r, p[1] * 2 - r, p[0] * 2 + r, p[1] * 2 + r], fill=255)
+        def spine(u):          # brazo: de abajo (u=0) a la muneca (u=1)
+            return np.array([128 + 26 * np.sin(a + u * 5.2) * (1 - u * 0.5), 690 - 420 * u])
+        arm = [spine(i / 30) for i in range(31)]
+        chain(arm, 34, 15)
+        wrist = arm[-1]; palm = wrist + np.array([0, -30.0])
+        chain([wrist, palm], 16, 25)
+        for k, (off, ang, length) in enumerate(((-18, -34, 128), (-8, -13, 168), (5, 3, 180), (17, 19, 160), (24, 66, 98))):
+            curl = 0.5 - 0.5 * np.cos(a + k * 0.7)                       # los dedos se cierran en ola
+            heading = np.radians(ang - 90); p = palm + np.array([off, -6.0 if k < 4 else 14.0]); pts = [p]
+            for j in range(1, 13):
+                bend = (-1 if off < 0 else 1 if off > 8 else -0.4) * (curl * 1.5) * (j / 12) ** 1.5
+                bend *= -1 if k < 4 else 1
+                th = heading + bend + 0.12 * np.sin(a * 2 + k + j * 0.5)
+                p = p + np.array([np.cos(th), np.sin(th)]) * (length / 12); pts.append(p)
+            chain(pts, 9.5, 1.4)
+        mask = np.asarray(m.resize((w, h), Image.LANCZOS), float) / 255
+        soft = np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(11)), float) / 255
+        drift = ph * h                                                   # el ruido baja una vuelta completa por bucle
+        iy = ((np.arange(h) - int(round(drift))) % h)
+        nx, ny, nw = warp_x[iy], warp_y[iy], wisp[iy]
+        body = sample(mask, xx + (nx - 0.5) * 17, yy + (ny - 0.5) * 17)
+        glow = sample(soft, xx + (ny - 0.5) * 52, yy + (nx - 0.5) * 70 - 14)
+        smoke = np.clip(glow * 3.2 * np.clip((nw - 0.36) * 3.2, 0, 1), 0, 0.95)
+        alpha = np.clip(body * 1.25 + smoke * (1 - body), 0, 1)
+        fade = np.clip((h - yy) / 110, 0, 1); alpha *= fade
+        rim = np.clip(glow * 2.3 - body * 1.5, 0, 1)
+        alpha = np.clip(alpha + rim * 0.55 * (1 - body), 0, 1) * fade ** 0.3
+        vein = np.clip(1 - np.abs(veins[iy] - 0.5) * 16, 0, 1) * body
+        lit = rim * (1 - np.clip(body * 1.3, 0, 1))
+        rgb = np.dstack([2 + lit * 118 + vein * 20, 0 + lit * 14, 4 + lit * 196 + vein * 34])
+        r, c = divmod(f, HAND_COLS)
+        sheet_rgb[r * h:(r + 1) * h, c * w:(c + 1) * w] = rgb; sheet_a[r * h:(r + 1) * h, c * w:(c + 1) * w] = alpha
+    save("shadow_hand.png", sheet_rgb, sheet_a)
+
+def puffs():
+    """Cuatro volutas de miasma (se rotan, mueven y superponen en tiempo real)."""
+    s = 256
+    sheet_rgb = np.zeros((s, s * 4, 3)); sheet_a = np.zeros((s, s * 4))
+    yy, xx = np.mgrid[0:s, 0:s].astype(float)
+    for v in range(4):
+        n1, n2, n3 = fbm(s, s, (4, 4)), fbm(s, s, (4, 4)), fbm(s, s, (7, 7))
+        wx = xx + (n1 - 0.5) * 150; wy = yy + (n2 - 0.5) * 150
+        r = np.hypot(wx - s / 2, wy - s / 2) / (s * 0.42)
+        edge = np.clip((np.hypot(xx - s / 2, yy - s / 2) / (s / 2) - 0.72) / 0.28, 0, 1)
+        detail = np.clip((sample(n3, wx % s, wy % s) - 0.28) * 2.1, 0, 1)
+        alpha = np.clip(1 - r, 0, 1) ** 0.8 * (0.25 + 0.75 * detail) * (1 - edge) * 1.25
+        light = np.clip(1 - np.abs(alpha - 0.28) * 4, 0, 1) * detail
+        sheet_rgb[:, v * s:(v + 1) * s] = np.dstack([6 + light * 74, 1 + light * 8, 11 + light * 122])
+        sheet_a[:, v * s:(v + 1) * s] = np.clip(alpha, 0, 1)
+    save("miasma.png", sheet_rgb, sheet_a)
+
+def blood():
+    """Cuatro salpicaduras y una gota que chorrea."""
+    s = 512
+    sheet_rgb = np.zeros((s, s * 4, 3)); sheet_a = np.zeros((s, s * 4))
+    yy, xx = np.mgrid[0:s, 0:s].astype(float)
+    for v in range(4):
+        m = Image.new("L", (s, s), 0); d = ImageDraw.Draw(m)
+        def dot(x, y, r): d.ellipse([x - r, y - r, x + r, y + r], fill=255)
+        for _ in range(30):
+            ang = rng.uniform(0, 6.283); dist = abs(rng.normal(0, 38))
+            dot(256 + np.cos(ang) * dist, 256 + np.sin(ang) * dist, rng.uniform(22, 54))
+        for _ in range(26):                                              # chorros hacia afuera
+            ang = rng.uniform(0, 6.283); reach = rng.uniform(100, 235); r = rng.uniform(5, 13)
+            for k in range(14):
+                u = k / 13; dot(256 + np.cos(ang) * reach * u, 256 + np.sin(ang) * reach * u, r * (1 - u) + 1.2)
+            dot(256 + np.cos(ang) * reach * 1.03, 256 + np.sin(ang) * reach * 1.03, r * rng.uniform(0.35, 0.8))
+        for _ in range(110):
+            ang = rng.uniform(0, 6.283); dist = rng.uniform(90, 246)
+            dot(256 + np.cos(ang) * dist, 256 + np.sin(ang) * dist, rng.uniform(0.8, 4.5))
+        raw = np.asarray(m.filter(ImageFilter.GaussianBlur(2.2)), float) / 255
+        n1, n2, n3 = fbm(s, s, (10, 10)), fbm(s, s, (10, 10)), fbm(s, s, (6, 6))
+        body = np.clip((sample(raw, xx + (n1 - 0.5) * 34, yy + (n2 - 0.5) * 34) - 0.32) * 4, 0, 1)
+        thick = np.asarray(Image.fromarray((body * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9)), float) / 255
+        shine = np.clip(thick - np.roll(thick, 7, axis=0), 0, 1) * body
+        red = 150 - thick * 78 + (n3 - 0.5) * 50 + shine * 190
+        sheet_rgb[:, v * s:(v + 1) * s] = np.dstack([red, 2 + shine * 60, 5 + shine * 55])
+        sheet_a[:, v * s:(v + 1) * s] = body * (0.80 + 0.18 * thick)
+    save("blood.png", sheet_rgb, sheet_a)
+    w, h = 64, 512
     m = Image.new("L", (w, h), 0); d = ImageDraw.Draw(m)
-    def taper(p0, p1, r0, r1, bend):
-        for i in range(90):
-            u = i / 89; x = p0[0] + (p1[0] - p0[0]) * u + np.sin(np.pi * u) * bend; y = p0[1] + (p1[1] - p0[1]) * u
-            r = r0 + (r1 - r0) * u; d.ellipse([x - r, y - r, x + r, y + r], fill=255)
-    taper((128, 540), (124, 250), 46, 27, -22)
-    d.ellipse([92, 196, 160, 282], fill=255)
-    for base, tip, bend in (((100, 220), (52, 92), -16), ((112, 205), (98, 34), -8), ((130, 202), (140, 20), 7),
-                            ((147, 210), (186, 58), 15), ((152, 256), (222, 188), 6)):
-        taper(base, tip, 12.5, 2.2, bend)
-    solid = np.asarray(m.filter(ImageFilter.GaussianBlur(1.6)), float) / 255
-    halo = np.asarray(m.filter(ImageFilter.GaussianBlur(15)), float) / 255
-    n = smoke(w, h, 14) * 0.65 + smoke(w, h, 5) * 0.35
-    alpha = np.clip(solid * (0.86 + 0.14 * n) + halo * n * 0.9, 0, 1)
-    rgb = np.zeros((h, w, 3)); edge = np.clip(halo - solid, 0, 1)
-    rgb[..., 0] = 6 + edge * 90; rgb[..., 1] = 2 + edge * 8; rgb[..., 2] = 12 + edge * 150
-    Image.fromarray(np.dstack([rgb, alpha * 255]).clip(0, 255).astype(np.uint8), "RGBA").save(os.path.join(ROOT, "textures", "cinematic", "shadow_hand.png"))
-
-def miasma_png():
-    w, h = 512, 288
-    yy, xx = np.mgrid[0:h, 0:w]
-    r = np.hypot((xx - w / 2) / (w / 2), (yy - h / 2) / (h / 2))
-    n = smoke(w, h, 48) * 0.55 + smoke(w, h, 18) * 0.3 + smoke(w, h, 7) * 0.15
-    alpha = np.clip((r - 0.35 + (n - 0.5) * 1.1) * 1.5, 0, 1)
-    glow = np.clip(1 - np.abs(alpha - 0.45) * 2.4, 0, 1) * n
-    rgb = np.dstack([8 + glow * 80, 2 + glow * 6, 14 + glow * 128])
-    Image.fromarray(np.dstack([rgb, alpha * 255]).clip(0, 255).astype(np.uint8), "RGBA").save(os.path.join(ROOT, "textures", "cinematic", "miasma.png"))
+    for y in range(0, h - 40, 2):
+        u = y / (h - 40); r = 7 + 6 * (1 - u) ** 3 + 2.2 * np.sin(u * 19) * (1 - u) + (4 if u < 0.04 else 0)
+        d.ellipse([32 - r, y - r, 32 + r, y + r], fill=255)
+    d.ellipse([18, h - 58, 46, h - 22], fill=255)
+    a = np.asarray(m.filter(ImageFilter.GaussianBlur(1.4)), float) / 255
+    shine = np.clip(a - np.roll(a, 5, axis=1), 0, 1) * a
+    save("drip.png", np.dstack([96 + shine * 150, shine * 40, 4 + shine * 35]), a * 0.93)
 
 if __name__ == "__main__":
     for n, f in SOUNDS.items(): write_ogg(n, f())
-    hand_png(); miasma_png()
+    hand_flipbook(); puffs(); blood()
     p = os.path.join(ROOT, "sounds.json")
     with open(p, encoding="utf-8") as fh: text = fh.read().rstrip()
     have = json.loads(text)
+    stale = [k for k in have if k.startswith("cine.") and k[5:] not in SOUNDS]
+    if stale:
+        text = "\n".join(l for l in text.split("\n") if not any('"%s"' % k in l for k in stale))
+        text = text.replace(",\n}", "\n}"); have = json.loads(text)
     add = [n for n in SOUNDS if "cine." + n not in have]
     if add:            # solo agrega al final: no reordena ni reformatea lo existente
         extra = ",\n".join('  "cine.%s": {"sounds": ["mzcheckpoint:cine/%s"]}' % (n, n) for n in add)
         text = text[:-1].rstrip() + ",\n" + extra + "\n}\n"
+    if add or stale:
         json.loads(text)
         with open(p, "w", encoding="utf-8") as fh: fh.write(text)
     print("ok", len(SOUNDS), "sonidos")

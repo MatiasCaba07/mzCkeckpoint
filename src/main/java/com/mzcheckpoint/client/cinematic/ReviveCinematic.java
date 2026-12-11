@@ -10,6 +10,7 @@ import com.mzcheckpoint.cinematic.RbdPayload;
 import com.mzcheckpoint.cinematic.RbdTimeline;
 import com.mzcheckpoint.cinematic.RbdTimeline.Cause;
 import com.mzcheckpoint.cinematic.RbdTimeline.Tier;
+import com.mzcheckpoint.cinematic.ShadowFx;
 import com.mzcheckpoint.client.MemoryFrameRecorder;
 import com.mzcheckpoint.client.RestoreDoneClient;
 
@@ -20,6 +21,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
@@ -34,9 +36,10 @@ public final class ReviveCinematic {
 
     private enum Phase { INACTIVE, DEATH, MEMORIES, VOID, RETURN }
 
-    private static final Identifier HAND = Cine.id("textures/cinematic/shadow_hand.png");
-    private static final Identifier MIASMA = Cine.id("textures/cinematic/miasma.png");
-    private static final int FRAME_W = 480;
+    /** By ShadowFx texture id. */
+    private static final Identifier[] FX = {Cine.id("textures/cinematic/shadow_hand.png"), Cine.id("textures/cinematic/miasma.png"),
+            Cine.id("textures/cinematic/blood.png"), Cine.id("textures/cinematic/drip.png")};
+    private static final List<ShadowFx.Sprite> sprites = new ArrayList<>();
 
     private static Phase phase = Phase.INACTIVE;
     private static Tier tier = Tier.SHORT;
@@ -44,14 +47,16 @@ public final class ReviveCinematic {
     private static float fromYaw;
     private static double clock, phaseStart;
     private static long lastNs;
-    private static int beatIdx, memorySounded, respawnWait, settle;
+    private static int beatIdx, respawnWait, settle;
     private static boolean restored, savedHide;
     private static float frozenYaw, frozenPitch;
     private static boolean frozenView;
 
     /** frames.get(0) = the instant of death in colour, get(1) = the same in grey; then the memories, oldest first. */
     private static final List<Identifier> frames = new ArrayList<>();
-    private static int frameH, memories;
+    private static int frameW = 480, frameH, memories;
+    private static long fadeFromNs;
+    private static SimpleSoundInstance loopSound;
 
     private static boolean deferredStopPlayback, deferredSoundStop;
 
@@ -82,14 +87,15 @@ public final class ReviveCinematic {
             RestoreDoneClient.clear();
             restored = false;
             clock = 0; phaseStart = 0; lastNs = System.nanoTime();
-            beatIdx = 0; memorySounded = -1; respawnWait = 0; settle = 0;
+            beatIdx = 0; respawnWait = 0; settle = 0;
             frozenView = false;
             savedHide = mc.options.hideGui;
             phase = Phase.DEATH;
+            fadeFromNs = 0; loopSound = null;
             buildFrames(mc);
             mc.options.hideGui = true;
-            mc.getSoundManager().stop();                                   // the world goes silent
-            if (tier != Tier.SHORT) Cine.play(mc, "hand", 0.9f, tier == Tier.LOOP ? 0.84f : 1.0f);
+            if (tier != Tier.SHORT) mc.getSoundManager().stop();           // the world goes silent
+            if (tier == Tier.LOOP) loopSound = Cine.own(mc, "loop_break");
         } catch (Throwable t) {
             t.printStackTrace();
             release(mc, false);
@@ -103,6 +109,8 @@ public final class ReviveCinematic {
         if (phase == Phase.INACTIVE) return;
         phase = Phase.INACTIVE;
         frozenView = false;
+        if (!completed && loopSound != null) mc.getSoundManager().stop(loopSound);     // skipped: cut the long sound
+        loopSound = null;
         try {
             mc.options.hideGui = savedHide;
             freeFrames(mc);
@@ -125,10 +133,11 @@ public final class ReviveCinematic {
         int count = MemoryFrameRecorder.frameCount();
         if (count == 0) return;
         try {
-            addFrame(mc, 0, 0f, 1f);
-            addFrame(mc, 0, 1f, 0.8f);
+            if (tier == Tier.SHORT) { addFrame(mc, 0, 0f, 1f, 1280); return; }
+            addFrame(mc, 0, 0f, 1f, 480);
+            addFrame(mc, 0, 1f, 0.8f, 480);
             int n = Math.min(RbdTimeline.memoryCount(tier), count);
-            for (int i = n - 1; i >= 0; i--) addFrame(mc, (int) ((long) i * (count - 1) / Math.max(1, n - 1)), 0.75f, 0.7f);
+            for (int i = n - 1; i >= 0; i--) addFrame(mc, (int) ((long) i * (count - 1) / Math.max(1, n - 1)), 0.75f, 0.7f, 480);
             memories = n;
         } catch (Throwable t) {
             System.err.println("[ZeroCheckpoint] imagenes de la muerte: " + t);
@@ -136,13 +145,14 @@ public final class ReviveCinematic {
     }
 
     /** One captured frame, desaturated and darkened once on the CPU, as a texture. */
-    private static void addFrame(Minecraft mc, int newestIndex, float grey, float light) {
+    private static void addFrame(Minecraft mc, int newestIndex, float grey, float light, int maxW) {
         try (NativeImage src = MemoryFrameRecorder.copyNewestFirst(newestIndex)) {
             if (src == null) return;
-            frameH = Math.max(2, FRAME_W * src.getHeight() / src.getWidth());
-            NativeImage img = new NativeImage(FRAME_W, frameH, false);
-            for (int y = 0; y < frameH; y++) for (int x = 0; x < FRAME_W; x++) {
-                int c = src.getPixel(x * src.getWidth() / FRAME_W, y * src.getHeight() / frameH);
+            frameW = Math.min(maxW, src.getWidth());
+            frameH = Math.max(2, frameW * src.getHeight() / src.getWidth());
+            NativeImage img = new NativeImage(frameW, frameH, false);
+            for (int y = 0; y < frameH; y++) for (int x = 0; x < frameW; x++) {
+                int c = src.getPixel(x * src.getWidth() / frameW, y * src.getHeight() / frameH);
                 int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
                 int l = (r * 77 + g * 150 + b * 29) >> 8;
                 r = (int) ((r + (l - r) * grey) * light);
@@ -196,30 +206,32 @@ public final class ReviveCinematic {
             switch (phase) {
                 case DEATH -> {
                     float[] beats = RbdTimeline.beats(tier);
-                    if (beatIdx < beats.length && t >= beats[beatIdx]) { Cine.play(mc, "heartbeat", 1.0f, 1.0f - 0.03f * beatIdx); beatIdx++; }
+                    if (beatIdx < beats.length && t >= beats[beatIdx]) { Cine.play(mc, "heartbeat", tier == Tier.LOOP ? 0.45f : 0.8f, 1.0f - 0.03f * beatIdx); beatIdx++; }
+                    if (t >= RbdTimeline.respawnAtS(tier)) askRespawn(mc);
                     if (t >= RbdTimeline.deathS(tier)) {
-                        askRespawn(mc);
-                        if (tier == Tier.LOOP) Cine.play(mc, "loop", 0.9f, 1.0f);
                         next(RbdTimeline.memoriesS(tier) > 0 ? Phase.MEMORIES : Phase.VOID);
                     }
                 }
                 case MEMORIES -> {
                     askRespawn(mc);
-                    int i = RbdTimeline.memoryIndex(tier, t, memories);
-                    if (i >= 0 && i != memorySounded) { memorySounded = i; Cine.play(mc, "memory", 0.5f, tier == Tier.LOOP ? 0.8f : 1.0f); }
                     if (t >= RbdTimeline.memoriesS(tier)) next(Phase.VOID);
                 }
                 case VOID -> {
                     askRespawn(mc);
                     if (t > RbdTimeline.VOID_MAX_S) { release(mc, false); return; }
-                    boolean back = restored && !mc.player.isDeadOrDying() && mc.level.hasChunkAt(mc.player.blockPosition());
+                    // SHORT does not wait for the whole restore: control as soon as the player is alive again
+                    boolean back = (restored || tier == Tier.SHORT) && !mc.player.isDeadOrDying() && mc.level.hasChunkAt(mc.player.blockPosition());
                     settle = back ? settle + 1 : 0;
+                    if (tier == Tier.SHORT) {
+                        if (settle >= 4) { release(mc, true); fadeFromNs = System.nanoTime(); Cine.own(mc, "death_sfx"); }
+                        return;
+                    }
                     if (t >= RbdTimeline.voidMinS(tier) && settle >= 10) {
                         frozenYaw = mc.player.getYRot(); frozenPitch = mc.player.getXRot(); frozenView = true;
                         freeFrames(mc);
                         next(Phase.RETURN);
-                        Cine.play(mc, "comeback", 0.9f, 1.0f);
-                        Cine.play(mc, "gasp", 1.0f, 1.0f);
+                        Cine.own(mc, "death_chime");
+                        Cine.play(mc, "gasp", 0.5f, 1.0f);
                     }
                 }
                 case RETURN -> { if (t >= RbdTimeline.returnS(tier)) release(mc, true); }
@@ -237,7 +249,12 @@ public final class ReviveCinematic {
 
     // ------------------------------------------------------------------ drawing (over the world and every screen)
     public static void render(Minecraft mc, GuiRenderState state) {
-        if (phase == Phase.INACTIVE) return;
+        if (phase == Phase.INACTIVE) {                                   // SHORT: fade from black, input already free
+            float k = fadeFromNs == 0 ? 1f : (System.nanoTime() - fadeFromNs) / 1e9f / RbdTimeline.SHORT_FADE_S;
+            if (k >= 1f) { fadeFromNs = 0; return; }
+            new GuiGraphics(mc, state, 0, 0).fill(0, 0, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), Cine.argb(1f - k, 0));
+            return;
+        }
         try {
             advance(mc);
             int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
@@ -250,7 +267,9 @@ public final class ReviveCinematic {
                     int i = RbdTimeline.memoryIndex(tier, t, memories);
                     float a = RbdTimeline.memoryAlpha(tier, t, memories);
                     if (i >= 0 && 2 + i < frames.size()) frame(g, w, h, 2 + i, 1.06f + 0.05f * (t % 0.5f), 0, 0, a);
-                    miasma(g, w, h, 0.95f, 1.15f + 0.05f * (float) Math.sin(t * 2.0));
+                    sprites.clear();
+                    ShadowFx.miasma(sprites, w, h, (float) clock, 0.8f);
+                    draw(g);
                 }
                 case VOID -> g.fill(0, 0, w, h, 0xFF000000);
                 case RETURN -> {
@@ -269,56 +288,55 @@ public final class ReviveCinematic {
         float pulse = RbdTimeline.pulse(tier, t);
         float grey = RbdTimeline.grey(tier, t);
         g.fill(0, 0, w, h, 0xFF000000);
-        if (frames.size() >= 2) {
+        if (!frames.isEmpty()) {
             float zoom = 1.02f + 0.04f * pulse;
             int dy = cause == Cause.FALL ? (int) (-h * 0.10f * RbdTimeline.smooth(t / 0.5f)) : 0;   // the ground rushes up
             if (cause == Cause.FALL) zoom += 0.2f * RbdTimeline.smooth(t / 0.5f);
             frame(g, w, h, 0, zoom, 0, dy, 1f);
-            frame(g, w, h, 1, zoom, 0, dy, grey);
+            if (frames.size() >= 2) frame(g, w, h, 1, zoom, 0, dy, grey);
         }
         if (cause == Cause.DROWN) g.fill(0, 0, w, h, Cine.argb(0.35f, 0x0A3A55));
         if (cause == Cause.FIRE) {
             g.fillGradient(0, h * 2 / 3, w, h, 0x00FF5A10, Cine.argb(0.55f * (1f - grey * 0.5f), 0xFF5A10));
             g.fillGradient(0, 0, w, h / 5, Cine.argb(0.25f, 0xC02800), 0x00C02800);
         }
-        float reach = RbdTimeline.reach(tier, t);
-        if (reach > 0f) {
-            miasma(g, w, h, reach, 1.6f - 0.5f * reach - 0.05f * pulse);
-            hand(g, w, h, reach, pulse, side(), 1.0f);
-            if (tier == Tier.LOOP) {
-                hand(g, w, h, reach * 0.92f, pulse, side() + 125f, 0.8f);
-                hand(g, w, h, reach * 0.84f, pulse, side() - 118f, 0.7f);
-            }
+        sprites.clear();
+        if (tier == Tier.SHORT) {
+            g.fill(0, 0, w, h, Cine.argb(0.45f * RbdTimeline.smooth(t / 0.55f), 0x4A0004));
+            ShadowFx.blood(sprites, w, h, t);
+            draw(g);
+        } else {
+            float reach = RbdTimeline.reach(tier, t);
+            ShadowFx.miasma(sprites, w, h, (float) clock, Math.max(grey * 0.35f, reach));
+            ShadowFx.hands(sprites, tier, w, h, (float) clock, reach, pulse, side());
+            draw(g);
+            SceneOverlay.vignette(g, w, h, 0.3f + 0.4f * grey + 0.3f * pulse);
         }
-        SceneOverlay.vignette(g, w, h, 0.3f + 0.4f * grey + 0.3f * pulse);
         float black = RbdTimeline.black(tier, t);
         if (black > 0f) g.fill(0, 0, w, h, Cine.argb(black, 0));
     }
 
-    /** Screen angle the hand comes from (0 = from below): the side of the attacker; otherwise from below. */
+    /** Screen angle (degrees) the hands come from (0 = from below): the side of the attacker; otherwise from below. */
     private static float side() { return cause == Cause.MOB ? fromYaw : 0f; }
 
-    private static void hand(GuiGraphics g, int w, int h, float reach, float pulse, float angle, float size) {
-        float len = h * 1.15f * size, wid = len / 2f;
-        float edge = (float) Math.hypot(w, h) / 2f;
-        float tip = edge * (1.0f - reach) - h * 0.04f * pulse;                 // distance of the fingertips from the centre
-        g.pose().pushMatrix();
-        g.pose().translate(w / 2f, h / 2f);
-        g.pose().rotate((float) Math.toRadians(angle));
-        g.blit(RenderPipelines.GUI_TEXTURED, HAND, (int) (-wid / 2f), (int) tip, 0f, 0f, (int) wid, (int) len, 256, 512, 256, 512,
-                Cine.argb(Math.min(1f, reach * 3f), 0xFFFFFF));
-        g.pose().popMatrix();
-    }
-
-    private static void miasma(GuiGraphics g, int w, int h, float alpha, float scale) {
-        int mw = (int) (w * scale), mh = (int) (h * scale);
-        g.blit(RenderPipelines.GUI_TEXTURED, MIASMA, (w - mw) / 2, (h - mh) / 2, 0f, 0f, mw, mh, 512, 288, 512, 288, Cine.argb(alpha, 0xFFFFFF));
+    private static void draw(GuiGraphics g) {
+        for (ShadowFx.Sprite s : sprites) {
+            int[] size = ShadowFx.SIZE[s.tex()];
+            g.pose().pushMatrix();
+            g.pose().translate(s.px(), s.py());
+            g.pose().rotate(s.angle());
+            g.pose().translate(s.x(), s.y());
+            g.pose().scale(s.w() / s.uw(), s.h() / s.vh());
+            g.blit(RenderPipelines.GUI_TEXTURED, FX[s.tex()], 0, 0, s.u(), s.v(), s.uw(), s.vh(), s.uw(), s.vh(), size[0], size[1],
+                    Cine.argb(s.alpha(), 0xFFFFFF));
+            g.pose().popMatrix();
+        }
     }
 
     private static void frame(GuiGraphics g, int w, int h, int idx, float zoom, int dx, int dy, float alpha) {
         if (alpha <= 0.003f) return;
         int dw = (int) (w * zoom), dh = (int) (h * zoom);
         g.blit(RenderPipelines.GUI_TEXTURED, frames.get(idx), (w - dw) / 2 + dx, (h - dh) / 2 + dy, 0f, 0f, dw, dh,
-                FRAME_W, frameH, FRAME_W, frameH, Cine.argb(alpha, 0xFFFFFF));
+                frameW, frameH, frameW, frameH, Cine.argb(alpha, 0xFFFFFF));
     }
 }
