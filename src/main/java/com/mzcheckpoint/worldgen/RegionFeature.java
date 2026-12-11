@@ -55,6 +55,7 @@ public final class RegionFeature extends Feature<NoneFeatureConfiguration> {
                         .orElseThrow(() -> new IllegalStateException("[mzcheckpoint] falta la plantilla " + id));
                     BlockPos at = new BlockPos(pl.x() + s.rx() + piece.x(), y0 + piece.y(), pl.z() + s.rz() + piece.z());
                     StructurePlaceSettings settings = new StructurePlaceSettings().setBoundingBox(box).setKnownShape(true);
+                    if (!roads) settings.addProcessor(new RegionFilter(s.id(), pl.x() + s.rx(), pl.z() + s.rz()));
                     template.placeInWorld(level, at, at, settings, context.random(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                     placed = true; groupPlaced = true;
                 }

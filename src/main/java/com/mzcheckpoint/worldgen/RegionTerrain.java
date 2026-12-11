@@ -24,7 +24,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 final class RegionTerrain {
     private RegionTerrain() {}
     static final int REACH = 48, CELL = 4, MAX_FILL = 32, SEA_TOP = RegionPlanner.SEA - 1;
-    private record Columns(int sx, int sz, ShortBuffer top, ShortBuffer bottom, ShortBuffer ground, ShortBuffer water, boolean[] cells, int cx, int cz) {}
+    private record Columns(int sx, int sz, ShortBuffer top, ShortBuffer bottom, ShortBuffer ground, ShortBuffer water, ShortBuffer core, boolean[] cells, int cx, int cz) {}
     private static final ConcurrentHashMap<String, Columns> CACHE = new ConcurrentHashMap<>();
 
     private static Columns columns(String id) {
@@ -33,13 +33,19 @@ final class RegionTerrain {
                 ByteBuffer b = ByteBuffer.wrap(in.readAllBytes());
                 int sx = b.getInt(), sz = b.getInt(), n = sx * sz;
                 ShortBuffer all = b.asShortBuffer();
-                ShortBuffer top = all.slice(0, n), bottom = all.slice(n, n), ground = all.slice(2 * n, n), water = all.slice(3 * n, n);
+                ShortBuffer top = all.slice(0, n), bottom = all.slice(n, n), ground = all.slice(2 * n, n), water = all.slice(3 * n, n), core = all.slice(4 * n, n);
                 int cx = (sx + CELL - 1) / CELL, cz = (sz + CELL - 1) / CELL;
                 boolean[] cells = new boolean[cx * cz];
-                for (int z = 0; z < sz; z++) for (int x = 0; x < sx; x++) if (ground.get(z * sx + x) >= 0) cells[z / CELL * cx + x / CELL] = true;
-                return new Columns(sx, sz, top, bottom, ground, water, cells, cx, cz);
+                for (int z = 0; z < sz; z++) for (int x = 0; x < sx; x++) if (ground.get(z * sx + x) >= 0 && core.get(z * sx + x) != 0) cells[z / CELL * cx + x / CELL] = true;
+                return new Columns(sx, sz, top, bottom, ground, water, core, cells, cx, cz);
             } catch (IOException e) { throw new UncheckedIOException(e); }
         });
+    }
+
+    /** True when the column of the template (relative to the structure's origin) is placed. The rest of the exported rectangle is the original map's own terrain: it is not placed, the natural one stays and is joined by the ramp. */
+    static boolean core(String id, int rx, int rz) {
+        Columns c = columns(id);
+        return rx >= 0 && rz >= 0 && rx < c.sx && rz < c.sz && c.core.get(rz * c.sx + rx) != 0;
     }
 
     /** Constructions that are mountains: the whole gap under their shell is rock, and their ramps start at the mountain's own height. */
@@ -60,7 +66,7 @@ final class RegionTerrain {
             if (rx < 0 || rz < 0 || rx >= s.sx() || rz >= s.sz()) continue;
             Columns c = columns(s.id());
             int top = c.top.get(rz * c.sx + rx);
-            if (top >= 0 && !skipped(s, pl, rx, rz)) best = Math.max(best, pl.y().get(s.id()) + top);
+            if (top >= 0 && c.core.get(rz * c.sx + rx) != 0 && !skipped(s, pl, rx, rz)) best = Math.max(best, pl.y().get(s.id()) + top);
         }
         return best;
     }
@@ -77,7 +83,7 @@ final class RegionTerrain {
                     if (!c.cells[qz * c.cx + qx]) continue;
                     int ex = Math.max(qx * CELL, Math.min(Math.min(c.sx, qx * CELL + CELL) - 1, px));
                     int ez = Math.max(qz * CELL, Math.min(Math.min(c.sz, qz * CELL + CELL) - 1, pz));
-                    if (Math.hypot(ex - px, ez - pz) < REACH && c.ground.get(ez * c.sx + ex) >= 0) return true;
+                    if (Math.hypot(ex - px, ez - pz) < REACH && c.ground.get(ez * c.sx + ex) >= 0 && c.core.get(ez * c.sx + ex) != 0) return true;
                 }
         }
         return false;
@@ -125,7 +131,7 @@ final class RegionTerrain {
             if (s.id().equals("augria_roads") || rx < 0 || rz < 0 || rx >= s.sx() || rz >= s.sz()) continue;   // no piers under roads
             Columns c = columns(s.id());
             int b = c.bottom.get(rz * c.sx + rx);
-            if (b >= 0 && pl.y().get(s.id()) + b < bottom) { bottom = pl.y().get(s.id()) + b; id = s.id(); }
+            if (b >= 0 && c.core.get(rz * c.sx + rx) != 0 && pl.y().get(s.id()) + b < bottom) { bottom = pl.y().get(s.id()) + b; id = s.id(); }
         }
         if (id == null) return;
         int ground = groundBelow(level, pos, x, z, level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z));
@@ -152,7 +158,7 @@ final class RegionTerrain {
                     int ex = Math.max(qx * CELL, Math.min(Math.min(c.sx, qx * CELL + CELL) - 1, px));
                     int ez = Math.max(qz * CELL, Math.min(Math.min(c.sz, qz * CELL + CELL) - 1, pz));
                     double d = Math.hypot(ex - px, ez - pz);
-                    if (d >= best || c.ground.get(ez * c.sx + ex) < 0) continue;
+                    if (d >= best || c.ground.get(ez * c.sx + ex) < 0 || c.core.get(ez * c.sx + ex) == 0) continue;
                     best = d;
                     int y0 = pl.y().get(s.id());
                     int i = ez * c.sx + ex, bottom = c.bottom.get(i), water = c.water.get(i);
@@ -184,6 +190,19 @@ final class RegionTerrain {
             set(level, pos, water ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState());
         }
         if (target == natural) return;
+        if (target < natural) {   // a cut: the biome's own cover goes on the new surface, never bare dirt or stone
+            BlockState top = level.getBlockState(pos.set(x, target, z));
+            if (natural(top) && !top.is(Blocks.WATER) && !(target < SEA_TOP && wet)) {
+                boolean sandy = cover.is(BlockTags.SAND) || cover.is(Blocks.SANDSTONE) || cover.is(Blocks.RED_SANDSTONE);
+                BlockState c2 = cover.is(Blocks.STONE) || !natural(cover) || cover.is(Blocks.WATER) ? (target >= SEA_TOP ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState() : cover;
+                set(level, pos.set(x, target, z), c2);
+                for (int y = target - 1; y > target - 4 && y > level.getMinY(); y--) {
+                    BlockState b = level.getBlockState(pos.set(x, y, z));
+                    if (b.is(Blocks.STONE) || b.is(Blocks.DEEPSLATE) || b.is(Blocks.ANDESITE) || b.is(Blocks.GRANITE) || b.is(Blocks.DIORITE)) set(level, pos, (sandy ? Blocks.SANDSTONE : Blocks.DIRT).defaultBlockState());
+                }
+            }
+            return;
+        }
         // keep the biome's own surface block on top of the new slope
         if (cover.is(Blocks.STONE) || !natural(cover)) cover = (target >= SEA_TOP ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState();
         for (int y = Math.min(natural, target - 4) + 1; y <= target; y++) {

@@ -99,6 +99,12 @@ for f in DATA:
     elif f[0] == "S": cur = f[1]; STRUCT[cur] = (f[2], tuple(map(int, f[3:6])), tuple(map(int, f[6:9])), [], gname)
     else: STRUCT[cur][3].append((f[1], tuple(map(int, f[2:5])), tuple(map(int, f[5:8]))))
 
+def core_of(sid):
+    """Columnas (x, z relativas al origen de la construccion) que se colocan: el resto del rectangulo exportado es terreno natural (regions/terrain/ID.col.gz)."""
+    b = gzip.decompress((ROOT / f"src/main/resources/data/mzcheckpoint/regions/terrain/{sid}.col.gz").read_bytes())
+    sx, sz = struct.unpack_from(">ii", b, 0); n = sx * sz
+    core = struct.unpack_from(f">{n}h", b, 8 + 4 * n * 2)
+    return lambda x, z: 0 <= x < sx and 0 <= z < sz and core[z * sx + x] != 0
 def props(text): return dict(l.split("=", 1) for l in text.splitlines() if "=" in l and not l.startswith("#"))
 def write_props(level_name, level_type):
     (SRV / "server.properties").write_text(f"level-type={level_type}\nlevel-name={level_name}\nlevel-seed={SEED}\nonline-mode=false\n"
@@ -204,7 +210,7 @@ check(layout.read_text().replace("generated=false", "generated=true") != "" and
 for g, (x0, z0, x1, z1, cx, nether) in win.items():
     world = Region(SRV / ("world/DIM-1/region" if nether else "world/region"))
     ox, oz = placed[g]; sid = REF[g]; folder, rel, size, pieces, _ = STRUCT[sid]; y0 = int(P[f"{g}.y.{sid}"])
-    total = ok = 0; bad = collections.Counter(); ents = 0
+    total = ok = 0; bad = collections.Counter(); ents = 0; iscore = core_of(sid)
     for name, (px, py, pz), (qx, qy, qz) in pieces:
         bx, bz = ox + rel[0] + px, oz + rel[2] + pz
         if bx > x1 or bx + qx - 1 < x0 or bz > z1 or bz + qz - 1 < z0: continue
@@ -214,6 +220,7 @@ for g, (x0, z0, x1, z1, cx, nether) in win.items():
             if not (x0 <= x <= x1 and z0 <= z <= z1): continue
             want = pal[b["state"]]["Name"]; want = RENAMED.get(want, want)
             if want in AIR or want == "minecraft:structure_void": continue
+            if not iscore(x - ox - rel[0], z - oz - rel[2]): continue   # terreno de la exportacion: no se coloca
             got = world.block(x, y, z); total += 1; ok += got == want
             if got != want: bad[want, got] += 1
     pct = 100 * ok / max(1, total)

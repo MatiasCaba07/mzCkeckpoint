@@ -30,11 +30,13 @@ check(not [l for l in s.lines if "Exception" in l and "mzcheckpoint" in l], "sin
 world = Region(SRV / "world/region")
 for sid, folder, name, q, bx, by, bz in windows:
     t = nbt(gzip.decompress((TPL / folder / f"{name}.nbt").read_bytes())); pal = t.get("palette") or t["palettes"][0]
-    total = ok = 0; top = {}
+    total = ok = 0; top = {}; iscore = core_of(sid)
     for b in t["blocks"]:
         want = pal[b["state"]]["Name"]; want = RENAMED.get(want, want)
         if want in AIR or want == "minecraft:structure_void": continue
-        x, y, z = b["pos"]; total += 1; ok += world.block(bx + x, by + y, bz + z) == want
+        x, y, z = b["pos"]
+        if not iscore(bx + x - int(P[[g for g, i in SITES if i == sid][0] + ".x"]) - STRUCT[sid][1][0], bz + z - int(P[[g for g, i in SITES if i == sid][0] + ".z"]) - STRUCT[sid][1][2]): continue
+        total += 1; ok += world.block(bx + x, by + y, bz + z) == want
         top[(x, z)] = max(y, top.get((x, z), y))
     check(100 * ok / max(1, total) >= 95, f"{sid} {name} colocado: {100 * ok / max(1, total):.1f}% de {total} bloques")
     over = collections.Counter()                              # otras piezas apiladas en la misma columna no cuentan

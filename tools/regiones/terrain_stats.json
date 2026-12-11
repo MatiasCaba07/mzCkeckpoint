@@ -5,6 +5,8 @@
    288
   ],
   "bottom_moda": 23,
+  "columnas_nucleo": 413324,
+  "columnas_rectangulo": 1388106,
   "celdas_con_contenido": 59192,
   "bloques_por_columna_mediana": 6
  },
@@ -14,6 +16,8 @@
    219
   ],
   "bottom_moda": 1,
+  "columnas_nucleo": 33371,
+  "columnas_rectangulo": 750780,
   "celdas_con_contenido": 46668,
   "bloques_por_columna_mediana": 5
  },
@@ -23,6 +27,8 @@
    195
   ],
   "bottom_moda": 15,
+  "columnas_nucleo": 238573,
+  "columnas_rectangulo": 388222,
   "celdas_con_contenido": 20052,
   "bloques_por_columna_mediana": 6
  },
@@ -32,6 +38,8 @@
    350
   ],
   "bottom_moda": 3,
+  "columnas_nucleo": 46500,
+  "columnas_rectangulo": 2170000,
   "celdas_con_contenido": 3826,
   "bloques_por_columna_mediana": 5
  },
@@ -41,6 +49,8 @@
    68
   ],
   "bottom_moda": 3,
+  "columnas_nucleo": 25780,
+  "columnas_rectangulo": 110839,
   "celdas_con_contenido": 7004,
   "bloques_por_columna_mediana": 9
  },
@@ -50,6 +60,8 @@
    82
   ],
   "bottom_moda": 20,
+  "columnas_nucleo": 75660,
+  "columnas_rectangulo": 89976,
   "celdas_con_contenido": 5658,
   "bloques_por_columna_mediana": 7
  },
@@ -59,6 +71,8 @@
    53
   ],
   "bottom_moda": 30,
+  "columnas_nucleo": 10171,
+  "columnas_rectangulo": 63511,
   "celdas_con_contenido": 4028,
   "bloques_por_columna_mediana": 5
  },
@@ -68,6 +82,8 @@
    62
   ],
   "bottom_moda": 16,
+  "columnas_nucleo": 47756,
+  "columnas_rectangulo": 58056,
   "celdas_con_contenido": 3658,
   "bloques_por_columna_mediana": 6
  },
@@ -77,6 +93,8 @@
    52
   ],
   "bottom_moda": 3,
+  "columnas_nucleo": 15613,
+  "columnas_rectangulo": 38522,
   "celdas_con_contenido": 2444,
   "bloques_por_columna_mediana": 5
  },
@@ -86,6 +104,8 @@
    60
   ],
   "bottom_moda": 4,
+  "columnas_nucleo": 18239,
+  "columnas_rectangulo": 43259,
   "celdas_con_contenido": 2760,
   "bloques_por_columna_mediana": 2
  },
@@ -95,6 +115,8 @@
    32
   ],
   "bottom_moda": 4,
+  "columnas_nucleo": 12586,
+  "columnas_rectangulo": 18144,
   "celdas_con_contenido": 1152,
   "bloques_por_columna_mediana": 9
  }
