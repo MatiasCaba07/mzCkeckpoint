@@ -37,14 +37,13 @@ public final class ReviveCinematic {
     private enum Phase { INACTIVE, DEATH, MEMORIES, VOID, RETURN }
 
     /** By ShadowFx texture id. */
-    private static final Identifier[] FX = {Cine.id("textures/cinematic/shadow_hand.png"), Cine.id("textures/cinematic/miasma.png"),
-            Cine.id("textures/cinematic/blood.png"), Cine.id("textures/cinematic/drip.png")};
+    private static final Identifier[] FX = {Cine.id("textures/cinematic/shadow_hand.png"), Cine.id("textures/cinematic/miasma.png")};
     private static final List<ShadowFx.Sprite> sprites = new ArrayList<>();
 
     private static Phase phase = Phase.INACTIVE;
     private static Tier tier = Tier.SHORT;
     private static Cause cause = Cause.OTHER;
-    private static float fromYaw, bloodFrom;
+    private static float fromYaw;
     private static double clock, phaseStart;
     private static long lastNs;
     private static int beatIdx, respawnWait, settle;
@@ -84,8 +83,6 @@ public final class ReviveCinematic {
             tier = Tier.values()[Math.floorMod(p.tier(), Tier.values().length)];
             cause = Cause.values()[Math.floorMod(p.cause(), Cause.values().length)];
             fromYaw = p.fromYaw();
-            // the burst comes from the attacker's side; otherwise from a different side each time
-            bloodFrom = cause == Cause.MOB ? fromYaw - 90f : (float) (Math.random() * 360.0);
             RestoreDoneClient.clear();
             restored = false;
             clock = 0; phaseStart = 0; lastNs = System.nanoTime();
@@ -265,7 +262,6 @@ public final class ReviveCinematic {
             if (k >= 1f) { fadeFromNs = 0; return; }
             int sw = mc.getWindow().getGuiScaledWidth(), sh = mc.getWindow().getGuiScaledHeight();
             GuiGraphics wake = new GuiGraphics(mc, state, 0, 0);
-            SceneOverlay.vignette(wake, sw, sh, 0.8f * (1f - RbdTimeline.smooth(k)));
             SceneOverlay.eyelids(wake, sw, sh, RbdTimeline.wakeAperture(k * RbdTimeline.SHORT_WAKE_S));
             return;
         }
@@ -276,8 +272,15 @@ public final class ReviveCinematic {
             float t = elapsed();
             switch (phase) {
                 case DEATH -> death(g, w, h, t);
-                case MEMORIES -> memories(g, w, h, t);
-                case VOID -> g.fill(0, 0, w, h, 0xFF000000);
+                case MEMORIES -> {
+                    memories(g, w, h, t);
+                    // the hands and the miasma stay, drawn back enough to leave the memory in view
+                    shadows(g, w, h, 1f - 0.25f * RbdTimeline.smooth(t / 0.6f), 0.8f, 0f);
+                }
+                case VOID -> {
+                    g.fill(0, 0, w, h, 0xFF000000);
+                    if (tier != Tier.SHORT) shadows(g, w, h, 0.75f, 0.8f, 0f);
+                }
                 case RETURN -> {
                     SceneOverlay.vignette(g, w, h, RbdTimeline.returnVignette(tier, t));
                     SceneOverlay.eyelids(g, w, h, RbdTimeline.aperture(tier, t));
@@ -327,6 +330,11 @@ public final class ReviveCinematic {
     }
 
     private static void death(GuiGraphics g, int w, int h, float t) {
+        if (tier == Tier.SHORT) {                                         // only a blink over the frozen instant
+            if (!frames.isEmpty()) frame(g, w, h, 0, 1f, 0, 0, 1f);
+            SceneOverlay.eyelids(g, w, h, RbdTimeline.blinkClose(t));
+            return;
+        }
         float pulse = RbdTimeline.pulse(tier, t);
         float grey = RbdTimeline.grey(tier, t);
         g.fill(0, 0, w, h, 0xFF000000);
@@ -342,20 +350,19 @@ public final class ReviveCinematic {
             g.fillGradient(0, h * 2 / 3, w, h, 0x00FF5A10, Cine.argb(0.55f * (1f - grey * 0.5f), 0xFF5A10));
             g.fillGradient(0, 0, w, h / 5, Cine.argb(0.25f, 0xC02800), 0x00C02800);
         }
-        sprites.clear();
-        if (tier == Tier.SHORT) {
-            g.fill(0, 0, w, h, Cine.argb(0.38f * (1f - RbdTimeline.smooth(t / 0.3f)) + 0.12f, 0x6A0006));   // flash of the impact
-            ShadowFx.blood(sprites, w, h, t, bloodFrom);
-            draw(g);
-        } else {
-            float reach = RbdTimeline.reach(tier, t);
-            ShadowFx.miasma(sprites, w, h, (float) clock, Math.max(grey * 0.35f, reach));
-            ShadowFx.hands(sprites, tier, w, h, (float) clock, reach, pulse, side());
-            draw(g);
-            SceneOverlay.vignette(g, w, h, 0.3f + 0.4f * grey + 0.3f * pulse);
-        }
+        SceneOverlay.vignette(g, w, h, 0.3f + 0.4f * grey + 0.3f * pulse);
         float black = RbdTimeline.black(tier, t);
         if (black > 0f) g.fill(0, 0, w, h, Cine.argb(black, 0));
+        // over the black: the hands and the miasma carry on into the memories
+        float reach = RbdTimeline.reach(tier, t);
+        shadows(g, w, h, reach, Math.max(grey * 0.35f, reach), pulse);
+    }
+
+    private static void shadows(GuiGraphics g, int w, int h, float reach, float mist, float pulse) {
+        sprites.clear();
+        ShadowFx.miasma(sprites, w, h, (float) clock, mist);
+        ShadowFx.hands(sprites, tier, w, h, (float) clock, reach, pulse, side());
+        draw(g);
     }
 
     /** Screen angle (degrees) the hands come from (0 = from below): the side of the attacker; otherwise from below. */

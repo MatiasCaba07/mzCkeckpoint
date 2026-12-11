@@ -14,7 +14,7 @@ El servidor avisa al morir (solo si hay checkpoint y el mundo no es extremo). La
 **Audio original del mod:** corto `death_sfx` al reaparecer; completo `death_chime` al reaparecer; bucle `loop_break`
 durante la animación y `death_chime` al reaparecer.
 
-Corto: un estallido fuera de cuadro salpica la pantalla en un instante (desde el atacante, si lo hay), negro y reaparición (fundido de 0,35 s que no bloquea).
+Corto: solo un parpadeo (los ojos se cierran, reaparecés y se abren), sin sangre ni efectos. En las versiones completa y bucle, manos y miasma siguen visibles durante los recuerdos.
 Completo y bucle: silencio, color que se va, miasma y manos de la Bruja (3 o 7 brazos animados) → recuerdos oscuros
 (en bucle, al revés) → negro hasta que el servidor restaura → regreso sin rebobinado. La causa cambia el inicio:
 caída, ahogo, fuego o enemigo (las manos entran desde su lado). El respawn es automático. ESC salta.

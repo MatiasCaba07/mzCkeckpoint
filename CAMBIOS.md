@@ -1,3 +1,8 @@
+## Parpadeo en la muerte común; manos y miasma en los recuerdos (11-dic-2026)
+- Muerte común: se quitan la sangre y los efectos; queda solo un parpadeo.
+- Completa y bucle: las manos y el miasma siguen visibles durante los recuerdos y el negro.
+- Sin compilar ni probar.
+
 ## Latidos (11-dic-2026)
 Sonido con armónicos (antes casi inaudible) y siguen durante los recuerdos y el negro. Sin compilar ni probar.
 

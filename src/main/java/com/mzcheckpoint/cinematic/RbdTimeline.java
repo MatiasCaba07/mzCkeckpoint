@@ -3,7 +3,7 @@ package com.mzcheckpoint.cinematic;
 /**
  * Every rule and number of the Return by Death cinematic (pure: no Minecraft classes, tested by tools/.../RbdSim).
  *
- *   DEATH     SHORT: blood stains the screen, black. Others: silence, colour drains, the Witch's hands, heartbeats, black
+ *   DEATH     SHORT: a blink (eyes close, respawn, eyes open). Others: silence, colour drains, the Witch's hands, heartbeats, black
  *   MEMORIES  (FULL / LOOP) dark fragments of the run; in a LOOP they go backwards
  *   VOID      black until the server has restored the checkpoint (at least voidMin)
  *   RETURN    no rewind effect: the restored world is simply there; breath, the head jerks up, control comes back
@@ -18,20 +18,18 @@ public final class RbdTimeline {
     public static Tier tier(boolean loop, boolean quiet) { return loop ? Tier.LOOP : quiet ? Tier.FULL : Tier.SHORT; }
 
     // LOOP: death + memories + void = 13.35 s, the length of loop_break.ogg, so it ends as the player reappears.
-    // SHORT: only blood and black; no memories, no return: control comes back as soon as the player is alive.
-    public static float deathS(Tier t)    { return t == Tier.SHORT ? 1.25f : t == Tier.FULL ? 5.0f : 6.4f; }
+    // SHORT: only a blink; no memories, no return: control comes back as soon as the player is alive.
+    public static float deathS(Tier t)    { return t == Tier.SHORT ? 0.2f : t == Tier.FULL ? 5.0f : 6.4f; }
     public static float memoriesS(Tier t) { return t == Tier.SHORT ? 0f   : t == Tier.FULL ? 2.6f : 5.9f; }
     public static float voidMinS(Tier t)  { return t == Tier.SHORT ? 0f   : t == Tier.FULL ? 0.7f : 1.05f; }
     public static float returnS(Tier t)   { return t == Tier.SHORT ? 0f   : t == Tier.FULL ? 2.4f : 2.6f; }
     /** SHORT: the respawn is asked a bit before the screen is fully black, so no time is wasted. */
-    public static float respawnAtS(Tier t) { return t == Tier.SHORT ? 0.95f : deathS(t); }
+    public static float respawnAtS(Tier t) { return deathS(t); }
     /** SHORT: the eyes open on the world, without blocking: the player is already in control. */
-    public static final float SHORT_WAKE_S = 0.8f;
-    /** 0 = eyes closed, 1 = open: they part a little, hesitate, then open wide. */
-    public static float wakeAperture(float w) {
-        float u = clamp01(w / SHORT_WAKE_S);
-        return 0.22f * smooth(u / 0.30f) + 0.78f * smooth((u - 0.42f) / 0.58f);
-    }
+    public static final float SHORT_WAKE_S = 0.4f;
+    /** SHORT blink, 0 = closed, 1 = open: {@code t} seconds since the death, then {@code w} seconds since the respawn. */
+    public static float blinkClose(float t) { return 1f - smooth(t / deathS(Tier.SHORT)); }
+    public static float wakeAperture(float w) { return smooth(w / SHORT_WAKE_S); }
     public static float totalS(Tier t)    { return deathS(t) + memoriesS(t) + voidMinS(t) + returnS(t); }
     public static int memoryCount(Tier t) { return t == Tier.SHORT ? 0 : t == Tier.FULL ? 7 : 12; }
     /** The client gives up waiting for the restore, and the whole thing, after these. */
@@ -59,9 +57,9 @@ public final class RbdTimeline {
         if (tier == Tier.SHORT) return 0f;
         return smooth((t - 0.7f) / (deathS(tier) - 2.1f));
     }
-    /** Black over the frozen world: hard and early on SHORT, closing at the end otherwise. */
+    /** Black over the frozen world, closing at the end (SHORT uses the eyelids instead). */
     public static float black(Tier tier, float t) {
-        if (tier == Tier.SHORT) return smooth((t - 0.88f) / 0.32f);
+        if (tier == Tier.SHORT) return 0f;
         return smooth((t - (deathS(tier) - 0.55f)) / 0.45f);
     }
 

@@ -180,57 +180,9 @@ def puffs():
         sheet_a[:, v * s:(v + 1) * s] = np.clip(alpha, 0, 1)
     save("miasma.png", sheet_rgb, sheet_a)
 
-def blood():
-    """Salpicaduras de impacto (viajan hacia +x: cola atras, cabeza adelante) y una gota que chorrea."""
-    s = 512
-    sheet_rgb = np.zeros((s, s * 4, 3)); sheet_a = np.zeros((s, s * 4))
-    yy, xx = np.mgrid[0:s, 0:s].astype(float)
-    for v in range(4):
-        m = Image.new("L", (s, s), 0); d = ImageDraw.Draw(m)
-        def dot(x, y, r): d.ellipse([x - r, y - r, x + r, y + r], fill=255)
-        def streak(x0, y0, x1, y1, r0, r1):
-            for k in range(60):
-                u = k / 59; dot(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, r0 + (r1 - r0) * u ** 1.6)
-        if v < 2:                      # gota grande que llega estirada, con la cabeza gorda y gotitas por delante
-            hx = 340; streak(70, 256, hx, 256, 3, 40 - v * 8)
-            for _ in range(9): dot(hx + rng.uniform(-28, 18), 256 + rng.uniform(-30, 30), rng.uniform(12, 30 - v * 6))
-            for _ in range(11):
-                ang = rng.uniform(-1.0, 1.0); reach = rng.uniform(55, 150); r = rng.uniform(4, 9)
-                streak(hx, 256 + rng.uniform(-18, 18), hx + np.cos(ang) * reach, 256 + np.sin(ang) * reach, r, 1.5)
-                dot(hx + np.cos(ang) * reach * 1.08, 256 + np.sin(ang) * reach * 1.08, r * 0.7)
-            for _ in range(60): dot(rng.uniform(250, 500), 256 + rng.normal(0, 70), rng.uniform(1, 5))
-        elif v == 2:                   # impacto casi redondo con picos cortos
-            for _ in range(14): dot(256 + rng.normal(0, 26), 256 + rng.normal(0, 26), rng.uniform(24, 52))
-            for _ in range(22):
-                ang = rng.uniform(-3.14, 3.14); reach = rng.uniform(75, 150 + 70 * max(0, np.cos(ang)))
-                streak(256, 256, 256 + np.cos(ang) * reach, 256 + np.sin(ang) * reach, rng.uniform(5, 11), 1.5)
-                dot(256 + np.cos(ang) * reach * 1.1, 256 + np.sin(ang) * reach * 1.1, rng.uniform(3, 7))
-        else:                          # rocio: muchas gotas finas alargadas
-            for _ in range(85):
-                x = rng.uniform(40, 440); y = 256 + rng.normal(0, 80); ln = rng.uniform(4, 40); r = rng.uniform(1.8, 8)
-                streak(x, y, x + ln, y + (y - 256) * ln / 420, r * 0.3, r)
-        raw = np.asarray(m.filter(ImageFilter.GaussianBlur(1.6)), float) / 255
-        n1, n2, n3 = fbm(s, s, (10, 10)), fbm(s, s, (10, 10)), fbm(s, s, (6, 6))
-        body = np.clip((sample(raw, xx + (n1 - 0.5) * 18, yy + (n2 - 0.5) * 18) - 0.30) * 4, 0, 1)
-        thick = np.asarray(Image.fromarray((body * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(7)), float) / 255
-        shine = np.clip(thick - np.roll(thick, 6, axis=0), 0, 1) * body
-        red = 158 - thick * 80 + (n3 - 0.5) * 50 + shine * 190
-        sheet_rgb[:, v * s:(v + 1) * s] = np.dstack([red, 2 + shine * 60, 5 + shine * 55])
-        sheet_a[:, v * s:(v + 1) * s] = body * (0.82 + 0.16 * thick)
-    save("blood.png", sheet_rgb, sheet_a)
-    w, h = 64, 512
-    m = Image.new("L", (w, h), 0); d = ImageDraw.Draw(m)
-    for y in range(0, h - 40, 2):
-        u = y / (h - 40); r = 7 + 6 * (1 - u) ** 3 + 2.2 * np.sin(u * 19) * (1 - u) + (4 if u < 0.04 else 0)
-        d.ellipse([32 - r, y - r, 32 + r, y + r], fill=255)
-    d.ellipse([18, h - 58, 46, h - 22], fill=255)
-    a = np.asarray(m.filter(ImageFilter.GaussianBlur(1.4)), float) / 255
-    shine = np.clip(a - np.roll(a, 5, axis=1), 0, 1) * a
-    save("drip.png", np.dstack([96 + shine * 150, shine * 40, 4 + shine * 35]), a * 0.93)
-
 if __name__ == "__main__":
     for n, f in SOUNDS.items(): write_ogg(n, f())
-    hand_flipbook(); puffs(); blood()
+    hand_flipbook(); puffs()
     p = os.path.join(ROOT, "sounds.json")
     with open(p, encoding="utf-8") as fh: text = fh.read().rstrip()
     have = json.loads(text)

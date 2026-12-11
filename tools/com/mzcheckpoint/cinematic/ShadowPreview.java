@@ -16,9 +16,9 @@ public final class ShadowPreview {
     static final int W = 640, H = 360, FPS = 30;
 
     public static void main(String[] a) throws Exception {
-        String[] names = {"shadow_hand", "miasma", "blood", "drip"};
+        String[] names = {"shadow_hand", "miasma"};
         BufferedImage[] tex = new BufferedImage[4];
-        for (int i = 0; i < 4; i++) tex[i] = ImageIO.read(new File(a[0], names[i] + ".png"));
+        for (int i = 0; i < names.length; i++) tex[i] = ImageIO.read(new File(a[0], names[i] + ".png"));
         int n = 0;
         for (RbdTimeline.Tier tier : RbdTimeline.Tier.values()) {
             float dur = RbdTimeline.deathS(tier);
@@ -30,12 +30,7 @@ public final class ShadowPreview {
                 float grey = RbdTimeline.grey(tier, t);
                 scene(g, grey);
                 List<ShadowFx.Sprite> list = new ArrayList<>();
-                if (tier == RbdTimeline.Tier.SHORT) {
-                    float bt = t - 0.25f;                                       // a beat of clean scenery before the burst
-                    if (bt >= 0f) fill(g, 0x6A0006, 0.38f * (1f - RbdTimeline.smooth(bt / 0.3f)) + 0.12f);
-                    ShadowFx.blood(list, W, H, bt, 195f);
-                    t = bt;
-                } else {
+                if (tier != RbdTimeline.Tier.SHORT) {                          // SHORT is only a blink: no sprites
                     float reach = RbdTimeline.reach(tier, t);
                     ShadowFx.miasma(list, W, H, t, Math.max(grey * 0.35f, reach));
                     ShadowFx.hands(list, tier, W, H, t, reach, RbdTimeline.pulse(tier, t), 0f);
