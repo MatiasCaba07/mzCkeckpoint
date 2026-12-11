@@ -36,11 +36,13 @@ public final class RegionFeature extends Feature<NoneFeatureConfiguration> {
             boolean groupPlaced = false;
             // all terrain work first: it must never run over a template already written in this chunk
             if (!nether) {
+                RegionBlending.Snapshot blend = RegionBlending.ENABLED && RegionLayout.blendEnabled(g.name()) ? RegionBlending.snapshot(level, chunk, g, pl) : null;   // before any terrain work
                 RegionTerrain.shape(level, chunk, g, pl);
                 // trees decorated here may reach the eight neighbour chunks, already finished: remove them from above the constructions
                 for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
                     if (dx != 0 || dz != 0) RegionTerrain.trimVegetation(level, new ChunkPos(chunk.x + dx, chunk.z + dz), g, pl);
                 RegionCleanup.run(level, chunk, g, pl);   // plants, trees and leaves that lost their support (footprint only)
+                RegionBlending.apply(level, chunk, g, pl, blend);   // cut canopies back, ground mixing, edge details
             }
             for (RegionData.Structure s : g.structures()) {
                 if (!s.touches(pl.x(), pl.z(), chunk.x, chunk.z, 0)) continue;

@@ -34,7 +34,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 final class RegionCleanup {
     private RegionCleanup() {}
     private static final int N = 48, SEA_TOP = RegionTerrain.SEA_TOP, MAX_LOGS = 500, MIN = Integer.MIN_VALUE;
-    private static final boolean[] EMPTY = new boolean[256];
+    static final boolean[] EMPTY = new boolean[256];
     private record Key(String group, int x, int z, int cx, int cz) {}
     private static final ConcurrentHashMap<Key, boolean[]> MASKS = new ConcurrentHashMap<>();
 
@@ -62,7 +62,7 @@ final class RegionCleanup {
     private static boolean full(WorldGenLevel lv, int cx, int cz) { return lv.getChunk(cx, cz).getPersistedStatus() == ChunkStatus.FULL; }
 
     /** Footprint of the group in one chunk: columns under a construction or within its ramp. Cached; computed once per chunk. */
-    private static boolean[] mask(RegionData.Group g, RegionPlanner.Placement pl, int cx, int cz) {
+    static boolean[] mask(RegionData.Group g, RegionPlanner.Placement pl, int cx, int cz) {
         if (g.structures().stream().noneMatch(s -> s.touches(pl.x(), pl.z(), cx, cz, RegionTerrain.REACH))) return EMPTY;
         return MASKS.computeIfAbsent(new Key(g.name(), pl.x(), pl.z(), cx, cz), k -> {
             boolean[] m = new boolean[256];
