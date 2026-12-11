@@ -287,3 +287,5 @@ Ballena Blanca: fases 1-2 (previas, conservadas) + 3 (ojo/herida), 4 (interior) 
 - Validado a mano por el usuario: seis regiones, Santuario, Jardin, barrera y Ballena. No se tocaron.
 - Hecho (compila en CI, sin probar en el juego): busqueda escalonada de sitios con motivo persistido y `/rezero retry <region>`; limpieza de vegetacion/arboles/hojas sin soporte (`RegionCleanup`). Detalle en CAMBIOS.md.
 - Pendiente: probar visualmente la limpieza (mansion Mathers, templo de Petelgeuse), medir tiempo de generacion, y probar `/rezero retry` en un mundo donde una region quede sin sitio.
+
+- 2026-12-10: RegionBlending implementado (transiciones de arboles, suelos y bordes); ver CAMBIOS.md y PROPUESTA_REGIONBLENDING.md. Pendiente: probarlo en un mundo nuevo (no actua en regiones ya generadas), ajustar probabilidades y medir tiempos.
