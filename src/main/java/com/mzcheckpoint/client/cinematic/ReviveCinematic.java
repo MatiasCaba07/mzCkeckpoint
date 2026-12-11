@@ -202,13 +202,12 @@ public final class ReviveCinematic {
             advance(mc);
             if (clock > RbdTimeline.HARD_MAX_S) { release(mc, false); return; }
             RecapBridge.endReplay(mc);
+            heartbeats(mc);
             Boolean r = RestoreDoneClient.consumeRestoreResult();
             if (r != null) restored = true;
             float t = elapsed();
             switch (phase) {
                 case DEATH -> {
-                    float[] beats = RbdTimeline.beats(tier);
-                    if (beatIdx < beats.length && t >= beats[beatIdx]) { Cine.play(mc, "heartbeat", tier == Tier.LOOP ? 0.45f : 0.8f, 1.0f - 0.03f * beatIdx); beatIdx++; }
                     if (t >= RbdTimeline.respawnAtS(tier)) askRespawn(mc);
                     if (t >= RbdTimeline.deathS(tier)) {
                         next(RbdTimeline.memoriesS(tier) > 0 ? Phase.MEMORIES : Phase.VOID);
@@ -243,6 +242,16 @@ public final class ReviveCinematic {
             t.printStackTrace();
             release(mc, false);
         }
+    }
+
+    /** FULL / LOOP: the heart is heard from the hands on, through the memories and the black, until the eyes open. */
+    private static void heartbeats(Minecraft mc) {
+        float[] beats = RbdTimeline.beats(tier);
+        if (beats.length == 0 || phase == Phase.RETURN) return;
+        float at = beatIdx < beats.length ? beats[beatIdx] : beats[beats.length - 1] + 0.9f * (beatIdx - beats.length + 1);
+        if (clock < at) return;
+        Cine.play(mc, "heartbeat", 1.0f, Math.max(0.85f, 1.0f - 0.02f * beatIdx));
+        beatIdx++;
     }
 
     private static void askRespawn(Minecraft mc) {

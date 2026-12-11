@@ -32,8 +32,10 @@ def thump(f, d=0.30):
 
 def heartbeat():
     x = np.zeros(int(0.9 * SR))
-    for at, f, g in ((0.0, 66, 1.0), (0.24, 54, 0.7)):
-        s = thump(f) + 0.25 * lp(noise(0.30), 180) * np.exp(-t(0.30) * 28)
+    for at, f, g in ((0.0, 78, 1.0), (0.24, 64, 0.75)):          # armonicos: que se oiga tambien en parlantes chicos
+        k = t(0.30); ph = 2 * np.pi * (f * k - f * 0.9 * k * k)
+        body = np.sin(ph) + 0.7 * np.sin(2 * ph) + 0.45 * np.sin(3 * ph)
+        s = np.tanh(2.2 * body) * np.exp(-k * 14) + 0.6 * lp(noise(0.30), 700) * np.exp(-k * 38)
         i = int(at * SR); x[i:i + len(s)] += g * s
     return x
 

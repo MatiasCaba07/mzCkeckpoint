@@ -1,3 +1,6 @@
+## Latidos (11-dic-2026)
+Sonido con armónicos (antes casi inaudible) y siguen durante los recuerdos y el negro. Sin compilar ni probar.
+
 ## Cinemáticas: salpicadura, despertar y recuerdos (11-dic-2026)
 - La sangre ya no aparece toda junta: barre la pantalla desde el lado del estallido, cada gota vuela, impacta y se expande.
 - Muerte común: al reaparecer se abren los ojos (sin bloquear el control), en vez del fundido desde negro.
