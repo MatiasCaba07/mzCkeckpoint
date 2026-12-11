@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Genera textures/gui/witch_shadow.png (512x288, RGBA): la sombra de la Bruja en los bordes de la vista (M1).
-Recurso original y procedural: negro con alfa; transparente en el centro, densa en los bordes, con zarcillos que
-avanzan hacia dentro (ruido fBm estirado radialmente) y un leve tono violeta-negro en el borde extremo.
+Recurso original y procedural: NEGRO PURO con alfa (la sombra de la Bruja es negra en la obra; sin tintes violetas
+de "fantasia oscura"), transparente en el centro y con borde definido, como sombra liquida que avanza desde los
+bordes, no como niebla. Adaptacion: el canon no muestra el olor; ver OLOR_DE_LA_BRUJA.md seccion 4.
 Determinista (semilla fija). Uso: python3 tools/generar_sombra_olor.py
 """
 import os
@@ -47,14 +48,14 @@ ri = np.clip((r * 1.1 * (H - 1)).astype(int), 0, H - 1)
 tendril = pol[ri, ai]
 detail = fbm(W, H, (10, 6), 4, rng)
 
-edge = np.clip((r - 0.36) / 0.64, 0, 1)            # 0 inside the clear oval, 1 at the corners
+edge = np.clip((r - 0.50) / 0.50, 0, 1)            # 0 inside the clear oval, 1 at the corners
 reach = edge * 1.25 + (tendril - 0.5) * 1.1 * edge ** 0.5 + (detail - 0.5) * 0.25
-t = np.clip((reach - 0.25) / 0.55, 0, 1)
+t = np.clip((reach - 0.42) / 0.22, 0, 1)             # narrow band: a defined front, not fog
 alpha = t * t * (3 - 2 * t)                          # smoothstep: soft but defined tendril edges
 
 rgb = np.zeros((H, W, 3))
 tint = np.clip(edge ** 2, 0, 1)
-rgb[..., 0] = 10 * tint; rgb[..., 1] = 2 * tint; rgb[..., 2] = 16 * tint   # almost black, faint violet at the rim
+# pure black: the colour comes only from the alpha
 img = np.dstack([rgb, alpha * 255]).astype(np.uint8)
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 Image.fromarray(img, "RGBA").save(OUT, optimize=True)

@@ -1,3 +1,15 @@
+## M1: aclaraciones (11-dic-2026)
+- La vida media del olor fresco ya se puede configurar por mundo, en `<mundo>/mzcheckpoint/witch.properties` (`freshHalfLifeMinutes`). Por defecto son 12 minutos, y es una adaptación, no algo del canon.
+- La sombra de los bordes de la pantalla es ahora una presencia muy sutil:
+  - opacidad máxima del 16 %;
+  - el centro queda despejado;
+  - imagen fija;
+  - se dibuja debajo del HUD;
+  - se retira en combate, en cinemáticas y cuando la visión es difícil;
+  - es regulable o desactivable con `/zerosombra` o con `config/mzcheckpoint-client.properties`, solo en lo visual.
+- `OLOR_DE_LA_BRUJA.md`: se añade la revisión de la sombra (sección 4) y una propuesta del tabú con su tabla de referencias (sección 6). El tabú no está implementado.
+- Las pruebas puras pasan (ScentSim 37/37). No está compilado con Gradle ni probado en Minecraft.
+
 ## M1: Olor de la Bruja en dos capas (11-dic-2026)
 - El olor (miasma de la Bruja de la Envidia) pasa a tener dos capas: sedimento, que sube +20 por muerte con tope de 600 y nunca baja (canon), y olor fresco, que sube +150 por muerte y se disipa con una vida media de 12 min (adaptación).
 - El total y los niveles mantienen su significado para el resto de sistemas.

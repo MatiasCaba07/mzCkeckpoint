@@ -49,6 +49,20 @@ No se tocan: `leviathan/`, `garden/`, las cinemáticas (`cinematic/`, `client/ci
 - `HudElementRegistry.attachElementAfter` y `VanillaHudElements.MISC_OVERLAYS`. Se comprobaron contra el código fuente de Fabric API en la rama 1.21.11.
 - La variante de 13 argumentos de `GuiGraphics#blit`, la misma que ya usa `ReviveCinematic`.
 
+## M1, aclaraciones (11-dic-2026)
+- **Vida media del olor fresco:** es configurable por mundo (`witch.properties`, `freshHalfLifeMinutes`) y está documentada como adaptación, no como canon. Pruebas nuevas en `ScentSim`.
+- **Sombra revisada según las pautas del usuario** (presencia sutil en segundo plano):
+  - opacidad máxima del 16 %;
+  - centro despejado;
+  - imagen fija, sin movimiento;
+  - debajo del HUD;
+  - se retira en combate, en cinemáticas y cuando la visión es difícil;
+  - regulable o desactivable con `/zerosombra`, sin afectar al servidor.
+
+  Las reglas están en `witch/ShadowVeil.java`, con pruebas en `ScentSim` (37 comprobaciones, 0 fallos, incluida una sesión simulada de 4 h).
+- **Tabú:** la propuesta está ampliada con referencias en la sección 6 de `OLOR_DE_LA_BRUJA.md`. **No está implementado.**
+- **Coordinación:** no hay ninguna otra sesión alcanzable desde esta. La coordinación con la instancia de cinemáticas (`MemoryFrameRecorder`, `RbdSim`) queda pendiente y pasa por el usuario.
+
 ## Notas de coordinación
 - **`RbdSim` falla en el HEAD recibido:** "SHORT: la muerte termina en negro". La instancia de cinemáticas cambió la muerte común a un solo parpadeo en 8de3a93 y no actualizó la prueba. No toqué ni la prueba ni `run_pure_tests.py`.
   - El paso "Pruebas puras" del CI corta antes de Gradle mientras esto siga así.

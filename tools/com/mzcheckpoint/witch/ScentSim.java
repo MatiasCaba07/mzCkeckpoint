@@ -27,8 +27,8 @@ public final class ScentSim {
 
         System.out.println("Disipacion del olor fresco (solo la capa fresca)");
         int fresh = 400;
-        for (int m = 0; m < ScentModel.FRESH_HALF_LIFE_MIN; m++) fresh = ScentModel.decayFreshMinute(fresh);
-        check(fresh >= 190 && fresh <= 205, "una vida media (" + ScentModel.FRESH_HALF_LIFE_MIN + " min) deja ~la mitad (" + fresh + ")");
+        for (int m = 0; m < ScentModel.DEFAULT_FRESH_HALF_LIFE_MIN; m++) fresh = ScentModel.decayFreshMinute(fresh);
+        check(fresh >= 190 && fresh <= 205, "una vida media (" + ScentModel.DEFAULT_FRESH_HALF_LIFE_MIN + " min) deja ~la mitad (" + fresh + ")");
         int small = 3, mins = 0;
         while (small > 0 && mins < 100) { small = ScentModel.decayFreshMinute(small); mins++; }
         check(small == 0 && mins == 3, "valores pequenos llegan a 0 (" + mins + " min)");
@@ -38,6 +38,20 @@ public final class ScentSim {
         for (int m = 0; m < 600; m++) b.decayScentMinute();
         check(b.scentFresh() == 0 && b.scentSediment() == sed && b.scent() == sed, "tras 10 h de vida solo queda el sedimento (" + b.scent() + ")");
         check(WitchModel.levelOf(b.scent()) == 1, "10 muertes dejan un rastro permanente de nivel 1");
+
+        System.out.println("Vida media configurable (adaptacion)");
+        int f30 = 400;
+        for (int m = 0; m < 30; m++) f30 = ScentModel.decayFreshMinute(f30, 30);
+        check(f30 >= 185 && f30 <= 205, "con vida media 30 min, 30 min dejan ~la mitad, con el redondeo hacia abajo de cada minuto (" + f30 + ")");
+        check(ScentConfig.parse(null).freshHalfLifeMinutes == ScentModel.DEFAULT_FRESH_HALF_LIFE_MIN, "sin archivo: valor por defecto");
+        check(ScentConfig.parse("freshHalfLifeMinutes=45").freshHalfLifeMinutes == 45, "lee el valor del archivo");
+        check(ScentConfig.parse("freshHalfLifeMinutes=0").freshHalfLifeMinutes == 1
+            && ScentConfig.parse("freshHalfLifeMinutes=999999").freshHalfLifeMinutes == 1440, "valores fuera de rango se recortan (1..1440)");
+        check(ScentConfig.parse("freshHalfLifeMinutes=abc").freshHalfLifeMinutes == ScentModel.DEFAULT_FRESH_HALF_LIFE_MIN, "valor ilegible: por defecto");
+        check(ScentConfig.parse(ScentConfig.parse("freshHalfLifeMinutes=20").toText()).freshHalfLifeMinutes == 20, "toText/parse ida y vuelta");
+        ScentModel.setFreshHalfLifeMin(60);
+        check(ScentModel.decayFreshMinute(400) > ScentModel.decayFreshMinute(400, 12), "la vida media configurada se aplica");
+        ScentModel.setFreshHalfLifeMin(ScentModel.DEFAULT_FRESH_HALF_LIFE_MIN);
 
         System.out.println("Momento de mayor intensidad: justo despues de volver");
         MemoryBook c = new MemoryBook();
@@ -79,6 +93,48 @@ public final class ScentSim {
         check(bad.scentSediment() == ScentModel.SEDIMENT_CAP && bad.scent() == ScentModel.MAX, "capas fuera de rango se recortan");
         MemoryBook both = MemoryCodec.read("ZCM1\ns\t3\t3\t0\nw\t999\nw2\t60\t40\nend\n");
         check(both.scentSediment() == 60 && both.scentFresh() == 40, "si hay capas, mandan sobre el total antiguo");
+
+        System.out.println("Sombra visual: sutil y comoda (ShadowVeil)");
+        check(ShadowVeil.target(1000, 800, 1F, 100, false) <= ShadowVeil.MAX_OPACITY + 1e-6, "opacidad maxima " + ShadowVeil.MAX_OPACITY + " incluso al maximo de olor y en oscuridad");
+        check(ShadowVeil.target(1000, 800, 0F, 100, false) <= ShadowVeil.MAX_OPACITY * 0.55F, "de dia, como mucho ~la mitad (" + ShadowVeil.target(1000, 800, 0F, 100, false) + ")");
+        check(ShadowVeil.target(ScentModel.SEDIMENT_CAP / 2, 0, 1F, 100, false) == 0F, "nivel 1 permanente: nada");
+        check(ShadowVeil.target(1000, 800, 1F, 0, false) == 0F, "intensidad 0 = desactivada");
+        check(Math.abs(ShadowVeil.target(1000, 800, 1F, 50, false) - ShadowVeil.target(1000, 800, 1F, 100, false) / 2) < 1e-6, "intensidad 50% = mitad");
+        check(ShadowVeil.target(1000, 800, 1F, 100, true) == 0F, "suprimida (combate, cinematica, vision dificil) = 0");
+        float o = 0F; int ticks = 0;
+        while (o < ShadowVeil.MAX_OPACITY - 1e-4 && ticks < 10_000) { o = ShadowVeil.step(o, ShadowVeil.MAX_OPACITY); ticks++; }
+        check(ticks >= 400, "aparece despacio: " + ticks / 20 + " s hasta el maximo");
+        int fall = 0;
+        while (o > 0F && fall < 1000) { o = ShadowVeil.step(o, 0F); fall++; }
+        check(fall <= 22, "se retira rapido en combate: " + fall + " ticks");
+
+        // sesion larga simulada: 4 h, ciclo dia/noche de 20 min, muertes cada ~25 min, combates de ~20 s cada ~3 min
+        java.util.Random rnd = new java.util.Random(7);
+        MemoryBook ses = new MemoryBook();
+        for (int i = 0; i < 25; i++) ses.addScentOnDeath();
+        for (int m = 0; m < 600; m++) ses.decayScentMinute();
+        float cur = 0F, prevD = 0F, maxStep = 0F, peak = 0F; int reversals = 0, visible = 0, combatLeft = 0;
+        int total4h = 4 * 60 * 60 * 20;
+        for (int t = 0; t < total4h; t++) {
+            if (t % 1200 == 0) ses.decayScentMinute();
+            if (rnd.nextInt(30_000) == 0) ses.addScentOnDeath();
+            if (rnd.nextInt(3_600) == 0) combatLeft = 400;
+            if (combatLeft > 0) combatLeft--;
+            float dark = (float) (0.5 + 0.5 * Math.sin(t * 2 * Math.PI / 24_000));
+            float next = ShadowVeil.step(cur, ShadowVeil.target(ses.scent(), ses.scentFresh(), dark, 100, combatLeft > 0));
+            float dd = next - cur;
+            maxStep = Math.max(maxStep, Math.abs(dd));
+            if (dd != 0F && prevD != 0F && Math.signum(dd) != Math.signum(prevD) && Math.abs(dd) > 1e-4F) reversals++;
+            if (dd != 0F) prevD = dd;
+            if (next > 0F) visible++;
+            peak = Math.max(peak, next);
+            cur = next;
+        }
+        System.out.println("  info sesion de 4 h: pico " + String.format("%.3f", peak) + ", visible " + (100 * visible / total4h)
+            + "% del tiempo, cambios de sentido " + reversals + ", paso maximo por tick " + String.format("%.4f", maxStep));
+        check(peak <= ShadowVeil.MAX_OPACITY + 1e-6, "sesion de 4 h: nunca pasa del maximo");
+        check(maxStep <= ShadowVeil.FALL_PER_TICK + 0.001F, "sesion de 4 h: sin saltos (paso maximo " + String.format("%.4f", maxStep) + ")");
+        check(reversals <= 4 * 60, "sesion de 4 h: sin parpadeos (" + reversals + " cambios de sentido, menos de 1 por minuto)");
 
         System.out.println(checks + " comprobaciones, " + failures + " fallos");
         if (failures > 0) System.exit(1);

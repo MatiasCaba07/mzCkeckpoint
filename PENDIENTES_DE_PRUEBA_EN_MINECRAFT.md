@@ -47,3 +47,7 @@
 5. Durante la cinemática de Return by Death y las del Jardín no se dibuja la sombra. Con F1 tampoco.
 6. Multijugador: cada jugador ve solo su propio nivel.
 7. Los monstruos vanilla ya no te persiguen por el olor; los Wolgarm sí reaccionan, como antes.
+8. Sombra: `/zerosombra 0`, `50` y `100` cambian solo lo visual (`/zerowitch status` sigue igual). El centro nunca se oscurece y la barra rápida y la vida quedan encima.
+9. Sombra en combate: al recibir daño, al atacar o con un hostil cerca, se retira en ~1 s y vuelve despacio al terminar.
+10. Sesión larga (1-2 h) con el olor alto: comprobar que no cansa la vista ni distrae. Si molesta, bajar `ShadowVeil.MAX_OPACITY`.
+11. Archivo `<mundo>/mzcheckpoint/witch.properties`: cambiar `freshHalfLifeMinutes` y reiniciar; `/zerowitch status` muestra la nueva vida media.

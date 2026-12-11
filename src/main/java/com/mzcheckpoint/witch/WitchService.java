@@ -78,6 +78,7 @@ public final class WitchService implements ModInitializer {
     public void onInitialize() {
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(ScentPayload.TYPE, ScentPayload.CODEC);
         ServerLifecycleEvents.SERVER_STARTING.register(s -> clear());
+        ServerLifecycleEvents.SERVER_STARTED.register(s -> safe(() -> loadConfig(s)));
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> clear());
         ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> {
             UUID id = h.getPlayer().getUUID();
@@ -95,6 +96,7 @@ public final class WitchService implements ModInitializer {
                     String msg = b == null ? "Sin memorias cargadas."
                         : "Olor: " + b.scent() + " (nivel " + WitchModel.levelOf(b.scent()) + "/4) | sedimento "
                           + b.scentSediment() + "/" + ScentModel.SEDIMENT_CAP + " | fresco " + b.scentFresh()
+                          + " (vida media " + ScentModel.freshHalfLifeMin() + " min, adaptacion)"
                           + (shielded(p) ? " | protegido de la Bruja (Jardin)" : "");
                     ctx.getSource().sendSuccess(() -> Component.literal(msg), false);
                     return 1;
@@ -305,6 +307,26 @@ public final class WitchService implements ModInitializer {
                 it.remove();
             }
         }
+    }
+
+    /** Reads (or creates with the defaults) {@code <world>/mzcheckpoint/witch.properties}. Adaptation values only. */
+    private static void loadConfig(MinecraftServer server) {
+        java.nio.file.Path f = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)
+            .resolve("mzcheckpoint").resolve("witch.properties");
+        ScentConfig cfg;
+        try {
+            if (java.nio.file.Files.isRegularFile(f)) {
+                cfg = ScentConfig.parse(new String(java.nio.file.Files.readAllBytes(f), java.nio.charset.StandardCharsets.UTF_8));
+            } else {
+                cfg = ScentConfig.defaults();
+                java.nio.file.Files.createDirectories(f.getParent());
+                java.nio.file.Files.write(f, cfg.toText().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+        } catch (Exception e) {
+            System.out.println("[mzcheckpoint] bruja: configuracion ilegible, valores por defecto: " + e);
+            cfg = ScentConfig.defaults();
+        }
+        ScentModel.setFreshHalfLifeMin(cfg.freshHalfLifeMinutes);
     }
 
     private void clear() {
