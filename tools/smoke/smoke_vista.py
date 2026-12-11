@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 
 SITES = [tuple(a.split(":")) for a in ARGS] or [("great_tree", "great_tree"), ("sanctuary", "sanctuary_village_tomb")]
-HALF = int(os.environ.get("VISTA_HALF", "80"))
+HALF = int(os.environ.get("VISTA_HALF", "64"))
 OUT = SRV / "vista"; OUT.mkdir(exist_ok=True)
 COLORS = [(r"water", (50, 90, 200)), (r"leaves|azalea", (30, 110, 40)), (r"_log|_wood|_stem", (95, 70, 40)), (r"grass_block|moss|short_grass|tall_grass|fern|bush", (95, 160, 60)),
           (r"snow|powder", (245, 248, 250)), (r"ice", (160, 200, 240)), (r"podzol", (110, 80, 40)), (r"dirt|mud|rooted|path|farmland", (125, 90, 55)), (r"red_sand|red_sandstone|terracotta", (190, 100, 50)),
@@ -86,8 +86,11 @@ for g, sid, x0, z0, x1, z1, ox, oz, core in wins:
             if 0 <= rx < core.shape[1] and 0 <= rz < core.shape[0]: foot[Z, X] = core[rz, rx] != 0
     edge = foot & ~(np.roll(foot, 1, 0) & np.roll(foot, -1, 0) & np.roll(foot, 1, 1) & np.roll(foot, -1, 1))
     marked = shaded.copy(); marked[edge] = (255, 0, 0)
+    import base64
     for name, im in ((g + "_color", shaded), (g + "_huella", marked)):
-        Image.fromarray(im).resize((W * 4, W * 4), Image.NEAREST).save(OUT / (name + ".png"))
+        pic = Image.fromarray(im).resize((W * 2, W * 2), Image.NEAREST); pic.save(OUT / (name + ".png"))
+        buf = io.BytesIO(); pic.quantize(48).save(buf, "PNG", optimize=True); txt = base64.b64encode(buf.getvalue()).decode()
+        for i in range(0, len(txt), 3000): print(f"IMG {name} {i // 3000} {txt[i:i + 3000]}", flush=True)   # el artefacto no se puede bajar desde aqui: va en el registro
     # medidas: salto de altura en el contorno, rectitud del borde del bosque y cobertura de las pendientes
     dh = np.abs(np.diff(H, axis=0, prepend=H[:1])) + np.abs(np.diff(H, axis=1, prepend=H[:, :1]))
     ring = np.zeros((W, W), bool)
