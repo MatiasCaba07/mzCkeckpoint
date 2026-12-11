@@ -21,6 +21,8 @@ public final class MabeastRules {
     public static boolean wolgarmTracks(int scent) { return clamp(scent) >= 3; }
     /** Distance at which a Black-Winged Rat is drawn to the player out of curiosity (0 = not curious). It never attacks. */
     public static int ratCuriosity(int scent) { return RAT_CURIOSITY[clamp(scent)]; }
+    /** ADAPTATION (not canon): radius within which a Black-Winged Rat that spots a heavily scented player (level >= 3) draws Wolgarms toward them. 0 = no alarm. */
+    public static int ratAlarmRadius(int scent) { return clamp(scent) >= 3 ? 32 : 0; }
     /** Deterministic pack leader (lowest UUID): no stored references, so packs survive Return by Death re-creating the mobs. */
     public static boolean isLeader(UUID self, Collection<UUID> others) {
         for (UUID o : others) if (o.compareTo(self) < 0) return false;

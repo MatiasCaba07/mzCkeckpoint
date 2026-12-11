@@ -12,6 +12,7 @@ public final class MabeastSim {
         for (int l = 1; l <= 4; l++) check(MabeastRules.wolgarmDetect(l) > MabeastRules.wolgarmDetect(l - 1), "deteccion crece con el olor " + l);
         check(MabeastRules.wolgarmDetect(-5) == 14 && MabeastRules.wolgarmDetect(99) == 50, "clamp del olor");
         check(!MabeastRules.wolgarmTracks(2) && MabeastRules.wolgarmTracks(3), "rastro desde nivel 3");
+        check(MabeastRules.ratAlarmRadius(2) == 0 && MabeastRules.ratAlarmRadius(3) > 0, "alarma de la rata solo con olor alto (adaptacion)");
         check(MabeastRules.ratCuriosity(1) == 0 && MabeastRules.ratCuriosity(2) > 0 && MabeastRules.ratCuriosity(4) > MabeastRules.ratCuriosity(2), "curiosidad de la rata");
         UUID lo = new UUID(0, 1), hi = new UUID(0, 9);
         check(MabeastRules.isLeader(lo, List.of(hi)) && !MabeastRules.isLeader(hi, List.of(lo)) && MabeastRules.isLeader(lo, List.of()), "lider de manada determinista");

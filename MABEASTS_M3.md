@@ -22,3 +22,8 @@ No se implementa "morir dormido" ni el desvío de Beatrice (no hay NPCs).
 
 ## Pendiente de M3 (no hecho)
 Reacciones de especies al olor (Wolgarm atraído [canon]; Rata centinela y Wagpig territorial [adaptaciones]), simulación abstracta de actividad lejana, ciclo día/noche y caza como adaptaciones documentadas, repartir `spawnCave` en ticks.
+
+## Parte 2 (2026-12-11)
+- Las reacciones de especies al olor ya existian en el codigo (Wolgarm: deteccion 14-50 bloques y rastreo desde nivel 3 [canon: los mabestias perciben el miasma]; Rata: curiosidad desde nivel 2; Wagpig: aviso territorial a 7 bloques). No se reescribieron.
+- Nuevo (ADAPTACION, no canon): la Rata Alada Negra que ve a un jugador con olor nivel >= 3 atrae hacia el a los Wolgarm ociosos a <= 32 bloques (solo los hace caminar; cazar sigue exigiendo que la manada lo note). `MabeastRules.ratAlarmRadius`, prueba en `MabeastSim`.
+- Sin hacer y que requiere tu decision (mecanica importante): simulacion abstracta de actividad lejana del ecosistema (contadores de poblacion/hambre por sitio que se materializan al acercarse), ciclo dia/noche de los Wolgarm (NO canon) y caza de animales. `spawnCave` por ticks queda tambien pendiente.

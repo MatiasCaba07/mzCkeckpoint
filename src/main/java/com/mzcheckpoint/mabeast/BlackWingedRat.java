@@ -78,9 +78,19 @@ public final class BlackWingedRat extends PathfinderMob {
             if (p != null && !p.isSpectator()) {
                 MabeastSounds.play(this, MabeastSounds.RAT_ALERT, 1.0F);
                 alertCooldown = 160;
+                alarmWolgarms(p);
             }
         }
         lastSpeed = v;
+    }
+
+    /** ADAPTATION (not canon): a rat that spots a player with a strong Witch scent draws idle Wolgarms nearby toward them (walking only; real hunting still needs the pack to notice the player). */
+    private void alarmWolgarms(Player p) {
+        if (level().isClientSide()) return;
+        int r = MabeastRules.ratAlarmRadius(MabeastGoals.scentOf(p));
+        if (r <= 0) return;
+        for (Wolgarm w : level().getEntitiesOfClass(Wolgarm.class, getBoundingBox().inflate(r), o -> o.isAlive() && o.getTarget() == null && !o.isRetreating()))
+            if (w.distanceTo(p) > 12) w.getNavigation().moveTo(p, 1.0);
     }
 
     /** Now and then a call; the other rats within 24 blocks may answer a moment later. */
