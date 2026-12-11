@@ -96,5 +96,42 @@ public class RegionPlannerSim {
             }
         }
         System.out.println("cortes por chunk correctos en " + checked + " piezas");
+
+        // ---- staged search: valid land only beyond the first ring (r > 11000): stage 0 fails, a wider stage places it, same rules
+        var far = new RegionPlanner.Probe() {
+            final Fake f = new Fake(77);
+            public String biome(int x, int z) { return Math.hypot(x, z) > 11000 ? f.biome(x, z) : "deep_ocean"; }
+            public int height(int x, int z) { return Math.hypot(x, z) > 11000 ? f.height(x, z) : 40; }
+        };
+        var by = new java.util.HashMap<String, RegionData.Group>();
+        for (var g : groups) by.put(g.name(), g);
+        var lug = by.get("royal_capital");
+        var o0 = RegionPlanner.placeStaged(5, lug, new java.util.HashMap<>(), by, far);
+        check(o0.placement() != null, "etapas: royal_capital debe encontrar sitio mas alla de 10000: " + o0.reason());
+        var pp = o0.placement();
+        check(!RegionPlanner.inRing(pp.x(), pp.z(), lug.w(), lug.d(), RegionPlanner.MAX_DIST), "debio salir del anillo base");
+        check(RegionPlanner.inRing(pp.x(), pp.z(), lug.w(), lug.d(), 40000), "dentro del anillo ampliado");
+        for (var st : lug.structures()) if (!st.id().equals("augria_roads")) check(RegionPlanner.fit(st, pp.x(), pp.z(), far) != null, "reglas intactas " + st.id());
+        var again = RegionPlanner.placeStaged(5, lug, new java.util.HashMap<>(), by, far);
+        check(again.placement().equals(pp), "etapas deterministas");
+        // the base stage is unchanged: a normal fake world places exactly as before (same attempt indices as candidate())
+        var norm = RegionPlanner.plan(3, groups, new Fake(3));
+        for (var pl : norm.placed().values()) check(pl.attempt() < RegionPlanner.ATTEMPTS + 6000 + 1, "intento base " + pl);
+        // no site anywhere: reason says what stopped it, retry widens and does not repeat origins
+        var sea = new RegionPlanner.Probe() { public String biome(int x, int z) { return "deep_ocean"; } public int height(int x, int z) { return 40; } };
+        var none = RegionPlanner.placeStaged(5, lug, new java.util.HashMap<>(), by, sea);
+        check(none.placement() == null && none.reason().contains("candidatos evaluados") && none.reason().contains("royal_capital:bioma") && none.reason().contains("/rezero retry"), "razon: " + none.reason());
+        check(none.maxDist() == 40000 && none.evaluated() > RegionPlanner.ATTEMPTS, "evaluo todas las etapas: " + none.evaluated());
+        var r0 = RegionPlanner.retry(5, lug, new java.util.HashMap<>(), by, sea, 0);
+        var r1 = RegionPlanner.retry(5, lug, new java.util.HashMap<>(), by, sea, 1);
+        check(r0.placement() == null && r0.maxDist() == 40000 && r1.maxDist() == 60000, "reintentos amplian el anillo: " + r0.maxDist() + "," + r1.maxDist());
+        check(RegionPlanner.candidate(5, lug, 1_000_000, 1500, 40000)[0] != RegionPlanner.candidate(5, lug, 2_000_000, 1500, 60000)[0], "rondas con candidatos distintos");
+        // retry on the far world places and never overlaps an already placed region (separation kept)
+        var occupied = new java.util.HashMap<String, RegionPlanner.Placement>();
+        occupied.put("royal_capital", pp);
+        var mat = by.get("mathers_group");
+        var om = RegionPlanner.retry(9, mat, occupied, by, far, 0);
+        if (om.placement() != null) check(RegionPlanner.gapBetween(om.placement().x(), om.placement().z(), mat.w(), mat.d(), pp.x(), pp.z(), lug.w(), lug.d()) >= RegionPlanner.SEPARATION, "separacion en el reintento");
+        System.out.println("busqueda escalonada correcta (" + o0.evaluated() + " candidatos hasta hallar sitio; sin sitio: " + none.evaluated() + ")");
     }
 }

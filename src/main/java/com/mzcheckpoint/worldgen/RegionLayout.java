@@ -27,6 +27,9 @@ public final class RegionLayout {
     private static List<RegionData.Group> groups;
     private static final Map<String, RegionPlanner.Placement> placed = new HashMap<>();
     private static final Set<String> unplaced = new HashSet<>(), generated = new HashSet<>();
+    /** Why a group has no site (persisted) and how many manual retries it had (the next retry searches a wider ring with new candidates). */
+    private static final Map<String, String> reasons = new HashMap<>();
+    private static final Map<String, Integer> retries = new HashMap<>();
     private static Path file;
 
     public static synchronized List<RegionData.Group> groups() {
@@ -42,7 +45,7 @@ public final class RegionLayout {
     public static synchronized void ensure(MinecraftServer server) {
         Path f = server.getWorldPath(LevelResource.ROOT).resolve("mzcheckpoint").resolve("rezero_regions.properties");
         if (f.equals(loadedFrom)) return;
-        placed.clear(); unplaced.clear(); generated.clear();
+        placed.clear(); unplaced.clear(); generated.clear(); reasons.clear(); retries.clear();
         file = f;
         try {
             Properties p = new Properties();
@@ -55,12 +58,16 @@ public final class RegionLayout {
                         for (RegionData.Structure s : g.structures()) ys.put(s.id(), Integer.parseInt(p.getProperty(g.name() + ".y." + s.id())));
                         placed.put(g.name(), new RegionPlanner.Placement(g.name(), Integer.parseInt(p.getProperty(g.name() + ".x")), Integer.parseInt(p.getProperty(g.name() + ".z")), ys,
                             new HashSet<>(Arrays.asList(p.getProperty(g.name() + ".omitted", "").split(","))), 0));
-                    } else unplaced.add(g.name());
+                    } else {
+                        unplaced.add(g.name());
+                        reasons.put(g.name(), p.getProperty(g.name() + ".reason", "sin informacion (layout guardado antes de registrar el motivo)"));
+                        retries.put(g.name(), Integer.parseInt(p.getProperty(g.name() + ".retries", "0")));
+                    }
                     if (Boolean.parseBoolean(p.getProperty(g.name() + ".generated", "false"))) generated.add(g.name());
                 }
             } else {
                 var result = RegionPlanner.plan(server.overworld().getSeed(), groups(), new LiveProbe(server.overworld()));
-                placed.putAll(result.placed()); unplaced.addAll(result.unplaced());
+                placed.putAll(result.placed()); unplaced.addAll(result.unplaced()); reasons.putAll(result.reasons());
                 save();
                 for (var pl : placed.values()) System.out.println("[mzcheckpoint] region " + pl.group() + " en x=" + pl.x() + " z=" + pl.z() + " (intento " + pl.attempt() + ")");
                 for (var pl : placed.values()) for (RegionData.Group g : groups()) if (g.name().equals(pl.group()) && g.name().equals("augria")) {
@@ -77,7 +84,7 @@ public final class RegionLayout {
                     }
                 if (Boolean.getBoolean("mzcheckpoint.sites")) for (RegionData.Group g : groups()) if (g.name().equals("augria"))
                     RegionPlanner.reportSites(server.overworld().getSeed(), g, new LiveProbe(server.overworld()), 20, 100_000);
-                for (String u : unplaced) System.out.println("[mzcheckpoint] ADVERTENCIA: region " + u + " SIN SITIO valido en 1.500-10.000 bloques; no se genera");
+                for (String u : unplaced) System.out.println("[mzcheckpoint] ADVERTENCIA: " + reasons.get(u));
                 if (Boolean.getBoolean("mzcheckpoint.diag")) for (RegionData.Group g : groups()) if (unplaced.contains(g.name()))
                     System.out.println("[mzcheckpoint] diagnostico " + RegionPlanner.diagnose(server.overworld().getSeed(), g, new LiveProbe(server.overworld()), RegionPlanner.ATTEMPTS));
             }
@@ -92,7 +99,11 @@ public final class RegionLayout {
             RegionPlanner.Placement pl = placed.get(g.name());
             p.setProperty(g.name() + ".status", pl == null ? "unplaced" : "placed");
             p.setProperty(g.name() + ".generated", Boolean.toString(generated.contains(g.name())));
-            if (pl == null) continue;
+            if (pl == null) {
+                p.setProperty(g.name() + ".reason", reasons.getOrDefault(g.name(), ""));
+                p.setProperty(g.name() + ".retries", Integer.toString(retries.getOrDefault(g.name(), 0)));
+                continue;
+            }
             p.setProperty(g.name() + ".x", Integer.toString(pl.x()));
             p.setProperty(g.name() + ".z", Integer.toString(pl.z()));
             p.setProperty(g.name() + ".omitted", String.join(",", pl.omitted()));
@@ -113,6 +124,33 @@ public final class RegionLayout {
 
     public static synchronized RegionPlanner.Placement placement(String group) { return placed.get(group); }
     public static synchronized boolean isUnplaced(String group) { return unplaced.contains(group); }
+    public static synchronized String reason(String group) { return reasons.getOrDefault(group, ""); }
+
+    /**
+     * Retries the search for a group without a site: wider ring and new candidates, same rules. Serialised with {@link #ensure} and with other retries, so two requests
+     * never place the same region twice; a placed group is never moved. Blocks the caller (up to the retry time budget). Returns a one-line report.
+     */
+    public static synchronized String retry(MinecraftServer server, String group) {
+        ensure(server);
+        if (placed.containsKey(group)) return "La region " + group + " ya tiene sitio: x=" + placed.get(group).x() + " z=" + placed.get(group).z() + " (no se mueve).";
+        RegionData.Group g = groups().stream().filter(x -> x.name().equals(group)).findFirst().orElse(null);
+        if (g == null || !unplaced.contains(group)) return "Grupo desconocido: " + group;
+        Map<String, RegionData.Group> by = new HashMap<>();
+        for (RegionData.Group x : groups()) by.put(x.name(), x);
+        int round = retries.getOrDefault(group, 0);
+        var out = RegionPlanner.retry(server.overworld().getSeed(), g, new HashMap<>(placed), by, new LiveProbe(server.overworld()), round);
+        retries.put(group, round + 1);
+        if (out.placement() != null) {
+            placed.put(group, out.placement()); unplaced.remove(group); reasons.remove(group);
+            System.out.println("[mzcheckpoint] region " + group + " ubicada en el reintento " + (round + 1) + ": x=" + out.placement().x() + " z=" + out.placement().z() + " (" + out.evaluated() + " candidatos)");
+        } else {
+            reasons.put(group, out.reason());
+            System.out.println("[mzcheckpoint] ADVERTENCIA: " + out.reason());
+        }
+        try { save(); } catch (IOException e) { throw new UncheckedIOException("[mzcheckpoint] no se pudo guardar rezero_regions.properties", e); }
+        return out.placement() != null ? "Region " + group + " ubicada en x=" + out.placement().x() + " z=" + out.placement().z() + " tras " + out.evaluated() + " candidatos; se genera al cargar sus chunks."
+            : out.reason();
+    }
     public static synchronized boolean isGenerated(String group) { return generated.contains(group); }
 
     /** First slice of a region written: remembered so that /rezero can tell "already generated" from "only located". */
@@ -121,7 +159,7 @@ public final class RegionLayout {
         try { save(); } catch (IOException e) { throw new UncheckedIOException(e); }
     }
 
-    public static synchronized void forget() { loadedFrom = null; placed.clear(); unplaced.clear(); generated.clear(); }
+    public static synchronized void forget() { loadedFrom = null; placed.clear(); unplaced.clear(); generated.clear(); reasons.clear(); retries.clear(); RegionCleanup.forget(); }
 
     /** Biomes and ground heights straight from the generator: no chunk is loaded or generated. */
     private record LiveProbe(ServerLevel level) implements RegionPlanner.Probe {

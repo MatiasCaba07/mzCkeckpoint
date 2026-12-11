@@ -49,6 +49,9 @@ public final class RezeroCommand {
                 .then(Commands.argument("region", StringArgumentType.word())
                     .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(DEST.keySet(), b))
                     .executes(ctx -> tp(ctx.getSource(), StringArgumentType.getString(ctx, "region")))));
+            root.then(Commands.literal("retry").then(Commands.argument("region", StringArgumentType.word())
+                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(DEST.keySet(), b))
+                .executes(ctx -> retry(ctx.getSource(), StringArgumentType.getString(ctx, "region")))));
             dispatcher.register(root);
         });
     }
@@ -59,13 +62,25 @@ public final class RezeroCommand {
         return true;
     }
 
+    /** Searches again for a region without a site (wider ring, new candidates, same rules). Can take up to 3 minutes. */
+    private static int retry(CommandSourceStack s, String name) {
+        String[] d = DEST.get(name);
+        if (d == null) { s.sendFailure(Component.literal("Region desconocida (o reservada): " + name)); return 0; }
+        if (!ready(s)) return 0;
+        s.sendSuccess(() -> Component.literal("Buscando sitio para " + name + " (puede tardar hasta 3 minutos)..."), false);
+        String msg = RegionLayout.retry(s.getServer(), d[0]);
+        boolean ok = RegionLayout.placement(d[0]) != null;
+        if (ok) s.sendSuccess(() -> Component.literal(msg), true); else s.sendFailure(Component.literal(msg));
+        return ok ? 1 : 0;
+    }
+
     private static int help(CommandSourceStack s) {
-        s.sendSuccess(() -> Component.literal("Destinos: " + String.join(", ", DEST.keySet()) + ". Usa /rezero tp <destino>, /rezero list, /rezero info <destino>."), false);
+        s.sendSuccess(() -> Component.literal("Destinos: " + String.join(", ", DEST.keySet()) + ". Usa /rezero tp <destino>, /rezero list, /rezero info <destino>, /rezero retry <destino> (busca sitio otra vez si una region quedo sin ubicar)."), false);
         return 1;
     }
 
     private static String state(String group) {
-        if (RegionLayout.placement(group) == null) return "SIN SITIO valido (no se genera)";
+        if (RegionLayout.placement(group) == null) return "SIN SITIO valido: " + RegionLayout.reason(group);
         return RegionLayout.isGenerated(group) ? "generada" : "ubicada, aun sin generar";
     }
 
@@ -107,7 +122,7 @@ public final class RezeroCommand {
         ServerPlayer player;
         try { player = s.getPlayerOrException(); } catch (Exception e) { s.sendFailure(Component.literal("Solo jugadores.")); return 0; }
         var pl = RegionLayout.placement(d[0]);
-        if (pl == null) { s.sendFailure(Component.literal("La region " + name + " no tiene un sitio valido en este mundo; no se genera.")); return 0; }
+        if (pl == null) { s.sendFailure(Component.literal("La region " + name + " no tiene un sitio valido todavia. " + RegionLayout.reason(d[0]) + " (usa /rezero retry " + name + ")")); return 0; }
         var g = RegionLayout.groups().stream().filter(x -> x.name().equals(d[0])).findFirst().orElseThrow();
         var st = g.structures().stream().filter(x -> x.id().equals(d[1])).findFirst().orElseThrow();
         boolean nether = g.nether();

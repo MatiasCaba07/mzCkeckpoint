@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -29,7 +30,32 @@ public final class RegionPlanner {
 
     /** y per construction id is the world Y of the template origin; omitted are the road stretches the terrain does not admit. */
     public record Placement(String group, int x, int z, Map<String, Integer> y, Set<String> omitted, int attempt) {}
-    public record Result(Map<String, Placement> placed, List<String> unplaced) {}
+    public record Result(Map<String, Placement> placed, List<String> unplaced, Map<String, String> reasons) {}
+
+    /** Staged search: stage 0 is the original ring (candidates identical to the first version); each next stage widens the ring and adds new candidates (never a repeated origin). */
+    public static final int[] STAGE_MAX = {MAX_DIST, 15000, 25000, 40000}, STAGE_ATTEMPTS = {ATTEMPTS, 12000, 20000, 30000};
+    /** Manual retry round r: ring up to min(RETRY_CAP, RETRY_BASE + r*RETRY_STEP), RETRY_ATTEMPTS new candidates. */
+    public static final int RETRY_BASE = 40000, RETRY_STEP = 20000, RETRY_CAP = 120000, RETRY_ATTEMPTS = 60000;
+    static final long EXT_BUDGET_MS = 90_000, RETRY_BUDGET_MS = 180_000;
+
+    /** placement == null: no valid site; reason says which condition stopped it. */
+    public record Outcome(Placement placement, String reason, int evaluated, int maxDist) {}
+
+    private static final class Counters {
+        int evaluated, ring, close, maxDist; boolean timeout;
+        final Map<String, Integer> fit = new TreeMap<>();
+        String reason(String group) {
+            StringBuilder b = new StringBuilder("region " + group + ": " + evaluated + " candidatos evaluados (anillo hasta " + maxDist + " bloques); descartados "
+                + ring + " por salirse del anillo, " + close + " por separacion < " + SEPARATION + " con otras regiones, " + fit.values().stream().mapToInt(Integer::intValue).sum() + " por reglas de bioma/terreno");
+            if (!fit.isEmpty()) {
+                b.append(" [");
+                fit.entrySet().stream().sorted((x, y) -> y.getValue() - x.getValue()).limit(4).forEach(e -> b.append(e.getKey()).append('=').append(e.getValue()).append(' '));
+                b.setLength(b.length() - 1); b.append(']');
+            }
+            if (timeout) b.append("; la busqueda se corto por tiempo");
+            return b.append(". Reintentar con /rezero retry (amplia el anillo y prueba candidatos nuevos).").toString();
+        }
+    }
 
     public static Result plan(long seed, List<RegionData.Group> groups, Probe probe) {
         List<RegionData.Group> order = new ArrayList<>(groups);
@@ -38,11 +64,35 @@ public final class RegionPlanner {
         for (RegionData.Group g : groups) by.put(g.name(), g);
         Map<String, Placement> placed = new HashMap<>();
         List<String> unplaced = new ArrayList<>();
+        Map<String, String> reasons = new TreeMap<>();
         for (RegionData.Group g : order) {
-            Placement p = place(seed, g, placed, by, probe);
-            if (p == null) unplaced.add(g.name()); else placed.put(g.name(), p);
+            Outcome o = placeStaged(seed, g, placed, by, probe);
+            if (o.placement() == null) { unplaced.add(g.name()); reasons.put(g.name(), o.reason()); } else placed.put(g.name(), o.placement());
         }
-        return new Result(placed, unplaced);
+        return new Result(placed, unplaced, reasons);
+    }
+
+    /** Stage 0 (original rules and candidates), then the wider stages. The rules are never relaxed: only the area and the number of candidates grow. */
+    public static Outcome placeStaged(long seed, RegionData.Group g, Map<String, Placement> placed, Map<String, RegionData.Group> by, Probe probe) {
+        Counters c = new Counters();
+        Set<Long> seen = new HashSet<>();
+        int offset = ATTEMPTS;
+        for (int st = 0; st < STAGE_MAX.length; st++) {
+            Placement p = st == 0
+                ? search(seed, g, placed, by, probe, c, MAX_DIST, MIN_DIST, ATTEMPTS, 0, Long.MAX_VALUE, null)
+                : search(seed, g, placed, by, probe, c, STAGE_MAX[st], STAGE_MAX[st - 1], STAGE_ATTEMPTS[st], offset, System.currentTimeMillis() + EXT_BUDGET_MS, seen);
+            if (st > 0) offset += STAGE_ATTEMPTS[st];
+            if (p != null) return new Outcome(p, null, c.evaluated, c.maxDist);
+        }
+        return new Outcome(null, c.reason(g.name()), c.evaluated, c.maxDist);
+    }
+
+    /** Manual retry of an unplaced group: a wider ring and candidates that no earlier stage or round produced. round = how many retries were done before. */
+    public static Outcome retry(long seed, RegionData.Group g, Map<String, Placement> placed, Map<String, RegionData.Group> by, Probe probe, int round) {
+        Counters c = new Counters();
+        int max = Math.min(RETRY_CAP, RETRY_BASE + round * RETRY_STEP), prev = round == 0 ? STAGE_MAX[STAGE_MAX.length - 1] : Math.min(RETRY_CAP, RETRY_BASE + (round - 1) * RETRY_STEP);
+        Placement p = search(seed, g, placed, by, probe, c, max, prev, RETRY_ATTEMPTS, 1_000_000 * (round + 1), System.currentTimeMillis() + RETRY_BUDGET_MS, new HashSet<>());
+        return p != null ? new Outcome(p, null, c.evaluated, c.maxDist) : new Outcome(null, c.reason(g.name()), c.evaluated, c.maxDist);
     }
 
     /** Roads do not decide whether the site is valid: each stretch is accepted or omitted afterwards, at the original offsets. */
@@ -57,22 +107,29 @@ public final class RegionPlanner {
     static final Map<String, Integer> ORIGIN_Y = Map.of("royal_capital", 35, "mathers", 45, "petelgeuse_temple", 58, "sanctuary_village_tomb", 57,
         "augria_tower_ice", 35, "augria_capital", 55, "port_bloodsand", 42, "elven_lake_city", 38);
 
-    private static Placement place(long seed, RegionData.Group g, Map<String, Placement> placed, Map<String, RegionData.Group> by, Probe probe) {
+    private static Placement search(long seed, RegionData.Group g, Map<String, Placement> placed, Map<String, RegionData.Group> by, Probe probe, Counters c,
+                                    int maxDist, int prevMax, int attempts, int offset, long end, Set<Long> seen) {
+        boolean base = seen == null;
+        c.maxDist = maxDist;
         List<RegionData.Structure> byCost = new ArrayList<>(g.structures());
         byCost.removeIf(s -> s.id().equals(ROADS));
         byCost.sort((a, b) -> Long.compare((long) a.sx() * a.sz(), (long) b.sx() * b.sz()));
-        List<int[]> guided = guided(seed, g, probe);   // empty for most groups
-        for (int m = 0; m < guided.size() + ATTEMPTS; m++) {
+        List<int[]> guided = guided(seed, g, probe, maxDist, base ? MIN_DIST : prevMax);   // empty for most groups
+        for (int m = 0; m < guided.size() + attempts; m++) {
+            if (!base && (m & 31) == 0 && System.currentTimeMillis() > end) { c.timeout = true; return null; }
             int n = m - guided.size();
-            int[] o = n < 0 ? guided.get(m) : candidate(seed, g, n);
-            if (!inRing(o[0], o[1], g.w(), g.d())) continue;
+            int[] o = n < 0 ? guided.get(m) : candidate(seed, g, offset + n, base || (n & 1) == 0 ? MIN_DIST : prevMax, maxDist);
+            if (!base && !seen.add(((long) o[0] << 32) ^ (o[1] & 0xffffffffL))) continue;   // the same origin is never evaluated twice
+            c.evaluated++;
+            if (!inRing(o[0], o[1], g.w(), g.d(), maxDist)) { c.ring++; continue; }
             // wide gap first (exploration), SEPARATION only after half the attempts
-            if (!separated(g, o[0], o[1], placed, by, n < ATTEMPTS / 2 ? 1500 : SEPARATION)) continue;
+            if (!separated(g, o[0], o[1], placed, by, n < attempts / 2 ? 1500 : SEPARATION)) { c.close++; continue; }
             Map<String, Integer> ys = new HashMap<>();
             boolean ok = true;
             if (!g.nether()) for (RegionData.Structure s : byCost) {
-                Integer y = fit(s, o[0], o[1], probe);
-                if (y == null) { ok = false; break; }
+                String[] why = new String[1];
+                Integer y = fit(s, o[0], o[1], probe, why);
+                if (y == null) { c.fit.merge(s.id() + ":" + why[0], 1, Integer::sum); ok = false; break; }
                 ys.put(s.id(), ORIGIN_Y.getOrDefault(s.id(), y));
             } else for (RegionData.Structure s : g.structures()) ys.put(s.id(), 128);   // origin y is the roof (128) in the original map
             if (!ok) continue;
@@ -83,7 +140,7 @@ public final class RegionPlanner {
                 ys.put(ROADS, y);
                 omitted.addAll(omittedRoads(s, o[0], o[1], y + s.ground(), probe));
             }
-            return new Placement(g.name(), o[0], o[1], ys, omitted, m);
+            return new Placement(g.name(), o[0], o[1], ys, omitted, offset + m);
         }
         return null;
     }
@@ -135,7 +192,7 @@ public final class RegionPlanner {
         var core = g.structures().stream().filter(s -> !s.id().equals(ROADS)).toList();
         var roads = g.structures().stream().filter(s -> s.id().equals(ROADS)).findFirst().orElseThrow();
         var ref = core.stream().filter(s -> s.id().equals(ROADS_REFERENCE)).findFirst().orElseThrow();
-        List<int[]> guided = guided(seed, g, probe), found = new ArrayList<>();
+        List<int[]> guided = guided(seed, g, probe, MAX_DIST, MIN_DIST), found = new ArrayList<>();
         int m = 0;
         for (; m < guided.size() + ATTEMPTS && found.size() < max && System.currentTimeMillis() < end; m++) {
             int[] o = m < guided.size() ? guided.get(m) : candidate(seed, g, m - guided.size());
@@ -161,14 +218,15 @@ public final class RegionPlanner {
     private static final int MAX_GUIDED = 4000;
 
     /** Candidates that put the anchor structure on (or next to) its biome, in seeded order. Same rules as any other candidate. */
-    private static List<int[]> guided(long seed, RegionData.Group g, Probe probe) {
+    private static List<int[]> guided(long seed, RegionData.Group g, Probe probe, int maxDist, int minR) {
         Anchor a = ANCHORS.get(g.name());
         List<int[]> out = new ArrayList<>();
         if (a == null) return out;
         RegionData.Structure s = g.structures().stream().filter(x -> x.id().equals(a.structure())).findFirst().orElseThrow();
-        for (int x = -MAX_DIST; x <= MAX_DIST; x += a.step()) for (int z = -MAX_DIST; z <= MAX_DIST; z += a.step()) {
+        int step = a.step() * Math.max(1, (maxDist + MAX_DIST / 2) / MAX_DIST);   // the same grid in the first ring; coarser when the ring is wider
+        for (int x = -maxDist; x <= maxDist; x += step) for (int z = -maxDist; z <= maxDist; z += step) {
             double r = Math.hypot(x, z);
-            if (r < MIN_DIST || r > MAX_DIST || !probe.biome(x, z).equals(a.biome())) continue;
+            if (r < minR || r > maxDist || !probe.biome(x, z).equals(a.biome())) continue;
             int cx = x - s.rx() - s.sx() / 2, cz = z - s.rz() - s.sz() / 2;
             if (!a.beside()) out.add(new int[] {cx >> 4 << 4, cz >> 4 << 4});
             else {   // the shore point lies 48 blocks outside one of the four sides
@@ -176,7 +234,7 @@ public final class RegionPlanner {
                 for (int[] d : new int[][] {{dx, 0}, {-dx, 0}, {0, dz}, {0, -dz}}) out.add(new int[] {(cx + d[0]) >> 4 << 4, (cz + d[1]) >> 4 << 4});
             }
         }
-        Collections.shuffle(out, new Random(seed ^ g.name().hashCode()));
+        Collections.shuffle(out, new Random(seed ^ g.name().hashCode() ^ (maxDist == MAX_DIST ? 0 : maxDist * 0x9E3779B9L)));
         return out.size() > MAX_GUIDED ? out.subList(0, MAX_GUIDED) : out;
     }
 
@@ -192,18 +250,23 @@ public final class RegionPlanner {
     }
 
     /** Chunk-aligned origin of the group's footprint, fixed by seed, group name and attempt. */
-    public static int[] candidate(long seed, RegionData.Group g, int n) {
+    public static int[] candidate(long seed, RegionData.Group g, int n) { return candidate(seed, g, n, MIN_DIST, MAX_DIST); }
+
+    /** Same stream as the first version when (minR, maxR) = (MIN_DIST, MAX_DIST); a wider or narrower ring only changes the radius. */
+    public static int[] candidate(long seed, RegionData.Group g, int n, int minR, int maxR) {
         Random r = new Random(seed ^ (g.name().hashCode() * 0x9E3779B97F4AL) ^ (n * 0x85EBCA6BL));
-        double angle = r.nextDouble() * Math.PI * 2, radius = MIN_DIST + r.nextDouble() * (MAX_DIST - MIN_DIST);
+        double angle = r.nextDouble() * Math.PI * 2, radius = minR + r.nextDouble() * (maxR - minR);
         int cx = (int) Math.round(Math.cos(angle) * radius), cz = (int) Math.round(Math.sin(angle) * radius);
         return new int[] {((cx - g.w() / 2) >> 4) << 4, ((cz - g.d() / 2) >> 4) << 4};
     }
 
     /** Whole footprint at least MIN_DIST from 0,0 and every corner within MAX_DIST. */
-    public static boolean inRing(int x, int z, int w, int d) {
+    public static boolean inRing(int x, int z, int w, int d) { return inRing(x, z, w, d, MAX_DIST); }
+
+    public static boolean inRing(int x, int z, int w, int d, int maxDist) {
         double nx = Math.max(x, Math.min(0, x + w)), nz = Math.max(z, Math.min(0, z + d));
         if (Math.hypot(nx, nz) < MIN_DIST) return false;
-        for (int cx : new int[] {x, x + w}) for (int cz : new int[] {z, z + d}) if (Math.hypot(cx, cz) > MAX_DIST) return false;
+        for (int cx : new int[] {x, x + w}) for (int cz : new int[] {z, z + d}) if (Math.hypot(cx, cz) > maxDist) return false;
         return true;
     }
 
@@ -223,20 +286,23 @@ public final class RegionPlanner {
     }
 
     /** World Y of the template origin for this construction, or null when the biome or the terrain under it is wrong. */
-    static Integer fit(RegionData.Structure s, int ox, int oz, Probe probe) {
+    static Integer fit(RegionData.Structure s, int ox, int oz, Probe probe) { return fit(s, ox, oz, probe, null); }
+
+    /** why[0] receives the first failed condition: bioma, costa, relieve or bajo_el_agua. */
+    static Integer fit(RegionData.Structure s, int ox, int oz, Probe probe, String[] why) {
         RegionRules.Rule rule = RegionRules.RULES.get(s.id());
         if (rule == null) throw new IllegalStateException("sin regla de bioma para " + s.id());
         int x0 = ox + s.rx(), z0 = oz + s.rz();
         int nx = Math.max(2, s.sx() / STEP + 1), nz = Math.max(2, s.sz() / STEP + 1);
-        if (!biomeOk(s, rule, x0, z0, nx, nz, probe)) return null;
-        if (s.id().equals("port_bloodsand") && !coast(s, x0, z0, probe)) return null;
+        if (!biomeOk(s, rule, x0, z0, nx, nz, probe)) { if (why != null) why[0] = "bioma"; return null; }
+        if (s.id().equals("port_bloodsand") && !coast(s, x0, z0, probe)) { if (why != null) why[0] = "costa"; return null; }
         int[] hs = new int[nx * nz];
         int n = 0;
         for (int i = 0; i < nx; i++) for (int k = 0; k < nz; k++)
             hs[n++] = probe.height(x0 + (int) ((long) i * (s.sx() - 1) / (nx - 1)), z0 + (int) ((long) k * (s.sz() - 1) / (nz - 1)));
         Arrays.sort(hs);
         int p10 = hs[hs.length / 10], p90 = hs[hs.length * 9 / 10], med = hs[hs.length / 2];
-        if (p90 - p10 > rule.maxRelief() || p10 < SEA - 4) return null;
+        if (p90 - p10 > rule.maxRelief() || p10 < SEA - 4) { if (why != null) why[0] = p10 < SEA - 4 ? "bajo_el_agua" : "relieve"; return null; }
         return Math.max(med, SEA) - s.ground();
     }
 
@@ -248,6 +314,7 @@ public final class RegionPlanner {
             total++;
             if (rule.allowed().contains(b)) good++;
             if (RegionRules.forbidden(b)) bad++;
+            if (bad > nx * nz * 0.03 || good + (nx * nz - total) < nx * nz * rule.minFrac()) return false;   // can no longer pass: same answer, fewer probes
         }
         return bad <= total * 0.03 && good >= total * rule.minFrac();
     }

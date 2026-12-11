@@ -53,7 +53,7 @@ final class RegionTerrain {
     }
 
     /** Highest world Y any construction of the group writes in this column, or MIN_VALUE. */
-    private static int topAt(RegionData.Group g, RegionPlanner.Placement pl, int x, int z) {
+    static int topAt(RegionData.Group g, RegionPlanner.Placement pl, int x, int z) {
         int best = Integer.MIN_VALUE;
         for (RegionData.Structure s : g.structures()) {
             int rx = x - pl.x() - s.rx(), rz = z - pl.z() - s.rz();
@@ -63,6 +63,24 @@ final class RegionTerrain {
             if (top >= 0 && !skipped(s, pl, rx, rz)) best = Math.max(best, pl.y().get(s.id()) + top);
         }
         return best;
+    }
+
+    /** True when the column is within REACH of a construction's ground (the area the ramp can change). Same search as {@link #ramp}, without the heights. */
+    static boolean reaches(int x, int z, RegionData.Group g, RegionPlanner.Placement pl) {
+        for (RegionData.Structure s : g.structures()) {
+            if (s.id().equals("augria_roads") || !s.touches(pl.x(), pl.z(), x >> 4, z >> 4, REACH)) continue;
+            Columns c = columns(s.id());
+            int px = x - pl.x() - s.rx(), pz = z - pl.z() - s.rz(), r = REACH / CELL + 1;
+            int qx0 = Math.floorDiv(px, CELL), qz0 = Math.floorDiv(pz, CELL);
+            for (int qz = Math.max(0, qz0 - r); qz <= Math.min(c.cz - 1, qz0 + r); qz++)
+                for (int qx = Math.max(0, qx0 - r); qx <= Math.min(c.cx - 1, qx0 + r); qx++) {
+                    if (!c.cells[qz * c.cx + qx]) continue;
+                    int ex = Math.max(qx * CELL, Math.min(Math.min(c.sx, qx * CELL + CELL) - 1, px));
+                    int ez = Math.max(qz * CELL, Math.min(Math.min(c.sz, qz * CELL + CELL) - 1, pz));
+                    if (Math.hypot(ex - px, ez - pz) < REACH && c.ground.get(ez * c.sx + ex) >= 0) return true;
+                }
+        }
+        return false;
     }
 
     /** Removes vegetation (never terrain) above the constructions of the group. */
@@ -95,7 +113,7 @@ final class RegionTerrain {
         for (int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); y > top; y--) {
             BlockState state = level.getBlockState(pos.set(x, y, z));
             // sea water above a sunken part of a construction stays
-            if (natural(state) && !(y <= SEA_TOP && state.is(Blocks.WATER))) set(level, pos, Blocks.AIR.defaultBlockState());
+            if (natural(state) && !(y <= SEA_TOP && state.is(Blocks.WATER))) set(level, pos, (y <= SEA_TOP && RegionCleanup.aquatic(state) ? Blocks.WATER : Blocks.AIR).defaultBlockState());
         }
     }
 
@@ -196,12 +214,12 @@ final class RegionTerrain {
             || s.is(Blocks.VINE) || s.is(Blocks.CACTUS) || s.is(Blocks.SUGAR_CANE) || s.is(Blocks.BAMBOO) || s.is(Blocks.BEE_NEST)
             || s.is(Blocks.BROWN_MUSHROOM_BLOCK) || s.is(Blocks.RED_MUSHROOM_BLOCK) || s.is(Blocks.MUSHROOM_STEM)
             || s.is(Blocks.PUMPKIN) || s.is(Blocks.MELON) || s.is(Blocks.MOSS_CARPET)
-            || (!s.isAir() && s.getFluidState().isEmpty() && s.canBeReplaced());
+            || (!s.isAir() && s.getFluidState().isEmpty() && s.canBeReplaced()) || RegionCleanup.dependent(s);
     }
 
     /** Blocks that vanilla terrain generation produces. Anything else (buildings, vanilla structures, players) is left alone. */
     private static boolean natural(BlockState s) {
-        return vegetation(s) || s.is(Blocks.WATER) || s.is(Blocks.LAVA)
+        return vegetation(s) || RegionCleanup.aquatic(s) || s.is(Blocks.WATER) || s.is(Blocks.LAVA)
             || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(BlockTags.TERRACOTTA)
             || s.is(BlockTags.SNOW) || s.is(BlockTags.ICE) || s.is(BlockTags.COAL_ORES) || s.is(BlockTags.IRON_ORES) || s.is(BlockTags.COPPER_ORES)
             || s.is(BlockTags.GOLD_ORES) || s.is(BlockTags.REDSTONE_ORES) || s.is(BlockTags.LAPIS_ORES) || s.is(BlockTags.DIAMOND_ORES)

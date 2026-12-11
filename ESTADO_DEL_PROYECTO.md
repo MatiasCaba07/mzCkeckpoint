@@ -281,3 +281,9 @@ Endurecimiento aplicado y verificado estáticamente; build real NO posible aquí
 
 ## 2026-12-07 continuación
 Ballena Blanca: fases 1-2 (previas, conservadas) + 3 (ojo/herida), 4 (interior) y 5 (árbol/tocón) ESCRITAS; sin compilar y sin probar en Minecraft. Lógica pura probada (FinaleSim 102/102). Detalle y limitaciones: INFORME_BALLENA.md. Clases precompiladas investigadas: CLASES_PRECOMPILADAS.md. Pendiente: primer build real y pruebas del listado 10-16.
+
+
+## Actualizacion 2026-12-10 (despues del commit 901ba36)
+- Validado a mano por el usuario: seis regiones, Santuario, Jardin, barrera y Ballena. No se tocaron.
+- Hecho (compila en CI, sin probar en el juego): busqueda escalonada de sitios con motivo persistido y `/rezero retry <region>`; limpieza de vegetacion/arboles/hojas sin soporte (`RegionCleanup`). Detalle en CAMBIOS.md.
+- Pendiente: probar visualmente la limpieza (mansion Mathers, templo de Petelgeuse), medir tiempo de generacion, y probar `/rezero retry` en un mundo donde una region quede sin sitio.

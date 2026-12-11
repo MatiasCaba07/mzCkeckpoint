@@ -40,6 +40,7 @@ public final class RegionFeature extends Feature<NoneFeatureConfiguration> {
                 // trees decorated here may reach the eight neighbour chunks, already finished: remove them from above the constructions
                 for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
                     if (dx != 0 || dz != 0) RegionTerrain.trimVegetation(level, new ChunkPos(chunk.x + dx, chunk.z + dz), g, pl);
+                RegionCleanup.run(level, chunk, g, pl);   // plants, trees and leaves that lost their support (footprint only)
             }
             for (RegionData.Structure s : g.structures()) {
                 if (!s.touches(pl.x(), pl.z(), chunk.x, chunk.z, 0)) continue;
