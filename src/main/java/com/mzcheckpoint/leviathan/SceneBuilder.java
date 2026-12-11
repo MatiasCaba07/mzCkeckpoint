@@ -19,6 +19,8 @@ public final class SceneBuilder {
     }
 
     /** Appends a pan of the look point around a FIXED camera: spherical interpolation of the viewing direction in segments of at most 20 degrees (linear each, so the turn speed is constant and the look point never sweeps through the camera). */
+    private static double lerp3(double a, double b, double u) { return a + (b - a) * u; }
+
     private static void pan(SceneScript s, double cx, double cy, double cz, double[] a, double[] b, int dur, float shake, boolean first) {
         double[] da = { a[0] - cx, a[1] - cy, a[2] - cz }, db = { b[0] - cx, b[1] - cy, b[2] - cz };
         double la = Math.max(3.0, Math.sqrt(da[0] * da[0] + da[1] * da[1] + da[2] * da[2])), lb = Math.max(3.0, Math.sqrt(db[0] * db[0] + db[1] * db[1] + db[2] * db[2]));
@@ -47,10 +49,18 @@ public final class SceneBuilder {
         double dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
         double sx = -dz, sz = dx;                                            // side of the flight path
         SceneScript s = new SceneScript();
-        s.add(new Shot(60).cam(px + fx * 5.5 + rx * 3.0, py + 0.7, pz + fz * 5.5 + rz * 3.0, px + fx * 4.2 - rx * 1.5, py + 0.9, pz + fz * 4.2 - rz * 1.5).look(px, py - 0.15, pz, px, py - 0.05, pz).shake(0.10F).fade(0.6F, 0F));       // reaction, third person
+        // opening: out of the black, a slow push-in on the player (third person) in three linear beats; the camera trembles more with every heartbeat (server beats at scene ticks 10/22/32/40)
+        double[] ca = {px + fx * 5.5 + rx * 3.0, py + 0.7, pz + fz * 5.5 + rz * 3.0}, cb = {px + fx * 4.2 - rx * 1.5, py + 0.9, pz + fz * 4.2 - rz * 1.5};
+        double[] la = {px, py - 0.15, pz}, lb = {px, py - 0.05, pz};
+        float[] shk = {0.06F, 0.14F, 0.26F}, fd0 = {1F, 0.25F, 0F}, fd1 = {0.25F, 0F, 0F};
+        for (int k = 0; k < 3; k++) {
+            double u0 = k / 3.0, u1 = (k + 1) / 3.0;
+            s.add(new Shot(20).linear().cam(lerp3(ca[0], cb[0], u0), lerp3(ca[1], cb[1], u0), lerp3(ca[2], cb[2], u0), lerp3(ca[0], cb[0], u1), lerp3(ca[1], cb[1], u1), lerp3(ca[2], cb[2], u1))
+                .look(lerp3(la[0], lb[0], u0), lerp3(la[1], lb[1], u0), lerp3(la[2], lb[2], u0), lerp3(la[0], lb[0], u1), lerp3(la[1], lb[1], u1), lerp3(la[2], lb[2], u1)).shake(shk[k]).fade(fd0[k], fd1[k]));
+        }
         double c1x = px + fx * 4.2 - rx * 1.5, c1y = py + 0.9, c1z = pz + fz * 4.2 - rz * 1.5;                                                                              // where the reaction shot ends
         double ul = Math.max(1.0E-3, Math.hypot(px - c1x, pz - c1z)), skx = c1x + (px - c1x) / ul * 40, sky = c1y + 55, skz = c1z + (pz - c1z) / ul * 40;      // straight up the line of sight: no swing through the zenith
-        pan(s, c1x, c1y, c1z, new double[] { px, py - 0.05, pz }, new double[] { skx, sky, skz }, 40, 0.18F, false);                                      // sky shadow
+        pan(s, c1x, c1y, c1z, new double[] { px, py - 0.05, pz }, new double[] { skx, sky, skz }, 40, 0.26F, false);                                      // sky shadow
         s.add(new Shot(100).rel().cam(0, 0, 0, sx * 62, 14, sz * 62).cont().look(skx, sky, skz, 0, 0, 0).shake(0.08F));                                         // searches the source
         s.add(new Shot(40).rel().cam(sx * 62, 14, sz * 62, sx * 68, 16, sz * 68).look(0, 0, 0, dx * 6, 2, dz * 6).shake(0.04F));                                                      // wide: the whole body
         s.add(new Shot(30).cam(0, 0, 0, px + sx * 10, py + 1.0, pz + sz * 10).cont().look(0, 0, 0, px + dx * 12, py + 30, pz + dz * 12).shake(0.22F));                                 // ground level: the body passes overhead, rumble rising

@@ -108,7 +108,7 @@ public final class LeviathanIntro {
             if (c == null || ps.isEmpty()) { finish(false); return; }
             if (t % 4 == 0) LifausService.setEventFog(fog(t));
             switch (t) {
-                case 0 -> msg(ps, "El aire se vuelve denso...");
+                case 0 -> { msg(ps, "El aire se vuelve denso..."); cutMusic(ps); }
                 case 8 -> farAll(ps, WhaleSounds.WARNING, 70, 12, 3.0F, 1.0F);                 // strange distant warning: it cuts off abruptly (the file itself ends at full level)
                 case SHOT_AT -> { msg(ps, "Algo enorme se mueve sobre la niebla."); startShot(ps); }
                 case 40, 52, 62, 70 -> farAll(ps, WhaleSounds.CORE_PULSE, 8, 0, 1.6F + (t - 40) * 0.02F, 0.6F + (t - 40) * 0.006F);   // heartbeat that speeds up inside the silence, before the roar
@@ -156,6 +156,11 @@ public final class LeviathanIntro {
     private static void msg(List<ServerPlayer> ps, String s) { for (ServerPlayer p : ps) p.displayClientMessage(Component.literal(s), true); }
 
     /** Spatial original sound, {@code dist} blocks from each player in a random direction. */
+    /** The silence: stops the music category on the players' clients (the game restarts it by itself later). */
+    private static void cutMusic(List<ServerPlayer> ps) {
+        for (ServerPlayer p : ps) p.connection.send(new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(null, net.minecraft.sounds.SoundSource.MUSIC));
+    }
+
     private static void farAll(List<ServerPlayer> ps, SoundEvent s, int dist, int up, float vol, float pitch) {
         for (ServerPlayer p : ps) WhaleScenes.farSound(p, s, p.getRandom().nextDouble() * Math.PI * 2, dist, up, vol, pitch);
     }
