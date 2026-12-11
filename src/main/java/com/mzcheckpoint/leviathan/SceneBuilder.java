@@ -64,7 +64,8 @@ public final class SceneBuilder {
         s.add(new Shot(50).rel().cam(0, 0, 0, sx * 45, 12, sz * 45).cont().look(skx, sky, skz, 0, 30, 0).shake(0.08F, 0.16F).fov(1F, 0.9F));                    // searches the source, the mist starts to open
         s.add(new Shot(30).cam(px + fx * 1.7, py + 0.05, pz + fz * 1.7, px + fx * 1.25, py + 0.02, pz + fz * 1.25).look(px, py - 0.05, pz, px, py - 0.05, pz).linear().shake(0.25F, 0.5F).fov(0.6F, 0.42F).flash(0F, 0.85F));   // CUT: the player's face as the roar arrives (scene tick ~165)
         s.add(new Shot(20).rel().cam(sx * 45, 12, sz * 45, sx * 62, 14, sz * 62).look(0, 30, 0, 0, 0, 0).shake(0.3F, 0.12F).flash(0.85F, 0F).fov(0.8F, 1F));     // CUT back: the whale is in the frame
-        s.add(new Shot(40).rel().cam(sx * 62, 14, sz * 62, sx * 68, 16, sz * 68).look(0, 0, 0, dx * 6, 2, dz * 6).shake(0.04F, 0.14F));                                                      // wide: the whole body
+        s.add(new Shot(22).rel().cam(sx * 56, 3, sz * 56, sx * 50, 4, sz * 50).look(dx * 4, 5, dz * 4, dx * 7, 6, dz * 7).shake(0.06F, 0.12F).fov(1.12F, 0.95F));                               // wide and LOW: the whole body above the mist
+        s.add(new Shot(18).rel().cam(dx * 24 + sx * 30, 5, dz * 24 + sz * 30, dx * 22 + sx * 26, 7, dz * 22 + sz * 26).look(dx * 19, 7, dz * 19, dx * 19, 7, dz * 19).shake(0.14F, 0.22F).fov(0.72F, 0.6F));   // CUT: the head goes by
         s.add(new Shot(30).cam(0, 0, 0, px + sx * 10, py + 1.0, pz + sz * 10).cont().look(0, 0, 0, px + dx * 12, py + 30, pz + dz * 12).shake(0.12F, 0.4F).flash(0.7F, 0F).fov(1F, 1.3F).roll(0F, -6F));                                 // ground level: the body passes overhead, rumble rising
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         s.title(TITLE, "La Calamidad de la Niebla", 200, 70);
