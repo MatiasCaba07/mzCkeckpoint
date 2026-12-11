@@ -132,7 +132,9 @@ public final class EncounterDirector {
     static double fogNow() { return fogNow; }
 
     private void stepFog(ServerLevel sl) {
-        fogNow = fogDir.step(phase(), fogRnd);
+        double want = fogDir.step(phase(), fogRnd);
+        if (cur != null && isStrike(cur.def().id) && (state == State.TELEGRAPH || state == State.ATTACK || state == State.APPROACH)) want = Math.min(want, 0.70);      // the dive must be seen coming: the mist thins while a strike runs
+        fogNow = fogNow < want ? Math.min(want, fogNow + 0.01) : Math.max(want, fogNow - 0.01);
         if (w.tickCount % 4 == 0) com.mzcheckpoint.lifaus.LifausService.setEventFog(fogNow);
         var m = fogDir.mode();
         if (m != fogMode) {
@@ -149,6 +151,10 @@ public final class EncounterDirector {
             double a = w.tickCount * 0.006;
             s.target = p.position().add(Math.cos(a) * 60, 55, Math.sin(a) * 60); s.speed = LeviathanFlight.CRUISE; s.yawStep = 1.0F;
         }
+        else if (!w.isClone()) {                                              // phases 1, 3: it stalks the player in a visible circle (radius 38, height 20) instead of wandering off like a dragon
+            double a = w.tickCount * 0.018;
+            s.target = p.position().add(Math.cos(a) * 38, 20, Math.sin(a) * 38); s.speed = LeviathanFlight.CRUISE; s.yawStep = 1.6F;
+        }
         if (orig2() && !LeviathanClones.attacksEnabled()) return;           // stage-5 entrance cinematic still running
         if (--timer > 0) return;
         if (!LeviathanClones.canStart(w)) { timer = 20; return; }              // never two telegraphed/active attacks from different whales at once
@@ -157,9 +163,15 @@ public final class EncounterDirector {
         if (cur == null) { timer = 40; return; }
         double a = w.getRandom().nextDouble() * Math.PI * 2;
         dir = new Vec3(Math.cos(a), 0, Math.sin(a));
+        if (isStrike(cur.def().id)) {                                          // a strike run starts from where the whale already is: it turns and comes AT the player instead of flying off to a far starting point
+            Vec3 toP = new Vec3(p.getX() - w.getX(), 0, p.getZ() - w.getZ());
+            if (toP.lengthSqr() > 1.0) dir = toP.normalize();
+        }
         hit.clear();
         go(State.APPROACH);
     }
+
+    static boolean isStrike(String id) { return Attacks.CHARGE.equals(id) || Attacks.BITE.equals(id) || Attacks.FLYBY.equals(id) || Attacks.LOW.equals(id); }
 
     private Entry choose(ServerPlayer p) {
         double dist = Math.hypot(w.getX() - p.getX(), w.getZ() - p.getZ());

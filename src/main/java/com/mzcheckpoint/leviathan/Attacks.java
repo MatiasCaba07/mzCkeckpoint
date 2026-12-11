@@ -62,7 +62,7 @@ final class Attacks {
     }
 
     static final class Charge implements AttackLogic {
-        public double approachDist() { return 50; }
+        public double approachDist() { return 34; }
         public double approachHeight() { return 14; }
         public void telegraph(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age, int len) {
             warn(d, sl, p, age, len, false);
@@ -83,7 +83,7 @@ final class Attacks {
     }
 
     static final class Bite implements AttackLogic {
-        public double approachDist() { return 45; }
+        public double approachDist() { return 30; }
         public double approachHeight() { return 10; }
         public void telegraph(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age, int len) {
             warn(d, sl, p, age, len, true);

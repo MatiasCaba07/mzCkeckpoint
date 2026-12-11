@@ -61,7 +61,9 @@ public final class SceneBuilder {
         double c1x = px + fx * 4.2 - rx * 1.5, c1y = py + 0.9, c1z = pz + fz * 4.2 - rz * 1.5;                                                                              // where the reaction shot ends
         double ul = Math.max(1.0E-3, Math.hypot(px - c1x, pz - c1z)), skx = c1x + (px - c1x) / ul * 40, sky = c1y + 55, skz = c1z + (pz - c1z) / ul * 40;      // straight up the line of sight: no swing through the zenith
         pan(s, c1x, c1y, c1z, new double[] { px, py - 0.05, pz }, new double[] { skx, sky, skz }, 40, 0.26F, false);                                      // sky shadow
-        s.add(new Shot(100).rel().cam(0, 0, 0, sx * 62, 14, sz * 62).cont().look(skx, sky, skz, 0, 0, 0).shake(0.08F));                                         // searches the source
+        s.add(new Shot(50).rel().cam(0, 0, 0, sx * 45, 12, sz * 45).cont().look(skx, sky, skz, 0, 30, 0).shake(0.08F, 0.16F).fov(1F, 0.9F));                    // searches the source, the mist starts to open
+        s.add(new Shot(30).cam(px + fx * 1.7, py + 0.05, pz + fz * 1.7, px + fx * 1.25, py + 0.02, pz + fz * 1.25).look(px, py - 0.05, pz, px, py - 0.05, pz).linear().shake(0.25F, 0.5F).fov(0.6F, 0.42F).flash(0F, 0.85F));   // CUT: the player's face as the roar arrives (scene tick ~165)
+        s.add(new Shot(20).rel().cam(sx * 45, 12, sz * 45, sx * 62, 14, sz * 62).look(0, 30, 0, 0, 0, 0).shake(0.3F, 0.12F).flash(0.85F, 0F).fov(0.8F, 1F));     // CUT back: the whale is in the frame
         s.add(new Shot(40).rel().cam(sx * 62, 14, sz * 62, sx * 68, 16, sz * 68).look(0, 0, 0, dx * 6, 2, dz * 6).shake(0.04F, 0.14F));                                                      // wide: the whole body
         s.add(new Shot(30).cam(0, 0, 0, px + sx * 10, py + 1.0, pz + sz * 10).cont().look(0, 0, 0, px + dx * 12, py + 30, pz + dz * 12).shake(0.12F, 0.4F).flash(0.7F, 0F).fov(1F, 1.3F).roll(0F, -6F));                                 // ground level: the body passes overhead, rumble rising
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
