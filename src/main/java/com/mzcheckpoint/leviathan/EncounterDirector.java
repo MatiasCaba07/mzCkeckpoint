@@ -17,9 +17,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -28,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * {@link Attacks}), the boss bar, the damage rules and the phase transitions. What an attack does is an {@link AttackLogic}; the entity only reads {@link #s} to steer.
  * One attack at a time per whale (and never two whales telegraphing at once: {@link LeviathanClones#canStart}). Damage to players comes from the real body zones.
  * The attack memory and the phase are persisted in {@link EncounterStore} (the entity still owns stage + health, which are authoritative).
- * UNVERIFIED APIs (no Minecraft jars here): LightningBolt#setVisualOnly, EntityType#create(Level, EntitySpawnReason), ServerLevel#sendParticles, Entity#hurtMarked, DamageSources#mobAttack/magic, LevelResource.ROOT.
+ * Signatures checked with the CI probe (javap on the real 1.21.11 jars): ServerLevel#sendParticles(T,boolean,boolean,x,y,z,n,dx,dy,dz,speed), ClipContext(Vec3,Vec3,Block,Fluid,Entity), ARGB, DustParticleOptions(int,float). Still unverified: Entity#hurtMarked, DamageSources#mobAttack/magic, LevelResource.ROOT.
  */
 public final class EncounterDirector {
     public enum State { IDLE, FLYING, APPROACH, TELEGRAPH, ATTACK, CONSEQUENCE, RECOVERY, DAMAGED, TRANSITION, DEFEATED }
@@ -92,6 +89,7 @@ public final class EncounterDirector {
         if (damagedTicks > 0) damagedTicks--;
         if (hurtSoundCd > 0) hurtSoundCd--;
         s.reset();
+        if ((cur == null || !Attacks.HORN_BEAM.equals(cur.def().id)) && (w.charge() > 0F || w.beamPwr() > 0F)) w.clearHornFx();     // glow and beam exist only while the Horn Beam runs (any interruption: ride, transition, finale, reload)
         if (!loaded) { loaded = true; if (!w.isClone()) loadState(sl); }
         if (w.tickCount % 10 == 0 && !w.isClone()) updateBar(sl, false);                      // sends only on change, plus a 3 s heartbeat (covers reconnects/dimension changes)
         if (state == State.DEFEATED) return;
@@ -226,18 +224,26 @@ public final class EncounterDirector {
         return ahead > 12 ? new Vec3(ax, lock.y - 0.4, az) : new Vec3(ax + dir.x * run, lock.y - 0.4, az + dir.z * run);
     }
 
-    // ------------------------------------------------------------------------------------------ beam (provisional sky strike)
-    void strike(ServerLevel sl) {
-        double gy = LeviathanArena.groundY(sl, lock.x, lock.z);
-        LightningBolt lb = EntityType.LIGHTNING_BOLT.create(sl, EntitySpawnReason.TRIGGERED);
-        if (lb != null) { lb.setPos(lock.x, gy, lock.z); lb.setVisualOnly(true); sl.addFreshEntity(lb); }   // visual only: no fire, no vanilla damage
-        sl.sendParticles(ParticleTypes.END_ROD, lock.x, gy + 1, lock.z, 40, 2.5, 3.0, 2.5, 0.2);
-        for (ServerPlayer q : sl.players()) {
-            if (q.isCreative() || q.isSpectator() || !q.isAlive() || LeviathanRide.isRiding(q.getUUID())) continue;
-            if (Math.hypot(q.getX() - lock.x, q.getZ() - lock.z) <= 5.0 && Math.abs(q.getY() - gy) < 12) q.hurtServer(sl, sl.damageSources().magic(), 18.0F);
-        }
-        w.forceMouth(0F);
+    // ------------------------------------------------------------------------------------------ horn beam support
+    /** Direction (unit) and turn sign of the beam being fired (set by the Horn Beam at the start of EXECUTE). */
+    double[] beamDir = {0, 0, 1};
+    int beamSign = 1;
+
+    /** World position of the horn tip right now (same pose maths as the renderer and the body zones). */
+    Vec3 tip() {
+        double[] t = LeviathanHitboxes.hornTipWorld(w.getX(), w.getY(), w.getZ(), w.getYRot(), w.getXRot(), w.bank);
+        return new Vec3(t[0], t[1], t[2]);
     }
+
+    /** Distance along a ray until the first solid block (or max if the sky is clear). */
+    double clipDist(ServerLevel sl, Vec3 from, double[] dir, double max) {
+        Vec3 to = from.add(dir[0] * max, dir[1] * max, dir[2] * max);
+        net.minecraft.world.phys.BlockHitResult r = sl.clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, w));
+        return r.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? max : from.distanceTo(r.getLocation());
+    }
+
+    /** Particles visible from far away (limiter overridden, not forced past the client setting). */
+    <T extends net.minecraft.core.particles.ParticleOptions> void fx(ServerLevel sl, T o, Vec3 at, int n, double spread, double speed) { sl.sendParticles(o, true, false, at.x, at.y, at.z, n, spread, spread, spread, speed); }
 
     /** Danger lane on the ground (two rows of particles, 18 blocks apart: the fins reach +-8.6) along the charge/pass direction through the locked aim point. */
     void lane(ServerLevel sl, Vec3 c, Vec3 d, int ahead, int behind) {

@@ -9,7 +9,7 @@ import net.minecraft.sounds.SoundEvent;
  * UNVERIFIED APIs: Registry.register(SoundEvent registry), SoundEvent.createVariableRangeEvent (same pattern as MabeastSounds). */
 public final class WhaleSounds {
     private WhaleSounds() {}
-    public static SoundEvent CORE_DOWN, CORE_PULSE, EYE_HIT, IMPACT_FINAL, INSIDE_AMBIENCE, MIST_MOVE, RESONANCE, ROAR, ROAR_FAR, ROAR_INNER, ROAR_PAIN, SKY_RUMBLE, SWALLOW, TREE_CRACK, TREE_CREAK, VALVE_BREAK, WARNING, WEDGE_PLACE;
+    public static SoundEvent CORE_DOWN, CORE_PULSE, EYE_HIT, IMPACT_FINAL, INSIDE_AMBIENCE, MIST_MOVE, RESONANCE, ROAR, ROAR_FAR, ROAR_INNER, ROAR_PAIN, SKY_RUMBLE, SWALLOW, TREE_CRACK, TREE_CREAK, VALVE_BREAK, WARNING, WEDGE_PLACE, HORN_CHARGE, HORN_BEAM, HORN_IMPACT;
     private static boolean done;
 
     private static SoundEvent reg(String path) {
@@ -37,5 +37,8 @@ public final class WhaleSounds {
         VALVE_BREAK = reg("whale.valve_break");
         WARNING = reg("whale.warning");
         WEDGE_PLACE = reg("whale.wedge_place");
+        HORN_CHARGE = reg("whale.horn_charge");
+        HORN_BEAM = reg("whale.horn_beam");
+        HORN_IMPACT = reg("whale.horn_impact");
     }
 }

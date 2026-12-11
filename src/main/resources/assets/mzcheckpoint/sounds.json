@@ -1129,5 +1129,32 @@
   "cine.wind": {"sounds": ["mzcheckpoint:cine/wind"]},
   "cine.bloom": {"sounds": ["mzcheckpoint:cine/bloom"]},
   "cine.close": {"sounds": ["mzcheckpoint:cine/close"]},
-  "cine.drip": {"sounds": ["mzcheckpoint:cine/drip"]}
+  "cine.drip": {"sounds": ["mzcheckpoint:cine/drip"]},
+  "whale.horn_charge": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/horn_charge",
+        "stream": false,
+        "attenuation_distance": 110
+      }
+    ]
+  },
+  "whale.horn_beam": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/horn_beam",
+        "stream": false,
+        "attenuation_distance": 220
+      }
+    ]
+  },
+  "whale.horn_impact": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/horn_impact",
+        "stream": false,
+        "attenuation_distance": 140
+      }
+    ]
+  }
 }

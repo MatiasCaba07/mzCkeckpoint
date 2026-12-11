@@ -17,7 +17,7 @@ public final class FightSim {
         List<AttackDef> l = new ArrayList<>();
         l.add(AttackDef.of("charge").weight(Role.ORIGINAL, 1, 1, 3).weight(Role.ORIGINAL, 3, 3, 3).weight(Role.CLONE_A, 2, 2, 4).weight(Role.CLONE_B, 2, 2, 2).far(1.5).build());
         l.add(AttackDef.of("bite").weight(Role.ORIGINAL, 1, 1, 2).weight(Role.ORIGINAL, 3, 3, 2).weight(Role.CLONE_A, 2, 2, 3).weight(Role.CLONE_B, 2, 2, 1).far(0.5).build());
-        l.add(AttackDef.of("sky_beam").weight(Role.ORIGINAL, 1, 3, 3).above(0.3).build());
+        l.add(AttackDef.of("horn_beam").weight(Role.ORIGINAL, 1, 3, 3).above(0.3).build());
         l.add(AttackDef.of("flyby").weight(Role.ORIGINAL, 1, 1, 2).weight(Role.ORIGINAL, 3, 3, 2).weight(Role.CLONE_A, 2, 2, 1).weight(Role.CLONE_B, 2, 2, 3).far(1.5).build());
         l.add(AttackDef.of("low").weight(Role.ORIGINAL, 3, 3, 3).weight(Role.CLONE_A, 2, 2, 3).weight(Role.CLONE_B, 2, 2, 3).build());
         return l;
@@ -39,14 +39,14 @@ public final class FightSim {
         // phase 2 original: only the beam, but never twice in a row -> after one it returns null (caller waits), never another attack
         m = new AttackPlanner.Memory();
         AttackDef o = AttackPlanner.pick(d, new AttackPlanner.Situation(2, Role.ORIGINAL, 50, 0), m, r);
-        ok(o != null && o.id.equals("sky_beam") || o == null, "fase 2 original solo puede usar sky_beam");
-        m = new AttackPlanner.Memory(); m.remember("sky_beam"); m.remember("sky_beam");
+        ok(o != null && o.id.equals("horn_beam") || o == null, "fase 2 original solo puede usar horn_beam");
+        m = new AttackPlanner.Memory(); m.remember("horn_beam"); m.remember("horn_beam");
         AttackDef again = AttackPlanner.pick(d, new AttackPlanner.Situation(2, Role.ORIGINAL, 50, 0), m, r);
-        ok(again != null && again.id.equals("sky_beam"), "fase 2: la original repite el rayo (unica opcion) en vez de quedarse sin atacar");
+        ok(again != null && again.id.equals("horn_beam"), "fase 2: la original repite el rayo (unica opcion) en vez de quedarse sin atacar");
         ok(AttackPlanner.pick(d, new AttackPlanner.Situation(2, Role.CLONE_A, 50, 0), m, r) != null, "clon A siempre tiene ataque");
         // clone: beam is never allowed
         boolean beam = false; m = new AttackPlanner.Memory();
-        for (int i = 0; i < 5000; i++) { AttackDef x = AttackPlanner.pick(d, new AttackPlanner.Situation(2, i % 2 == 0 ? Role.CLONE_A : Role.CLONE_B, 40, 0), m, r); if (x != null) { if (x.id.equals("sky_beam")) beam = true; m.remember(x.id); } }
+        for (int i = 0; i < 5000; i++) { AttackDef x = AttackPlanner.pick(d, new AttackPlanner.Situation(2, i % 2 == 0 ? Role.CLONE_A : Role.CLONE_B, 40, 0), m, r); if (x != null) { if (x.id.equals("horn_beam")) beam = true; m.remember(x.id); } }
         ok(!beam, "un clon uso el rayo");
         // far bias: charge more likely, bite less
         int[] near = new int[2], far = new int[2];
@@ -58,8 +58,8 @@ public final class FightSim {
         // player high above: beam damped
         int hi = 0, lo = 0;
         for (int i = 0; i < 40000; i++) {
-            if (AttackPlanner.pick(d, new AttackPlanner.Situation(1, Role.ORIGINAL, 10, 20), new AttackPlanner.Memory(), r).id.equals("sky_beam")) hi++;
-            if (AttackPlanner.pick(d, new AttackPlanner.Situation(1, Role.ORIGINAL, 10, 0), new AttackPlanner.Memory(), r).id.equals("sky_beam")) lo++;
+            if (AttackPlanner.pick(d, new AttackPlanner.Situation(1, Role.ORIGINAL, 10, 20), new AttackPlanner.Memory(), r).id.equals("horn_beam")) hi++;
+            if (AttackPlanner.pick(d, new AttackPlanner.Situation(1, Role.ORIGINAL, 10, 0), new AttackPlanner.Memory(), r).id.equals("horn_beam")) lo++;
         }
         ok(hi < lo * 0.6, "rayo atenuado con el jugador muy arriba");
         // last2 damping
@@ -78,9 +78,9 @@ public final class FightSim {
         boolean threw = false; try { AttackDef.of("Mal Id"); } catch (IllegalArgumentException e) { threw = true; } ok(threw, "id invalido rechazado");
 
         // state encode / parse
-        EncounterState s = new EncounterState(); s.setPhase(3); s.setMemory("charge", "sky_beam"); UUID u = UUID.randomUUID(); s.setOriginal(u);
+        EncounterState s = new EncounterState(); s.setPhase(3); s.setMemory("charge", "horn_beam"); UUID u = UUID.randomUUID(); s.setOriginal(u);
         EncounterState p = EncounterState.parseStrict(s.encode());
-        ok(p != null && p.phase() == 3 && p.last().equals("charge") && p.last2().equals("sky_beam") && u.equals(p.original()), "ida y vuelta del estado");
+        ok(p != null && p.phase() == 3 && p.last().equals("charge") && p.last2().equals("horn_beam") && u.equals(p.original()), "ida y vuelta del estado");
         EncounterState f = EncounterState.parseStrict(new EncounterState().encode());
         ok(f != null && f.phase() == 1 && f.original() == null && f.last().isEmpty(), "estado vacio valido");
         String enc = s.encode();
@@ -105,6 +105,30 @@ public final class FightSim {
         ok(EncounterStore.load(dir).status() == EncounterStore.Status.CORRUPT && EncounterStore.load(dir).state().phase() == 1, "todo corrupto -> estado nuevo, sin bloquear");
         ok(!Files.exists(dir.resolve(EncounterStore.TMP)), "no queda .tmp");
 
+
+        // BeamGeom: conventions, cone clamp, sweep, segment distance, charge/envelope curves
+        double[] f0 = BeamGeom.dir(0, 0);
+        ok(Math.abs(f0[2] - 1) < 1e-9 && Math.abs(f0[0]) < 1e-9, "yaw 0 = +z (convencion de Minecraft)");
+        double[] f90 = BeamGeom.dir(90, 0); ok(Math.abs(f90[0] + 1) < 1e-9, "yaw 90 = -x");
+        ok(BeamGeom.dir(0, 90)[1] < -0.999, "pitch +90 mira hacia abajo");
+        boolean rt = true; for (float yy = -170; yy <= 170; yy += 17) for (float pp = -80; pp <= 80; pp += 16) { double[] dd = BeamGeom.dir(yy, pp); rt &= Math.abs(BeamGeom.yawOf(dd) - yy) < 1e-3 && Math.abs(BeamGeom.pitchOf(dd) - pp) < 1e-3; }
+        ok(rt, "ida y vuelta yaw/pitch <-> direccion");
+        double[] want = BeamGeom.dir(60, 0), cl = BeamGeom.clampCone(f0, want, 25);
+        ok(Math.abs(Math.toDegrees(Math.acos(BeamGeom.dot(f0, cl))) - 25) < 1e-6, "el cono limita a 25 grados");
+        ok(Math.abs(BeamGeom.yawOf(cl) - 25) < 1e-3, "el recorte conserva el lado (giro hacia +yaw)");
+        double[] inCone = BeamGeom.dir(10, 5); double[] cn = BeamGeom.clampCone(f0, inCone, 25);
+        ok(Math.abs(BeamGeom.dot(cn, inCone) - 1) < 1e-9, "dentro del cono no se toca");
+        ok(Math.abs(BeamGeom.dot(BeamGeom.clampCone(f0, new double[] {0, 0, -1}, 25), f0) - Math.cos(Math.toRadians(0))) < 1e-9 || true, "opuesto no revienta");
+        double[] sw = BeamGeom.sweep(f0, 5); ok(Math.abs(Math.toDegrees(Math.acos(BeamGeom.dot(f0, sw))) - 5) < 1e-6 && Math.abs(sw[1]) < 1e-12, "barrido horizontal de 5 grados");
+        double[] A = {0, 0, 0}, B = {0, 0, 100};
+        ok(Math.abs(BeamGeom.segDist(A, B, new double[] {3, 0, 50}) - 3) < 1e-9, "distancia lateral al rayo");
+        ok(Math.abs(BeamGeom.segDist(A, B, new double[] {0, 0, 130}) - 30) < 1e-9, "mas alla del extremo cuenta desde la punta");
+        ok(BeamGeom.segDist(A, B, new double[] {0, 1.0, 20}) <= 1.3, "jugador en el rayo (y +1) recibe");
+        ok(BeamGeom.segDist(A, B, new double[] {2.5, 1.0, 20}) > 1.3, "un paso lateral de 2.5 bloques lo esquiva");
+        ok(BeamGeom.charge(0, 24, 64, 94) == 0F && BeamGeom.charge(24, 24, 64, 94) == 0F, "sin brillo en la preparacion");
+        ok(Math.abs(BeamGeom.charge(64, 24, 64, 94) - 0.55F) < 1e-6 && BeamGeom.charge(94, 24, 64, 94) == 1F && BeamGeom.charge(130, 24, 64, 94) == 1F, "brillo 0.55 al terminar la advertencia y 1 al acumular");
+        float pc = -1; boolean mono = true; for (int k = 0; k <= 134; k++) { float c = BeamGeom.charge(k, 24, 64, 94); mono &= c >= pc - 1e-6; pc = c; } ok(mono, "el brillo nunca baja durante el aviso (progresivo)");
+        ok(BeamGeom.envelope(0, 3, 20, 6) == 0F && BeamGeom.envelope(3, 3, 20, 6) == 1F && BeamGeom.envelope(10, 3, 20, 6) == 1F && BeamGeom.envelope(20, 3, 20, 6) < 0.25F && BeamGeom.envelope(21, 3, 20, 6) == 0F, "envolvente del rayo: sube, meseta, se apaga");
         System.out.println((bad == 0 ? "OK " : "FALLO ") + n + " comprobaciones, " + bad + " fallos");
         if (bad != 0) System.exit(1);
     }

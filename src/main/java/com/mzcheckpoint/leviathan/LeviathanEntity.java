@@ -40,6 +40,12 @@ public final class LeviathanEntity extends Mob {
     /** Assembly progress of the cinematic appearance (0 = nothing drawn, 1 = complete; default 1: every normal whale is complete). Only the stand-in of the intro animates it. */
     public static final EntityDataAccessor<Float> REVEAL = SynchedEntityData.defineId(LeviathanEntity.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Float> MOUTH = SynchedEntityData.defineId(LeviathanEntity.class, EntityDataSerializers.FLOAT);
+    /** Horn Beam, synced to every client (the renderer draws the glow and the beam from these): CHARGE 0..1 (eyes, halo and horn glow), BEAM_LEN blocks from the horn tip, BEAM_PWR 0..1 (rise/fade), AIM_YAW/AIM_PITCH of the beam (Minecraft convention, see BeamGeom). */
+    public static final EntityDataAccessor<Float> CHARGE = SynchedEntityData.defineId(LeviathanEntity.class, EntityDataSerializers.FLOAT);
+    public static final EntityDataAccessor<Float> BEAM_LEN = SynchedEntityData.defineId(LeviathanEntity.class, EntityDataSerializers.FLOAT);
+    public static final EntityDataAccessor<Float> BEAM_PWR = SynchedEntityData.defineId(LeviathanEntity.class, EntityDataSerializers.FLOAT);
+    public static final EntityDataAccessor<Float> AIM_YAW = SynchedEntityData.defineId(LeviathanEntity.class, EntityDataSerializers.FLOAT);
+    public static final EntityDataAccessor<Float> AIM_PITCH = SynchedEntityData.defineId(LeviathanEntity.class, EntityDataSerializers.FLOAT);
     /** Maximum jaw rotation in radians (52 degrees) at mouth = 1. */
     public static final float JAW_MAX_RAD = 0.9076F;
 
@@ -77,9 +83,30 @@ public final class LeviathanEntity extends Mob {
         super.defineSynchedData(b);
         b.define(MOUTH, 0.0F);
         b.define(REVEAL, 1.0F);
+        b.define(CHARGE, 0.0F);
+        b.define(BEAM_LEN, 0.0F);
+        b.define(BEAM_PWR, 0.0F);
+        b.define(AIM_YAW, 0.0F);
+        b.define(AIM_PITCH, 0.0F);
     }
 
     public float reveal() { return entityData.get(REVEAL); }
+    public float charge() { return entityData.get(CHARGE); }
+    public float beamLen() { return entityData.get(BEAM_LEN); }
+    public float beamPwr() { return entityData.get(BEAM_PWR); }
+    public float aimYaw() { return entityData.get(AIM_YAW); }
+    public float aimPitch() { return entityData.get(AIM_PITCH); }
+    /** Server: glow level of eyes, halo and horn (0 = off). Only sent when it changes by more than a hair. */
+    public void setCharge(float v) { float c = Math.max(0F, Math.min(1F, v)); if (Math.abs(c - charge()) > 0.004F || (c == 0F && charge() != 0F)) entityData.set(CHARGE, c); }
+    /** Server: the fired beam (length from the horn tip, intensity and direction). pwr 0 = no beam. */
+    public void setBeam(float len, float pwr, float yaw, float pitch) {
+        if (Math.abs(len - beamLen()) > 0.05F) entityData.set(BEAM_LEN, len);
+        if (Math.abs(pwr - beamPwr()) > 0.01F || (pwr == 0F && beamPwr() != 0F)) entityData.set(BEAM_PWR, pwr);
+        if (Math.abs(yaw - aimYaw()) > 0.05F) entityData.set(AIM_YAW, yaw);
+        if (Math.abs(pitch - aimPitch()) > 0.05F) entityData.set(AIM_PITCH, pitch);
+    }
+    /** Server: everything of the Horn Beam off (end of the attack, interruption, phase change, ride, finale). */
+    public void clearHornFx() { setCharge(0F); setBeam(0F, 0F, aimYaw(), aimPitch()); }
     public void setReveal(float v) { float c = Math.max(0F, Math.min(1F, v)); if (c != reveal()) entityData.set(REVEAL, c); }
 
     /** 0 = closed, 1 = fully open. */
