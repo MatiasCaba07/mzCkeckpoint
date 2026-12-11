@@ -155,11 +155,33 @@ public final class EcosystemService implements ModInitializer {
 
     // ------------------------------------------------------------------ tick
 
+    private static Boolean legacy;
+    /**
+     * The legacy ecosystem (dens, nests and grounds built into the world + per-player events) is an invention of the mod, not Re:Zero canon.
+     * Since the canon rework it is OFF by default; nothing is deleted. Re-enable with {@code legacyEcosystem=true} in
+     * {@code config/mzcheckpoint-ecosystem.properties}. Sites already built in existing worlds stay as they are.
+     */
+    static boolean legacyEnabled() {
+        if (legacy == null) {
+            boolean on = false;
+            try {
+                Path f = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("mzcheckpoint-ecosystem.properties");
+                if (Files.exists(f)) for (String l : Files.readAllLines(f, StandardCharsets.UTF_8)) {
+                    String t = l.trim();
+                    if (t.startsWith("legacyEcosystem=")) on = t.substring(16).trim().equalsIgnoreCase("true");
+                }
+            } catch (Exception ignored) { }
+            legacy = on;
+        }
+        return legacy;
+    }
+
     private void tick(MinecraftServer server) {
         if (sites == null) return;
         long now = server.getTickCount();
         if (now % FLUSH_TICKS == 0 && sites.isDirty()) save();
         if (now % EcoRules.CHECK_TICKS != 0) return;
+        if (!legacyEnabled()) return;   // M3 (canon rework): the built dens/nests/grounds and their event director are OFF by default
         SanctuaryLocation loc = BarrierService.location();
         if (!com.mzcheckpoint.map.RezeroMap.active() && (loc == null || !loc.isValidated())) return;   // map worlds: the protected zones are fixed (MapZones). Otherwise the protected area is only final once the Sanctuary site is validated
         ServerLevel ow = server.overworld();
