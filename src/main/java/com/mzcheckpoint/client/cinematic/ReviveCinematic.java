@@ -47,7 +47,7 @@ public final class ReviveCinematic {
     private static double clock, phaseStart;
     private static long lastNs;
     private static int beatIdx, respawnWait, settle;
-    private static boolean restored, savedHide;
+    private static boolean restored, savedHide, lastBeat;
     private static float frozenYaw, frozenPitch;
     private static boolean frozenView;
 
@@ -86,7 +86,7 @@ public final class ReviveCinematic {
             RestoreDoneClient.clear();
             restored = false;
             clock = 0; phaseStart = 0; lastNs = System.nanoTime();
-            beatIdx = 0; respawnWait = 0; settle = 0;
+            beatIdx = 0; respawnWait = 0; settle = 0; lastBeat = false;
             frozenView = false;
             savedHide = mc.options.hideGui;
             phase = Phase.DEATH;
@@ -244,7 +244,7 @@ public final class ReviveCinematic {
     /** FULL / LOOP: the heart is heard from the hands on, through the memories and the black, until the eyes open. */
     private static void heartbeats(Minecraft mc) {
         float[] beats = RbdTimeline.beats(tier);
-        if (beats.length == 0 || phase == Phase.RETURN) return;
+        if (beats.length == 0 || phase == Phase.RETURN || phase == Phase.VOID) return;
         float at = beatIdx < beats.length ? beats[beatIdx] : beats[beats.length - 1] + 0.9f * (beatIdx - beats.length + 1);
         if (clock < at) return;
         Cine.play(mc, "heartbeat", 1.0f, Math.max(0.85f, 1.0f - 0.02f * beatIdx));
@@ -275,12 +275,11 @@ public final class ReviveCinematic {
                 case MEMORIES -> {
                     memories(g, w, h, t);
                     // the hands and the miasma stay, drawn back enough to leave the memory in view
-                    shadows(g, w, h, 1f - 0.25f * RbdTimeline.smooth(t / 0.6f), 0.8f, 0f);
+                    float gone = 1f - RbdTimeline.smooth((t - (RbdTimeline.memoriesS(tier) - 1.1f)) / 0.7f);   // gone before the black
+                    if (gone > 0f) shadows(g, w, h, gone * (1f - 0.25f * RbdTimeline.smooth(t / 0.6f)), 0.8f * gone, 0f);
+                    if (!lastBeat && t >= RbdTimeline.memoriesS(tier) - 0.4f) { lastBeat = true; Cine.play(mc, "heartbeat", 1.0f, 0.85f); }
                 }
-                case VOID -> {
-                    g.fill(0, 0, w, h, 0xFF000000);
-                    if (tier != Tier.SHORT) shadows(g, w, h, 0.75f, 0.8f, 0f);
-                }
+                case VOID -> g.fill(0, 0, w, h, 0xFF000000);
                 case RETURN -> {
                     SceneOverlay.vignette(g, w, h, RbdTimeline.returnVignette(tier, t));
                     SceneOverlay.eyelids(g, w, h, RbdTimeline.aperture(tier, t));
