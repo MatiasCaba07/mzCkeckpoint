@@ -136,6 +136,16 @@ public final class FightSim {
         ok(!ShockGeom.hits(20, 20.0, 2.0, 1.2, 0.9), "saltar (apice 1.25) esquiva la onda");
         ok(ShockGeom.crossTicks(2.0, 1.1) > 3 && ShockGeom.crossTicks(2.0, 1.1) < 12, "el cruce dura menos que un salto (~12 ticks) y mas que 3");
         boolean mono2 = true; double pr = -1; for (int k = 0; k <= 70; k++) { double rr = ShockGeom.radius(k, 1.1, 55); mono2 &= rr >= pr; pr = rr; } ok(mono2, "el radio nunca decrece");
+        // FogDirector
+        { FogDirector fg = new FogDirector(); Random fr = new Random(3); double prevD = fg.density(), flo = 9, fhi = -9; boolean[] seen = new boolean[4]; boolean rate = true; double[] sum = new double[4];
+          for (int ph = 1; ph <= 3; ph++) { fg.reset(); prevD = fg.density(); double acc = 0; int n2 = 20000;
+            for (int k = 0; k < n2; k++) { double fd = fg.step(ph, fr); flo = Math.min(flo, fd); fhi = Math.max(fhi, fd); seen[fg.mode().ordinal()] = true; rate &= Math.abs(fd - prevD) <= FogDirector.RATE + 1e-9; prevD = fd; acc += fd; }
+            sum[ph] = acc / n2; }
+          ok(seen[0] && seen[1] && seen[2] && seen[3], "la niebla recorre CLEAR/ROLLING/DENSE/BREAK");
+          ok(flo >= FogDirector.CLEAR_D - 1e-9 && fhi <= FogDirector.DENSE_D + 1e-9, "densidad dentro de [0.45, 0.93]");
+          ok(rate, "la densidad nunca salta mas que RATE por tick");
+          ok(sum[2] > sum[1] && sum[3] >= sum[2] - 0.02, "mas niebla media cuanto mas avanza la pelea");
+          for (int chunks : new int[] {8, 10}) { double end = chunks * 16 * (1 - 0.975 * FogDirector.DENSE_D); ok(end >= 10 && end <= 15.5, "visibilidad densa " + end + " bloques con " + chunks + " chunks"); } }
         System.out.println((bad == 0 ? "OK " : "FALLO ") + n + " comprobaciones, " + bad + " fallos");
         if (bad != 0) System.exit(1);
     }

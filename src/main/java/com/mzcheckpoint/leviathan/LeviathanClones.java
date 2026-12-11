@@ -131,7 +131,7 @@ public final class LeviathanClones {
         if (t >= nextFlapC) { nextFlapC = t + 70 + o.getRandom().nextInt(60); for (LeviathanEntity c : clones) snd(sl, c, 3.0F, 0.8F); }
     }
 
-    private static void fog() { LifausService.setEventFog(LifausFog.ENCOUNTER_DENSITY); }
+    private static void fog() { LifausService.setEventFog(EncounterDirector.fogNow()); }       // the original's director runs the cycle (clear / rolling / dense / break)
 
     private static ServerPlayer nearest(ServerLevel sl) {
         ServerPlayer p = null; double bd = 160.0 * 160.0;

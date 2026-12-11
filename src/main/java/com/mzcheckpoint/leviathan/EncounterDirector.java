@@ -98,6 +98,7 @@ public final class EncounterDirector {
             float floor = w.getMaxHealth() * (w.stage() == 4 ? PHASE_1_FLOOR : w.stage() == 5 ? PHASE_2_FLOOR : PHASE_3_FLOOR);
             if (w.getHealth() <= floor + 0.01F && !(w.stage() == 6 && WhaleFinale.holds(w))) { state = State.TRANSITION; age = 0; cur = null; hit.clear(); return; }
         }
+        if (!w.isClone() && w.stage() >= 4 && w.stage() <= 6 && !LeviathanIntro.running()) stepFog(sl);
         if (WhaleFinale.holds(w)) { LeviathanRide.clearAll(); WhaleFinale.steer(this, sl, w); return; }     // finale steps drive the whale (no attacks, no riders)
         if (w.isClone()) {                                                    // clones: only exist while the original fights; show the original's wounds, never own health
             if (!LeviathanClones.owns(w)) { w.discard(); return; }
@@ -119,6 +120,25 @@ public final class EncounterDirector {
             case CONSEQUENCE -> consequence(sl, p);
             case RECOVERY -> recovery(sl, p);
             default -> { }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------ fog as a mechanic (cycle CLEAR -> ROLLING -> DENSE -> BREAK, see fight.FogDirector)
+    private final com.mzcheckpoint.leviathan.fight.FogDirector fogDir = new com.mzcheckpoint.leviathan.fight.FogDirector();
+    private final java.util.Random fogRnd = new java.util.Random();
+    private com.mzcheckpoint.leviathan.fight.FogDirector.Mode fogMode = com.mzcheckpoint.leviathan.fight.FogDirector.Mode.CLEAR;
+    private static volatile double fogNow = com.mzcheckpoint.lifaus.LifausFog.ENCOUNTER_DENSITY;
+    /** Density the original's director wants right now (the clones' stage reads it instead of a constant). */
+    static double fogNow() { return fogNow; }
+
+    private void stepFog(ServerLevel sl) {
+        fogNow = fogDir.step(phase(), fogRnd);
+        if (w.tickCount % 4 == 0) com.mzcheckpoint.lifaus.LifausService.setEventFog(fogNow);
+        var m = fogDir.mode();
+        if (m != fogMode) {
+            fogMode = m;
+            if (m == com.mzcheckpoint.leviathan.fight.FogDirector.Mode.ROLLING) snd(sl, WhaleSounds.MIST_MOVE, 8.0F, 0.9F);          // the mist is closing in: audible warning
+            else if (m == com.mzcheckpoint.leviathan.fight.FogDirector.Mode.BREAK) snd(sl, WhaleSounds.ROAR_FAR, 6.0F, 1.1F);        // a gap opens: the original shows itself
         }
     }
 
