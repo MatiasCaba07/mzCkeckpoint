@@ -37,12 +37,17 @@ public final class TreeGhostPlan {
     /** Tilt angle in degrees at {@code tick} after the tilt began: slow start, accelerating like a real fall, 90 at {@code total}. */
     public static double angle(double tick, double total) { double u = Math.max(0, Math.min(1, tick / total)); return 90.0 * Math.pow(u, 2.2); }
 
-    /** Position of a cube corner (relative to the pivot) after tilting {@code deg} degrees towards +X about the Z axis: up (+Y) turns into +X. */
-    public static double[] rotate(double ox, double oy, double oz, double deg) {
+    /** Position of a cube corner (relative to the pivot) after tilting {@code deg} degrees towards the horizontal unit direction (ux, uz): up (+Y) turns into u. */
+    public static double[] rotate(double ox, double oy, double oz, double deg, double ux, double uz) {
         double a = Math.toRadians(deg), c = Math.cos(a), s = Math.sin(a);
-        return new double[] {ox * c + oy * s, -ox * s + oy * c, oz};
+        double along = ox * ux + oz * uz, px = ox - along * ux, pz = oz - along * uz;           // component along u and the part perpendicular to it (unchanged)
+        double na = along * c + oy * s, ny = -along * s + oy * c;
+        return new double[] {px + na * ux, ny, pz + na * uz};
     }
+    /** Same tilt towards +X (the direction the felled tree replica lies in). */
+    public static double[] rotate(double ox, double oy, double oz, double deg) { return rotate(ox, oy, oz, deg, 1, 0); }
 
-    /** Left-rotation quaternion {x, y, z, w} of the same tilt (rotation of -deg about +Z). */
-    public static double[] quat(double deg) { double h = Math.toRadians(deg) / 2; return new double[] {0, 0, -Math.sin(h), Math.cos(h)}; }
+    /** Left-rotation quaternion {x, y, z, w} of the tilt towards u: rotation by {@code deg} about the axis (uz, 0, -ux). */
+    public static double[] quat(double deg, double ux, double uz) { double h = Math.toRadians(deg) / 2, sn = Math.sin(h); return new double[] {uz * sn, 0, -ux * sn, Math.cos(h)}; }
+    public static double[] quat(double deg) { return quat(deg, 1, 0); }
 }

@@ -544,7 +544,7 @@ public final class WhaleFinale implements ModInitializer {
     }
 
     private static void startFall(ServerLevel sl) {
-        if (RezeroMap.active()) MapTreeFall.start(sl.getServer());
+        if (RezeroMap.active()) { LeviathanEntity wh = whale(sl); double ddx = wh == null ? 0 : wh.getX() - (axisX() + 0.5), ddz = wh == null ? 0 : wh.getZ() - (axisZ() + 0.5); if (Math.hypot(ddx, ddz) < 25) { ddx = 1; ddz = 0; } MapTreeFall.start(sl.getServer(), ddx, ddz); }      // the visible tree tilts towards the whale (+X when it hovers right above)
         else LifausService.beginFall();
     }
 

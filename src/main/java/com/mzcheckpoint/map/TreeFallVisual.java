@@ -12,7 +12,7 @@ import net.minecraft.sounds.SoundSource;
 
 /**
  * The visible fall of the Great Tree. While {@link MapTreeFall} removes the real blocks layer by layer, a coarse copy of the tree (cubes of {@link TreeGhostPlan#CELL} blocks, one block display each,
- * tagged {@value #TAG}) is spawned over it and tilts rigidly about the stump towards +X (the side the felled replica lies on), accelerating like a real fall, then rests until the felled tree is built and is removed.
+ * tagged {@value #TAG}) is spawned over it and tilts rigidly about the stump towards the whale (or +X when it is right above the tree), accelerating like a real fall, then rests until the felled tree is built and is removed.
  * Everything is done with vanilla commands (summon / data merge / kill), so no block or item is ever created. Display entities are temporary: they are killed at the end, at the start of any new fall,
  * on a restart in the middle of a fall and on server start. Nothing here is persisted: after a restart the real collapse simply continues without the ghost.
  */
@@ -27,7 +27,7 @@ public final class TreeFallVisual {
     private static final List<UUID> ids = new ArrayList<>();
     private static int spawned, updated, tick, stepAt = -1, rest;
     private static double px, py, pz;
-    private static double targetDeg;
+    private static double targetDeg, ux = 1, uz = 0;
 
     public static boolean active() { return phase != Phase.IDLE; }
 
@@ -44,8 +44,11 @@ public final class TreeFallVisual {
     }
 
     /** Starts the visible fall (called with the real collapse). Silently does nothing without a manifest. */
-    public static void begin(MinecraftServer s) {
+    /** @param dirX,dirZ horizontal direction (any length) the tree falls towards; too short or zero = +X. */
+    public static void begin(MinecraftServer s, double dirX, double dirZ) {
         clear(s);
+        double l = Math.hypot(dirX, dirZ);
+        if (l > 1.0E-6) { ux = dirX / l; uz = dirZ / l; } else { ux = 1; uz = 0; }
         TreeManifest m = TreeManifest.get();
         if (m == null) return;
         px = MapTree.AXIS_X + 0.5; py = MapTree.STUMP_TOP_Y + 1; pz = MapTree.AXIS_Z + 0.5;
@@ -59,7 +62,7 @@ public final class TreeFallVisual {
     }
 
     private static String transform(TreeGhostPlan.Cell c, double deg) {
-        double[] p = TreeGhostPlan.rotate(c.ox(), c.oy(), c.oz(), deg), q = TreeGhostPlan.quat(deg);
+        double[] p = TreeGhostPlan.rotate(c.ox(), c.oy(), c.oz(), deg, ux, uz), q = TreeGhostPlan.quat(deg, ux, uz);
         double sc = TreeGhostPlan.CELL + 0.04;
         return "{left_rotation:[" + f(q[0]) + "," + f(q[1]) + "," + f(q[2]) + "," + f(q[3]) + "],scale:[" + f(sc) + "," + f(sc) + "," + f(sc) + "],translation:[" + f(p[0] - 0.02) + "," + f(p[1] - 0.02) + "," + f(p[2] - 0.02) + "],right_rotation:[0f,0f,0f,1f]}";
     }
@@ -90,7 +93,7 @@ public final class TreeFallVisual {
             if (stepAt % 30 == 0 && stepAt >= 0 && tick % 30 == 0) lv.playSound(null, px, py, pz, SoundEvents.WOOD_BREAK, SoundSource.AMBIENT, 10.0F, 0.4F);
             if (stepAt >= TILT_LEN - STEP && updated >= ids.size()) {                // landed
                 phase = Phase.REST;
-                lv.playSound(null, px + 60, py, pz, com.mzcheckpoint.leviathan.WhaleSounds.IMPACT_FINAL, SoundSource.AMBIENT, 16.0F, 0.5F);
+                lv.playSound(null, px + ux * 60, py, pz + uz * 60, com.mzcheckpoint.leviathan.WhaleSounds.IMPACT_FINAL, SoundSource.AMBIENT, 16.0F, 0.5F);
             }
             return;
         }

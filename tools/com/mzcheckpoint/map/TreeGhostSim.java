@@ -6,6 +6,12 @@ public final class TreeGhostSim {
     static int bad = 0, n = 0;
     static void ok(boolean c, String m) { n++; if (!c) { bad++; System.out.println("FALLA: " + m); } }
 
+    static double[] rotQ(double[] q, double x, double y, double z) {            // v' = q v q^-1
+        double qx = q[0], qy = q[1], qz = q[2], qw = q[3];
+        double tx = 2 * (qy * z - qz * y), ty = 2 * (qz * x - qx * z), tz = 2 * (qx * y - qy * x);
+        return new double[] {x + qw * tx + (qy * tz - qz * ty), y + qw * ty + (qz * tx - qx * tz), z + qw * tz + (qx * ty - qy * tx)};
+    }
+
     public static void main(String[] a) {
         // synthetic tree: trunk 3x3 up to y=60, leaves ball radius 10 around y=55
         TreeGhostPlan.Tree t = new TreeGhostPlan.Tree() {
@@ -29,6 +35,15 @@ public final class TreeGhostSim {
         double[] q = TreeGhostPlan.quat(90); double qz = q[2], qw = q[3];
         double vx = 2 * qw * (-qz) * 0 + (-2 * qw * qz), vy = 1 - 2 * qz * qz;   // q * (0,1,0) for a z-axis rotation: (-2wz, 1-2z^2)
         ok(Math.abs(vx - 1) < 1e-9 && Math.abs(vy) < 1e-9, "cuaternion: +Y gira hacia +X");
+        // direction: towards +Z and towards a diagonal the crown ends lying along that direction, length preserved, quaternion consistent
+        double[] z90 = TreeGhostPlan.rotate(0, 60, 0, 90, 0, 1);
+        ok(Math.abs(z90[2] - 60) < 1e-9 && Math.abs(z90[0]) < 1e-9 && Math.abs(z90[1]) < 1e-9, "tumbada hacia +Z");
+        double dxu = Math.sqrt(0.5); double[] dg = TreeGhostPlan.rotate(3, 60, -4, 90, dxu, dxu); // perpendicular part (3,-4) projected: along = (3-4)*0.707
+        ok(Math.abs(Math.sqrt(dg[0] * dg[0] + dg[1] * dg[1] + dg[2] * dg[2]) - Math.sqrt(9 + 3600 + 16)) < 1e-9, "diagonal: rigido");
+        double[] qd = TreeGhostPlan.quat(90, 0, 1); double[] cz = rotQ(qd, 0, 1, 0);
+        ok(Math.abs(cz[2] - 1) < 1e-9 && Math.abs(cz[1]) < 1e-9, "cuaternion hacia +Z: +Y gira hacia +Z");
+        double[] qe = TreeGhostPlan.quat(90, dxu, dxu); double[] ce = rotQ(qe, 0, 1, 0);
+        ok(Math.abs(ce[0] - dxu) < 1e-9 && Math.abs(ce[2] - dxu) < 1e-9, "cuaternion diagonal");
         // real tree, if the manifest loads
         TreeManifest m = TreeManifest.get();
         if (m != null) {

@@ -100,11 +100,14 @@ public final class MapTreeFall implements ModInitializer {
     }
 
     /** Whale final phase / admin: starts the fall. False if this is not a map world, the tree is already falling or fallen. */
-    public static boolean start(MinecraftServer s) {
+    public static boolean start(MinecraftServer s) { return start(s, 1, 0); }
+
+    /** @param dirX,dirZ horizontal direction the visible tree tilts towards (the whale); the real blocks come out layer by layer either way. */
+    public static boolean start(MinecraftServer s, double dirX, double dirZ) {
         if (!RezeroMap.active() || file == null || isFalling() || TreeManifest.get() == null || !LifausService.beginFall()) return false;     // no valid manifest = nothing may be removed
         nextY = MapTree.Y1;
         resumeChecked = true;
-        TreeFallVisual.begin(s);                          // the visible, tilting copy of the tree (temporary display entities; the real blocks go as before)
+        TreeFallVisual.begin(s, dirX, dirZ);                          // the visible, tilting copy of the tree (temporary display entities; the real blocks go as before)
         force(s.overworld(), true);
         save();
         return true;
