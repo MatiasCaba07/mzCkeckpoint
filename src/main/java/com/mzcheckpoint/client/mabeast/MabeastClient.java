@@ -18,6 +18,7 @@ public final class MabeastClient implements ClientModInitializer {
         Renderer(EntityRendererProvider.Context ctx, MabeastModel.Kind k, float shadow) {
             super(ctx, new MabeastModel(ctx.bakeLayer(k.layer), k), shadow);
             tex = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/" + k.id + ".png");
+            if (k != MabeastModel.Kind.WAGPIG) addLayer(new MabeastEyesLayer(this, k.id));   // glowing red eyes (canon)
         }
         @Override public LivingEntityRenderState createRenderState() { return new LivingEntityRenderState(); }
         @Override public Identifier getTextureLocation(LivingEntityRenderState s) { return tex; }

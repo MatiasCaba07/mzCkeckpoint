@@ -33,3 +33,6 @@ Reacciones de especies al olor (Wolgarm atraído [canon]; Rata centinela y Wagpi
 - **Lo que queda activo:** aparicion natural por bioma (bosques, taiga), manadas, maldicion canonica, olor de la Bruja, cristales (el pueblo protegido por barrera es canon).
 - **Limite honesto:** el canon casi no describe la conducta de la Rata Alada Negra ni del Wagpig, ni la ecologia de los mabestias; "100 % fiel" solo es verificable para lo confirmado (ver tabla de la parte 1). Lo no confirmado queda marcado como adaptacion.
 - Sin compilar en Gradle ni probar en juego.
+
+## Parte 4: ojos rojos emisivos (acabado visual)
+Canon: el Wolgarm y la Rata Alada Negra tienen ojos rojos. Nueva capa `client/mabeast/MabeastEyesLayer` los dibuja a brillo máximo (se ven en la oscuridad) con una respiracion muy lenta del brillo, sin parpadeo. Texturas `wolgarm_eyes.png` (12 px) y `black_winged_rat_eyes.png` (2 px: los ojos de la rata son diminutos en la textura base, el brillo sera pequeno), generadas por `tools/generar_ojos_mabestias.py` a partir de la textura base (no se modifica). Wagpig sin capa (no hay ojos rojos canonicos). Sin compilar en Gradle ni validar en juego.

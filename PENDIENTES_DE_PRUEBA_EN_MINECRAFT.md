@@ -61,3 +61,4 @@
 19. Con olor alto (`/zerowitch scent 900`) y sin tocar la config: no aparecen susurros, pulsos, mensajes ni figura de sombra; la sombra visual y las mabestias siguen reaccionando.
 20. Poner `ambientManifestations=true` en `witch.properties` y reiniciar: vuelven los eventos antiguos.
 21. `/zerowitch hand`: unos 5 s de latido, animales quietos y brazos de sombra que suben y se retiran suavemente. Comprobar que se ve bien (el dibujo es una primera versión), que no molesta y que `/zerosombra 0` lo oculta. Con olor >= 700 debe ocurrir solo, muy rara vez.
+22. De noche/en cueva: los ojos del Wolgarm brillan en rojo sin que el modelo se ilumine; los de la Rata se ven muy pequenos (si queda chafa, hay que repintar la cara de la rata).
