@@ -302,3 +302,13 @@ Ver CAMBIOS.md. Pendiente/limitaciones: la sombra son particulas de humo (no una
 - **Flyby:** ya golpea por zona amplia (<26 bloques horizontales); no se agrego golpe de cercania.
 - **Fase 4:** Reflujo (la valvula que exhala apunta al jugador mas cercano en los ticks +30 y +60 del vent, dispara 25 ticks despues una linea de 34 bloques, 6 de danio, se esquiva saliendo de la linea), nichos iluminados (las 3 cornisas brillan en la contraccion y quien este a <=3,5 bloques sobre ellas no sufre el pulso), regurgitacion de 20 s antes de la expulsion (`EXPEL_AT = EXIT_LEN + 400`, convulsiones cada 2 s, avisos), reinicio si nadie queda dentro 30 s (borra progreso parcial de valvulas y reinicia el ciclo; valvulas muertas y salud no se tocan).
 - Tests: FightSim 79 OK (reflujo, nichos, regurgitacion). Sin verificar en juego.
+
+## Particulas propias
+- `WhaleParticles` (3 tipos: `whale_shock` anillo de onda azul-blanco, `whale_acid` motas verdes, `whale_spark` chispa violeta) + `WhaleParticlesClient` (proveedor tipo llama: brillan y no caen). Texturas 16x16 originales en `textures/particle/`, definiciones en `particles/*.json`, generadas por codigo.
+- Usadas en: onda del Aullido, estela de la cola, acumulacion y cuerpo del rayo del cuerno, acido del estomago y chorro de Reflujo.
+- Compila en CI (commit `8715a5b`). Sin verificar a la vista en el juego (si el proveedor no encuentra el sprite, la particula no se ve pero no rompe nada).
+
+## Estado final de pendientes
+- Hecho en esta tanda: Tail Sweep, rayo ancho de fase 3, Reflujo, nichos, regurgitacion de 20 s, reinicio sin jugadores, particulas propias.
+- Sigue sin hacer: caida del arbol con inclinacion visible (la real quita capas de arriba hacia abajo y luego se construye el arbol caido ya existente; el plano 10 sigue mirando esa replica), golpe de cercania en Flyby (ya tiene zona amplia), segundo rayo simultaneo.
+- Sin verificar en juego: todo lo visual y el balance.
