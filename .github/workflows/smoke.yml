@@ -101,7 +101,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [ 'great_tree:great_tree', 'sanctuary:sanctuary_snow_forest' ]
+        site: [ 'royal_capital:royal_capital:w', 'port_bloodsand:port_bloodsand:n', 'elven_lake_city:elven_lake_city:e', 'mathers_group:mathers:s', 'snow_forest:sanctuary_snow_forest:e', 'augria:augria_capital:w' ]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
