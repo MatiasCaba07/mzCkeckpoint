@@ -278,7 +278,7 @@ public final class Wolgarm extends Monster implements com.mzcheckpoint.RewindAwa
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
         boolean hit = super.doHurtTarget(level, target);
-        if (hit) MabeastSounds.play(this, MabeastSounds.WOLGARM_ATTACK, 1.0F);
+        if (hit) { MabeastSounds.play(this, MabeastSounds.WOLGARM_ATTACK, 1.0F); swing(net.minecraft.world.InteractionHand.MAIN_HAND); }   // drives the bite animation on the client
         // Canon: the bite leaves a curse bound to this wolf (CurseService); it only breaks when the caster dies.
         if (hit && target instanceof net.minecraft.server.level.ServerPlayer sp && tickCount - lastFed >= HUNGER_COOLDOWN) {
             lastFed = tickCount;

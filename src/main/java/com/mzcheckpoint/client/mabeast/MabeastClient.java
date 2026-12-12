@@ -13,14 +13,20 @@ import net.minecraft.world.entity.Mob;
 
 /** Client side of the Mabeasts: one model layer + one renderer per species. UNVERIFIED APIs: as EchidnaClient/EchidnaRenderer (LivingEntityRenderer(Context,M,float), createRenderState, getTextureLocation). */
 public final class MabeastClient implements ClientModInitializer {
-    static final class Renderer extends LivingEntityRenderer<Mob, LivingEntityRenderState, MabeastModel> {
+    public static final class Renderer extends LivingEntityRenderer<Mob, LivingEntityRenderState, MabeastModel> {
         private final Identifier tex;
         Renderer(EntityRendererProvider.Context ctx, MabeastModel.Kind k, float shadow) {
             super(ctx, new MabeastModel(ctx.bakeLayer(k.layer), k), shadow);
             tex = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/" + k.id + ".png");
             if (k != MabeastModel.Kind.WAGPIG) addLayer(new MabeastEyesLayer(this, k.id));   // glowing red eyes (canon)
         }
-        @Override public LivingEntityRenderState createRenderState() { return new LivingEntityRenderState(); }
+        /** Render state with the swing progress (0..1) of the attack, read by MabeastModel to animate the bite/ram. */
+        public static final class State extends LivingEntityRenderState { float attack; }
+        @Override public LivingEntityRenderState createRenderState() { return new State(); }
+        @Override public void extractRenderState(Mob e, LivingEntityRenderState st, float partialTick) {
+            super.extractRenderState(e, st, partialTick);
+            if (st instanceof State s) s.attack = e.getAttackAnim(partialTick);
+        }
         @Override public Identifier getTextureLocation(LivingEntityRenderState s) { return tex; }
     }
 

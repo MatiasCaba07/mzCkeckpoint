@@ -70,7 +70,8 @@ public final class MabeastModel extends EntityModel<LivingEntityRenderState> {
             head.yRot = Mth.clamp(s.yRot, -60F, 60F) * Mth.DEG_TO_RAD;
             head.xRot = Mth.clamp(s.xRot, -40F, 40F) * Mth.DEG_TO_RAD;
         }
-        float atk = s.attackTime > 0F ? Mth.sin(s.attackTime * Mth.PI) : 0F;            // 0..1..0 over the swing
+        float swing = s instanceof MabeastClient.Renderer.State st ? st.attack : 0F;
+        float atk = swing > 0F ? Mth.sin(swing * Mth.PI) : 0F;            // 0..1..0 over the swing
         boolean still = spd < 0.05F;
         switch (kind) {
             case WOLGARM -> {
