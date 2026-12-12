@@ -290,3 +290,8 @@ Ver CAMBIOS.md. Pendiente/limitaciones: la sombra son particulas de humo (no una
 - `swallow`: primeros 120 ticks (hasta el sonido del servidor) ahora son 5 planos: sombra baja de costado, descenso frente al jugador, vista del jugador hacia las fauces, fauces abiertas, captura. Test de encuadre agregado (el punto de la boca usado en el test es una suposicion: jugador ~45 bloques adelante del origen).
 - Escenas restantes rehechas como montaje (duraciones totales sin cambios, comprobadas sumando planos): interior (empuje lento sobre cada valvula, pulso), valvula (macro del estallido + hombro), nucleo expuesto (hombro, contrapicado, orbita 30 ticks, empuje), nucleo caido (plano cenital convulsion + fundido), llegada al arbol (arco desde negro, contrapicado, base, trasera), cuña (destello en macro), QTE (contrapicado si intensidad>0.5), retroceso QTE (arco alrededor del arbol), caida del arbol (planos 4b y 8a nuevos, arco final sobre el tocon).
 - Sin verificar en juego. Sin cambios en la caida real (`MapTreeFall.start`); la replica visual del plano 10 sigue.
+
+## Cierre de esta tanda
+- Borrado el workflow temporal `compile-check.yml` (compilaba solo `compileJava`; el commit `b8747dd` compilo OK con el). El workflow `build` sigue rojo por `RbdSim` (otra sesion, no la ballena), asi que Gradle no corre ahi hasta arreglarlo.
+- NO hecho: Tail Sweep, golpe de cercania en Flyby/Low (Low es ventana de agarre), segundo rayo de fase 3, extras de fase 4 (chorro de reflujo, nichos en contraccion, regurgitacion a 20 s, reset si nadie dentro), caida visual del arbol en vez de la replica en el plano 10.
+- NO verificado en juego: todo lo visual y de combate.
