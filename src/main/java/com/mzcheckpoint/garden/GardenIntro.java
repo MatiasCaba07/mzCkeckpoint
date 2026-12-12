@@ -3,9 +3,13 @@ package com.mzcheckpoint.garden;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
-import com.mzcheckpoint.client.cinematic.GardenIntroTimeline;
+import com.mzcheckpoint.cinematic.GardenEntryTimeline;
+import com.mzcheckpoint.cinematic.GardenExitTimeline;
+import com.mzcheckpoint.cinematic.ViewMath;
+import com.mzcheckpoint.echidna.EchidnaEntity;
 import com.mzcheckpoint.echidna.TeaCeremony;
 
 import net.fabricmc.api.ModInitializer;
@@ -15,33 +19,40 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Relative;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.Level;
 
 /**
  * Server side of the Garden entry cinematic. One {@link Session} per player (never global), so two players entering together do not
  * interfere. The server owns every decision; the client only plays the picture:
  *
- *   FADING     BEGIN sent; the client falls and fades to black. Waits for the client's FADED ack, or {@link #FADE_FALLBACK} ticks.
- *   TRANSFER   {@link GardenService#beginTransfer}: the existing flow (build if needed, chunk loaded, teleport) runs while the client is black.
- *   AWAKENING  ARRIVED sent; the client wakes and stands. Waits for FINISHED (or {@link #AWAKEN_MAX}); only then Echidna's greeting starts.
+ *   FADING     BEGIN sent; the client plays the scene up to the light that covers the screen. Waits for the client's FADED ack, or {@link #FADE_FALLBACK} ticks.
+ *   TRANSFER   {@link GardenService#beginTransfer}: the existing flow (build if needed, chunk loaded, teleport) runs while the client is in the light.
+ *   AWAKENING  the player is seated in the table chair (so the first-person view of the client matches the real body) and ARRIVED is sent; the client opens
+ *              its iris. Waits for FINISHED (or {@link #AWAKEN_MAX}); then Echidna's greeting starts and the ceremony takes over the seat.
+ *   Exit: CLOSING (client: seated scene; here: Echidna's gestures by tick, see {@link #directExit}) -> the teleport under the white -> WAKING_OUT.
  *
  * Every way out (disconnect, death, dimension change, timeouts, ABORTED) ends in {@link #cancel}, which sends CANCEL and forgets the player.
  * Damage is denied while a session runs (the player is helpless in the niche for ~1.5 s). Return by Death and checkpoints are not touched.
  * UNVERIFIED APIs: PayloadTypeRegistry.playC2S, ServerPlayNetworking.registerGlobalReceiver (context.player()/server()), ServerPlayNetworking.canSend.
  */
 public final class GardenIntro implements ModInitializer {
-    static final int FADE_FALLBACK = 60 + 50, TRANSFER_MAX = 20 * 16, AWAKEN_MAX = 20 * 14, AFTER_COOLDOWN = 100;
-    static final int CLOSING_MAX = 20 * 7, WAKING_OUT_MAX = 20 * 10;
+    static final int FADE_FALLBACK = 20 * 10, TRANSFER_MAX = 20 * 16, AWAKEN_MAX = 20 * 14, AFTER_COOLDOWN = 100;
+    static final int CLOSING_MAX = 20 * 12, WAKING_OUT_MAX = 20 * 10;
+    private static final String SEAT_TAG = "mzcheckpoint_seat";
 
     /** Entry: FADING -> TRANSFER -> AWAKENING. Exit: CLOSING (dream closes, then the teleport) -> WAKING_OUT. */
     private enum Stage { FADING, TRANSFER, AWAKENING, CLOSING, WAKING_OUT }
 
     private static final class Session {
-        final UUID id; Stage stage = Stage.FADING; long stageTick; boolean cinematic = true; Runnable after; int checks;
+        final UUID id; Stage stage = Stage.FADING; long stageTick; boolean cinematic = true; Runnable after; int checks; ArmorStand stand;
         Session(UUID id, long now) { this.id = id; this.stageTick = now; }
     }
 
@@ -97,6 +108,7 @@ public final class GardenIntro implements ModInitializer {
     /** Teleport home (the existing exit flow) and let the client wake up there. The caller keeps or drops the session. */
     private static boolean finishExit(ServerPlayer p, Session s, MinecraftServer srv) {
         s.stage = Stage.WAKING_OUT; s.stageTick = srv.getTickCount();
+        restoreEchidna(srv, p.getUUID());
         if (!GardenService.completeLeave(p)) return false;
         ServerPlayNetworking.send(p, new GardenCinematicPayload(GardenCinematicPayload.EXIT_ARRIVED, GardenService.RETURN_YAW, 0f));
         return true;
@@ -113,12 +125,12 @@ public final class GardenIntro implements ModInitializer {
 
     /** Yaw of the arrival: looking at Echidna's chair (her position is not touched). */
     public static float arrivalYaw() {
-        return GardenIntroTimeline.yawTo(GardenPlan.ARRIVAL[0], GardenPlan.ARRIVAL[2], TeaCeremony.ECHIDNA_CHAIR.getX() + 0.5, TeaCeremony.ECHIDNA_CHAIR.getZ() + 0.5);
+        return ViewMath.yawTo(GardenPlan.ARRIVAL[0], GardenPlan.ARRIVAL[2], TeaCeremony.ECHIDNA_CHAIR.getX() + 0.5, TeaCeremony.ECHIDNA_CHAIR.getZ() + 0.5);
     }
 
     public static float arrivalPitch() {
         double eyeY = GardenPlan.SURFACE_Y + GardenPlan.ARRIVAL[1] + 1.62, faceY = TeaCeremony.ECH_Y + 1.35;
-        return Math.max(0f, Math.min(15f, GardenIntroTimeline.pitchTo(GardenPlan.ARRIVAL[0], eyeY, GardenPlan.ARRIVAL[2],
+        return Math.max(0f, Math.min(15f, ViewMath.pitchTo(GardenPlan.ARRIVAL[0], eyeY, GardenPlan.ARRIVAL[2],
             TeaCeremony.ECHIDNA_CHAIR.getX() + 0.5, faceY, TeaCeremony.ECHIDNA_CHAIR.getZ() + 0.5)));
     }
 
@@ -128,7 +140,8 @@ public final class GardenIntro implements ModInitializer {
         MinecraftServer srv = p.level().getServer();
         if (s == null || srv == null) { after.run(); return; }
         s.stage = Stage.AWAKENING; s.stageTick = srv.getTickCount(); s.after = after; s.checks = 0;
-        ServerPlayNetworking.send(p, new GardenCinematicPayload(GardenCinematicPayload.ARRIVED, yaw, pitch));
+        seat(p, s);
+        ServerPlayNetworking.send(p, new GardenCinematicPayload(GardenCinematicPayload.ARRIVED, GardenEntryTimeline.SEAT_YAW, GardenEntryTimeline.SEAT_PITCH));
     }
 
     // ------------------------------------------------------------------ acks
@@ -163,12 +176,68 @@ public final class GardenIntro implements ModInitializer {
 
     private static void complete(ServerPlayer p, Session s) {
         sessions.remove(s.id);
+        finishEntry(p, s);
+    }
+
+    /** The entry is over: the cinematic's own seat is dropped, Echidna's greeting starts and the ceremony seats the player in the same chair (same tick). */
+    private static void finishEntry(ServerPlayer p, Session s) {
+        dropSeat(s);
         Runnable after = s.after; s.after = null;
-        if (after != null && p.isAlive() && p.level().dimension().equals(GardenService.DIM)) after.run();
+        if (p != null && p.isAlive() && p.level().dimension().equals(GardenService.DIM)) {
+            if (after != null) after.run();
+            TeaCeremony.onChair(p, TeaCeremony.PLAYER_CHAIR);
+        }
+    }
+
+    // ------------------------------------------------------------------ the seat of the entry (same chair, same view as the ceremony's)
+    private static void seat(ServerPlayer p, Session s) {
+        try {
+            if (!(p.level() instanceof ServerLevel gl)) return;
+            BlockPos c = TeaCeremony.PLAYER_CHAIR;
+            double x = c.getX() + 0.5, z = c.getZ() + 0.5;
+            ArmorStand st = new ArmorStand(EntityType.ARMOR_STAND, gl);
+            st.setPos(x, TeaCeremony.PLAYER_FEET_Y - 0.9, z);
+            st.setInvisible(true); st.setNoGravity(true); st.setSilent(true); st.addTag(SEAT_TAG);
+            gl.addFreshEntity(st);
+            p.teleportTo(gl, x, TeaCeremony.PLAYER_FEET_Y, z, Set.<Relative>of(), GardenEntryTimeline.SEAT_YAW, GardenEntryTimeline.SEAT_PITCH, true);
+            if (p.startRiding(st)) s.stand = st; else st.discard();
+        } catch (Throwable t) { System.out.println("[mzcheckpoint] intro del Jardin (asiento): " + t); }
+    }
+
+    private static void dropSeat(Session s) {
+        if (s.stand != null) { try { s.stand.discard(); } catch (Throwable ignored) { } s.stand = null; }
+    }
+
+    /** Same self-calibration the ceremony's seat does: the rider's real height settles onto the seat. */
+    private static void calibrateSeat(ServerPlayer p, Session s, long age) {
+        if (s.stand == null || s.stand.isRemoved() || age > 60 || age % 2 != 0 || p.getVehicle() != s.stand) return;
+        double dy = TeaCeremony.PLAYER_FEET_Y - p.getY();
+        if (Math.abs(dy) > 0.02) s.stand.setPos(s.stand.getX(), s.stand.getY() + dy * 0.7, s.stand.getZ());
+    }
+
+    // ------------------------------------------------------------------ the exit: Echidna's part (the client plays the camera; see GardenExitTimeline)
+    /** Plays her gestures at fixed server ticks since the exit began. Left alone when she is serving another player. */
+    private static void directExit(MinecraftServer srv, UUID id, long age) {
+        if (TeaCeremony.busyWithOther(id)) return;
+        ServerLevel gl = srv.getLevel(GardenService.DIM);
+        EchidnaEntity e = gl == null ? null : TeaCeremony.echidna(gl);
+        if (e == null) return;
+        if (age == Math.round(GardenExitTimeline.CUP_DOWN_S * 20)) e.setCup(false);
+        if (age == Math.round(GardenExitTimeline.REACH_S * 20)) { e.setExpression(EchidnaEntity.EXPR_ENIGMATIC); e.playGesture(EchidnaEntity.G_REACH, 68); }
+        if (age == Math.round(GardenExitTimeline.CURTSY_S * 20)) { e.setExpression(EchidnaEntity.EXPR_SMILE); e.playGesture(EchidnaEntity.G_CURTSY, 50); }
+    }
+
+    private static void restoreEchidna(MinecraftServer srv, UUID id) {
+        if (TeaCeremony.busyWithOther(id)) return;
+        ServerLevel gl = srv.getLevel(GardenService.DIM);
+        EchidnaEntity e = gl == null ? null : TeaCeremony.echidna(gl);
+        if (e == null) return;
+        e.setCup(true); e.playGesture(EchidnaEntity.G_NONE, 0); e.setExpression(EchidnaEntity.EXPR_SMILE);
     }
 
     private static void cancel(ServerPlayer p, Session s) {
         sessions.remove(s.id);
+        dropSeat(s);
         GardenService.cancelTransfer(s.id);
         if (p != null) {
             try { if (ServerPlayNetworking.canSend(p, GardenCinematicPayload.TYPE)) ServerPlayNetworking.send(p, new GardenCinematicPayload(GardenCinematicPayload.CANCEL, 0f, 0f)); }
@@ -177,7 +246,7 @@ public final class GardenIntro implements ModInitializer {
         }
     }
 
-    private static void forget(UUID id) { sessions.remove(id); GardenService.cancelTransfer(id); }
+    private static void forget(UUID id) { Session s = sessions.remove(id); if (s != null) dropSeat(s); GardenService.cancelTransfer(id); }
 
     // ------------------------------------------------------------------ per tick
     private static void tick(MinecraftServer srv) {
@@ -186,27 +255,31 @@ public final class GardenIntro implements ModInitializer {
         for (Iterator<Session> it = sessions.values().iterator(); it.hasNext();) {
             Session s = it.next();
             ServerPlayer p = srv.getPlayerList().getPlayer(s.id);
-            if (p == null) { it.remove(); GardenService.cancelTransfer(s.id); continue; }
+            if (p == null) { it.remove(); dropSeat(s); GardenService.cancelTransfer(s.id); continue; }
             long age = now - s.stageTick;
             boolean dead = !p.isAlive() || p.isRemoved();
             switch (s.stage) {
                 case FADING -> {
-                    if (dead || !p.level().dimension().equals(Level.OVERWORLD)) { it.remove(); cancelQuiet(p, s); }
+                    if (dead || !p.level().dimension().equals(Level.OVERWORLD)) { it.remove(); dropSeat(s); cancelQuiet(p, s); }
                     else if (age > FADE_FALLBACK) { startTransferSafe(p, s, srv); }
                 }
                 case TRANSFER -> {
-                    if (dead || age > TRANSFER_MAX) { it.remove(); cancelQuiet(p, s); }
+                    if (dead || age > TRANSFER_MAX) { it.remove(); dropSeat(s); cancelQuiet(p, s); }
                 }
                 case CLOSING -> {
-                    if (dead || !p.level().dimension().equals(GardenService.DIM)) { it.remove(); sendCancel(p); }
-                    else if (age > CLOSING_MAX && !finishExit(p, s, srv)) { it.remove(); sendCancel(p); }
+                    if (dead || !p.level().dimension().equals(GardenService.DIM)) { it.remove(); restoreEchidna(srv, s.id); sendCancel(p); }
+                    else {
+                        directExit(srv, s.id, age);
+                        if (age > CLOSING_MAX && !finishExit(p, s, srv)) { it.remove(); sendCancel(p); }
+                    }
                 }
-                case WAKING_OUT -> { if (dead || age > WAKING_OUT_MAX) { it.remove(); sendCancel(p); } }
+                case WAKING_OUT -> { if (dead || age > WAKING_OUT_MAX) { it.remove(); dropSeat(s); sendCancel(p); } }
                 case AWAKENING -> {
-                    if (dead || !p.level().dimension().equals(GardenService.DIM)) { it.remove(); cancelQuiet(p, s); }
+                    if (dead || !p.level().dimension().equals(GardenService.DIM)) { it.remove(); dropSeat(s); cancelQuiet(p, s); }
                     else {
                         if (age == 10 || age == 30) ensureEchidna(p);   // dedupe / spawn her BEFORE the eyes open (never moves or resets an existing one)
-                        if (age > AWAKEN_MAX) { it.remove(); Runnable r = s.after; s.after = null; if (r != null) r.run(); }
+                        calibrateSeat(p, s, age);
+                        if (age > AWAKEN_MAX) { it.remove(); finishEntry(p, s); }
                     }
                 }
             }

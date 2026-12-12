@@ -87,6 +87,15 @@ public final class TeaCeremony implements ModInitializer {
         if (active != null && active.id.equals(p.getUUID())) active.seat(p);
     }
 
+    /** The Echidna of the Garden, or null. */
+    public static EchidnaEntity echidna(ServerLevel gl) {
+        List<EchidnaEntity> all = gl.getEntitiesOfClass(EchidnaEntity.class, BOX);
+        return all.isEmpty() ? null : all.get(0);
+    }
+
+    /** True when another player's ceremony is running: the exit cinematic then leaves Echidna alone. */
+    public static boolean busyWithOther(UUID id) { return active != null && !active.id.equals(id); }
+
     /** The player leaves the Garden (or the ceremony must stop): stand them up and forget the session. */
     public static void release(ServerPlayer p) {
         if (active != null && active.id.equals(p.getUUID())) { active.silence(); active.unseat(p, false); active = null; }

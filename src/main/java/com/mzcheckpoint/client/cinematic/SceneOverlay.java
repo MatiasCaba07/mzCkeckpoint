@@ -48,4 +48,47 @@ final class SceneOverlay {
             }
         }
     }
+
+    // ------------------------------------------------------------------ discs of light (plain fills, one strip per few pixels)
+
+    /** Solid disc. */
+    static void disc(GuiGraphics g, int w, int h, float cx, float cy, float r, int rgb, float alpha) {
+        if (r <= 1f || alpha <= 0.002f) return;
+        int step = Math.max(2, h / 120), col = Cine.argb(alpha, rgb);
+        int y0 = Math.max(0, (int) (cy - r)), y1 = Math.min(h, (int) (cy + r));
+        for (int y = y0; y < y1; y += step) {
+            float dy = y + step / 2f - cy, half2 = r * r - dy * dy;
+            if (half2 <= 0f) continue;
+            int half = (int) Math.sqrt(half2), x0 = Math.max(0, (int) (cx - half)), x1 = Math.min(w, (int) (cx + half));
+            if (x1 > x0) g.fill(x0, y, x1, Math.min(h, y + step), col);
+        }
+    }
+
+    /** Soft glow: stacked discs, brighter at the centre. */
+    static void glow(GuiGraphics g, int w, int h, float cx, float cy, float r, int rgb, float alpha) {
+        final int layers = 7;
+        for (int i = 0; i < layers; i++) disc(g, w, h, cx, cy, r * (1f - 0.13f * i), rgb, alpha / layers * 1.6f);
+    }
+
+    /** Everything OUTSIDE the disc (the iris: a clear hole in a veil). The edge is feathered inwards; the veil totals exactly {@code alpha}. */
+    static void outsideDisc(GuiGraphics g, int w, int h, float cx, float cy, float r, int rgb, float alpha) {
+        if (alpha <= 0.002f) return;
+        final int passes = 5;
+        int step = Math.max(2, h / 120);
+        for (int p = 0; p < passes; p++) {                      // p = 0 has the biggest hole; the ring between hole p and p-1 gets passes p..4
+            int k = passes - p;
+            float cK = alpha * k / passes, cPrev = alpha * (k - 1) / passes;
+            float a = 1f - (1f - cK) / Math.max(1e-4f, 1f - cPrev);
+            int col = Cine.argb(Math.max(0f, a), rgb);
+            float rr = Math.max(0f, r * (1f - 0.07f * p));
+            for (int y = 0; y < h; y += step) {
+                float dy = y + step / 2f - cy, half2 = rr * rr - dy * dy;
+                int y1 = Math.min(h, y + step);
+                if (half2 <= 0f) { g.fill(0, y, w, y1, col); continue; }
+                int half = (int) Math.sqrt(half2), x0 = (int) (cx - half), x1 = (int) (cx + half);
+                if (x0 > 0) g.fill(0, y, Math.min(w, x0), y1, col);
+                if (x1 < w) g.fill(Math.max(0, x1), y, w, y1, col);
+            }
+        }
+    }
 }

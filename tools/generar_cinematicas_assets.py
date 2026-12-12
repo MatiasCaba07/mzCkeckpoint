@@ -78,8 +78,41 @@ def drip():            # gota en la sala de piedra
     s = np.sin(2 * np.pi * (900 * k + 2600 * k * k)) * np.exp(-k * 22)
     return reverb(np.pad(s, (0, int(0.1 * SR))), 2.4, 0.55)
 
+
+# --- Jardin (entrada / salida): generador propio, para no alterar la secuencia aleatoria de lo ya generado
+r2 = np.random.default_rng(4411)
+def noise2(d): return r2.uniform(-1, 1, int(d * SR))
+def reverb2(x, tail=1.2, mix=0.35):
+    n = int(tail * SR); ir = r2.uniform(-1, 1, n) * np.exp(-np.arange(n) / (n / 5.5)); ir = lp(ir, 3500)
+    L = len(x) + n; y = np.fft.irfft(np.fft.rfft(x, L) * np.fft.rfft(ir, L), L)
+    y /= max(1e-9, np.max(np.abs(y)))
+    dry = np.pad(x, (0, n)); dry /= max(1e-9, np.max(np.abs(dry)))
+    return dry * (1 - mix) + y * mix
+
+def breath():          # respiracion lenta: entra y sale aire, con un temblor
+    d = 2.4; k = t(d)
+    inh = np.clip(np.sin(np.pi * np.clip(k / 1.1, 0, 1)), 0, 1) ** 2
+    exh = np.clip(np.sin(np.pi * np.clip((k - 1.2) / 1.1, 0, 1)), 0, 1) ** 2
+    s = hp(lp(noise2(d), 2600), 300) * (0.55 * inh + 0.8 * exh) * (1 + 0.12 * np.sin(2 * np.pi * 9 * k))
+    return env(s, 0.05, 0.3)
+
+def chord():           # acorde de cristal al cruzar la luz
+    d = 3.6; x = np.zeros(int(d * SR))
+    for i, f in enumerate((392.0, 587.3, 783.99, 1174.7, 1568.0)):
+        k = t(2.6); s = (sine(f, 2.6, i) + 0.25 * sine(f * 2.0, 2.6)) * np.exp(-k * 1.5)
+        a = int(i * 0.07 * SR); x[a:a + len(s)] += s * (0.9 - i * 0.1)
+    return reverb2(env(x, 0.01, 0.6), 2.0, 0.5)
+
+def tone():            # tono sostenido que sube con la luz
+    d = 5.0; k = t(d); u = k / d
+    f = 220.0 * (1 + 1.1 * u ** 1.6)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    s = np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.3 * np.sin(3 * ph) + 0.12 * lp(noise2(d), 1800)
+    return env(s * u ** 1.3, 0.5, 0.25)
+
 SOUNDS = {"heartbeat": heartbeat, "gasp": gasp,
-          "invite": invite, "clink": clink, "wind": wind, "bloom": bloom, "close": close, "drip": drip}
+          "invite": invite, "clink": clink, "wind": wind, "bloom": bloom, "close": close, "drip": drip,
+          "breath": breath, "chord": chord, "tone": tone}
 
 def write_ogg(name, x):
     x = x / max(1e-9, np.max(np.abs(x))) * 0.85

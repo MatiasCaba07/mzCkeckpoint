@@ -21,17 +21,29 @@ caída, ahogo, fuego o enemigo (las manos entran desde su lado). El respawn es a
 Protección de daño mientras dura (con límite de tiempo). Con Respawn Recap instalado, su repetición se cierra.
 La disposición en pantalla está en `cinematic/ShadowFx`; vista previa sin juego: `tools/.../ShadowPreview`.
 
-## Entrada al Jardín
-Sala del Colgante → silencio y polvo suspendido → colgante → desmayo → negro y tintineo de taza → ojos sobre el
-pasto → de pie → la cámara se aleja y muestra la colina, la sombrilla y a Echidna → control y saludo.
+## Entrada al Jardín: "El pecho se hunde" (rediseño completo, ~14 s)
+Canon (wikis de Re:Zero): Subaru se desmaya, le hunden el pecho y despierta sentado en una silla blanca frente a Echidna.
+Adaptaciones (no canon): todo lo visual, el colgante que late, la luz que cubre la pantalla y el iris.
+1. 0–2,6 s tercera persona por encima del hombro, silencio, respiración y pulso.
+2. 2,6–5,2 s la cámara rodea al jugador hasta el pecho; el colgante late cada vez más rápido; el jugador se agacha y baja la cabeza.
+3. 5,2–7,6 s la cámara cae con el cuerpo al piso mirando una columna de luz; un disco de luz nace del pecho y cubre todo (sin negro).
+4. El servidor traslada y sienta al jugador en su silla mientras la pantalla está en luz.
+5. 6 s en primera persona sentado: un iris se abre desde el centro sobre el Jardín, la cabeza se levanta, entra el viento y el tintineo de porcelana. Termina en la vista exacta del asiento; empieza el saludo de Echidna.
+Tiempos en `cinematic/GardenEntryTimeline`; cliente `GardenIntroClient`.
 
-## Salida del Jardín (silla agachado o `/zerogarden leave`)
-Viento y pétalos, la cámara se eleva, blanco desde los bordes → teletransporte (mismo destino de antes) → ojos que
-se abren en la sala, runas apagándose. La sala no vuelve a responder hasta que salgas de ella.
+## Salida del Jardín: "El precio saldado" (~13 s; silla agachado o `/zerogarden leave`)
+Canon (novela, arco 4 cap. 48): Echidna cobra su "precio", lo declara saldado y hace una reverencia; él la devuelve; una luz
+blanca llena la sala y despierta en el piso frío. Adaptaciones: no se quita nada del inventario (el gesto es solo visual) y el
+jugador despierta en la sala del Santuario (mismo destino de antes).
+1. 0–9 s primera persona fija, sentado, mirando a Echidna: deja la taza, se inclina y extiende la mano hacia tu pecho, se reacomoda y hace una reverencia (animaciones nuevas `G_REACH` y `G_CURTSY` de su modelo); tu cámara responde con una pequeña reverencia; desde 7 s una luz nace en la mesa.
+2. Blanco total → teletransporte (sin negro).
+3. 3,4 s a ras del piso frío con bruma y tos; el jugador se levanta; termina en la pose normal exacta.
+Tiempos en `cinematic/GardenExitTimeline`; cliente `GardenExitClient`; gestos del servidor en `GardenIntro#directExit`.
+Si otro jugador está en la ceremonia, Echidna no hace los gestos de salida. Las partículas y la cámara son locales de cada jugador.
 
 ## Recursos
 Sonidos `sounds/cine/*.ogg` y texturas `textures/cinematic/*` son originales:
-`python3 tools/generar_cinematicas_assets.py`. Tiempos en `RbdTimeline` y `GardenIntroTimeline`.
+`python3 tools/generar_cinematicas_assets.py`. Tiempos en `RbdTimeline`, `GardenEntryTimeline` y `GardenExitTimeline`.
 
 ## Checkpoints (sin cambios)
 Historial de 10 por jugador (autoguardado cada 60 s). Una muerte normal vuelve al más reciente; en bucle de muertes

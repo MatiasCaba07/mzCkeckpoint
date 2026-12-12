@@ -1200,5 +1200,8 @@
         "stream": false
       }
     ]
-  }
+  },
+  "cine.breath": {"sounds": ["mzcheckpoint:cine/breath"]},
+  "cine.chord": {"sounds": ["mzcheckpoint:cine/chord"]},
+  "cine.tone": {"sounds": ["mzcheckpoint:cine/tone"]}
 }
