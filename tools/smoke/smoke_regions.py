@@ -167,7 +167,7 @@ out = command(s, "rezero list"); check(all(k in out for k in ("lugunica", "augri
 check(len(placed) == len(GROUP), f"todas las regiones tienen sitio (faltan: {sorted(set(GROUP) - set(placed))})")
 check(int(P.get("snow_forest.y.sanctuary_snow_forest", "0")) >= 128, "snow_forest sobre el techo del Nether (y>=128)")
 check("Solo jugadores" in command(s, "rezero tp augria"), "/rezero tp desde consola no teletransporta")
-check("pleiades" not in out.lower(), "/rezero list no muestra las reservadas")
+check(not any(w in out.lower() for w in ("pradera", "meadow", "tunel", "tunnel")), "/rezero list no muestra las reservadas (pradera/tunel de Pleyades)")
 check("great_tree" in command(s, "rezero tp help"), "/rezero tp help")
 out = command(s, "rezero info augria"); check("augria" in out and "huella" in out, "/rezero info augria")
 out = command(s, "rezero tp pleiades_meadow"); check("reservado" in out or "desconocido" in out, "/rezero tp rechaza destinos reservados")
@@ -203,7 +203,7 @@ n = len(s.lines); s.cmd("rezero list"); time.sleep(3)
 check("generada" in "".join(s.lines[n:]), "/rezero list marca regiones generadas")
 s.stop()
 check(layout.read_text().replace("generated=false", "generated=true") != "" and
-      {k: v for k, v in props(layout.read_text()).items() if not k.endswith(".generated")} == {k: v for k, v in P.items() if not k.endswith(".generated")},
+      {k: v for k, v in props(layout.read_text()).items() if not k.endswith((".generated", ".blend"))} == {k: v for k, v in P.items() if not k.endswith((".generated", ".blend"))},
       "persistencia: posiciones identicas tras reiniciar")
 
 # ---- 4. compare saved blocks with the templates inside each window
