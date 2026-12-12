@@ -155,8 +155,10 @@ public final class MapTreeFall implements ModInitializer {
                 return null;                                   // any other block is never looked at again
             }
             @Override public void clear(int x, int yy, int z) {
+                BlockState was = lv.getBlockState(new BlockPos(x, yy, z));
                 lv.setBlock(new BlockPos(x, yy, z), air, Block.UPDATE_CLIENTS);
                 if ((++n[0] & 63) == 0) lv.sendParticles(ParticleTypes.CLOUD, x + 0.5, yy + 0.5, z + 0.5, 1, 0.3, 0.3, 0.3, 0.02);
+                if ((n[0] & 15) == 0 && !was.isAir()) lv.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, was), true, true, x + 0.5, yy + 0.5, z + 0.5, 4, 1.2, 0.6, 1.2, 0.12);   // splinters and leaves tumbling down with the collapsing layer (visual only: nothing is placed)
             }
         }, y);
     }
