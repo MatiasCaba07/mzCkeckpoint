@@ -7,11 +7,11 @@ No se tocan: `leviathan/`, `garden/`, las cinemáticas (`cinematic/`, `client/ci
 | Módulo | Estado |
 |---|---|
 | M1 Olor de la Bruja | **Implementado.** Pruebas puras en verde. Sin compilar con Gradle y sin probar en Minecraft. |
-| M3 Mabeasts y ecosistema | Pendiente |
-| M2 Manifestaciones (canónicas y adaptaciones, separadas) | Pendiente |
-| M4 Acontecimientos | Escrito desde cero (EVENTOS_M4.md); CI y prueba en juego pendientes |
-| M6 Audio | Parte 1 escrita (AUDIO_M6.md); CI y escucha en juego pendientes |
-| M5 Recuerdos | Pendiente |
+| M3 Mabeasts y ecosistema | **Hecho** (maldicion, cristales, Rewind, ojos, animacion; ecosistema antiguo apagado). Pendiente opcional: poblacion lejana abstracta, dia/noche y caza (adaptaciones). Compila en CI; sin probar en juego. |
+| M2 Manifestaciones (canónicas y adaptaciones, separadas) | **Hecho** (mano de la Envidia + silueta de sombra en 3 modos, integradas al director M4). Tabu (castigo real) pendiente de aprobacion. Compila en CI; sin probar en juego. |
+| M4 Acontecimientos | **Hecho** (EVENTOS_M4.md). Compila en CI; sin probar en juego. |
+| M6 Audio | Parte 1 hecha (presencia de la Bruja + sombras). Pendiente: ambiente del bosque y equilibrio de mabestias (requieren escucha en juego). |
+| M5 Recuerdos | **No iniciado**: toca cinematicas/MemoryFrameRecorder (otra instancia); falta coordinacion. |
 
 ## M1: Olor de la Bruja (11-dic-2026)
 
