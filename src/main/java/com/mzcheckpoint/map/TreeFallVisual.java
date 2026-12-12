@@ -2,7 +2,6 @@ package com.mzcheckpoint.map;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 
 import net.minecraft.server.MinecraftServer;
@@ -34,8 +33,6 @@ public final class TreeFallVisual {
     private static void run(MinecraftServer s, String cmd) {
         try { s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), cmd); } catch (Throwable t) { System.out.println("[mzcheckpoint] arbol visual: " + t); }
     }
-    private static String d(double v) { return String.format(Locale.ROOT, "%.4f", v); }
-    private static String f(double v) { return String.format(Locale.ROOT, "%.4ff", v); }
 
     /** Removes every leftover ghost (safe to call at any time). */
     public static void clear(MinecraftServer s) {
@@ -61,12 +58,6 @@ public final class TreeFallVisual {
         System.out.println("[mzcheckpoint] arbol visual: " + cells.size() + " cubos");
     }
 
-    private static String transform(TreeGhostPlan.Cell c, double deg) {
-        double[] p = TreeGhostPlan.rotate(c.ox(), c.oy(), c.oz(), deg, ux, uz), q = TreeGhostPlan.quat(deg, ux, uz);
-        double sc = TreeGhostPlan.CELL + 0.04;
-        return "{left_rotation:[" + f(q[0]) + "," + f(q[1]) + "," + f(q[2]) + "," + f(q[3]) + "],scale:[" + f(sc) + "," + f(sc) + "," + f(sc) + "],translation:[" + f(p[0] - 0.02) + "," + f(p[1] - 0.02) + "," + f(p[2] - 0.02) + "],right_rotation:[0f,0f,0f,1f]}";
-    }
-
     public static void tick(MinecraftServer s) {
         if (phase == Phase.IDLE) return;
         ServerLevel lv = s.overworld();
@@ -75,10 +66,7 @@ public final class TreeFallVisual {
             for (int k = 0; k < SPAWN_PER_TICK && spawned < cells.size(); k++, spawned++) {
                 TreeGhostPlan.Cell c = cells.get(spawned);
                 UUID id = UUID.randomUUID(); ids.add(id);
-                long m = id.getMostSignificantBits(), l = id.getLeastSignificantBits();
-                String uuid = "[I;" + (int) (m >> 32) + "," + (int) m + "," + (int) (l >> 32) + "," + (int) l + "]";
-                String block = c.wood() ? "{Name:\"minecraft:oak_wood\",Properties:{axis:\"y\"}}" : "{Name:\"minecraft:oak_leaves\",Properties:{persistent:\"true\"}}";
-                run(s, "summon minecraft:block_display " + d(px) + " " + d(py) + " " + d(pz) + " {UUID:" + uuid + ",Tags:[\"" + TAG + "\"],block_state:" + block + ",view_range:4f,width:300f,height:300f,transformation:" + transform(c, 0) + "}");
+                run(s, TreeGhostPlan.summon(c, id, px, py, pz, TAG));
             }
             if (spawned >= cells.size()) { phase = Phase.TILT; tick = 0; }
             return;
@@ -88,7 +76,7 @@ public final class TreeFallVisual {
             if (t >= 0 && t % STEP == 0 && stepAt != t && updated >= ids.size()) { stepAt = t; updated = 0; targetDeg = TreeGhostPlan.angle(Math.min(TILT_LEN, t + STEP), TILT_LEN); }
             if (stepAt >= 0 && updated < ids.size()) {
                 for (int k = 0; k < CMD_PER_TICK && updated < ids.size(); k++, updated++)
-                    run(s, "data merge entity " + ids.get(updated) + " {start_interpolation:0,interpolation_duration:" + STEP + ",transformation:" + transform(cells.get(updated), targetDeg) + "}");
+                    run(s, TreeGhostPlan.merge(ids.get(updated), cells.get(updated), targetDeg, ux, uz, STEP));
             }
             if (stepAt % 30 == 0 && stepAt >= 0 && tick % 30 == 0) lv.playSound(null, px, py, pz, SoundEvents.WOOD_BREAK, SoundSource.AMBIENT, 10.0F, 0.4F);
             if (stepAt >= TILT_LEN - STEP && updated >= ids.size()) {                // landed
