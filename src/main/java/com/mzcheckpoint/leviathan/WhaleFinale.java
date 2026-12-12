@@ -380,7 +380,7 @@ public final class WhaleFinale implements ModInitializer {
         if (acid > 0.05) {
             if (age % 3 == 0) for (int n = 0; n < 14; n++) {
                 double a = STOM.nextDouble() * Math.PI * 2, r = Math.sqrt(STOM.nextDouble()) * 19.0, x = g.cx + 0.5 + Math.cos(a) * r, z = g.cz + 0.5 + Math.sin(a) * r;
-                if (g.inHollow((int) Math.floor(x), g.floorTop() + 1, (int) Math.floor(z))) sl.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0x8BFF2A, 1.5F), x, surface + acid, z, 1, 0.0, 0.0, 0.0, 0.0);
+                if (g.inHollow((int) Math.floor(x), g.floorTop() + 1, (int) Math.floor(z))) { sl.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0x8BFF2A, 1.5F), x, surface + acid, z, 1, 0.0, 0.0, 0.0, 0.0); if (STOM.nextInt(3) == 0) sl.sendParticles(WhaleParticles.ACID, x, surface + acid + 0.3, z, 1, 0.1, 0.2, 0.1, 0.0); }
             }
             if (age % 10 == 0) for (ServerPlayer p : ps) if (StomachCycle.submerged(p.getY() - surface, acid)) {
                 p.hurtServer(sl, sl.damageSources().magic(), 2.0F);
@@ -403,7 +403,7 @@ public final class WhaleFinale implements ModInitializer {
             it.remove();
             sl.playSound(null, j[0], j[1], j[2], SoundEvents.SLIME_BLOCK_BREAK, SoundSource.HOSTILE, 8.0F, 0.5F);
             net.minecraft.core.particles.DustParticleOptions acidDust = new net.minecraft.core.particles.DustParticleOptions(0x8BFF2A, 2.0F);
-            for (double d = 1; d < len; d += 1.0) sl.sendParticles(acidDust, j[0] + j[3] * d, j[1] + j[4] * d, j[2] + j[5] * d, 2, 0.25, 0.25, 0.25, 0.0);
+            for (double d = 1; d < len; d += 1.0) { sl.sendParticles(acidDust, j[0] + j[3] * d, j[1] + j[4] * d, j[2] + j[5] * d, 2, 0.25, 0.25, 0.25, 0.0); if (((int) d & 1) == 0) sl.sendParticles(WhaleParticles.ACID, j[0] + j[3] * d, j[1] + j[4] * d, j[2] + j[5] * d, 1, 0.3, 0.3, 0.3, 0.0); }
             double[] a0 = {j[0], j[1], j[2]}, b0 = {j[0] + j[3] * len, j[1] + j[4] * len, j[2] + j[5] * len};
             for (ServerPlayer p : ps) { var c = p.getBoundingBox().getCenter(); if (BeamGeom.segDist(a0, b0, new double[] {c.x, c.y, c.z}) <= 1.6) { p.hurtServer(sl, sl.damageSources().magic(), 6.0F); p.setDeltaMovement(p.getDeltaMovement().add(j[3] * 0.8, 0.3, j[5] * 0.8)); p.hurtMarked = true; } }
         }

@@ -180,6 +180,7 @@ final class Attacks {
                 float f = Math.min(1F, (age - WARN_END) / (float) (ACCUM_END - WARN_END));
                 d.fx(sl, ParticleTypes.ELECTRIC_SPARK, tip, 1 + (int) (6 * f), 0.4 + 1.0 * f, 0.05);
                 d.fx(sl, VIOLET, tip, 2 + (int) (4 * f), 0.6 + 1.0 * f, 0.0);
+                sl.sendParticles(WhaleParticles.SPARK, true, true, tip.x, tip.y, tip.z, 1 + (int) (3 * f), 0.5 + 1.1 * f, 0.5 + 1.1 * f, 0.5 + 1.1 * f, 0.0);
                 if (age % 4 == 0) d.fx(sl, ParticleTypes.END_ROD, tip, 1 + (int) (2 * f), 1.2, 0.02);
             }
             if (age > ACCUM_END && age % 3 == 0) {                          // aiming: the impact point is marked on the ground and the line is dotted (readable in fog)
@@ -226,6 +227,7 @@ final class Attacks {
                 for (double k = 0.5; k < reach; k += 1.0) {
                     double px = tip.x + dir[0] * k, py = tip.y + dir[1] * k, pz = tip.z + dir[2] * k;
                     sl.sendParticles(body, true, true, px, py, pz, 1, 0.12, 0.12, 0.12, 0.0);
+                    if (((int) k % 3) == 0) sl.sendParticles(WhaleParticles.SPARK, true, true, px, py, pz, 1, 0.5, 0.5, 0.5, 0.0);
                     if (((int) k & 1) == 0) sl.sendParticles(ParticleTypes.END_ROD, true, true, px, py, pz, 1, 0.05, 0.05, 0.05, 0.0);
                 }
             }
@@ -278,8 +280,8 @@ final class Attacks {
             for (int i = 0; i < n; i++) {
                 double a = Math.PI * 2 * i / n, x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
                 double gy = LeviathanArena.groundY(sl, x, z) + 0.2;
-                d.fx(sl, ParticleTypes.CLOUD, new Vec3(x, gy, z), 1, 0.2, 0.02);
-                if ((i & 3) == 0) d.fx(sl, ParticleTypes.END_ROD, new Vec3(x, gy + 0.4, z), 1, 0.1, 0.0);
+                sl.sendParticles(WhaleParticles.SHOCK, true, true, x, gy + 0.3, z, 1, 0.05, 0.1, 0.05, 0.0);
+                if ((i & 1) == 0) d.fx(sl, ParticleTypes.CLOUD, new Vec3(x, gy, z), 1, 0.2, 0.02);
             }
             if (age % 8 == 1) sl.playSound(null, c.x, c.y, c.z, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 10.0F, 0.5F);
             for (ServerPlayer q : sl.players()) {
@@ -374,7 +376,7 @@ final class Attacks {
             Vec3 pos = d.w.position();
             double[] f = com.mzcheckpoint.leviathan.fight.BeamGeom.dir(d.w.getYRot(), 0F);
             double[] a = {pos.x - f[0] * NEAR, pos.y - f[1] * NEAR, pos.z - f[2] * NEAR}, b = {pos.x - f[0] * REACH, pos.y - f[1] * REACH, pos.z - f[2] * REACH};
-            for (double k = NEAR; k <= REACH; k += 4.0) d.fx(sl, ParticleTypes.CLOUD, new Vec3(pos.x - f[0] * k, pos.y - f[1] * k, pos.z - f[2] * k), 2, 1.5, 0.02);
+            for (double k = NEAR; k <= REACH; k += 4.0) { Vec3 tp = new Vec3(pos.x - f[0] * k, pos.y - f[1] * k, pos.z - f[2] * k); d.fx(sl, ParticleTypes.CLOUD, tp, 2, 1.5, 0.02); sl.sendParticles(WhaleParticles.SHOCK, true, true, tp.x, tp.y, tp.z, 1, 0.6, 0.6, 0.6, 0.0); }
             if (age % 6 == 1) sl.playSound(null, pos.x - f[0] * 24, pos.y, pos.z - f[2] * 24, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 10.0F, 0.5F);
             for (ServerPlayer q : sl.players()) {
                 if (!q.isAlive() || q.isSpectator() || q.isCreative() || d.hit.contains(q.getUUID()) || LeviathanRide.isRiding(q.getUUID())) continue;

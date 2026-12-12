@@ -31,6 +31,7 @@
       "com.mzcheckpoint.structure.GardenGateService",
       "com.mzcheckpoint.garden.GardenBlocks",
       "com.mzcheckpoint.leviathan.WhaleBlocks",
+      "com.mzcheckpoint.leviathan.WhaleParticles",
       "com.mzcheckpoint.garden.GardenService",
       "com.mzcheckpoint.garden.GardenIntro",
       "com.mzcheckpoint.echidna.EchidnaEntities",
@@ -66,6 +67,7 @@
       "com.mzcheckpoint.client.cinematic.WhaleIntroClient",
       "com.mzcheckpoint.client.cinematic.SceneClient",
       "com.mzcheckpoint.client.leviathan.LeviathanBarClient",
+      "com.mzcheckpoint.client.leviathan.WhaleParticlesClient",
       "com.mzcheckpoint.client.leviathan.LeviathanRideClient",
       "com.mzcheckpoint.client.witch.WitchClient"
     ]
