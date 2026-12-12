@@ -181,6 +181,13 @@ final class RegionBlending {
                 for (int dx = -6; dx <= 6; dx += 2) for (int dz = -6; dz <= 6; dz += 2) { int c = cls[i + dx][j + dz]; if (c >= 0) { counts[c]++; total++; } }
                 var dec = BlendMath.decide(cls[i][j], counts, total, strength, BlendMath.hash01(seed, x, z, 1), BlendMath.fbm(seed, x, z, 2), BlendMath.hash01(seed, x, z, 3));
                 if (dec.kind() != BlendMath.KEEP) { convert(lv, seed, x, y, z, dec.cls(), dec.kind() == BlendMath.INTERMEDIATE); continue; }
+                // bare earth of the natural biome (podzol, coarse dirt, dirt) gives way to grass towards the construction: no straight line where the brown patches end
+                BlockState cur = lv.getBlockState(p.set(x, y, z));
+                if ((cur.is(Blocks.PODZOL) || cur.is(Blocks.COARSE_DIRT) || cur.is(Blocks.DIRT) || cur.is(Blocks.ROOTED_DIRT) || cur.is(Blocks.MYCELIUM))
+                    && BlendMath.hash01(seed, x, z, 50) < 0.85 * strength * (0.5 + BlendMath.fbm(seed, x, z, 51))) {
+                    set(lv, p, Blocks.GRASS_BLOCK.defaultBlockState());
+                    continue;
+                }
             }
             double dd = ds[i][j];
             if (dd < 2 || dd > 14 || cls[i][j] == BlendMath.STONE || i < 17 || i > 30 || j < 17 || j > 30) continue;
