@@ -16,11 +16,13 @@ VEGETATION = re.compile(r"water|_log$|_wood$|_stem$|leaves|vine|short_grass|tall
 TERRAIN = re.compile(r"^minecraft:(grass_block|dirt|coarse_dirt|podzol|mycelium|rooted_dirt|mud|stone|deepslate|cobblestone|mossy_cobblestone|andesite|granite|diorite|tuff|sand|red_sand|gravel|snow_block|snow|powder_snow|ice|packed_ice|blue_ice|clay|terracotta|.*_terracotta|sandstone|red_sandstone|calcite|moss_block|moss_carpet|dirt_path|farmland|.*_ore|bedrock|netherrack|water|lava|dripstone_block|pointed_dripstone|grass|short_grass|tall_grass|fern|large_fern|dead_bush|.*_leaves|.*_log|.*_wood|vine|.*_flower|dandelion|poppy|azure_bluet|.*_tulip|cornflower|lily_of_the_valley|oxeye_daisy|allium|blue_orchid|sweet_berry_bush|bush|brown_mushroom|red_mushroom|lilac|rose_bush|peony|seagrass|tall_seagrass|kelp|kelp_plant|lily_pad|sugar_cane|cactus|bamboo|cave_vines.*|glow_lichen|azalea|flowering_azalea|spore_blossom|hanging_roots|big_dripleaf|small_dripleaf|.*_sapling|sea_pickle|.*_coral.*|bubble_column|brown_mushroom_block|red_mushroom_block|mushroom_stem|pumpkin|melon|cobweb|fire|firefly_bush|leaf_litter|wildflowers|pink_petals)$")
 MOUNTAINS = {"mathers", "petelgeuse_temple"}
 WET = {"elven_lake_city", "port_bloodsand"}
+import os
+RECORTAR = os.environ.get("RECORTAR_HUELLA") == "1"   # opcional: solo columnas con edificio (huella irregular)
 CLOSE, R_MIN, R_MAX = 8, 3.0, 7.0   # cierre de huecos interiores; radio irregular del borde alrededor de lo construido
 def core_mask(s, sx, sz, built, ct, cs, cw):
     """Columnas que se colocan tal cual. El resto del rectangulo de la plantilla es terreno de la exportacion y no se coloca:
     queda el terreno natural, unido con la rampa. Borde: lo construido + huecos cerrados + radio irregular (ruido determinista)."""
-    if s["id"] == "augria_roads": return ct >= 0
+    if s["id"] == "augria_roads" or not RECORTAR: return ct >= 0   # por defecto la plantilla se coloca entera: su terreno, bosque y arboles son parte de la region
     b = built.copy()
     if s["id"] == "great_tree":                                           # copa y tronco del arbol: solo el conjunto mas grande, no los arboles sueltos del borde
         m = (ct - cs > 1) & (cs >= 0); lab, k = ndimage.label(ndimage.binary_dilation(m, iterations=3))
