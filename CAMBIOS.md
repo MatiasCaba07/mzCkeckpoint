@@ -903,3 +903,6 @@ Problema (capturas del usuario): las plantillas incluyen el terreno plano, arbol
 
 ## Rework M4 (2026-12-12)
 Nuevo paquete `events` (`WorldEventBook` puro, `WorldEventService`), `PackHunt.spawnStalkingPack/findSpot` + calma al morir el lider, `/zeroevento`. `WorldEventSim` 29 OK. Ver `EVENTOS_M4.md`.
+### Correccion (2026-12-12): plantillas enteras
+- Por peticion del usuario el recorte de huella NO es el comportamiento por defecto: las plantillas se colocan enteras (el bosque del Santuario, el terreno y los arboles son parte de la region). `gen_terrain.py` solo recorta con `RECORTAR_HUELLA=1`. Se mantienen: cobertura en cortes de rampa, cesped en el borde de la plantilla (`RegionFilter`, camino/tierra gruesa/podzol) y, nuevo, `RegionBlending`: tierra/podzol/tierra gruesa del bioma natural pasa a cesped hacia la construccion (ruido, segun la distancia).
+- Vista de CI centrada en el borde oeste (`VISTA_AT=w`): Gran Arbol y bosque del Santuario sin linea recta visible en el render; las manchas marrones junto al borde del Gran Arbol desaparecen. Sin comprobar en el juego ni en el resto de regiones.
