@@ -51,7 +51,13 @@ final class RegionTerrain {
     /** Columns from the edge of the footprint inwards (1 at the edge), 0 outside the footprint. */
     static int depth(String id, int rx, int rz) {
         Columns c = columns(id);
-        return rx >= 0 && rz >= 0 && rx < c.sx && rz < c.sz ? c.depth.get(rz * c.sx + rx) : 0;
+        return rx >= 0 && rz >= 0 && rx < c.sx && rz < c.sz ? c.depth.get(rz * c.sx + rx) & 0xFF : 0;
+    }
+
+    /** True when no construction is within 2 columns: trees on the edge of the footprint can be thinned there. */
+    static boolean treesFree(String id, int rx, int rz) {
+        Columns c = columns(id);
+        return rx >= 0 && rz >= 0 && rx < c.sx && rz < c.sz && (c.depth.get(rz * c.sx + rx) & 256) != 0;
     }
 
     /** Constructions that are mountains: the whole gap under their shell is rock, and their ramps start at the mountain's own height. */

@@ -101,7 +101,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [ 'royal_capital:royal_capital:w', 'royal_capital:royal_capital:e', 'royal_capital:royal_capital:s', 'mathers_group:mathers:n', 'mathers_group:petelgeuse_temple:e', 'augria:augria_tower_ice:s' ]
+        site: [ 'royal_capital:royal_capital:e', 'royal_capital:royal_capital:w', 'great_tree:great_tree:e', 'elven_lake_city:elven_lake_city:w', 'port_bloodsand:port_bloodsand:s', 'augria:augria_capital:e' ]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

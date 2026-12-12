@@ -106,6 +106,8 @@ def one(s):
             if pal[st] == "minecraft:water": cw[i] = max(cw[i], gy)
     core = core_mask(s, sx, sz, built, np.array(ct).reshape(sz, sx), np.array(cs).reshape(sz, sx), np.array(cw).reshape(sz, sx))
     depth = [int(v) for v in np.minimum(15, ndimage.distance_transform_edt(np.pad(core, 1))[1:-1, 1:-1]).astype(int).ravel()]   # columnas hasta el borde de la huella (0 = fuera)
+    libre = ~ndimage.binary_dilation(built, iterations=2)   # columnas sin construccion cerca: ahi los arboles del borde se pueden aclarar
+    depth = [d + (256 if f else 0) for d, f in zip(depth, libre.ravel())]
     stats_core = int(core.sum()); core = [int(v) for v in core.ravel()]
     bot = [b if b < 10**6 else -1 for b in bot]
     mode = collections.Counter(b for b in bot if b >= 0).most_common(1)
