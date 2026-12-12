@@ -42,9 +42,9 @@ public final class MapTreeFall implements ModInitializer {
     @Override
     public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(s -> { file = s.getWorldPath(LevelResource.ROOT).resolve("mzcheckpoint").resolve("lifaus").resolve("mapfall.txt"); nextY = Integer.MIN_VALUE; resumeChecked = false; });
-        ServerLifecycleEvents.SERVER_STOPPING.register(s -> { try { if (nextY != Integer.MIN_VALUE) { save(); force(s.overworld(), false); } } catch (Throwable t) { System.out.println("[mzcheckpoint] caida del arbol (parada): " + t); } });   // forced chunks are saved with the world: release them; the fall resumes (and re-forces) on the next start
+        ServerLifecycleEvents.SERVER_STOPPING.register(s -> { try { TreeFallVisual.clear(s); } catch (Throwable t) { } try { if (nextY != Integer.MIN_VALUE) { save(); force(s.overworld(), false); } } catch (Throwable t) { System.out.println("[mzcheckpoint] caida del arbol (parada): " + t); } });   // forced chunks are saved with the world: release them; the fall resumes (and re-forces) on the next start
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> { nextY = Integer.MIN_VALUE; resumeChecked = false; file = null; });
-        ServerTickEvents.END_SERVER_TICK.register(s -> { try { FinaleReplica.tick(s); tick(s); } catch (Throwable t) { System.out.println("[mzcheckpoint] caida del arbol: " + t); } });
+        ServerTickEvents.END_SERVER_TICK.register(s -> { try { FinaleReplica.tick(s); TreeFallVisual.tick(s); tick(s); } catch (Throwable t) { System.out.println("[mzcheckpoint] caida del arbol: " + t); } });
         CommandRegistrationCallback.EVENT.register((d, r, e) -> d.register(Commands.literal("zeromap")
             .requires(RezeroMap::admin)
             .then(Commands.literal("arbol")
@@ -75,6 +75,7 @@ public final class MapTreeFall implements ModInitializer {
      */
     public static boolean restore(MinecraftServer s) {
         if (!RezeroMap.active() || isFalling() || isRestoring() || TreeManifest.get() == null) return false;
+        TreeFallVisual.clear(s);
         FinaleReplica.remove(s);                           // the felled tree + corpse go first (exactly the recorded blocks)
         restoreY = MapTree.Y0;
         force(s.overworld(), true);
@@ -103,6 +104,7 @@ public final class MapTreeFall implements ModInitializer {
         if (!RezeroMap.active() || file == null || isFalling() || TreeManifest.get() == null || !LifausService.beginFall()) return false;     // no valid manifest = nothing may be removed
         nextY = MapTree.Y1;
         resumeChecked = true;
+        TreeFallVisual.begin(s);                          // the visible, tilting copy of the tree (temporary display entities; the real blocks go as before)
         force(s.overworld(), true);
         save();
         return true;
@@ -117,6 +119,7 @@ public final class MapTreeFall implements ModInitializer {
             resumeChecked = true;
             if (d.state() != LifausData.State.FALLING) force(s.overworld(), false);   // leftover from a crash after the fall ended
             if (d.state() == LifausData.State.FALLING) {
+                TreeFallVisual.clear(s);                  // a restart in the middle of the fall: stale ghosts out, the real collapse simply continues
                 nextY = readProgress();
                 force(s.overworld(), true);
                 System.out.println("[mzcheckpoint] Gran Arbol: se reanuda la caida desde la capa " + nextY);

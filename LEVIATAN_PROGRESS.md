@@ -312,3 +312,9 @@ Ver CAMBIOS.md. Pendiente/limitaciones: la sombra son particulas de humo (no una
 - Hecho en esta tanda: Tail Sweep, rayo ancho de fase 3, Reflujo, nichos, regurgitacion de 20 s, reinicio sin jugadores, particulas propias.
 - Sigue sin hacer: caida del arbol con inclinacion visible (la real quita capas de arriba hacia abajo y luego se construye el arbol caido ya existente; el plano 10 sigue mirando esa replica), golpe de cercania en Flyby (ya tiene zona amplia), segundo rayo simultaneo.
 - Sin verificar en juego: todo lo visual y el balance.
+
+## Caida visible del Gran Arbol (`map/TreeFallVisual`, `map/TreeGhostPlan`)
+- Antes: el arbol real se quitaba por capas de arriba hacia abajo (sin inclinacion). Ahora, ademas, al empezar la caida se genera una copia gruesa del arbol real (manifiesto, cubos de 6 bloques, ~2000 `block_display` con etiqueta `mz_treefall`, madera/hojas) que se inclina como cuerpo rigido sobre el tocon hacia +X (el lado donde queda la replica del arbol caido), acelerando (angulo 90*u^2,2, 240 ticks, empieza a los 24), mientras las capas reales desaparecen por debajo. Al aterrizar suena el impacto y la copia queda tumbada hasta que `FinaleReplica` termina de construir el arbol caido; entonces se borra (tope de 3 min).
+- Todo con comandos vanilla (summon/data merge/kill): no se crea ningun bloque ni item. Limpieza: al terminar, al iniciar cualquier caida o reset, al reanudar tras un reinicio a mitad de caida y al parar el servidor. Nada se persiste.
+- Aproximacion honesta: cubos de 6 bloques (silueta, no el detalle de bloques), cae siempre hacia +X (no hacia la ballena), y hay un salto visual cuando la copia se reemplaza por la replica.
+- Test puro: `TreeGhostSim` (celdas, rotacion rigida, angulo, cuaternion; con el manifiesto real 1000-3500 cubos). Sin verificar en juego: orientacion/escala de los displays, rendimiento con ~2000 entidades y que los comandos corran en la version real.
