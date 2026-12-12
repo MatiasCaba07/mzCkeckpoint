@@ -81,6 +81,7 @@ public final class WitchClient implements ClientModInitializer {
     private static int handDur, handAge;   // M2: the Witch's hand (ticks)
     private static final Identifier HAND = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/gui/witch_hand.png");
     private static int intensity = 100;
+    private static int audio = 100;          // M6: volume of the Witch's presence sound, 0-100 (0 = off)
 
     @Override
     public void onInitializeClient() {
@@ -109,9 +110,21 @@ public final class WitchClient implements ClientModInitializer {
                     ctx.getSource().sendFeedback(Component.literal("Sombra de la Bruja: " + intensity + "% (solo visual)."));
                     return 1;
                 }))));
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+            dispatcher.register(ClientCommandManager.literal("zerosonido")
+                .executes(ctx -> {
+                    ctx.getSource().sendFeedback(Component.literal("Sonido de la presencia de la Bruja: " + (audio == 0 ? "desactivado" : audio + "%") + " (solo audio; el olor no cambia)"));
+                    return 1;
+                })
+                .then(ClientCommandManager.literal("off").executes(ctx -> { setAudio(0); ctx.getSource().sendFeedback(Component.literal("Sonido de la presencia desactivado.")); return 1; }))
+                .then(ClientCommandManager.argument("porcentaje", IntegerArgumentType.integer(0, 100)).executes(ctx -> {
+                    setAudio(IntegerArgumentType.getInteger(ctx, "porcentaje"));
+                    ctx.getSource().sendFeedback(Component.literal("Sonido de la presencia: " + audio + "%."));
+                    return 1;
+                }))));
     }
 
-    private static void reset() { handDur = 0; handAge = 0; known = false; total = fresh = 0; shown = 0F; darkness = 0F; combat = 0; }
+    private static void reset() { try { WitchAudio.reset(Minecraft.getInstance()); } catch (Throwable ignored) { } handDur = 0; handAge = 0; known = false; total = fresh = 0; shown = 0F; darkness = 0F; combat = 0; }
 
     private static void tick(Minecraft mc) {
         if (mc.level == null || mc.player == null) { if (known) reset(); return; }
@@ -126,12 +139,28 @@ public final class WitchClient implements ClientModInitializer {
         darkness += (dark - darkness) * 0.01F;                 // eyes adjust slowly
         boolean suppressed = !known || hidden(mc);
         shown = ShadowVeil.step(shown, ShadowVeil.target(total, fresh, darkness, intensity, suppressed));
+        try {
+            WitchAudio.tick(mc, mc.level.getGameTime(), known ? total : 0, audioMuted(mc), audio, mc.player.getUUID().hashCode());
+        } catch (Throwable t) { WitchAudio.reset(mc); }
     }
 
     private static boolean enemyNear(Minecraft mc) {
         try {
             return !mc.level.getEntities(mc.player, mc.player.getBoundingBox().inflate(ENEMY_RADIUS),
                 e -> e.isAlive() && (e instanceof Enemy || (e instanceof Mob m && m.isAggressive()))).isEmpty();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Audio goes quiet (fades) in combat, cinematics, Echidna's Garden, while the hand rises (intentional silence) and when dead/spectating. Hiding the HUD does not mute it. */
+    private static boolean audioMuted(Minecraft mc) {
+        var p = mc.player;
+        if (shielded || combat > 0 || handDur > 0 || p.isSpectator() || p.isDeadOrDying()) return true;
+        try {
+            return com.mzcheckpoint.client.cinematic.ReviveCinematic.isActive()
+                || com.mzcheckpoint.client.cinematic.GardenIntroClient.isActive()
+                || com.mzcheckpoint.client.cinematic.GardenExitClient.isActive();
         } catch (Throwable t) {
             return false;
         }
@@ -218,6 +247,7 @@ public final class WitchClient implements ClientModInitializer {
                 try (var r = Files.newBufferedReader(f, StandardCharsets.UTF_8)) { p.load(r); }
             }
             intensity = parseIntensity(p.getProperty("witchShadow"));
+            audio = parseIntensity(p.getProperty("witchAudio"));
             if (!Files.isRegularFile(f)) saveConfig();
         } catch (Throwable t) {
             intensity = 100;
@@ -236,13 +266,20 @@ public final class WitchClient implements ClientModInitializer {
         saveConfig();
     }
 
+    private static void setAudio(int v) {
+        audio = Math.max(0, Math.min(100, v));
+        saveConfig();
+    }
+
     private static void saveConfig() {
         try {
             Path f = configFile();
             Files.createDirectories(f.getParent());
             Files.writeString(f, "# ZeroCheckpoint (cliente). Solo afecta a lo que se ve; el Olor de la Bruja y sus efectos no cambian.\n"
                 + "# witchShadow: intensidad de la sombra en los bordes de la vista, 0-100 (0 = desactivada)\n"
-                + "witchShadow=" + intensity + "\n", StandardCharsets.UTF_8);
+                + "witchShadow=" + intensity + "\n"
+                + "# witchAudio: volumen del sonido de la presencia de la Bruja (zumbido y coro), 0-100 (0 = desactivado)\n"
+                + "witchAudio=" + audio + "\n", StandardCharsets.UTF_8);
         } catch (Throwable ignored) { }
     }
 }

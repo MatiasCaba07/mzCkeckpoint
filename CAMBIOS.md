@@ -906,3 +906,6 @@ Nuevo paquete `events` (`WorldEventBook` puro, `WorldEventService`), `PackHunt.s
 ### Correccion (2026-12-12): plantillas enteras
 - Por peticion del usuario el recorte de huella NO es el comportamiento por defecto: las plantillas se colocan enteras (el bosque del Santuario, el terreno y los arboles son parte de la region). `gen_terrain.py` solo recorta con `RECORTAR_HUELLA=1`. Se mantienen: cobertura en cortes de rampa, cesped en el borde de la plantilla (`RegionFilter`, camino/tierra gruesa/podzol) y, nuevo, `RegionBlending`: tierra/podzol/tierra gruesa del bioma natural pasa a cesped hacia la construccion (ruido, segun la distancia).
 - Vista de CI centrada en el borde oeste (`VISTA_AT=w`): Gran Arbol y bosque del Santuario sin linea recta visible en el render; las manchas marrones junto al borde del Gran Arbol desaparecen. Sin comprobar en el juego ni en el resto de regiones.
+
+## Rework M6 parte 1 (2026-12-12)
+Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSounds`, `WitchAudioMix` (puro), `client/witch/WitchAudio`, `/zerosonido`, latido propio en la mano; `sounds.json` solo anade 3 entradas. `WitchAudioSim` 12 OK. Ver `AUDIO_M6.md`.

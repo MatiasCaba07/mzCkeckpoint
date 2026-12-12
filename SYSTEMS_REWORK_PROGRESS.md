@@ -10,7 +10,7 @@ No se tocan: `leviathan/`, `garden/`, las cinemáticas (`cinematic/`, `client/ci
 | M3 Mabeasts y ecosistema | Pendiente |
 | M2 Manifestaciones (canónicas y adaptaciones, separadas) | Pendiente |
 | M4 Acontecimientos | Escrito desde cero (EVENTOS_M4.md); CI y prueba en juego pendientes |
-| M6 Audio | Pendiente |
+| M6 Audio | Parte 1 escrita (AUDIO_M6.md); CI y escucha en juego pendientes |
 | M5 Recuerdos | Pendiente |
 
 ## M1: Olor de la Bruja (11-dic-2026)

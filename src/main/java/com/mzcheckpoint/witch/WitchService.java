@@ -77,6 +77,7 @@ public final class WitchService implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        WitchSounds.init();
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(ScentPayload.TYPE, ScentPayload.CODEC);
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(PresencePayload.TYPE, PresencePayload.CODEC);
         ServerLifecycleEvents.SERVER_STARTING.register(s -> clear());
@@ -256,7 +257,7 @@ public final class WitchService implements ModInitializer {
         for (net.minecraft.world.entity.LivingEntity e : lv.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, p.getBoundingBox().inflate(24.0),
                 x -> !(x instanceof net.minecraft.world.entity.player.Player) && x.isAlive()))
             e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, dur + 10, 9, false, false, false));
-        lv.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 0.8F, 0.7F);
+        lv.playSound(null, p.getX(), p.getY(), p.getZ(), WitchSounds.HEARTBEAT, SoundSource.AMBIENT, 1.0F, 1.0F);
         if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(p, PresencePayload.TYPE))
             net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new PresencePayload(dur));
     }

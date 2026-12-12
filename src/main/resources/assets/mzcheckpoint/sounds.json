@@ -1152,5 +1152,29 @@
         "attenuation_distance": 140
       }
     ]
+  },
+  "witch.presence_low": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:witch/presence_low",
+        "stream": true
+      }
+    ]
+  },
+  "witch.presence_high": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:witch/presence_high",
+        "stream": true
+      }
+    ]
+  },
+  "witch.heartbeat": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:witch/heartbeat",
+        "stream": false
+      }
+    ]
   }
 }
