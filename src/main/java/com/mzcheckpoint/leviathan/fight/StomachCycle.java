@@ -57,6 +57,15 @@ public final class StomachCycle {
     public static boolean contractionWarning(long tick) { return at(tick) == T_DRAIN - 40; }
     public static boolean contractionPulse(long tick) { return at(tick) == T_DRAIN; }
 
+    /** Reflux: the vent valve aims at a player at these cycle ticks (30 and 60 after the vent starts, inside its exhaust window) and the jet fires {@link #REFLUX_DELAY} ticks later. */
+    public static final int REFLUX_DELAY = 25;
+    public static boolean refluxLock(long tick) { int t = at(tick); return t == T_VENT + 30 || t == T_VENT + 60; }
+    /** Lit niches: during the whole CONTRACT phase (warning included) the ledges glow and shelter anyone standing within {@code NICHE_R} blocks of the ledge centre from the pulse. */
+    public static final double NICHE_R = 3.5;
+    public static boolean nicheLit(long tick) { int t = at(tick); return t >= T_CONTRACT && t < T_DRAIN; }
+    /** Regurgitation: after the core dies the stomach convulses for this long (20 s) before the whale spits everybody out. */
+    public static final int REGURG = 400;
+
     /** Is a player whose feet are {@code feetAboveFloor} blocks over the floor surface under the acid? */
     public static boolean submerged(double feetAboveFloor, double acidLevel) { return acidLevel > 0.05 && feetAboveFloor < acidLevel; }
 

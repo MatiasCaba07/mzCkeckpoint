@@ -157,6 +157,12 @@ public final class FightSim {
           boolean other = false; for (int k = 0; k < StomachCycle.LEN; k++) for (int v = 0; v < 3; v++) if (v != v0 && StomachCycle.exhausted(k, v, none)) other = true; ok(!other, "solo la valvula que venteo se puede golpear");
           ok(!StomachCycle.exhausted(StomachCycle.T_VENT + 5, v0, none) && !StomachCycle.exhausted(StomachCycle.T_CONTRACT, v0, none), "cerrada antes de abrirse y tras la ventana"); }
         ok(StomachCycle.submerged(0.0, 1.0) && !StomachCycle.submerged(2.0, 1.8) && !StomachCycle.submerged(0.0, 0.0), "sumergido solo bajo el nivel del acido");
+        { int lockInVent = 0, lockElsewhere = 0, lit = 0, litOutside = 0;
+          for (int tk = 0; tk < StomachCycle.LEN; tk++) { if (StomachCycle.refluxLock(tk)) { if (tk >= StomachCycle.T_VENT + StomachCycle.EXHAUST_FROM && tk + StomachCycle.REFLUX_DELAY < StomachCycle.T_CONTRACT) lockInVent++; else lockElsewhere++; }
+              if (StomachCycle.nicheLit(tk)) { lit++; if (StomachCycle.at(tk) < StomachCycle.T_CONTRACT || StomachCycle.at(tk) >= StomachCycle.T_DRAIN) litOutside++; } }
+          ok(lockInVent == 2 && lockElsewhere == 0, "reflujo: 2 apuntados por ciclo, dentro de la ventana y disparando antes de que cierre");
+          ok(lit == StomachCycle.T_DRAIN - StomachCycle.T_CONTRACT && litOutside == 0, "nichos: encendidos solo en la fase de contraccion");
+          ok(StomachCycle.REGURG == 400, "regurgitacion de 20 s"); }
         ok(StomachCycle.coreOpen(0) && !StomachCycle.coreOpen(StomachCycle.CORE_OPEN) && StomachCycle.coreOpen(StomachCycle.CORE_BEAT), "el nucleo late: abierto 50 ticks, cerrado 30");
         // ledges (FinaleGeometry)
         { var g = new com.mzcheckpoint.leviathan.FinaleGeometry(1000, 80, -500); java.util.HashSet<String> all = new java.util.HashSet<>(); boolean inH = true, dup = false, clear = true, top = true; int[] en = g.entry(), co = g.core();

@@ -18,6 +18,7 @@ import com.mzcheckpoint.lifaus.LifausService;
 import com.mzcheckpoint.map.MapTree;
 import com.mzcheckpoint.map.MapTreeFall;
 import com.mzcheckpoint.leviathan.fight.ShockGeom;
+import com.mzcheckpoint.leviathan.fight.BeamGeom;
 import com.mzcheckpoint.leviathan.fight.StomachCycle;
 import com.mzcheckpoint.map.RezeroMap;
 
@@ -69,7 +70,7 @@ import net.minecraft.world.phys.Vec3;
  * DamageSource#getDirectEntity/getEntity, ServerLevel#setChunkForced, ServerPlayer#teleportTo(ServerLevel,double,double,double,Set,float,float,boolean), Inventory#add.
  */
 public final class WhaleFinale implements ModInitializer {
-    static final int EYE_OPEN = 300, EYE_TIMEOUT = 900, HIT_LEN = 380, ENTRY_MIN = 190, EXIT_LEN = 120, EXPEL_LEN = 150, FALL_DELAY = 140, FALL_MIN = 600, PULLBACK = 90, WEDGE_SCENE = 90, QTE_WINDOW = 60, QTE_GAP = 30;
+    static final int EYE_OPEN = 300, EYE_TIMEOUT = 900, HIT_LEN = 380, ENTRY_MIN = 190, EXIT_LEN = 120, EXPEL_AT = EXIT_LEN + StomachCycle.REGURG, EXPEL_LEN = 150, FALL_DELAY = 140, FALL_MIN = 600, PULLBACK = 90, WEDGE_SCENE = 90, QTE_WINDOW = 60, QTE_GAP = 30;
     private static final int[] QTE_SEQ = {0, 1, 2, 0, 1};                 // 0 jump, 1 sneak, 2 sprint
     private static final String[] QTE_TXT = {"¡SALTA!", "¡AGÁCHATE!", "¡CORRE! (sprint)"};
 
@@ -336,11 +337,16 @@ public final class WhaleFinale implements ModInitializer {
     private static final int[] valveShown = new int[FinaleState.VALVES];           // 0 closed, 1 open/exhausted (broken valves are skipped)
     private static int coreShown = -1, waveStart = -1;
     private static final java.util.Set<UUID> waveHit = new java.util.HashSet<>();
+    private static final List<double[]> reflux = new ArrayList<>();                // {sx, sy, sz, dx, dy, dz, fireAt}
+    private static int emptyTicks;                                                    // ticks with nobody fighting inside
     private static final List<double[]> drips = new ArrayList<>();                 // {x, z, fireAt}
 
-    private static void resetStomach() { java.util.Arrays.fill(valveShown, 0); coreShown = -1; waveStart = -1; waveHit.clear(); drips.clear(); }
+    private static void resetStomach() { java.util.Arrays.fill(valveShown, 0); coreShown = -1; waveStart = -1; waveHit.clear(); drips.clear(); reflux.clear(); emptyTicks = 0; }
     private static boolean[] deadMask() { boolean[] d = new boolean[FinaleState.VALVES]; for (int i = 0; i < d.length; i++) d[i] = st.valveDead(i); return d; }
     private static List<ServerPlayer> fighters(ServerLevel sl, FinaleGeometry g) { List<ServerPlayer> r = new ArrayList<>(); for (ServerPlayer p : insideMembers(sl, g)) if (!p.isCreative()) r.add(p); return r; }
+
+    private static double[] nicheCentre(FinaleGeometry g, int i) { double a = Math.toRadians(90 + 120.0 * i + 30); return new double[] {Math.round(g.cx + Math.cos(a) * 15.5) + 0.5, g.floorTop() + 1, Math.round(g.cz + Math.sin(a) * 15.5) + 0.5}; }
+    private static boolean inNiche(FinaleGeometry g, ServerPlayer p) { for (int i = 0; i < FinaleState.VALVES; i++) { double[] c = nicheCentre(g, i); if (Math.hypot(p.getX() - c[0], p.getZ() - c[2]) <= StomachCycle.NICHE_R && p.getY() >= c[1] + 0.5) return true; } return false; }
 
     private static void tickInside(ServerLevel sl, LeviathanEntity w) {
         FinaleGeometry g = geo(sl);
@@ -381,6 +387,28 @@ public final class WhaleFinale implements ModInitializer {
                 sl.sendParticles(ParticleTypes.ITEM_SLIME, p.getX(), p.getY() + 0.5, p.getZ(), 6, 0.3, 0.3, 0.3, 0.05);
             }
         }
+        // --- reset: nobody left inside for 30 s -> partial valve progress is wiped and the cycle restarts from the calm (dead valves and the whale's health stay)
+        if (ps.isEmpty()) { if (++emptyTicks == 600) { boolean any = false; for (int i = 0; i < FinaleState.VALVES; i++) any |= st.resetValve(i); age = 0; resetStomach(); if (any) save(); } } else emptyTicks = 0;
+        // --- reflux: the venting valve (still intact) aims at the nearest fighter and spits acid along that line 25 ticks later; step out of the line
+        if (StomachCycle.refluxLock(age) && vv >= 0 && !ps.isEmpty()) {
+            int[] v = g.valve(vv); double sx = v[0] + 0.5, sy = v[1] + 0.5, sz = v[2] + 0.5; ServerPlayer near = null; double bd = 1e18;
+            for (ServerPlayer p : ps) { double dd = p.distanceToSqr(sx, sy, sz); if (dd < bd) { bd = dd; near = p; } }
+            double[] dr = BeamGeom.norm(new double[] {near.getX() - sx, near.getY() + 1.0 - sy, near.getZ() - sz});
+            reflux.add(new double[] {sx, sy, sz, dr[0], dr[1], dr[2], age + StomachCycle.REFLUX_DELAY});
+            sl.playSound(null, sx, sy, sz, SoundEvents.PUFFER_FISH_BLOW_UP, SoundSource.HOSTILE, 6.0F, 0.4F);
+        }
+        for (java.util.Iterator<double[]> it = reflux.iterator(); it.hasNext();) {
+            double[] j = it.next(); double len = 34.0;
+            if (age < j[6]) { if (age % 3 == 0) for (double d = 2; d < len; d += 4) sl.sendParticles(ParticleTypes.CRIMSON_SPORE, j[0] + j[3] * d, j[1] + j[4] * d, j[2] + j[5] * d, 1, 0.05, 0.05, 0.05, 0.0); continue; }
+            it.remove();
+            sl.playSound(null, j[0], j[1], j[2], SoundEvents.SLIME_BLOCK_BREAK, SoundSource.HOSTILE, 8.0F, 0.5F);
+            net.minecraft.core.particles.DustParticleOptions acidDust = new net.minecraft.core.particles.DustParticleOptions(0x8BFF2A, 2.0F);
+            for (double d = 1; d < len; d += 1.0) sl.sendParticles(acidDust, j[0] + j[3] * d, j[1] + j[4] * d, j[2] + j[5] * d, 2, 0.25, 0.25, 0.25, 0.0);
+            double[] a0 = {j[0], j[1], j[2]}, b0 = {j[0] + j[3] * len, j[1] + j[4] * len, j[2] + j[5] * len};
+            for (ServerPlayer p : ps) { var c = p.getBoundingBox().getCenter(); if (BeamGeom.segDist(a0, b0, new double[] {c.x, c.y, c.z}) <= 1.6) { p.hurtServer(sl, sl.damageSources().magic(), 6.0F); p.setDeltaMovement(p.getDeltaMovement().add(j[3] * 0.8, 0.3, j[5] * 0.8)); p.hurtMarked = true; } }
+        }
+        // --- lit niches: during the contraction the ledges glow; standing on one shelters from the pulse
+        if (StomachCycle.nicheLit(age) && age % 6 == 0) for (int i = 0; i < FinaleState.VALVES; i++) { double[] c = nicheCentre(g, i); for (int n = 0; n < 16; n++) { double a = Math.PI * 2 * n / 16; sl.sendParticles(ParticleTypes.END_ROD, c[0] + Math.cos(a) * StomachCycle.NICHE_R, c[1] + 2.2, c[2] + Math.sin(a) * StomachCycle.NICHE_R, 1, 0, 0.05, 0, 0.0); } }
         // --- drips (Gotera): a ring marks the spot, 25 ticks later acid falls there
         if (ph != StomachCycle.Phase.CONTRACT && age % 60 == 30 && !ps.isEmpty()) {
             ServerPlayer t = ps.get(STOM.nextInt(ps.size()));
@@ -401,7 +429,7 @@ public final class WhaleFinale implements ModInitializer {
         if (StomachCycle.contractionWarning(age)) { msgAll(sl, "¡La Ballena se contrae! Agáchate."); sl.playSound(null, k[0], k[1], k[2], WhaleSounds.ROAR_INNER, SoundSource.HOSTILE, 5.0F, 1.0F); }
         if (ct == StomachCycle.T_DRAIN - 10) for (ServerPlayer p : ps) sl.sendParticles(ParticleTypes.CRIMSON_SPORE, p.getX(), p.getY() + 1, p.getZ(), 25, 4, 2, 4, 0.02);
         if (StomachCycle.contractionPulse(age)) {
-            for (ServerPlayer p : ps) if (!p.isShiftKeyDown()) { p.hurtServer(sl, sl.damageSources().generic(), 4.0F); p.setDeltaMovement(p.getDeltaMovement().add(0, 0.5, 0)); p.hurtMarked = true; }
+            for (ServerPlayer p : ps) if (!p.isShiftKeyDown() && !inNiche(g, p)) { p.hurtServer(sl, sl.damageSources().generic(), 4.0F); p.setDeltaMovement(p.getDeltaMovement().add(0, 0.5, 0)); p.hurtMarked = true; }
             waveStart = age + 20; waveHit.clear();
         }
         if (waveStart >= 0 && age >= waveStart) {           // Ola: leaves the core along the floor; jump it (or stand on a ledge)
@@ -455,8 +483,13 @@ public final class WhaleFinale implements ModInitializer {
             }
         }
         if (age == 70 && w != null) { int[] k = geo(sl) == null ? null : geo(sl).core(); if (k != null) sl.playSound(null, k[0], k[1], k[2], WhaleSounds.ROAR_PAIN, SoundSource.HOSTILE, 8.0F, 0.6F); }       // last roar
-        if (age == EXIT_LEN) expelFromMouth(sl, w);                              // thrown out of the mouth towards a valid spot of the arena (never on top of the tree)
-        if (age < EXIT_LEN + EXPEL_LEN) return;
+        if (age > EXIT_LEN && age < EXPEL_AT) {                                  // regurgitation: 20 s of convulsions before the spit (nobody can be hurt, nothing can be hit)
+            if (age % 40 == 0) { FinaleGeometry gr = geo(sl); if (gr != null) { int[] k = gr.core(); sl.playSound(null, k[0], k[1], k[2], WhaleSounds.ROAR_INNER, SoundSource.HOSTILE, 6.0F, 0.5F + (age - EXIT_LEN) / 800.0F); for (ServerPlayer p : insideMembers(sl, gr)) { p.setDeltaMovement(p.getDeltaMovement().add(0, 0.35, 0)); p.hurtMarked = true; sl.sendParticles(ParticleTypes.CRIMSON_SPORE, p.getX(), p.getY() + 1, p.getZ(), 20, 3, 2, 3, 0.02); } } }
+            if (age == EXIT_LEN + 1) msgAll(sl, "El estómago convulsiona. La Ballena va a escupirte...");
+            if (age == EXPEL_AT - 100) msgAll(sl, "¡Aguanta! Va a escupirte en 5 segundos.");
+        }
+        if (age == EXPEL_AT) expelFromMouth(sl, w);                              // thrown out of the mouth towards a valid spot of the arena (never on top of the tree)
+        if (age < EXPEL_AT + EXPEL_LEN) return;
         if (st.advance(Step.TREE)) {
             age = 0;
             final double tx = axisX() + 0.5, ty = treeBaseY(), tz = axisZ() + 0.5, top = treeTopY();
@@ -656,7 +689,7 @@ public final class WhaleFinale implements ModInitializer {
         for (ServerPlayer p : sl.players()) {
             if (!p.isAlive() || p.isSpectator()) continue;
             boolean in = g != null && g.contains(p.getX(), p.getY(), p.getZ());
-            if (in && s != Step.INSIDE && s != Step.ENTRY && !(s == Step.EXIT && age <= EXIT_LEN)) { expel(sl, p); continue; }     // EXIT: they stay inside until the expulsion scene (this guard used to throw them out within a second, onto the tree)               // checkpoint rewinds or stale positions can never trap anybody
+            if (in && s != Step.INSIDE && s != Step.ENTRY && !(s == Step.EXIT && age <= EXPEL_AT)) { expel(sl, p); continue; }     // EXIT: they stay inside until the expulsion scene (this guard used to throw them out within a second, onto the tree)               // checkpoint rewinds or stale positions can never trap anybody
             if (s == Step.INSIDE && g != null && !in && isMember(p, w)) { int[] e = g.entry(); tp(p, sl, e[0] + 0.5, e[1], e[2] + 0.5); }
             if (s.ordinal() >= Step.QTE.ordinal()) purge(p);
         }

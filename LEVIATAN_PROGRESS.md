@@ -295,3 +295,10 @@ Ver CAMBIOS.md. Pendiente/limitaciones: la sombra son particulas de humo (no una
 - Borrado el workflow temporal `compile-check.yml` (compilaba solo `compileJava`; el commit `b8747dd` compilo OK con el). El workflow `build` sigue rojo por `RbdSim` (otra sesion, no la ballena), asi que Gradle no corre ahi hasta arreglarlo.
 - NO hecho: Tail Sweep, golpe de cercania en Flyby/Low (Low es ventana de agarre), segundo rayo de fase 3, extras de fase 4 (chorro de reflujo, nichos en contraccion, regurgitacion a 20 s, reset si nadie dentro), caida visual del arbol en vez de la replica en el plano 10.
 - NO verificado en juego: todo lo visual y de combate.
+
+## Tail Sweep y extras de la fase 4
+- **Tail Sweep** (`Attacks.TailSweep`, original, fases 1 y 3): flota bajo a ~28 bloques, se enrolla contra el giro 70 ticks (anillo de 36 bloques marca el alcance), da una vuelta completa en 50 ticks (7,2 grados/tick) y la cola (segmento de 8 a 36 bloques detras del origen, radio 6) golpea una vez a quien este en tierra; un salto (pies >0,9) lo esquiva; la cabeza tambien cuenta. Danio 14/18. Consecuencia 15 + recuperacion 70 con ventana x1,3.
+- **Rayo del cuerno, fase 3:** barrido ampliado (9 grados en vez de 5). Es la variante de fase 3; no hay segundo rayo simultaneo.
+- **Flyby:** ya golpea por zona amplia (<26 bloques horizontales); no se agrego golpe de cercania.
+- **Fase 4:** Reflujo (la valvula que exhala apunta al jugador mas cercano en los ticks +30 y +60 del vent, dispara 25 ticks despues una linea de 34 bloques, 6 de danio, se esquiva saliendo de la linea), nichos iluminados (las 3 cornisas brillan en la contraccion y quien este a <=3,5 bloques sobre ellas no sufre el pulso), regurgitacion de 20 s antes de la expulsion (`EXPEL_AT = EXIT_LEN + 400`, convulsiones cada 2 s, avisos), reinicio si nadie queda dentro 30 s (borra progreso parcial de valvulas y reinicia el ciclo; valvulas muertas y salud no se tocan).
+- Tests: FightSim 79 OK (reflujo, nichos, regurgitacion). Sin verificar en juego.
