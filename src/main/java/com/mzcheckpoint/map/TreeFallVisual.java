@@ -34,6 +34,7 @@ public final class TreeFallVisual {
     private static void run(MinecraftServer s, String cmd) {
         try { s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), cmd); } catch (Throwable t) { System.out.println("[mzcheckpoint] arbol visual: " + t); }
     }
+    private static String d(double v) { return String.format(Locale.ROOT, "%.4f", v); }
     private static String f(double v) { return String.format(Locale.ROOT, "%.4ff", v); }
 
     /** Removes every leftover ghost (safe to call at any time). */
@@ -74,7 +75,7 @@ public final class TreeFallVisual {
                 long m = id.getMostSignificantBits(), l = id.getLeastSignificantBits();
                 String uuid = "[I;" + (int) (m >> 32) + "," + (int) m + "," + (int) (l >> 32) + "," + (int) l + "]";
                 String block = c.wood() ? "{Name:\"minecraft:oak_wood\",Properties:{axis:\"y\"}}" : "{Name:\"minecraft:oak_leaves\",Properties:{persistent:\"true\"}}";
-                run(s, "summon minecraft:block_display " + f(px) + " " + f(py) + " " + f(pz) + " {UUID:" + uuid + ",Tags:[\"" + TAG + "\"],block_state:" + block + ",view_range:4f,width:300f,height:300f,transformation:" + transform(c, 0) + "}");
+                run(s, "summon minecraft:block_display " + d(px) + " " + d(py) + " " + d(pz) + " {UUID:" + uuid + ",Tags:[\"" + TAG + "\"],block_state:" + block + ",view_range:4f,width:300f,height:300f,transformation:" + transform(c, 0) + "}");
             }
             if (spawned >= cells.size()) { phase = Phase.TILT; tick = 0; }
             return;
