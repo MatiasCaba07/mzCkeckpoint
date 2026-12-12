@@ -1,6 +1,8 @@
 name: gradle-only
 on:
-  workflow_dispatch:
+  push:
+    branches: [ feature/worldgen-regiones ]
+    paths: [ ".github/workflows/gradle-only.yml" ]
 jobs:
   b:
     runs-on: ubuntu-latest
