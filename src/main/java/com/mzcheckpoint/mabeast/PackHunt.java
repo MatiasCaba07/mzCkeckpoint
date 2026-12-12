@@ -125,6 +125,41 @@ public final class PackHunt {
         return null;
     }
 
+    /** M4: a stalking pack (leader + members) out of sight, 48-64 blocks away. No target is set: they follow the scent with their own brain. Returns how many were spawned (0 if no valid ground was found). */
+    public static int spawnStalkingPack(ServerLevel sl, Player pl, int members) {
+        BlockPos spot = findSpot(sl, pl, 48, 64, 32.0);
+        if (spot == null) return 0;
+        Wolgarm leader = new Wolgarm(MabeastEntities.WOLGARM, sl);
+        leader.setPos(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+        leader.makeLeader();
+        if (!sl.addFreshEntity(leader)) return 0;
+        int n = 1;
+        for (int i = 0; i < members; i++) {
+            Wolgarm w = new Wolgarm(MabeastEntities.WOLGARM, sl);
+            w.setPos(spot.getX() + 0.5 + sl.random.nextInt(5) - 2, spot.getY(), spot.getZ() + 0.5 + sl.random.nextInt(5) - 2);
+            if (!sl.noCollision(w)) continue;
+            w.joinPack(leader.getUUID(), false);
+            if (sl.addFreshEntity(w)) n++;
+        }
+        return n;
+    }
+
+    /** Valid ground for an event spawn (loaded chunk, solid, near the player's height, outside the Sanctuary and the crystal perimeters, no player within {@code clear}). Null if none. */
+    public static BlockPos findSpot(ServerLevel sl, Player pl, double min, double max, double clear) {
+        for (int a = 0; a < PackLogic.SPAWN_ATTEMPTS; a++) {
+            double ang = sl.random.nextDouble() * Math.PI * 2, dist = min + sl.random.nextDouble() * (max - min);
+            int x = (int) Math.floor(pl.getX() + Math.cos(ang) * dist), z = (int) Math.floor(pl.getZ() + Math.sin(ang) * dist);
+            if (!sl.hasChunkAt(new BlockPos(x, 64, z))) continue;
+            int y = sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos pos = new BlockPos(x, y, z);
+            if (Math.abs(y - pl.getY()) > 16 || nearSanctuary(pos) || !solidGround(sl, pos)) continue;
+            if (com.mzcheckpoint.crystal.CrystalService.intersectsProtected(sl, x - 6, z - 6, x + 6, z + 6)) continue;
+            if (sl.getNearestPlayer(x + 0.5, y, z + 0.5, clear, false) != null) continue;
+            return pos;
+        }
+        return null;
+    }
+
     private static boolean solidGround(ServerLevel sl, BlockPos pos) {
         BlockPos below = pos.below();
         return sl.getBlockState(below).isFaceSturdy(sl, below, Direction.UP) && sl.getFluidState(pos).isEmpty() && sl.getFluidState(below).isEmpty();
@@ -144,6 +179,7 @@ public final class PackHunt {
         HUNTS.remove(pack == null ? leader.getUUID() : pack);
         List<? extends Wolgarm> all = sl.getEntities(EntityTypeTest.forClass(Wolgarm.class), w -> w != leader && w.isAlive() && pack != null && pack.equals(w.packId()));
         for (Wolgarm w : all) w.startRetreat();
+        com.mzcheckpoint.events.WorldEventService.leaderSlain(sl, leader.blockPosition());   // M4: the forest quiets down for a day
         if (!all.isEmpty()) sl.playSound(null, leader.blockPosition(), MabeastSounds.WOLGARM_HURT, SoundSource.HOSTILE, 2.5F, 1.5F);   // the pack's whimper: the retreat signal
     }
 }

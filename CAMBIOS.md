@@ -900,3 +900,6 @@ Problema (capturas del usuario): las plantillas incluyen el terreno plano, arbol
 - `tools/smoke/smoke_vista.py` + trabajo `vista` (commit con `[vista-eula]`, 1 ventana de 128x128 por trabajo, <6 min): lee los .mca y escribe vista cenital y medidas en el registro (el artefacto no se descarga desde el entorno; las imagenes van en base64 en el registro). `smoke_regions.py` y `smoke_integracion.py` comparan solo columnas `core`.
 - Resultado en CI (vista cenital, Gran Arbol y Santuario): la huella del arbol es un circulo organico sin cortes rectos; en el Santuario el borde de la plaza es irregular y con cesped. Solo comprobado por render del servidor de CI, NO en el juego.
 - Pendiente: `smoke_regions` completo (`[smoke-eula]`, >6 min) sin ejecutar con este cambio; vista de las demas regiones; solo afecta mundos nuevos (las regiones ya generadas no cambian). Fallo previo ajeno: `RbdSim` (cinematicas) hace fallar el paso de pruebas puras de `build`.
+
+## Rework M4 (2026-12-12)
+Nuevo paquete `events` (`WorldEventBook` puro, `WorldEventService`), `PackHunt.spawnStalkingPack/findSpot` + calma al morir el lider, `/zeroevento`. `WorldEventSim` 29 OK. Ver `EVENTOS_M4.md`.

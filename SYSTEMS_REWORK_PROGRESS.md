@@ -9,7 +9,7 @@ No se tocan: `leviathan/`, `garden/`, las cinemáticas (`cinematic/`, `client/ci
 | M1 Olor de la Bruja | **Implementado.** Pruebas puras en verde. Sin compilar con Gradle y sin probar en Minecraft. |
 | M3 Mabeasts y ecosistema | Pendiente |
 | M2 Manifestaciones (canónicas y adaptaciones, separadas) | Pendiente |
-| M4 Acontecimientos | Pendiente |
+| M4 Acontecimientos | Escrito desde cero (EVENTOS_M4.md); CI y prueba en juego pendientes |
 | M6 Audio | Pendiente |
 | M5 Recuerdos | Pendiente |
 

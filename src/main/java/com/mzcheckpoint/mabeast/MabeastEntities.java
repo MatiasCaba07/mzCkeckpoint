@@ -51,6 +51,7 @@ public final class MabeastEntities implements ModInitializer {
         MabeastSounds.init();
         PackHunt.init();
         CurseService.init();
+        com.mzcheckpoint.events.WorldEventService.init();
         WOLGARM = reg("wolgarm", EntityType.Builder.of(Wolgarm::new, MobCategory.MONSTER).sized(0.7F, 0.95F).clientTrackingRange(8));
         RAT = reg("black_winged_rat", EntityType.Builder.of(BlackWingedRat::new, MobCategory.AMBIENT).sized(0.4F, 0.4F).clientTrackingRange(8));
         WAGPIG = reg("wagpig", EntityType.Builder.of(Wagpig::new, MobCategory.CREATURE).sized(1.0F, 1.0F).clientTrackingRange(8));
