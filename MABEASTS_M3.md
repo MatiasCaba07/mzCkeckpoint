@@ -36,3 +36,6 @@ Reacciones de especies al olor (Wolgarm atraído [canon]; Rata centinela y Wagpi
 
 ## Parte 4: ojos rojos emisivos (acabado visual)
 Canon: el Wolgarm y la Rata Alada Negra tienen ojos rojos. Nueva capa `client/mabeast/MabeastEyesLayer` los dibuja a brillo máximo (se ven en la oscuridad) con una respiracion muy lenta del brillo, sin parpadeo. Texturas `wolgarm_eyes.png` (12 px) y `black_winged_rat_eyes.png` (2 px: los ojos de la rata son diminutos en la textura base, el brillo sera pequeno), generadas por `tools/generar_ojos_mabestias.py` a partir de la textura base (no se modifica). Wagpig sin capa (no hay ojos rojos canonicos). Sin compilar en Gradle ni validar en juego.
+
+## Parte 5: animacion (acabado AAA, solo cliente)
+`MabeastModel.setupAnim`: Wolgarm con trote y **galope** (pares de patas en fase, columna que se flexiona), rodillas que se pliegan, cola con ondulacion retardada por tramos, melena que respira, mandibula que **se abre en el ataque** con cabeza hacia adelante, orejas pegadas al morder y barrido de cabeza al estar quieto; Wagpig con balanceo pesado, rodillas, embestida de cabeza al atacar y cola/melena; Rata con puntas de ala retrasadas, patas recogidas en vuelo y cola en tres tramos. Basado en `attackTime` y la velocidad de caminata del estado de render. Sin compilar con este cambio en Gradle ni validar en juego.

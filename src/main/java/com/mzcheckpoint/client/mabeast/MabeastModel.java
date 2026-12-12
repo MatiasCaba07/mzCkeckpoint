@@ -70,27 +70,60 @@ public final class MabeastModel extends EntityModel<LivingEntityRenderState> {
             head.yRot = Mth.clamp(s.yRot, -60F, 60F) * Mth.DEG_TO_RAD;
             head.xRot = Mth.clamp(s.xRot, -40F, 40F) * Mth.DEG_TO_RAD;
         }
+        float atk = s.attackTime > 0F ? Mth.sin(s.attackTime * Mth.PI) : 0F;            // 0..1..0 over the swing
+        boolean still = spd < 0.05F;
         switch (kind) {
             case WOLGARM -> {
-                quad(pos, spd, 0.67F, 1.2F);
-                p.get("tail").xRot = 0.8F; p.get("tail").yRot = Mth.sin(age * 0.12F) * 0.25F;
-                p.get("body").xRot = Mth.sin(age * 0.08F) * 0.015F;                  // slow, hungry breathing
-                p.get("ear_r").zRot = -0.25F; p.get("ear_l").zRot = 0.25F;
+                float g = smooth((spd - 0.55F) / 0.35F);                                // 0 = trot, 1 = gallop
+                quad(pos, spd, 0.67F + 0.25F * g, 1.2F + 0.35F * g);
+                if (g > 0F) {                                                          // gallop: each pair moves together, spine flexes
+                    float f = Mth.cos(pos * 0.92F) * 1.55F * spd, r = Mth.cos(pos * 0.92F + 0.9F) * 1.55F * spd;
+                    lerpLeg("leg_fl", f, g); lerpLeg("leg_fr", f, g); lerpLeg("leg_bl", r, g); lerpLeg("leg_br", r, g);
+                    p.get("body").xRot += Mth.sin(pos * 0.92F) * 0.10F * g;
+                }
+                knee("leg_fl"); knee("leg_fr"); knee("leg_bl"); knee("leg_br");
+                p.get("tail").xRot = 0.8F - 0.25F * g;
+                p.get("tail").yRot = Mth.sin(age * 0.12F) * 0.22F;
+                p.get("tail_2").yRot = Mth.sin(age * 0.12F - 0.7F) * 0.22F;
+                p.get("tail_3").yRot = Mth.sin(age * 0.12F - 1.4F) * 0.22F;
+                p.get("body").xRot += Mth.sin(age * 0.08F) * 0.015F;                    // slow, hungry breathing
+                p.get("mane").xRot = Mth.sin(age * 0.08F + 0.5F) * 0.03F;
+                p.get("jaw").xRot = 0.05F + Mth.sin(age * 0.15F) * 0.035F + 0.85F * atk; // lunge: the jaw snaps open
+                head.xRot += 0.32F * atk;                                              // and the head thrusts forward and down
+                p.get("body").xRot -= 0.18F * atk;
+                if (still) head.yRot += Mth.sin(age * 0.03F) * 0.12F;                    // scanning
+                p.get("ear_r").zRot = -0.25F - 0.45F * atk; p.get("ear_l").zRot = 0.25F + 0.45F * atk;   // ears flatten when it bites
             }
             case WAGPIG -> {
                 quad(pos, spd, 0.5F, 0.8F);
-                head.xRot += 0.08F + Mth.sin(age * 0.05F) * 0.03F;                   // heavy, low-slung head
+                knee("leg_fl"); knee("leg_fr"); knee("leg_bl"); knee("leg_br");
+                head.xRot += 0.08F + Mth.sin(age * 0.05F) * 0.03F - 0.30F * atk;         // heavy, low-slung head; it rams upward on attack
+                p.get("body").zRot = Mth.sin(pos * 0.5F) * 0.035F * spd;                 // heavy waddle
+                p.get("body").xRot = Mth.sin(age * 0.06F) * 0.012F;
                 p.get("tail").zRot = Mth.sin(age * 0.07F) * 0.2F;
+                p.get("tail_2").zRot = Mth.sin(age * 0.07F - 0.8F) * 0.2F;
+                p.get("mane").xRot = Mth.sin(age * 0.06F) * 0.02F;
             }
             case RAT -> {
                 float flap = Mth.sin(age * 1.1F) * 0.85F;
                 p.get("wing_r").zRot = -flap; p.get("wing_l").zRot = flap;
-                p.get("body").xRot = 0.15F + Mth.sin(age * 0.2F) * 0.05F;
+                p.get("wing_r_2").zRot = -Mth.sin(age * 1.1F - 0.9F) * 0.45F;           // wing tips lag behind
+                p.get("wing_l_2").zRot = Mth.sin(age * 1.1F - 0.9F) * 0.45F;
+                p.get("body").xRot = 0.15F + Mth.sin(age * 0.2F) * 0.05F - 0.25F * atk;
                 p.get("tail").xRot = 0.3F + Mth.sin(age * 0.3F) * 0.15F;
+                p.get("tail_2").xRot = Mth.sin(age * 0.3F - 0.8F) * 0.2F;
+                p.get("tail_3").xRot = Mth.sin(age * 0.3F - 1.6F) * 0.2F;
+                for (String l : new String[] {"leg_fr", "leg_fl", "leg_br", "leg_bl"}) p.get(l).xRot = 0.6F + Mth.sin(age * 0.25F) * 0.06F;   // legs tucked in flight
+                head.xRot += Mth.sin(age * 0.45F) * 0.05F;
                 p.get("ear_r").yRot = 0.3F; p.get("ear_l").yRot = -0.3F;
             }
         }
     }
+
+    private static float smooth(float x) { x = Mth.clamp(x, 0F, 1F); return x * x * (3F - 2F * x); }
+    private void lerpLeg(String n, float target, float g) { ModelPart l = p.get(n); l.xRot = Mth.lerp(g, l.xRot, target); }
+    /** The lower leg folds when the upper leg swings back, so the stride reads as an animal's and not a block's. */
+    private void knee(String up) { ModelPart u = p.get(up), l = p.get(up + "_low"); if (l != null) l.xRot = Math.max(0F, -u.xRot) * 0.9F; }
 
     /** Diagonal-pair trot of four legs. */
     private void quad(float pos, float spd, float freq, float amp) {
