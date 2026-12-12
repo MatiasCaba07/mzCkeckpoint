@@ -60,7 +60,8 @@ for g, sid, *_edge in SITES:
     at = (_edge[0] if _edge else os.environ.get("VISTA_AT", ""))   # w/e/n/s: centrar en el borde del rectangulo (donde se une con el terreno natural)
     if at:
         x0r, x1r, z0r, z1r = int(xs.min()), int(xs.max()), int(zs.min()), int(zs.max()); bx, bz = int(P[g + ".x"]) + rel[0], int(P[g + ".z"]) + rel[2]
-        cx = bx + {"w": x0r, "e": x1r}.get(at, (x0r + x1r) // 2); cz = bz + {"n": z0r, "s": z1r}.get(at, (z0r + z1r) // 2)
+        k = {"w": int(np.argmin(xs)), "e": int(np.argmax(xs)), "n": int(np.argmin(zs)), "s": int(np.argmax(zs))}.get(at, 0)   # el punto mas extremo del contenido real
+        cx = bx + int(xs[k]); cz = bz + int(zs[k])
     cx, cz = (cx >> 4) << 4, (cz >> 4) << 4
     wins.append((g, sid, cx - HALF, cz - HALF, cx + HALF - 1, cz + HALF - 1, int(P[g + ".x"]) + rel[0], int(P[g + ".z"]) + rel[2], core))
     print("VENTANA", g, wins[-1][2:6])
