@@ -188,7 +188,14 @@ public final class SceneBuilder {
         double[] start = { px - Math.sin(Math.toRadians(yaw + 70)) * 8, ey, pz + Math.cos(Math.toRadians(yaw + 70)) * 8 };
         s.add(new Shot(12).cam(ex, ey, ez, ex, ey, ez).look(start[0], start[1], start[2], start[0], start[1], start[2]).fade(1F, 0F));         // opens from black
         double[] cur = start;
-        for (double[] v : valves) { pan(s, ex, ey, ez, cur, new double[] { v[0], v[1], v[2] }, 54, 0.05F, false); s.add(new Shot(14).cam(ex, ey, ez, ex, ey, ez).look(v[0], v[1], v[2], v[0], v[1], v[2])); cur = new double[] { v[0], v[1], v[2] }; }
+        for (double[] v : valves) {
+            pan(s, ex, ey, ez, cur, new double[] { v[0], v[1], v[2] }, 30, 0.05F, false);
+            double vx = v[0] - ex, vy = v[1] - ey, vz = v[2] - ez, vl = Math.max(1.0E-3, Math.sqrt(vx * vx + vy * vy + vz * vz)), pu = Math.min(4.0, vl * 0.25);   // push-in: at most 4 blocks towards the valve (stays inside the chamber)
+            double qx = ex + vx / vl * pu, qy = ey + vy / vl * pu * 0.4, qz = ez + vz / vl * pu;
+            s.add(new Shot(24).linear().cam(ex, ey, ez, qx, qy, qz).look(v[0], v[1], v[2], v[0], v[1], v[2]).fov(1F, 0.62F).shake(0.05F, 0.14F).roll(0F, 3F));                  // CUT: slow push-in on the valve
+            s.add(new Shot(14).cam(qx, qy, qz, qx, qy, qz).look(v[0], v[1], v[2], v[0], v[1], v[2]).fov(0.62F, 0.55F).flash(0.35F, 0F).shake(0.14F));                              // it pulses
+            cur = new double[] { v[0], v[1], v[2] };
+        }
         pan(s, ex, ey, ez, cur, new double[] { cx, cy + 3, cz }, 40, 0.08F, false);                                                           // the core stays hidden: a glance
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
@@ -199,7 +206,8 @@ public final class SceneBuilder {
         double[] sh = shoulder(px, py, pz, vx, vz);
         double dx = vx - px, dz = vz - pz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
         SceneScript s = new SceneScript();
-        s.add(new Shot(28).cam(sh[0], sh[1], sh[2], px - dx * 5 - dz * 3, py + 2.2, pz - dz * 5 + dx * 3).look(px + (vx - px) * 0.5, py + 1, pz + (vz - pz) * 0.5, vx, vy, vz).shake(0.5F));
+        s.add(new Shot(12).linear().cam(vx - dx * 7, vy + 0.5, vz - dz * 7, vx - dx * 5, vy + 0.8, vz - dz * 5).look(vx, vy, vz, vx, vy, vz).shake(0.7F, 0.5F).flash(0.9F, 0F).fov(0.6F, 0.45F));      // CUT: the valve bursts, in macro
+        s.add(new Shot(16).cam(sh[0], sh[1], sh[2], px - dx * 5 - dz * 3, py + 2.2, pz - dz * 5 + dx * 3).look(px + (vx - px) * 0.5, py + 1, pz + (vz - pz) * 0.5, vx, vy, vz).shake(0.5F).fov(0.8F, 1.1F).roll(5F, 0F));
         s.add(new Shot(36).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
@@ -209,8 +217,11 @@ public final class SceneBuilder {
         double dx = px - cx, dz = pz - cz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
         double[] sh = shoulder(px, py, pz, cx, cz);
         SceneScript s = new SceneScript();
-        s.add(new Shot(30).cam(sh[0], sh[1], sh[2], cx + dx * 26, cy + 8, cz + dz * 26).look(sh[3], sh[4], sh[5], cx, cy, cz).shake(0.25F));
-        s.add(new Shot(50).cam(0, 0, 0, cx + dx * 15, cy + 5, cz + dz * 15).cont().look(0, 0, 0, cx, cy, cz).shake(0.35F));
+        double ang = Math.toDegrees(Math.atan2(dz, dx));
+        s.add(new Shot(14).cam(sh[0], sh[1], sh[2], cx + dx * 26, cy + 8, cz + dz * 26).look(sh[3], sh[4], sh[5], cx, cy, cz).shake(0.25F).fov(1F, 0.85F));
+        s.add(new Shot(16).linear().cam(cx + dx * 20 + dz * 6, cy - 1, cz + dz * 20 - dx * 6, cx + dx * 16 + dz * 5, cy - 1, cz + dz * 16 - dx * 5).look(cx, cy + 2, cz, cx, cy + 2, cz).shake(0.4F, 0.5F).fov(0.9F, 0.65F).roll(4F, -2F).flash(0.6F, 0F));   // CUT: from below, the core appears
+        orbit(s, false, cx, cy, cz, 13, 11, 3, 6, ang, ang + 75, 0, 30, 0.35F, 0.3F, 0.8F, 0.9F, 0F, 0F);                                                                       // the camera circles the exposed core
+        s.add(new Shot(20).linear().cam(cx + dx * 15, cy + 5, cz + dz * 15, cx + dx * 9, cy + 3, cz + dz * 9).look(cx, cy, cz, cx, cy, cz).shake(0.45F, 0.6F).fov(0.9F, 0.55F));         // push towards the core
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
@@ -224,7 +235,8 @@ public final class SceneBuilder {
         s.add(new Shot(25).cam(sh[0], sh[1], sh[2], cx + dx * 12 + sx * 4, cy + 3, cz + dz * 12 + sz * 4).look(sh[3], sh[4], sh[5], cx, cy, cz).shake(0.2F).flash(0.8F, 0F).fov(0.9F, 0.7F));
         s.add(new Shot(20).cam(0, 0, 0, cx + dx * 7 + sx * 3, cy + 2, cz + dz * 7 + sz * 3).cont().look(0, 0, 0, cx, cy, cz).shake(0.45F));
         s.add(new Shot(25).cam(0, 0, 0, cx + dx * 11 - sx * 4, cy + 4, cz + dz * 11 - sz * 4).cont().look(0, 0, 0, cx, cy + 1, cz).shake(0.9F));
-        s.add(new Shot(50).cam(0, 0, 0, cx + dx * 16, cy + 6, cz + dz * 16).cont().look(0, 0, 0, cx, cy, cz).fade(0F, 1F).shake(0.6F));
+        s.add(new Shot(20).linear().cam(cx + sx * 14, cy + 9, cz + sz * 14, cx + sx * 12, cy + 11, cz + sz * 12).look(cx, cy, cz, cx, cy, cz).shake(0.8F, 0.6F).fade(0F, 0.3F).fov(1F, 1.2F).roll(-4F, 4F));   // CUT: high angle, the stomach convulses
+        s.add(new Shot(30).cam(cx + dx * 16, cy + 6, cz + dz * 16, cx + dx * 22, cy + 8, cz + dz * 22).look(cx, cy, cz, cx, cy, cz).fade(0.3F, 1F).shake(0.6F).fov(1.2F, 1.4F));
         return s;
     }
 
@@ -233,8 +245,11 @@ public final class SceneBuilder {
         double mx = (tx + wx) / 2, mz = (tz + wz) / 2, dx = wx - tx, dz = wz - tz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
         double sx = -dz, sz = dx, midY = (ty + topY) / 2;
         SceneScript s = new SceneScript();
-        s.add(new Shot(70).cam(mx + sx * 150, midY + 30, mz + sz * 150, mx + sx * 130, midY + 25, mz + sz * 130).look(mx, midY, mz, mx, midY, mz).fade(1F, 0F).shake(0.04F));
-        s.add(new Shot(70).cam(0, 0, 0, tx + sx * 16, ty + 6, tz + sz * 16).cont().look(0, 0, 0, tx, ty + 3, tz).shake(0.05F));
+        double ang = Math.toDegrees(Math.atan2(sz, sx));
+        orbit(s, false, mx, midY, mz, 150, 140, 30, 24, ang - 25, ang + 20, 0, 45, 0.04F, 0.06F, 1F, 0.95F, 1F, 0F);                                                            // tree and whale, a slow arc from the black
+        s.add(new Shot(25).linear().cam(tx + sx * 50, ty + 2, tz + sz * 50, tx + sx * 30, ty + 3, tz + sz * 30).look(tx, midY, tz, tx, topY - 20, tz).shake(0.08F).fov(1.2F, 1F));       // CUT: low, the trunk towers up
+        s.add(new Shot(35).linear().cam(tx + sx * 16, ty + 5, tz + sz * 16, tx + sx * 13, ty + 14, tz + sz * 13).look(tx, ty + 3, tz, tx, ty + 12, tz).shake(0.05F));                       // CUT: the base, rising
+        s.add(new Shot(35).linear().cam(tx - sx * 18, ty + 2, tz - sz * 18, tx - sx * 16, ty + 3, tz - sz * 16).look(tx, ty + 2, tz, tx, ty + 2, tz).shake(0.05F).fov(0.8F, 0.65F));
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
@@ -244,7 +259,8 @@ public final class SceneBuilder {
         double dx = px - tx, dz = pz - tz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
         SceneScript s = new SceneScript();
         double[] sh = shoulder(px, py, pz, tx, tz);
-        s.add(new Shot(40).cam(sh[0], sh[1], sh[2], tx + dx * 7, ty + 2.5, tz + dz * 7).look(sh[3], sh[4], sh[5], tx, ty + 1.5, tz).shake(0.15F));
+        s.add(new Shot(14).linear().cam(tx + dx * 4 - dz * 2, ty + 1.2, tz + dz * 4 + dx * 2, tx + dx * 3 - dz * 2, ty + 1.3, tz + dz * 3 + dx * 2).look(tx, ty + 1, tz, tx, ty + 1, tz).flash(0.7F, 0F).shake(0.25F).fov(0.55F, 0.45F));   // CUT: the wedge lights up
+        s.add(new Shot(26).cam(sh[0], sh[1], sh[2], tx + dx * 7, ty + 2.5, tz + dz * 7).look(sh[3], sh[4], sh[5], tx, ty + 1.5, tz).shake(0.15F).fov(1F, 0.9F));
         pan(s, tx + dx * 7, ty + 2.5, tz + dz * 7, new double[] { tx, ty + 1.5, tz }, new double[] { (tx + wx) / 2, (ty + wy) / 2 + 20, (tz + wz) / 2 }, 36, 0.2F, false);      // the view goes up to the whale reacting (fixed camera, constant-speed pan)
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
@@ -255,7 +271,8 @@ public final class SceneBuilder {
         double dx = px - tx, dz = pz - tz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
         SceneScript s = new SceneScript();
         double[] sh = shoulder(px, py, pz, tx, tz);
-        s.add(new Shot(12).cam(sh[0], sh[1], sh[2], tx + dx * 18, ty + 8, tz + dz * 18).look(sh[3], sh[4], sh[5], tx, ty + 10, tz).shake(0.15F + 0.35F * intensity).flash(0.5F, 0F).fov(0.85F, 1F).roll(-5F, 0F));
+        if (intensity > 0.5F) s.add(new Shot(12).linear().cam(tx + dx * 11, ty + 1.2, tz + dz * 11, tx + dx * 9, ty + 1.6, tz + dz * 9).look(tx, ty + 14, tz, tx, ty + 12, tz).shake(0.4F + 0.4F * intensity).flash(0.7F, 0F).fov(0.9F, 1.2F).roll(6F, 0F));   // high intensity: low angle, the trunk looms
+        else s.add(new Shot(12).cam(sh[0], sh[1], sh[2], tx + dx * 18, ty + 8, tz + dz * 18).look(sh[3], sh[4], sh[5], tx, ty + 10, tz).shake(0.15F + 0.35F * intensity).flash(0.5F, 0F).fov(0.85F, 1F).roll(-5F, 0F));
         s.add(new Shot(24).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
@@ -266,8 +283,10 @@ public final class SceneBuilder {
         double midY = (ty + topY) / 2;
         SceneScript s = new SceneScript();
         double[] sh = shoulder(px, py, pz, tx, tz);
-        s.add(new Shot(70).cam(sh[0], sh[1], sh[2], tx + dx * 120, midY, tz + dz * 120).look(sh[3], sh[4], sh[5], tx, midY + 10, tz).shake(0.1F));
-        s.add(new Shot(20).cam(0, 0, 0, tx + dx * 130, midY + 8, tz + dz * 130).cont().look(0, 0, 0, tx, midY + 10, tz).shake(0.06F));
+        double ang = Math.toDegrees(Math.atan2(dz, dx));
+        s.add(new Shot(30).cam(sh[0], sh[1], sh[2], tx + dx * 60, ty + 20, tz + dz * 60).look(sh[3], sh[4], sh[5], tx, ty + 30, tz).shake(0.1F).fov(1F, 0.9F));
+        orbit(s, false, tx, midY, tz, 130, 160, 6, 24, ang, ang + 60, 10, 40, 0.06F, 0.03F, 0.9F, 1F, 0F, 0F);                                                                 // the silence: a slow arc around the whole tree
+        s.add(new Shot(20).linear().cam(tx + Math.cos(Math.toRadians(ang + 60)) * 160, midY + 24, tz + Math.sin(Math.toRadians(ang + 60)) * 160, tx + Math.cos(Math.toRadians(ang + 60)) * 175, midY + 30, tz + Math.sin(Math.toRadians(ang + 60)) * 175).look(tx, midY + 10, tz, tx, midY + 10, tz).shake(0.03F).fov(1F, 1.1F));
         return s;
     }
 
@@ -281,14 +300,17 @@ public final class SceneBuilder {
         s.add(new Shot(50).cam(tx + dx * 9 + sx * 3, ty + 3, tz + dz * 9 + sz * 3, tx + dx * 8 + sx * 3.5, ty + 3.5, tz + dz * 8 + sz * 3.5).look(tx, ty + 4, tz, tx, ty + 5, tz).shake(0.3F));                     // 1 close-up of the cut point
         s.add(new Shot(40).cam(0, 0, 0, tx + dx * 6 + sx * 2, ty + 3, tz + dz * 6 + sz * 2).cont().look(0, 0, 0, tx, ty + 6, tz).shake(0.3F, 0.8F).fov(1F, 0.8F));                                                             // 2 resonance
         s.add(new Shot(50).cam(0, 0, 0, tx + dx * 24 + sx * 16, ty + 2, tz + dz * 24 + sz * 16).cont().look(0, 0, 0, tx, ty + 8, tz).shake(0.45F));                                                        // 3 trunk detaching, roots
-        s.add(new Shot(80).cam(0, 0, 0, tx + dx * 45 + sx * 34, midY, tz + dz * 45 + sz * 34).cont().look(0, 0, 0, tx, topY - 15, tz).shake(0.2F));                                                       // 4 the camera climbs the trunk
+        s.add(new Shot(40).cam(0, 0, 0, tx + dx * 45 + sx * 34, midY, tz + dz * 45 + sz * 34).cont().look(0, 0, 0, tx, topY - 15, tz).shake(0.2F));                                                       // 4a the camera climbs the trunk
+        s.add(new Shot(40).linear().cam(tx - dx * 30 + sx * 10, ty + 4, tz - dz * 30 + sz * 10, tx - dx * 26 + sx * 8, ty + 10, tz - dz * 26 + sz * 8).look(tx, ty + 14, tz, tx, midY, tz).shake(0.4F, 0.6F).fov(1.25F, 1F).roll(-5F, 3F));   // 4b CUT: from behind, the trunk starts to lean
         s.add(new Shot(70).cam(0, 0, 0, tx + sx * 125, midY + 20, tz + sz * 125).cont().look(0, 0, 0, tx, topY - 25, tz).shake(0.12F));                                                                   // 5 crown and branches begin to come down
         s.add(new Shot(90).cam(0, 0, 0, mx + sx * 175, midY + 10, mz + sz * 175).cont().look(0, 0, 0, mx, midY - 10, mz).shake(0.08F).fov(1F, 1.15F));                                                                   // 6 the whole tree falling
         s.add(new Shot(80).cam(0, 0, 0, wx + sx * 80 - wdx * 10, wy + 10, wz + sz * 80 - wdz * 10).cont().look(0, 0, 0, wx, wy, wz).shake(0.15F));                                                         // 7 the whale beneath it
-        s.add(new Shot(50).cam(0, 0, 0, wx + sx * 55, wy + 5, wz + sz * 55).cont().look(0, 0, 0, wx, wy, wz).shake(0.55F).flash(1F, 0F).fov(0.7F, 1F).roll(6F, 0F));                                                                                // 8 direct impact
+        s.add(new Shot(20).linear().cam(wx + sx * 70, wy + 4, wz + sz * 70, wx + sx * 62, wy + 6, wz + sz * 62).look(wx, wy + 8, wz, wx, wy + 8, wz).shake(0.9F, 0.7F).flash(1F, 0.2F).fov(0.6F, 0.85F).roll(7F, -3F));    // 8a impact, hard cut
+        s.add(new Shot(30).cam(wx + sx * 62, wy + 6, wz + sz * 62, wx + sx * 50, wy + 12, wz + sz * 50).look(wx, wy, wz, wx, wy, wz).shake(0.55F, 0.3F).flash(0.2F, 0F).fov(0.85F, 1F));                                                                                // 8 direct impact
         s.add(new Shot(50).cam(0, 0, 0, wx + sx * 38, wy + 3, wz + sz * 38).cont().look(0, 0, 0, wx, wy, wz).shake(0.25F));                                                                                // 9 final reaction
         s.add(new Shot(80).cam(0, 0, 0, tx + 82 + (sz < 0 ? 1 : -1) * 0, ty + 40, tz + 22 - 135).cont().look(0, 0, 0, tx + 82, ty + 14, tz + 22).shake(0.05F));      // (10) wide side view of the FELLED TREE replica (map.FinaleReplica: manifest rotated, +12..+150 east of the axis, 22 to the side) with the block whale under it                                                                      // 10 the fallen tree over the whale
-        s.add(new Shot(80).cam(0, 0, 0, tx + dx * 60 + sx * 40, ty + 25, tz + dz * 60 + sz * 40).cont().look(0, 0, 0, tx, ty + 8, tz).shake(0.03F));                                                       // 11 the stump, the battlefield afterwards
+        double sa = Math.toDegrees(Math.atan2(dz, dx));
+        orbit(s, false, tx, ty, tz, 62, 70, 28, 12, sa + 10, sa + 90, 6, 80, 0.04F, 0.02F, 1F, 0.9F, 0F, 0F);                                                                       // 11 the stump and the battlefield, a slow arc
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());                                                                                                                                         // 12 hand back
         return s;
     }
