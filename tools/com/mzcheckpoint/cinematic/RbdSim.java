@@ -16,7 +16,7 @@ public final class RbdSim {
         for (Tier t : Tier.values()) {
             check(RbdTimeline.totalS(t) + RbdTimeline.VOID_MAX_S < RbdTimeline.HARD_MAX_S, t + ": hay margen antes del limite duro");
             for (float b : RbdTimeline.beats(t)) check(b > 0 && b < RbdTimeline.deathS(t), t + ": latido dentro de la muerte");
-            check(RbdTimeline.black(t, RbdTimeline.deathS(t)) == 1f, t + ": la muerte termina en negro");
+            check(t == Tier.SHORT ? RbdTimeline.black(t, RbdTimeline.deathS(t)) == 0f : RbdTimeline.black(t, RbdTimeline.deathS(t)) == 1f, t + ": la muerte termina en negro (la corta usa solo los parpados)");
             check(RbdTimeline.grey(t, 0f) == 0f && RbdTimeline.reach(t, 0f) == 0f && RbdTimeline.black(t, 0f) == 0f, t + ": el primer instante es el mundo intacto");
             check(RbdTimeline.headPitch(t, RbdTimeline.returnS(t)) == 0f, t + ": la camara vuelve exacta");
             check(RbdTimeline.aperture(t, RbdTimeline.returnS(t)) == 1f && RbdTimeline.returnVignette(t, RbdTimeline.returnS(t)) == 0f, t + ": imagen limpia al devolver el control");
