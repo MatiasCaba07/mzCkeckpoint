@@ -121,6 +121,19 @@ public final class EchidnaModel extends EntityModel<EchidnaRenderer.State> {
             }
             case EchidnaEntity.G_LEAN -> { e = env(t, 40); body.xRot += 0.22F * e; head.xRot -= 0.1F * e; }
             case EchidnaEntity.G_NOD -> { e = env(t, 14); head.xRot += 0.35F * e; }
+            case EchidnaEntity.G_REACH -> {                           // Garden exit: leans in over the table, right arm out toward the player's chest
+                e = Mth.clamp(t / 16F, 0F, 1F) * (1F - Mth.clamp((t - 52F) / 16F, 0F, 1F));
+                e = e * e * (3F - 2F * e);
+                body.xRot += 0.34F * e; head.xRot -= 0.12F * e;
+                armR.xRot = Mth.lerp(e, armR.xRot, -1.62F); armR.yRot = Mth.lerp(e, armR.yRot, -0.12F);
+                armL.xRot = Mth.lerp(e, armL.xRot, -0.55F);
+            }
+            case EchidnaEntity.G_CURTSY -> {                          // seated: the torso bows, both hands lift as if holding a skirt
+                e = env(t, 50);
+                body.xRot += 0.55F * e; head.xRot += 0.18F * e;
+                armR.zRot += 0.45F * e; armL.zRot -= 0.45F * e;
+                armR.xRot = Mth.lerp(e, armR.xRot, -0.5F); armL.xRot = Mth.lerp(e, armL.xRot, -0.5F);
+            }
             case EchidnaEntity.G_POUR -> {
                 e = env(t, 60);
                 armR.xRot = Mth.lerp(e, armR.xRot, -1.35F);

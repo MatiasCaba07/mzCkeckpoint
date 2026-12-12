@@ -29,7 +29,9 @@ import net.minecraft.world.level.Level;
  */
 public final class EchidnaEntity extends PathfinderMob {
     public static final int EXPR_SMILE = 0, EXPR_OPEN = 1, EXPR_CONTENT = 2, EXPR_CURIOUS = 3, EXPR_ENIGMATIC = 4;
-    public static final int G_NONE = 0, G_WAVE = 1, G_SIP = 2, G_THINK = 3, G_LEAN = 4, G_NOD = 5, G_POUR = 6;
+    public static final int G_NONE = 0, G_WAVE = 1, G_SIP = 2, G_THINK = 3, G_LEAN = 4, G_NOD = 5, G_POUR = 6,
+        /** Garden exit: leans over the table and reaches toward the player's chest (hold ~68 ticks), and a seated curtsy (~50 ticks). */
+        G_REACH = 7, G_CURTSY = 8;
     public static final int POSE_STAND = 0, POSE_SIT = 1;
     /** Yaw that faces west (toward the table and the player's chair). */
     public static final float SEAT_YAW = 90.0F;

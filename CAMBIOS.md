@@ -1,3 +1,12 @@
+## Rediseño de las cinemáticas del Jardín (12-dic-2026)
+Entrada "El pecho se hunde" y salida "El precio saldado", desde cero (propuestas aprobadas por el usuario). Detalle en CINEMATICA.md.
+- Nuevo: `cinematic/{GardenEntryTimeline,GardenExitTimeline,ViewMath}`, `client/cinematic/GardenFx`, sonidos `cine.breath/chord/tone`.
+- Reescritos: `GardenIntroClient`, `GardenExitClient`. Ajustes: `GardenIntro` (asiento del jugador en la entrada, gestos de Echidna en la salida,
+  tiempos), `SceneOverlay` (discos de luz), `EchidnaEntity`/`EchidnaModel` (gestos `G_REACH`, `G_CURTSY`), `TeaCeremony` (`echidna()`, `busyWithOther()`).
+- Eliminados: `GardenIntroTimeline` y `GardenIntroSim` (reemplazados por los nuevos).
+- No se tocan: `leviathan/`, Santuario, generación del Jardín, permisos, puertas ni posiciones. Backup: rama `backup/pre-jardin-cinematicas`.
+- Probado: lógica pura (51 comprobaciones). Sin probar en el juego.
+
 ## M1: rediseño visual de la sombra (11-dic-2026)
 - La imagen fija se sustituye por tres capas procedurales (borde, frente y bruma), todas en negro puro y con el centro despejado.
 - Las formas se transforman despacio: secuencias de 17 y 23 fotogramas en bucle sin salto.

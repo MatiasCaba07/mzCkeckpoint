@@ -3,8 +3,8 @@
 | Secuencia | Código | Compila (CI) | Pruebas de lógica | Visto en el juego |
 |---|---|---|---|---|
 | Return by Death (3 niveles) | listo, corregido 11-dic | sí | RbdSim 38/0 | versión anterior; falta la nueva |
-| Entrada al Jardín | listo | sí | GardenIntroSim 34/0 | **no** |
-| Salida del Jardín | listo | sí | GardenIntroSim (grúa, blanco, ojos) | **no** |
+| Entrada al Jardín (rediseño "El pecho se hunde") | escrita | sin compilar aún | GardenEntrySim 32/0 | **no** |
+| Salida del Jardín (rediseño "El precio saldado") | escrita | sin compilar aún | GardenExitSim 19/0 | **no** |
 
 ## Pruebas manuales pendientes
 1. Muerte normal: dura poco, vuelve al checkpoint, inventario y mundo correctos, cámara y HUD restaurados.

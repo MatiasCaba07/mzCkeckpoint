@@ -1,10 +1,11 @@
 package com.mzcheckpoint.client.cinematic;
 
+import com.mzcheckpoint.cinematic.GardenEntryTimeline;
+import com.mzcheckpoint.cinematic.ViewMath;
+import com.mzcheckpoint.echidna.EchidnaEntity;
 import com.mzcheckpoint.garden.GardenCinematicAckPayload;
 import com.mzcheckpoint.garden.GardenCinematicPayload;
-import com.mzcheckpoint.garden.GardenPlan;
 import com.mzcheckpoint.garden.GardenService;
-import com.mzcheckpoint.echidna.EchidnaEntity;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -16,32 +17,36 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Client side of the Garden entry cinematic: purely visual and owned by the server's session (GardenIntro). One player, one instance.
+ * Garden entry, client side ("El pecho se hunde"; the shots and numbers are {@link GardenEntryTimeline}). Purely visual and owned by the server's
+ * session (GardenIntro); one player, one instance, nothing shared with other players.
  *
- *   FALL  (contact + fall, 1.6 s)  first-person camera tips backwards and drops, eyelids close; at black it tells the server (FADED)
- *   DARK  (>= 2.4 s)               pure black; waits for ARRIVED + Garden dimension + chunks + Echidna + no loading screen
- *   WAKE  (1.35 s)                 eyes open, lying on the grass, the sky
- *   RISE  (2.3 s)                  head, torso, standing; ends exactly on the normal eye pose, controls returned, FINISHED sent
+ *   SCENE  7.6 s   third person around the real player model: over the shoulder, the chest, the fall to the floor, a disc of light that fills the screen.
+ *                  The player's head hangs and (client side) the sneak key is held, so the real model doubles over. Tells the server FADED when covered.
+ *   WHITE          full light until the server has moved and seated the player and the Garden is loaded here
+ *   OPEN   6.0 s   an iris of clear world opens from the centre; first person, seated at the table; the head lifts; ends on the seat's own view
  *
- * Every way out goes through {@link #release}: camera type, HUD, input and phase are always given back. Time is a clock that does not advance
- * while the game is paused. Camera: CameraCinematicMixin calls {@link #cameraPose}; overlay: GameRendererMemoryMixin calls {@link #render}.
- * UNVERIFIED APIs: ClientPlayNetworking.send/canSend, Minecraft#isPaused, Level#getEntitiesOfClass (client level), Entity#yRotO/xRotO.
+ * Every way out goes through {@link #release}: camera type, HUD, sneak key and phase are always given back. The clock stops while the game is paused.
+ * UNVERIFIED APIs (1.21.11): Level#clip(ClipContext), ClipContext(Vec3,Vec3,Block,Fluid,Entity), Options#keyShift, KeyMapping#setDown, Level#addParticle.
  */
 public final class GardenIntroClient implements ClientModInitializer {
-    private enum Phase { IDLE, GLOW, FALL, DARK, WAKE, RISE, REVEAL }
+    private enum Phase { IDLE, SCENE, WHITE, OPEN }
 
     private static Phase phase = Phase.IDLE;
-    private static double clock, runStart, glowStart, darkStart, wakeStart, riseStart, revealStart;
-    private static boolean soundClink;
+    private static double clock, phaseStart;
     private static long lastNs;
+    private static Vec3 feet = Vec3.ZERO;
     private static float frozenYaw, frozenPitch, finalYaw, finalPitch;
-    private static boolean arrived, sentFaded, soundFall, soundGlow, hudDone, cameraTaken, savedHide;
-    private static int readyTicks;
+    private static boolean arrived, sentFaded, cameraTaken, savedHide, sBreath, sTone, sChord, sWind, sBloom, sClink;
+    private static int readyTicks, beatIdx;
     private static CameraType savedCamera;
+    private static double clipFrac = 1.0;
 
     @Override
     public void onInitializeClient() {
@@ -52,8 +57,8 @@ public final class GardenIntroClient implements ClientModInitializer {
     }
 
     public static boolean isActive() { return phase != Phase.IDLE; }
-    /** The player model must be drawn: the camera is away from the head. */
-    public static boolean wantsDetached() { return phase == Phase.REVEAL && GardenIntroTimeline.revealWeight((float) (clock - revealStart)) > 0.12f; }
+    /** The player model must be drawn: the camera is outside the body. */
+    public static boolean wantsDetached() { return phase == Phase.SCENE; }
 
     // ------------------------------------------------------------------ server messages
     private static void onPayload(Minecraft mc, GardenCinematicPayload p) {
@@ -87,32 +92,34 @@ public final class GardenIntroClient implements ClientModInitializer {
     // ------------------------------------------------------------------ lifecycle
     private static void start(Minecraft mc) {
         frozenYaw = mc.player.getYRot(); frozenPitch = mc.player.getXRot();
-        arrived = sentFaded = soundFall = soundGlow = soundClink = hudDone = false;
-        readyTicks = 0;
+        feet = mc.player.position();
+        arrived = sentFaded = sBreath = sTone = sChord = sWind = sBloom = sClink = false;
+        readyTicks = 0; beatIdx = 0; clipFrac = 1.0;
         lastNs = System.nanoTime();
-        clock = 0; runStart = 0;
+        clock = 0; phaseStart = 0;
         try {
             savedCamera = mc.options.getCameraType(); savedHide = mc.options.hideGui; cameraTaken = true;
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             mc.options.hideGui = true;
         } catch (Throwable t) { System.err.println("[ZeroCheckpoint] camara: " + t); }
-        glowStart = clock;
-        phase = Phase.GLOW;
-        mc.getSoundManager().stop();                       // the invitation: every other sound goes away
-        Cine.play(mc, "invite", 0.8f, 1.0f);
+        phase = Phase.SCENE;
+        mc.getSoundManager().stop();                       // the world goes silent
     }
 
     /** The single way out: gives back camera, HUD, input and state. {@code ackAction} < 0 = tell the server nothing. */
     private static void release(Minecraft mc, int ackAction) {
         if (phase == Phase.IDLE && !cameraTaken) return;
         phase = Phase.IDLE;
-        if (cameraTaken && mc != null) {
-            try {
-                mc.options.setCameraType(savedCamera != null ? savedCamera : CameraType.FIRST_PERSON);
-                if (!hudDone) mc.options.hideGui = savedHide;
-            } catch (Throwable t) { System.err.println("[ZeroCheckpoint] restaurar camara: " + t); }
+        if (mc != null) {
+            try { mc.options.keyShift.setDown(false); } catch (Throwable ignored) { }
+            if (cameraTaken) {
+                try {
+                    mc.options.setCameraType(savedCamera != null ? savedCamera : CameraType.FIRST_PERSON);
+                    mc.options.hideGui = savedHide;
+                } catch (Throwable t) { System.err.println("[ZeroCheckpoint] restaurar camara: " + t); }
+            }
         }
-        cameraTaken = false; hudDone = false; arrived = false; readyTicks = 0;
+        cameraTaken = false; arrived = false; readyTicks = 0;
         if (ackAction >= 0) ack(ackAction);
     }
 
@@ -124,15 +131,26 @@ public final class GardenIntroClient implements ClientModInitializer {
         if (!mc.isPaused()) clock += dt;
     }
 
+    private static float elapsed() { return (float) (clock - phaseStart); }
+
+    private static void next(Phase p) { phase = p; phaseStart = clock; }
+
     // ------------------------------------------------------------------ input (start of every tick)
     private static void lockInput(Minecraft mc) {
         if (phase == Phase.IDLE) return;
         try {
             KeyMapping.releaseAll();
-            if (mc.player != null) {
-                boolean fin = arrived && phase != Phase.FALL;
-                mc.player.setYRot(fin ? finalYaw : frozenYaw);
-                mc.player.setXRot(fin ? finalPitch : frozenPitch);
+            if (mc.player == null) return;
+            switch (phase) {
+                case SCENE -> {
+                    float t = elapsed();
+                    mc.player.setYRot(frozenYaw);
+                    mc.player.setXRot(frozenPitch + GardenEntryTimeline.headDroop(t));
+                    if (GardenEntryTimeline.crouching(t)) mc.options.keyShift.setDown(true);       // the real model doubles over
+                }
+                case WHITE -> { mc.player.setYRot(frozenYaw); mc.player.setXRot(frozenPitch); }
+                case OPEN -> { mc.player.setYRot(finalYaw); mc.player.setXRot(finalPitch); }
+                default -> { }
             }
         } catch (Throwable t) { System.err.println("[ZeroCheckpoint] bloqueo de controles: " + t); }
     }
@@ -144,34 +162,39 @@ public final class GardenIntroClient implements ClientModInitializer {
             if (mc.level == null || mc.player == null) { release(mc, -1); return; }
             if (mc.player.isDeadOrDying()) { release(mc, GardenCinematicAckPayload.ABORTED); return; }
             advance(mc);
-            float t = (float) (clock - runStart);
-            if (t > GardenIntroTimeline.TOTAL_MAX_S) { release(mc, GardenCinematicAckPayload.ABORTED); return; }
+            if (clock > GardenEntryTimeline.TOTAL_MAX_S) { release(mc, GardenCinematicAckPayload.ABORTED); return; }
+            float t = elapsed();
             switch (phase) {
-                case GLOW -> {
-                    float g = (float) (clock - glowStart);
-                    if (g >= GardenIntroTimeline.GLOW_S) { phase = Phase.FALL; runStart = clock; }
-                }
-                case FALL -> {
-                    if (!soundFall && t >= 0.5f) { soundFall = true; Cine.play(mc, "heartbeat", 0.8f, 0.8f); }
-                    if (t >= GardenIntroTimeline.FALL_END_S) {
-                        phase = Phase.DARK; darkStart = clock; readyTicks = 0;
+                case SCENE -> {
+                    if (!mc.level.dimension().equals(Level.OVERWORLD)) { release(mc, GardenCinematicAckPayload.ABORTED); return; }
+                    sceneSounds(mc, t);
+                    sceneParticles(mc, t);
+                    if (t >= GardenEntryTimeline.SCENE_S) {
+                        next(Phase.WHITE);
+                        try { mc.options.keyShift.setDown(false); } catch (Throwable ignored) { }
                         if (!sentFaded) { sentFaded = true; ack(GardenCinematicAckPayload.FADED); }
+                        Cine.play(mc, "chord", 0.85f, 1.0f);
                     }
                 }
-                case DARK -> {
-                    float d = (float) (clock - darkStart);
-                    if (!soundClink && d >= 0.7f) { soundClink = true; Cine.play(mc, "clink", 0.9f, 1.0f); }
-                    if (d > GardenIntroTimeline.DARK_MAX_S) { System.err.println("[ZeroCheckpoint] El Jardin no estuvo listo a tiempo"); release(mc, GardenCinematicAckPayload.ABORTED); return; }
-                    boolean ready = arrived && d >= GardenIntroTimeline.DARK_MIN_S && mc.screen == null
-                        && mc.level.dimension().equals(GardenService.DIM) && chunksReady(mc) && echidnaReady(mc, d);
+                case WHITE -> {
+                    if (t > GardenEntryTimeline.WHITE_MAX_S) { System.err.println("[ZeroCheckpoint] El Jardin no estuvo listo a tiempo"); release(mc, GardenCinematicAckPayload.ABORTED); return; }
+                    boolean ready = arrived && t >= GardenEntryTimeline.WHITE_MIN_S && mc.screen == null
+                        && mc.level.dimension().equals(GardenService.DIM) && chunksReady(mc) && echidnaReady(mc, t);
                     readyTicks = ready ? readyTicks + 1 : 0;
-                    if (readyTicks >= 12) beginWake(mc);
+                    if (readyTicks >= 12) {
+                        try {
+                            mc.player.setYRot(finalYaw); mc.player.setXRot(finalPitch);
+                            mc.player.yRotO = finalYaw; mc.player.xRotO = finalPitch;       // no interpolation pop
+                        } catch (Throwable e) { System.err.println("[ZeroCheckpoint] rotacion de llegada: " + e); }
+                        next(Phase.OPEN);
+                    }
                 }
-                case WAKE -> { if (clock - wakeStart >= GardenIntroTimeline.WAKE_S) { phase = Phase.RISE; riseStart = clock; } }
-                case RISE -> {
-                    if (clock - riseStart >= GardenIntroTimeline.RISE_S) { phase = Phase.REVEAL; revealStart = clock; Cine.play(mc, "bloom", 0.8f, 1.0f); }
+                case OPEN -> {
+                    if (!sWind) { sWind = true; Cine.play(mc, "wind", 0.55f, 0.85f); }
+                    if (!sBloom && t >= 1.4f) { sBloom = true; Cine.play(mc, "bloom", 0.5f, 1.0f); }
+                    if (!sClink && t >= 4.2f) { sClink = true; Cine.play(mc, "clink", 0.7f, 1.0f); }
+                    if (t >= GardenEntryTimeline.OPEN_S) release(mc, GardenCinematicAckPayload.FINISHED);
                 }
-                case REVEAL -> { if (clock - revealStart >= GardenIntroTimeline.REVEAL_S) release(mc, GardenCinematicAckPayload.FINISHED); }
                 default -> { }
             }
         } catch (Throwable t) {
@@ -180,13 +203,27 @@ public final class GardenIntroClient implements ClientModInitializer {
         }
     }
 
-    private static void beginWake(Minecraft mc) {
-        try {
-            mc.player.setYRot(finalYaw); mc.player.setXRot(finalPitch);
-            mc.player.yRotO = finalYaw; mc.player.xRotO = finalPitch;       // no interpolation pop at the end
-        } catch (Throwable t) { System.err.println("[ZeroCheckpoint] rotacion de llegada: " + t); }
-        phase = Phase.WAKE; wakeStart = clock;
-        Cine.play(mc, "wind", 0.7f, 1.0f);
+    private static void sceneSounds(Minecraft mc, float t) {
+        if (!sBreath && t >= 0.3f) { sBreath = true; Cine.play(mc, "breath", 0.9f, 1.0f); }
+        float[] b = GardenEntryTimeline.BEATS;
+        if (beatIdx < b.length && t >= b[beatIdx]) {
+            Cine.play(mc, "heartbeat", 0.55f + 0.07f * beatIdx, 0.92f + 0.02f * beatIdx);
+            beatIdx++;
+        }
+        if (!sTone && t >= 5.5f) { sTone = true; Cine.play(mc, "tone", 0.9f, 1.0f); }
+    }
+
+    private static void sceneParticles(Minecraft mc, float t) {
+        double yr = Math.toRadians(frozenYaw);
+        double cx = feet.x - Math.sin(yr) * 0.22, cz = feet.z + Math.cos(yr) * 0.22, cy = feet.y + GardenEntryTimeline.chestUp(t);
+        float glow = GardenEntryTimeline.chestGlow(t);
+        if (glow > 0.02f) {
+            GardenFx.pendant(mc, cx, cy, cz, glow, false);
+            if (mc.level.getRandom().nextInt(2) == 0) GardenFx.inward(mc, cx, cy, cz, 1 + (int) (glow * 3f), 0.9);
+        }
+        if (GardenEntryTimeline.pulse(t) > 0.9f) GardenFx.pendant(mc, cx, cy, cz, 1f, true);
+        float col = GardenEntryTimeline.column(t);
+        if (col > 0.02f) GardenFx.column(mc, feet.x, feet.y, feet.z, 3.2, 1 + (int) (col * 4f));
     }
 
     /** The ground around the player (and so the sky and the table) is on the client, not a loading screen. */
@@ -198,8 +235,8 @@ public final class GardenIntroClient implements ClientModInitializer {
     }
 
     /** Echidna is known by the client (or, if she never shows, a grace period so a broken Garden cannot hold the player). */
-    private static boolean echidnaReady(Minecraft mc, float darkT) {
-        if (darkT > GardenIntroTimeline.DARK_MIN_S + 6f) return true;
+    private static boolean echidnaReady(Minecraft mc, float whiteT) {
+        if (whiteT > GardenEntryTimeline.WHITE_MIN_S + 6f) return true;
         Vec3 p = mc.player.position();
         return !mc.level.getEntitiesOfClass(EchidnaEntity.class, new AABB(p.x - 12, p.y - 6, p.z - 12, p.x + 12, p.y + 8, p.z + 12)).isEmpty();
     }
@@ -207,75 +244,42 @@ public final class GardenIntroClient implements ClientModInitializer {
     // ------------------------------------------------------------------ camera (CameraCinematicMixin)
     /** Fills {@code pos} (x,y,z) and {@code rot} (yaw,pitch); false = leave the camera alone. */
     public static boolean cameraPose(Minecraft mc, float partial, double[] pos, float[] rot) {
-        if (phase == Phase.IDLE || phase == Phase.DARK || phase == Phase.GLOW || mc.player == null) return false;
+        if ((phase != Phase.SCENE && phase != Phase.OPEN) || mc.player == null) return false;
         advance(mc);
-        GardenIntroTimeline.Pose o = new GardenIntroTimeline.Pose();
-        double eye = mc.player.getEyeHeight();
-        float yawB;
-        switch (phase) {
-            case FALL -> { yawB = frozenYaw; GardenIntroTimeline.fall((float) (clock - runStart), frozenYaw, frozenPitch, eye, o); }
-            case WAKE -> { yawB = finalYaw; GardenIntroTimeline.wake((float) (clock - wakeStart), finalYaw, eye, o); }
-            case RISE -> { yawB = finalYaw; GardenIntroTimeline.rise((float) (clock - riseStart), finalYaw, finalPitch, eye, o); }
-            case REVEAL -> {
-                Vec3 at = mc.player.getPosition(partial);
-                GardenIntroTimeline.crane(new double[] {at.x, at.y + eye, at.z}, table(), finalYaw, finalPitch,
-                    GardenIntroTimeline.revealWeight((float) (clock - revealStart)), 6.0, 4.5, 3.0, pos, rot);
-                return true;
-            }
-            default -> { return false; }
+        if (phase == Phase.OPEN) {                                                // seated, first person: the seat's own view plus the head lifting
+            float u = elapsed();
+            Vec3 eye = mc.player.getEyePosition(partial);
+            double yr = Math.toRadians(GardenEntryTimeline.SEAT_YAW), push = GardenEntryTimeline.openPush(u);
+            pos[0] = eye.x - Math.sin(yr) * push;
+            pos[1] = eye.y + GardenEntryTimeline.openDy(u);
+            pos[2] = eye.z + Math.cos(yr) * push;
+            rot[0] = finalYaw; rot[1] = finalPitch + GardenEntryTimeline.openPitch(u);
+            return true;
         }
-        Vec3 base = mc.player.getPosition(partial);
-        double yr = Math.toRadians(yawB);
-        pos[0] = base.x + Math.sin(yr) * o.back - Math.cos(yr) * o.side;
-        pos[2] = base.z - Math.cos(yr) * o.back - Math.sin(yr) * o.side;
-        pos[1] = Math.max(base.y + 0.22, base.y + eye + o.dy);            // never through the ground
-        rot[0] = o.yaw; rot[1] = o.pitch;
+        double[] cam = new double[3], tgt = new double[3];
+        GardenEntryTimeline.shot(elapsed(), cam, tgt);
+        double yr = Math.toRadians(frozenYaw), fx = -Math.sin(yr), fz = Math.cos(yr), rx = -Math.cos(yr), rz = -Math.sin(yr);
+        Vec3 want = new Vec3(feet.x + fx * cam[0] + rx * cam[1], feet.y + cam[2], feet.z + fz * cam[0] + rz * cam[1]);
+        Vec3 look = new Vec3(feet.x + fx * tgt[0] + rx * tgt[1], feet.y + tgt[2], feet.z + fz * tgt[0] + rz * tgt[1]);
+        Vec3 at = clipped(mc, new Vec3(feet.x, feet.y + 1.2, feet.z), want);
+        pos[0] = at.x; pos[1] = at.y; pos[2] = at.z;
+        rot[0] = ViewMath.yawTo(at.x, at.z, look.x, look.z);
+        rot[1] = ViewMath.pitchTo(at.x, at.y, at.z, look.x, look.y, look.z);
         return true;
     }
 
-    /** What the crane shots look at: the tea table under the parasol. */
-    static double[] table() { return new double[] {0.5, GardenPlan.SURFACE_Y + 2.2, 0.5 + GardenPlan.TABLE_DZ}; }
-
-    /** The world loses its colour and the dust stops in mid air: motes that drift, slow down and hang. */
-    private static void drawStillness(GuiGraphics g, int w, int h, float t) {
-        g.fill(0, 0, w, h, Cine.argb(0.42f * GardenIntroTimeline.smooth(t / 1.4f), 0x6E727C));
-        float travel = (1f - (float) Math.exp(-t * 2.2f)) * 0.5f;
-        for (int i = 0; i < 70; i++) {
-            float a = (i * 0.618034f) % 1f, b = (i * 0.414214f) % 1f;
-            int x = (int) ((a + (b - 0.5f) * 0.12f * travel) * w), y = (int) ((b - 0.10f * travel * (a + 0.3f)) * h);
-            int s = i % 9 == 0 ? 2 : 1;
-            g.fill(x, y, x + s, y + s, Cine.argb(0.75f * GardenIntroTimeline.smooth(t / 0.5f), 0xE6F0FF));
-        }
-    }
-
-    // ------------------------------------------------------------------ pendant (GLOW phase): drawn with plain fills, no textures
-    private static void diamond(GuiGraphics g, int cx, int cy, int r, int argb) {
-        for (int dy = -r; dy <= r; dy++) { int half = r - Math.abs(dy); g.fill(cx - half, cy + dy, cx + half + 1, cy + dy + 1, argb); }
-    }
-
-    private static void drawPendant(GuiGraphics g, int w, int h, float t) {
-        float k = GardenIntroTimeline.glow(t);
-        float rise = GardenIntroTimeline.smooth(t / 0.9f);
-        float sway = (float) Math.sin(t * 2.3) * 2.5f * (1f - k * 0.6f);
-        int cx = w / 2 + (int) sway, cy = (int) (h * (1.05f - 0.43f * rise)), r = Math.max(10, h / 14);
-        int top = Math.max(0, cy - r - h);
-        drawStillness(g, w, h, t);
-        for (int y = 0; y < cy - r; y++) {                                           // black cord: a V from the shoulders to the crystal
-            float u = (float) y / Math.max(1, cy - r);
-            int xo = (int) (w * 0.20f * (1f - u) + 3f * u);
-            g.fill(cx - xo - 1, y, cx - xo + 2, y + 1, 0xFF0B0B10);
-            g.fill(cx + xo - 1, y, cx + xo + 2, y + 1, 0xFF0B0B10);
-        }
-        for (int i = 6; i >= 1; i--) {                                                // halo: wider and fainter layers
-            int a = (int) (k * 70f / i);
-            diamond(g, cx, cy, r + (int) (i * r * 0.55f * (0.4f + k)), (a << 24) | 0x003C9BFF);
-        }
-        diamond(g, cx, cy, r, 0xFF1C4F9E);                                            // body
-        diamond(g, cx, cy, (int) (r * 0.78f), 0xFF2F7BE0);
-        for (int dy = -r; dy <= 0; dy++) { int half = r - Math.abs(dy); g.fill(cx - half + 2, cy + dy, cx, cy + dy + 1, 0x553C9BFF | ((int) (k * 90f) << 24)); }   // lit facet
-        int core = (int) (r * (0.25f + 0.55f * k));
-        diamond(g, cx, cy, core, ((int) (255f * Math.min(1f, 0.35f + k)) << 24) | 0x00DDF2FF);   // blinding core
-        if (k > 0.85f) g.fill(0, 0, w, h, ((int) ((k - 0.85f) / 0.15f * 0.55f * 255f) << 24) | 0x00BFE4FF);   // the light floods the screen
+    /** The wanted camera spot pulled back along the line from the player if a wall is in the way; it moves in quickly and out slowly, never jumps. */
+    private static Vec3 clipped(Minecraft mc, Vec3 from, Vec3 to) {
+        double frac = 1.0;
+        try {
+            var hit = mc.level.clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
+            if (hit.getType() != HitResult.Type.MISS) {
+                double len = Math.max(1e-6, to.subtract(from).length());
+                frac = Math.max(0.12, Math.min(1.0, hit.getLocation().subtract(from).length() / len - 0.25 / len));
+            }
+        } catch (Throwable t) { frac = 1.0; }
+        clipFrac = frac < clipFrac ? frac : clipFrac + (frac - clipFrac) * 0.08;
+        return from.add(to.subtract(from).scale(clipFrac));
     }
 
     // ------------------------------------------------------------------ overlay (GameRendererMemoryMixin)
@@ -284,27 +288,29 @@ public final class GardenIntroClient implements ClientModInitializer {
         try {
             advance(mc);
             int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
+            float diag = (float) Math.hypot(w, h);
             GuiGraphics g = new GuiGraphics(mc, state, 0, 0);
+            float t = elapsed();
             switch (phase) {
-                case GLOW -> drawPendant(g, w, h, (float) (clock - glowStart));
-                case FALL -> {
-                    float t = (float) (clock - runStart);
-                    float fl = GardenIntroTimeline.flash(t);
-                    int dim = (int) (0.35f * GardenIntroTimeline.smooth((t - 0.3f) / 1.1f) * 255f);
-                    if (dim > 0) g.fill(0, 0, w, h, dim << 24);
-                    SceneOverlay.vignette(g, w, h, GardenIntroTimeline.fallVignette(t));
-                    SceneOverlay.eyelids(g, w, h, GardenIntroTimeline.fallAperture(t));
-                    if (fl > 0.01f) g.fill(0, 0, w, h, ((int) (fl * 255f) << 24) | 0x00BFE4FF);
+                case SCENE -> {
+                    g.fill(0, 0, w, h, Cine.argb(GardenEntryTimeline.tint(t), 0x1C3A5E));
+                    float pulse = GardenEntryTimeline.pulse(t), glow = GardenEntryTimeline.chestGlow(t);
+                    if (pulse > 0.01f && glow > 0.05f) g.fill(0, 0, w, h, Cine.argb(0.10f * pulse * glow, 0x3C9BFF));
+                    SceneOverlay.vignette(g, w, h, GardenEntryTimeline.vignette(t) + 0.25f * pulse);
+                    float d = GardenEntryTimeline.disc(t);
+                    if (d > 0.01f) {
+                        SceneOverlay.glow(g, w, h, w / 2f, h * 0.55f, diag * d, 0xEAF4FF, 0.95f);
+                        float cover = ViewMath.smooth((d - 0.85f) / 0.2f);
+                        if (cover > 0f) g.fill(0, 0, w, h, Cine.argb(cover, 0xF2F8FF));
+                    }
                 }
-                case DARK -> g.fill(0, 0, w, h, 0xFF000000);
-                case WAKE -> {
-                    float k = (float) (clock - wakeStart);
-                    int haze = (int) (GardenIntroTimeline.wakeHaze(k) * 255f);
-                    if (haze > 0) g.fill(0, 0, w, h, (haze << 24) | 0x00E8F4FF);
-                    SceneOverlay.vignette(g, w, h, 0.6f);
-                    SceneOverlay.eyelids(g, w, h, GardenIntroTimeline.wakeAperture(k));
+                case WHITE -> g.fill(0, 0, w, h, 0xFFF2F8FF);
+                case OPEN -> {
+                    SceneOverlay.outsideDisc(g, w, h, w / 2f, h / 2f, diag * GardenEntryTimeline.hole(t), 0xF2F8FF, 1f);
+                    float hz = GardenEntryTimeline.haze(t);
+                    if (hz > 0.005f) g.fill(0, 0, w, h, Cine.argb(hz, 0xE8F4FF));
+                    SceneOverlay.vignette(g, w, h, GardenEntryTimeline.openVignette(t));
                 }
-                case RISE -> SceneOverlay.vignette(g, w, h, GardenIntroTimeline.riseVignette((float) (clock - riseStart)));
                 default -> { }
             }
         } catch (Throwable t) {
