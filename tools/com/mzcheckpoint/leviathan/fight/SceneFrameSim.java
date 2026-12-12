@@ -62,6 +62,7 @@ public final class SceneFrameSim {
             check("reveal", SceneBuilder.reveal(40, 70, 40, 1, 0, -dx * 60, 66, -dz * 60, yaw, hx, hy, hz, ex, ey, ez), yaw, dx, dz);
             for (int v = 0; v < 3; v++) check("eyeHit" + v, SceneBuilder.eyeHit(v, 0, 0, 0, ex, ey, ez, yaw, -dx * 50, -4, -dz * 50), yaw, dx, dz);
             check("wounded", SceneBuilder.wounded(yaw, ex, ey, ez, 0, 0, 0), yaw, dx, dz);
+            check("swallow", SceneBuilder.swallow(yaw, 0, 0, 0, fx * 45, 1, fz * 45), yaw, dx, dz);
             check("expulsion", SceneBuilder.expulsion(yaw, 0, 0, 0, fx * 10, -3, fz * 10, -dx * 40, 0, -dz * 40), yaw, dx, dz);
         }
         System.out.println(bad == 0 ? "OK " + n + " comprobaciones, 0 fallos" : "FALLO " + n + " comprobaciones, " + bad + " fallos");
