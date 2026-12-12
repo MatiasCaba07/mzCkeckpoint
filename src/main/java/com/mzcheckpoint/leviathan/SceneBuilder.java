@@ -40,6 +40,26 @@ public final class SceneBuilder {
         }
     }
 
+    /**
+     * Orbit around (cx, cy + lookY, cz): the camera moves on a circle (radius r0 -> r1, height h0 -> h1 above cy, angle a0 -> a1 in degrees measured from +x towards +z, eased), always looking at the centre.
+     * Built from linear segments of about 5 ticks, so the motion is a real arc with parallax, not a straight slide. Fade, shake and FOV ramp across the whole orbit.
+     */
+    private static void orbit(SceneScript s, boolean rel, double cx, double cy, double cz, double r0, double r1, double h0, double h1, double a0, double a1, double lookY, int dur,
+                              float shake0, float shake1, float fov0, float fov1, float fade0, float fade1) {
+        int n = Math.max(2, dur / 5), used = 0;
+        for (int i = 0; i < n; i++) {
+            double u0 = i / (double) n, u1 = (i + 1) / (double) n, e0 = SceneScript.smooth(u0), e1 = SceneScript.smooth(u1);
+            double ang0 = Math.toRadians(a0 + (a1 - a0) * e0), ang1 = Math.toRadians(a0 + (a1 - a0) * e1), ra = r0 + (r1 - r0) * e0, rb = r0 + (r1 - r0) * e1, ha = h0 + (h1 - h0) * e0, hb = h0 + (h1 - h0) * e1;
+            int d = i == n - 1 ? dur - used : dur / n; used += d;
+            Shot h = new Shot(d).linear().cam(cx + Math.cos(ang0) * ra, cy + ha, cz + Math.sin(ang0) * ra, cx + Math.cos(ang1) * rb, cy + hb, cz + Math.sin(ang1) * rb)
+                .look(cx, cy + lookY, cz, cx, cy + lookY, cz)
+                .shake((float) SceneScript.lerp(shake0, shake1, u0), (float) SceneScript.lerp(shake0, shake1, u1))
+                .fov((float) SceneScript.lerp(fov0, fov1, u0), (float) SceneScript.lerp(fov0, fov1, u1)).fade((float) SceneScript.lerp(fade0, fade1, u0), (float) SceneScript.lerp(fade0, fade1, u1));
+            if (rel) h.rel();
+            s.add(h);
+        }
+    }
+
     private static double fx(double yaw) { return -Math.sin(Math.toRadians(yaw)); }
     private static double fz(double yaw) { return Math.cos(Math.toRadians(yaw)); }
 
@@ -76,7 +96,10 @@ public final class SceneBuilder {
     public static SceneScript withdraw(double wx, double wy, double wz, double px, double py, double pz) {
         double dx = wx - px, dz = wz - pz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
         SceneScript s = new SceneScript();
-        s.add(new Shot(80).rel().cam(-dx * 60 - dz * 25, 10, -dz * 60 + dx * 25, -dx * 74 - dz * 30, 16, -dz * 74 + dx * 30).look(0, 0, 0, 0, 3, 0).shake(0.05F, 0.22F).fade(0F, 0.35F));
+        double ab = Math.toDegrees(Math.atan2(-dz, -dx));                                                                                 // angle of the point behind the whale (its heading is dx,dz)
+        orbit(s, true, 0, 0, 0, 64, 54, 9, 20, ab + 20, ab + 85, 3, 50, 0.05F, 0.14F, 1.0F, 0.85F, 0F, 0F);                                  // it turns away: a slow arc around it
+        double qx = px - wx, qy = py - wy, qz = pz - wz, ql = Math.max(1.0E-3, Math.hypot(qx, qz)), qk = Math.max(1.0, 50.0 / ql);            // the player's own point of view (at least 50 blocks from the whale: never inside it)
+        s.add(new Shot(30).rel().cam(qx * qk, qy + 1.7, qz * qk, qx * qk, qy + 1.8, qz * qk).look(0, 6, 0, dx * 4, 9, dz * 4).shake(0.14F, 0.26F).fov(0.8F, 0.55F).fade(0F, 0.35F).roll(-2F, 3F));   // CUT: from the player, the whale shrinks into the mist
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
@@ -89,9 +112,12 @@ public final class SceneBuilder {
         SceneScript s = new SceneScript();
         s.add(new Shot(60).cam(cx - cdx * 34 - cdz * 14, cy + 9, cz - cdz * 34 + cdx * 14, cx - cdx * 20 - cdz * 18, cy + 11, cz - cdz * 20 + cdx * 18).look(cx, cy, cz, cx + cdx * 40, cy + 2, cz + cdz * 40).shake(0.06F));
         s.add(new Shot(40).cam(0, 0, 0, px - wfx * 2, py - 0.3, pz - wfz * 2).cont().look(cx + cdx * 40, cy + 2, cz + cdz * 40, px, py + 90, pz).shake(0.12F));              // to the sky
-        s.add(new Shot(55).rel().cam(0, 0, 0, wrx * 70 - wfx * 30, 6, wrz * 70 - wfz * 30).cont().look(px, py + 90, pz, 0, 0, 0).shake(0.1F));                              // the original above the fog
-        s.add(new Shot(65).rel().cam(0, 0, 0, hx + wfx * 30 + wrx * 16, hy + 8, hz + wfz * 30 + wrz * 16).cont().look(0, 0, 0, hx, hy, hz).shake(0.07F));                  // closing on the head
-        s.add(new Shot(40).rel().cam(0, 0, 0, ex + wfx * 14 + wrx * 10, ey + 3, ez + wfz * 14 + wrz * 10).cont().look(0, 0, 0, ex, ey, ez).shake(0.05F));                   // the eye
+        double ar = Math.toDegrees(Math.atan2(wrz, wrx));                                                                                  // angle of the whale's right side
+        orbit(s, true, 0, 0, 0, 74, 60, 7, 17, ar - 50, ar + 20, 4, 55, 0.1F, 0.16F, 1.0F, 0.9F, 0F, 0F);                                     // the original above the fog: a long arc around the whole body
+        s.add(new Shot(35).rel().cam(hx + wfx * 46 + wrx * 30, hy + 2, hz + wfz * 46 + wrz * 30, hx + wfx * 36 + wrx * 22, hy + 4, hz + wfz * 36 + wrz * 22).look(0, 0, 0, hx, hy, hz).linear().shake(0.07F, 0.12F).fov(1F, 0.75F));       // closing on the head
+        s.add(new Shot(30).rel().cam(hx + wfx * 34 - wrx * 28, hy + 6, hz + wfz * 34 - wrz * 28, hx + wfx * 30 - wrx * 24, hy + 7, hz + wfz * 30 - wrz * 24).look(hx, hy, hz, hx, hy, hz).linear().shake(0.1F, 0.18F).fov(0.7F, 0.62F).roll(-3F, 2F));   // CUT: the other side of the head
+        s.add(new Shot(24).rel().cam(ex + wfx * 14 + wrx * 10, ey + 3, ez + wfz * 14 + wrz * 10, ex + wfx * 10 + wrx * 8, ey + 2, ez + wfz * 10 + wrz * 8).look(ex, ey, ez, ex, ey, ez).linear().shake(0.04F, 0.08F).fov(0.6F, 0.42F));          // CUT: the eye in macro
+        s.add(new Shot(16).rel().cam(ex + wfx * 10 + wrx * 8, ey + 2, ez + wfz * 10 + wrz * 8, ex + wfx * 44 + wrx * 30, ey + 12, ez + wfz * 44 + wrz * 30).look(ex, ey, ez, hx, hy, hz).shake(0.12F).fov(0.5F, 1.0F));                       // it pulls back: the whale knows it is being watched
         return s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
     }
 
@@ -106,7 +132,8 @@ public final class SceneBuilder {
         SceneScript s = new SceneScript();
         s.add(new Shot(30).cam(px - dx * 3 + sx * 1.6, py + 1.0, pz - dz * 3 + sz * 1.6, px - dx * 4 + sx * 2.4, py + 1.4, pz - dz * 4 + sz * 2.4).look(ex, ey, ez, ex, ey, ez).shake(0.1F));            // attacker in the foreground, eye in the distance
         s.add(new Shot(dB).cam(0, 0, 0, ex - dx * 14 + sx * 8, ey + 2.0, ez - dz * 14 + sz * 8).cont().look(0, 0, 0, ex, ey, ez).shake(0.1F, 0.4F).fov(1F, 0.7F));                                                // impact close-up
-        s.add(new Shot(34).rel().cam(0, 0, 0, ex - dx * 17 + sx * 13 - wx, ey + 4.0 - wy, ez - dz * 17 + sz * 13 - wz).cont().look(ox, oy, oz, ox, oy - 2, oz).shake(variant == 1 ? 0.7F : 0.5F).flash(0.85F, 0F).fov(0.8F, 1F).roll(8F, 0F));   // reaction, the wound (the camera only drifts on its own side: it never crosses the head)
+        s.add(new Shot(18).rel().cam(0, 0, 0, ex - dx * 17 + sx * 13 - wx, ey + 4.0 - wy, ez - dz * 17 + sz * 13 - wz).cont().look(ox, oy, oz, ox, oy - 2, oz).shake(variant == 1 ? 0.7F : 0.5F).flash(0.85F, 0F).fov(0.8F, 0.65F).roll(8F, 0F));   // reaction, the wound (the camera only drifts on its own side: it never crosses the head)
+        s.add(new Shot(16).rel().cam(ex - dx * 17 + sx * 13 - wx, ey + 4.0 - wy, ez - dz * 17 + sz * 13 - wz, ex - dx * 34 + sx * 26 - wx, ey + 10.0 - wy, ez - dz * 34 + sz * 26 - wz).look(ox, oy - 2, oz, ox, oy - 2, oz).shake(0.45F, 0.25F).fov(0.65F, 1.1F).roll(0F, -4F));   // it recoils: the camera lifts and pulls back
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
@@ -115,8 +142,11 @@ public final class SceneBuilder {
     public static SceneScript wounded(double wyaw, double ex, double ey, double ez, double wx, double wy, double wz) {
         double wfx = fx(wyaw), wfz = fz(wyaw), wrx = -wfz, wrz = wfx, ox = ex - wx, oy = ey - wy, oz = ez - wz;
         SceneScript s = new SceneScript();
-        s.add(new Shot(50).rel().cam(ox + wfx * 20 + wrx * 12, oy + 4, oz + wfz * 20 + wrz * 12, ox + wfx * 16 + wrx * 10, oy + 3, oz + wfz * 16 + wrz * 10).look(ox, oy, oz, ox, oy, oz).shake(0.35F).flash(0.55F, 0F).roll(10F, 0F));
-        s.add(new Shot(60).rel().cam(0, 0, 0, wrx * 85 - wfx * 20, 14, wrz * 85 - wfz * 20).cont().look(ox, oy, oz, 0, 0, 0).shake(0.15F));
+        s.add(new Shot(20).rel().cam(ox + wfx * 20 + wrx * 12, oy + 4, oz + wfz * 20 + wrz * 12, ox + wfx * 16 + wrx * 10, oy + 3, oz + wfz * 16 + wrz * 10).look(ox, oy, oz, ox, oy, oz).linear().shake(0.4F).flash(0.55F, 0F).roll(10F, 0F).fov(0.7F, 0.55F));      // the wound, in close-up
+        s.add(new Shot(16).rel().cam(ox + wfx * 26 - wrx * 20, oy + 6, oz + wfz * 26 - wrz * 20, ox + wfx * 22 - wrx * 17, oy + 5, oz + wfz * 22 - wrz * 17).look(ox, oy, oz, ox, oy, oz).linear().shake(0.5F, 0.35F).fov(0.75F, 0.65F).roll(-6F, 0F));   // CUT: the head whips to the other side
+        s.add(new Shot(14).rel().cam(ox + wfx * 24 + wrx * 30, oy - 2, oz + wfz * 24 + wrz * 30, ox + wfx * 30 + wrx * 40, oy + 8, oz + wfz * 30 + wrz * 40).look(ox, oy + 2, oz, ox, oy + 2, oz).shake(0.3F).fov(0.9F, 1.15F));       // CUT: it rears up
+        double ar = Math.toDegrees(Math.atan2(wrz, wrx));
+        orbit(s, true, 0, 0, 0, 88, 70, 12, 28, ar - 10, ar + 110, 2, 60, 0.2F, 0.12F, 1.0F, 0.9F, 0F, 0F);                                  // writhing, seen from all around
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
@@ -141,7 +171,8 @@ public final class SceneBuilder {
         double sx = -dz, sz = dx;
         SceneScript s = new SceneScript();
         s.add(new Shot(25).rel().cam(ox + wfx * 22 + wrx * 12, oy + 3, oz + wfz * 22 + wrz * 12, ox + wfx * 20 + wrx * 11, oy + 3, oz + wfz * 20 + wrz * 11).look(ox, oy, oz, ox, oy, oz).fade(1F, 0F).shake(0.5F));
-        s.add(new Shot(30).rel().cam(0, 0, 0, ox + wfx * 34 + wrx * 22, oy + 8, oz + wfz * 34 + wrz * 22).cont().look(ox, oy, oz, ox + wfx * 6, oy - 4, oz + wfz * 6).shake(0.3F));
+        s.add(new Shot(14).rel().cam(0, 0, 0, ox + wfx * 34 + wrx * 22, oy + 8, oz + wfz * 34 + wrz * 22).cont().look(ox, oy, oz, ox + wfx * 6, oy - 4, oz + wfz * 6).shake(0.3F, 0.45F).fov(1F, 0.8F));
+        s.add(new Shot(16).rel().cam(ox + wfx * 40 - wrx * 24, oy + 3, oz + wfz * 40 - wrz * 24, ox + wfx * 46 - wrx * 30, oy + 9, oz + wfz * 46 - wrz * 30).look(ox + wfx * 12, oy - 6, oz + wfz * 12, ox + wfx * 30, oy - 14, oz + wfz * 30).linear().shake(0.35F).fov(0.8F, 1.15F).roll(5F, -3F));   // CUT: the throw, seen from the side
         s.add(new Shot(55).cam(lx + sx * 16 - dx * 6, ly + 4, lz + sz * 16 - dz * 6, lx + sx * 11 - dx * 4, ly + 3, lz + sz * 11 - dz * 4).look(lx, ly + 45, lz, lx, ly + 3, lz).shake(0.1F));
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;

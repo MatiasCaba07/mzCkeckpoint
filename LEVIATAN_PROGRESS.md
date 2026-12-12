@@ -281,3 +281,9 @@ Ver CAMBIOS.md. Pendiente/limitaciones: la sombra son particulas de humo (no una
 - Hoja de contacto revisada a ojo (no en el juego).
 - CI: el job `build` está en rojo por `RbdSim` (prueba de Return by Death de otra sesión, 1 fallo, aparece desde que entraron los commits `d348db7`/`d358dda`), así que Gradle nunca llegaba a ejecutarse. Se añadió el workflow temporal `compile-check` que solo ejecuta `./gradlew compileJava`; con él **compiló** el commit 3d78041 (incluye fase 4, rayo visible, golpe por proximidad y acecho).
 - Aparición (montaje): el plano ancho final se reemplaza por dos cortes — ballena en plano bajo y ancho (22 ticks, FOV 1,12→0,95) y paso de la cabeza visto de costado (18 ticks, FOV 0,72→0,6, temblor creciente). Nueva prueba `fight/SceneFrameSim` (486 comprobaciones, 6 direcciones de vuelo): ninguna cámara relativa a la ballena queda dentro de su cuerpo, a más de 110 bloques ni mirando a más de 60. **Encontró un error real** (la cámara de la cabeza quedaba dentro del cuerpo en 2 de 6 direcciones) y se corrigió antes de subir. Comprueba que el plano no está roto, no que se vea bien.
+
+## Montaje cinematografico: retirada, revelacion, golpe al ojo, herida, expulsion
+- Nuevo helper `orbit(...)` en `SceneBuilder`: camara en arco (segmentos de ~5 ticks, angulo suavizado) alrededor de la ballena, con fundido/temblor/FOV progresivos.
+- `withdraw`: arco detras de la ballena + corte al punto de vista del jugador. `reveal`: arco largo, dos cortes a la cabeza, macro del ojo y retroceso. `eyeHit`: reaccion partida en dos planos (retroceso). `wounded`: 3 cortes rapidos + orbita. `expulsion`: lanzamiento visto de costado.
+- Duraciones totales sin cambios (fronteras con eventos del servidor intactas). `SceneFrameSim` ahora cubre estas escenas (5454 comprobaciones, 0 fallos: camara fuera del cuerpo en 6 direcciones).
+- NO verificado en el juego: solo calculo puro. Pendiente: swallow, interior, valvulas, nucleo, arbol.
