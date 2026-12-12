@@ -1176,5 +1176,29 @@
         "stream": false
       }
     ]
+  },
+  "witch.shadow_step": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:witch/shadow_step",
+        "stream": false
+      }
+    ]
+  },
+  "witch.shadow_gone": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:witch/shadow_gone",
+        "stream": false
+      }
+    ]
+  },
+  "witch.shadow_hush": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:witch/shadow_hush",
+        "stream": false
+      }
+    ]
   }
 }

@@ -93,6 +93,44 @@ def heartbeat():
     return norm(y, 0.8)
 
 
+def one_shot(d):
+    n = int(SR * d)
+    return n, np.arange(n) / SR
+
+
+def lp(x, fc, order=2): return signal.sosfilt(signal.butter(order, fc, "low", fs=SR, output="sos"), x)
+def bp(x, lo, hi, order=2): return signal.sosfilt(signal.butter(order, [lo, hi], "band", fs=SR, output="sos"), x)
+
+
+def shadow_step():
+    """Soft muffled footfall of the silhouette (played along its path so the direction follows it): thud + dry cloth/air."""
+    n, tt = one_shot(0.38)
+    thud = np.sin(2 * np.pi * np.cumsum(70 * (1 + 0.8 * np.exp(-tt / 0.03))) / SR) * np.exp(-tt / 0.07)
+    air = bp(rng.standard_normal(n), 300, 1400) * np.exp(-tt / 0.11) * 0.35
+    y = lp(thud + air, 900)
+    y *= np.minimum(1, tt / 0.004) * np.minimum(1, (0.38 - tt) / 0.05)
+    return norm(y, 0.7)
+
+
+def shadow_gone():
+    """The presence ceases: a low swallowed boom with a short sub-bass tail (no melody)."""
+    n, tt = one_shot(1.6)
+    boom = np.sin(2 * np.pi * np.cumsum(46 * (1 + 1.4 * np.exp(-tt / 0.18))) / SR) * np.exp(-tt / 0.45)
+    hiss = lp(rng.standard_normal(n), 500) * np.exp(-tt / 0.25) * 0.3
+    y = (boom + hiss) * np.minimum(1, tt / 0.006) * np.minimum(1, (1.6 - tt) / 0.3)
+    return norm(lp(y, 400), 0.8)
+
+
+def shadow_hush():
+    """Air drawn in (an exhaled breath reversed and darkened): the world 'holds its breath' before a presence."""
+    n, tt = one_shot(2.4)
+    sweep = np.linspace(2200, 260, n)
+    ph = np.cumsum(2 * np.pi * sweep / SR)
+    x = bp(rng.standard_normal(n), 250, 2600) * (0.55 + 0.45 * np.sin(ph * 0.002))
+    env = np.sin(np.pi * np.clip(tt / 2.4, 0, 1)) ** 2.2
+    return norm(lp(x * env, 1800), 0.55)
+
+
 def save(name, x, q=4):
     os.makedirs(OUT, exist_ok=True)
     raw = (np.clip(x, -1, 1) * 32767).astype("<i2").tobytes()
@@ -104,3 +142,6 @@ if __name__ == "__main__":
     save("presence_low.ogg", low())
     save("presence_high.ogg", choir())
     save("heartbeat.ogg", heartbeat())
+    save("shadow_step.ogg", shadow_step())
+    save("shadow_gone.ogg", shadow_gone())
+    save("shadow_hush.ogg", shadow_hush())

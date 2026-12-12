@@ -18,6 +18,11 @@ import com.mzcheckpoint.mabeast.MabeastSounds;
 import com.mzcheckpoint.mabeast.PackHunt;
 import com.mzcheckpoint.memory.MemoryBook;
 import com.mzcheckpoint.memory.MemoryService;
+import com.mzcheckpoint.witch.ShadowFigure;
+import com.mzcheckpoint.witch.WitchEntities;
+import com.mzcheckpoint.witch.WitchSounds;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.util.Mth;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -83,7 +88,7 @@ public final class WorldEventService {
                     ServerPlayer p = ctx.getSource().getPlayerOrException();
                     Kind k;
                     try { k = Kind.valueOf(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "tipo").toUpperCase()); }
-                    catch (IllegalArgumentException e) { ctx.getSource().sendFailure(Component.literal("Tipos: omen_howl, watcher, stalking_pack")); return 0; }
+                    catch (IllegalArgumentException e) { ctx.getSource().sendFailure(Component.literal("Tipos: omen_howl, watcher, stalking_pack, shadow_crossing, distant_silhouette, vanishing_presence")); return 0; }
                     execute(p, k, now(), false);
                     return 1;
                 })))
@@ -162,9 +167,47 @@ public final class WorldEventService {
             case STALKING_PACK -> {
                 if (PackHunt.spawnStalkingPack(lv, p, 1 + rng.nextInt(2)) == 0) return;
             }
+            case SHADOW_CROSSING, DISTANT_SILHOUETTE, VANISHING_PRESENCE -> { if (!spawnShadow(lv, p, k)) return; }
         }
         book.record(p.getUUID(), k, now);
         log((natural ? "" : "(manual) ") + p.getName().getString() + ": " + k);
+    }
+
+    /** One shadow per player at a time. Geometry relative to the player's look direction; the figure drives itself (ShadowFigure). */
+    private static boolean spawnShadow(ServerLevel lv, ServerPlayer p, Kind k) {
+        if (!lv.getEntitiesOfClass(ShadowFigure.class, p.getBoundingBox().inflate(160.0), f -> f.ownerId() == p.getId()).isEmpty()) return false;
+        double yaw = Math.toRadians(p.getYRot());
+        double lx = -Math.sin(yaw), lz = Math.cos(yaw);                       // horizontal look direction
+        double x, z, dx = 0, dz = 0; int life; ShadowFigure.Mode mode;
+        switch (k) {
+            case SHADOW_CROSSING -> {
+                double sign = rng.nextBoolean() ? 1 : -1, cx = p.getX() + lx * 38, cz = p.getZ() + lz * 38;
+                x = cx - (-lz) * 15 * sign; z = cz - lx * 15 * sign;           // start 15 blocks to one side of the point 38 ahead
+                dx = (-lz) * sign * ShadowFigure.RUN_SPEED; dz = lx * sign * ShadowFigure.RUN_SPEED;
+                life = 82; mode = ShadowFigure.Mode.CROSSING;
+            }
+            case DISTANT_SILHOUETTE -> {
+                double a = yaw + Math.toRadians(rng.nextInt(120) - 60), d = 55 + rng.nextInt(20);
+                x = p.getX() - Math.sin(a) * d; z = p.getZ() + Math.cos(a) * d;
+                life = 500; mode = ShadowFigure.Mode.SILHOUETTE;
+            }
+            default -> {
+                double a = yaw + Math.toRadians((110 + rng.nextInt(70)) * (rng.nextBoolean() ? 1 : -1)), d = 20 + rng.nextInt(7);
+                x = p.getX() - Math.sin(a) * d; z = p.getZ() + Math.cos(a) * d;
+                life = 900; mode = ShadowFigure.Mode.VANISHING;
+            }
+        }
+        BlockPos bp = BlockPos.containing(x, 64, z);
+        if (!lv.hasChunkAt(bp)) return false;
+        int y = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
+        if (Math.abs(y - p.getY()) > 12) return false;
+        ShadowFigure f = new ShadowFigure(WitchEntities.SHADOW_FIGURE, lv);
+        f.setPos(x, y, z);
+        f.start(p, mode, dx, dz, life);
+        if (!lv.addFreshEntity(f)) return false;
+        if (k == Kind.VANISHING_PRESENCE && ServerPlayNetworking.canSend(p, com.mzcheckpoint.witch.PresencePayload.TYPE))   // the world holds its breath first
+            lv.playSound(null, p.getX(), p.getY(), p.getZ(), WitchSounds.SHADOW_HUSH, SoundSource.AMBIENT, 0.6F, 1.0F);
+        return true;
     }
 
     private static void howl(ServerLevel lv, double x, double y, double z, float pitch) {

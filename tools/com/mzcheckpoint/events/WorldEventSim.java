@@ -44,6 +44,25 @@ public final class WorldEventSim {
         check(q.decide(UUID.randomUUID(), ctx(4, true, true, false, false, 20F), x + 5_000, ALWAYS) != null, "el presupuesto es por jugador");
         check(q.decide(p, ctx(4, true, true, false, false, 20F), t + 30_000 + WorldEventBook.BUDGET_WINDOW + 1, ALWAYS) != null, "el presupuesto se recupera");
 
+        // apariciones de sombra (los sucesos anteriores se registran hace 10 000 ticks: separacion cumplida, enfriamientos vigentes)
+        Ctx c2 = ctx(2, true, false, false, false, 20F), c3 = ctx(3, false, false, false, false, 20F), c3n = ctx(3, true, false, false, false, 20F), c4 = ctx(4, false, false, false, false, 20F), c4n = ctx(4, true, false, false, false, 20F);
+        WorldEventBook sh = new WorldEventBook(); sh.record(p, Kind.OMEN_HOWL, t - 10_000); sh.record(p, Kind.WATCHER, t - 10_000);
+        check(sh.decide(p, c2, t, ALWAYS) == null, "sin olor 3 no hay sombras");
+        check(sh.decide(p, c3, t, ALWAYS) == Kind.SHADOW_CROSSING, "olor 3: sombra que cruza");
+        check(sh.decide(p, c3, t, NEVER) == null, "sin azar no sale");
+        WorldEventBook sh2 = new WorldEventBook(); sh2.record(p, Kind.OMEN_HOWL, t - 10_000); sh2.record(p, Kind.WATCHER, t - 10_000); sh2.record(p, Kind.SHADOW_CROSSING, t - 10_000);
+        check(sh2.decide(p, c3, t, ALWAYS) == Kind.DISTANT_SILHOUETTE, "con el cruce en enfriamiento: silueta lejana");
+        check(sh2.decide(p, c4, t, ALWAYS) == Kind.DISTANT_SILHOUETTE, "de dia la presencia que desaparece no sale");
+        WorldEventBook sh3 = new WorldEventBook(); for (Kind k : new Kind[] {Kind.SHADOW_CROSSING, Kind.DISTANT_SILHOUETTE}) sh3.record(p, k, t - 10_000);
+        Ctx c4nCalm = ctx(4, true, false, false, true, 20F), c3nCalm = ctx(3, true, false, false, true, 20F);   // calma: el presagio no compite
+        check(sh3.decide(p, c4nCalm, t, ALWAYS) == Kind.VANISHING_PRESENCE, "olor 4 de noche: presencia que desaparece");
+        check(sh3.decide(p, c3nCalm, t, ALWAYS) == null, "con olor 3 no");
+        check(WorldEventBook.Kind.VANISHING_PRESENCE.cooldown > Kind.DISTANT_SILHOUETTE.cooldown && Kind.DISTANT_SILHOUETTE.cooldown > Kind.SHADOW_CROSSING.cooldown, "cuanto mas raro, mas enfriamiento");
+        WorldEventBook sh4 = new WorldEventBook(); sh4.record(p, Kind.SHADOW_CROSSING, t - 1_000);
+        check(sh4.decide(p, c4n, t, ALWAYS) == null, "un solo suceso a la vez");
+        WorldEventBook sh5 = new WorldEventBook(); sh5.record(p, Kind.OMEN_HOWL, t - 10_000); sh5.record(p, Kind.WATCHER, t - 10_000);
+        check(sh5.decide(p, ctx(3, false, false, true, false, 20F), t, ALWAYS) == null && sh5.decide(p, ctx(3, false, false, false, true, 20F), t, ALWAYS) == Kind.SHADOW_CROSSING, "sombras: no con hostiles; la calma de lobos no las afecta");
+
         // escalada
         WorldEventBook e = new WorldEventBook();
         check(e.escalates(p, ctx(3, true, true, false, false, 20F), t, ALWAYS), "con olor 3 en bosque la manada puede seguir al presagio");

@@ -85,6 +85,8 @@ public final class WitchClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(ShadowFigureModel.LAYER, ShadowFigureModel::createLayer);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.mzcheckpoint.witch.WitchEntities.SHADOW_FIGURE, ShadowFigureRenderer::new);
         loadConfig();
         ClientPlayNetworking.registerGlobalReceiver(ScentPayload.TYPE, (p, ctx) -> ctx.client().execute(() -> {
             total = p.total(); fresh = p.fresh(); shielded = p.shielded(); known = true; sinceUpdate = 0;

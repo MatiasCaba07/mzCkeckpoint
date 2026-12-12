@@ -38,7 +38,7 @@ public final class Rewind {
     static final int MAX_ENTITIES = 3000;
     static final int MAX_ITEMS = 10000;
     private static final Set<String> PROTECTED = Set.of(
-            "villager", "wandering_trader", "armor_stand", "ender_dragon", "wither", "warden", "elder_guardian");
+            "villager", "wandering_trader", "armor_stand", "ender_dragon", "wither", "warden", "elder_guardian", "shadow_figure");
     private static final EquipmentSlot[] SLOTS = EquipmentSlot.values();
 
     static final class MobSnap {

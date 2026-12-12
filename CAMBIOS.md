@@ -912,3 +912,6 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Aclarado de arboles en el borde (`RegionFilter`, `TREES=8`): en columnas sin construccion a menos de 8 del borde del contenido se quitan hojas/troncos por celdas de 7x7 (mas cuanto mas cerca del borde); `col.gz` guarda en `depth` el bit 256 = "sin construccion a 2 columnas". Render de CI (capital real, bordes este/oeste): el bosque denso de la plantilla ya no termina en una pared; sigue habiendo un borde reconocible donde acaba el contenido de las piezas.
 - `smoke_vista.py` apunta al punto mas extremo del contenido real (`w/e/n/s`); `snow_forest` esta en el techo del Nether, no se puede renderizar con esta vista (solo lee la region del Overworld).
 - Renders de CI hechos de: Gran Arbol, Santuario, capital real (este/oeste/sur), Mathers, templo de Petelgeuse, puerto, ciudad del lago, Augria (capital, torre). Sin comprobar en el juego.
+
+## Rework M2 ampliado (2026-12-12)
+`ShadowFigure` (silueta de sombra solo visible para su dueno), `WitchEntities`, modelo/render cliente, 3 sonidos nuevos (`sounds.json` +3 entradas), 3 tipos en `WorldEventBook`/`WorldEventService`, `Rewind` ignora `shadow_figure`. `WorldEventSim` 39 OK. Ver `MANIFESTACIONES_M2.md`.

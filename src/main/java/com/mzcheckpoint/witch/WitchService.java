@@ -78,6 +78,7 @@ public final class WitchService implements ModInitializer {
     @Override
     public void onInitialize() {
         WitchSounds.init();
+        WitchEntities.init();
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(ScentPayload.TYPE, ScentPayload.CODEC);
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(PresencePayload.TYPE, PresencePayload.CODEC);
         ServerLifecycleEvents.SERVER_STARTING.register(s -> clear());

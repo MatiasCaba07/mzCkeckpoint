@@ -25,7 +25,13 @@ public final class WorldEventBook {
         /** A Black-Winged Rat perches far away and watches. */
         WATCHER(36_000L),
         /** A small Wolgarm pack with a leader appears out of sight and follows the scent (never spawned on top of anyone). */
-        STALKING_PACK(48_000L);
+        STALKING_PACK(48_000L),
+        /** A shadow silhouette runs across the field of view, far away, and vanishes. Only the player sees it. Scent level 3+. */
+        SHADOW_CROSSING(30_000L),
+        /** A silhouette stands very far away, turned toward the player, and vanishes if looked at. Scent level 3+. */
+        DISTANT_SILHOUETTE(54_000L),
+        /** A presence out of view that is gone the instant it is looked at. Scent level 4, at night, very rare. */
+        VANISHING_PRESENCE(120_000L);
         public final long cooldown;
         Kind(long cooldown) { this.cooldown = cooldown; }
     }
@@ -57,6 +63,12 @@ public final class WorldEventBook {
         double nightK = c.night() ? 2.0 : 1.0, lvK = c.scentLevel() >= 3 ? 1.6 : 1.0;
         if (!c.calm() && ready(h, Kind.OMEN_HOWL, now) && rng.nextDouble() < 0.008 * nightK * lvK) return Kind.OMEN_HOWL;
         if (c.forest() && ready(h, Kind.WATCHER, now) && rng.nextDouble() < 0.003 * lvK) return Kind.WATCHER;
+        // apparitions of the Witch's shadow (not tied to the forest or to the calm: they are about the scent, not about the wolves)
+        if (c.scentLevel() >= 3) {
+            if (ready(h, Kind.SHADOW_CROSSING, now) && rng.nextDouble() < 0.004 * (c.night() ? 1.5 : 1.0)) return Kind.SHADOW_CROSSING;
+            if (ready(h, Kind.DISTANT_SILHOUETTE, now) && rng.nextDouble() < 0.002 * (c.night() ? 1.5 : 1.0)) return Kind.DISTANT_SILHOUETTE;
+        }
+        if (c.scentLevel() >= 4 && c.night() && ready(h, Kind.VANISHING_PRESENCE, now) && rng.nextDouble() < 0.0015) return Kind.VANISHING_PRESENCE;
         return null;
     }
 
