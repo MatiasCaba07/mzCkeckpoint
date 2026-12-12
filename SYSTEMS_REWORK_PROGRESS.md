@@ -95,3 +95,6 @@ Se hizo a pedido del usuario.
 
 ## M2 (apariciones) — hecho como retirada de lo no canon
 Director ambiental apagado por defecto (`ambientManifestations`), ver `MANIFESTACIONES_M2.md`. El tabú (mano negra) sigue esperando aprobación.
+
+## Criterio de diseño (aclarado por el usuario, 2026-12-12)
+Respetar el canon, pero **se aceptan y se buscan mecánicas propias que hagan el juego más vivo y más parecido a Re:Zero**, marcadas como adaptación (nunca presentadas como oficiales). Lo que se descarta no es lo "no canon" sino lo que suena a terror genérico y no a Re:Zero. Consecuencia: M2 se amplía con más tipos de manifestación propios (sombra que cruza, silueta lejana, presencia que desaparece al mirarla, alteración momentánea del sonido) y el ecosistema/eventos pueden crecer con adaptaciones coherentes.
