@@ -23,6 +23,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -65,6 +67,7 @@ public final class TeaCeremony implements ModInitializer {
     @Override
     public void onInitialize() {
         EchidnaVoice.init();
+        PayloadTypeRegistry.playS2C().register(SubtitlePayload.TYPE, SubtitlePayload.CODEC);
         EchidnaPrep.onArrive = (p, visits, stage) -> startFor(p);
         ServerLifecycleEvents.SERVER_STARTED.register(s -> { active = null; lastSweep = 0; });
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> active = null);
@@ -72,8 +75,19 @@ public final class TeaCeremony implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((d, reg, env) -> d.register(Commands.literal("zerotea")
             .then(Commands.literal("pick").then(Commands.argument("id", StringArgumentType.word()).executes(ctx -> {
                 ServerPlayer p = ctx.getSource().getPlayerOrException();
-                return active != null && active.id.equals(p.getUUID()) && active.script.choose(StringArgumentType.getString(ctx, "id")) ? 1 : 0;
+                if (active == null || !active.id.equals(p.getUUID())) return 0;
+                String pick = StringArgumentType.getString(ctx, "id"), label = active.script.labelOf(pick);
+                int pause = label == null ? 0 : Math.max(30, Math.min(90, 24 + (int) (label.length() * 1.6)));
+                if (!active.script.choose(pick, pause)) return 0;
+                subtitle(p, 1, p.getName().getString(), label, pause);          // what the player says is shown first; her answer waits for it
+                return 1;
             })))));
+    }
+
+    /** A subtitle line for this player (clients without the mod simply do not get it: the chat has the same text). */
+    static void subtitle(ServerPlayer p, int who, String speaker, String text, int ticks) {
+        try { if (ServerPlayNetworking.canSend(p, SubtitlePayload.TYPE)) ServerPlayNetworking.send(p, new SubtitlePayload(who, speaker, text, ticks)); }
+        catch (Throwable t) { System.out.println("[mzcheckpoint] subtitulo: " + t); }
     }
 
     // ------------------------------------------------------------------ entry points
@@ -226,6 +240,7 @@ public final class TeaCeremony implements ModInitializer {
             if (b.text() == null) return;
             if (b.voice() != null) { silence(); voicing = b.voice(); EchidnaVoice.say(p, b.voice(), ECHIDNA_CHAIR.above()); }
             String text = b.text().replace("{n}", p.getName().getString());
+            if (!b.action()) subtitle(p, 0, "Echidna", text, Math.max(40, b.hold() - 4));
             p.sendSystemMessage(b.action()
                 ? Component.literal("* " + text + " *").withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY)
                 : Component.literal("Echidna: ").withStyle(ChatFormatting.LIGHT_PURPLE).append(Component.literal(text).withStyle(ChatFormatting.WHITE)));
@@ -263,6 +278,11 @@ public final class TeaCeremony implements ModInitializer {
                 if (GardenService.stageOf(id) < EchidnaPrep.TEA_SHARED) GardenService.setStage(id, EchidnaPrep.TEA_SHARED);
             }
             ech.setExpression(EchidnaEntity.EXPR_CONTENT); ech.playGesture(EchidnaEntity.G_NONE, 0);
+            if (script.wakeRequested()) {                           // "Despertar": stay seated, the exit cinematic takes over (it also ends the ceremony's seat when he leaves)
+                end();
+                if (p != null && valid(p)) GardenService.leave(p);
+                return;
+            }
             if (p != null) {
                 unseat(p, true);
                 p.displayClientMessage(Component.literal(tea ? "El té ha terminado. Agáchate y usa una silla cuando quieras despertar." : "Puedes volver a sentarte cuando quieras."), true);

@@ -59,6 +59,7 @@
       "com.mzcheckpoint.client.GardenClient",
       "com.mzcheckpoint.client.cinematic.GardenIntroClient",
       "com.mzcheckpoint.client.cinematic.GardenExitClient",
+      "com.mzcheckpoint.client.SubtitleClient",
       "com.mzcheckpoint.client.echidna.EchidnaClient",
       "com.mzcheckpoint.client.mabeast.MabeastClient",
       "com.mzcheckpoint.client.cult.CultClient",

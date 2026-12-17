@@ -61,7 +61,7 @@ public class EchidnaSim {
     static float absY(String part) { return EchidnaLayout.part(part).y(); }
 
     // ------------------------------------------------------------------ dialogue
-    static final Set<String> AFTERS = Set.of("menu", "wait_seat", "end_done", "end_leave");
+    static final Set<String> AFTERS = Set.of("menu", "wait_seat", "end_done", "end_leave", "end_wake");
 
     static List<Ctx> contexts() {
         List<Ctx> l = new ArrayList<>();

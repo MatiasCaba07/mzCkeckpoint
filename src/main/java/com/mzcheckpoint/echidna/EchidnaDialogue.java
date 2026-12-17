@@ -28,14 +28,14 @@ public final class EchidnaDialogue {
 
     public record Opt(String label, String next) {}
 
-    /** {@code after}: "menu", "wait_seat", "end_done", "end_leave" or the id of another node. */
+    /** {@code after}: "menu", "wait_seat", "end_done", "end_leave", "end_wake" or the id of another node. */
     public record Node(String id, List<Beat> beats, String after) {}
 
     /** What the script knows about the player (read from the existing memory systems and the Garden file). */
     public record Ctx(long deaths, int scentLevel, String cause, int teaCount, boolean introDone, int topics, int stage, long divergences) {}
 
     public static final String[] IDS = {"greet_first", "greet_return", "invite", "pour", "intro", "welcome_back", "who", "why", "scent", "death", "trials",
-        "closing", "leave_early", "dismount_note"};
+        "closing", "leave_early", "dismount_note", "wake"};
 
     private static Beat s(int expr, int gesture, int gt, String text) { return new Beat(expr, gesture, gt, text, false); }
     /** Spoken line: {@code voice} is the clip name under sounds/echidna/ceremony/. */
@@ -71,6 +71,7 @@ public final class EchidnaDialogue {
         o.add(new Opt(c.deaths() > 0 ? "Hablemos de mis muertes" : "¿Qué sabes de mis muertes?", "death"));
         if ((c.topics() & (T_WHO | T_WHY)) == (T_WHO | T_WHY) || c.teaCount() > 0) o.add(new Opt("¿Qué son esas pruebas?", "trials"));
         if (c.topics() != 0) o.add(new Opt("Dar las gracias y despedirme", "closing"));
+        o.add(new Opt("Despertar y volver al Santuario", "wake"));
         o.add(new Opt("Irme ya", "leave_early"));
         return o;
     }
@@ -174,6 +175,11 @@ public final class EchidnaDialogue {
                 b.add(v(CURIOUS, NONE, 0, "leave_early_01", "¿Ya te vas? Qué lástima."));
                 b.add(v(SMILE, WAVE, 60, "leave_early_02", "No pasa nada. El jardín no se va a ninguna parte."));
                 after = "end_leave";
+            }
+            case "wake" -> {
+                b.add(s(SMILE, NOD, 14, "Entonces es hora de que despiertes, {n}."));
+                b.add(v(ENIGMA, WAVE, 70, "closing_02", "Vuelve cuando quieras. El té seguirá caliente. Siempre lo está para ti."));
+                after = "end_wake";
             }
             case "dismount_note" -> {
                 b.add(v(CURIOUS, NONE, 0, "dismount_note_01", "¿Te has levantado? No hay problema. Tómate el tiempo que necesites; yo no me muevo de aquí."));

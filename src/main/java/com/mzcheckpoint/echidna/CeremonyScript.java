@@ -35,16 +35,24 @@ public final class CeremonyScript {
     private Phase phase = Phase.IDLE;
     private String after = "menu";
     private int hold, waited;
-    private boolean poured, wasSeated, reminded;
+    private boolean poured, wasSeated, reminded, wake;
     private List<Opt> offered = List.of();
 
     public CeremonyScript(Supplier<Ctx> ctx, Out out) { this.ctx = ctx; this.out = out; }
 
     public Phase phase() { return phase; }
     public boolean poured() { return poured; }
+    /** True once the player asked to wake up: the host starts the exit cinematic when {@code finished} arrives. */
+    public boolean wakeRequested() { return wake; }
+    /** The label of an option of the open menu (what the player "says"), or null when it is not on offer. */
+    public String labelOf(String next) {
+        if (phase != Phase.MENU) return null;
+        for (Opt o : offered) if (o.next().equals(next)) return o.label();
+        return null;
+    }
 
     public void start() {
-        poured = false; wasSeated = false; reminded = false;
+        poured = false; wasSeated = false; reminded = false; wake = false;
         play(ctx.get().introDone() ? "greet_return" : "greet_first");
     }
 
@@ -89,14 +97,18 @@ public final class CeremonyScript {
             case "wait_seat" -> { phase = Phase.WAIT_SEAT; waited = 0; if (seated) play(poured ? "menu_again" : "pour"); }
             case "end_done" -> { phase = Phase.DONE; out.finished(true); }
             case "end_leave" -> { phase = Phase.DONE; out.finished(false); }
+            case "end_wake" -> { wake = true; phase = Phase.DONE; out.finished(false); }
             default -> play(after);
         }
     }
 
     /** The player picked an option of the current menu. @return false if it was not on offer (or no menu is open). */
-    public boolean choose(String next) {
+    public boolean choose(String next) { return choose(next, 0); }
+
+    /** Same, and her answer waits {@code pauseTicks} (the player's own line is being said first). */
+    public boolean choose(String next, int pauseTicks) {
         if (phase != Phase.MENU) return false;
-        for (Opt o : offered) if (o.next().equals(next)) { play(next); return true; }
+        for (Opt o : offered) if (o.next().equals(next)) { play(next); hold = Math.max(hold, pauseTicks); return true; }
         return false;
     }
 
