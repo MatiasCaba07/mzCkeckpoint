@@ -7,6 +7,11 @@ Entrada "El pecho se hunde" y salida "El precio saldado", desde cero (propuestas
 - No se tocan: `leviathan/`, Santuario, generación del Jardín, permisos, puertas ni posiciones. Backup: rama `backup/pre-jardin-cinematicas`.
 - Probado: lógica pura (51 comprobaciones). Sin probar en el juego.
 
+## Retexturizado del set del Jardin (16-dic-2026)
+- Sombrilla (encaje lavanda sin costuras, rosetas y malla), taza (porcelana con filete dorado, florecitas, platillo, asa y te), sillas (hierro con sombreado, travesanos, brazos y respaldo de filigrana calado) y mesa (tapa decorada). Remate de la sombrilla en dorado.
+- `tools/art/gen_garden_resources.py` (idempotente): texturas nuevas `garden_filigree`, `garden_tabletop`, `garden_gold`, `garden_tea`; `garden_iron`, `garden_cup` y `garden_lace` rehechas con su propio generador (el resto de texturas no cambia). Modelos de mesa, silla, juego de te y remate rehechos; mismas posiciones y cajas de colision.
+- `GardenClient`: la silla se registra en la capa cutout (el respaldo tiene transparencia). Sin verificar en el juego.
+
 ## M1: rediseño visual de la sombra (11-dic-2026)
 - La imagen fija se sustituye por tres capas procedurales (borde, frente y bruma), todas en negro puro y con el centro despejado.
 - Las formas se transforman despacio: secuencias de 17 y 23 fotogramas en bucle sin salto.

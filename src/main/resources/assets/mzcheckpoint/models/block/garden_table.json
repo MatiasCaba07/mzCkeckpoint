@@ -1,6 +1,7 @@
 {
   "textures": {
     "i": "mzcheckpoint:block/garden_iron",
+    "t": "mzcheckpoint:block/garden_tabletop",
     "particle": "mzcheckpoint:block/garden_iron"
   },
   "elements": [
@@ -38,14 +39,78 @@
     },
     {
       "from": [
-        7,
+        5,
         1,
+        5
+      ],
+      "to": [
+        11,
+        2,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#i"
+        },
+        "south": {
+          "texture": "#i"
+        },
+        "east": {
+          "texture": "#i"
+        },
+        "west": {
+          "texture": "#i"
+        },
+        "up": {
+          "texture": "#i"
+        },
+        "down": {
+          "texture": "#i"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        2,
         7
       ],
       "to": [
         9,
-        12,
+        11,
         9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#i"
+        },
+        "south": {
+          "texture": "#i"
+        },
+        "east": {
+          "texture": "#i"
+        },
+        "west": {
+          "texture": "#i"
+        },
+        "up": {
+          "texture": "#i"
+        },
+        "down": {
+          "texture": "#i"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        6,
+        6
+      ],
+      "to": [
+        10,
+        7,
+        10
       ],
       "faces": {
         "north": {
@@ -125,7 +190,7 @@
           "texture": "#i"
         },
         "up": {
-          "texture": "#i"
+          "texture": "#t"
         },
         "down": {
           "texture": "#i"
@@ -157,7 +222,7 @@
           "texture": "#i"
         },
         "up": {
-          "texture": "#i"
+          "texture": "#t"
         },
         "down": {
           "texture": "#i"
@@ -189,7 +254,7 @@
           "texture": "#i"
         },
         "up": {
-          "texture": "#i"
+          "texture": "#t"
         },
         "down": {
           "texture": "#i"

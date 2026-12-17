@@ -16,6 +16,7 @@ public final class GardenClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         BlockRenderLayerMap.putBlock(GardenBlocks.LACE, ChunkSectionLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(GardenBlocks.CHAIR, ChunkSectionLayer.CUTOUT);   // respaldo de filigrana calado
         BlockRenderLayerMap.putBlock(SanctuaryBlocks.WINDOW_GRILLE, ChunkSectionLayer.CUTOUT);
     }
 }

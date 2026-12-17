@@ -1,6 +1,7 @@
 {
   "textures": {
     "i": "mzcheckpoint:block/garden_iron",
+    "g": "mzcheckpoint:block/garden_gold",
     "particle": "mzcheckpoint:block/garden_iron"
   },
   "elements": [
@@ -49,29 +50,61 @@
       ],
       "faces": {
         "north": {
-          "texture": "#i"
+          "texture": "#g"
         },
         "south": {
-          "texture": "#i"
+          "texture": "#g"
         },
         "east": {
-          "texture": "#i"
+          "texture": "#g"
         },
         "west": {
-          "texture": "#i"
+          "texture": "#g"
         },
         "up": {
-          "texture": "#i"
+          "texture": "#g"
         },
         "down": {
-          "texture": "#i"
+          "texture": "#g"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        9,
+        7
+      ],
+      "to": [
+        9,
+        10,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#g"
+        },
+        "south": {
+          "texture": "#g"
+        },
+        "east": {
+          "texture": "#g"
+        },
+        "west": {
+          "texture": "#g"
+        },
+        "up": {
+          "texture": "#g"
+        },
+        "down": {
+          "texture": "#g"
         }
       }
     },
     {
       "from": [
         7.5,
-        9,
+        10,
         7.5
       ],
       "to": [
@@ -81,22 +114,54 @@
       ],
       "faces": {
         "north": {
-          "texture": "#i"
+          "texture": "#g"
         },
         "south": {
-          "texture": "#i"
+          "texture": "#g"
         },
         "east": {
-          "texture": "#i"
+          "texture": "#g"
         },
         "west": {
-          "texture": "#i"
+          "texture": "#g"
         },
         "up": {
-          "texture": "#i"
+          "texture": "#g"
         },
         "down": {
-          "texture": "#i"
+          "texture": "#g"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        12,
+        7
+      ],
+      "to": [
+        9,
+        13,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#g"
+        },
+        "south": {
+          "texture": "#g"
+        },
+        "east": {
+          "texture": "#g"
+        },
+        "west": {
+          "texture": "#g"
+        },
+        "up": {
+          "texture": "#g"
+        },
+        "down": {
+          "texture": "#g"
         }
       }
     }
