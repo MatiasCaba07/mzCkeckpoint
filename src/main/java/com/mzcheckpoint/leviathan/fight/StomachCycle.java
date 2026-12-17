@@ -11,9 +11,9 @@ public final class StomachCycle {
 
     public enum Phase { CALM, RISE, VENT, CONTRACT, DRAIN }
 
-    public static final int CALM = 120, RISE = 300, VENT = 120, CONTRACT = 100, DRAIN = 160, LEN = CALM + RISE + VENT + CONTRACT + DRAIN;
+    public static final int CALM = 120, RISE = 300, VENT = 300, CONTRACT = 100, DRAIN = 160, LEN = CALM + RISE + VENT + CONTRACT + DRAIN;
     public static final int T_RISE = CALM, T_VENT = T_RISE + RISE, T_CONTRACT = T_VENT + VENT, T_DRAIN = T_CONTRACT + CONTRACT;
-    public static final int EXHAUST_FROM = 20;                    // ticks after the vent starts until the valve is open and vulnerable (it stays so until the vent phase ends: 100 ticks = 5 s)
+    public static final int EXHAUST_FROM = 30;                    // ticks after the vent starts until the valve is open and vulnerable (it stays so until the vent phase ends: 100 ticks = 5 s)
     public static final double ACID_MAX = 1.8;                    // blocks above the floor surface: 2-high ledge tops (feet at +2) stay dry
 
     public static int at(long tick) { return (int) Math.floorMod(tick, (long) LEN); }

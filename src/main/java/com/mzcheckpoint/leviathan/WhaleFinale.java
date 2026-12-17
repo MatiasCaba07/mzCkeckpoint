@@ -390,9 +390,9 @@ public final class WhaleFinale implements ModInitializer {
         // --- acid: rises in RISE, drains in DRAIN; below the surface it burns (ledges stay dry)
         double acid = StomachCycle.acid(age), surface = g.floorTop() + 1.0;
         if (acid > 0.05) {
-            if (age % 3 == 0) for (int n = 0; n < 14; n++) {
+            if (age % 2 == 0) for (int n = 0; n < 45; n++) {
                 double a = STOM.nextDouble() * Math.PI * 2, r = Math.sqrt(STOM.nextDouble()) * 19.0, x = g.cx + 0.5 + Math.cos(a) * r, z = g.cz + 0.5 + Math.sin(a) * r;
-                if (g.inHollow((int) Math.floor(x), g.floorTop() + 1, (int) Math.floor(z))) { sl.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0x8BFF2A, 1.5F), x, surface + acid, z, 1, 0.0, 0.0, 0.0, 0.0); if (STOM.nextInt(3) == 0) sl.sendParticles(WhaleParticles.ACID, x, surface + acid + 0.3, z, 1, 0.1, 0.2, 0.1, 0.0); }
+                if (g.inHollow((int) Math.floor(x), g.floorTop() + 1, (int) Math.floor(z))) { sl.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0x8BFF2A, 2.6F), x, surface + acid, z, 1, 0.0, 0.0, 0.0, 0.0); if (STOM.nextInt(2) == 0) sl.sendParticles(WhaleParticles.ACID, x, surface + acid + 0.3, z, 1, 0.1, 0.2, 0.1, 0.0); }
             }
             if (age % 10 == 0) for (ServerPlayer p : ps) if (StomachCycle.submerged(p.getY() - surface, acid)) {
                 p.hurtServer(sl, sl.damageSources().magic(), 2.0F);
@@ -438,6 +438,12 @@ public final class WhaleFinale implements ModInitializer {
             }
         }
         // --- contraction: a felt warning, then a pulse (crouch to ride it out); the peristaltic wave follows
+        if (ct >= StomachCycle.T_CONTRACT && ct < StomachCycle.T_DRAIN && age % 3 == 0) {                    // the walls visibly close in: rings of flesh-coloured sparks shrink towards the core, faster as the pulse nears
+            double f = (ct - StomachCycle.T_CONTRACT) / (double) StomachCycle.CONTRACT, rr = 19.0 - 13.0 * f * f;
+            for (int h = 0; h < 3; h++) for (int n = 0; n < 36; n++) { double an = Math.PI * 2 * n / 36; sl.sendParticles(ParticleTypes.CRIMSON_SPORE, g.cx + 0.5 + Math.cos(an) * rr, g.floorTop() + 2.0 + h * 4.0, g.cz + 0.5 + Math.sin(an) * rr, 1, 0.1, 0.3, 0.1, 0.0); }
+            for (ServerPlayer p : ps) sl.sendParticles(WhaleParticles.SHOCK, p.getX(), p.getY() + 1, p.getZ(), 1, 1.5, 0.8, 1.5, 0.0);
+            if (age % 12 == 0) sl.playSound(null, k[0], k[1], k[2], SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 6.0F, 0.6F + 0.5F * (float) f);
+        }
         if (StomachCycle.contractionWarning(age)) { msgAll(sl, "¡La Ballena se contrae! Agáchate."); sl.playSound(null, k[0], k[1], k[2], WhaleSounds.ROAR_INNER, SoundSource.HOSTILE, 5.0F, 1.0F); }
         if (ct == StomachCycle.T_DRAIN - 10) for (ServerPlayer p : ps) sl.sendParticles(ParticleTypes.CRIMSON_SPORE, p.getX(), p.getY() + 1, p.getZ(), 25, 4, 2, 4, 0.02);
         if (StomachCycle.contractionPulse(age)) {

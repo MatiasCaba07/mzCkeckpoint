@@ -46,9 +46,9 @@ public final class FinaleGeometry {
         return r.toArray(new int[0][]);
     }
 
-    /** Which valve (0..2) owns this block, or -1: within 1 block of the valve centre (a 3x3x3 patch). */
+    /** Which valve (0..2) owns this block, or -1: within 3 blocks of the valve centre (as easy to hit as the core). */
     public int valveAt(int x, int y, int z) {
-        for (int i = 0; i < FinaleState.VALVES; i++) { int[] v = valve(i); if (Math.abs(x - v[0]) <= 1 && Math.abs(y - v[1]) <= 1 && Math.abs(z - v[2]) <= 1) return i; }
+        for (int i = 0; i < FinaleState.VALVES; i++) { int[] v = valve(i); if (Math.abs(x - v[0]) <= 3 && Math.abs(y - v[1]) <= 3 && Math.abs(z - v[2]) <= 3) return i; }
         return -1;
     }
     /** Candidate valve patches must be on the shell inner wall, never in the middle of the air (checked by tests). */
