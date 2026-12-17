@@ -60,7 +60,10 @@ final class SatellaModel extends EntityModel<ShadowFigureRenderer.State> {
         head.zRot = 0.05F + Mth.sin(age * 0.03F) * 0.02F;
         p.get("body").xRot = 0.12F * run;
         p.get("shawl").xRot = 0.12F * run;
-        p.get("ear_r").zRot = -0.35F; p.get("ear_l").zRot = 0.35F;
+        ModelPart gr = p.get("gem_r"), gl = p.get("gem_l");     // amber diamonds beside the chest, turning slowly
+        gr.zRot = Mth.PI / 4F; gl.zRot = Mth.PI / 4F;
+        gr.y += Mth.sin(age * 0.06F) * 1.2F; gl.y += Mth.sin(age * 0.06F + 1.7F) * 1.2F;
+        gr.yRot = Mth.sin(age * 0.04F) * 0.4F; gl.yRot = -Mth.sin(age * 0.04F) * 0.4F;
         String[] hair = {"hair_b1", "hair_b2", "hair_b3", "hair_b4"};
         for (int i = 0; i < hair.length; i++) {              // each hair segment lags more; the hair streams behind when she moves
             ModelPart h = p.get(hair[i]);

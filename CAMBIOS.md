@@ -946,3 +946,4 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Sonido de presencia: solo se oye en oleadas (30-90 s cada 4 min segun olor), entrada ~10 s, salida ~4 s; `WitchAudioSim` actualizado.
 - Sonidos de combate de mabestias: `tools/audio/gen_mabeast_combat.py` reescribe wolgarm_attack_1..3, wolgarm_step_run_1..3, wagpig_step_run_1..3, wagpig_impact_1..2 (capas: gruñido + zarpazo + impacto carnoso). No validado de oido.
 - Sin compilar en juego ni validado visual/auditivamente; compile-check por CI.
+- (2026-12-17, 3.a version) Satella segun la referencia del usuario (imagen de un mod en video): columna alta negra (capucha, pelo y vestido en una masa), rostro blanco con ojos oscuros y boca ambar, dos rombos ambar flotando a los lados del pecho (`gem_r/gem_l`, giran y flotan). ADAPTACION de diseño (no canon): los rombos ambar. Pelo plateado y rostro velado de la v2 descartados por pedido.
