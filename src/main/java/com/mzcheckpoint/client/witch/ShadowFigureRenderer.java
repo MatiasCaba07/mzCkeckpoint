@@ -28,6 +28,14 @@ final class ShadowFigureRenderer extends LivingEntityRenderer<ShadowFigure, Shad
         addLayer(new Glow(this));
     }
 
+    /** The model is built at K texels per unit (denser texture); shrink it, and compensate the renderer's later translate(0,-1.501) which happens in the scaled space. */
+    @Override
+    protected void scale(State s, com.mojang.blaze3d.vertex.PoseStack ps) {
+        float inv = 1F / SatellaLayout.K;
+        ps.scale(inv, inv, inv);
+        ps.translate(0.0F, -1.501F * (SatellaLayout.K - 1), 0.0F);
+    }
+
     @Override public State createRenderState() { return new State(); }
     @Override public Identifier getTextureLocation(State s) { return TEX; }
 

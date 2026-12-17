@@ -52,12 +52,15 @@ final class SatellaModel extends EntityModel<ShadowFigureRenderer.State> {
         super.setupAnim(s);
         float age = s.ageInTicks;
         float run = s.running ? 1F : 0F;
-        root.y -= 1.6F + Mth.sin(age * 0.05F) * 0.5F;       // floats a hand's breadth above the ground
+        float k = SatellaLayout.K;
+        root.y -= (1.6F + Mth.sin(age * 0.05F) * 0.5F) * k;       // floats a hand's breadth above the ground
         ModelPart head = p.get("head");
         head.yRot = Mth.clamp(s.yRot, -50F, 50F) * Mth.DEG_TO_RAD;
         head.xRot = Mth.clamp(s.xRot, -30F, 30F) * Mth.DEG_TO_RAD + 0.08F;
         head.zRot = 0.05F + Mth.sin(age * 0.03F) * 0.02F;
         p.get("body").xRot = 0.12F * run;
+        p.get("shawl").xRot = 0.12F * run;
+        p.get("ear_r").zRot = -0.35F; p.get("ear_l").zRot = 0.35F;
         String[] hair = {"hair_b1", "hair_b2", "hair_b3", "hair_b4"};
         for (int i = 0; i < hair.length; i++) {              // each hair segment lags more; the hair streams behind when she moves
             ModelPart h = p.get(hair[i]);

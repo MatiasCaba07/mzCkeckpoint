@@ -933,6 +933,7 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 
 ## Correcciones tras la prueba en juego (2026-12-16)
 - Apariciones: ahora son Satella (Bruja de la Envidia) y no una silueta negra: `client/witch/SatellaModel` + `SatellaLayout` (generado por `tools/generar_satella.py`), texturas `satella.png`/`satella_glow.png`. Pelo plateado largo, vestido de sombras con brillo violeta que late ~1 Hz suave, rostro cubierto por sombra, sin piernas (flota). Eliminados `ShadowFigureModel`, `shadow_figure*.png`, `generar_figura_sombra.py`. Id de entidad sin cambios (`shadow_figure`).
+- (2026-12-16, 2.a version) Satella rehecha: rostro medio velado (ojos violeta dentro de la sombra), orejas de semielfa, flequillo y mechones, chal, mangas con puños, textura 256x256 (2 texels/unidad; el render escala 1/K).
 - Aullido Omen: el servidor solo envia sonidos a <=16*volumen bloques; antes 75 bloques con vol 4 (64) no llegaba. Ahora 55/70 bloques con vol 6 (96).
 - Watcher: tras la rata, un aullido de respuesta a ~65 bloques a los 15-27 s y (natural) posible escalada a manada.
 - Mano/niebla: `/zerosombra debug` imprime el estado cliente (known, total, nivel, shown, combate, oculto...); los errores de render se registran una vez en el log; la mano ya no se suprime por combate/vida baja.
