@@ -231,6 +231,7 @@ public final class WhaleFinale implements ModInitializer {
         age++;
         if (st.step() == Step.DONE) { WhaleAftermath.run(s); if (!dismantled && st.built()) dismantle(ow); save(); return; }
         if (s.getTickCount() % 20 == 0) { guard(ow); if (w != null) bleed(ow, w); }
+        if (s.getTickCount() % 10 == 0) purgeMobs(ow);
         switch (st.step()) {
             case EYE -> tickEye(ow, w);
             case EYE_HIT -> tickEyeHit(ow, w);
@@ -246,6 +247,17 @@ public final class WhaleFinale implements ModInitializer {
         if (st.step().ordinal() >= Step.TREE.ordinal() && !dismantled && st.built()) dismantle(ow);
         if (st.step() == Step.WOUNDED && w != null && w.stage() >= 7) beginInside(w);         // lost event after a reload
         save();
+    }
+
+    /** No natural spawns in the fight: vanilla hostile mobs (namespace "minecraft") are removed inside the stomach and around the tree; mod mobs (Mabeasts, cult...) and players' pets are left alone. */
+    private static void purgeMobs(ServerLevel sl) {
+        FinaleGeometry g = geo(sl);
+        java.util.List<AABB> zones = new java.util.ArrayList<>();
+        if (g != null) { int[] k = g.core(); zones.add(new AABB(k[0] - 40, k[1] - 40, k[2] - 40, k[0] + 40, k[1] + 40, k[2] + 40)); }
+        zones.add(new AABB(axisX() - 110, treeBaseY() - 20, axisZ() - 110, axisX() + 110, treeTopY() + 60, axisZ() + 110));
+        for (AABB z : zones)
+            for (net.minecraft.world.entity.monster.Monster m : sl.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class, z))
+                if ("minecraft".equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).getNamespace()) && m.getTags().isEmpty() && !m.hasCustomName()) m.discard();
     }
 
     private static void tickEye(ServerLevel sl, LeviathanEntity w) {
