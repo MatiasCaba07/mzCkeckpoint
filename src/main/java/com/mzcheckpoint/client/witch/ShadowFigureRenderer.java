@@ -16,15 +16,15 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
-/** Draws the shadow silhouette ONLY for its owner (other players' clients skip it entirely) and with a faint emissive layer so it reads in the dark. */
-final class ShadowFigureRenderer extends LivingEntityRenderer<ShadowFigure, ShadowFigureRenderer.State, ShadowFigureModel> {
-    private static final Identifier TEX = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/shadow_figure.png");
-    private static final Identifier GLOW = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/shadow_figure_glow.png");
+/** Draws Satella (the Witch of Envy) ONLY for its owner (other players' clients skip it entirely) and with a faint emissive layer so it reads in the dark. */
+final class ShadowFigureRenderer extends LivingEntityRenderer<ShadowFigure, ShadowFigureRenderer.State, SatellaModel> {
+    private static final Identifier TEX = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/satella.png");
+    private static final Identifier GLOW = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/satella_glow.png");
 
     static final class State extends LivingEntityRenderState { boolean running; }
 
     ShadowFigureRenderer(EntityRendererProvider.Context ctx) {
-        super(ctx, new ShadowFigureModel(ctx.bakeLayer(ShadowFigureModel.LAYER)), 0.0F);
+        super(ctx, new SatellaModel(ctx.bakeLayer(SatellaModel.LAYER)), 0.0F);
         addLayer(new Glow(this));
     }
 
@@ -43,15 +43,15 @@ final class ShadowFigureRenderer extends LivingEntityRenderer<ShadowFigure, Shad
         return p != null && e.ownerId() == p.getId() && super.shouldRender(e, frustum, camX, camY, camZ);
     }
 
-    @Override protected void scale(State s, PoseStack ps) { ps.scale(0.95F, 1.12F, 0.95F); }
-
-    private static final class Glow extends RenderLayer<State, ShadowFigureModel> {
-        Glow(RenderLayerParent<State, ShadowFigureModel> parent) { super(parent); }
+    private static final class Glow extends RenderLayer<State, SatellaModel> {
+        Glow(RenderLayerParent<State, SatellaModel> parent) { super(parent); }
 
         @Override
         public void submit(PoseStack ps, SubmitNodeCollector c, int light, State s, float yRot, float xRot) {
             if (s.isInvisible) return;
-            c.order(1).submitModel(getParentModel(), s, ps, RenderTypes.eyes(GLOW), 0xF000F0, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(1.0F, 0.8F, 0.8F, 0.8F), null, s.outlineColor, null);
+            // the dress of shadows pulses with her heartbeat: slow and soft (0.65..1.0 about once per second), never a flash
+            float k = 0.825F + 0.175F * net.minecraft.util.Mth.sin(s.ageInTicks * 0.314F);
+            c.order(1).submitModel(getParentModel(), s, ps, RenderTypes.eyes(GLOW), 0xF000F0, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(1.0F, k, k, k), null, s.outlineColor, null);
         }
     }
 }

@@ -930,3 +930,12 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 
 ## Rework M2 ampliado (2026-12-12)
 `ShadowFigure` (silueta de sombra solo visible para su dueno), `WitchEntities`, modelo/render cliente, 3 sonidos nuevos (`sounds.json` +3 entradas), 3 tipos en `WorldEventBook`/`WorldEventService`, `Rewind` ignora `shadow_figure`. `WorldEventSim` 39 OK. Ver `MANIFESTACIONES_M2.md`.
+
+## Correcciones tras la prueba en juego (2026-12-16)
+- Apariciones: ahora son Satella (Bruja de la Envidia) y no una silueta negra: `client/witch/SatellaModel` + `SatellaLayout` (generado por `tools/generar_satella.py`), texturas `satella.png`/`satella_glow.png`. Pelo plateado largo, vestido de sombras con brillo violeta que late ~1 Hz suave, rostro cubierto por sombra, sin piernas (flota). Eliminados `ShadowFigureModel`, `shadow_figure*.png`, `generar_figura_sombra.py`. Id de entidad sin cambios (`shadow_figure`).
+- Aullido Omen: el servidor solo envia sonidos a <=16*volumen bloques; antes 75 bloques con vol 4 (64) no llegaba. Ahora 55/70 bloques con vol 6 (96).
+- Watcher: tras la rata, un aullido de respuesta a ~65 bloques a los 15-27 s y (natural) posible escalada a manada.
+- Mano/niebla: `/zerosombra debug` imprime el estado cliente (known, total, nivel, shown, combate, oculto...); los errores de render se registran una vez en el log; la mano ya no se suprime por combate/vida baja.
+- Sonido de presencia: solo se oye en oleadas (30-90 s cada 4 min segun olor), entrada ~10 s, salida ~4 s; `WitchAudioSim` actualizado.
+- Sonidos de combate de mabestias: `tools/audio/gen_mabeast_combat.py` reescribe wolgarm_attack_1..3, wolgarm_step_run_1..3, wagpig_step_run_1..3, wagpig_impact_1..2 (capas: gruñido + zarpazo + impacto carnoso). No validado de oido.
+- Sin compilar en juego ni validado visual/auditivamente; compile-check por CI.

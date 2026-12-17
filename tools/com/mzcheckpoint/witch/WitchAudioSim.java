@@ -17,22 +17,21 @@ public final class WitchAudioSim {
         // suavizado: sube lento, baja rapido, sin saltos
         float v = 0; int up = 0; while (v < 0.5F) { v = WitchAudioMix.step(v, 0.5F); up++; }
         int down = 0; while (v > 0F) { v = WitchAudioMix.step(v, 0F); down++; }
-        check(up > 600 && up < 1200, "entrada lenta (" + up / 20 + " s)");
-        check(down <= 30, "salida rapida (" + down / 20.0 + " s)");
+        check(up > 120 && up < 400, "entrada suave (~10 s) (" + up / 20 + " s)");
+        check(down > 40 && down < 140, "salida suave (~4 s) (" + down / 20.0 + " s)");
 
         // silencios
-        int silent = 0, windows = 0; boolean was = false; int maxLen = 0, run = 0;
-        for (long t = 0; t < 3600L * 200; t++) {
-            boolean s = WitchAudioMix.silence(t, 900, 7);
-            if (s) { silent++; run++; } else { if (run > 0) { windows++; maxLen = Math.max(maxLen, run); } run = 0; }
+        int heard = 0, windows = 0, run = 0, maxLen = 0; long N = 4800L * 100;
+        for (long t = 0; t < N; t++) {
+            boolean on = !WitchAudioMix.silence(t, 900, 7);
+            if (on) { heard++; run++; maxLen = Math.max(maxLen, run); } else { if (run > 0) windows++; run = 0; }
         }
-        check(windows > 90 && windows < 150, "~60 % de las epocas de 3 min tienen un silencio (" + windows + "/200)");
-        check(maxLen <= 400 && maxLen >= 240 - 1, "silencios de 12-20 s (max " + maxLen / 20.0 + " s)");
-        boolean none = true; for (long t = 0; t < 3600L * 50; t++) if (WitchAudioMix.silence(t, 699, 7)) none = false;
-        check(none, "sin silencios por debajo del nivel 3");
-        boolean det = true; for (long t = 0; t < 20000; t++) if (WitchAudioMix.silence(t, 900, 7) != WitchAudioMix.silence(t, 900, 7)) det = false;
-        check(det, "deterministico (no depende de azar entre llamadas)");
-        boolean differ = false; for (long t = 0; t < 3600L * 20; t++) if (WitchAudioMix.silence(t, 900, 7) != WitchAudioMix.silence(t, 900, 8)) differ = true;
+        check(windows >= 95 && windows <= 101, "una ventana (swell) por epoca de 4 min (" + windows + "/100)");
+        check(maxLen == WitchAudioMix.swellLen(900), "ventana maxima (~81 s a 900) (" + maxLen / 20.0 + " s)");
+        check(heard < N * 0.4 && heard > N * 0.3, "con olor maximo suena ~37 % del tiempo (" + heard * 100 / N + " %)");
+        int heardLow = 0; for (long t = 0; t < N; t++) if (!WitchAudioMix.silence(t, 350, 7)) heardLow++;
+        check(heardLow < N * 0.15, "con olor bajo suena menos del 15 % (" + heardLow * 100 / N + " %)");
+        boolean differ = false; for (long t = 0; t < 4800L * 20; t++) if (WitchAudioMix.silence(t, 900, 7) != WitchAudioMix.silence(t, 900, 8)) differ = true;
         check(differ, "la semilla cambia los momentos (no se repite igual entre jugadores)");
 
         System.out.println(checks + " comprobaciones, " + failures + " fallos");

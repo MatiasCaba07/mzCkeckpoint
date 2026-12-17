@@ -66,3 +66,8 @@
 24. Con olor >= 400 (/zerowitch scent 500) en un bosque, de noche: tras un rato se oye un aullido lejano y otro que responde; con olor >= 700 a veces despues aparece una manada que te sigue desde lejos. `/zeroevento fire omen_howl|watcher|stalking_pack` para forzarlos. Matar al lider: `/zeroevento status` debe mostrar una zona de calma. Return by Death: el historial posterior al checkpoint se borra.
 25. Audio: con /zerowitch scent 500 se oye un zumbido muy grave que entra despacio; con 900 se suma un coro lejano y a veces hay silencios de 12-20 s. /zerosonido 0 lo apaga. En combate baja rapido. Con /zerowitch hand: silencio y latidos. Juzgar si el volumen/timbre se siente bien y no molesta.
 26. /zeroevento fire shadow_crossing: una silueta oscura cruza corriendo a unos 38 bloques, con pasos sordos, y desaparece. distant_silhouette: figura quieta muy lejos que se esfuma si la miras. vanishing_presence: algo a tu costado que desaparece en cuanto lo miras. Comprobar: otro jugador NO la ve, no se puede golpear, no aparece tras reiniciar el mundo, y que el aspecto no sea chafa (modelo/textura nuevos).
+
+27. Satella (apariciones): `/zeroevento fire shadow_crossing|distant_silhouette|vanishing_presence`; revisar modelo, pelo, vestido, brillo, que flote.
+28. Omen howl audible: `/zeroevento fire omen_howl`; watcher: `/zeroevento fire watcher` (rata + aullido de respuesta ~15-27 s despues).
+29. Niebla/mano: si no se ven, ejecutar `/zerosombra debug` tras `/zerowitch scent 900` y pasar la linea.
+30. Sonido de presencia en oleadas (no constante) y sonidos de ataque/golpe/carrera de mabestias.

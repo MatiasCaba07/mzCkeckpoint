@@ -152,9 +152,9 @@ public final class WorldEventService {
         switch (k) {
             case OMEN_HOWL -> {
                 double ang = rng.nextDouble() * Math.PI * 2;
-                howl(lv, p.getX() + Math.cos(ang) * 75, p.getY(), p.getZ() + Math.sin(ang) * 75, 0.9F);
+                howl(lv, p.getX() + Math.cos(ang) * 55, p.getY(), p.getZ() + Math.sin(ang) * 55, 0.9F);
                 double ang2 = ang + Math.toRadians(70 + rng.nextInt(50)) * (rng.nextBoolean() ? 1 : -1);
-                pending.add(new Pending(p.getUUID(), Step.ANSWER_HOWL, now + 70 + rng.nextInt(60), p.getX() + Math.cos(ang2) * 85, p.getZ() + Math.sin(ang2) * 85));
+                pending.add(new Pending(p.getUUID(), Step.ANSWER_HOWL, now + 70 + rng.nextInt(60), p.getX() + Math.cos(ang2) * 70, p.getZ() + Math.sin(ang2) * 70));
                 if (natural) pending.add(new Pending(p.getUUID(), Step.PACK, now + WorldEventBook.ESCALATION_MIN + rng.nextInt((int) (WorldEventBook.ESCALATION_MAX - WorldEventBook.ESCALATION_MIN)), 0, 0));
             }
             case WATCHER -> {
@@ -163,6 +163,10 @@ public final class WorldEventService {
                 BlackWingedRat rat = new BlackWingedRat(MabeastEntities.RAT, lv);
                 rat.setPos(spot.getX() + 0.5, spot.getY() + 1, spot.getZ() + 0.5);
                 lv.addFreshEntity(rat);
+                // the rat reports: a while later a howl answers from far away (adaptation); the pack may follow on its own via escalation
+                double a3 = rng.nextDouble() * Math.PI * 2;
+                pending.add(new Pending(p.getUUID(), Step.ANSWER_HOWL, now + 300 + rng.nextInt(240), p.getX() + Math.cos(a3) * 65, p.getZ() + Math.sin(a3) * 65));
+                if (natural) pending.add(new Pending(p.getUUID(), Step.PACK, now + 1200 + rng.nextInt(1800), 0, 0));
             }
             case STALKING_PACK -> {
                 if (PackHunt.spawnStalkingPack(lv, p, 1 + rng.nextInt(2)) == 0) return;
@@ -211,7 +215,7 @@ public final class WorldEventService {
     }
 
     private static void howl(ServerLevel lv, double x, double y, double z, float pitch) {
-        lv.playSound(null, x, y, z, MabeastSounds.WOLGARM_HOWL_FAR, SoundSource.HOSTILE, 4.0F, pitch);
+        lv.playSound(null, x, y, z, MabeastSounds.WOLGARM_HOWL_FAR, SoundSource.HOSTILE, 6.0F, pitch);   // server only sends within 16*volume blocks: 96 covers the 55-70 block distances
     }
 
     private static void runPending(MinecraftServer s, long now) {

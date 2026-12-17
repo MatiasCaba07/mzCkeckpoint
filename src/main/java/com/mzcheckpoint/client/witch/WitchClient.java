@@ -85,7 +85,7 @@ public final class WitchClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(ShadowFigureModel.LAYER, ShadowFigureModel::createLayer);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(SatellaModel.LAYER, SatellaModel::createLayer);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.mzcheckpoint.witch.WitchEntities.SHADOW_FIGURE, ShadowFigureRenderer::new);
         loadConfig();
         ClientPlayNetworking.registerGlobalReceiver(ScentPayload.TYPE, (p, ctx) -> ctx.client().execute(() -> {
@@ -106,6 +106,7 @@ public final class WitchClient implements ClientModInitializer {
                         + " (solo visual; el olor y sus efectos no cambian)"));
                     return 1;
                 })
+                .then(ClientCommandManager.literal("debug").executes(ctx -> { ctx.getSource().sendFeedback(Component.literal(debugState())); return 1; }))
                 .then(ClientCommandManager.literal("off").executes(ctx -> { setIntensity(0); ctx.getSource().sendFeedback(Component.literal("Sombra de la Bruja desactivada (solo visual).")); return 1; }))
                 .then(ClientCommandManager.argument("porcentaje", IntegerArgumentType.integer(0, 100)).executes(ctx -> {
                     setIntensity(IntegerArgumentType.getInteger(ctx, "porcentaje"));
@@ -168,6 +169,19 @@ public final class WitchClient implements ClientModInitializer {
         }
     }
 
+    /** The hand is a rare, deliberate event: only cinematics, hidden HUD, shield, spectator and death suppress it (combat or low health do not). */
+    private static boolean handHidden(Minecraft mc) {
+        var p = mc.player;
+        if (shielded || mc.options.hideGui || p.isSpectator() || p.isDeadOrDying()) return true;
+        try {
+            return com.mzcheckpoint.client.cinematic.ReviveCinematic.isActive()
+                || com.mzcheckpoint.client.cinematic.GardenIntroClient.isActive()
+                || com.mzcheckpoint.client.cinematic.GardenExitClient.isActive();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     private static boolean hidden(Minecraft mc) {
         var p = mc.player;
         if (shielded || combat > 0 || mc.options.hideGui || p.isSpectator() || p.isDeadOrDying()) return true;
@@ -204,7 +218,22 @@ public final class WitchClient implements ClientModInitializer {
             float oy = (float) (ShadowVeil.wander(43L, t, 27.0) * ShadowVeil.MAX_DRIFT_Y);
             layer(g, FRONT, (int) ff[0], ShadowVeil.FRONT_FRAMES, w, h, fs, ox, oy, shown * ShadowVeil.W_FRONT * (float) (1 - ff[2]));
             layer(g, FRONT, (int) ff[1], ShadowVeil.FRONT_FRAMES, w, h, fs, ox, oy, shown * ShadowVeil.W_FRONT * (float) ff[2]);
-        } catch (Throwable ignored) { }
+        } catch (Throwable t) { logOnce("veil", t); }
+    }
+
+    private static final java.util.Set<String> LOGGED = new java.util.HashSet<>();
+    private static void logOnce(String what, Throwable t) {
+        if (LOGGED.add(what)) org.slf4j.LoggerFactory.getLogger("mzcheckpoint").error("Witch HUD render failed (" + what + ")", t);
+    }
+
+    /** Text with the client state that decides whether the veil/hand are drawn (for /zerosombra debug). */
+    private static String debugState() {
+        Minecraft mc = Minecraft.getInstance();
+        boolean h = mc.player != null && hidden(mc);
+        return "known=" + known + " total=" + total + " fresh=" + fresh + " nivel=" + com.mzcheckpoint.witch.WitchModel.levelOf(total) + " shielded=" + shielded
+            + " intensidad=" + intensity + " shown=" + String.format("%.3f", shown) + " oscuridad=" + String.format("%.2f", darkness)
+            + " combate=" + combat + " oculto=" + h + " manoOculta=" + (mc.player != null && handHidden(mc)) + " mano=" + handAge + "/" + handDur
+            + " hideGui=" + mc.options.hideGui + " tick=" + age;
     }
 
     /** M2: shadow arms rising from the lower edge toward the chest, slowly in and out; follows /zerosombra and the same suppression rules (no combat, cinematics, low health). */
@@ -212,7 +241,7 @@ public final class WitchClient implements ClientModInitializer {
         if (handDur <= 0 || intensity <= 0) return;
         try {
             Minecraft mc = Minecraft.getInstance();
-            if (hidden(mc)) return;
+            if (handHidden(mc)) return;
             float env = com.mzcheckpoint.witch.PresenceModel.envelope(handAge, handDur);
             int a = Math.round(255F * 0.6F * env * intensity / 100F);
             if (a <= 0) return;
@@ -220,7 +249,7 @@ public final class WitchClient implements ClientModInitializer {
             int size = Math.round(h * 0.9F);
             int x = (w - size) / 2, y = h - size + Math.round((1F - env) * h * 0.30F);   // rises as it strengthens
             g.blit(RenderPipelines.GUI_TEXTURED, HAND, x, y, 0F, 0F, size, size, 256, 256, 256, 256, (Math.min(255, a) << 24) | 0xFFFFFF);
-        } catch (Throwable ignored) { }
+        } catch (Throwable t) { logOnce("hand", t); }
     }
 
     /** One frame of a vertical strip, stretched to the screen, scaled around the centre (scale >= 1) and offset. */

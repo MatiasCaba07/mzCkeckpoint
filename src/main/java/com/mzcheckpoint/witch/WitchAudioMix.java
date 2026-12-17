@@ -2,16 +2,16 @@ package com.mzcheckpoint.witch;
 
 /**
  * Adaptive mix of the Witch's presence (M6), pure and tested by WitchAudioSim. It is NOT music that plays at fixed moments: two quiet
- * layers follow the player's scent (sub-bass drone from ~300, ghost choir from ~650), each fades in slowly and out quickly, and in
- * the strongest levels there are intentional silences of 12-20 s at unpredictable (but deterministic) moments, so the sound has contrast.
+ * layers follow the player's scent (sub-bass drone from ~300, ghost choir from ~650), each fades in slowly and out quickly, and it is only
+ * heard in swells (30-90 s per 4 minutes, at unpredictable but deterministic moments); the rest is silence, so it never feels constant.
  * ADAPTATION (not canon): the sound identity of the scent. Always capped low so it never competes with the world, creatures or the player.
  */
 public final class WitchAudioMix {
     private WitchAudioMix() {}
 
     public static final float LOW_MAX = 0.5F, HIGH_MAX = 0.32F;
-    public static final float UP_PER_TICK = 0.0006F, DOWN_PER_TICK = 0.02F;
-    public static final int EPOCH_TICKS = 3600;                 // one possible silence per 3 minutes
+    public static final float UP_PER_TICK = 0.0025F, DOWN_PER_TICK = 0.006F;
+    public static final int EPOCH_TICKS = 4800;                 // one swell per 4 minutes
 
     private static float smooth(float x) { x = Math.max(0F, Math.min(1F, x)); return x * x * (3F - 2F * x); }
 
@@ -23,14 +23,21 @@ public final class WitchAudioMix {
         return (int) (v & 0x7fffffff);
     }
 
-    /** True inside an intentional silence (only with total >= 700): in 60 % of the 3-minute epochs, one window of 12-20 s. */
+    /**
+     * True when the presence must be silent. It is heard only in "swells": in each 4-minute epoch one window (30 s at total 300, up to 90 s at 1000) at a
+     * deterministic but unpredictable moment; the rest of the time there is silence, so it never feels constant. Below 300 there is nothing to hear anyway.
+     */
     public static boolean silence(long tick, int total, int salt) {
-        if (total < 700) return false;
         long epoch = tick / EPOCH_TICKS; int h = hash(epoch * 31 + salt);
-        if (h % 10 >= 6) return false;
-        int start = 600 + (h >> 4) % 2400, len = 240 + (h >> 12) % 160;
+        int len = swellLen(total);
+        int start = (h >> 3) % Math.max(1, EPOCH_TICKS - len);
         long in = tick % EPOCH_TICKS;
-        return in >= start && in < start + len;
+        return !(in >= start && in < start + len);
+    }
+
+    public static int swellLen(int total) {
+        float f = Math.max(0F, Math.min(1F, (total - 300F) / 700F));
+        return Math.round(600F + 1200F * f);
     }
 
     /** One tick of smoothing: slow in, fast out. */
