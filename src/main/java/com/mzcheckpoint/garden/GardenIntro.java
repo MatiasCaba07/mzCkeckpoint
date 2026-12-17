@@ -69,6 +69,7 @@ public final class GardenIntro implements ModInitializer {
         });
         ServerTickEvents.END_SERVER_TICK.register(s -> { try { tick(s); } catch (Throwable t) { System.out.println("[mzcheckpoint] intro del Jardin: " + t); } });
         ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> forget(h.getPlayer().getUUID()));
+        GardenProps.init();                                   // parasol and chairs that move during the cinematics (see GardenProps)
         ServerLifecycleEvents.SERVER_STARTED.register(s -> sessions.clear());
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> sessions.clear());
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, src, amount) -> !(e instanceof ServerPlayer p && sessions.containsKey(p.getUUID()))
@@ -101,6 +102,7 @@ public final class GardenIntro implements ModInitializer {
         Session s = new Session(p.getUUID(), srv.getTickCount());
         s.stage = Stage.CLOSING; s.cinematic = false;
         sessions.put(p.getUUID(), s);
+        GardenProps.acquire(srv, p.getUUID());
         ServerPlayNetworking.send(p, new GardenCinematicPayload(GardenCinematicPayload.BEGIN_EXIT, 0f, 0f));
         return true;
     }
@@ -108,6 +110,7 @@ public final class GardenIntro implements ModInitializer {
     /** Teleport home (the existing exit flow) and let the client wake up there. The caller keeps or drops the session. */
     private static boolean finishExit(ServerPlayer p, Session s, MinecraftServer srv) {
         s.stage = Stage.WAKING_OUT; s.stageTick = srv.getTickCount();
+        GardenProps.release(p.getUUID());                          // under the white: the real blocks come back
         restoreEchidna(srv, p.getUUID());
         if (!GardenService.completeLeave(p)) return false;
         ServerPlayNetworking.send(p, new GardenCinematicPayload(GardenCinematicPayload.EXIT_ARRIVED, GardenService.RETURN_YAW, 0f));
@@ -201,10 +204,13 @@ public final class GardenIntro implements ModInitializer {
             gl.addFreshEntity(st);
             p.teleportTo(gl, x, TeaCeremony.PLAYER_FEET_Y, z, Set.<Relative>of(), GardenEntryTimeline.SEAT_YAW, GardenEntryTimeline.SEAT_PITCH, true);
             if (p.startRiding(st)) s.stand = st; else st.discard();
+            GardenProps.acquire(gl.getServer(), p.getUUID());
+            GardenProps.chair(true, 0.7, 0);                       // her chair is left pulled back; it slides in under him a moment later (see tick)
         } catch (Throwable t) { System.out.println("[mzcheckpoint] intro del Jardin (asiento): " + t); }
     }
 
     private static void dropSeat(Session s) {
+        GardenProps.release(s.id);
         if (s.stand != null) { try { s.stand.discard(); } catch (Throwable ignored) { } s.stand = null; }
     }
 
@@ -224,6 +230,7 @@ public final class GardenIntro implements ModInitializer {
         if (e == null) return;
         if (age == Math.round(GardenExitTimeline.CUP_DOWN_S * 20)) e.setCup(false);
         if (age == Math.round(GardenExitTimeline.REACH_S * 20)) { e.setExpression(EchidnaEntity.EXPR_ENIGMATIC); e.playGesture(EchidnaEntity.G_REACH, 68); }
+        if (age == Math.round(GardenExitTimeline.CURTSY_S * 20) - 6) GardenProps.chair(false, 0.55, 14);   // she rises: her chair is pushed back
         if (age == Math.round(GardenExitTimeline.CURTSY_S * 20)) { e.setExpression(EchidnaEntity.EXPR_SMILE); e.playGesture(EchidnaEntity.G_CURTSY, 50); }
     }
 
@@ -279,6 +286,7 @@ public final class GardenIntro implements ModInitializer {
                     else {
                         if (age == 10 || age == 30) ensureEchidna(p);   // dedupe / spawn her BEFORE the eyes open (never moves or resets an existing one)
                         calibrateSeat(p, s, age);
+                        if (age == 36) GardenProps.chair(true, 0.0, 44);   // the chair is brought in under him as the iris opens
                         if (age > AWAKEN_MAX) { it.remove(); finishEntry(p, s); }
                     }
                 }

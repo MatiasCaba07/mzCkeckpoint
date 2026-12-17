@@ -7,6 +7,12 @@ Entrada "El pecho se hunde" y salida "El precio saldado", desde cero (propuestas
 - No se tocan: `leviathan/`, Santuario, generación del Jardín, permisos, puertas ni posiciones. Backup: rama `backup/pre-jardin-cinematicas`.
 - Probado: lógica pura (51 comprobaciones). Sin probar en el juego.
 
+## Props animados en las cinematicas del Jardin (17-dic-2026)
+- Nuevo `garden/GardenProps` + `cinematic/PropMath` (pura, `PropSim` 1212 comprobaciones): mientras una cinematica lo pide, la sombrilla (encaje y remate) y las dos sillas se sustituyen por `block_display` del mismo bloque y estado (misma imagen) y se animan con interpolacion; al terminar vuelven los bloques reales. Sombrilla: vaiven de brisa (~2,6 grados, giro rigido sobre la punta del mastil). Entrada: la silla de Subaru aparece retirada y se desliza bajo el al abrirse el iris. Salida: la silla de Echidna se retira cuando ella se levanta para la reverencia.
+- Tocados: `GardenIntro` (init, acquire en `seat`/`beginExit`, release en `dropSeat`/`finishExit`, dos senales de silla). NO tocados: `GardenPlan`, `GardenService`, generacion, portal, puertas, Santuario, `leviathan/`.
+- Seguridad: refcount por jugador (varias sesiones comparten el show), perro guardian de 40 s, cierre del servidor restaura, y una marca `mzcheckpoint_garden_props.flag` en el mundo hace que, si el servidor muriera en medio, el siguiente arranque reponga los bloques y borre los displays. Solo se activa si el Jardin esta construido.
+- Sin verificar en el juego: el origen de un `block_display` (se asume la esquina del bloque).
+
 ## Retexturizado del set del Jardin (16-dic-2026)
 - Sombrilla (encaje lavanda sin costuras, rosetas y malla), taza (porcelana con filete dorado, florecitas, platillo, asa y te), sillas (hierro con sombreado, travesanos, brazos y respaldo de filigrana calado) y mesa (tapa decorada). Remate de la sombrilla en dorado.
 - `tools/art/gen_garden_resources.py` (idempotente): texturas nuevas `garden_filigree`, `garden_tabletop`, `garden_gold`, `garden_tea`; `garden_iron`, `garden_cup` y `garden_lace` rehechas con su propio generador (el resto de texturas no cambia). Modelos de mesa, silla, juego de te y remate rehechos; mismas posiciones y cajas de colision.
