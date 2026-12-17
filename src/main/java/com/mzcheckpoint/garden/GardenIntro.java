@@ -205,7 +205,6 @@ public final class GardenIntro implements ModInitializer {
             p.teleportTo(gl, x, TeaCeremony.PLAYER_FEET_Y, z, Set.<Relative>of(), GardenEntryTimeline.SEAT_YAW, GardenEntryTimeline.SEAT_PITCH, true);
             if (p.startRiding(st)) s.stand = st; else st.discard();
             GardenProps.acquire(gl.getServer(), p.getUUID());
-            GardenProps.chair(true, 0.7, 0);                       // her chair is left pulled back; it slides in under him a moment later (see tick)
         } catch (Throwable t) { System.out.println("[mzcheckpoint] intro del Jardin (asiento): " + t); }
     }
 
@@ -286,7 +285,6 @@ public final class GardenIntro implements ModInitializer {
                     else {
                         if (age == 10 || age == 30) ensureEchidna(p);   // dedupe / spawn her BEFORE the eyes open (never moves or resets an existing one)
                         calibrateSeat(p, s, age);
-                        if (age == 36) GardenProps.chair(true, 0.0, 44);   // the chair is brought in under him as the iris opens
                         if (age > AWAKEN_MAX) { it.remove(); finishEntry(p, s); }
                     }
                 }

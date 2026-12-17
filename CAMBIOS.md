@@ -7,6 +7,9 @@ Entrada "El pecho se hunde" y salida "El precio saldado", desde cero (propuestas
 - No se tocan: `leviathan/`, Santuario, generación del Jardín, permisos, puertas ni posiciones. Backup: rama `backup/pre-jardin-cinematicas`.
 - Probado: lógica pura (51 comprobaciones). Sin probar en el juego.
 
+## Ajuste del show de props (17-dic-2026)
+- Entrada: se quita el deslizamiento de la silla de Subaru (desde su vista nunca se ve). Se mantiene el vaiven de la sombrilla y, en la salida, la silla de Echidna que se retira al levantarse. El colgante en la mano se confirmo en el juego.
+
 ## Correcciones tras la prueba en el juego (17-dic-2026)
 - `GardenProps`: las sillas (y la sombrilla) aparecian corridas medio bloque porque `/summon` con coordenadas enteras centra en x/z; ahora se invoca con decimales (`.0`) y el `block_display` queda exacto sobre el bloque.
 - Entrada: el colgante de cristal se ve en la mano del jugador durante la escena (solo cliente: se cambia la mano en el cliente y se devuelve el item real antes del blanco y en cualquier salida). Sin verificar en el juego.
