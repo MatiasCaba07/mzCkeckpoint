@@ -163,6 +163,19 @@ public final class FightSim {
           ok(lockInVent == 2 && lockElsewhere == 0, "reflujo: 2 apuntados por ciclo, dentro de la ventana y disparando antes de que cierre");
           ok(lit == StomachCycle.T_DRAIN - StomachCycle.T_CONTRACT && litOutside == 0, "nichos: encendidos solo en la fase de contraccion");
           ok(StomachCycle.REGURG == 400, "regurgitacion de 20 s"); }
+        { DivePath dp = new DivePath(0, 20, 0, 34, 0, 63.35, 0, 30, 30, 0.6, 1.2, 0.05);
+          double[] a0 = dp.at(0), a1 = dp.at(dp.hitDist()), a2 = dp.at(dp.hitDist() + 30), a3 = dp.at(dp.length());
+          ok(a0[1] == 20 && Math.abs(a1[0] - 34) < 1e-9, "dive: arranca en el origen y llega a la vertical del jugador");
+          DivePath d2 = new DivePath(0, 40, 0, 40, 0, 1.35, 0, 30, 30, 0.6, 1.2, 0.05);
+          double[] e1 = d2.at(d2.hitDist()); ok(e1[1] < 1.36 && e1[1] > 1.34 && d2.at(0)[1] == 40, "dive: baja en diagonal hasta el nivel del suelo en el punto del jugador");
+          ok(d2.at(d2.hitDist() / 2)[1] > 1.35 && d2.at(d2.hitDist() / 2)[1] < 40, "dive: diagonal a mitad de camino");
+          ok(Math.abs(d2.at(d2.hitDist() + 15)[1] - 1.35) < 1e-9, "dive: rasante tras el punto");
+          ok(d2.at(d2.length())[1] > 1.35 + 10, "dive: sube al final");
+          DivePath d3 = new DivePath(0, 30, 0, 30, 0, 1.35, 18, 20, 20, 0.5, 1.0, 0.1);
+          ok(Math.abs(d3.at(d3.hitDist())[0] - 12) < 1e-9, "dive: lead 18 -> la cabeza llega al jugador, el origen 18 antes");
+          int ticks = 0; DivePath d4 = new DivePath(0, 30, 0, 60, 0, 1.35, 0, 20, 20, 0.6, 1.2, 0.05); while (!d4.done() && ticks < 500) { d4.step(); ticks++; }
+          ok(ticks > 40 && ticks < 160, "dive: termina en un tiempo razonable (" + ticks + " ticks)");
+          DivePath d5 = new DivePath(0, 5, 0, 3, 0, 1.35, 0, 20, 20, 0.6, 1.2, 0.05); ok(d5.hitDist() >= 12, "dive: nunca una caida instantanea"); }
         ok(StomachCycle.coreOpen(0) && !StomachCycle.coreOpen(StomachCycle.CORE_OPEN) && StomachCycle.coreOpen(StomachCycle.CORE_BEAT), "el nucleo late: abierto 50 ticks, cerrado 30");
         // ledges (FinaleGeometry)
         { var g = new com.mzcheckpoint.leviathan.FinaleGeometry(1000, 80, -500); java.util.HashSet<String> all = new java.util.HashSet<>(); boolean inH = true, dup = false, clear = true, top = true; int[] en = g.entry(), co = g.core();

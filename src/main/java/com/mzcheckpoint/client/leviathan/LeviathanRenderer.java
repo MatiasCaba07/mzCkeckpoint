@@ -34,6 +34,7 @@ public final class LeviathanRenderer extends LivingEntityRenderer<LeviathanEntit
     public static final class State extends LivingEntityRenderState {
         public float mouth, bank, speed, hurt, reveal = 1F;
         public float charge, beamLen, beamPwr, aimYaw, aimPitch;      // Horn Beam (synced from the entity)
+        public int animId; public float animT;                         // attack pose (synced): see LeviathanEntity.ANIM_*
         public int wound;     // 0 = healthy texture, 1 = damaged texture (stage 4: 100-60% only; bloody/dying are reserved for stages 5+)
     }
 
@@ -48,6 +49,7 @@ public final class LeviathanRenderer extends LivingEntityRenderer<LeviathanEntit
     public void extractRenderState(LeviathanEntity e, State s, float partialTick) {
         super.extractRenderState(e, s, partialTick);
         s.mouth = e.mouth();
+        s.animId = e.animId(); s.animT = e.animT();
         s.reveal = e.reveal();
         s.charge = e.charge(); s.beamLen = e.beamLen(); s.beamPwr = e.beamPwr(); s.aimYaw = e.aimYaw(); s.aimPitch = e.aimPitch();
         s.bank = Mth.lerp(partialTick, e.bankO, e.bank);

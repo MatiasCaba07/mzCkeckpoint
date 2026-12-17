@@ -57,7 +57,7 @@ public final class EncounterDirector {
 
     LeviathanEntity whale() { return w; }
     /** A rider boarded: whatever attack was running ends safely; the manoeuvres of LeviathanRide steer the whale. */
-    void abortForRide() { if (state != State.FLYING && state != State.TRANSITION) { cur = null; hit.clear(); w.releaseMouth(); state = State.FLYING; age = 0; } timer = Math.max(timer, 60); }
+    void abortForRide() { s.dive = null; if (state != State.FLYING && state != State.TRANSITION) { cur = null; hit.clear(); w.releaseMouth(); state = State.FLYING; age = 0; } timer = Math.max(timer, 60); }
 
     /** True during a charge/bite strike run: the body skims the ground to really cross the player's height (see LeviathanEntity#steer). */
     boolean ghost() { return state == State.ATTACK && cur != null && cur.logic().ghost(); }
@@ -89,6 +89,7 @@ public final class EncounterDirector {
         if (damagedTicks > 0) damagedTicks--;
         if (hurtSoundCd > 0) hurtSoundCd--;
         s.reset();
+        if (s.dive != null && state != State.ATTACK) s.dive = null;
         if ((cur == null || !Attacks.HORN_BEAM.equals(cur.def().id)) && (w.charge() > 0F || w.beamPwr() > 0F)) w.clearHornFx();     // glow and beam exist only while the Horn Beam runs (any interruption: ride, transition, finale, reload)
         if (!loaded) { loaded = true; if (!w.isClone()) loadState(sl); }
         if (w.tickCount % 10 == 0 && !w.isClone()) updateBar(sl, false);                      // sends only on change, plus a 3 s heartbeat (covers reconnects/dimension changes)
@@ -121,6 +122,31 @@ public final class EncounterDirector {
             case RECOVERY -> recovery(sl, p);
             default -> { }
         }
+        animTick();
+    }
+
+    /** Attack pose for the renderer: wind-up during the telegraph (0..1), execution (1..2), relaxing back during the first ticks of the consequence/recovery. */
+    private void animTick() {
+        int id = 0; float t = 0F;
+        if (cur != null) {
+            id = switch (cur.def().id) {
+                case Attacks.CHARGE -> LeviathanEntity.ANIM_CHARGE; case Attacks.BITE -> LeviathanEntity.ANIM_BITE; case Attacks.HORN_BEAM -> LeviathanEntity.ANIM_BEAM;
+                case Attacks.HOWL -> LeviathanEntity.ANIM_HOWL; case Attacks.PLUNGE -> LeviathanEntity.ANIM_PLUNGE; case Attacks.TAIL -> LeviathanEntity.ANIM_TAIL;
+                case Attacks.FLYBY, Attacks.LOW -> LeviathanEntity.ANIM_PASS; default -> 0;
+            };
+            switch (state) {
+                case TELEGRAPH -> t = Math.min(1F, age / (float) Math.max(1, cur.def().telegraphLen(aggr())));
+                case ATTACK -> t = 1F + Math.min(1F, age / (float) Math.max(1, cur.def().execute));
+                case CONSEQUENCE, RECOVERY -> { t = 2F - Math.min(2F, age / 12F); if (t <= 0F) id = 0; }
+                default -> id = 0;
+            }
+        }
+        w.setAnim(id, t);
+    }
+
+    /** One short line on the action bar of every player near the whale, said once per attack at the start of its telegraph. */
+    void cue(ServerLevel sl, String text) {
+        for (ServerPlayer q : sl.players()) if (q.distanceToSqr(w) < 160.0 * 160.0) q.displayClientMessage(net.minecraft.network.chat.Component.literal(text), true);
     }
 
     // ------------------------------------------------------------------------------------------ fog as a mechanic (cycle CLEAR -> ROLLING -> DENSE -> BREAK, see fight.FogDirector)
@@ -145,6 +171,19 @@ public final class EncounterDirector {
     }
 
     private void go(State st) { state = st; age = 0; }
+
+    /** Starts the scripted strike line from where the whale is now to the locked point: diagonal descent to ground level, skim, climb. {@code lead} = blocks the origin stops short of the lock. */
+    void startDive(double lead, double vmax, double skim, double climb) { startDive(lead, vmax, skim, climb, 0.35); }
+    /** @param lift origin height over the ground at the locked point (0.35 = belly on the ground). */
+    void startDive(double lead, double vmax, double skim, double climb, double lift) {
+        Vec3 pos = w.position();
+        double gy = LeviathanArena.groundY(w.level(), lock.x, lock.z);
+        double hitY = Math.max(gy, Math.min(lock.y, gy + 6.0)) + lift;                              // belly on the ground (or on the player's own level if he stands on something)
+        s.dive = new com.mzcheckpoint.leviathan.fight.DivePath(pos.x, pos.y, pos.z, lock.x, lock.z, hitY, lead, skim, climb, 0.5, vmax, 0.04);
+        dir = new Vec3(s.dive.dirX(), 0, s.dive.dirZ());
+    }
+    boolean diveDone() { return s.dive == null || s.dive.done(); }
+    void endDive() { s.dive = null; }
 
     private void flying(ServerLevel sl, ServerPlayer p) {
         if (orig2()) {                                                        // original: slow high orbit above the mist, lost from sight
@@ -192,6 +231,15 @@ public final class EncounterDirector {
             lock = p.position();
             Vec3 dd = lock.subtract(w.position()); dd = new Vec3(dd.x, 0, dd.z); if (dd.lengthSqr() > 1.0) dir = dd.normalize();
         }
+        if (age == 1) cue(sl, switch (cur.def().id) {
+            case Attacks.CHARGE -> "¡EMBESTIDA! Esquiva hacia un lado cuando baje";
+            case Attacks.BITE -> "¡MORDISCO! Sal de la marca del suelo";
+            case Attacks.HORN_BEAM -> "¡RAYO DEL CUERNO! Muévete fuera de la línea violeta";
+            case Attacks.HOWL -> "¡AULLIDO! Salta cuando la onda llegue a ti";
+            case Attacks.PLUNGE -> "¡CAÍDA! Aléjate del círculo";
+            case Attacks.TAIL -> "¡COLA! Salta o sal del anillo";
+            default -> "¡PASADA! Aléjate de su trayectoria";
+        });
         cur.logic().telegraph(this, sl, p, age, len);
         if (age >= len) go(State.ATTACK);
     }
@@ -222,6 +270,7 @@ public final class EncounterDirector {
     }
 
     private void endAttack(ServerLevel sl) {
+        s.dive = null;
         if (cur != null) {
             memory.remember(cur.def().id);
             String id = cur.def().id;

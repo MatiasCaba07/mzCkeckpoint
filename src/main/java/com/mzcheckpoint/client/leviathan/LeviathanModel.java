@@ -76,8 +76,22 @@ public final class LeviathanModel extends EntityModel<LeviathanRenderer.State> {
         rot("tail_1", Mth.sin(swim) * 0.04F, Mth.sin(swim * 0.5F) * 0.03F, 0);
         rot("tail_2", Mth.sin(swim - 0.7F) * 0.07F, Mth.sin(swim * 0.5F - 0.6F) * 0.05F, 0);
         rot("tail_3", Mth.sin(swim - 1.4F) * 0.10F, Mth.sin(swim * 0.5F - 1.2F) * 0.06F, 0);
+        // attack pose (all signs in the y-down model frame: +xRot on a part that points forward drops it, on the tail raises it)
+        float wA = 0F, eA = 0F;                                                            // wind-up 0..1 and execution 0..1, smoothed
+        if (s.animId != 0) { float u = Mth.clamp(s.animT, 0F, 1F), v = Mth.clamp(s.animT - 1F, 0F, 1F); wA = u * u * (3F - 2F * u); eA = v * v * (3F - 2F * v); if (s.animT < 1F) eA = 0F; if (s.animT >= 1F) wA = 1F - eA * 0.0F; }
+        float wingAmp = 1F;
+        switch (s.animId) {
+            case LeviathanEntity.ANIM_CHARGE -> { rot("head", -0.40F * wA + 0.55F * eA, 0, 0); rot("torso", -0.20F * wA + 0.28F * eA, 0, 0); wingAmp = 1F + 3.5F * wA - 4.2F * eA; }                  // rears up and spreads its wings, then tucks them and drops
+            case LeviathanEntity.ANIM_BITE -> { rot("head", -0.55F * wA + 0.65F * eA, 0, 0); rot("torso", -0.12F * wA + 0.20F * eA, 0, 0); wingAmp = 1F + 2.5F * wA - 3.5F * eA; }
+            case LeviathanEntity.ANIM_HOWL -> { rot("head", -0.70F * wA + Mth.sin(t * 1.4F) * 0.05F * eA, Mth.sin(t * 1.9F) * 0.10F * eA, 0); rot("torso", -0.22F * wA, 0, 0); wingAmp = 1F + 4.0F * wA; rot("jaw", 0.6F * wA * LeviathanEntity.JAW_MAX_RAD, 0, 0); }   // head thrown back, wings wide, the whole body shudders
+            case LeviathanEntity.ANIM_PLUNGE -> { rot("torso", -0.45F * wA + 0.95F * eA, 0, 0); rot("head", -0.25F * wA + 0.35F * eA, 0, 0); wingAmp = 1F + 2.5F * wA - 4.0F * eA; }                       // nose up to climb, then straight down
+            case LeviathanEntity.ANIM_TAIL -> { rot("tail_1", 0.35F * wA, Mth.sin(t * 0.9F) * 0.30F * eA, 0); rot("tail_2", 0.55F * wA, Mth.sin(t * 0.9F - 0.5F) * 0.45F * eA, 0); rot("tail_3", 0.80F * wA, Mth.sin(t * 0.9F - 1.0F) * 0.60F * eA, 0); rot("torso", -0.10F * wA, 0, 0); wingAmp = 1F + 2F * wA; }
+            case LeviathanEntity.ANIM_BEAM -> { rot("head", -0.30F * wA, 0, 0); wingAmp = 1F + 1.5F * wA; }
+            case LeviathanEntity.ANIM_PASS -> { rot("head", 0.10F * wA, 0, 0); wingAmp = 1F + 1.0F * wA - 3.0F * eA; }
+            default -> { }
+        }
         // wings and flippers: slow powerful beat, mirrored left/right
-        float beat = swim * 0.5F, flap = Mth.sin(beat) + 0.25F * Mth.sin(2.0F * beat + 0.6F);
+        float beat = swim * 0.5F, flap = (Mth.sin(beat) + 0.25F * Mth.sin(2.0F * beat + 0.6F)) * Mth.clamp(wingAmp, 0.1F, 6F);
         rot("LeftTopWing", 0, 0, flap * 0.16F);
         rot("RightTopWing", 0, 0, -flap * 0.16F);
         rot("LeftFlipper", 0, 0, flap * 0.26F);

@@ -7,6 +7,8 @@ final class Steer {
     Vec3 target;
     double speed = -1, accel = -1, clearance = 8.0;
     float yawStep = -1, pitchMax = -1, pitchStep = -1;
+    /** Scripted strike path: while set, the entity follows it instead of steering (survives {@link #reset()}; the director clears it when the strike ends). */
+    com.mzcheckpoint.leviathan.fight.DivePath dive;
 
     void reset() { target = null; speed = -1; accel = -1; clearance = 8.0; yawStep = -1; pitchMax = -1; pitchStep = -1; }
 }

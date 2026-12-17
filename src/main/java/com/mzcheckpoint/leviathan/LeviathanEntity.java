@@ -46,6 +46,10 @@ public final class LeviathanEntity extends Mob {
     public static final EntityDataAccessor<Float> BEAM_PWR = SynchedEntityData.defineId(LeviathanEntity.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Float> AIM_YAW = SynchedEntityData.defineId(LeviathanEntity.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Float> AIM_PITCH = SynchedEntityData.defineId(LeviathanEntity.class, EntityDataSerializers.FLOAT);
+    /** Attack pose, synced: ANIM_ID (0 none, see {@link #ANIM_CHARGE}...) and ANIM_T 0..1 = wind-up, 1..2 = execution (the renderer bends head, jaw, wings, torso and tail from them). */
+    public static final EntityDataAccessor<Integer> ANIM_ID = SynchedEntityData.defineId(LeviathanEntity.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Float> ANIM_T = SynchedEntityData.defineId(LeviathanEntity.class, EntityDataSerializers.FLOAT);
+    public static final int ANIM_CHARGE = 1, ANIM_BITE = 2, ANIM_BEAM = 3, ANIM_HOWL = 4, ANIM_PLUNGE = 5, ANIM_TAIL = 6, ANIM_PASS = 7;
     /** Maximum jaw rotation in radians (52 degrees) at mouth = 1. */
     public static final float JAW_MAX_RAD = 0.9076F;
 
@@ -88,8 +92,17 @@ public final class LeviathanEntity extends Mob {
         b.define(BEAM_PWR, 0.0F);
         b.define(AIM_YAW, 0.0F);
         b.define(AIM_PITCH, 0.0F);
+        b.define(ANIM_ID, 0);
+        b.define(ANIM_T, 0.0F);
     }
 
+    public int animId() { return entityData.get(ANIM_ID); }
+    public float animT() { return entityData.get(ANIM_T); }
+    /** Server: attack pose (id 0 = none). Only sent when it changes visibly. */
+    public void setAnim(int id, float t) {
+        if (id != animId()) entityData.set(ANIM_ID, id);
+        if (Math.abs(t - animT()) > 0.015F || (t == 0F && animT() != 0F)) entityData.set(ANIM_T, t);
+    }
     public float reveal() { return entityData.get(REVEAL); }
     public float charge() { return entityData.get(CHARGE); }
     public float beamLen() { return entityData.get(BEAM_LEN); }
@@ -272,6 +285,19 @@ public final class LeviathanEntity extends Mob {
 
     private void steer() {
         Vec3 pos = position();
+        if (combat != null && combat.s.dive != null) {                                     // scripted strike: a fixed diagonal line down to the player, never a chase
+            var dp = combat.s.dive;
+            double[] n = dp.step();
+            double gy = LeviathanArena.groundY(level(), n[0], n[2]) + 0.3;
+            double ny = Math.max(n[1], gy);                                                  // terrain can only push the line up
+            Vec3 d = new Vec3(n[0] - pos.x, ny - pos.y, n[2] - pos.z);
+            noPhysics = true;
+            float yaw = LeviathanFlight.yawTo(dp.dirX(), dp.dirZ()), pitch = Mth.clamp(LeviathanFlight.pitchTo(d.x, d.y, d.z), -40F, 40F);
+            setYRot(yaw); setXRot(Mth.rotLerp(0.3F, getXRot(), pitch)); yBodyRot = yaw; yHeadRot = yaw;
+            speed = d.length();
+            setDeltaMovement(d);
+            return;
+        }
         if (horizontalCollision || verticalCollision) blocked++; else blocked = Math.max(0, blocked - 1);
         Vec3 forced = combat != null ? combat.s.target : null;
         if (forced != null) forced = LeviathanArena.clamp(forced, LeviathanArena.RADIUS);                       // never chase a target out of the arena

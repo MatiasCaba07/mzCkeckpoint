@@ -73,15 +73,16 @@ final class Attacks {
             Steer s = d.s; s.target = d.lock; s.speed = 0.10; s.yawStep = 3.0F; s.pitchMax = 30F; s.pitchStep = 1.5F;
             if (age == 1) d.snd(sl, SoundEvents.ENDER_DRAGON_GROWL, 7.0F, 0.5F);
         }
-        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, SoundEvents.ENDER_DRAGON_FLAP, 8.0F, 0.5F); }
+        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, SoundEvents.ENDER_DRAGON_FLAP, 8.0F, 0.5F); d.startDive(0, d.aggr() ? 1.5 : 1.25, 34, 30); }
         public boolean execute(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
             Vec3 pos = d.w.position();
             double ahead = d.strikeAhead(pos, 0);
             // ROOT-CAUSE FIX (measured, tools CombatDyn): aiming at lock+dir*90 made the whale cross the player ~11 blocks too high; it now homes on the player's own position (the belly skims the ground), then runs on through.
-            Steer s = d.s; s.target = d.strikeAim(ahead, 90, 0); s.speed = d.aggr() ? 1.3 : 1.0; s.accel = 0.05; s.yawStep = 1.2F; s.clearance = 0.6; s.pitchMax = 35F; s.pitchStep = 2.0F;
             if ((age & 1) == 0) { d.damagePlayers(sl, false, 14.0F, 1.6); d.damageNear(sl, 30.0, 4.5, 14.0F, 1.6); }
             if ((age & 3) == 0) LeviathanRide.offer(sl, d.w);                   // stage 6, opportunity A: the charge passes at body height
-            return age >= D_CHARGE.execute || ahead < -45;
+            if (age % 3 == 0 && d.s.dive != null && d.w.getY() - LeviathanArena.groundY(sl, d.w.getX(), d.w.getZ()) < 6) sl.sendParticles(ParticleTypes.CLOUD, d.w.getX(), d.w.getY() - 0.5, d.w.getZ(), 6, 5, 0.4, 5, 0.1);   // the belly drags a wall of dust over the ground
+            if (d.diveDone() || age >= D_CHARGE.execute) { d.endDive(); return true; }
+            return false;
         }
         public boolean ghost() { return true; }
     }
@@ -94,14 +95,15 @@ final class Attacks {
             Steer s = d.s; s.target = d.lock; s.speed = 0.12; s.yawStep = 3.0F; s.pitchMax = 30F; s.pitchStep = 1.5F;
             if (age == 1) { d.w.forceMouth(1F); d.snd(sl, SoundEvents.ENDER_DRAGON_GROWL, 6.0F, 0.8F); }
         }
-        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, SoundEvents.ENDER_DRAGON_FLAP, 8.0F, 0.5F); }
+        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, SoundEvents.ENDER_DRAGON_FLAP, 8.0F, 0.5F); d.startDive(18, d.aggr() ? 1.3 : 1.1, 22, 26); }
         public boolean execute(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
             Vec3 pos = d.w.position();
             double ahead = d.strikeAhead(pos, 18);                          // the HEAD (slices 11..28 ahead of the entity position) must arrive over the player: aim the entity 18 behind him
-            Steer s = d.s; s.target = d.strikeAim(ahead, 30, 18); s.speed = d.aggr() ? 1.1 : 0.9; s.accel = 0.05; s.yawStep = 1.2F; s.clearance = 0.6; s.pitchMax = 35F; s.pitchStep = 2.0F;
+            if (age > 5 && age < 70) d.w.forceMouth(1F);                                   // the jaw stays open on the way down and snaps shut after the line
             if (age > 55) d.w.forceMouth(0F);
             if ((age & 1) == 0 && age > 8 && age < 65) { d.damagePlayers(sl, true, 18.0F, 1.0); d.damageNear(sl, 8.0, 5.0, 18.0F, 1.0); }   // head/jaw zones only, plus a proximity check around the head
-            return age >= D_BITE.execute || ahead < -25;
+            if (d.diveDone() || age >= D_BITE.execute) { d.endDive(); return true; }
+            return false;
         }
         public boolean ghost() { return true; }
     }
@@ -144,12 +146,11 @@ final class Attacks {
             Steer s = d.s; s.target = d.lock; s.speed = 0.15; s.yawStep = 1.5F;
             if (age == 1) d.snd(sl, SoundEvents.ENDER_DRAGON_GROWL, 6.0F, 0.6F);
         }
-        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, SoundEvents.ENDER_DRAGON_FLAP, 8.0F, 0.5F); }
+        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, SoundEvents.ENDER_DRAGON_FLAP, 8.0F, 0.5F); d.startDive(0, 0.6, 70, 25, 3.5); }
         public boolean execute(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
-            Vec3 lock = d.lock, dir = d.dir;
-            Steer s = d.s; s.target = new Vec3(lock.x + dir.x * 100, lock.y + 2, lock.z + dir.z * 100); s.speed = 0.45; s.accel = 0.02; s.yawStep = 0.4F; s.clearance = 3.5;
             if ((age & 3) == 0) LeviathanRide.offer(sl, d.w);
-            return age >= D_LOW.execute || d.w.position().distanceTo(s.target) < 10;
+            if (d.diveDone() || age >= D_LOW.execute) { d.endDive(); return true; }
+            return false;
         }
     }
 
@@ -161,11 +162,11 @@ final class Attacks {
      */
     static final class HornBeam implements AttackLogic {
         static final int PREP = 24, WARN_END = 64, ACCUM_END = 94, RANGE = 120, RISE = 3, FADE = 6, FIXED = 8;
-        static final double RADIUS = 1.3, SWEEP_DEG = 5.0, SWEEP_WIDE = 9.0, CONE_DEG = 25.0;
+        static final double RADIUS = 1.3, SWEEP_DEG = 5.0, SWEEP_WIDE = 9.0, CONE_DEG = 70.0;         // the beam is aimed straight at the player (the whale turns to face him during the aiming); the cone only stops a shot backwards
         private static final DustParticleOptions VIOLET = new DustParticleOptions(0x9B4DFF, 1.6F), VIOLET_SMALL = new DustParticleOptions(0xC48BFF, 0.9F);
 
-        public double approachDist() { return 55; }
-        public double approachHeight() { return 26; }
+        public double approachDist() { return 42; }
+        public double approachHeight() { return 15; }
 
         public void telegraph(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age, int len) {
             Steer s = d.s; s.target = d.lock.add(0, 1.0, 0); s.speed = age < PREP ? 0.06 : 0.02; s.yawStep = 1.4F; s.pitchMax = 55F; s.pitchStep = 1.2F; s.clearance = 6.0;
