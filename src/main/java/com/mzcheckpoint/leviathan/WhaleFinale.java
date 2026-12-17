@@ -776,7 +776,7 @@ public final class WhaleFinale implements ModInitializer {
         BlockJournal.unrecorded(() -> {
             for (BlockPos p : hollow) if (!sl.getBlockState(p).isAir()) sl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             for (BlockPos p : flesh) {
-                boolean light = ((p.getX() * 73856093) ^ (p.getY() * 19349663) ^ (p.getZ() * 83492791)) % 37 == 0;
+                boolean light = ((p.getX() * 73856093) ^ (p.getY() * 19349663) ^ (p.getZ() * 83492791)) % 9 == 0;
                 Block b = (p.getY() <= g.floorTop() && g.inOuter(p.getX(), p.getY() + 3, p.getZ()) && Math.abs(p.getY() - g.floorTop()) < 2) ? WhaleBlocks.FLOOR : light ? WhaleBlocks.FLESH_LIT : WhaleBlocks.FLESH;
                 sl.setBlock(p, b.defaultBlockState(), Block.UPDATE_CLIENTS);
             }

@@ -28,9 +28,9 @@ public final class WhaleBlocks implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        FLESH = reg("whale_flesh", 0, SoundType.HONEY_BLOCK);
+        FLESH = reg("whale_flesh", 3, SoundType.HONEY_BLOCK);
         FLESH_LIT = reg("whale_flesh_lit", 12, SoundType.HONEY_BLOCK);
-        FLOOR = reg("whale_floor", 0, SoundType.SLIME_BLOCK);
+        FLOOR = reg("whale_floor", 5, SoundType.SLIME_BLOCK);
         BONE = reg("whale_bone", 0, SoundType.BONE_BLOCK);
         VALVE = reg("whale_valve", 12, SoundType.HONEY_BLOCK);
         VALVE_OPEN = reg("whale_valve_open", 6, SoundType.HONEY_BLOCK);
