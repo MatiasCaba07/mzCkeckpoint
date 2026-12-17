@@ -105,6 +105,7 @@ public final class GardenExitClient implements ClientModInitializer {
             float t = elapsed();
             switch (phase) {
                 case SEATED -> {
+                    GardenFx.tableAmbience(mc, t < 0.4f ? 1f : Math.max(0f, 1f - (t - 0.4f) / 3.0f));   // the cup goes down at 0.4 s and the steam thins
                     if (!sClink && t >= 0.45f) { sClink = true; Cine.play(mc, "clink", 0.8f, 1.0f); }
                     if (t >= 2.6f && t < 5.2f && mc.level.getRandom().nextInt(2) == 0)                         // light gathers on her reaching hand
                         GardenFx.hand(mc, ECH_X - 1.1, TeaCeremony.ECH_Y + 0.95, ECH_Z - 0.3);

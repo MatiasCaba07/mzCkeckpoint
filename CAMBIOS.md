@@ -10,6 +10,7 @@ Entrada "El pecho se hunde" y salida "El precio saldado", desde cero (propuestas
 ## Retexturizado del set del Jardin (16-dic-2026)
 - Sombrilla (encaje lavanda sin costuras, rosetas y malla), taza (porcelana con filete dorado, florecitas, platillo, asa y te), sillas (hierro con sombreado, travesanos, brazos y respaldo de filigrana calado) y mesa (tapa decorada). Remate de la sombrilla en dorado.
 - `tools/art/gen_garden_resources.py` (idempotente): texturas nuevas `garden_filigree`, `garden_tabletop`, `garden_gold`, `garden_tea`; `garden_iron`, `garden_cup` y `garden_lace` rehechas con su propio generador (el resto de texturas no cambia). Modelos de mesa, silla, juego de te y remate rehechos; mismas posiciones y cajas de colision.
+- Ambiente en las cinematicas (`GardenFx.tableAmbience`, `chairSettle`; solo cliente): vapor en las tazas, petalos que caen de la sombrilla y polvo al apoyar la silla al abrir la entrada; en la salida el vapor se apaga tras bajar la taza. Sin tocar el servidor.
 - `GardenClient`: la silla se registra en la capa cutout (el respaldo tiene transparencia). Sin verificar en el juego.
 
 ## M1: rediseño visual de la sombra (11-dic-2026)

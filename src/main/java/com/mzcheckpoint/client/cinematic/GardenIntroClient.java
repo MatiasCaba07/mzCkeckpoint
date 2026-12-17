@@ -5,6 +5,7 @@ import com.mzcheckpoint.cinematic.ViewMath;
 import com.mzcheckpoint.echidna.EchidnaEntity;
 import com.mzcheckpoint.garden.GardenCinematicAckPayload;
 import com.mzcheckpoint.garden.GardenCinematicPayload;
+import com.mzcheckpoint.echidna.TeaCeremony;
 import com.mzcheckpoint.garden.GardenService;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -43,7 +44,7 @@ public final class GardenIntroClient implements ClientModInitializer {
     private static long lastNs;
     private static Vec3 feet = Vec3.ZERO;
     private static float frozenYaw, frozenPitch, finalYaw, finalPitch;
-    private static boolean arrived, sentFaded, cameraTaken, savedHide, sBreath, sTone, sChord, sWind, sBloom, sClink;
+    private static boolean arrived, sentFaded, cameraTaken, savedHide, sBreath, sTone, sChord, sWind, sBloom, sClink, sChair;
     private static int readyTicks, beatIdx;
     private static CameraType savedCamera;
     private static double clipFrac = 1.0;
@@ -93,7 +94,7 @@ public final class GardenIntroClient implements ClientModInitializer {
     private static void start(Minecraft mc) {
         frozenYaw = mc.player.getYRot(); frozenPitch = mc.player.getXRot();
         feet = mc.player.position();
-        arrived = sentFaded = sBreath = sTone = sChord = sWind = sBloom = sClink = false;
+        arrived = sentFaded = sBreath = sTone = sChord = sWind = sBloom = sClink = sChair = false;
         readyTicks = 0; beatIdx = 0; clipFrac = 1.0;
         lastNs = System.nanoTime();
         clock = 0; phaseStart = 0;
@@ -190,6 +191,8 @@ public final class GardenIntroClient implements ClientModInitializer {
                     }
                 }
                 case OPEN -> {
+                    GardenFx.tableAmbience(mc, 1f);                                                  // steam from the cups, petals from the parasol
+                    if (!sChair && t >= 0.25f) { sChair = true; Cine.play(mc, "clink", 0.35f, 0.6f); GardenFx.chairSettle(mc, TeaCeremony.PLAYER_CHAIR.getX(), TeaCeremony.PLAYER_CHAIR.getY(), TeaCeremony.PLAYER_CHAIR.getZ()); }
                     if (!sWind) { sWind = true; Cine.play(mc, "wind", 0.55f, 0.85f); }
                     if (!sBloom && t >= 1.4f) { sBloom = true; Cine.play(mc, "bloom", 0.5f, 1.0f); }
                     if (!sClink && t >= 4.2f) { sClink = true; Cine.play(mc, "clink", 0.7f, 1.0f); }

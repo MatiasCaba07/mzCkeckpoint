@@ -1,5 +1,6 @@
 package com.mzcheckpoint.client.cinematic;
 
+import com.mzcheckpoint.garden.GardenPlan;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -57,5 +58,30 @@ final class GardenFx {
             double a = r.nextDouble() * Math.PI * 2, b = (r.nextDouble() - 0.3) * Math.PI * 0.7, s = speed * (0.4 + 0.6 * r.nextDouble());
             add(mc, i % 3 == 0 ? ParticleTypes.GLOW : ParticleTypes.END_ROD, x, y, z, Math.cos(a) * Math.cos(b) * s, Math.sin(b) * s, Math.sin(a) * Math.cos(b) * s);
         }
+    }
+
+    // World position of the tea party (table block at x 0, z TABLE_DZ; cups sit 3 px above the tea set's base, see gen_garden_resources.py).
+    private static final double TABLE_X = 0.5, TABLE_Z = 0.5 + GardenPlan.TABLE_DZ;
+    private static final double CUP_Y = GardenPlan.SURFACE_Y + 2 + 3.2 / 16.0, CUP_Z = GardenPlan.TABLE_DZ + 4.5 / 16.0;
+    private static final double[] CUP_X = {3.5 / 16.0, 12.5 / 16.0};
+
+    /** One call per client tick: steam rising from both cups and, now and then, a petal let go from the parasol's skirt drifting down. */
+    static void tableAmbience(Minecraft mc, float steam) {
+        RandomSource r = mc.level.getRandom();
+        if (steam > 0f && r.nextInt(3) == 0)
+            for (double cx : CUP_X)
+                if (r.nextFloat() < steam) add(mc, ParticleTypes.CLOUD, cx + (r.nextDouble() - 0.5) * 0.05, CUP_Y, CUP_Z + (r.nextDouble() - 0.5) * 0.05,
+                    (r.nextDouble() - 0.5) * 0.002, 0.012 + r.nextDouble() * 0.006, (r.nextDouble() - 0.5) * 0.002);
+        if (r.nextInt(9) == 0) {                                                       // petals fall from the lace's rim (radius ~3.4, 6 blocks above the grass)
+            double a = r.nextDouble() * Math.PI * 2, rad = 2.2 + r.nextDouble() * 1.2;
+            add(mc, ParticleTypes.CHERRY_LEAVES, TABLE_X + Math.cos(a) * rad, GardenPlan.SURFACE_Y + 6.4, TABLE_Z + Math.sin(a) * rad, 0.01, -0.01, 0.005);
+        }
+    }
+
+    /** A small puff of dust at the foot of a chair that has just been set down. */
+    static void chairSettle(Minecraft mc, int bx, int by, int bz) {
+        RandomSource r = mc.level.getRandom();
+        for (int i = 0; i < 6; i++)
+            add(mc, ParticleTypes.CLOUD, bx + 0.5 + (r.nextDouble() - 0.5) * 0.7, by + 0.05, bz + 0.5 + (r.nextDouble() - 0.5) * 0.7, (r.nextDouble() - 0.5) * 0.02, 0.005, (r.nextDouble() - 0.5) * 0.02);
     }
 }
