@@ -167,7 +167,8 @@ public final class GardenProps {
     }
 
     private static void summon(Item it) {
-        cmd("summon block_display " + it.pos.getX() + " " + it.pos.getY() + " " + it.pos.getZ()
+        // decimals on purpose: a whole number in /summon is centred on the block (x+0.5, z+0.5), and a block_display grows from its corner
+        cmd("summon block_display " + it.pos.getX() + ".0 " + it.pos.getY() + ".0 " + it.pos.getZ() + ".0"
             + " {Tags:[\"" + TAG + "\",\"" + it.id + "\"],block_state:" + name(it) + ",interpolation_duration:" + KEY_TICKS
             + ",transformation:" + tfString(0, 0, 0, new double[] { 0, 0, 0, 1 }) + "}");
     }

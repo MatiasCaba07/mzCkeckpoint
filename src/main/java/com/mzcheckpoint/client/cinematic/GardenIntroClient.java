@@ -6,6 +6,8 @@ import com.mzcheckpoint.echidna.EchidnaEntity;
 import com.mzcheckpoint.garden.GardenCinematicAckPayload;
 import com.mzcheckpoint.garden.GardenCinematicPayload;
 import com.mzcheckpoint.echidna.TeaCeremony;
+import com.mzcheckpoint.garden.GardenPendant;
+import net.minecraft.world.item.ItemStack;
 import com.mzcheckpoint.garden.GardenService;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -104,13 +106,33 @@ public final class GardenIntroClient implements ClientModInitializer {
             mc.options.hideGui = true;
         } catch (Throwable t) { System.err.println("[ZeroCheckpoint] camara: " + t); }
         phase = Phase.SCENE;
+        holdPendant(mc);
         mc.getSoundManager().stop();                       // the world goes silent
     }
 
     /** The single way out: gives back camera, HUD, input and state. {@code ackAction} < 0 = tell the server nothing. */
+    private static ItemStack savedHand; private static int savedSlot = -1;
+
+    /** The crystal pendant in the player's own hand while the scene lasts (client only; the real stack is put back before the white and on every way out). */
+    private static void holdPendant(Minecraft mc) {
+        try {
+            if (GardenPendant.ITEM == null || savedSlot >= 0) return;
+            var inv = mc.player.getInventory();
+            savedSlot = inv.getSelectedSlot(); savedHand = inv.getItem(savedSlot).copy();
+            inv.setItem(savedSlot, new ItemStack(GardenPendant.ITEM));
+        } catch (Throwable t) { savedSlot = -1; System.err.println("[ZeroCheckpoint] colgante en la mano: " + t); }
+    }
+
+    private static void releaseHand(Minecraft mc) {
+        if (savedSlot < 0) return;
+        try { if (mc != null && mc.player != null) mc.player.getInventory().setItem(savedSlot, savedHand); } catch (Throwable t) { System.err.println("[ZeroCheckpoint] devolver la mano: " + t); }
+        savedSlot = -1; savedHand = null;
+    }
+
     private static void release(Minecraft mc, int ackAction) {
         if (phase == Phase.IDLE && !cameraTaken) return;
         phase = Phase.IDLE;
+        releaseHand(mc);
         if (mc != null) {
             try { mc.options.keyShift.setDown(false); } catch (Throwable ignored) { }
             if (cameraTaken) {
@@ -171,6 +193,7 @@ public final class GardenIntroClient implements ClientModInitializer {
                     sceneSounds(mc, t);
                     sceneParticles(mc, t);
                     if (t >= GardenEntryTimeline.SCENE_S) {
+                        releaseHand(mc);
                         next(Phase.WHITE);
                         try { mc.options.keyShift.setDown(false); } catch (Throwable ignored) { }
                         if (!sentFaded) { sentFaded = true; ack(GardenCinematicAckPayload.FADED); }
