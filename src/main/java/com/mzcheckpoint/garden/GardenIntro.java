@@ -44,8 +44,8 @@ import net.minecraft.world.level.Level;
  * UNVERIFIED APIs: PayloadTypeRegistry.playC2S, ServerPlayNetworking.registerGlobalReceiver (context.player()/server()), ServerPlayNetworking.canSend.
  */
 public final class GardenIntro implements ModInitializer {
-    static final int FADE_FALLBACK = 20 * 10, TRANSFER_MAX = 20 * 16, AWAKEN_MAX = 20 * 14, AFTER_COOLDOWN = 100;
-    static final int CLOSING_MAX = 20 * 12, WAKING_OUT_MAX = 20 * 10;
+    static final int FADE_FALLBACK = 20 * 45, TRANSFER_MAX = 20 * 16, AWAKEN_MAX = 20 * 24, AFTER_COOLDOWN = 100;
+    static final int CLOSING_MAX = 20 * 40, WAKING_OUT_MAX = 20 * 14;
     private static final String SEAT_TAG = "mzcheckpoint_seat";
 
     /** Entry: FADING -> TRANSFER -> AWAKENING. Exit: CLOSING (dream closes, then the teleport) -> WAKING_OUT. */

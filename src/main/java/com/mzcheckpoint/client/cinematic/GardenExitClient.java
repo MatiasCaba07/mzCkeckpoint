@@ -35,7 +35,7 @@ public final class GardenExitClient implements ClientModInitializer {
     private static Phase phase = Phase.IDLE;
     private static double clock, phaseStart;
     private static long lastNs;
-    private static boolean arrived, savedHide, sClink, sTone, sBloom, sDrip, sGasp, sBreath;
+    private static boolean arrived, savedHide, sClink, sTone, sBloom, sDrip, sGasp, sBreath, sHum, sBreath1, sGasp2, sChord;
     private static int ready;
     private static float startYaw, startPitch, homeYaw, homePitch;
 
@@ -47,8 +47,8 @@ public final class GardenExitClient implements ClientModInitializer {
     }
 
     public static boolean isActive() { return phase != Phase.IDLE; }
-    /** The exit never shows the player's own body. */
-    public static boolean wantsDetached() { return false; }
+    /** Only the wide side shot (B) draws the player's own body, seated at the table; the other shots are his eyes. */
+    public static boolean wantsDetached() { return phase == Phase.SEATED && GardenExitTimeline.shotAt(elapsed()) == 1; }
 
     // ------------------------------------------------------------------ the fixed seat (the player's chair and Echidna's face)
     private static final double EYE_X = TeaCeremony.PLAYER_CHAIR.getX() + 0.5, EYE_Y = TeaCeremony.PLAYER_FEET_Y + 1.62, EYE_Z = TeaCeremony.PLAYER_CHAIR.getZ() + 0.5;
@@ -60,7 +60,7 @@ public final class GardenExitClient implements ClientModInitializer {
             if (mc.player == null || mc.level == null || mc.player.isDeadOrDying() || ReviveCinematic.isActive()) { GardenIntroClient.ack(GardenCinematicAckPayload.DECLINED); return; }
             startYaw = mc.player.getYRot(); startPitch = mc.player.getXRot();
             arrived = false; ready = 0;
-            sClink = sTone = sBloom = sDrip = sGasp = sBreath = false;
+            sClink = sTone = sBloom = sDrip = sGasp = sBreath = sHum = sBreath1 = sGasp2 = sChord = false;
             clock = 0; phaseStart = 0; lastNs = System.nanoTime();
             savedHide = mc.options.hideGui;
             mc.options.hideGui = true;
@@ -105,12 +105,16 @@ public final class GardenExitClient implements ClientModInitializer {
             float t = elapsed();
             switch (phase) {
                 case SEATED -> {
-                    GardenFx.tableAmbience(mc, t < 0.4f ? 1f : Math.max(0f, 1f - (t - 0.4f) / 3.0f));   // the cup goes down at 0.4 s and the steam thins
-                    if (!sClink && t >= 0.45f) { sClink = true; Cine.play(mc, "clink", 0.8f, 1.0f); }
-                    if (t >= 2.6f && t < 5.2f && mc.level.getRandom().nextInt(2) == 0)                         // light gathers on her reaching hand
+                    GardenFx.tableAmbience(mc, t < GardenExitTimeline.CUP_DOWN_S ? 1f : Math.max(0f, 1f - (t - GardenExitTimeline.CUP_DOWN_S) / 5.0f));   // the cup goes down and the steam thins
+                    if (!sHum && t >= 0.5f) { sHum = true; Cine.play(mc, "tone", 0.4f, 0.6f); }                // a low hum under the silence
+                    if (!sClink && t >= GardenExitTimeline.CUP_DOWN_S + 0.05f) { sClink = true; Cine.play(mc, "clink", 0.8f, 1.0f); }
+                    if (!sBreath1 && t >= 6.5f) { sBreath1 = true; Cine.play(mc, "breath", 0.5f, 0.8f); }
+                    float rt = t - GardenExitTimeline.REACH_S;
+                    if (rt >= 0.6f && rt < 3.2f && mc.level.getRandom().nextInt(2) == 0)                       // light gathers on her reaching hand
                         GardenFx.hand(mc, ECH_X - 1.1, TeaCeremony.ECH_Y + 0.95, ECH_Z - 0.3);
-                    if (!sTone && t >= 6.8f) { sTone = true; mc.getSoundManager().stop(); Cine.play(mc, "tone", 0.95f, 1.0f); }   // silence, then the tone
+                    if (!sTone && t >= GardenExitTimeline.LIGHT_S - 0.2f) { sTone = true; mc.getSoundManager().stop(); Cine.play(mc, "tone", 0.95f, 1.0f); }   // silence, then the tone
                     if (!sBloom && t >= GardenExitTimeline.LIGHT_S) { sBloom = true; Cine.play(mc, "bloom", 0.55f, 1.0f); }
+                    if (!sChord && t >= GardenExitTimeline.LIGHT_S + 1.6f) { sChord = true; Cine.play(mc, "chord", 0.7f, 0.85f); }
                     if (t >= GardenExitTimeline.LIGHT_S) {                                                      // the light is born at the table
                         float k = ViewMath.smooth((t - GardenExitTimeline.LIGHT_S) / (GardenExitTimeline.WHITE_S - GardenExitTimeline.LIGHT_S));
                         GardenFx.burst(mc, 0.5, GardenPlan.SURFACE_Y + 2.3, 0.5 + GardenPlan.TABLE_DZ, 2 + (int) (k * 7f), 0.10 + 0.12 * k);
@@ -127,9 +131,10 @@ public final class GardenExitClient implements ClientModInitializer {
                     else if (t > GardenExitTimeline.WHITE_MAX_S) release(mc, GardenCinematicAckPayload.ABORTED);
                 }
                 case WAKE -> {
-                    if (!sDrip && t >= 0.5f) { sDrip = true; Cine.play(mc, "drip", 0.8f, 1.0f); }
+                    if (!sDrip && t >= 0.8f) { sDrip = true; Cine.play(mc, "drip", 0.8f, 1.0f); }
                     if (!sGasp && t >= 0.9f) { sGasp = true; Cine.play(mc, "gasp", 0.7f, 0.85f); }
-                    if (!sBreath && t >= 1.6f) { sBreath = true; Cine.play(mc, "breath", 0.5f, 0.9f); }
+                    if (!sGasp2 && t >= 2.3f) { sGasp2 = true; Cine.play(mc, "gasp", 0.55f, 0.72f); }
+                    if (!sBreath && t >= 3.4f) { sBreath = true; Cine.play(mc, "breath", 0.5f, 0.9f); }
                     if (t >= GardenExitTimeline.WAKE_S) release(mc, GardenCinematicAckPayload.FINISHED);
                 }
                 default -> { }
@@ -145,6 +150,14 @@ public final class GardenExitClient implements ClientModInitializer {
         if ((phase != Phase.SEATED && phase != Phase.WAKE) || mc.player == null) return false;
         advance(mc);
         float t = elapsed();
+        if (phase == Phase.SEATED && GardenExitTimeline.shotAt(t) == 1) {                // shot B: wide side view across the table, drifting slowly
+            float k = GardenExitTimeline.drift(t);
+            double mx = (EYE_X + ECH_X) / 2.0, mz = (EYE_Z + ECH_Z) / 2.0;
+            pos[0] = mx - 0.9 + 1.8 * k; pos[1] = EYE_Y + 0.25 - 0.1 * k; pos[2] = mz - 4.6 + 0.5 * k;
+            double ly = EYE_Y - 0.25;
+            rot[0] = ViewMath.yawTo(pos[0], pos[2], mx, mz); rot[1] = ViewMath.pitchTo(pos[0], pos[1], pos[2], mx, ly, mz);
+            return true;
+        }
         if (phase == Phase.SEATED) {
             double push = GardenExitTimeline.dolly(t);
             double faceY = TeaCeremony.ECH_Y + 1.35;
@@ -179,6 +192,10 @@ public final class GardenExitClient implements ClientModInitializer {
             switch (phase) {
                 case SEATED -> {
                     SceneOverlay.vignette(g, w, h, GardenExitTimeline.vignette(t));
+                    float fl = GardenExitTimeline.flash(t);                                              // pale flash on every cut
+                    if (fl > 0.01f) g.fill(0, 0, w, h, Cine.argb(0.45f * fl, 0xF4F8FF));
+                    int bar = Math.round(h * GardenExitTimeline.bars(t));
+                    if (bar > 0) { g.fill(0, 0, w, bar, 0xFF000000); g.fill(0, h - bar, w, h, 0xFF000000); }
                     float d = GardenExitTimeline.disc(t);
                     if (d > 0.01f) SceneOverlay.glow(g, w, h, w / 2f, h * 0.62f, diag * d, 0xF8FAFF, 0.95f);
                     float white = GardenExitTimeline.white(t);

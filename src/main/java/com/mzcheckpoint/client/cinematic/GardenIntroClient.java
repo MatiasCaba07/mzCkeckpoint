@@ -46,7 +46,7 @@ public final class GardenIntroClient implements ClientModInitializer {
     private static long lastNs;
     private static Vec3 feet = Vec3.ZERO;
     private static float frozenYaw, frozenPitch, finalYaw, finalPitch;
-    private static boolean arrived, sentFaded, cameraTaken, savedHide, sBreath, sTone, sChord, sWind, sBloom, sClink, sChair;
+    private static boolean arrived, sentFaded, cameraTaken, savedHide, sBreath, sTone, sChord, sWind, sBloom, sClink, sChair, sB2, sB3, sT2, sImp, sFallWind;
     private static int readyTicks, beatIdx;
     private static CameraType savedCamera;
     private static double clipFrac = 1.0;
@@ -96,7 +96,7 @@ public final class GardenIntroClient implements ClientModInitializer {
     private static void start(Minecraft mc) {
         frozenYaw = mc.player.getYRot(); frozenPitch = mc.player.getXRot();
         feet = mc.player.position();
-        arrived = sentFaded = sBreath = sTone = sChord = sWind = sBloom = sClink = sChair = false;
+        arrived = sentFaded = sBreath = sTone = sChord = sWind = sBloom = sClink = sChair = sB2 = sB3 = sT2 = sImp = sFallWind = false;
         readyTicks = 0; beatIdx = 0; clipFrac = 1.0;
         lastNs = System.nanoTime();
         clock = 0; phaseStart = 0;
@@ -217,8 +217,8 @@ public final class GardenIntroClient implements ClientModInitializer {
                     GardenFx.tableAmbience(mc, 1f);                                                  // steam from the cups, petals from the parasol
                     if (!sChair && t >= 0.25f) { sChair = true; Cine.play(mc, "clink", 0.35f, 0.6f); GardenFx.chairSettle(mc, TeaCeremony.PLAYER_CHAIR.getX(), TeaCeremony.PLAYER_CHAIR.getY(), TeaCeremony.PLAYER_CHAIR.getZ()); }
                     if (!sWind) { sWind = true; Cine.play(mc, "wind", 0.55f, 0.85f); }
-                    if (!sBloom && t >= 1.4f) { sBloom = true; Cine.play(mc, "bloom", 0.5f, 1.0f); }
-                    if (!sClink && t >= 4.2f) { sClink = true; Cine.play(mc, "clink", 0.7f, 1.0f); }
+                    if (!sBloom && t >= 1.8f) { sBloom = true; Cine.play(mc, "bloom", 0.5f, 1.0f); }
+                    if (!sClink && t >= 5.6f) { sClink = true; Cine.play(mc, "clink", 0.7f, 1.0f); }
                     if (t >= GardenEntryTimeline.OPEN_S) release(mc, GardenCinematicAckPayload.FINISHED);
                 }
                 default -> { }
@@ -230,23 +230,30 @@ public final class GardenIntroClient implements ClientModInitializer {
     }
 
     private static void sceneSounds(Minecraft mc, float t) {
-        if (!sBreath && t >= 0.3f) { sBreath = true; Cine.play(mc, "breath", 0.9f, 1.0f); }
+        if (!sBreath && t >= 0.3f) { sBreath = true; Cine.play(mc, "breath", 0.9f, 0.95f); }
+        if (!sTone && t >= 0.8f) { sTone = true; Cine.play(mc, "tone", 0.45f, 0.62f); }             // a low hum under the silence
+        if (!sB2 && t >= 11.2f) { sB2 = true; Cine.play(mc, "breath", 0.95f, 1.12f); }              // faster, shallower
+        if (!sT2 && t >= 12.2f) { sT2 = true; Cine.play(mc, "tone", 0.6f, 0.78f); }
+        if (!sB3 && t >= 17.0f) { sB3 = true; Cine.play(mc, "breath", 1.0f, 1.3f); }
         float[] b = GardenEntryTimeline.BEATS;
-        if (beatIdx < b.length && t >= b[beatIdx]) {
-            Cine.play(mc, "heartbeat", 0.55f + 0.07f * beatIdx, 0.92f + 0.02f * beatIdx);
+        while (beatIdx < b.length && t >= b[beatIdx]) {
+            Cine.play(mc, "heartbeat", Math.min(1f, 0.45f + 0.04f * beatIdx), 0.88f + 0.018f * beatIdx);
             beatIdx++;
         }
-        if (!sTone && t >= 5.5f) { sTone = true; Cine.play(mc, "tone", 0.9f, 1.0f); }
+        if (!sImp && t >= GardenEntryTimeline.IMPACT_S) {                                            // the chest caves in
+            sImp = true;
+            mc.getSoundManager().stop();
+            Cine.play(mc, "heartbeat", 1.0f, 0.55f); Cine.play(mc, "tone", 1.0f, 0.5f);
+        }
+        if (!sFallWind && t >= GardenEntryTimeline.FALL_S + 0.6f) { sFallWind = true; Cine.play(mc, "wind", 0.6f, 0.55f); }
     }
 
     private static void sceneParticles(Minecraft mc, float t) {
         double yr = Math.toRadians(frozenYaw);
         double cx = feet.x - Math.sin(yr) * 0.22, cz = feet.z + Math.cos(yr) * 0.22, cy = feet.y + GardenEntryTimeline.chestUp(t);
-        float glow = GardenEntryTimeline.chestGlow(t);
-        if (glow > 0.02f) {
-            GardenFx.pendant(mc, cx, cy, cz, glow, false);
-            if (mc.level.getRandom().nextInt(2) == 0) GardenFx.inward(mc, cx, cy, cz, 1 + (int) (glow * 3f), 0.9);
-        }
+        float glow = GardenEntryTimeline.chestGlow(t), gather = GardenEntryTimeline.gather(t);
+        if (glow > 0.02f) GardenFx.pendant(mc, cx, cy, cz, glow, false);
+        if (gather > 0.02f && mc.level.getRandom().nextInt(2) == 0) GardenFx.inward(mc, cx, cy, cz, 1 + (int) (gather * 5f), 1.4);
         if (GardenEntryTimeline.pulse(t) > 0.9f) GardenFx.pendant(mc, cx, cy, cz, 1f, true);
         float col = GardenEntryTimeline.column(t);
         if (col > 0.02f) GardenFx.column(mc, feet.x, feet.y, feet.z, 3.2, 1 + (int) (col * 4f));
@@ -323,6 +330,10 @@ public final class GardenIntroClient implements ClientModInitializer {
                     float pulse = GardenEntryTimeline.pulse(t), glow = GardenEntryTimeline.chestGlow(t);
                     if (pulse > 0.01f && glow > 0.05f) g.fill(0, 0, w, h, Cine.argb(0.10f * pulse * glow, 0x3C9BFF));
                     SceneOverlay.vignette(g, w, h, GardenEntryTimeline.vignette(t) + 0.25f * pulse);
+                    float fl = GardenEntryTimeline.flash(t);                                              // cold flash on every cut
+                    if (fl > 0.01f) g.fill(0, 0, w, h, Cine.argb(0.55f * fl, 0xCFE6FF));
+                    int bar = Math.round(h * GardenEntryTimeline.bars(t));
+                    if (bar > 0) { g.fill(0, 0, w, bar, 0xFF000000); g.fill(0, h - bar, w, h, 0xFF000000); }
                     float d = GardenEntryTimeline.disc(t);
                     if (d > 0.01f) {
                         SceneOverlay.glow(g, w, h, w / 2f, h * 0.55f, diag * d, 0xEAF4FF, 0.95f);
@@ -336,6 +347,8 @@ public final class GardenIntroClient implements ClientModInitializer {
                     float hz = GardenEntryTimeline.haze(t);
                     if (hz > 0.005f) g.fill(0, 0, w, h, Cine.argb(hz, 0xE8F4FF));
                     SceneOverlay.vignette(g, w, h, GardenEntryTimeline.openVignette(t));
+                    int ob = Math.round(h * GardenEntryTimeline.openBars(t));
+                    if (ob > 0) { g.fill(0, 0, w, ob, 0xFF000000); g.fill(0, h - ob, w, h, 0xFF000000); }
                 }
                 default -> { }
             }

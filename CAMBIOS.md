@@ -7,6 +7,10 @@ Entrada "El pecho se hunde" y salida "El precio saldado", desde cero (propuestas
 - No se tocan: `leviathan/`, Santuario, generación del Jardín, permisos, puertas ni posiciones. Backup: rama `backup/pre-jardin-cinematicas`.
 - Probado: lógica pura (51 comprobaciones). Sin probar en el juego.
 
+## Cinematicas del Jardin mas largas y con varios planos (17-dic-2026)
+- Entrada ~15 s -> ~49 s: cuatro planos con corte al latido (confusion, miedo, vertigo, caida), destello frio en cada corte, barras de cine, zumbido y respiracion que se acelera, latidos que aceleran hasta un golpe a los 25,2 s, luz que se junta hacia el pecho y apertura sentado de 8 s con acercamiento lento a Echidna. Salida ~13 s -> ~34 s: tres planos (asiento, vista lateral amplia con el cuerpo del jugador, asiento cercano), despertar de 7 s. Sin texto en pantalla (elegido por el usuario).
+- Archivos: `GardenEntryTimeline`, `GardenExitTimeline` (puras, tests `GardenEntrySim` 80 y `GardenExitSim` 23), `GardenIntroClient`, `GardenExitClient`; en `GardenIntro` solo los tiempos limite (FADE_FALLBACK 45 s, AWAKEN_MAX 24 s, CLOSING_MAX 40 s, WAKING_OUT_MAX 14 s). Sin verificar en el juego; el plano lateral de la salida (posicion de camara al norte de la mesa) es una suposicion de la geometria.
+
 ## Ajuste del show de props (17-dic-2026)
 - Entrada: se quita el deslizamiento de la silla de Subaru (desde su vista nunca se ve). Se mantiene el vaiven de la sombrilla y, en la salida, la silla de Echidna que se retira al levantarse. El colgante en la mano se confirmo en el juego.
 
