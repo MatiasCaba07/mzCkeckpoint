@@ -3,7 +3,7 @@
 
 Requisitos (nada de esto se guarda en el repo):
   - variable de entorno FISH_API_KEY con la clave
-  - variable FISH_VOICE_ID con el id (reference_id) de la voz elegida
+  - (opcional) FISH_VOICE_ID para cambiar la voz; por defecto VOZ_JUGADOR
   - ffmpeg instalado y acceso de red a api.fish.audio
 Uso: FISH_API_KEY=... FISH_VOICE_ID=... python3 tools/voz_jugador/generar_voz.py [id ...]
 SIN PROBAR: la API se escribio de la documentacion publica sin poder llamarla desde el entorno de Claude; si responde otro formato, ajustar `pedir()`.
@@ -12,6 +12,9 @@ import json, os, subprocess, sys, urllib.request, tempfile, pathlib
 
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
 SALIDA = RAIZ / "src/main/resources/assets/mzcheckpoint/sounds/player"
+# Voces elegidas por el usuario (reference_id de Fish Audio; no son secretos)
+VOZ_JUGADOR = "baac182fe6074139b40bbdcb0266d32f"
+VOZ_ECHIDNA_NUEVOS = "d5676b0ce63348acb810b668ef388a78"  # solo para dialogos nuevos de Echidna
 LINEAS = json.loads((pathlib.Path(__file__).parent / "lineas.json").read_text(encoding="utf-8"))
 
 def pedir(texto, clave, voz):
@@ -22,9 +25,9 @@ def pedir(texto, clave, voz):
         return r.read()
 
 def main():
-    clave, voz = os.environ.get("FISH_API_KEY"), os.environ.get("FISH_VOICE_ID")
-    if not clave or not voz:
-        sys.exit("faltan FISH_API_KEY y/o FISH_VOICE_ID")
+    clave, voz = os.environ.get("FISH_API_KEY"), os.environ.get("FISH_VOICE_ID", VOZ_JUGADOR)
+    if not clave:
+        sys.exit("falta FISH_API_KEY")
     ids = [i for i in sys.argv[1:] if i in LINEAS] or [i for i in LINEAS if not i.startswith("_")]
     SALIDA.mkdir(parents=True, exist_ok=True)
     for i in ids:
