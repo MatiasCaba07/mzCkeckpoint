@@ -353,26 +353,7 @@ public final class WhaleFinale implements ModInitializer {
     private static int emptyTicks;                                                    // ticks with nobody fighting inside
     private static final List<double[]> drips = new ArrayList<>();                 // {x, z, fireAt}
 
-    private static int acidLayers = 0;
-    private static int acid(double a) { return a >= 1.2 ? 2 : a >= 0.3 ? 1 : 0; }
-
-    /** The acid is a real animated translucent block layer (1-2 blocks over the stomach floor): only air is replaced, so ledges and everything else stay dry/untouched. */
-    private static void setAcidLayers(ServerLevel sl, FinaleGeometry g, int from, int to) {
-        BlockJournal.unrecorded(() -> {
-            for (int layer = 1; layer <= 2; layer++) {
-                boolean put = layer <= to, had = layer <= from;
-                if (put == had) continue;
-                int y = g.floorTop() + layer;
-                for (int x = g.cx - 24; x <= g.cx + 24; x++) for (int z = g.cz - 24; z <= g.cz + 24; z++) {
-                    if (!g.inHollow(x, y, z)) continue;
-                    BlockPos p = new BlockPos(x, y, z); net.minecraft.world.level.block.state.BlockState cur = sl.getBlockState(p);
-                    if (put && cur.isAir()) sl.setBlock(p, WhaleBlocks.ACID.defaultBlockState(), Block.UPDATE_CLIENTS);
-                    else if (!put && cur.is(WhaleBlocks.ACID)) sl.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                }
-            }
-        });
-    }
-    private static void resetStomach() { acidLayers = 0; java.util.Arrays.fill(valveShown, 0); coreShown = -1; waveStart = -1; waveHit.clear(); drips.clear(); reflux.clear(); emptyTicks = 0; }
+        private static void resetStomach() { java.util.Arrays.fill(valveShown, 0); coreShown = -1; waveStart = -1; waveHit.clear(); drips.clear(); reflux.clear(); emptyTicks = 0; }
     private static boolean[] deadMask() { boolean[] d = new boolean[FinaleState.VALVES]; for (int i = 0; i < d.length; i++) d[i] = st.valveDead(i); return d; }
     private static List<ServerPlayer> fighters(ServerLevel sl, FinaleGeometry g) { List<ServerPlayer> r = new ArrayList<>(); for (ServerPlayer p : insideMembers(sl, g)) if (!p.isCreative()) r.add(p); return r; }
 
@@ -408,9 +389,9 @@ public final class WhaleFinale implements ModInitializer {
         if (StomachCycle.windowClosed(age)) for (int i = 0; i < FinaleState.VALVES; i++) if (st.resetValve(i)) { msgAll(sl, "La válvula se cierra y se recompone: hay que golpearla sin pausa."); save(); }
         // --- acid: rises in RISE, drains in DRAIN; below the surface it burns (ledges stay dry)
         double acid = StomachCycle.acid(age), surface = g.floorTop() + 1.0;
-        { int want = acid(acid); if (want != acidLayers) { setAcidLayers(sl, g, acidLayers, want); acidLayers = want; } }
+        AcidSurface.update(sl, g, acid, age);
         if (acid > 0.05) {
-            if (age % 2 == 0) for (int n = 0; n < 45; n++) {
+            if (age % 4 == 0) for (int n = 0; n < 8; n++) {
                 double a = STOM.nextDouble() * Math.PI * 2, r = Math.sqrt(STOM.nextDouble()) * 19.0, x = g.cx + 0.5 + Math.cos(a) * r, z = g.cz + 0.5 + Math.sin(a) * r;
                 if (g.inHollow((int) Math.floor(x), g.floorTop() + 1, (int) Math.floor(z))) { sl.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0x8BFF2A, 2.6F), x, surface + acid, z, 1, 0.0, 0.0, 0.0, 0.0); if (STOM.nextInt(2) == 0) sl.sendParticles(WhaleParticles.ACID, x, surface + acid + 0.3, z, 1, 0.1, 0.2, 0.1, 0.0); }
             }
@@ -420,7 +401,7 @@ public final class WhaleFinale implements ModInitializer {
             }
         }
         // --- reset: nobody left inside for 30 s -> partial valve progress is wiped and the cycle restarts from the calm (dead valves and the whale's health stay)
-        if (ps.isEmpty()) { if (++emptyTicks == 600) { boolean any = false; for (int i = 0; i < FinaleState.VALVES; i++) any |= st.resetValve(i); setAcidLayers(sl, g, acidLayers, 0); age = 0; resetStomach(); if (any) save(); } } else emptyTicks = 0;
+        if (ps.isEmpty()) { if (++emptyTicks == 600) { boolean any = false; for (int i = 0; i < FinaleState.VALVES; i++) any |= st.resetValve(i); AcidSurface.clear(sl); age = 0; resetStomach(); if (any) save(); } } else emptyTicks = 0;
         // --- reflux: the venting valve (still intact) aims at the nearest fighter and spits acid along that line 25 ticks later; step out of the line
         if (StomachCycle.refluxLock(age) && vv >= 0 && !ps.isEmpty()) {
             int[] v = g.valve(vv); double sx = v[0] + 0.5, sy = v[1] + 0.5, sz = v[2] + 0.5; ServerPlayer near = null; double bd = 1e18;
@@ -835,7 +816,7 @@ public final class WhaleFinale implements ModInitializer {
         if (g == null) { dismantled = true; return; }
         if (!st.built()) { dismantled = true; return; }
         int x = g.minX() + dismantleSlice;
-        if (x > g.maxX()) { force(sl, false); st.clearBuilt(); dismantled = true; save(); return; }
+        if (x > g.maxX()) { AcidSurface.clear(sl); force(sl, false); st.clearBuilt(); dismantled = true; save(); return; }
         force(sl, true);
         sl.getChunk(x >> 4, g.minZ() >> 4);
         BlockJournal.unrecorded(() -> {
