@@ -1,12 +1,12 @@
 {
   "_comentario": "Frases del jugador en los dialogos con Echidna. id = nombre del clip; texto = lo que se dice (y se subtitula). Cuando haya audios, GardenIntro/TeaCeremony los reproducen al elegir la opcion.",
-  "who":         "¿Quién eres?",
-  "why":         "¿Por qué me recibes?",
-  "scent":       "¿Notas algo extraño en mí?",
-  "death":       "¿Qué sabes de mis muertes?",
-  "death_again": "Hablemos de mis muertes.",
-  "trials":      "¿Qué son esas pruebas?",
-  "closing":     "Gracias por el té. Ya debería irme.",
-  "wake":        "Es hora de despertar.",
-  "leave_early": "Tengo que irme ya."
+  "who": "Antes de aceptar nada de esta mesa... necesito saber con quién estoy hablando.",
+  "why": "Nadie ofrece té sin querer algo a cambio. ¿Qué quieres de mí?",
+  "scent": "Hay algo que me sigue desde hace tiempo, ¿verdad? Tú puedes sentirlo. Dímelo.",
+  "death": "Si muriera... ¿qué pasaría? ¿Sabes algo de eso?",
+  "death_again": "Ya he muerto. Más de una vez. Y aun así sigo aquí... ¿sabes por qué?",
+  "trials": "Hablas de pruebas. ¿Qué clase de pruebas? ¿Y qué pasa si fallo?",
+  "closing": "Gracias por el té, y por no mentirme. Creo que ya debería irme.",
+  "wake": "Creo que es hora de despertar. Esto no puede ser todo.",
+  "leave_early": "Perdona. No puedo quedarme. Tengo que irme, ahora."
 }

@@ -962,3 +962,7 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Sonidos de combate de mabestias: `tools/audio/gen_mabeast_combat.py` reescribe wolgarm_attack_1..3, wolgarm_step_run_1..3, wagpig_step_run_1..3, wagpig_impact_1..2 (capas: gruñido + zarpazo + impacto carnoso). No validado de oido.
 - Sin compilar en juego ni validado visual/auditivamente; compile-check por CI.
 - (2026-12-17, 3.a version) Satella segun la referencia del usuario (imagen de un mod en video): columna alta negra (capucha, pelo y vestido en una masa), rostro blanco con ojos oscuros y boca ambar, dos rombos ambar flotando a los lados del pecho (`gem_r/gem_l`, giran y flotan). ADAPTACION de diseño (no canon): los rombos ambar. Pelo plateado y rostro velado de la v2 descartados por pedido.
+
+## Diálogos del jugador más naturales (18-dic-2026)
+- `EchidnaDialogue.Opt` gana el campo `say`: el botón del menú sigue corto, pero el personaje dice una frase más larga y con carácter (desconfianza, miedo, curiosidad). Es el texto del subtítulo y de la futura voz. `CeremonyScript.sayOf`; `TeaCeremony` usa `sayOf`.
+- Las frases de Echidna no cambian (tienen audio grabado). Frases del jugador en `tools/voz_jugador/lineas.json` (sincronizadas). Voces aún sin generar. Prueba pura EchidnaSim sin fallos; sin probar en el juego.

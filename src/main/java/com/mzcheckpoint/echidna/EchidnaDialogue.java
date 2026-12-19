@@ -26,7 +26,10 @@ public final class EchidnaDialogue {
         }
     }
 
-    public record Opt(String label, String next) {}
+    /** {@code label}: short text of the menu button; {@code say}: what the player's character actually says (subtitle, and later the voice clip). */
+    public record Opt(String label, String next, String say) {
+        public Opt(String label, String next) { this(label, next, label); }
+    }
 
     /** {@code after}: "menu", "wait_seat", "end_done", "end_leave", "end_wake" or the id of another node. */
     public record Node(String id, List<Beat> beats, String after) {}
@@ -65,14 +68,15 @@ public final class EchidnaDialogue {
     /** The choices on offer. Always at least "leave"; "closing" appears once something has been talked about. */
     public static List<Opt> options(Ctx c) {
         List<Opt> o = new ArrayList<>();
-        o.add(new Opt("¿Quién eres?", "who"));
-        o.add(new Opt("¿Por qué me recibes?", "why"));
-        o.add(new Opt("¿Notas algo extraño en mí?", "scent"));
-        o.add(new Opt(c.deaths() > 0 ? "Hablemos de mis muertes" : "¿Qué sabes de mis muertes?", "death"));
-        if ((c.topics() & (T_WHO | T_WHY)) == (T_WHO | T_WHY) || c.teaCount() > 0) o.add(new Opt("¿Qué son esas pruebas?", "trials"));
-        if (c.topics() != 0) o.add(new Opt("Dar las gracias y despedirme", "closing"));
-        o.add(new Opt("Despertar y volver al Santuario", "wake"));
-        o.add(new Opt("Irme ya", "leave_early"));
+        o.add(new Opt("¿Quién eres?", "who", "Antes de aceptar nada de esta mesa... necesito saber con quién estoy hablando."));
+        o.add(new Opt("¿Por qué me recibes?", "why", "Nadie ofrece té sin querer algo a cambio. ¿Qué quieres de mí?"));
+        o.add(new Opt("¿Notas algo extraño en mí?", "scent", "Hay algo que me sigue desde hace tiempo, ¿verdad? Tú puedes sentirlo. Dímelo."));
+        o.add(new Opt(c.deaths() > 0 ? "Hablemos de mis muertes" : "¿Qué sabes de mis muertes?", "death",
+            c.deaths() > 0 ? "Ya he muerto. Más de una vez. Y aun así sigo aquí... ¿sabes por qué?" : "Si muriera... ¿qué pasaría? ¿Sabes algo de eso?"));
+        if ((c.topics() & (T_WHO | T_WHY)) == (T_WHO | T_WHY) || c.teaCount() > 0) o.add(new Opt("¿Qué son esas pruebas?", "trials", "Hablas de pruebas. ¿Qué clase de pruebas? ¿Y qué pasa si fallo?"));
+        if (c.topics() != 0) o.add(new Opt("Dar las gracias y despedirme", "closing", "Gracias por el té, y por no mentirme. Creo que ya debería irme."));
+        o.add(new Opt("Despertar y volver al Santuario", "wake", "Creo que es hora de despertar. Esto no puede ser todo."));
+        o.add(new Opt("Irme ya", "leave_early", "Perdona. No puedo quedarme. Tengo que irme, ahora."));
         return o;
     }
 
