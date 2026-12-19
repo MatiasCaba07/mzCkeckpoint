@@ -39,13 +39,15 @@ public final class EchidnaDialogue {
     public record Ctx(long deaths, int scentLevel, String cause, int teaCount, boolean introDone, int topics, int stage, long divergences) {}
 
     public static final String[] IDS = {"greet_first", "greet_return", "invite", "pour", "intro", "welcome_back", "who", "why", "scent", "death", "trials",
-        "closing", "leave_early", "dismount_note", "wake"};
+        "closing", "leave_early", "dismount_note", "wake", "nudge_1", "nudge_2", "nudge_3"};
 
     private static Beat s(int expr, int gesture, int gt, String text) { return new Beat(expr, gesture, gt, text, false); }
     /** Spoken line: {@code voice} is the clip name under sounds/echidna/ceremony/. */
     private static Beat v(int expr, int gesture, int gt, String voice, String text) { return new Beat(expr, gesture, gt, text, false, voice); }
     /** Spoken line whose text has a dynamic value that the clip does not contain: voiced only when {@link VoiceTimings#PLAY_DYNAMIC}. */
     private static Beat vd(int expr, int gesture, int gt, String voice, String text) { return new Beat(expr, gesture, gt, text, false, VoiceTimings.PLAY_DYNAMIC ? voice : null); }
+    /** New line that gets its voice automatically once its clip is listed in {@link VoiceTimings#CEREMONY}; until then it is text + subtitle only. */
+    private static Beat n(int expr, int gesture, int gt, String clip, String text) { return new Beat(expr, gesture, gt, text, false, VoiceTimings.CEREMONY.containsKey(clip) ? clip : null); }
     private static Beat act(int expr, int gesture, int gt, String text) { return new Beat(expr, gesture, gt, text, true); }
 
     private static final int SMILE = 0, OPEN = 1, CONTENT = 2, CURIOUS = 3, ENIGMA = 4;
@@ -121,6 +123,7 @@ public final class EchidnaDialogue {
                 else b.add(v(CURIOUS, NONE, 0, "welcome_back_04", "Tu registro sigue limpio: ni una sola muerte. Es raro. Me intriga cuánto durará."));
             }
             case "who" -> {
+                b.add(seen ? n(SMILE, NONE, 0, "react_who_again", "¿Otra vez? No me molesta repetirme.") : n(CONTENT, NONE, 0, "react_who", "Directo al grano. Me gusta."));
                 if (!seen) {
                     b.add(v(CONTENT, NONE, 0, "who_01", "¿Quién soy? La Bruja de la Codicia. Así me llaman, y no me molesta: es exacto."));
                     b.add(v(OPEN, NONE, 0, "who_02", "Quiero saber. Cómo funcionan las cosas, por qué la gente decide lo que decide. No puedo dejar de querer saberlo; es lo que soy."));
@@ -131,6 +134,7 @@ public final class EchidnaDialogue {
                 }
             }
             case "why" -> {
+                b.add(seen ? n(CURIOUS, NONE, 0, "react_why_again", "Sigues buscando la trampa. Respeto la constancia.") : n(SMILE, NONE, 0, "react_why", "Desconfías, y haces bien. Lo respeto."));
                 if (!seen) {
                     b.add(v(CURIOUS, NONE, 0, "why_01", "¿Por qué te recibo? Porque la puerta se abrió para ti, y las de este lugar no se abren por casualidad."));
                     b.add(v(ENIGMA, NONE, 0, "why_02", "Tu rastro llegó hasta mí antes que tú. Quien carga con lo que tú cargas no pasa inadvertido."));
@@ -140,6 +144,7 @@ public final class EchidnaDialogue {
                 }
             }
             case "scent" -> {
+                b.add(seen ? n(CURIOUS, NONE, 0, "react_scent_again", "Ya me lo preguntaste. Lo que huelo cambia, y quizá por eso sigues preguntando.") : n(CONTENT, NONE, 0, "react_scent", "Ah, eso. Pensé que tardarías más en preguntarlo."));
                 b.add(act(CURIOUS, THINK, 40, "Echidna inspira suavemente, como si el aire le hablara."));
                 int lvl = Math.max(0, Math.min(4, c.scentLevel()));
                 String line = switch (Math.max(0, Math.min(4, c.scentLevel()))) {
@@ -153,6 +158,7 @@ public final class EchidnaDialogue {
                 b.add(v(SMILE, NONE, 0, "scent_06", "No es algo que yo traiga. Es tuyo, y lo que hagas con ello también."));
             }
             case "death" -> {
+                b.add(seen ? n(CURIOUS, NONE, 0, "react_death_again", "Vuelves a esto. Es natural: lo que duele se revisita.") : c.deaths() == 0 ? n(SMILE, NONE, 0, "react_death_none", "Una pregunta hipotética, claro. Por supuesto que sí.") : n(CONTENT, NOD, 14, "react_death", "Por fin lo dices en voz alta. Respira: aquí nadie te juzga."));
                 if (c.deaths() == 0) {
                     b.add(v(CURIOUS, NONE, 0, "death_01", "Todavía no has muerto en este mundo. Si ocurre, vuelve: me interesará cómo lo cuentas."));
                     b.add(v(ENIGMA, NONE, 0, "death_02", "Y no hace falta que me expliques nada. Yo sé más de lo que digo."));
@@ -167,26 +173,33 @@ public final class EchidnaDialogue {
                 }
             }
             case "trials" -> {
+                b.add(seen ? n(ENIGMA, NONE, 0, "react_trials_again", "Insistes con las pruebas. La impaciencia también es una respuesta.") : n(CURIOUS, NONE, 0, "react_trials", "Las pruebas. Siempre vas directo a lo que más te asusta, ¿verdad?"));
                 b.add(v(CURIOUS, NONE, 0, "trials_01", "¿Pruebas? Veo que ya has oído que las ofrezco."));
                 b.add(v(ENIGMA, NONE, 0, "trials_02", "Me intriga ver cómo te enfrentas a lo que no puedes esquivar. Pero una prueba es un regalo que se entrega cuando el invitado está listo."));
                 b.add(v(SMILE, NOD, 14, c.teaCount() == 0 ? "trials_03" : "trials_04", c.teaCount() == 0 ? "Primero terminemos este té. Después, hablaremos." : "Aún no. Pero pronto. Sigue viniendo."));
             }
             case "closing" -> {
+                b.add(n(SMILE, NONE, 0, "react_closing", "Me alegra que lo hayas disfrutado, aunque te temblaran las manos."));
                 b.add(vd(SMILE, NOD, 14, "closing_01", "Ha sido un placer, {n}. Pocas veces una conversación me deja con más hambre que antes."));
                 b.add(act(CONTENT, SIP, 50, "Echidna apura su taza con calma."));
                 b.add(v(ENIGMA, WAVE, 70, "closing_02", "Vuelve cuando quieras. El té seguirá caliente. Siempre lo está para ti."));
                 after = "end_done";
             }
             case "leave_early" -> {
+                b.add(n(CONTENT, NONE, 0, "react_leave", "Nadie te retiene aquí. Eso es lo raro de este lugar."));
                 b.add(v(CURIOUS, NONE, 0, "leave_early_01", "¿Ya te vas? Qué lástima."));
                 b.add(v(SMILE, WAVE, 60, "leave_early_02", "No pasa nada. El jardín no se va a ninguna parte."));
                 after = "end_leave";
             }
             case "wake" -> {
+                b.add(n(ENIGMA, NONE, 0, "react_wake", "Tienes prisa por volver. Eso dice mucho de ti."));
                 b.add(s(SMILE, NOD, 14, "Entonces es hora de que despiertes, {n}."));
                 b.add(v(ENIGMA, WAVE, 70, "closing_02", "Vuelve cuando quieras. El té seguirá caliente. Siempre lo está para ti."));
                 after = "end_wake";
             }
+            case "nudge_1" -> { b.add(n(SMILE, NONE, 0, "nudge_01", "No tengas prisa. El té no se enfría y yo no me canso de esperar.")); }
+            case "nudge_2" -> { b.add(n(CURIOUS, LEAN, 40, "nudge_02", "Si no sabes por dónde empezar, empieza por lo que más miedo te da.")); }
+            case "nudge_3" -> { b.add(n(ENIGMA, NONE, 0, "nudge_03", "Puedo seguir así toda la eternidad, ¿sabes? Pero me gustaría oír tu voz.")); }
             case "dismount_note" -> {
                 b.add(v(CURIOUS, NONE, 0, "dismount_note_01", "¿Te has levantado? No hay problema. Tómate el tiempo que necesites; yo no me muevo de aquí."));
                 b.add(v(SMILE, NOD, 14, "dismount_note_02", "Cuando quieras, vuelve a sentarte."));

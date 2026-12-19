@@ -28,13 +28,15 @@ public final class CeremonyScript {
     }
 
     public static final int REMIND_TICKS = 20 * 25;
+    /** Ticks of silence with the menu open before Echidna nudges the conversation. */
+    public static final int NUDGE_TICKS = 20 * 40;
 
     private final Supplier<Ctx> ctx;
     private final Out out;
     private final ArrayDeque<Beat> queue = new ArrayDeque<>();
     private Phase phase = Phase.IDLE;
     private String after = "menu";
-    private int hold, waited;
+    private int hold, waited, idle, nudges;
     private boolean poured, wasSeated, reminded, wake;
     private List<Opt> offered = List.of();
 
@@ -64,12 +66,12 @@ public final class CeremonyScript {
     }
 
     public void start() {
-        poured = false; wasSeated = false; reminded = false; wake = false;
+        poured = false; wasSeated = false; reminded = false; wake = false; nudges = 0; idle = 0;
         play(ctx.get().introDone() ? "greet_return" : "greet_first");
     }
 
     private void play(String id) {
-        if (id.equals("menu_again")) { Ctx c = ctx.get(); offered = EchidnaDialogue.options(c); phase = Phase.MENU; out.menu(EchidnaDialogue.menuPrompt(c), offered); return; }
+        if (id.equals("menu_again")) { Ctx c = ctx.get(); offered = EchidnaDialogue.options(c); phase = Phase.MENU; idle = 0; out.menu(EchidnaDialogue.menuPrompt(c), offered); return; }
         Node n = EchidnaDialogue.node(id, ctx.get());
         if (n == null) { phase = Phase.DONE; out.finished(false); return; }
         out.nodeStarted(id);
@@ -95,6 +97,10 @@ public final class CeremonyScript {
                 if (seated) play(poured ? "menu_again" : "pour");
                 else if (++waited >= REMIND_TICKS && !reminded) { reminded = true; waited = 0; play("invite"); }
             }
+            case MENU -> {
+                // silence: she speaks up (at most 3 times per ceremony) and offers the menu again
+                if (++idle >= NUDGE_TICKS && nudges < 3) { nudges++; idle = 0; play("nudge_" + nudges); }
+            }
             default -> { }
         }
     }
@@ -103,7 +109,7 @@ public final class CeremonyScript {
         switch (after) {
             case "menu" -> {
                 if (poured && !seated) { play("dismount_note"); return; }
-                Ctx c = ctx.get(); offered = EchidnaDialogue.options(c); phase = Phase.MENU;
+                Ctx c = ctx.get(); offered = EchidnaDialogue.options(c); phase = Phase.MENU; idle = 0;
                 out.menu(EchidnaDialogue.menuPrompt(c), offered);
             }
             case "wait_seat" -> { phase = Phase.WAIT_SEAT; waited = 0; if (seated) play(poured ? "menu_again" : "pour"); }
