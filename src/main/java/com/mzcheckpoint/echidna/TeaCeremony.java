@@ -77,7 +77,7 @@ public final class TeaCeremony implements ModInitializer {
                 ServerPlayer p = ctx.getSource().getPlayerOrException();
                 if (active == null || !active.id.equals(p.getUUID())) return 0;
                 String pick = StringArgumentType.getString(ctx, "id"), label = active.script.sayOf(pick);
-                int pause = label == null ? 0 : Math.max(30, Math.min(90, 24 + (int) (label.length() * 1.6)));
+                int pause = label == null ? 0 : Math.max(40, Math.min(170, 30 + (int) (label.length() * 1.8)));
                 if (!active.script.choose(pick, pause)) return 0;
                 subtitle(p, 1, p.getName().getString(), label, pause);          // what the player says is shown first; her answer waits for it
                 return 1;

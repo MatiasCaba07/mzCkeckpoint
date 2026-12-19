@@ -966,3 +966,4 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 ## Diálogos del jugador más naturales (18-dic-2026)
 - `EchidnaDialogue.Opt` gana el campo `say`: el botón del menú sigue corto, pero el personaje dice una frase más larga y con carácter (desconfianza, miedo, curiosidad). Es el texto del subtítulo y de la futura voz. `CeremonyScript.sayOf`; `TeaCeremony` usa `sayOf`.
 - Las frases de Echidna no cambian (tienen audio grabado). Frases del jugador en `tools/voz_jugador/lineas.json` (sincronizadas). Voces aún sin generar. Prueba pura EchidnaSim sin fallos; sin probar en el juego.
+- Reescritas con el tono de Subaru (nervioso, sarcástico, humor ante el miedo; frases originales, sin citar la obra). Pausa de Echidna tras la frase: 40-170 ticks según el largo.
