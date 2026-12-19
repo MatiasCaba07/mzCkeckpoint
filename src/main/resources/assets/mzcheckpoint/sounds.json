@@ -1360,5 +1360,77 @@
         "stream": true
       }
     ]
+  },
+  "echidna.player.who": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/who",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.why": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/why",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.scent": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/scent",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.death": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/death",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.death_again": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/death_again",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.trials": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/trials",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.closing": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/closing",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.wake": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/wake",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.leave_early": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/leave_early",
+        "stream": false
+      }
+    ]
   }
 }

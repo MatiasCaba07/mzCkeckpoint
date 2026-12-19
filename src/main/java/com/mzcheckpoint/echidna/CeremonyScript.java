@@ -50,6 +50,12 @@ public final class CeremonyScript {
         for (Opt o : offered) if (o.next().equals(next)) return o.label();
         return null;
     }
+    /** Clip name of the player's line for that option (null when none / not on offer). */
+    public String voiceOf(String next) {
+        if (phase != Phase.MENU) return null;
+        for (Opt o : offered) if (o.next().equals(next)) return o.voice();
+        return null;
+    }
     /** What the player's character says when picking that option (richer than the button label), or null when it is not on offer. */
     public String sayOf(String next) {
         if (phase != Phase.MENU) return null;

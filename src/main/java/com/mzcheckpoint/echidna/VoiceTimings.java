@@ -17,9 +17,20 @@ public final class VoiceTimings {
 
     /** Clips used by the tea ceremony (sounds/echidna/ceremony/). */
     public static final Map<String, Integer> CEREMONY = new LinkedHashMap<>();
+    /** Lines of the player's character (sounds/player/), played for that player only when he picks a menu option. */
+    public static final Map<String, Integer> PLAYER = new LinkedHashMap<>();
     /** Clips prepared for features that do not exist yet (sounds/echidna/future/): NOT played by anything. */
     public static final Map<String, Integer> FUTURE = new LinkedHashMap<>();
     static {
+        PLAYER.put("who", 237);
+        PLAYER.put("why", 144);
+        PLAYER.put("scent", 179);
+        PLAYER.put("death", 179);
+        PLAYER.put("death_again", 208);
+        PLAYER.put("trials", 162);
+        PLAYER.put("closing", 180);
+        PLAYER.put("wake", 167);
+        PLAYER.put("leave_early", 135);
         Map<String, Integer> t = CEREMONY;
         t.put("closing_01", 120);
         t.put("closing_02", 112);

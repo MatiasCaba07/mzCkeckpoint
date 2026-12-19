@@ -30,6 +30,7 @@ public final class EchidnaVoice {
     public static void init() {
         VoiceTimings.CEREMONY.keySet().forEach(c -> reg("ceremony", c));
         VoiceTimings.FUTURE.keySet().forEach(c -> reg("future", c));
+        VoiceTimings.PLAYER.keySet().forEach(c -> reg("player", c));
     }
 
     private static void reg(String cat, String clip) {
@@ -42,6 +43,20 @@ public final class EchidnaVoice {
         Holder<SoundEvent> h = EVENTS.get("ceremony/" + clip);
         if (h == null) { System.out.println("[mzcheckpoint] Echidna: unknown voice clip " + clip); return; }
         p.connection.send(new ClientboundSoundPacket(h, SoundSource.VOICE, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 1.0F, 1.0F, p.level().getRandom().nextLong()));
+    }
+
+    /** Play a clip of the player's character for this player only, from his own position. */
+    public static void sayPlayer(ServerPlayer p, String clip) {
+        Holder<SoundEvent> h = EVENTS.get("player/" + clip);
+        if (h == null) { System.out.println("[mzcheckpoint] Echidna: unknown player clip " + clip); return; }
+        p.connection.send(new ClientboundSoundPacket(h, SoundSource.VOICE, p.getX(), p.getEyeY(), p.getZ(), 1.0F, 1.0F, p.level().getRandom().nextLong()));
+    }
+
+    /** Cut a player clip. */
+    public static void stopPlayer(ServerPlayer p, String clip) {
+        if (p == null || clip == null) return;
+        Holder.Reference<SoundEvent> h = EVENTS.get("player/" + clip);
+        if (h != null) p.connection.send(new ClientboundStopSoundPacket(h.key().identifier(), SoundSource.VOICE));
     }
 
     /** Cut the clip that is playing for this player (leaving, disconnect, new ceremony). */

@@ -77,8 +77,11 @@ public final class TeaCeremony implements ModInitializer {
                 ServerPlayer p = ctx.getSource().getPlayerOrException();
                 if (active == null || !active.id.equals(p.getUUID())) return 0;
                 String pick = StringArgumentType.getString(ctx, "id"), label = active.script.sayOf(pick);
+                String clip = active.script.voiceOf(pick);
                 int pause = label == null ? 0 : Math.max(40, Math.min(170, 30 + (int) (label.length() * 1.8)));
+                if (clip != null && VoiceTimings.PLAYER.containsKey(clip)) pause = VoiceTimings.PLAYER.get(clip) + VoiceTimings.GAP_TICKS;   // her answer waits for the real clip
                 if (!active.script.choose(pick, pause)) return 0;
+                if (clip != null && VoiceTimings.PLAYER.containsKey(clip)) { active.silence(); active.playerClip = clip; EchidnaVoice.sayPlayer(p, clip); }
                 subtitle(p, 1, p.getName().getString(), label, pause);          // what the player says is shown first; her answer waits for it
                 return 1;
             })))));
@@ -179,7 +182,7 @@ public final class TeaCeremony implements ModInitializer {
     // ------------------------------------------------------------------ session
     private static final class Session implements CeremonyScript.Out {
         final UUID id; final EchidnaEntity ech; final CeremonyScript script;
-        ArmorStand stand; int calib; String voicing;
+        ArmorStand stand; int calib; String voicing, playerClip;
         final MinecraftServer server;
 
         Session(ServerPlayer p, EchidnaEntity e) {
@@ -224,7 +227,10 @@ public final class TeaCeremony implements ModInitializer {
         }
 
         /** Cut the clip still playing (if any) for this session's player. */
-        void silence() { if (voicing != null) { EchidnaVoice.stop(player(), voicing); voicing = null; } }
+        void silence() {
+            if (voicing != null) { EchidnaVoice.stop(player(), voicing); voicing = null; }
+            if (playerClip != null) { EchidnaVoice.stopPlayer(player(), playerClip); playerClip = null; }
+        }
 
         void end() { silence(); if (active == this) active = null; }
 
