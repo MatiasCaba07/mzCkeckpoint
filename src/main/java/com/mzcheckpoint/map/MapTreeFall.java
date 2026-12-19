@@ -139,12 +139,26 @@ public final class MapTreeFall implements ModInitializer {
             nextY = Integer.MIN_VALUE;
             force(lv, false);
             try { Files.deleteIfExists(file); } catch (IOException e) { System.out.println("[mzcheckpoint] mapfall.txt: " + e); }
+            logResidue(lv);                               // diagnostic: anything of the tree still standing above the stump (a "small tree" left behind would show here)
             System.out.println("[mzcheckpoint] Gran Arbol: caida completa=" + LifausService.completeFall());
             FinaleReplica.start(lv.getServer());          // felled tree (manifest rotated) + block whale corpse, built in slices and recorded for reset
         } else {
             nextY = y - 1;
             if (y % SAVE_EVERY == 0) save();
         }
+    }
+
+    private static void logResidue(ServerLevel lv) {
+        int n = 0, x0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, y0 = Integer.MAX_VALUE, y1 = Integer.MIN_VALUE, z0 = Integer.MAX_VALUE, z1 = Integer.MIN_VALUE;
+        BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+        for (int x = MapTree.X0; x <= MapTree.X1; x++) for (int z = MapTree.Z0; z <= MapTree.Z1; z++) {
+            if (!lv.hasChunk(x >> 4, z >> 4)) continue;
+            for (int y = MapTree.STUMP_TOP_Y + 1; y <= MapTree.Y1; y++) {
+                BlockState st = lv.getBlockState(q.set(x, y, z));
+                if (st.is(Blocks.OAK_WOOD) || st.is(Blocks.OAK_LEAVES) || st.is(Blocks.DARK_OAK_LEAVES)) { n++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+            }
+        }
+        System.out.println("[mzcheckpoint] Gran Arbol: restos de madera/hojas sobre el tocon tras la caida: " + n + (n > 0 ? " en x " + x0 + ".." + x1 + ", y " + y0 + ".." + y1 + ", z " + z0 + ".." + z1 : ""));
     }
 
     private static void clearLayer(ServerLevel lv, int y, TreeManifest man) {
