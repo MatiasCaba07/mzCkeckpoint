@@ -25,7 +25,7 @@ final class WhaleMusic {
         long gt = sl.getGameTime(); Now n = NOW.get(p.getUUID());
         if (n != null && n.key.equals(key) && gt < n.until) return;
         if (n != null && !n.key.equals(key)) stop(p);
-        p.playNotifySound(track, SoundSource.MUSIC, 0.9F, 1.0F);
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(track), SoundSource.MUSIC, p.getX(), p.getY(), p.getZ(), 0.9F, 1.0F, sl.getRandom().nextLong()));
         NOW.put(p.getUUID(), new Now(key, gt + ticks - 4));
     }
 
