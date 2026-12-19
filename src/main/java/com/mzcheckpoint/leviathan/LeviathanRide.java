@@ -65,7 +65,7 @@ public final class LeviathanRide {
             if (Math.hypot(p.getX() - cx, p.getZ() - cz) > 14.0 || dy < -1.0 || dy > 14.0) continue;       // only when the back is really within reach
             Ride r = new Ride(); r.whale = w; rides.put(p.getUUID(), r);
             startQte(p, r, 0, 1, GRAB_WINDOW);
-            sl.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 6.0F, 0.6F);
+            sl.playSound(null, p.getX(), p.getY(), p.getZ(), WhaleSounds.WING, SoundSource.HOSTILE, 6.0F, 0.6F);
             p.displayClientMessage(Component.literal("¡Ahora! Salta hacia el lomo"), true);
         }
     }
@@ -187,7 +187,7 @@ public final class LeviathanRide {
         mAge++;
         if (mState == 1) {                                               // warning: sound + text, nobody is thrown yet
             if (mAge == 1) {
-                w.level().playSound(null, w.getX(), w.getY(), w.getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 8.0F, 0.5F);
+                w.level().playSound(null, w.getX(), w.getY(), w.getZ(), WhaleSounds.CALL, SoundSource.HOSTILE, 8.0F, 0.5F);
                 for (Map.Entry<UUID, Ride> e : rides.entrySet()) { ServerPlayer p = srv.getPlayerList().getPlayer(e.getKey()); if (p != null && e.getValue().whale == w && onBack(e.getValue())) p.displayClientMessage(Component.literal(MANEUVER_TXT[mKind]), true); }
             }
             if (mAge >= 30) { mState = 2; mAge = 0; startBalance(w); }

@@ -61,8 +61,8 @@ final class Attacks {
     private static void warn(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age, int len, boolean ring) {
         boolean late = age > len - 20;
         if (age % (late ? 3 : 6) == 0) { if (ring) d.ring(sl, d.lock, 6.0, late ? 32 : 16); else d.lane(sl, d.lock, d.dir, 60, 30); }
-        if (age == 1) sl.playSound(null, p.getX() - d.dir.x * 25, p.getY() + 12, p.getZ() - d.dir.z * 25, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 8.0F, 0.7F);
-        if (age == len - 20) sl.playSound(null, p.getX() - d.dir.x * 25, p.getY() + 10, p.getZ() - d.dir.z * 25, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 8.0F, 0.5F);
+        if (age == 1) sl.playSound(null, p.getX() - d.dir.x * 25, p.getY() + 12, p.getZ() - d.dir.z * 25, WhaleSounds.CALL, SoundSource.HOSTILE, 8.0F, 0.7F);
+        if (age == len - 20) sl.playSound(null, p.getX() - d.dir.x * 25, p.getY() + 10, p.getZ() - d.dir.z * 25, WhaleSounds.WING, SoundSource.HOSTILE, 8.0F, 0.5F);
     }
 
     static final class Charge implements AttackLogic {
@@ -71,9 +71,9 @@ final class Attacks {
         public void telegraph(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age, int len) {
             warn(d, sl, p, age, len, false);
             Steer s = d.s; s.target = d.lock; s.speed = 0.10; s.yawStep = 3.0F; s.pitchMax = 30F; s.pitchStep = 1.5F;
-            if (age == 1) d.snd(sl, SoundEvents.ENDER_DRAGON_GROWL, 7.0F, 0.5F);
+            if (age == 1) d.snd(sl, WhaleSounds.CALL, 7.0F, 0.5F);
         }
-        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, SoundEvents.ENDER_DRAGON_FLAP, 8.0F, 0.5F); d.startDive(0, d.aggr() ? 1.5 : 1.25, 34, 30); }
+        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, WhaleSounds.WING, 8.0F, 0.5F); d.startDive(0, d.aggr() ? 1.5 : 1.25, 34, 30); }
         public boolean execute(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
             Vec3 pos = d.w.position();
             double ahead = d.strikeAhead(pos, 0);
@@ -93,9 +93,9 @@ final class Attacks {
         public void telegraph(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age, int len) {
             warn(d, sl, p, age, len, true);
             Steer s = d.s; s.target = d.lock; s.speed = 0.12; s.yawStep = 3.0F; s.pitchMax = 30F; s.pitchStep = 1.5F;
-            if (age == 1) { d.w.forceMouth(1F); d.snd(sl, SoundEvents.ENDER_DRAGON_GROWL, 6.0F, 0.8F); }
+            if (age == 1) { d.w.forceMouth(1F); d.snd(sl, WhaleSounds.CALL, 6.0F, 0.8F); }
         }
-        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, SoundEvents.ENDER_DRAGON_FLAP, 8.0F, 0.5F); d.startDive(18, d.aggr() ? 1.3 : 1.1, 22, 26); }
+        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, WhaleSounds.WING, 8.0F, 0.5F); d.startDive(18, d.aggr() ? 1.3 : 1.1, 22, 26); }
         public boolean execute(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
             Vec3 pos = d.w.position();
             double ahead = d.strikeAhead(pos, 18);                          // the HEAD (slices 11..28 ahead of the entity position) must arrive over the player: aim the entity 18 behind him
@@ -114,9 +114,9 @@ final class Attacks {
         public void telegraph(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age, int len) {
             warn(d, sl, p, age, len, false);
             Steer s = d.s; s.target = d.lock; s.speed = 0.15; s.yawStep = 1.5F;
-            if (age == 1) d.snd(sl, SoundEvents.ENDER_DRAGON_GROWL, 6.0F, 0.6F);
+            if (age == 1) d.snd(sl, WhaleSounds.CALL, 6.0F, 0.6F);
         }
-        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, SoundEvents.ENDER_DRAGON_FLAP, 8.0F, 0.5F); }
+        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, WhaleSounds.WING, 8.0F, 0.5F); }
         public boolean execute(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
             Vec3 pos = d.w.position(), lock = d.lock, dir = d.dir;
             Steer s = d.s; s.target = new Vec3(lock.x + dir.x * 90, lock.y + 9, lock.z + dir.z * 90); s.speed = 0.8; s.accel = 0.03; s.yawStep = 0.5F;
@@ -144,9 +144,9 @@ final class Attacks {
         public void telegraph(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age, int len) {
             warn(d, sl, p, age, len, false);
             Steer s = d.s; s.target = d.lock; s.speed = 0.15; s.yawStep = 1.5F;
-            if (age == 1) d.snd(sl, SoundEvents.ENDER_DRAGON_GROWL, 6.0F, 0.6F);
+            if (age == 1) d.snd(sl, WhaleSounds.CALL, 6.0F, 0.6F);
         }
-        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, SoundEvents.ENDER_DRAGON_FLAP, 8.0F, 0.5F); d.startDive(0, 0.6, 70, 25, 3.5); }
+        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, WhaleSounds.WING, 8.0F, 0.5F); d.startDive(0, 0.6, 70, 25, 3.5); }
         public boolean execute(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
             if ((age & 3) == 0) LeviathanRide.offer(sl, d.w);
             if (d.diveDone() || age >= D_LOW.execute) { d.endDive(); return true; }
@@ -284,7 +284,7 @@ final class Attacks {
                 sl.sendParticles(WhaleParticles.SHOCK, true, true, x, gy + 0.3, z, 1, 0.05, 0.1, 0.05, 0.0);
                 if ((i & 1) == 0) d.fx(sl, ParticleTypes.CLOUD, new Vec3(x, gy, z), 1, 0.2, 0.02);
             }
-            if (age % 8 == 1) sl.playSound(null, c.x, c.y, c.z, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 10.0F, 0.5F);
+            if (age % 8 == 1) sl.playSound(null, c.x, c.y, c.z, WhaleSounds.CALL, SoundSource.HOSTILE, 10.0F, 0.5F);
             for (ServerPlayer q : sl.players()) {
                 if (!q.isAlive() || q.isSpectator() || q.isCreative() || d.hit.contains(q.getUUID()) || LeviathanRide.isRiding(q.getUUID())) continue;
                 double dist = Math.hypot(q.getX() - c.x, q.getZ() - c.z);
@@ -314,9 +314,9 @@ final class Attacks {
             Steer s = d.s; s.target = d.lock.add(0, CLIMB, 0); s.speed = 0.25; s.yawStep = 2.0F; s.pitchMax = 60F; s.pitchStep = 1.5F; s.clearance = 10.0;
             if (age == 1) { landed = false; d.snd(sl, WhaleSounds.ROAR, 9.0F, 0.7F); }
             if (age % (age > len - 20 ? 3 : 6) == 0) d.ring(sl, d.lock, BURST, age > len - 20 ? 32 : 16);
-            if (age == len - 20) sl.playSound(null, d.lock.x, d.lock.y + 20, d.lock.z, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 10.0F, 0.4F);
+            if (age == len - 20) sl.playSound(null, d.lock.x, d.lock.y + 20, d.lock.z, WhaleSounds.WING, SoundSource.HOSTILE, 10.0F, 0.4F);
         }
-        public void begin(EncounterDirector d, ServerLevel sl) { landed = false; d.snd(sl, SoundEvents.ENDER_DRAGON_FLAP, 10.0F, 0.5F); }
+        public void begin(EncounterDirector d, ServerLevel sl) { landed = false; d.snd(sl, WhaleSounds.WING, 10.0F, 0.5F); }
         public boolean execute(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
             Vec3 pos = d.w.position();
             Steer s = d.s; s.target = d.lock.add(0, 1.0, 0); s.speed = 1.5; s.accel = 0.08; s.yawStep = 2.5F; s.pitchMax = 80F; s.pitchStep = 4.0F; s.clearance = 0.6;
@@ -367,9 +367,9 @@ final class Attacks {
             Steer s = d.s; s.target = d.w.position().add(bearing(base + wind).scale(60)); s.speed = 0.01; s.yawStep = 1.6F; s.clearance = 3.0;
             Vec3 c = new Vec3(d.w.getX(), d.w.getY(), d.w.getZ());
             if (age % (age > len - 20 ? 3 : 6) == 0) d.ring(sl, c, REACH, 72);
-            if (age == len - 20) d.snd(sl, SoundEvents.ENDER_DRAGON_FLAP, 10.0F, 0.4F);
+            if (age == len - 20) d.snd(sl, WhaleSounds.WING, 10.0F, 0.4F);
         }
-        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, SoundEvents.ENDER_DRAGON_FLAP, 12.0F, 0.6F); }
+        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, WhaleSounds.TAIL_WHIP, 12.0F, 1.0F); }
         public boolean execute(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
             double u = Math.min(1.0, age / (double) D_TAIL.execute);
             double ang = base - sign * Math.toRadians(40) + sign * Math.toRadians(400) * u;
@@ -378,7 +378,7 @@ final class Attacks {
             double[] f = com.mzcheckpoint.leviathan.fight.BeamGeom.dir(d.w.getYRot(), 0F);
             double[] a = {pos.x - f[0] * NEAR, pos.y - f[1] * NEAR, pos.z - f[2] * NEAR}, b = {pos.x - f[0] * REACH, pos.y - f[1] * REACH, pos.z - f[2] * REACH};
             for (double k = NEAR; k <= REACH; k += 4.0) { Vec3 tp = new Vec3(pos.x - f[0] * k, pos.y - f[1] * k, pos.z - f[2] * k); d.fx(sl, ParticleTypes.CLOUD, tp, 2, 1.5, 0.02); sl.sendParticles(WhaleParticles.SHOCK, true, true, tp.x, tp.y, tp.z, 1, 0.6, 0.6, 0.6, 0.0); }
-            if (age % 6 == 1) sl.playSound(null, pos.x - f[0] * 24, pos.y, pos.z - f[2] * 24, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 10.0F, 0.5F);
+            if (age % 6 == 1) sl.playSound(null, pos.x - f[0] * 24, pos.y, pos.z - f[2] * 24, WhaleSounds.TAIL_WHIP, SoundSource.HOSTILE, 10.0F, 0.5F);
             for (ServerPlayer q : sl.players()) {
                 if (!q.isAlive() || q.isSpectator() || q.isCreative() || d.hit.contains(q.getUUID()) || LeviathanRide.isRiding(q.getUUID())) continue;
                 Vec3 c = q.getBoundingBox().getCenter();
@@ -388,7 +388,7 @@ final class Attacks {
                 q.hurtServer(sl, sl.damageSources().mobAttack(d.w), d.aggr() ? 18.0F : 14.0F);
                 Vec3 push = new Vec3(-f[2] * sign, 0, f[0] * sign); q.setDeltaMovement(q.getDeltaMovement().add(push.x * 1.3, 0.5, push.z * 1.3)); q.hurtMarked = true;
                 sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, q.getX(), q.getY() + 1, q.getZ(), 1, 0, 0, 0, 0);
-                sl.playSound(null, q.getX(), q.getY(), q.getZ(), SoundEvents.ENDER_DRAGON_HURT, SoundSource.HOSTILE, 2.0F, 0.7F);
+                sl.playSound(null, q.getX(), q.getY(), q.getZ(), WhaleSounds.IMPACT, SoundSource.HOSTILE, 2.0F, 1.0F);
             }
             if ((age & 1) == 0) d.damagePlayers(sl, true, 16.0F, 1.2);
             return age >= D_TAIL.execute;

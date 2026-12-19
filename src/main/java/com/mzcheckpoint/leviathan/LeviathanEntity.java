@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
  * {@link #lastHitZone()}. Clones never lose health ({@link #hurtServer}).
  * UNVERIFIED APIs (no Minecraft jars here): SynchedEntityData.Builder#define, LivingEntity#travel(Vec3), Entity#noCulling,
  * Level#getHeight(Heightmap.Types,int,int), Level#hasChunkAt(BlockPos), Level#getNearestPlayer(Entity,double), Mob#removeWhenFarAway(double), ValueOutput#putInt/putBoolean and
- * ValueInput#getIntOr/getBooleanOr (same pattern as Wolgarm), Entity#causeFallDamage(double,float,DamageSource), SoundEvents.ENDER_DRAGON_GROWL.
+ * ValueInput#getIntOr/getBooleanOr (same pattern as Wolgarm), Entity#causeFallDamage(double,float,DamageSource), WhaleSounds.CALL.
  */
 public final class LeviathanEntity extends Mob {
     /** Assembly progress of the cinematic appearance (0 = nothing drawn, 1 = complete; default 1: every normal whale is complete). Only the stand-in of the intro animates it. */
@@ -207,7 +207,7 @@ public final class LeviathanEntity extends Mob {
         if (finaleKill) return super.hurtServer(level, source, amount);     // the tree falls on it: the only way the finale ends the whale
         float real = LeviathanHitboxes.appliedDamage(clone, amount);
         if (real <= 0F) {
-            if (clone && hitCooldown <= 0) { hitCooldown = 12; level.broadcastEntityEvent(this, (byte) 2); level.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_HURT, SoundSource.HOSTILE, 3.0F, 0.8F); }   // visual/audio reaction only, never health
+            if (clone && hitCooldown <= 0) { hitCooldown = 12; level.broadcastEntityEvent(this, (byte) 2); level.playSound(null, getX(), getY(), getZ(), WhaleSounds.HURT, SoundSource.HOSTILE, 3.0F, 0.8F); }   // visual/audio reaction only, never health
             return false;
         }
         if (combat != null) {                                              // stage 4: single health pool, server side
@@ -353,7 +353,7 @@ public final class LeviathanEntity extends Mob {
                 Player p = level().getNearestPlayer(this, 80.0);
                 if (p != null && !p.isSpectator()) {
                     roarLeft = 50;
-                    level().playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 6.0F, 0.5F);   // placeholder until the stage-3 sounds
+                    level().playSound(null, getX(), getY(), getZ(), WhaleSounds.CALL, SoundSource.HOSTILE, 6.0F, 0.5F);   // placeholder until the stage-3 sounds
                 }
             }
         }

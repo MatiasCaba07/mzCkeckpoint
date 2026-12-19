@@ -367,6 +367,7 @@ public final class WhaleFinale implements ModInitializer {
         if (age % 160 == 0 && age > 0) { int[] a = g.entry(); sl.playSound(null, a[0] + 0.5, a[1], a[2] + 0.5, WhaleSounds.INSIDE_AMBIENCE, SoundSource.HOSTILE, 3.0F, 1.0F); }
         int[] k = g.core();
         List<ServerPlayer> ps = fighters(sl, g);
+        if (age % 10 == 0) WhaleMusic.inside(sl, ps);
         boolean[] dead = deadMask();
         StomachCycle.Phase ph = StomachCycle.phase(age);
         int ct = StomachCycle.at(age), vv = StomachCycle.ventValve(age, dead);
@@ -387,6 +388,7 @@ public final class WhaleFinale implements ModInitializer {
             if (want == 0 && age % 20 == 0) { int[] v = g.valve(i); sl.sendParticles(ParticleTypes.END_ROD, v[0] + 0.5, v[1] + 2, v[2] + 0.5, 3, 0.6, 0.6, 0.6, 0.01); }
         }
         if (StomachCycle.windowClosed(age)) for (int i = 0; i < FinaleState.VALVES; i++) if (st.resetValve(i)) { msgAll(sl, "La válvula se cierra y se recompone: hay que golpearla sin pausa."); save(); }
+        if (age % 70 == 0 && StomachCycle.acid(age) > 0.3) sl.playSound(null, k[0], k[1] - 3, k[2], WhaleSounds.ACID_BUBBLES, SoundSource.HOSTILE, 3.0F, 1.0F);
         // --- acid: rises in RISE, drains in DRAIN; below the surface it burns (ledges stay dry)
         double acid = StomachCycle.acid(age), surface = g.floorTop() + 1.0;
         AcidSurface.update(sl, g, acid, age);
@@ -445,7 +447,7 @@ public final class WhaleFinale implements ModInitializer {
             for (ServerPlayer p : ps) sl.sendParticles(WhaleParticles.SHOCK, p.getX(), p.getY() + 1, p.getZ(), 1, 1.5, 0.8, 1.5, 0.0);
             if (age % 12 == 0) sl.playSound(null, k[0], k[1], k[2], SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 6.0F, 0.6F + 0.5F * (float) f);
         }
-        if (StomachCycle.contractionWarning(age)) { msgAll(sl, "¡La Ballena se contrae! Agáchate."); sl.playSound(null, k[0], k[1], k[2], WhaleSounds.ROAR_INNER, SoundSource.HOSTILE, 5.0F, 1.0F); }
+        if (StomachCycle.contractionWarning(age)) { msgAll(sl, "¡La Ballena se contrae! Agáchate."); sl.playSound(null, k[0], k[1], k[2], WhaleSounds.CONTRACT, SoundSource.HOSTILE, 5.0F, 1.0F); }
         if (ct == StomachCycle.T_DRAIN - 10) for (ServerPlayer p : ps) sl.sendParticles(ParticleTypes.CRIMSON_SPORE, p.getX(), p.getY() + 1, p.getZ(), 25, 4, 2, 4, 0.02);
         if (StomachCycle.contractionPulse(age)) {
             for (ServerPlayer p : ps) if (!p.isShiftKeyDown() && !inNiche(g, p)) { p.hurtServer(sl, sl.damageSources().generic(), 4.0F); p.setDeltaMovement(p.getDeltaMovement().add(0, 0.5, 0)); p.hurtMarked = true; }
@@ -660,7 +662,7 @@ public final class WhaleFinale implements ModInitializer {
         LeviathanEntity w = whale(sl);
         if (w != null) w.setHealth(Math.max(1.0F, w.getMaxHealth() * FinaleState.healthAfterCore(st.coreHits())));
         sl.sendParticles(ParticleTypes.EXPLOSION, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 2, 0.5, 0.5, 0.5, 0.0);
-        sl.playSound(null, pos, SoundEvents.ENDER_DRAGON_HURT, SoundSource.HOSTILE, 2.0F, 0.7F);
+        sl.playSound(null, pos, WhaleSounds.HURT, SoundSource.HOSTILE, 2.0F, 0.7F);
         save();
     }
 

@@ -79,7 +79,7 @@ public final class EncounterDirector {
     void onHurt(ServerLevel sl, boolean reachedFloor) {
         damagedTicks = 12;
         updateBar(sl, true);                                                  // immediate, so the bar reacts to the hit
-        if (hurtSoundCd <= 0) { hurtSoundCd = 25; snd(sl, SoundEvents.ENDER_DRAGON_HURT, 4.0F, 0.6F); }
+        if (hurtSoundCd <= 0) { hurtSoundCd = 25; snd(sl, WhaleSounds.HURT, 4.0F, 0.6F); }
         if (reachedFloor && !w.isClone() && state != State.TRANSITION) { state = State.TRANSITION; age = 0; cur = null; hit.clear(); }
     }
 
@@ -94,6 +94,7 @@ public final class EncounterDirector {
         if (!loaded) { loaded = true; if (!w.isClone()) loadState(sl); }
         if (w.tickCount % 10 == 0 && !w.isClone()) updateBar(sl, false);                      // sends only on change, plus a 3 s heartbeat (covers reconnects/dimension changes)
         if (state == State.DEFEATED) return;
+        if (!w.isClone() && w.tickCount % 10 == 0) WhaleMusic.combat(sl, w);
         if (state == State.TRANSITION) { transition(sl); return; }
         if (!w.isClone() && w.stage() < 7 && state != State.TRANSITION) {      // restart/reload exactly at a floor: the transition would never fire (damage is clamped to 0) -> fire it now
             float floor = w.getMaxHealth() * (w.stage() == 4 ? PHASE_1_FLOOR : w.stage() == 5 ? PHASE_2_FLOOR : PHASE_3_FLOOR);
@@ -374,7 +375,7 @@ public final class EncounterDirector {
             Vec3 push = q.position().subtract(w.position()); push = new Vec3(push.x, 0, push.z); push = push.lengthSqr() < 1.0E-4 ? dir : push.normalize();
             q.setDeltaMovement(q.getDeltaMovement().add(push.x * kb, 0.45, push.z * kb)); q.hurtMarked = true;
             sl.sendParticles(ParticleTypes.EXPLOSION, q.getX(), q.getY() + 1, q.getZ(), 1, 0, 0, 0, 0);
-            sl.playSound(null, q.getX(), q.getY(), q.getZ(), SoundEvents.ENDER_DRAGON_HURT, SoundSource.HOSTILE, 2.0F, 0.7F);
+            sl.playSound(null, q.getX(), q.getY(), q.getZ(), WhaleSounds.HURT, SoundSource.HOSTILE, 2.0F, 0.7F);
         }
     }
 
@@ -388,7 +389,7 @@ public final class EncounterDirector {
             Vec3 push = q.position().subtract(w.position()); push = new Vec3(push.x, 0, push.z); push = push.lengthSqr() < 1.0E-4 ? dir : push.normalize();
             q.setDeltaMovement(q.getDeltaMovement().add(push.x * kb, 0.45, push.z * kb)); q.hurtMarked = true;
             sl.sendParticles(ParticleTypes.EXPLOSION, q.getX(), q.getY() + 1, q.getZ(), 1, 0, 0, 0, 0);
-            sl.playSound(null, q.getX(), q.getY(), q.getZ(), SoundEvents.ENDER_DRAGON_HURT, SoundSource.HOSTILE, 2.0F, 0.7F);
+            sl.playSound(null, q.getX(), q.getY(), q.getZ(), WhaleSounds.HURT, SoundSource.HOSTILE, 2.0F, 0.7F);
         }
     }
 
@@ -396,7 +397,7 @@ public final class EncounterDirector {
     private void transition(ServerLevel sl) {
         Vec3 f = new Vec3(LeviathanFlight.direction(w.getYRot(), 0F)[0], 0, LeviathanFlight.direction(w.getYRot(), 0F)[2]);
         s.target = w.position().add(f.scale(60)).add(0, 25, 0); s.speed = 0.2; s.yawStep = 0.6F;
-        if (age == 1) { w.forceMouth(1F); snd(sl, SoundEvents.ENDER_DRAGON_GROWL, 10.0F, 0.4F); }
+        if (age == 1) { w.forceMouth(1F); snd(sl, WhaleSounds.CALL, 10.0F, 0.4F); }
         if (age == 60) w.forceMouth(0F);
         if (age >= 100) {                                                     // consistent end state: flying, then the next phase takes over
             w.releaseMouth(); state = State.FLYING; timer = 150; cur = null;

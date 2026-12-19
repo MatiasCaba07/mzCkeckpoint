@@ -1118,14 +1118,46 @@
       }
     ]
   },
-  "cine.heartbeat": {"sounds": ["mzcheckpoint:cine/heartbeat"]},
-  "cine.gasp": {"sounds": ["mzcheckpoint:cine/gasp"]},
-  "cine.invite": {"sounds": ["mzcheckpoint:cine/invite"]},
-  "cine.clink": {"sounds": ["mzcheckpoint:cine/clink"]},
-  "cine.wind": {"sounds": ["mzcheckpoint:cine/wind"]},
-  "cine.bloom": {"sounds": ["mzcheckpoint:cine/bloom"]},
-  "cine.close": {"sounds": ["mzcheckpoint:cine/close"]},
-  "cine.drip": {"sounds": ["mzcheckpoint:cine/drip"]},
+  "cine.heartbeat": {
+    "sounds": [
+      "mzcheckpoint:cine/heartbeat"
+    ]
+  },
+  "cine.gasp": {
+    "sounds": [
+      "mzcheckpoint:cine/gasp"
+    ]
+  },
+  "cine.invite": {
+    "sounds": [
+      "mzcheckpoint:cine/invite"
+    ]
+  },
+  "cine.clink": {
+    "sounds": [
+      "mzcheckpoint:cine/clink"
+    ]
+  },
+  "cine.wind": {
+    "sounds": [
+      "mzcheckpoint:cine/wind"
+    ]
+  },
+  "cine.bloom": {
+    "sounds": [
+      "mzcheckpoint:cine/bloom"
+    ]
+  },
+  "cine.close": {
+    "sounds": [
+      "mzcheckpoint:cine/close"
+    ]
+  },
+  "cine.drip": {
+    "sounds": [
+      "mzcheckpoint:cine/drip"
+    ]
+  },
   "whale.horn_charge": {
     "sounds": [
       {
@@ -1201,7 +1233,132 @@
       }
     ]
   },
-  "cine.breath": {"sounds": ["mzcheckpoint:cine/breath"]},
-  "cine.chord": {"sounds": ["mzcheckpoint:cine/chord"]},
-  "cine.tone": {"sounds": ["mzcheckpoint:cine/tone"]}
+  "cine.breath": {
+    "sounds": [
+      "mzcheckpoint:cine/breath"
+    ]
+  },
+  "cine.chord": {
+    "sounds": [
+      "mzcheckpoint:cine/chord"
+    ]
+  },
+  "cine.tone": {
+    "sounds": [
+      "mzcheckpoint:cine/tone"
+    ]
+  },
+  "whale.call": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/call",
+        "stream": false,
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "whale.howl": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/howl",
+        "stream": false,
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "whale.charge_roar": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/charge_roar",
+        "stream": false,
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "whale.hurt": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/hurt",
+        "stream": false,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "whale.wing": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/wing",
+        "stream": false,
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "whale.tail_whip": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/tail_whip",
+        "stream": false,
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "whale.impact": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/impact",
+        "stream": false,
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "whale.acid_bubbles": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/acid_bubbles",
+        "stream": false,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "whale.contract": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/contract",
+        "stream": false,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "whale.music.battle_1": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/music/battle_1",
+        "stream": true
+      }
+    ]
+  },
+  "whale.music.battle_2": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/music/battle_2",
+        "stream": true
+      }
+    ]
+  },
+  "whale.music.battle_inside": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/music/battle_inside",
+        "stream": true
+      }
+    ]
+  },
+  "whale.music.battle_final": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:whale/music/battle_final",
+        "stream": true
+      }
+    ]
+  }
 }

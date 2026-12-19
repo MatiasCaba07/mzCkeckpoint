@@ -218,5 +218,5 @@ public final class LeviathanClones {
                 sl.sendParticles(ParticleTypes.LARGE_SMOKE, e.getX() + fw.x * l + rt.x * w, gy + 0.3, e.getZ() + fw.z * l + rt.z * w, 1, 0.3, 0.0, 0.3, 0.0);
     }
 
-    private static void snd(ServerLevel sl, LeviathanEntity e, float vol, float pitch) { sl.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, vol, pitch); }
+    private static void snd(ServerLevel sl, LeviathanEntity e, float vol, float pitch) { sl.playSound(null, e.getX(), e.getY(), e.getZ(), WhaleSounds.WING, SoundSource.HOSTILE, vol, pitch); }
 }
