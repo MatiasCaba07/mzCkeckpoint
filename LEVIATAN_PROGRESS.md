@@ -325,3 +325,15 @@ Ver CAMBIOS.md. Pendiente/limitaciones: la sombra son particulas de humo (no una
 ## Prueba de humo en servidor real (`tools/smoke/smoke_ballena.py`, job `ballena` de `smoke.yml`, se dispara con `[ballena-eula]`)
 - Resultado en CI sobre `66a9c93`: TODO OK (27 comprobaciones). El mod arranca sin errores de carga ni de mixins; los 9 bloques propios se colocan; las 3 particulas propias estan registradas; los comandos EXACTOS del arbol visible (`TreeGhostPlan.summon/merge`) son aceptados por Minecraft 1.21.11, los displays existen, la transformacion queda guardada y se matan por etiqueta; la ballena se crea y 20 s de combate (`combat`, `stage6`, `stage5`, boca) pasan sin excepciones.
 - NO cubre: nada con jugador (los golpes cuerpo a cuerpo, cinematicas, camara, render, fase 4 con gente dentro) ni lo visual del cliente. La linea `No key layers in MapLike` del log viene de la configuracion del mundo plano de la prueba, no del mod.
+
+## Ronda 2026-12-18 (tras las grabaciones del usuario)
+Verificado = compila en CI (compile-check) y/o prueba pura/humo en servidor sin jugador. NADA de esto esta visto en el juego.
+- **Ataque fisico**: `fight/DivePath` (picada diagonal programada hasta el nivel del jugador) usada por Embestida, Mordisco y Bajo. Pruebas puras (FightSim 89). Pendiente: confirmar en juego (consola `[mzcheckpoint] ballena ...`).
+- **Rayo del cuerno**: cono de puntería 70°, aproximacion 42/15.
+- **Animacion de ataques**: `ANIM_ID/ANIM_T` sincronizados -> poses en `LeviathanModel.setupAnim` (cabeza, torso, alas, cola) + aviso en barra de accion al empezar cada telegrafia.
+- **Estomago**: luz (carne 3, suelo 5, 1 de cada 9 bloques brillante), acido = superficie liquida con oleaje (`AcidSurface`, displays interpolados; sin bloques), contraccion visible (anillos + latido), ventana de valvula 270 ticks, golpe a valvula en radio 3, piedras de paso (`FinaleGeometry.stones`) entre cornisas.
+- **Mobs**: `WhaleFinale.purgeMobs` elimina monstruos `minecraft:` sin nombre/etiqueta en el estomago y la arena.
+- **Aldea/estructuras**: `StructureKeepOutMixin` (+`BattleKeepOut`, radio 380) impide estructuras vanilla cerca del arbol en chunks nuevos. No quita las ya generadas.
+- **Arbol pequeno tras la caida**: apareceria tras la copia visual inclinada (`TreeFallVisual`); desactivada (`ENABLED=false`) y purga de cubos fantasma al cargar chunk. Causa exacta sin confirmar; diagnostico en consola (`restos de madera/hojas`).
+- **Audio**: `tools/generar_sonidos_combate.py` (voces, aleteo, cola, impacto, acido, contraccion, 4 temas de batalla) + `WhaleMusic` (por jugador, canal MUSIC). Se quitaron los sonidos del dragon.
+- **Cinematicas**: `SceneStyle.trailer` (gran angular, plano holandes, destello en cortes, avance lento) aplicado a toda escena al enviarla; intro con cortes de seguimiento. Probado puro (SceneStyleSim, SceneFrameSim 6210).
