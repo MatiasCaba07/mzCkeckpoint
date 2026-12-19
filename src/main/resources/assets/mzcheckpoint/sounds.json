@@ -1432,5 +1432,21 @@
         "stream": false
       }
     ]
+  },
+  "ui.dialogue_move": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:ui/dialogue_move",
+        "stream": false
+      }
+    ]
+  },
+  "ui.dialogue_pick": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:ui/dialogue_pick",
+        "stream": false
+      }
+    ]
   }
 }

@@ -68,6 +68,7 @@ public final class TeaCeremony implements ModInitializer {
     public void onInitialize() {
         EchidnaVoice.init();
         PayloadTypeRegistry.playS2C().register(SubtitlePayload.TYPE, SubtitlePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(DialogueMenuPayload.TYPE, DialogueMenuPayload.CODEC);
         EchidnaPrep.onArrive = (p, visits, stage) -> startFor(p);
         ServerLifecycleEvents.SERVER_STARTED.register(s -> { active = null; lastSweep = 0; });
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> active = null);
@@ -81,10 +82,19 @@ public final class TeaCeremony implements ModInitializer {
                 int pause = label == null ? 0 : Math.max(40, Math.min(170, 30 + (int) (label.length() * 1.8)));
                 if (clip != null && VoiceTimings.PLAYER.containsKey(clip)) pause = VoiceTimings.PLAYER.get(clip) + VoiceTimings.GAP_TICKS;   // her answer waits for the real clip
                 if (!active.script.choose(pick, pause)) return 0;
+                closeMenu(p);
                 if (clip != null && VoiceTimings.PLAYER.containsKey(clip)) { active.silence(); active.playerClip = clip; EchidnaVoice.sayPlayer(p, clip); }
                 subtitle(p, 1, p.getName().getString(), label, pause);          // what the player says is shown first; her answer waits for it
                 return 1;
             })))));
+    }
+
+    /** True when the client has the mod's floating menu (otherwise the chat buttons are used). */
+    static boolean hasMenuUi(ServerPlayer p) { try { return ServerPlayNetworking.canSend(p, DialogueMenuPayload.TYPE); } catch (Throwable t) { return false; } }
+
+    static void closeMenu(ServerPlayer p) {
+        try { if (p != null && hasMenuUi(p)) ServerPlayNetworking.send(p, DialogueMenuPayload.close()); }
+        catch (Throwable t) { System.out.println("[mzcheckpoint] menu de dialogo: " + t); }
     }
 
     /** A subtitle line for this player (clients without the mod simply do not get it: the chat has the same text). */
@@ -232,7 +242,7 @@ public final class TeaCeremony implements ModInitializer {
             if (playerClip != null) { EchidnaVoice.stopPlayer(player(), playerClip); playerClip = null; }
         }
 
-        void end() { silence(); if (active == this) active = null; }
+        void end() { silence(); closeMenu(player()); if (active == this) active = null; }
 
         // ---- CeremonyScript.Out
         @Override
@@ -257,6 +267,13 @@ public final class TeaCeremony implements ModInitializer {
             ServerPlayer p = player(); if (p == null) return;
             ech.setExpression(EchidnaEntity.EXPR_CURIOUS); ech.playGesture(EchidnaEntity.G_NONE, 0);
             p.sendSystemMessage(Component.literal("Echidna: ").withStyle(ChatFormatting.LIGHT_PURPLE).append(Component.literal(prompt).withStyle(ChatFormatting.WHITE)));
+            if (hasMenuUi(p)) {
+                MemoryBook mb = MemoryService.bookOf(id);
+                List<DialogueMenuPayload.Entry> es = new java.util.ArrayList<>();
+                for (Opt o : options) es.add(new DialogueMenuPayload.Entry(o.next(), o.label(), mb != null && EchidnaDialogue.topicBit(o.next()) != 0 && mb.hasFlag("echidna_topic_" + o.next())));
+                try { ServerPlayNetworking.send(p, new DialogueMenuPayload(prompt, es, ech.getX(), ech.getEyeY(), ech.getZ())); return; }
+                catch (Throwable t) { System.out.println("[mzcheckpoint] menu de dialogo: " + t); }
+            }
             for (Opt o : options)
                 p.sendSystemMessage(Component.literal("   > " + o.label()).withStyle(st -> st.withColor(ChatFormatting.AQUA).withClickEvent(new ClickEvent.RunCommand("zerotea pick " + o.next()))));
         }

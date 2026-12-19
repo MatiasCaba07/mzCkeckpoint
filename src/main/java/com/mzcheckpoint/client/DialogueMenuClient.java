@@ -1,0 +1,162 @@
+package com.mzcheckpoint.client;
+
+import java.util.List;
+
+import com.mzcheckpoint.echidna.DialogueMenuPayload;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Dialogue menu of the Garden: the options hang in the world beside Echidna (fixed when the menu opens, on the side that faces the player).
+ * The player looks at one (the crosshair highlights it) and confirms with right click; that sends {@code /zerotea pick <id>}. While the menu is
+ * open the right click is consumed here, so it cannot sit/stand or interact with anything else. Topics already talked about are dimmed.
+ * The projection is computed by hand from the player's view (eye position, yaw, pitch, FOV option), so it assumes first person.
+ * UNVERIFIED (1.21.11): HudElementRegistry.attachElementAfter, Player#getViewYRot/getViewXRot/getEyePosition, KeyMapping#consumeClick,
+ * ClientPacketListener#sendCommand, SimpleSoundInstance constructor, options.fov(). Not tested in game.
+ */
+public final class DialogueMenuClient implements ClientModInitializer {
+    private static final Identifier LAYER = Identifier.fromNamespaceAndPath("mzcheckpoint", "dialogue_menu");
+    private static final double ROW = 0.34, SIDE = 1.0, FRONT = 0.25;      // blocks: row spacing, offset to the side of her head, towards the viewer
+    private static final int PAD_X = 4, PAD_Y = 2, SAFE = 8;
+
+    private static DialogueMenuPayload menu;
+    private static Vec3[] pos;                 // world position of every label (row i), then the prompt at the end
+    private static int sel = -1;
+    private static int openTicks;
+
+    @Override
+    public void onInitializeClient() {
+        ClientPlayNetworking.registerGlobalReceiver(DialogueMenuPayload.TYPE, (p, ctx) -> ctx.client().execute(() -> open(ctx.client(), p)));
+        ClientTickEvents.START_CLIENT_TICK.register(DialogueMenuClient::tick);
+        ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> clear());
+        HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, LAYER, DialogueMenuClient::render);
+    }
+
+    private static void clear() { menu = null; pos = null; sel = -1; }
+
+    private static void open(Minecraft mc, DialogueMenuPayload p) {
+        if (p.options().isEmpty() || mc.player == null) { clear(); return; }
+        Vec3 a = new Vec3(p.ax(), p.ay(), p.az()), eye = mc.player.getEyePosition(1f);
+        Vec3 f = a.subtract(eye); f = new Vec3(f.x, 0, f.z);
+        double len = Math.max(1e-4, f.length()); f = f.scale(1 / len);
+        Vec3 right = new Vec3(-f.z, 0, f.x);            // to the viewer's right when looking at her
+        int n = p.options().size();
+        pos = new Vec3[n + 1];
+        double top = a.y - 0.1 + (n - 1) * ROW / 2.0;
+        Vec3 base = a.add(right.scale(SIDE)).subtract(f.scale(FRONT));
+        for (int i = 0; i < n; i++) pos[i] = new Vec3(base.x, top - i * ROW, base.z);
+        pos[n] = new Vec3(base.x, top + ROW * 1.2, base.z);
+        menu = p; sel = -1; openTicks = 0;
+    }
+
+    /** Screen position of a world point (gui-scaled pixels), or null when it is behind the camera. */
+    private static double[] project(Minecraft mc, Vec3 pt, Vec3 eye, double yaw, double pitch, int w, int h) {
+        double ry = Math.toRadians(yaw), rp = Math.toRadians(pitch);
+        Vec3 f = new Vec3(-Math.sin(ry) * Math.cos(rp), -Math.sin(rp), Math.cos(ry) * Math.cos(rp));
+        Vec3 r = new Vec3(-Math.cos(ry), 0, -Math.sin(ry));
+        Vec3 u = r.cross(f);
+        Vec3 d = pt.subtract(eye);
+        double z = d.dot(f);
+        if (z < 0.2) return null;
+        double fov = Math.toRadians(mc.options.fov().get());
+        double scale = (h / 2.0) / Math.tan(fov / 2.0);
+        return new double[] {w / 2.0 + d.dot(r) / z * scale, h / 2.0 - d.dot(u) / z * scale, scale / z};
+    }
+
+    private static void tick(Minecraft mc) {
+        if (menu == null) return;
+        if (mc.player == null || mc.level == null) { clear(); return; }
+        openTicks++;
+        if (openTicks > 20 * 60 * 10) { clear(); return; }               // safety net: the server normally closes it
+        if (mc.screen != null) return;
+        boolean clicked = false;
+        while (mc.options.keyUse.consumeClick()) clicked = true;      // eaten while the menu is open
+        if (clicked && sel >= 0 && openTicks > 6) {
+            String id = menu.options().get(sel).id();
+            sound(mc, "ui.dialogue_pick", 1.0f);
+            clear();
+            try { mc.player.connection.sendCommand("zerotea pick " + id); }
+            catch (Throwable t) { System.err.println("[ZeroCheckpoint] menu de dialogo: " + t); }
+        }
+    }
+
+    private static void sound(Minecraft mc, String name, float vol) {
+        try {
+            mc.getSoundManager().play(new SimpleSoundInstance(Identifier.fromNamespaceAndPath("mzcheckpoint", name), SoundSource.MASTER, vol, 1.0f,
+                RandomSource.create(), false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true));
+        } catch (Throwable t) { System.err.println("[ZeroCheckpoint] sonido " + name + ": " + t); }
+    }
+
+    private static void render(GuiGraphics g, DeltaTracker delta) {
+        if (menu == null || pos == null) return;
+        try {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.options.hideGui || mc.player == null) return;
+            Font font = mc.font;
+            int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
+            float pt = delta.getGameTimeDeltaPartialTick(true);
+            Vec3 eye = mc.player.getEyePosition(pt);
+            double yaw = mc.player.getViewYRot(pt), pitch = mc.player.getViewXRot(pt);
+            List<DialogueMenuPayload.Entry> opts = menu.options();
+            int n = opts.size();
+            double[][] sp = new double[n + 1][];
+            for (int i = 0; i <= n; i++) sp[i] = project(mc, pos[i], eye, yaw, pitch, w, h);
+            // the column keeps inside the screen: shift all rows by the same amount so the widest one still fits
+            int maxW = 0; boolean any = false;
+            for (int i = 0; i < n; i++) { if (sp[i] == null) continue; any = true; maxW = Math.max(maxW, font.width("> " + opts.get(i).label())); }
+            if (!any) { sel = -1; return; }
+            double cx = w / 2.0, cy = h / 2.0, bestD = 1e9; int best = -1;
+            double rowPx = n > 1 && sp[0] != null && sp[1] != null ? Math.abs(sp[1][1] - sp[0][1]) : 14;
+            double halfH = Math.max(5, Math.min(8, rowPx * 0.5));
+            int[] xs = new int[n];
+            for (int i = 0; i < n; i++) {
+                if (sp[i] == null) continue;
+                int x = (int) Math.round(sp[i][0]);
+                if (x + maxW + PAD_X > w - SAFE) x = w - SAFE - PAD_X - maxW;
+                if (x - PAD_X < SAFE) x = SAFE + PAD_X;
+                xs[i] = x;
+                int tw = font.width("> " + opts.get(i).label());
+                double dy = Math.abs(cy - sp[i][1]);
+                if (cx >= x - 10 && cx <= x + tw + 10 && dy <= halfH && dy < bestD) { bestD = dy; best = i; }
+            }
+            if (best != sel) { sel = best; if (best >= 0) sound(mc, "ui.dialogue_move", 0.7f); }
+            float a = Math.min(1f, openTicks / 8f);
+            int al = Math.max(4, Math.round(255 * a));
+            if (sp[n] != null && !menu.prompt().isEmpty()) {
+                int tw = font.width(menu.prompt()), x = Math.max(SAFE, Math.min(w - SAFE - tw, xs[0]));
+                int y = (int) Math.round(sp[n][1]) - 4;
+                g.fill(x - PAD_X, y - PAD_Y, x + tw + PAD_X, y + 10 + PAD_Y, Math.round(al * 0.55f) << 24);
+                g.drawString(font, menu.prompt(), x, y, (al << 24) | 0xC9A7FF, true);
+            }
+            for (int i = 0; i < n; i++) {
+                if (sp[i] == null) continue;
+                DialogueMenuPayload.Entry e = opts.get(i);
+                boolean on = i == sel;
+                String text = (on ? "> " : "  ") + e.label();
+                int tw = font.width("> " + e.label()), x = xs[i], y = (int) Math.round(sp[i][1]) - 4;
+                int boxA = Math.round(al * (on ? 0.85f : 0.55f));
+                g.fill(x - PAD_X, y - PAD_Y, x + tw + PAD_X, y + 10 + PAD_Y, (boxA << 24) | (on ? 0x2A2140 : 0x000000));
+                int rgb = on ? 0xFFE9A8 : (e.seen() ? 0x8C8C8C : 0xFFFFFF);
+                g.drawString(font, text, x, y, (al << 24) | rgb, true);
+            }
+            if (sel >= 0) {
+                String hint = "Clic derecho para decirlo";
+                g.drawString(font, hint, (w - font.width(hint)) / 2, h / 2 + 20, (Math.round(al * 0.8f) << 24) | 0xE0E0E0, true);
+            }
+        } catch (Throwable t) { clear(); System.err.println("[ZeroCheckpoint] menu de dialogo: " + t); }
+    }
+}
