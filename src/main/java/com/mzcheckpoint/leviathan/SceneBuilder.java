@@ -84,8 +84,11 @@ public final class SceneBuilder {
         s.add(new Shot(50).rel().cam(0, 0, 0, sx * 45, 12, sz * 45).cont().look(skx, sky, skz, 0, 30, 0).shake(0.08F, 0.16F).fov(1F, 0.9F));                    // searches the source, the mist starts to open
         s.add(new Shot(30).cam(px + fx * 1.7, py + 0.05, pz + fz * 1.7, px + fx * 1.25, py + 0.02, pz + fz * 1.25).look(px, py - 0.05, pz, px, py - 0.05, pz).linear().shake(0.25F, 0.5F).fov(0.6F, 0.42F).flash(0F, 0.85F));   // CUT: the player's face as the roar arrives (scene tick ~165)
         s.add(new Shot(20).rel().cam(sx * 45, 12, sz * 45, sx * 62, 14, sz * 62).look(0, 30, 0, 0, 0, 0).shake(0.3F, 0.12F).flash(0.85F, 0F).fov(0.8F, 1F));     // CUT back: the whale is in the frame
-        s.add(new Shot(22).rel().cam(sx * 56, 3, sz * 56, sx * 50, 4, sz * 50).look(dx * 4, 5, dz * 4, dx * 7, 6, dz * 7).shake(0.06F, 0.12F).fov(1.12F, 0.95F));                               // wide and LOW: the whole body above the mist
-        s.add(new Shot(18).rel().cam(dx * 24 + sx * 30, 5, dz * 24 + sz * 30, dx * 22 + sx * 26, 7, dz * 22 + sz * 26).look(dx * 19, 7, dz * 19, dx * 19, 7, dz * 19).shake(0.14F, 0.22F).fov(0.72F, 0.6F));   // CUT: the head goes by
+        // TRAILER CUTS (60 ticks, same total as before): tracking along the body from below at speed, the head going by, a dive from above, then the ground-level pass below
+        s.add(new Shot(14).rel().linear().cam(dx * -46 + sx * 17, -12, dz * -46 + sz * 17, dx * 34 + sx * 17, -10, dz * 34 + sz * 17).look(dx * -14, 4, dz * -14, dx * 26, 6, dz * 26).shake(0.22F).fov(1.35F, 1.5F).roll(10F, -8F));
+        s.add(new Shot(16).rel().linear().cam(dx * 36 + sx * 10, 5, dz * 36 + sz * 10, dx * 30 + sx * 7, 7, dz * 30 + sz * 7).look(dx * 22, 6, dz * 22, dx * 21, 7, dz * 21).shake(0.3F, 0.18F).fov(1.45F, 1.3F).roll(-14F, -6F).flash(0.5F, 0F));
+        s.add(new Shot(14).rel().linear().cam(sx * 8, 34, sz * 8, dx * 14 + sx * 6, 27, dz * 14 + sz * 6).look(dx * 4, 0, dz * 4, dx * 12, 0, dz * 12).shake(0.25F).fov(1.3F, 1.45F).roll(16F, 10F));
+        s.add(new Shot(16).rel().linear().cam(dx * -20 + sx * 9, -22, dz * -20 + sz * 9, dx * 20 + sx * 9, -20, dz * 20 + sz * 9).look(0, 0, 0, dx * 10, 4, dz * 10).shake(0.35F, 0.2F).fov(1.5F, 1.4F).roll(-10F, 6F));
         s.add(new Shot(30).cam(0, 0, 0, px + sx * 10, py + 1.0, pz + sz * 10).cont().look(0, 0, 0, px + dx * 12, py + 30, pz + dz * 12).shake(0.12F, 0.4F).flash(0.7F, 0F).fov(1F, 1.3F).roll(0F, -6F));                                 // ground level: the body passes overhead, rumble rising
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         s.title(TITLE, "La Calamidad de la Niebla", 200, 70);
