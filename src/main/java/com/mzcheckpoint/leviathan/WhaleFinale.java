@@ -799,6 +799,7 @@ public final class WhaleFinale implements ModInitializer {
             setCluster(sl, k, st.coreDead() || st.step().ordinal() >= Step.EXIT.ordinal() ? Blocks.AIR : st.coreExposed() ? WhaleBlocks.CORE_OPEN : WhaleBlocks.CORE);
             for (int i = 0; i < FinaleState.VALVES; i++) setPatch(sl, g.valve(i), st.valveDead(i) ? WhaleBlocks.VALVE_BROKEN : WhaleBlocks.VALVE);
             for (int i = 0; i < FinaleState.VALVES; i++) for (int[] c : g.ledge(i)) { BlockPos bp = new BlockPos(c[0], c[1], c[2]); if (sl.getBlockState(bp).isAir()) sl.setBlock(bp, WhaleBlocks.BONE.defaultBlockState(), Block.UPDATE_CLIENTS); }      // dry ledges against the acid
+            for (int[] c : g.stones()) { BlockPos bp = new BlockPos(c[0], c[1], c[2]); if (sl.getBlockState(bp).isAir()) sl.setBlock(bp, WhaleBlocks.BONE.defaultBlockState(), Block.UPDATE_CLIENTS); }      // stepping stones between the ledges
             for (int rz = -16; rz <= 16; rz += 8) for (int a = 0; a <= 180; a += 4) {                      // bone ribs along the ceiling
                 double sc = Math.sqrt(Math.max(0, 1.0 - Math.pow(rz / (double) (FinaleGeometry.C - 1), 2)));
                 int x = (int) Math.round(g.cx + Math.cos(Math.toRadians(a)) * (FinaleGeometry.A - 2.5) * sc), y = (int) Math.round(g.cy + Math.sin(Math.toRadians(a)) * (FinaleGeometry.B - 2.5) * sc);

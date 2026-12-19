@@ -387,7 +387,7 @@ final class Attacks {
                 d.hit.add(q.getUUID());
                 q.hurtServer(sl, sl.damageSources().mobAttack(d.w), d.aggr() ? 18.0F : 14.0F);
                 Vec3 push = new Vec3(-f[2] * sign, 0, f[0] * sign); q.setDeltaMovement(q.getDeltaMovement().add(push.x * 1.3, 0.5, push.z * 1.3)); q.hurtMarked = true;
-                sl.sendParticles(ParticleTypes.EXPLOSION, q.getX(), q.getY() + 1, q.getZ(), 1, 0, 0, 0, 0);
+                sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, q.getX(), q.getY() + 1, q.getZ(), 1, 0, 0, 0, 0);
                 sl.playSound(null, q.getX(), q.getY(), q.getZ(), SoundEvents.ENDER_DRAGON_HURT, SoundSource.HOSTILE, 2.0F, 0.7F);
             }
             if ((age & 1) == 0) d.damagePlayers(sl, true, 16.0F, 1.2);

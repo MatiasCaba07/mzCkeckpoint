@@ -179,6 +179,10 @@ public final class FightSim {
           DivePath d5 = new DivePath(0, 5, 0, 3, 0, 1.35, 0, 20, 20, 0.6, 1.2, 0.05); ok(d5.hitDist() >= 12, "dive: nunca una caida instantanea"); }
         ok(StomachCycle.coreOpen(0) && !StomachCycle.coreOpen(StomachCycle.CORE_OPEN) && StomachCycle.coreOpen(StomachCycle.CORE_BEAT), "el nucleo late: abierto 50 ticks, cerrado 30");
         // ledges (FinaleGeometry)
+        { var g = new com.mzcheckpoint.leviathan.FinaleGeometry(1000, 80, -500); int[][] st = g.stones(); int[] en = g.entry(); boolean ok1 = st.length >= 12, inH = true, noLedge = true, noEntry = true; java.util.HashSet<String> L = new java.util.HashSet<>();
+          for (int v = 0; v < 3; v++) for (int[] c : g.ledge(v)) L.add(c[0] + "," + c[2]);
+          for (int[] c : st) { inH &= g.inHollow(c[0], c[1], c[2]); noLedge &= !L.contains(c[0] + "," + c[2]); noEntry &= !(Math.abs(c[0] - en[0]) <= 1 && Math.abs(c[2] - en[2]) <= 1); }
+          ok(ok1, "piedras de paso: hay suficientes (" + st.length + ")"); ok(inH && noLedge && noEntry, "las piedras de paso estan en el hueco, fuera de cornisas y entrada"); }
         { var g = new com.mzcheckpoint.leviathan.FinaleGeometry(1000, 80, -500); java.util.HashSet<String> all = new java.util.HashSet<>(); boolean inH = true, dup = false, clear = true, top = true; int[] en = g.entry(), co = g.core();
           for (int v = 0; v < 3; v++) for (int[] c : g.ledge(v)) { inH &= g.inHollow(c[0], c[1], c[2]); dup |= !all.add(c[0] + "," + c[1] + "," + c[2]);
               clear &= !(c[0] == en[0] && c[2] == en[2]) && !(Math.abs(c[0] - co[0]) <= 2 && Math.abs(c[2] - co[2]) <= 2) && !nearValve(g, c); top &= c[3] == 2 ? c[1] == g.floorTop() + 2 : c[1] == g.floorTop() + 1; }

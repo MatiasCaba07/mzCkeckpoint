@@ -51,6 +51,22 @@ public final class FinaleGeometry {
         for (int i = 0; i < FinaleState.VALVES; i++) { int[] v = valve(i); if (Math.abs(x - v[0]) <= 3 && Math.abs(y - v[1]) <= 3 && Math.abs(z - v[2]) <= 3) return i; }
         return -1;
     }
+    /**
+     * Stepping stones: 2x2 bone platforms (top at the same height as the ledges' upper step, so dry) along the arc of radius 15.5 that joins the three ledges, one every ~3 blocks.
+     * They give a jumping route from any ledge to the next valve even while the acid is up. Cells are {x, y, z}; none overlaps a ledge, the entry column or the core.
+     */
+    public int[][] stones() {
+        java.util.LinkedHashSet<String> seen = new java.util.LinkedHashSet<>(); java.util.ArrayList<int[]> r = new java.util.ArrayList<>();
+        java.util.HashSet<String> ledge = new java.util.HashSet<>(); for (int i = 0; i < FinaleState.VALVES; i++) for (int[] c : ledge(i)) ledge.add(c[0] + "," + c[2]);
+        int[] en = entry();
+        for (double deg = 0; deg < 360; deg += 360.0 / (2 * Math.PI * 15.5 / 3.0)) {
+            double a = Math.toRadians(deg); int px = (int) Math.round(cx + Math.cos(a) * 15.5), pz = (int) Math.round(cz + Math.sin(a) * 15.5);
+            boolean bad = false; for (int dx = 0; dx <= 1; dx++) for (int dz = 0; dz <= 1; dz++) { int x = px + dx, z = pz + dz; if (ledge.contains(x + "," + z) || (Math.abs(x - en[0]) <= 1 && Math.abs(z - en[2]) <= 1) || !inHollow(x, floorTop() + 2, z)) bad = true; }
+            if (bad) continue;
+            for (int dx = 0; dx <= 1; dx++) for (int dz = 0; dz <= 1; dz++) if (seen.add((px + dx) + "," + (pz + dz))) r.add(new int[] {px + dx, floorTop() + 2, pz + dz});
+        }
+        return r.toArray(new int[0][]);
+    }
     /** Candidate valve patches must be on the shell inner wall, never in the middle of the air (checked by tests). */
     public boolean valveOnWall(int i) { int[] v = valve(i); return inOuter(v[0], v[1], v[2]) && !inHollow(v[0], v[1], v[2]) || norm(v[0] - cx, v[1] - cy, v[2] - cz, A - SHELL + 0.5, B - SHELL + 0.5, C - SHELL + 0.5) > 0.8; }
 }
