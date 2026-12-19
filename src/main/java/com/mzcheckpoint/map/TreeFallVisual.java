@@ -18,6 +18,8 @@ import net.minecraft.sounds.SoundSource;
 public final class TreeFallVisual {
     private TreeFallVisual() {}
     static final String TAG = "mz_treefall";
+    /** OFF: the tilting copy left a standing "small tree" in the centre after the fall (reported by the user, cause not found yet). Only the real layer-by-layer collapse runs until it is diagnosed. */
+    static final boolean ENABLED = false;
     static final int SPAWN_PER_TICK = 250, TILT_DELAY = 24, TILT_LEN = 240, STEP = 10, CMD_PER_TICK = 500;
 
     private enum Phase { IDLE, SPAWN, TILT, REST }
@@ -27,6 +29,11 @@ public final class TreeFallVisual {
     private static int spawned, updated, tick, stepAt = -1, rest;
     private static double px, py, pz;
     private static double targetDeg, ux = 1, uz = 0;
+
+    /** Ghost cubes left in the world by earlier versions (or by a crash) are removed as soon as their chunk loads. */
+    public static void registerPurge() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((e, lv) -> { if (e.getTags().contains(TAG) && phase == Phase.IDLE) e.discard(); });
+    }
 
     public static boolean active() { return phase != Phase.IDLE; }
 
@@ -47,7 +54,7 @@ public final class TreeFallVisual {
         double l = Math.hypot(dirX, dirZ);
         if (l > 1.0E-6) { ux = dirX / l; uz = dirZ / l; } else { ux = 1; uz = 0; }
         TreeManifest m = TreeManifest.get();
-        if (m == null) return;
+        if (!ENABLED || m == null) return;
         px = MapTree.AXIS_X + 0.5; py = MapTree.STUMP_TOP_Y + 1; pz = MapTree.AXIS_Z + 0.5;
         cells.addAll(TreeGhostPlan.build(new TreeGhostPlan.Tree() {
             public boolean wood(int x, int y, int z) { return m.isWood(x, y, z); }

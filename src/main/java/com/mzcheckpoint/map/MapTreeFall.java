@@ -42,6 +42,7 @@ public final class MapTreeFall implements ModInitializer {
     @Override
     public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(s -> { file = s.getWorldPath(LevelResource.ROOT).resolve("mzcheckpoint").resolve("lifaus").resolve("mapfall.txt"); nextY = Integer.MIN_VALUE; resumeChecked = false; });
+        TreeFallVisual.registerPurge();
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> { try { TreeFallVisual.clear(s); } catch (Throwable t) { } try { if (nextY != Integer.MIN_VALUE) { save(); force(s.overworld(), false); } } catch (Throwable t) { System.out.println("[mzcheckpoint] caida del arbol (parada): " + t); } });   // forced chunks are saved with the world: release them; the fall resumes (and re-forces) on the next start
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> { nextY = Integer.MIN_VALUE; resumeChecked = false; file = null; });
         ServerTickEvents.END_SERVER_TICK.register(s -> { try { FinaleReplica.tick(s); TreeFallVisual.tick(s); tick(s); } catch (Throwable t) { System.out.println("[mzcheckpoint] caida del arbol: " + t); } });
