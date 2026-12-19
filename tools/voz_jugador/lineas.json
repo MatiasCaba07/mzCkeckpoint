@@ -1,0 +1,12 @@
+{
+  "_comentario": "Frases del jugador en los dialogos con Echidna. id = nombre del clip; texto = lo que se dice (y se subtitula). Cuando haya audios, GardenIntro/TeaCeremony los reproducen al elegir la opcion.",
+  "who":         "¿Quién eres?",
+  "why":         "¿Por qué me recibes?",
+  "scent":       "¿Notas algo extraño en mí?",
+  "death":       "¿Qué sabes de mis muertes?",
+  "death_again": "Hablemos de mis muertes.",
+  "trials":      "¿Qué son esas pruebas?",
+  "closing":     "Gracias por el té. Ya debería irme.",
+  "wake":        "Es hora de despertar.",
+  "leave_early": "Tengo que irme ya."
+}
