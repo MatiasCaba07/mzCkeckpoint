@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 public final class WhaleBlocks implements ModInitializer {
     public static final String MOD_ID = "mzcheckpoint";
     public static final Map<String, Block> ALL = new LinkedHashMap<>();
-    public static Block FLESH, FLESH_LIT, FLOOR, BONE, VALVE, VALVE_OPEN, VALVE_BROKEN, CORE, CORE_OPEN;
+    public static Block FLESH, FLESH_LIT, FLOOR, BONE, VALVE, VALVE_OPEN, VALVE_BROKEN, CORE, CORE_OPEN, ACID;
 
     @Override
     public void onInitialize() {
@@ -37,13 +37,18 @@ public final class WhaleBlocks implements ModInitializer {
         VALVE_BROKEN = reg("whale_valve_broken", 0, SoundType.BONE_BLOCK);
         CORE = reg("whale_core", 8, SoundType.AMETHYST);
         CORE_OPEN = reg("whale_core_open", 15, SoundType.AMETHYST);
+        ACID = regWith("whale_acid", 9, SoundType.SLIME_BLOCK, true);
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.BUILDING_BLOCKS).register(e -> ALL.values().forEach(e::accept));
     }
 
-    private static Block reg(String path, int light, SoundType sound) {
+    private static Block reg(String path, int light, SoundType sound) { return regWith(path, light, sound, false); }
+
+    /** {@code liquid}: translucent, no collision (the player wades into it) and neighbouring faces are not drawn, like stained glass. */
+    private static Block regWith(String path, int light, SoundType sound, boolean liquid) {
         Identifier id = Identifier.fromNamespaceAndPath(MOD_ID, path);
         ResourceKey<Block> bk = ResourceKey.create(Registries.BLOCK, id);
-        Block b = new Block(BlockBehaviour.Properties.of().strength(-1.0F, 3600000.0F).sound(sound).lightLevel(s -> light).setId(bk));
+        BlockBehaviour.Properties pr = BlockBehaviour.Properties.of().strength(-1.0F, 3600000.0F).sound(sound).lightLevel(s -> light).setId(bk);
+        Block b = liquid ? new net.minecraft.world.level.block.HalfTransparentBlock(pr.noCollision().noOcclusion().replaceable()) : new Block(pr);
         Registry.register(BuiltInRegistries.BLOCK, bk, b);
         ResourceKey<Item> ik = ResourceKey.create(Registries.ITEM, id);
         Registry.register(BuiltInRegistries.ITEM, ik, new BlockItem(b, new Item.Properties().setId(ik).useBlockDescriptionPrefix()));
