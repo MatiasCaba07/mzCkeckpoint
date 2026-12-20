@@ -25,7 +25,7 @@ import net.minecraft.sounds.SoundSource;
 public final class LeviathanIntro {
     private LeviathanIntro() {}
 
-    private static final int FOG_RAMP = 100, SHOT_AT = 30, CINE_AT = 110, SWAP_AT = 260, END = 345, ASSEMBLE = 90;     // camera script (SceneBuilder.intro, 310 ticks) starts at SHOT_AT; the stand-in is assembled during its first ASSEMBLE ticks
+    private static final int FOG_RAMP = 100, SHOT_AT = 30, CINE_AT = 110, SWAP_AT = 260, END = 370, ASSEMBLE = 90;     // camera script (SceneBuilder.intro, 330 ticks) starts at SHOT_AT; the stand-in is assembled during its first ASSEMBLE ticks
     private static final double CINE_V = 0.6;           // blocks/tick of the stand-in (a giant: slow)
     private static net.minecraft.world.phys.Vec3 cineStart, cineDir;
     private static LeviathanEntity cineWhale;

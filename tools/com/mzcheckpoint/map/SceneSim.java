@@ -43,7 +43,7 @@ public final class SceneSim {
         for (var e : sc.entrySet()) for (SceneScript s : e.getValue()) verify(e.getKey(), s, r);
         // fixed expectations
         SceneScript i0 = sc.get("intro").get(0);
-        check(i0.total() == 310, "intro dura 310 ticks (LeviathanIntro: SHOT_AT 30 + 310 = 340 <= END 345) y dura " + i0.total());
+        check(i0.total() == 330, "intro dura 330 ticks (LeviathanIntro: SHOT_AT 30 + 330 = 360 <= END 370) y dura " + i0.total());
         check(i0.title.equals("BALLENA BLANCA") && i0.titleAt + i0.titleLen <= i0.total() - 30, "titulo BALLENA BLANCA visible antes del regreso de camara");
         check(sc.get("treeFall").get(0).total() <= SceneScript.MAX_TICKS, "caida dentro del maximo");
         check(sc.get("treeFall").get(0).total() >= 600 && sc.get("treeFall").get(0).total() <= 800, "guion de caida ~720 ticks (12 tomas; FALL_DELAY 140 + colapso ~276; FALL_MIN 600 espera a la muerte)");
