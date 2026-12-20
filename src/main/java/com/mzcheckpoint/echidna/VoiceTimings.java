@@ -31,6 +31,18 @@ public final class VoiceTimings {
         PLAYER.put("closing", 175);
         PLAYER.put("wake", 158);
         PLAYER.put("leave_early", 128);
+        PLAYER.put("say_pour", 79);
+        PLAYER.put("say_intro", 107);
+        PLAYER.put("say_who_a", 84);
+        PLAYER.put("say_who_b", 91);
+        PLAYER.put("say_why_a", 72);
+        PLAYER.put("say_why_b", 85);
+        PLAYER.put("say_scent", 76);
+        PLAYER.put("say_death_none", 100);
+        PLAYER.put("say_death_a", 86);
+        PLAYER.put("say_death_b", 64);
+        PLAYER.put("say_trials_a", 70);
+        PLAYER.put("say_trials_b", 64);
         Map<String, Integer> t = CEREMONY;
         t.put("react_who_again", 62);
         t.put("react_who", 45);

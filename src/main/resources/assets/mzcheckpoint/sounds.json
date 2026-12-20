@@ -1632,5 +1632,101 @@
         "stream": false
       }
     ]
+  },
+  "echidna.player.say_pour": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/say_pour",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.say_intro": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/say_intro",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.say_who_a": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/say_who_a",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.say_who_b": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/say_who_b",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.say_why_a": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/say_why_a",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.say_why_b": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/say_why_b",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.say_scent": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/say_scent",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.say_death_none": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/say_death_none",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.say_death_a": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/say_death_a",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.say_death_b": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/say_death_b",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.say_trials_a": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/say_trials_a",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.player.say_trials_b": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:player/say_trials_b",
+        "stream": false
+      }
+    ]
   }
 }
