@@ -20,8 +20,8 @@ public final class EchidnaDialogue {
         public Beat(int expr, int gesture, int gestureTicks, String text, boolean action) { this(expr, gesture, gestureTicks, text, action, null); }
         /** Ticks to wait before the next beat. A voiced line waits for the real clip length (+ a short gap), so two clips never overlap. */
         public int hold() {
-            if (text == null) return Math.max(30, gestureTicks + 10);
-            int reading = Math.min(260, Math.max(30, 18 + (int) (text.length() * 1.7)));
+            if (text == null) return Math.max(20, gestureTicks + 6);
+            int reading = Math.min(260, Math.max(24, 14 + (int) (text.length() * 1.7)));
             return voice == null ? reading : Math.max(reading, VoiceTimings.ticks(voice) + VoiceTimings.GAP_TICKS);
         }
     }
@@ -114,6 +114,7 @@ public final class EchidnaDialogue {
             case "intro" -> {
                 b.add(v(CONTENT, NONE, 0, "intro_01", "Permíteme presentarme. Me llamo Echidna."));
                 b.add(v(SMILE, NONE, 0, "intro_02", "Aquí no hay prisa, ni hambre, ni sueño. Solo este jardín, esta mesa y lo que quieras traer a ella."));
+                b.add(n(SMILE, NONE, 0, "inter_intro", "Sí, tú. No mires atrás."));
                 b.add(vd(CURIOUS, THINK, 50, "intro_03", "Y tú traes mucho, {n}. Lo noté en cuanto cruzaste la puerta."));
                 b.add(v(ENIGMA, NONE, 0, "intro_04", "Hoy no te pediré nada. Pregunta lo que quieras: responderé lo que pueda. Lo que calle será porque no es el momento, nunca porque te mienta."));
             }
@@ -126,6 +127,7 @@ public final class EchidnaDialogue {
                 b.add(seen ? n(SMILE, NONE, 0, "react_who_again", "¿Otra vez? No me molesta repetirme.") : n(CONTENT, NONE, 0, "react_who", "Directo al grano. Me gusta."));
                 if (!seen) {
                     b.add(v(CONTENT, NONE, 0, "who_01", "¿Quién soy? La Bruja de la Codicia. Así me llaman, y no me molesta: es exacto."));
+                    b.add(n(SMILE, NOD, 14, "inter_who", "Sí. Así de simple."));
                     b.add(v(OPEN, NONE, 0, "who_02", "Quiero saber. Cómo funcionan las cosas, por qué la gente decide lo que decide. No puedo dejar de querer saberlo; es lo que soy."));
                     b.add(v(SMILE, LEAN, 40, "who_03", "Y tú eres, con diferencia, la historia más interesante que ha cruzado esa puerta en mucho tiempo."));
                 } else {
@@ -137,6 +139,7 @@ public final class EchidnaDialogue {
                 b.add(seen ? n(CURIOUS, NONE, 0, "react_why_again", "Sigues buscando la trampa. Respeto la constancia.") : n(SMILE, NONE, 0, "react_why", "Desconfías, y haces bien. Lo respeto."));
                 if (!seen) {
                     b.add(v(CURIOUS, NONE, 0, "why_01", "¿Por qué te recibo? Porque la puerta se abrió para ti, y las de este lugar no se abren por casualidad."));
+                    b.add(n(ENIGMA, NONE, 0, "inter_why", "Y eso ya dice mucho."));
                     b.add(v(ENIGMA, NONE, 0, "why_02", "Tu rastro llegó hasta mí antes que tú. Quien carga con lo que tú cargas no pasa inadvertido."));
                     b.add(v(SMILE, NONE, 0, "why_03", "En cuanto a mis motivos: tengo curiosidad. Es mi única debilidad y mi única virtud."));
                 } else {
@@ -155,6 +158,7 @@ public final class EchidnaDialogue {
                     default -> "Es abrumador. Debería preocuparte. A mí me fascina; ambas cosas pueden ser ciertas a la vez.";
                 };
                 b.add(v(c.scentLevel() >= 3 ? ENIGMA : CONTENT, NONE, 0, "scent_0" + (lvl + 1), line));
+                b.add(n(CONTENT, NONE, 0, "inter_scent", "No te asustes. Todavía no."));
                 b.add(v(SMILE, NONE, 0, "scent_06", "No es algo que yo traiga. Es tuyo, y lo que hagas con ello también."));
             }
             case "death" -> {
@@ -165,6 +169,7 @@ public final class EchidnaDialogue {
                 } else {
                     b.add(act(CURIOUS, THINK, 50, "Echidna deja la taza y junta las manos, como quien hojea un libro."));
                     b.add(vd(CURIOUS, NONE, 0, "death_03", String.format(Locale.ROOT, "Has muerto %d veces. La cifra no me inquieta; sí la manera en que regresas: sin heridas, con la memoria intacta.", c.deaths())));
+                    b.add(n(CURIOUS, NONE, 0, "inter_death", "Mírate. Sigues aquí."));
                     b.add(v(ENIGMA, NONE, 0, "death_04", "Volver a empezar con todo lo aprendido... Hay quien daría el alma por un don así. Y quien lo llamaría condena. ¿Tú qué dirías?"));
                     String cause = prettyCause(c.cause());
                     if (!cause.isEmpty()) b.add(vd(OPEN, NONE, 0, "death_05", "La última vez, según tu registro, fue: " + cause + ". Lo recuerdas, ¿verdad? Yo también, ahora."));

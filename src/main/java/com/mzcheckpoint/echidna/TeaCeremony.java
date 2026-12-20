@@ -192,7 +192,7 @@ public final class TeaCeremony implements ModInitializer {
     // ------------------------------------------------------------------ session
     private static final class Session implements CeremonyScript.Out {
         final UUID id; final EchidnaEntity ech; final CeremonyScript script;
-        ArmorStand stand; int calib; String voicing, playerClip;
+        ArmorStand stand; int calib; String voicing, playerClip; int midTicks, midGesture;
         final MinecraftServer server;
 
         Session(ServerPlayer p, EchidnaEntity e) {
@@ -233,6 +233,7 @@ public final class TeaCeremony implements ModInitializer {
                 calib++;
             }
             if (stand != null && p.getVehicle() != stand && !stand.isRemoved() && stand.getPassengers().isEmpty() && calib >= 1) unseat(p, true);   // player pressed sneak
+            if (midTicks > 0 && --midTicks == 0) ech.playGesture(midGesture, 24);   // second gesture in the middle of a long line
             script.tick(seated(p));
         }
 
@@ -249,7 +250,14 @@ public final class TeaCeremony implements ModInitializer {
         public void beat(Beat b) {
             ServerPlayer p = player(); if (p == null) return;
             ech.setExpression(b.expr());
-            ech.playGesture(b.gesture(), b.gestureTicks());
+            int g = b.gesture(), gt = b.gestureTicks();
+            midTicks = 0;
+            if (g == EchidnaEntity.G_NONE && b.text() != null && !b.action() && b.hold() >= 70) {      // she does not sit still while talking
+                g = switch (b.expr()) { case 3 -> EchidnaEntity.G_THINK; case 4 -> EchidnaEntity.G_LEAN; default -> EchidnaEntity.G_NOD; };
+                gt = 26;
+                if (b.hold() >= 140) { midTicks = b.hold() / 2; midGesture = g == EchidnaEntity.G_NOD ? EchidnaEntity.G_LEAN : EchidnaEntity.G_NOD; }
+            }
+            ech.playGesture(g, gt);
             ServerLevel gl = (ServerLevel) p.level();
             if (b.gesture() == EchidnaEntity.G_POUR) gl.playSound(null, ECHIDNA_CHAIR.above(), SoundEvents.BOTTLE_EMPTY, SoundSource.AMBIENT, 0.5F, 1.1F);
             if (b.gesture() == EchidnaEntity.G_SIP) gl.playSound(null, ECHIDNA_CHAIR.above(), SoundEvents.BOTTLE_FILL, SoundSource.AMBIENT, 0.25F, 1.3F);

@@ -16,5 +16,10 @@
   "react_wake": "Tienes prisa por volver. Eso dice mucho de ti.",
   "nudge_01": "No tengas prisa. El té no se enfría y yo no me canso de esperar.",
   "nudge_02": "Si no sabes por dónde empezar, empieza por lo que más miedo te da.",
-  "nudge_03": "Puedo seguir así toda la eternidad, ¿sabes? Pero me gustaría oír tu voz."
+  "nudge_03": "Puedo seguir así toda la eternidad, ¿sabes? Pero me gustaría oír tu voz.",
+  "inter_who": "Sí. Así de simple.",
+  "inter_why": "Y eso ya dice mucho.",
+  "inter_intro": "Sí, tú. No mires atrás.",
+  "inter_scent": "No te asustes. Todavía no.",
+  "inter_death": "Mírate. Sigues aquí."
 }

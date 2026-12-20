@@ -27,6 +27,8 @@ public final class CeremonyScript {
         void nodeStarted(String id);
     }
 
+    /** The menu opens this many ticks before her last line ends. */
+    public static final int MENU_EARLY = 18;
     public static final int REMIND_TICKS = 20 * 25;
     /** Ticks of silence with the menu open before Echidna nudges the conversation. */
     public static final int NUDGE_TICKS = 20 * 40;
@@ -88,7 +90,11 @@ public final class CeremonyScript {
         if (stoodUp && poured && phase != Phase.PLAY) { play("dismount_note"); return; }
         switch (phase) {
             case PLAY -> {
-                if (hold > 0) { hold--; return; }
+                if (hold > 0) {
+                    hold--;
+                    if (queue.isEmpty() && hold <= MENU_EARLY && after.equals("menu")) hold = 0;   // the menu appears while her last words fade: no dead air
+                    else return;
+                }
                 Beat b = queue.poll();
                 if (b != null) { out.beat(b); hold = b.hold(); return; }
                 resolveAfter(seated);

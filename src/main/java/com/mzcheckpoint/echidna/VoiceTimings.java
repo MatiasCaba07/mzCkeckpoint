@@ -8,7 +8,7 @@ public final class VoiceTimings {
     private VoiceTimings() {}
 
     /** Silence after a spoken line before the next beat starts (ticks). */
-    public static final int GAP_TICKS = 12;
+    public static final int GAP_TICKS = 5;
     /**
      * Lines whose text carries a dynamic value ({n}, deaths, cause, divergences) were recorded with that value left out, so subtitle and audio would not match.
      * While false they stay text-only. Set to true only after the clips are checked by ear and the subtitles adapted.
