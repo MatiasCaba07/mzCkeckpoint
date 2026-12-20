@@ -59,27 +59,7 @@ for pn in ["whale_shock", "whale_acid", "whale_spark"]:
     r = s.cmd(f"particle mzcheckpoint:{pn} 0 -55 0 0 0 0 0 1 force", r"Displayed|particle|Unknown|Expected|Failed", 6)
     check(r is not None and "Unknown" not in r and "Expected" not in r, f"particula mzcheckpoint:{pn} registrada")
 
-# visible tree fall: the exact commands
-out = subprocess.run(["bash", "-c", f"mkdir -p /tmp/ghost && javac -d /tmp/ghost -proc:none -sourcepath {ROOT}/src/main/java {ROOT}/tools/com/mzcheckpoint/map/TreeGhostCmds.java 2>&1 | grep -v Picked; java -cp /tmp/ghost com.mzcheckpoint.map.TreeGhostCmds 0.5 -58 0.5"], capture_output=True, text=True).stdout
-cmds = [l.split(" ", 2) for l in out.splitlines() if l[:2] in ("S ", "M ")]
-check(len(cmds) == 8, f"se generaron {len(cmds)} comandos de prueba (8 esperados)")
-for kind, uid, c in cmds:
-    if kind == "S":
-        r = s.cmd(c, r"Summoned new|Unable|Unknown|Expected|Invalid|Incorrect|Malformed|Failed", 8)
-        check(r is not None and "Summoned new" in r, f"summon block_display {uid[:8]}...")
-time.sleep(1)
-r = s.cmd("execute if entity @e[tag=mz_treefall]", r"Test passed|Test failed", 6)
-check(r is not None and "passed" in r, "los block_display existen y llevan la etiqueta")
-for kind, uid, c in cmds:
-    if kind == "M":
-        r = s.cmd(c, r"Modified entity data|Nothing changed|Unable|Unknown|Expected|Invalid|Incorrect|Malformed|Failed|Found no", 8)
-        check(r is not None and "Modified entity data" in r, f"data merge transformation {uid[:8]}...")
-r = s.cmd("data get entity 12345678-0000-0000-abcd-ef0000000000 transformation.left_rotation", r"entity data|Found no|Unable|Unknown", 6)
-check(r is not None and "0.35" in r, "la rotacion de la transformacion quedo guardada (0.35...)")
-r = s.cmd("kill @e[tag=mz_treefall]", r"Killed|No entity|killed", 6)
-check(r is not None and "Killed" in r, "kill de los displays por etiqueta")
-r = s.cmd("execute if entity @e[tag=mz_treefall]", r"Test passed|Test failed", 6)
-check(r is not None and "failed" in r, "no queda ningun display")
+# (visual de caida del arbol desactivado: TreeFallVisual.ENABLED=false; sus displays se purgan al cargar)
 
 # whale entity + combat paths
 r = s.cmd("summon mzcheckpoint:leviathan 0 -40 0", r"Summoned new|Unable|Unknown|Expected", 8)
