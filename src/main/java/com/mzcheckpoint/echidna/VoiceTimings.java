@@ -22,15 +22,15 @@ public final class VoiceTimings {
     /** Clips prepared for features that do not exist yet (sounds/echidna/future/): NOT played by anything. */
     public static final Map<String, Integer> FUTURE = new LinkedHashMap<>();
     static {
-        PLAYER.put("who", 237);
-        PLAYER.put("why", 144);
-        PLAYER.put("scent", 179);
-        PLAYER.put("death", 179);
-        PLAYER.put("death_again", 208);
-        PLAYER.put("trials", 162);
-        PLAYER.put("closing", 180);
-        PLAYER.put("wake", 167);
-        PLAYER.put("leave_early", 135);
+        PLAYER.put("who", 229);
+        PLAYER.put("why", 137);
+        PLAYER.put("scent", 173);
+        PLAYER.put("death", 170);
+        PLAYER.put("death_again", 202);
+        PLAYER.put("trials", 154);
+        PLAYER.put("closing", 175);
+        PLAYER.put("wake", 158);
+        PLAYER.put("leave_early", 128);
         Map<String, Integer> t = CEREMONY;
         t.put("closing_01", 120);
         t.put("closing_02", 112);
