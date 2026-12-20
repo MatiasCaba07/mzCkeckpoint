@@ -1,6 +1,7 @@
 # ZeroCheckpoint — contexto para Claude
 
 Mod Fabric 1.21.11 (`com.mzcheckpoint`). El usuario habla español: responder en español, breve y sin gastar tokens de más. No hace falta entregar ZIP de respaldo.
+**Idioma del mod: 100 % español latino** (neutro de Latinoamérica: nada de "vale", "vosotros", "coger", "ordenador", etc.). Aplica a textos, diálogos, subtítulos, menús, libros y guiones de voz.
 
 ## Reglas (del encargo original)
 - Nunca modificar ni sobrescribir el mundo original `REZERO MAP` (repo `MatiasCaba07/mimundo`, solo lectura). Trabajar con copias.

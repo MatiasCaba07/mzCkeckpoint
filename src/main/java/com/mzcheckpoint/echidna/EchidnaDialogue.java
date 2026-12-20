@@ -78,7 +78,7 @@ public final class EchidnaDialogue {
             c.deaths() > 0 ? "Muero, despierto, y todo sigue como si nada. Ya van varias veces. ¿Y tú sabes por qué a mí? Porque yo ni idea." : "Pregunta hipotética, nada raro: si alguien muriera y... volviera, ¿eso sería normal por aquí? Es por un amigo.",
             c.deaths() > 0 ? "death_again" : "death"));
         if ((c.topics() & (T_WHO | T_WHY)) == (T_WHO | T_WHY) || c.teaCount() > 0) o.add(new Opt("¿Qué son esas pruebas?", "trials", "¿Pruebas? Genial. Las pruebas siempre acaban con alguien llorando, y apuesto a que seré yo. ¿En qué consisten?", "trials"));
-        if (c.topics() != 0) o.add(new Opt("Dar las gracias y despedirme", "closing", "Vale, el té estaba buenísimo, y que no me mientas se agradece. Pero tengo cosas que arreglar. Volveré, lo prometo.", "closing"));
+        if (c.topics() != 0) o.add(new Opt("Dar las gracias y despedirme", "closing", "Bueno, el té estaba buenísimo, y que no me mientas se agradece. Pero tengo cosas que arreglar. Volveré, lo prometo.", "closing"));
         o.add(new Opt("Despertar y volver al Santuario", "wake", "Esto es precioso, pero no puedo quedarme soñando. Tengo que despertar y arreglarlo todo. ¡Esta vez bien!", "wake"));
         o.add(new Opt("Irme ya", "leave_early", "Perdón, de verdad, pero esto me da mala espina. Me largo... ¡gracias por el té!", "leave_early"));
         return o;
