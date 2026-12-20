@@ -91,14 +91,14 @@ public class EchidnaSim {
         }
         for (Ctx c : contexts()) {
             List<Opt> o = EchidnaDialogue.options(c);
-            check(o.stream().anyMatch(x -> x.next().equals("leave_early")), "siempre se puede irse");
-            check(c.topics() == 0 == o.stream().noneMatch(x -> x.next().equals("closing")), "closing solo tras hablar de algo");
+            check(o.stream().anyMatch(x -> x.next().equals("wake")), "siempre se puede despertar (la salida)");
+            check(o.stream().noneMatch(x -> x.next().equals("closing") || x.next().equals("leave_early")), "closing y leave_early ya no se ofrecen (los reemplaza despertar)");
             for (Opt x : o) check(ids.contains(x.next()) && !x.label().isBlank(), "opcion invalida " + x);
         }
         check(EchidnaDialogue.node("nope", contexts().get(0)) == null, "id desconocido -> null");
         check(EchidnaDialogue.prettyCause("minecraft:zombie_villager").equals("zombie villager"), "prettyCause");
         // every node is reachable from the two greetings
-        Set<String> seen = new HashSet<>(); Deque<String> q = new ArrayDeque<>(List.of("greet_first", "greet_return"));
+        Set<String> seen = new HashSet<>(); Deque<String> q = new ArrayDeque<>(List.of("greet_first", "greet_return", "closing", "leave_early"));   // the last two are legacy nodes, no longer offered
         Ctx rich = new Ctx(5, 2, "x", 2, true, 31, 2, 3), fresh = new Ctx(0, 0, "", 0, false, 0, 0, 0);
         while (!q.isEmpty()) {
             String id = q.poll(); if (!seen.add(id)) continue;
@@ -126,6 +126,8 @@ public class EchidnaSim {
         Ctx ctx() { return new Ctx(3, 1, "minecraft:creeper", tea, intro, topics, 1, 0); }
     }
 
+    /** Ticks until the menu is open (the silence timer would otherwise make the phase depend on the exact tick count). */
+    static void toMenu(CeremonyScript s) { for (int i = 0; i < 8000 && s.phase() != CeremonyScript.Phase.MENU; i++) s.tick(true); }
     static void run(CeremonyScript s, int ticks, boolean seated) { for (int i = 0; i < ticks; i++) s.tick(seated); }
 
     static void script() {
@@ -135,16 +137,16 @@ public class EchidnaSim {
         check(s.phase() == CeremonyScript.Phase.WAIT_SEAT, "espera a que el jugador se siente");
         check(f.log.contains("#invite"), "recuerda sentarse");
         check(!f.log.contains("#pour"), "no sirve sin jugador sentado");
-        run(s, 3000, true);
+        toMenu(s);
         check(f.log.indexOf("#pour") < f.log.indexOf("#intro") && f.log.contains("MENU"), "pour -> intro -> menu");
         check(s.phase() == CeremonyScript.Phase.MENU, "queda en el menu");
         check(!s.choose("nonsense") && !s.choose("closing"), "opcion fuera del menu rechazada (closing aun no ofrecido)");
-        check(s.choose("who"), "elige who"); run(s, 2000, true);
+        check(s.choose("who"), "elige who"); toMenu(s);
         check(s.phase() == CeremonyScript.Phase.MENU && f.topics == EchidnaDialogue.T_WHO, "vuelve al menu y recuerda el tema");
         check(!s.choose("who") == false, "puede repetir un tema");
-        run(s, 2000, true);
-        check(s.choose("closing"), "closing ofrecido tras hablar"); run(s, 2000, true);
-        check(Boolean.TRUE.equals(f.finished) && s.phase() == CeremonyScript.Phase.DONE, "termina con te compartido");
+        toMenu(s);
+        check(s.choose("wake"), "despertar ofrecido"); run(s, 2000, true);
+        check(Boolean.TRUE.equals(f.finished) && s.wakeRequested() && s.phase() == CeremonyScript.Phase.DONE, "despertar tras hablar cuenta como te compartido");
         check(!s.choose("who"), "nada despues de terminar");
 
         // stand up mid-conversation: dismount_note, no second pour, sits again -> menu
@@ -156,8 +158,8 @@ public class EchidnaSim {
         check(Collections.frequency(f.log, "#pour") == pours && s.phase() == CeremonyScript.Phase.MENU, "al sentarse otra vez no sirve de nuevo y vuelve al menu");
 
         // leave early
-        f = new Fake(); s = new CeremonyScript(f::ctx, f); s.start(); run(s, 3000, true); s.choose("leave_early"); run(s, 1500, true);
-        check(Boolean.FALSE.equals(f.finished) && f.tea == 0, "irse antes: finaliza sin te");
+        f = new Fake(); s = new CeremonyScript(f::ctx, f); s.start(); run(s, 3000, true); s.choose("wake"); run(s, 1500, true);
+        check(Boolean.FALSE.equals(f.finished) && f.tea == 0 && s.wakeRequested(), "despertar sin hablar: finaliza sin te");
 
         // returning visitor: greet_return, welcome_back, no intro
         f = new Fake(); f.intro = true; f.tea = 2; s = new CeremonyScript(f::ctx, f); s.start(); run(s, 3000, true);

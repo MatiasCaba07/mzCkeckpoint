@@ -1448,5 +1448,189 @@
         "stream": false
       }
     ]
+  },
+  "echidna.ceremony.react_who_again": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/react_who_again",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.react_who": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/react_who",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.react_why_again": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/react_why_again",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.react_why": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/react_why",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.react_scent_again": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/react_scent_again",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.react_scent": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/react_scent",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.react_death_again": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/react_death_again",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.react_death_none": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/react_death_none",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.react_death": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/react_death",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.react_trials_again": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/react_trials_again",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.react_trials": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/react_trials",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.react_closing": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/react_closing",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.react_leave": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/react_leave",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.react_wake": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/react_wake",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.nudge_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/nudge_01",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.nudge_02": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/nudge_02",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.nudge_03": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/nudge_03",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.inter_who": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/inter_who",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.inter_why": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/inter_why",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.inter_intro": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/inter_intro",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.inter_scent": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/inter_scent",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.inter_death": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/inter_death",
+        "stream": false
+      }
+    ]
+  },
+  "echidna.ceremony.wake_01": {
+    "sounds": [
+      {
+        "name": "mzcheckpoint:echidna/ceremony/wake_01",
+        "stream": false
+      }
+    ]
   }
 }

@@ -249,6 +249,13 @@ public final class TeaCeremony implements ModInitializer {
         @Override
         public void beat(Beat b) {
             ServerPlayer p = player(); if (p == null) return;
+            if (b.byPlayer()) {                                    // the player's character chimes in: subtitle (+ voice), her face and pose do not change
+                silence();
+                if (b.voice() != null) { playerClip = b.voice(); EchidnaVoice.sayPlayer(p, b.voice()); }
+                subtitle(p, 1, p.getName().getString(), b.text(), Math.max(40, b.hold() - 4));
+                p.sendSystemMessage(Component.literal(p.getName().getString() + ": ").withStyle(ChatFormatting.AQUA).append(Component.literal(b.text()).withStyle(ChatFormatting.WHITE)));
+                return;
+            }
             ech.setExpression(b.expr());
             int g = b.gesture(), gt = b.gestureTicks();
             midTicks = 0;

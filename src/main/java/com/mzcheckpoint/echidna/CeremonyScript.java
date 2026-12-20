@@ -121,7 +121,7 @@ public final class CeremonyScript {
             case "wait_seat" -> { phase = Phase.WAIT_SEAT; waited = 0; if (seated) play(poured ? "menu_again" : "pour"); }
             case "end_done" -> { phase = Phase.DONE; out.finished(true); }
             case "end_leave" -> { phase = Phase.DONE; out.finished(false); }
-            case "end_wake" -> { wake = true; phase = Phase.DONE; out.finished(false); }
+            case "end_wake" -> { wake = true; phase = Phase.DONE; out.finished(ctx.get().topics() != 0); }   // waking up after talking counts as the tea shared (the old "closing" did)
             default -> play(after);
         }
     }

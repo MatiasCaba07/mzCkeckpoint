@@ -8,5 +8,17 @@
   "trials": "¿Pruebas? Genial. Las pruebas siempre acaban con alguien llorando, y apuesto a que seré yo. ¿En qué consisten?",
   "closing": "Bueno, el té estaba buenísimo, y que no me mientas se agradece. Pero tengo cosas que arreglar. Volveré, lo prometo.",
   "wake": "Esto es precioso, pero no puedo quedarme soñando. Tengo que despertar y arreglarlo todo. ¡Esta vez bien!",
-  "leave_early": "Perdón, de verdad, pero esto me da mala espina. Me largo... ¡gracias por el té!"
+  "leave_early": "Perdón, de verdad, pero esto me da mala espina. Me largo... ¡gracias por el té!",
+  "say_pour": "Eso es justo lo que diría alguien que sí quiere hacerme daño.",
+  "say_intro": "¿Echidna? Qué nombre tan... tranquilizador. Seguro.",
+  "say_who_a": "¿Bruja de la Codicia? Perfecto. Nada preocupante.",
+  "say_who_b": "¿La historia más interesante? Eso nunca es buena señal.",
+  "say_why_a": "¿Mi rastro? ¿Dejo rastro? ¿Desde cuándo?",
+  "say_why_b": "Curiosidad. Claro. Todo empieza con curiosidad.",
+  "say_scent": "Genial. Huelo a desgracia y nadie me avisó.",
+  "say_death_none": "Si todavía no pasó, prefiero no pensar en eso. Todavía.",
+  "say_death_a": "¿Sin heridas? Eso es lo peor. Duele igual.",
+  "say_death_b": "Gracias... creo que necesitaba oír eso.",
+  "say_trials_a": "¿Prueba, regalo? Suenan igual de peligrosos.",
+  "say_trials_b": "Terminar el té primero. Eso sí puedo hacerlo."
 }
