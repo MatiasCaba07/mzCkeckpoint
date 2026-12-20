@@ -30,8 +30,11 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class DialogueMenuClient implements ClientModInitializer {
     private static final Identifier LAYER = Identifier.fromNamespaceAndPath("mzcheckpoint", "dialogue_menu");
-    private static final double ROW = 0.34, SIDE = 1.0, FRONT = 0.25;      // blocks: row spacing, offset to the side of her head, towards the viewer
-    private static final int PAD_X = 4, PAD_Y = 2, SAFE = 8;
+    private static final double ROW = 0.44, SIDE = 1.0, FRONT = 0.25;      // blocks: row spacing, offset to the side of her head, towards the viewer
+    private static final int PAD_X = 5, PAD_Y = 3, SAFE = 8;
+    /** Text scale of the labels (the font is small at the default GUI scale). */
+    private static final float S = 1.45f;
+    private static final float VOL_PICK = 0.3f, VOL_MOVE = 0.18f;
 
     private static DialogueMenuPayload menu;
     private static Vec3[] pos;                 // world position of every label (row i), then the prompt at the end
@@ -87,7 +90,7 @@ public final class DialogueMenuClient implements ClientModInitializer {
         while (mc.options.keyUse.consumeClick()) clicked = true;      // eaten while the menu is open
         if (clicked && sel >= 0 && openTicks > 6) {
             String id = menu.options().get(sel).id();
-            sound(mc, "ui.dialogue_pick", 1.0f);
+            sound(mc, "ui.dialogue_pick", VOL_PICK);
             clear();
             try { mc.player.connection.sendCommand("zerotea pick " + id); }
             catch (Throwable t) { System.err.println("[ZeroCheckpoint] menu de dialogo: " + t); }
@@ -99,6 +102,15 @@ public final class DialogueMenuClient implements ClientModInitializer {
             mc.getSoundManager().play(new SimpleSoundInstance(Identifier.fromNamespaceAndPath("mzcheckpoint", name), SoundSource.MASTER, vol, 1.0f,
                 RandomSource.create(), false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true));
         } catch (Throwable t) { System.err.println("[ZeroCheckpoint] sonido " + name + ": " + t); }
+    }
+
+    /** Draws text scaled by {@link #S} with its top-left corner at (x, y). */
+    private static void text(GuiGraphics g, Font font, String str, int x, int y, int argb) {
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(S, S);
+        g.drawString(font, str, 0, 0, argb, true);
+        g.pose().popMatrix();
     }
 
     private static void render(GuiGraphics g, DeltaTracker delta) {
@@ -117,11 +129,11 @@ public final class DialogueMenuClient implements ClientModInitializer {
             for (int i = 0; i <= n; i++) sp[i] = project(mc, pos[i], eye, yaw, pitch, w, h);
             // the column keeps inside the screen: shift all rows by the same amount so the widest one still fits
             int maxW = 0; boolean any = false;
-            for (int i = 0; i < n; i++) { if (sp[i] == null) continue; any = true; maxW = Math.max(maxW, font.width("> " + opts.get(i).label())); }
+            for (int i = 0; i < n; i++) { if (sp[i] == null) continue; any = true; maxW = Math.max(maxW, Math.round(font.width("> " + opts.get(i).label()) * S)); }
             if (!any) { sel = -1; return; }
             double cx = w / 2.0, cy = h / 2.0, bestD = 1e9; int best = -1;
             double rowPx = n > 1 && sp[0] != null && sp[1] != null ? Math.abs(sp[1][1] - sp[0][1]) : 14;
-            double halfH = Math.max(5, Math.min(8, rowPx * 0.5));
+            double halfH = Math.max(7, Math.min(11, rowPx * 0.5));
             int[] xs = new int[n];
             for (int i = 0; i < n; i++) {
                 if (sp[i] == null) continue;
@@ -129,33 +141,33 @@ public final class DialogueMenuClient implements ClientModInitializer {
                 if (x + maxW + PAD_X > w - SAFE) x = w - SAFE - PAD_X - maxW;
                 if (x - PAD_X < SAFE) x = SAFE + PAD_X;
                 xs[i] = x;
-                int tw = font.width("> " + opts.get(i).label());
+                int tw = Math.round(font.width("> " + opts.get(i).label()) * S);
                 double dy = Math.abs(cy - sp[i][1]);
                 if (cx >= x - 10 && cx <= x + tw + 10 && dy <= halfH && dy < bestD) { bestD = dy; best = i; }
             }
-            if (best != sel) { sel = best; if (best >= 0) sound(mc, "ui.dialogue_move", 0.7f); }
+            if (best != sel) { sel = best; if (best >= 0) sound(mc, "ui.dialogue_move", VOL_MOVE); }
             float a = Math.min(1f, openTicks / 8f);
             int al = Math.max(4, Math.round(255 * a));
             if (sp[n] != null && !menu.prompt().isEmpty()) {
-                int tw = font.width(menu.prompt()), x = Math.max(SAFE, Math.min(w - SAFE - tw, xs[0]));
-                int y = (int) Math.round(sp[n][1]) - 4;
-                g.fill(x - PAD_X, y - PAD_Y, x + tw + PAD_X, y + 10 + PAD_Y, Math.round(al * 0.55f) << 24);
-                g.drawString(font, menu.prompt(), x, y, (al << 24) | 0xC9A7FF, true);
+                int tw = Math.round(font.width(menu.prompt()) * S), x = Math.max(SAFE, Math.min(w - SAFE - tw, xs[0]));
+                int y = (int) Math.round(sp[n][1]) - Math.round(5 * S);
+                g.fill(x - PAD_X, y - PAD_Y, x + tw + PAD_X, y + Math.round(10 * S) + PAD_Y, Math.round(al * 0.55f) << 24);
+                text(g, font, menu.prompt(), x, y, (al << 24) | 0xC9A7FF);
             }
             for (int i = 0; i < n; i++) {
                 if (sp[i] == null) continue;
                 DialogueMenuPayload.Entry e = opts.get(i);
                 boolean on = i == sel;
                 String text = (on ? "> " : "  ") + e.label();
-                int tw = font.width("> " + e.label()), x = xs[i], y = (int) Math.round(sp[i][1]) - 4;
+                int tw = Math.round(font.width("> " + e.label()) * S), x = xs[i], y = (int) Math.round(sp[i][1]) - Math.round(5 * S);
                 int boxA = Math.round(al * (on ? 0.85f : 0.55f));
-                g.fill(x - PAD_X, y - PAD_Y, x + tw + PAD_X, y + 10 + PAD_Y, (boxA << 24) | (on ? 0x2A2140 : 0x000000));
+                g.fill(x - PAD_X, y - PAD_Y, x + tw + PAD_X, y + Math.round(10 * S) + PAD_Y, (boxA << 24) | (on ? 0x2A2140 : 0x000000));
                 int rgb = on ? 0xFFE9A8 : (e.seen() ? 0x8C8C8C : 0xFFFFFF);
-                g.drawString(font, text, x, y, (al << 24) | rgb, true);
+                text(g, font, text, x, y, (al << 24) | rgb);
             }
             if (sel >= 0) {
                 String hint = "Clic derecho para decirlo";
-                g.drawString(font, hint, (w - font.width(hint)) / 2, h / 2 + 20, (Math.round(al * 0.8f) << 24) | 0xE0E0E0, true);
+                text(g, font, hint, Math.round((w - font.width(hint) * S) / 2), h / 2 + 22, (Math.round(al * 0.8f) << 24) | 0xE0E0E0);
             }
         } catch (Throwable t) { clear(); System.err.println("[ZeroCheckpoint] menu de dialogo: " + t); }
     }

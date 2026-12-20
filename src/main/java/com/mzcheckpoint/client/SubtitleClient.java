@@ -26,7 +26,9 @@ import net.minecraft.util.FormattedCharSequence;
  */
 public final class SubtitleClient implements ClientModInitializer {
     private static final Identifier LAYER = Identifier.fromNamespaceAndPath("mzcheckpoint", "subtitles");
-    private static final int FADE = 8, MAX_W = 340, PAD_X = 4, PAD_Y = 2, LINE_H = 12, BOTTOM = 84;
+    private static final int FADE = 8, MAX_W = 340, PAD_X = 5, PAD_Y = 3, LINE_H = 12, BOTTOM = 84;
+    /** Text scale: the plain font is small. Lines wrap at MAX_W / SUB_S so the block keeps its width on screen. */
+    private static final float SUB_S = 1.4f;
 
     private static Component line;
     private static int left, total;
@@ -52,13 +54,18 @@ public final class SubtitleClient implements ClientModInitializer {
             int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
             float a = Math.min(1f, Math.min(left, total - left + 4) / (float) FADE);          // quick fade in, fade out over the last 8 ticks
             int alpha = Math.max(4, Math.round(255 * a));
-            List<FormattedCharSequence> rows = font.split(line, Math.min(MAX_W, w - 40));
-            int y = h - BOTTOM - rows.size() * LINE_H;
+            List<FormattedCharSequence> rows = font.split(line, Math.round(Math.min(MAX_W, w - 40) / SUB_S));
+            int lh = Math.round(LINE_H * SUB_S);
+            int y = h - BOTTOM - rows.size() * lh;
             for (FormattedCharSequence r : rows) {
-                int tw = font.width(r), x = (w - tw) / 2;
-                g.fill(x - PAD_X, y - PAD_Y, x + tw + PAD_X, y + LINE_H - PAD_Y, (Math.round(alpha * 0.62f) << 24));
-                g.drawString(font, r, x, y, (alpha << 24) | 0xFFFFFF, true);
-                y += LINE_H;
+                int tw = Math.round(font.width(r) * SUB_S), x = (w - tw) / 2;
+                g.fill(x - PAD_X, y - PAD_Y, x + tw + PAD_X, y + lh - PAD_Y + 1, (Math.round(alpha * 0.62f) << 24));
+                g.pose().pushMatrix();
+                g.pose().translate(x, y);
+                g.pose().scale(SUB_S, SUB_S);
+                g.drawString(font, r, 0, 0, (alpha << 24) | 0xFFFFFF, true);
+                g.pose().popMatrix();
+                y += lh;
             }
         } catch (Throwable t) { line = null; System.err.println("[ZeroCheckpoint] subtitulos: " + t); }
     }
