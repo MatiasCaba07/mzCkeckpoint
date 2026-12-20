@@ -229,7 +229,7 @@ public final class GardenIntro implements ModInitializer {
         if (e == null) return;
         if (age == Math.round(GardenExitTimeline.CUP_DOWN_S * 20)) e.setCup(false);
         if (age == Math.round(GardenExitTimeline.REACH_S * 20)) { e.setExpression(EchidnaEntity.EXPR_ENIGMATIC); e.playGesture(EchidnaEntity.G_REACH, 68); }
-        if (age == Math.round(GardenExitTimeline.CURTSY_S * 20) - 6) GardenProps.chair(false, 0.55, 14);   // she rises: her chair is pushed back
+        // her chair stays put: the curtsy is made seated, so pushing the chair back left her floating in the air
         if (age == Math.round(GardenExitTimeline.CURTSY_S * 20)) { e.setExpression(EchidnaEntity.EXPR_SMILE); e.playGesture(EchidnaEntity.G_CURTSY, 50); }
     }
 

@@ -198,7 +198,7 @@ public final class EchidnaDialogue {
             }
             case "wake" -> {
                 b.add(n(ENIGMA, NONE, 0, "react_wake", "Tienes prisa por volver. Eso dice mucho de ti."));
-                b.add(s(SMILE, NOD, 14, "Entonces es hora de que despiertes, {n}."));
+                b.add(n(SMILE, NOD, 14, "wake_01", "Entonces es hora de que despiertes."));
                 b.add(v(ENIGMA, WAVE, 70, "closing_02", "Vuelve cuando quieras. El té seguirá caliente. Siempre lo está para ti."));
                 after = "end_wake";
             }
