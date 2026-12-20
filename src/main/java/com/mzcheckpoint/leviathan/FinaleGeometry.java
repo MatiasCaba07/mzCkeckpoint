@@ -52,16 +52,26 @@ public final class FinaleGeometry {
         return -1;
     }
     /**
-     * Stepping stones: 2x2 bone platforms (top at the same height as the ledges' upper step, so dry) along the arc of radius 15.5 that joins the three ledges, one every ~3 blocks.
+     * Stepping stones: 2x2 bone platforms (top at the same height as the ledges' upper step, so dry) along straight diagonals between the three ledges (and spokes towards the middle), one every ~3 blocks.
      * They give a jumping route from any ledge to the next valve even while the acid is up. Cells are {x, y, z}; none overlaps a ledge, the entry column or the core.
      */
     public int[][] stones() {
         java.util.LinkedHashSet<String> seen = new java.util.LinkedHashSet<>(); java.util.ArrayList<int[]> r = new java.util.ArrayList<>();
         java.util.HashSet<String> ledge = new java.util.HashSet<>(); for (int i = 0; i < FinaleState.VALVES; i++) for (int[] c : ledge(i)) ledge.add(c[0] + "," + c[2]);
-        int[] en = entry();
-        for (double deg = 0; deg < 360; deg += 360.0 / (2 * Math.PI * 15.5 / 3.0)) {
-            double a = Math.toRadians(deg); int px = (int) Math.round(cx + Math.cos(a) * 15.5), pz = (int) Math.round(cz + Math.sin(a) * 15.5);
-            boolean bad = false; for (int dx = 0; dx <= 1; dx++) for (int dz = 0; dz <= 1; dz++) { int x = px + dx, z = pz + dz; if (ledge.contains(x + "," + z) || (Math.abs(x - en[0]) <= 1 && Math.abs(z - en[2]) <= 1) || !inHollow(x, floorTop() + 2, z)) bad = true; }
+        int[] en = entry(); int[] co = core();
+        double[][] L = new double[FinaleState.VALVES][2];
+        for (int i = 0; i < FinaleState.VALVES; i++) { double a = Math.toRadians(90 + 120.0 * i + 30); L[i][0] = cx + Math.cos(a) * 15.5; L[i][1] = cz + Math.sin(a) * 15.5; }
+        // straight diagonal chords between the ledges (a triangle, not a ring) plus one offset zig-zag from each ledge towards the middle: several routes, none circular
+        java.util.ArrayList<double[]> pts = new java.util.ArrayList<>();
+        for (int i = 0; i < FinaleState.VALVES; i++) {
+            double[] a = L[i], b = L[(i + 1) % FinaleState.VALVES]; double len = Math.hypot(b[0] - a[0], b[1] - a[1]); int n = (int) Math.round(len / 3.0);
+            for (int k = 1; k < n; k++) { double u = k / (double) n, off = (k % 2 == 0 ? 1.0 : -1.0) * 0.9; double dx = (b[0] - a[0]) / len, dz = (b[1] - a[1]) / len; pts.add(new double[] {a[0] + (b[0] - a[0]) * u - dz * off, a[1] + (b[1] - a[1]) * u + dx * off}); }
+            double mx = cx + 0.5 - a[0], mz = cz + 0.5 - a[1], ml = Math.hypot(mx, mz);                       // spoke from the ledge to near the core (stops 5 blocks short of it)
+            for (double d = 4.0; d < ml - 5.0; d += 3.0) pts.add(new double[] {a[0] + mx / ml * d, a[1] + mz / ml * d});
+        }
+        for (double[] pt : pts) {
+            int px = (int) Math.round(pt[0]), pz = (int) Math.round(pt[1]);
+            boolean bad = false; for (int dx = 0; dx <= 1; dx++) for (int dz = 0; dz <= 1; dz++) { int x = px + dx, z = pz + dz; if (ledge.contains(x + "," + z) || (Math.abs(x - en[0]) <= 1 && Math.abs(z - en[2]) <= 1) || (Math.abs(x - co[0]) <= 3 && Math.abs(z - co[2]) <= 3) || !inHollow(x, floorTop() + 2, z)) bad = true; }
             if (bad) continue;
             for (int dx = 0; dx <= 1; dx++) for (int dz = 0; dz <= 1; dz++) if (seen.add((px + dx) + "," + (pz + dz))) r.add(new int[] {px + dx, floorTop() + 2, pz + dz});
         }

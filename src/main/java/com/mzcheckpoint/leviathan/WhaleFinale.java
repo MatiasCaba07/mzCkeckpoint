@@ -263,7 +263,6 @@ public final class WhaleFinale implements ModInitializer {
     private static void tickEye(ServerLevel sl, LeviathanEntity w) {
         if (w == null) return;
         if (age == 1) {
-            msgAll(sl, "Los clones se desvanecen en la niebla..."); LeviathanClones.retire();                  // clones disassemble (fade) over ~40 ticks, then are removed
             Vec3 cp = LeviathanClones.firstClonePos(); double cyaw = LeviathanClones.firstCloneYaw(w.getYRot());
             if (cp == null) cp = w.position().add(40, 0, 0);
             final Vec3 cpf = cp; final Vec3 eye = eyeWorld(w); final double cd = Math.toRadians(cyaw);
@@ -303,7 +302,7 @@ public final class WhaleFinale implements ModInitializer {
         }
         if (age == 330) snd(sl, w, WhaleSounds.MIST_MOVE, 6.0F, 1.0F);           // the mist moves as the aggressive phase begins
         if (age >= HIT_LEN) {
-            if (st.advance(Step.WOUNDED)) { eyeFrom = null; msgAll(sl, "La Ballena ha perdido un ojo. ¡Está más furiosa!"); System.out.println("[mzcheckpoint] final de la Ballena: WOUNDED"); }
+            if (st.advance(Step.WOUNDED)) { eyeFrom = null; msgAll(sl, "La Ballena ha perdido un ojo. ¡Está más furiosa!"); msgAll(sl, "Los clones se desvanecen en la niebla..."); LeviathanClones.retire(); System.out.println("[mzcheckpoint] final de la Ballena: WOUNDED"); }
         }
     }
 
@@ -392,6 +391,7 @@ public final class WhaleFinale implements ModInitializer {
         // --- acid: rises in RISE, drains in DRAIN; below the surface it burns (ledges stay dry)
         double acid = StomachCycle.acid(age), surface = g.floorTop() + 1.0;
         AcidSurface.update(sl, g, acid, age);
+        if (age % 4 == 0) HpBars.update(sl, g, st);
         if (acid > 0.05) {
             if (age % 4 == 0) for (int n = 0; n < 8; n++) {
                 double a = STOM.nextDouble() * Math.PI * 2, r = Math.sqrt(STOM.nextDouble()) * 19.0, x = g.cx + 0.5 + Math.cos(a) * r, z = g.cz + 0.5 + Math.sin(a) * r;
@@ -403,7 +403,7 @@ public final class WhaleFinale implements ModInitializer {
             }
         }
         // --- reset: nobody left inside for 30 s -> partial valve progress is wiped and the cycle restarts from the calm (dead valves and the whale's health stay)
-        if (ps.isEmpty()) { if (++emptyTicks == 600) { boolean any = false; for (int i = 0; i < FinaleState.VALVES; i++) any |= st.resetValve(i); AcidSurface.clear(sl); age = 0; resetStomach(); if (any) save(); } } else emptyTicks = 0;
+        if (ps.isEmpty()) { if (++emptyTicks == 600) { boolean any = false; for (int i = 0; i < FinaleState.VALVES; i++) any |= st.resetValve(i); AcidSurface.clear(sl); HpBars.clear(sl); age = 0; resetStomach(); if (any) save(); } } else emptyTicks = 0;
         // --- reflux: the venting valve (still intact) aims at the nearest fighter and spits acid along that line 25 ticks later; step out of the line
         if (StomachCycle.refluxLock(age) && vv >= 0 && !ps.isEmpty()) {
             int[] v = g.valve(vv); double sx = v[0] + 0.5, sy = v[1] + 0.5, sz = v[2] + 0.5; ServerPlayer near = null; double bd = 1e18;
@@ -819,7 +819,7 @@ public final class WhaleFinale implements ModInitializer {
         if (g == null) { dismantled = true; return; }
         if (!st.built()) { dismantled = true; return; }
         int x = g.minX() + dismantleSlice;
-        if (x > g.maxX()) { AcidSurface.clear(sl); force(sl, false); st.clearBuilt(); dismantled = true; save(); return; }
+        if (x > g.maxX()) { AcidSurface.clear(sl); HpBars.clear(sl); force(sl, false); st.clearBuilt(); dismantled = true; save(); return; }
         force(sl, true);
         sl.getChunk(x >> 4, g.minZ() >> 4);
         BlockJournal.unrecorded(() -> {

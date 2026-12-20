@@ -106,6 +106,11 @@ public final class EncounterDirector {
             if (!LeviathanClones.owns(w)) { w.discard(); return; }
             var o = LeviathanClones.original();
             if (o != null && w.tickCount % 20 == 0) w.setHealth(Math.min(w.getMaxHealth(), o.getHealth()));
+            ServerPlayer cp = nearestTarget(sl);                              // clones always circle the player (different radius/height/phase each): they were idle before and never reached an attack position
+            if (cp != null && cp.level().equals(sl) && !(state == State.APPROACH || state == State.TELEGRAPH || state == State.ATTACK || state == State.CONSEQUENCE)) {
+                int ix = Math.max(0, LeviathanClones.indexOf(w)); double ca = w.tickCount * 0.014 + ix * Math.PI;
+                s.target = cp.position().add(Math.cos(ca) * (44 + 12 * ix), 22 + 9 * ix, Math.sin(ca) * (44 + 12 * ix)); s.speed = LeviathanFlight.CRUISE; s.yawStep = 1.4F;
+            }
             if (!LeviathanClones.attacksEnabled()) return;
             if (LeviathanRide.driving(this)) return;                          // a player is on this clone: it performs the unseating manoeuvres
         } else if (w.stage() >= 6) {                                          // stage 6: single whale, more aggressive; riders on the back take over the steering
@@ -402,7 +407,7 @@ public final class EncounterDirector {
         if (age >= 100) {                                                     // consistent end state: flying, then the next phase takes over
             w.releaseMouth(); state = State.FLYING; timer = 150; cur = null;
             if (w.stage() == 4) { w.setStage(5); saveState(sl); PHASE_1_END.accept(w); }                // 60%: stage 5 (LeviathanClones.begin)
-            else if (w.stage() == 5) { w.setStage(6); saveState(sl); LeviathanClones.retire(); PHASE_2_END.accept(w); }    // 30%: eye-strike cinematic (WhaleFinale.beginEye), then the wounded whale
+            else if (w.stage() == 5) { w.setStage(6); saveState(sl); PHASE_2_END.accept(w); }          // the clones stay through the eye strike: WhaleFinale retires them when the whale is wounded (phase 3)    // 30%: eye-strike cinematic (WhaleFinale.beginEye), then the wounded whale
             else if (w.stage() == 6) { w.setStage(7); saveState(sl); PHASE_3_END.accept(w); }                              // 20%: swallowed, interior (WhaleFinale.beginInside)
         }
     }
