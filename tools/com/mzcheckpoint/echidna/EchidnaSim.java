@@ -106,6 +106,7 @@ public class EchidnaSim {
                 Node n = EchidnaDialogue.node(id, c);
                 if (ids.contains(n.after())) q.add(n.after());
                 if (n.after().equals("wait_seat")) { q.add("pour"); q.add("invite"); q.add("dismount_note"); }
+                if (n.after().equals("menu")) { q.add("nudge_1"); q.add("nudge_2"); q.add("nudge_3"); }   // reached by the silence timer in CeremonyScript
                 if (n.after().equals("menu")) for (Opt o : EchidnaDialogue.options(c)) q.add(o.next());
             }
         }
