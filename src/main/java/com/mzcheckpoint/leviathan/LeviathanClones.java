@@ -121,7 +121,7 @@ public final class LeviathanClones {
         if (t == 20) farSound(sl, WhaleSounds.MIST_MOVE, 6.0F);                                          // displacement in the mist, then SILENCE until 80
         if (t == 85 || t == 130 || t == 170) farSound(sl, WhaleSounds.ROAR_FAR, 5.0F);                  // silhouettes arrive from different directions
         if (t == 80 || t == 200) startCine(sl);
-        if (t == CAM_T) camera(sl);
+        // (the separate 'every whale in turn' camera was folded into SceneBuilder.withdraw: one continuous scene)
         if (t == CAM_T + CAM_LEN) unfreeze();
         for (Cine c : new ArrayList<>(cines)) stepCine(sl, c);
         if (t % 8 == 0) { shadow(sl, o, true); for (LeviathanEntity c : clones) shadow(sl, c, false); for (Cine c : cines) shadow(sl, c.e, true); }

@@ -25,7 +25,7 @@ import net.minecraft.sounds.SoundSource;
 public final class LeviathanIntro {
     private LeviathanIntro() {}
 
-    private static final int FOG_RAMP = 100, SHOT_AT = 30, CINE_AT = 110, SWAP_AT = 260, END = 370, ASSEMBLE = 90;     // camera script (SceneBuilder.intro, 330 ticks) starts at SHOT_AT; the stand-in is assembled during its first ASSEMBLE ticks
+    private static final int FOG_RAMP = 100, SHOT_AT = 30, CINE_AT = 158, SWAP_AT = 308, END = 451, ASSEMBLE = 90;     // camera script (SceneBuilder.intro, 330 ticks) starts at SHOT_AT; the stand-in is assembled during its first ASSEMBLE ticks
     private static final double CINE_V = 0.6;           // blocks/tick of the stand-in (a giant: slow)
     private static net.minecraft.world.phys.Vec3 cineStart, cineDir;
     private static LeviathanEntity cineWhale;
@@ -113,12 +113,12 @@ public final class LeviathanIntro {
                 case SHOT_AT -> { msg(ps, "Algo enorme se mueve sobre la niebla."); startShot(ps); }
                 case 40, 52, 62, 70 -> farAll(ps, WhaleSounds.CORE_PULSE, 8, 0, 1.6F + (t - 40) * 0.02F, 0.6F + (t - 40) * 0.006F);   // heartbeat that speeds up inside the silence, before the roar
                 case 75 -> farAll(ps, WhaleSounds.ROAR_FAR, 120, 45, 5.0F, 1.0F);                // after the silence: deep distant roar
-                case 100 -> farAll(ps, WhaleSounds.MIST_MOVE, 50, 20, 2.0F, 1.0F);
+                case 148 -> farAll(ps, WhaleSounds.MIST_MOVE, 50, 20, 2.0F, 1.0F);
                 case CINE_AT -> startCine(ow);                                                // stand-in starts far away inside the mist (nothing real is spawned yet)
-                case 150 -> farAll(ps, WhaleSounds.ROAR, 60, 40, 5.0F, 1.0F);
-                case 195 -> farAll(ps, WhaleSounds.ROAR, 20, 30, 7.0F, 0.85F);                // close roar during the pass overhead
+                case 198 -> farAll(ps, WhaleSounds.ROAR, 60, 40, 5.0F, 1.0F);
+                case 243 -> farAll(ps, WhaleSounds.ROAR, 20, 30, 7.0F, 0.85F);                // close roar during the pass overhead
                 case SWAP_AT -> swap(ow, ps);                                                 // real whale takes over the stand-in's exact pose and speed (already fully assembled)
-                case 330 -> msg(ps, "La Ballena Blanca ha despertado.");
+                case 378 -> msg(ps, "La Ballena Blanca ha despertado.");
                 default -> { }
             }
             if (cineWhale != null && !cineWhale.isRemoved()) {

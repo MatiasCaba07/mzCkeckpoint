@@ -100,12 +100,12 @@ public final class SceneBuilder {
         double sx = -dz, sz = dx;
         SceneScript s = new SceneScript();
         // 0-60: out of the black, hero low angle on the player, the lens creeps in with every heartbeat
-        s.add(A(20, v(px + fx * 3.2 + rx * 1.2, py - 0.5, pz + fz * 3.2 + rz * 1.2), v(px + fx * 2.6 + rx * 1.0, py - 0.3, pz + fz * 2.6 + rz * 1.0), v(px, py + 0.9, pz), v(px, py + 1.1, pz), 1.5F, 1.4F, 7F, 5F, 0.08F).fade(1F, 0.4F));
-        s.add(A(20, v(px - fx * 2.8 - rx * 2.2, py + 1.2, pz - fz * 2.8 - rz * 2.2), v(px - fx * 2.2 - rx * 1.6, py + 1.3, pz - fz * 2.2 - rz * 1.6), v(px + fx * 4, py + 1.4, pz + fz * 4), v(px + fx * 5, py + 1.6, pz + fz * 5), 1.35F, 1.3F, -6F, -4F, 0.16F).fade(0.4F, 0.1F));
-        s.add(A(20, v(px + fx * 2.6, py + 1.65, pz + fz * 2.6), v(px + fx * 2.1, py + 1.7, pz + fz * 2.1), v(px, py + 1.65, pz), v(px, py + 1.7, pz), 0.95F, 0.8F, 0F, 0F, 0.28F).fade(0.1F, 0F));
+        s.add(A(30, v(px + fx * 3.2 + rx * 1.2, py - 0.5, pz + fz * 3.2 + rz * 1.2), v(px + fx * 2.6 + rx * 1.0, py - 0.3, pz + fz * 2.6 + rz * 1.0), v(px, py + 0.9, pz), v(px, py + 1.1, pz), 1.5F, 1.4F, 7F, 5F, 0.08F).fade(1F, 0.4F));
+        s.add(A(30, v(px - fx * 2.8 - rx * 2.2, py + 1.2, pz - fz * 2.8 - rz * 2.2), v(px - fx * 2.2 - rx * 1.6, py + 1.3, pz - fz * 2.2 - rz * 1.6), v(px + fx * 4, py + 1.4, pz + fz * 4), v(px + fx * 5, py + 1.6, pz + fz * 5), 1.35F, 1.3F, -6F, -4F, 0.16F).fade(0.4F, 0.1F));
+        s.add(A(30, v(px + fx * 2.6, py + 1.65, pz + fz * 2.6), v(px + fx * 2.1, py + 1.7, pz + fz * 2.1), v(px, py + 1.65, pz), v(px, py + 1.7, pz), 0.95F, 0.8F, 0F, 0F, 0.28F).fade(0.1F, 0F));
         // 60-100: the sky goes dark: ground-level crouch looking up, then a fast crane up away from the player
-        s.add(A(18, v(px + fx * 6, py - 0.9, pz + fz * 6), v(px + fx * 5, py - 0.8, pz + fz * 5), v(px + fx * 1, py + 6, pz + fz * 1), v(px + dx * 8, py + 40, pz + dz * 8), 1.5F, 1.6F, 11F, 6F, 0.22F));
-        s.add(A(22, v(px - fx * 8, py + 1.6, pz - fz * 8), v(px - fx * 12, py + 6, pz - fz * 12), v(px, py + 1, pz), v(px, py + 1, pz), 1.3F, 1.5F, -8F, 12F, 0.2F));
+        s.add(A(26, v(px + fx * 6, py - 0.9, pz + fz * 6), v(px + fx * 5, py - 0.8, pz + fz * 5), v(px + fx * 1, py + 6, pz + fz * 1), v(px + dx * 8, py + 40, pz + dz * 8), 1.5F, 1.6F, 11F, 6F, 0.22F));
+        s.add(A(32, v(px - fx * 8, py + 1.6, pz - fz * 8), v(px - fx * 12, py + 6, pz - fz * 12), v(px, py + 1, pz), v(px, py + 1, pz), 1.3F, 1.5F, -8F, 12F, 0.2F));
         // 100-150: something enormous crosses the mist: a far wide, a whip tilt up, a dolly under the cloud deck
         s.add(A(16, v(px + sx * 70, py + 3, pz + sz * 70), v(px + sx * 64, py + 4, pz + sz * 64), v(px + sx * 10, py + 28, pz + sz * 10), v(px + dx * 20, py + 34, pz + dz * 20), 1.4F, 1.35F, 9F, 4F, 0.1F));
         s.add(A(14, v(px - dx * 30, py + 1.7, pz - dz * 30), v(px + dx * 10, py + 1.7, pz + dz * 10), v(px + dx * 20, py + 36, pz + dz * 20), v(px + dx * 34, py + 38, pz + dz * 34), 1.5F, 1.65F, -10F, 6F, 0.3F).flash(0.35F, 0F));
@@ -120,9 +120,9 @@ public final class SceneBuilder {
         s.add(W(14, v(sx * 8, 34, sz * 8), v(dx * 14 + sx * 6, 27, dz * 14 + sz * 6), v(dx * 4, 0, dz * 4), v(dx * 12, 0, dz * 12), 1.3F, 1.45F, 16F, 10F, 0.25F));
         s.add(W(16, v(dx * -20 + sx * 9, -22, dz * -20 + sz * 9), v(dx * 20 + sx * 9, -20, dz * 20 + sz * 9), v(0, 0, 0), v(dx * 10, 4, dz * 10), 1.5F, 1.4F, -10F, 6F, 0.35F));
         // 260-290: the shadow over the player, ground level; 290-330 hand-back
-        s.add(A(30, v(px + sx * 14, py + 1.0, pz + sz * 14), v(px + sx * 10, py + 1.0, pz + sz * 10), v(px + dx * 4, py + 14, pz + dz * 4), v(px + dx * 12, py + 30, pz + dz * 12), 1F, 1.3F, 0F, -6F, 0.12F).shake(0.12F, 0.4F).flash(0.7F, 0F));
-        s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
-        s.title(TITLE, "La Calamidad de la Niebla", 200, 70);
+        s.add(A(45, v(px + sx * 14, py + 1.0, pz + sz * 14), v(px + sx * 10, py + 1.0, pz + sz * 10), v(px + dx * 4, py + 14, pz + dz * 4), v(px + dx * 12, py + 30, pz + dz * 12), 1F, 1.3F, 0F, -6F, 0.12F).shake(0.12F, 0.4F).flash(0.7F, 0F));
+        s.add(new Shot(60).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
+        s.title(TITLE, "La Calamidad de la Niebla", 248, 70);
         return s;
     }
 
@@ -136,6 +136,12 @@ public final class SceneBuilder {
         s.add(W(13, L(dx, dz, -74, 2, 22), L(dx, dz, -96, 9, 26), L(dx, dz, -30, 6, 0), L(dx, dz, -44, 6, 0), 1.35F, 1.2F, -6F, 4F, 0.15F));                        // the tail sinks into the grey
         double qx = px - wx, qy = py - wy, qz = pz - wz, ql = Math.max(1.0E-3, Math.hypot(qx, qz)), qk = Math.max(1.0, 50.0 / ql);
         s.add(new Shot(30).rel().cam(qx * qk, qy + 1.7, qz * qk, qx * qk, qy + 1.8, qz * qk).look(0, 6, 0, dx * 4, 9, dz * 4).shake(0.14F, 0.26F).fov(0.8F, 0.55F).fade(0F, 0.35F).roll(-2F, 3F));
+        // the clones' arrival is part of THE SAME scene now (before: 3 separate hand-backs of control): the sky over the player, then each stand-in flies past (rel shots follow the nearest whale)
+        s.add(A(50, v(px + 6, py + 1.2, pz - 6), v(px + 4, py + 1.6, pz - 4), v(px, py + 30, pz), v(px + 30, py + 24, pz + 20), 1.4F, 1.5F, -3F, 4F, 0.1F));
+        s.add(A(50, v(px + 1, py + 26, pz + 1), v(px + 1, py + 32, pz + 1), v(px, py, pz), v(px, py, pz), 1.5F, 1.4F, 0F, 12F, 0.06F));
+        s.add(W(40, L(dx, dz, 50, 6, 36), L(dx, dz, 34, 4, 30), L(dx, dz, 0, 2, 0), L(dx, dz, 0, 3, 0), 1.45F, 1.5F, 6F, -4F, 0.2F));
+        s.add(W(40, L(dx, dz, -30, 3, 22), L(dx, dz, -10, 6, 24), L(dx, dz, 0, 3, 0), L(dx, dz, 6, 3, 0), 1.5F, 1.4F, -6F, 3F, 0.2F));
+        s.add(W(35, L(dx, dz, 22, -6, 14), L(dx, dz, 12, -4, 10), L(dx, dz, 0, 4, 0), L(dx, dz, 4, 5, 0), 1.55F, 1.45F, 8F, 4F, 0.25F));
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
