@@ -361,30 +361,14 @@ public final class SceneBuilder {
         double sx = -dz, sz = dx, mx = (tx + wx) / 2, mz = (tz + wz) / 2, midY = (ty + topY) / 2;
         double wdx = wx - tx, wdz = wz - tz, wl = Math.max(1.0E-3, Math.hypot(wdx, wdz)); wdx /= wl; wdz /= wl;
         SceneScript s = new SceneScript();
-        s.add(A(50, v(tx + dx * 8 + sx * 2.5, ty + 1.2, tz + dz * 8 + sz * 2.5), v(tx + dx * 6 + sx * 3, ty + 1.8, tz + dz * 6 + sz * 3), v(tx, ty + 3, tz), v(tx, ty + 4, tz), 1.4F, 1.0F, 6F, -3F, 0.3F));             // 1 macro on the cut
-        s.add(A(40, v(tx + dx * 14 + sx * 6, ty + 8, tz + dz * 14 + sz * 6), v(tx + dx * 7 + sx * 3, ty + 4, tz + dz * 7 + sz * 3), v(tx, ty + 10, tz), v(tx, ty + 5, tz), 1.2F, 0.8F, -5F, 4F, 0.3F).shake(0.3F, 0.8F));     // 2 resonance
-        s.add(A(50, v(tx + dx * 30 + sx * 14, ty + 0.8, tz + dz * 30 + sz * 14), v(tx + sx * 36, ty + 1.2, tz + sz * 36), v(tx, ty + 8, tz), v(tx, ty + 10, tz), 1.5F, 1.45F, 9F, -7F, 0.45F));                       // 3 low sweep around the roots
-        s.add(A(40, v(tx + dx * 40 + sx * 30, ty + 3, tz + dz * 40 + sz * 30), v(tx + dx * 50 + sx * 40, midY + 40, tz + dz * 50 + sz * 40), v(tx, ty + 6, tz), v(tx, topY - 15, tz), 1.45F, 1.6F, -7F, 6F, 0.25F));     // 4a crane up
-        s.add(A(40, v(tx - dx * 30 + sx * 10, ty + 4, tz - dz * 30 + sz * 10), v(tx - dx * 26 + sx * 8, ty + 10, tz - dz * 26 + sz * 8), v(tx, ty + 14, tz), v(tx, midY, tz), 1.4F, 1.2F, -5F, 3F, 0.45F).shake(0.4F, 0.6F));  // 4b from behind: it leans
-        s.add(A(35, v(tx + sx * 125, midY + 20, tz + sz * 125), v(tx + sx * 118, midY + 30, tz + sz * 118), v(tx, topY - 25, tz), v(tx + wdx * 10, topY - 30, tz + wdz * 10), 1.3F, 1.4F, 8F, 3F, 0.12F));          // 5a crown
-        s.add(A(35, v(tx - dx * 60 + sx * 70, ty + 2, tz - dz * 60 + sz * 70), v(tx - dx * 40 + sx * 60, ty + 4, tz - dz * 40 + sz * 60), v(tx, topY - 30, tz), v(tx + wdx * 30, topY - 60, tz + wdz * 30), 1.55F, 1.45F, -11F, -4F, 0.15F)); // 5b from the ground
-        s.add(A(30, v(mx + sx * 175, midY + 10, mz + sz * 175), v(mx + sx * 160, midY + 16, mz + sz * 160), v(mx, midY - 10, mz), v(mx + wdx * 20, midY - 20, mz + wdz * 20), 1.25F, 1.4F, 7F, 2F, 0.08F));           // 6a the whole tree falling, side
-        s.add(A(30, v(mx, midY + 170, mz), v(mx + sx * 10, midY + 150, mz + sz * 10), v(mx, ty, mz), v(mx + wdx * 30, ty, mz + wdz * 30), 1.3F, 1.5F, 20F, 14F, 0.08F));                                      // 6b top-down
-        s.add(A(30, v(wx + wdx * 60 + sx * 30, wy + 2, wz + wdz * 60 + sz * 30), v(wx + wdx * 50 + sx * 24, wy + 6, wz + wdz * 50 + sz * 24), v(tx, topY - 20, tz), v(mx, midY - 30, mz), 1.55F, 1.4F, -10F, -4F, 0.1F));  // 6c from the whale's side: it comes at us
-        s.add(A(27, v(wx + sx * 80 - wdx * 10, wy + 10, wz + sz * 80 - wdz * 10), v(wx + sx * 74 - wdx * 10, wy + 14, wz + sz * 74 - wdz * 10), v(wx, wy, wz), v(wx, wy + 4, wz), 1.4F, 1.35F, 8F, 3F, 0.15F));          // 7a the whale beneath it
-        s.add(A(27, v(wx - wdx * 70 + sx * 20, wy + 34, wz - wdz * 70 + sz * 20), v(wx - wdx * 60 + sx * 24, wy + 28, wz - wdz * 60 + sz * 24), v(wx, wy, wz), v(wx, wy, wz), 1.5F, 1.55F, -13F, -8F, 0.15F));            // 7b high behind it
-        s.add(A(26, v(wx + wdx * 64 - sx * 26, wy + 3, wz + wdz * 64 - sz * 26), v(wx + wdx * 56 - sx * 22, wy + 4, wz + wdz * 56 - sz * 22), v(wx, wy + 6, wz), v(wx, wy + 8, wz), 1.55F, 1.4F, 9F, 4F, 0.2F));         // 7c low, in its path
-        s.add(A(20, v(wx + sx * 70, wy + 4, wz + sz * 70), v(wx + sx * 62, wy + 6, wz + sz * 62), v(wx, wy + 8, wz), v(wx, wy + 8, wz), 0.9F, 1.3F, 7F, -3F, 0.9F).shake(0.9F, 0.7F).flash(1F, 0.2F)); // 8a impact
-        s.add(A(30, v(wx + sx * 62, wy + 6, wz + sz * 62), v(wx + sx * 50, wy + 12, wz + sz * 50), v(wx, wy, wz), v(wx, wy, wz), 1.3F, 1.5F, -6F, 5F, 0.55F).shake(0.55F, 0.3F).flash(0.2F, 0F));
-        s.add(A(25, v(wx + sx * 38, wy + 3, wz + sz * 38), v(wx + sx * 34, wy + 5, wz + sz * 34), v(wx, wy, wz), v(wx, wy, wz), 1.5F, 1.4F, 11F, 6F, 0.3F));
-        s.add(A(25, v(wx - sx * 44, wy + 20, wz - sz * 44), v(wx - sx * 40, wy + 28, wz - sz * 40), v(wx, wy, wz), v(wx, wy - 2, wz), 1.45F, 1.55F, -9F, -4F, 0.25F));
-        s.add(A(40, v(tx + 82, ty + 40, tz - 113), v(tx + 96, ty + 34, tz - 113), v(tx + 82, ty + 14, tz + 22), v(tx + 82, ty + 14, tz + 22), 1.25F, 1.4F, 6F, 2F, 0.05F));   // 10a the felled tree lying along the ground, from afar
-        s.add(A(40, v(tx + 82, ty + 3, tz + 88), v(tx + 100, ty + 5, tz + 84), v(tx + 82, ty + 10, tz + 22), v(tx + 96, ty + 10, tz + 22), 1.55F, 1.45F, -8F, -3F, 0.06F));        // 10b ground level along the trunk
-        double sa = Math.toDegrees(Math.atan2(dz, dx));
-        for (int k = 0; k < 4; k++) {
-            double a0 = sa + 90 * k, a1 = a0 + 55; double[] c0 = v(tx + Math.cos(Math.toRadians(a0)) * 50, ty + (k % 2 == 0 ? 3 : 24), tz + Math.sin(Math.toRadians(a0)) * 50), c1 = v(tx + Math.cos(Math.toRadians(a1)) * 44, ty + (k % 2 == 0 ? 5 : 20), tz + Math.sin(Math.toRadians(a1)) * 44);
-            s.add(A(20, c0, c1, v(tx, ty + 6, tz), v(tx, ty + 6, tz), 1.5F, 1.4F, (k % 2 == 0 ? 9F : -9F), (k % 2 == 0 ? 2F : -2F), 0.05F));                                                           // 11 the stump: four fast passes
-        }
+        final double R = 175;      // every camera stays far outside the crown (no foliage or trunk blocks in frame): long, slow, wide shots
+        s.add(A(70, v(tx + sx * R, ty + 20, tz + sz * R), v(tx + sx * (R - 25), ty + 28, tz + sz * (R - 25)), v(tx, ty + 60, tz), v(tx, midY, tz), 1.35F, 1.25F, 2F, 0F, 0.04F));               // 1 the whole tree, calm
+        s.add(A(70, v(tx - dx * R + sx * 40, ty + 35, tz - dz * R + sz * 40), v(tx - dx * (R - 20) + sx * 55, ty + 50, tz - dz * (R - 20) + sz * 55), v(tx, midY, tz), v(tx, topY - 30, tz), 1.3F, 1.3F, -2F, 0F, 0.04F));   // 2 from the other side, it creaks
+        s.add(A(120, v(mx + sx * 200, midY + 60, mz + sz * 200), v(mx + sx * 190, midY + 70, mz + sz * 190), v(tx + wdx * 20, topY - 20, tz + wdz * 20), v(mx, midY - 20, mz), 1.3F, 1.25F, 3F, 0F, 0.05F));   // 3 the fall, wide side view
+        s.add(A(120, v(mx - sx * 200, midY + 30, mz - sz * 200), v(mx - sx * 190, midY + 20, mz - sz * 190), v(mx, midY, mz), v(wx, wy + 10, wz), 1.3F, 1.35F, -3F, 0F, 0.05F));                          // 4 the other side, towards the whale
+        s.add(A(120, v(mx, midY + 190, mz), v(mx + sx * 15, midY + 170, mz + sz * 15), v(mx, ty, mz), v(mx + wdx * 30, ty, mz + wdz * 30), 1.25F, 1.3F, 6F, 4F, 0.05F));                              // 5 from high above
+        s.add(A(110, v(wx + wdx * 140 + sx * 40, wy + 30, wz + wdz * 140 + sz * 40), v(wx + wdx * 130 + sx * 50, wy + 40, wz + wdz * 130 + sz * 50), v(mx, midY - 30, mz), v(wx, wy, wz), 1.3F, 1.3F, 3F, 0F, 0.06F));   // 6 the whale under it, from beyond
+        s.add(A(110, v(tx + sx * 150, ty + 30, tz + sz * 150), v(tx + sx * 160, ty + 45, tz + sz * 160), v(mx, ty + 10, mz), v(tx + wdx * 60, ty + 10, tz + wdz * 60), 1.25F, 1.3F, 0F, 0F, 0.04F));   // 7 the felled tree and the stump
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }

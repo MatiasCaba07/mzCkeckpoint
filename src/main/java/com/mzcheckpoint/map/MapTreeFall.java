@@ -140,6 +140,7 @@ public final class MapTreeFall implements ModInitializer {
             nextY = Integer.MIN_VALUE;
             force(lv, false);
             try { Files.deleteIfExists(file); } catch (IOException e) { System.out.println("[mzcheckpoint] mapfall.txt: " + e); }
+            sweepResidue(lv);                             // log of the user's game: 282 tree blocks stayed standing over the stump (the 'small tree'): the manifest pass missed them
             logResidue(lv);                               // diagnostic: anything of the tree still standing above the stump (a "small tree" left behind would show here)
             System.out.println("[mzcheckpoint] Gran Arbol: caida completa=" + LifausService.completeFall());
             FinaleReplica.start(lv.getServer());          // felled tree (manifest rotated) + block whale corpse, built in slices and recorded for reset
@@ -147,6 +148,21 @@ public final class MapTreeFall implements ModInitializer {
             nextY = y - 1;
             if (y % SAVE_EVERY == 0) save();
         }
+    }
+
+    /** Removes the tree's own block types (oak wood, oak / dark oak leaves) still standing over the stump inside the tree's footprint after the manifest pass. Nothing else is touched. */
+    private static void sweepResidue(ServerLevel lv) {
+        int n = 0;
+        BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+        BlockState air = Blocks.AIR.defaultBlockState();
+        for (int x = MapTree.X0; x <= MapTree.X1; x++) for (int z = MapTree.Z0; z <= MapTree.Z1; z++) {
+            if (!lv.hasChunk(x >> 4, z >> 4)) continue;
+            for (int y = MapTree.STUMP_TOP_Y + 1; y <= MapTree.Y1; y++) {
+                BlockState st = lv.getBlockState(q.set(x, y, z));
+                if (st.is(Blocks.OAK_WOOD) || st.is(Blocks.OAK_LEAVES) || st.is(Blocks.DARK_OAK_LEAVES)) { lv.setBlock(q, air, Block.UPDATE_CLIENTS); n++; }
+            }
+        }
+        System.out.println("[mzcheckpoint] Gran Arbol: barrido final, bloques del arbol retirados: " + n);
     }
 
     private static void logResidue(ServerLevel lv) {

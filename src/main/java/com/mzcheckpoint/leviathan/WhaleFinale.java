@@ -557,8 +557,7 @@ public final class WhaleFinale implements ModInitializer {
                     qteRound++; qteAge = 0;
                     sl.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 2.0F, 1.0F + qteRound * 0.15F);
                     sl.playSound(null, axisX() + 0.5, treeBaseY() + 2, axisZ() + 0.5, WhaleSounds.RESONANCE, SoundSource.HOSTILE, 3.0F + qteRound * 0.6F, 0.8F + qteRound * 0.1F);     // intensity rises each round
-                    if (qteRound < QTE_SEQ.length) { final double tx = axisX() + 0.5, ty = treeBaseY(), tz = axisZ() + 0.5; final float in = qteRound / (float) QTE_SEQ.length;
-                        WhaleScenes.play(ps, pl -> { var pe = pl.getEyePosition(); return SceneBuilder.qteRound(tx, ty, tz, pe.x, pe.y, pe.z, in); }, false); }       // short reaction shot, never locks
+                    if (qteRound < QTE_SEQ.length) sl.sendParticles(ParticleTypes.CRIT, axisX() + 0.5, treeBaseY() + 3, axisZ() + 0.5, 40, 4, 3, 4, 0.3);       // feedback without any camera change (a shot inside the tree looked bad)
                     return;
                 }
             }
