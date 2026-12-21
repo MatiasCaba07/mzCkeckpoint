@@ -344,3 +344,15 @@ Verificado = compila en CI (compile-check) y/o prueba pura/humo en servidor sin 
 - **Estómago**: `HpBars` (text_display sobre válvulas y núcleo, color verde/amarillo/rojo, "(protegido)" si el núcleo no está expuesto); plataformas `FinaleGeometry.stones()` en diagonal (cuerdas entre repisas + radios al núcleo).
 - **Marca vs. ataque**: aullido (centro = punto marcado, antes la posición de la ballena), caída (impacto en el círculo marcado, antes en la posición de la ballena), cola (anillo dibujado sobre el suelo, antes a la altura de la ballena en el aire), embestida/mordisco/pasada (la dirección del carril queda congelada y no se recalcula al empezar el golpe). Sin ver en el juego.
 - Estructuras vanilla bloqueadas cerca del árbol (`StructureKeepOutMixin`, radio 380); `TreeFallVisual` desactivado (+ purga de `mz_treefall`); smoke ajustado.
+
+### Ronda 2026-12-20 (noche), a partir del log del usuario
+- **Clones no atacaban**: nacían con stage 4 -> fase 1, donde todos sus pesos eran 0. `EncounterDirector.phase()` devuelve 2 para clones.
+- **Pasada alta** (`flyby`) sacada de la rotación (el log mostraba "golpe NO, sin dato"); su lógica ahora baja con `DivePath` por si se reactiva.
+- **Niebla** desactivada (`EncounterDirector.FOG_ENABLED=false`). **Mano/arma** oculta en escenas (cámara en tercera persona durante la escena, se restaura al final).
+- **Interior**: el ciclo (ácido) arrancaba durante la escena de entrada con el jugador congelado; ahora espera 300 ticks (`stomachHold`). Negro de la tragada 90 ticks y `ENTRY_MIN` 250.
+- **Válvulas**: sin texto de vida; golpe con efecto rojo/daño/sonido (`hitFx`). El núcleo conserva su barra.
+- **Rayo del núcleo** (verde, gira una vuelta a ras de suelo, 50 ticks de aviso, se esquiva saltando o subiendo a una cornisa) en `ct==170` y `ct==860` del ciclo.
+- **Salida**: el personaje corta la pared (partículas) y cae por el vientre; flash en la escena de expulsión.
+- **QTE del árbol**: sin cámara por ronda. **Caída del árbol**: 7 planos largos a 150–200 bloques. Barrido final de restos (`MapTreeFall.sweepResidue`; el log mostró 282 bloques sobre el tocón).
+- **Clones**: una sola escena continua (`withdraw` ampliada a ~335 ticks), se quitó la cámara separada de `LeviathanClones.camera`. **Intro** ampliada a 411 ticks (eventos del servidor desplazados +48).
+- Sin ver en el juego. Pendiente: alargar reveal/ojo/herida (atadas a temporizadores del servidor), distancia de render durante escenas (no se tocó: recarga chunks).
