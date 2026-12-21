@@ -114,7 +114,7 @@ public final class LeviathanClones {
             if (retireT < RETIRE_LEN) return;
             for (LeviathanEntity c : new ArrayList<>(clones)) { LeviathanRide.releaseFrom(c); c.discard(); }
             for (Cine c : new ArrayList<>(cines)) c.e.discard();
-            clones.clear(); cines.clear(); unfreeze(); active = false; retire = false; LifausService.setEventFog(LifausFog.ENCOUNTER_DENSITY); return;
+            clones.clear(); cines.clear(); unfreeze(); active = false; retire = false; LifausService.setEventFog(EncounterDirector.FOG_ENABLED ? LifausFog.ENCOUNTER_DENSITY : 0.0); return;
         }
         t++;
         if (t % 4 == 0) fog();

@@ -36,7 +36,7 @@ final class Attacks {
     static final AttackDef D_HORN_BEAM = AttackDef.of(HORN_BEAM).approachMax(260).telegraph(134, 1.0).execute(20).consequence(12).recovery(60, 50).window(0, 60, 1.5)
         .weight(Role.ORIGINAL, 1, 3, 2.5).above(0.3).build();
     static final AttackDef D_FLYBY = AttackDef.of(FLYBY).telegraph(30, 0.7).execute(110).recovery(70, 45).window(5, 45, 1.25)
-        .weight(Role.ORIGINAL, 1, 1, 2).weight(Role.ORIGINAL, 3, 3, 2).weight(Role.CLONE_A, 2, 2, 1).weight(Role.CLONE_B, 2, 2, 3).far(1.5).build();
+        .far(1.5).build();     // high pass removed from the rotation (no weights): only ground strikes now (log: it never reached the player)
     static final AttackDef D_LOW = AttackDef.of(LOW).telegraph(40, 0.7).execute(140).recovery(70, 45).window(5, 45, 1.25)
         .weight(Role.ORIGINAL, 3, 3, 3).weight(Role.CLONE_A, 2, 2, 3).weight(Role.CLONE_B, 2, 2, 3).build();
 

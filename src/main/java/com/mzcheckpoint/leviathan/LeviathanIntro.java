@@ -166,7 +166,7 @@ public final class LeviathanIntro {
     }
 
     /** Mist density: closes in until it reaches the encounter level (LifausFog.ENCOUNTER_DENSITY = 70%) and then stays there for the whole sequence. */
-    private static double fog(int t) { return Math.min(1.0, t / (double) FOG_RAMP) * LifausFog.ENCOUNTER_DENSITY; }
+    private static double fog(int t) { if (!EncounterDirector.FOG_ENABLED) return 0.0; return Math.min(1.0, t / (double) FOG_RAMP) * LifausFog.ENCOUNTER_DENSITY; }
 
     private static void startCine(ServerLevel ow) {
         if (cineStart == null || cineDir == null) return;

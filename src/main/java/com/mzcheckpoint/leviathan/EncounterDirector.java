@@ -65,7 +65,8 @@ public final class EncounterDirector {
     boolean aggr() { return !w.isClone() && w.stage() >= 6; }
     boolean orig2() { return !w.isClone() && w.stage() == 5; }
     /** 1-based phase of the fight (stage 4 -> 1 ... stage 8 -> 5). */
-    private int phase() { return Math.max(1, Math.min(5, w.stage() - 3)); }
+    private int phase() { if (w.isClone()) return 2;          // ROOT CAUSE (log: no clone ever attacked): clones are born with stage 4 -> phase 1, where every clone weight is 0 -> choose() = null forever
+        return Math.max(1, Math.min(5, w.stage() - 3)); }
     private Role role() { if (!w.isClone()) return Role.ORIGINAL; return LeviathanClones.indexOf(w) == 0 ? Role.CLONE_A : Role.CLONE_B; }
 
     public State state() { return damagedTicks > 0 && (state == State.FLYING || state == State.RECOVERY) ? State.DAMAGED : state; }
@@ -163,8 +164,9 @@ public final class EncounterDirector {
     /** Density the original's director wants right now (the clones' stage reads it instead of a constant). */
     static double fogNow() { return fogNow; }
 
+    static final boolean FOG_ENABLED = false;
     private void stepFog(ServerLevel sl) {
-        double want = fogDir.step(phase(), fogRnd);
+        double want = FOG_ENABLED ? fogDir.step(phase(), fogRnd) : 0.0;          // fog disabled for now (user: it looks bad)
         if (cur != null && isStrike(cur.def().id) && (state == State.TELEGRAPH || state == State.ATTACK || state == State.APPROACH)) want = Math.min(want, 0.70);      // the dive must be seen coming: the mist thins while a strike runs
         fogNow = fogNow < want ? Math.min(want, fogNow + 0.01) : Math.max(want, fogNow - 0.01);
         if (w.tickCount % 4 == 0) com.mzcheckpoint.lifaus.LifausService.setEventFog(fogNow);

@@ -212,7 +212,7 @@ public final class SceneBuilder {
         s.add(W(20, add(L(wfx, wfz, 22, 2, 20), ox, oy, oz), add(L(wfx, wfz, 12, 3, 15), ox, oy, oz), o, add(L(wfx, wfz, 8, 0, 0), ox, oy, oz), 1.55F, 1.4F, 10F, 3F, 0.35F));                              // side, the jaws open
         s.add(new Shot(35).rel().cam(0, 0, 0, ox + wfx * 10 + wrx * 3, oy + 1.5, oz + wfz * 10 + wrz * 3).cont().look(0, 0, 0, ox + wfx * 5, oy, oz + wfz * 5).fade(0F, 0.15F).shake(0.3F));
         s.add(new Shot(40).rel().cam(0, 0, 0, ox + wfx * 3, oy + 0.5, oz + wfz * 3).cont().look(0, 0, 0, ox - wfx * 12, oy, oz - wfz * 12).fade(0.15F, 1F).shake(0.2F, 0.6F).fov(1F, 1.35F));
-        s.add(new Shot(30).rel().cam(ox + wfx * 3, oy + 0.5, oz + wfz * 3, ox + wfx * 3, oy + 0.5, oz + wfz * 3).look(ox - wfx * 12, oy, oz - wfz * 12, ox - wfx * 12, oy, oz - wfz * 12).fade(1F, 1F));
+        s.add(new Shot(90).rel().cam(ox + wfx * 3, oy + 0.5, oz + wfz * 3, ox + wfx * 3, oy + 0.5, oz + wfz * 3).look(ox - wfx * 12, oy, oz - wfz * 12, ox - wfx * 12, oy, oz - wfz * 12).fade(1F, 1F));    // black held 90 ticks: the interior is built and the player moved while nothing is visible
         return s;
     }
 

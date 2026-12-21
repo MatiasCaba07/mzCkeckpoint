@@ -31,7 +31,7 @@ final class HpBars {
     static void update(ServerLevel sl, FinaleGeometry g, FinaleState st) {
         if (!spawned) {
             run(sl, "kill @e[tag=" + TAG + "]");
-            for (int i = 0; i < 4; i++) {
+            for (int i = 3; i < 4; i++) {          // only the core shows a bar: the valves react to hits like any mob (HitFx) instead
                 int[] p = i < 3 ? g.valve(i) : g.core();
                 double y = p[1] + (i < 3 ? 3.2 : 4.6);
                 run(sl, "summon minecraft:text_display " + (p[0] + 0.5) + " " + y + " " + (p[2] + 0.5)
@@ -40,7 +40,7 @@ final class HpBars {
             }
             spawned = true; last = new String[4];
         }
-        for (int i = 0; i < 4; i++) {
+        for (int i = 3; i < 4; i++) {
             String j;
             if (i < 3) { int hp = FinaleState.VALVE_HITS - st.valveHitsOf(i); j = st.valveDead(i) ? "{\"text\":\"\"}" : json("VÁLVULA", hp, FinaleState.VALVE_HITS, ""); }
             else { int hp = FinaleState.CORE_HITS - st.coreHits(); j = st.coreDead() ? "{\"text\":\"\"}" : json("NÚCLEO", hp, FinaleState.CORE_HITS, st.coreExposed() ? "" : "(protegido)"); }

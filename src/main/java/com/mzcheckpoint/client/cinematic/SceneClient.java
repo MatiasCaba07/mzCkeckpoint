@@ -29,6 +29,7 @@ public final class SceneClient implements ClientModInitializer {
     private static final double[] prevCam = new double[3], prevLook = new double[3], out = new double[6];
     private static int shotIdx = -1;
     private static boolean havePrev;
+    private static net.minecraft.client.CameraType savedCam;      // first-person hand/weapon is drawn only in first person: scenes switch to third person and hand the setting back
 
     private static float fovMul = 1F, rollDeg = 0F;
     private static java.lang.reflect.Field rotField;
@@ -70,9 +71,13 @@ public final class SceneClient implements ClientModInitializer {
         if (s == null || s.shots.isEmpty() || mc.player == null) { end(); return; }
         script = s; total = s.total(); age = 0; shotIdx = -1; havePrev = false; whale = null;
         var e = mc.player.getEyePosition(); wx = e.x; wy = e.y; wz = e.z;
+        try { if (savedCam == null) { savedCam = mc.options.getCameraType(); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); } } catch (Throwable ignored) { savedCam = null; }
     }
 
-    private static void end() { fovMul = 1F; rollDeg = 0F; script = null; age = -1; whale = null; havePrev = false; shotIdx = -1; }
+    private static void end() {
+        try { if (savedCam != null) { Minecraft.getInstance().options.setCameraType(savedCam); } } catch (Throwable ignored) { }
+        savedCam = null;
+        fovMul = 1F; rollDeg = 0F; script = null; age = -1; whale = null; havePrev = false; shotIdx = -1; }
 
     /** The tick's shot index and local tick for the current time. */
     private static int locate(double t, double[] local) {

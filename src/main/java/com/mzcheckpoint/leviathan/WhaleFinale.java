@@ -70,7 +70,7 @@ import net.minecraft.world.phys.Vec3;
  * DamageSource#getDirectEntity/getEntity, ServerLevel#setChunkForced, ServerPlayer#teleportTo(ServerLevel,double,double,double,Set,float,float,boolean), Inventory#add.
  */
 public final class WhaleFinale implements ModInitializer {
-    static final int EYE_OPEN = 300, EYE_TIMEOUT = 900, HIT_LEN = 380, ENTRY_MIN = 190, EXIT_LEN = 120, EXPEL_AT = EXIT_LEN + StomachCycle.REGURG, EXPEL_LEN = 150, FALL_DELAY = 140, FALL_MIN = 600, PULLBACK = 90, WEDGE_SCENE = 90, QTE_WINDOW = 60, QTE_GAP = 30;
+    static final int EYE_OPEN = 300, EYE_TIMEOUT = 900, HIT_LEN = 380, ENTRY_MIN = 250, EXIT_LEN = 120, EXPEL_AT = EXIT_LEN + StomachCycle.REGURG, EXPEL_LEN = 150, FALL_DELAY = 140, FALL_MIN = 600, PULLBACK = 90, WEDGE_SCENE = 90, QTE_WINDOW = 60, QTE_GAP = 30;
     private static final int[] QTE_SEQ = {0, 1, 2, 0, 1};                 // 0 jump, 1 sneak, 2 sprint
     private static final String[] QTE_TXT = {"¡SALTA!", "¡AGÁCHATE!", "¡CORRE! (sprint)"};
 
@@ -333,7 +333,7 @@ public final class WhaleFinale implements ModInitializer {
             return;
         }
         if (!st.advance(Step.INSIDE)) return;
-        age = 0; fixturesOk = false; resetStomach();
+        age = 0; fixturesOk = false; resetStomach(); stomachHold = 300;
         int[] e = g.entry();
         for (ServerPlayer p : members(sl, w)) { st.addMember(p.getUUID()); tp(p, sl, e[0] + 0.5, e[1], e[2] + 0.5); }
         msgAll(sl, "Estás dentro de la Ballena. El estómago digiere en ciclos: sube a las cornisas cuando suba el ácido, golpea cada válvula solo cuando quede abierta y agotada, y luego destruye el núcleo cuando lata.");
@@ -359,10 +359,12 @@ public final class WhaleFinale implements ModInitializer {
     private static double[] nicheCentre(FinaleGeometry g, int i) { double a = Math.toRadians(90 + 120.0 * i + 30); return new double[] {Math.round(g.cx + Math.cos(a) * 15.5) + 0.5, g.floorTop() + 1, Math.round(g.cz + Math.sin(a) * 15.5) + 0.5}; }
     private static boolean inNiche(FinaleGeometry g, ServerPlayer p) { for (int i = 0; i < FinaleState.VALVES; i++) { double[] c = nicheCentre(g, i); if (Math.hypot(p.getX() - c[0], p.getZ() - c[2]) <= StomachCycle.NICHE_R && p.getY() >= c[1] + 0.5) return true; } return false; }
 
+    private static int stomachHold = 0;
     private static void tickInside(ServerLevel sl, LeviathanEntity w) {
         FinaleGeometry g = geo(sl);
         if (g == null) return;
         if (!fixturesOk && age > 5) { fixtures(sl, g); fixturesOk = true; }
+        if (stomachHold > 0) { if (--stomachHold == 0) { age = 0; resetStomach(); } return; }      // the entry scene is playing: the cycle (acid!) starts only when it ends (before, the acid rose under the frozen player)
         if (age % 160 == 0 && age > 0) { int[] a = g.entry(); sl.playSound(null, a[0] + 0.5, a[1], a[2] + 0.5, WhaleSounds.INSIDE_AMBIENCE, SoundSource.HOSTILE, 3.0F, 1.0F); }
         int[] k = g.core();
         List<ServerPlayer> ps = fighters(sl, g);
@@ -622,11 +624,19 @@ public final class WhaleFinale implements ModInitializer {
         return InteractionResult.FAIL;                                            // inside the whale no block is ever broken: mechanics only
     }
 
+    /** Hit reaction like any mob taking damage: red burst + damage marks + hurt sound (the valve/core are blocks, so the 'turns red' is a red cloud on them). */
+    private static void hitFx(ServerLevel sl, double x, double y, double z, boolean big) {
+        sl.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xFF2020, big ? 2.2F : 1.6F), x, y, z, big ? 60 : 36, 1.4, 1.4, 1.4, 0.0);
+        sl.sendParticles(ParticleTypes.DAMAGE_INDICATOR, x, y + 0.5, z, big ? 14 : 8, 0.8, 0.8, 0.8, 0.2);
+        sl.playSound(null, x, y, z, WhaleSounds.HURT, SoundSource.HOSTILE, big ? 3.0F : 2.2F, big ? 0.9F : 1.3F);
+    }
+
     private static void valveHit(ServerLevel sl, FinaleGeometry g, ServerPlayer p, int v) {
         if (!st.valveDead(v) && !StomachCycle.exhausted(age, v, deadMask())) { p.displayClientMessage(Component.literal("La válvula está cerrada: espera a que exhale y quede agotada."), true); sl.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.6F, 1.6F); return; }
         int r = st.hitValve(v);
         int[] c = g.valve(v);
         if (r == 0) { p.displayClientMessage(Component.literal(st.valveDead(v) ? "Esa válvula ya está rota." : "Nada ocurre."), true); return; }
+        hitFx(sl, c[0] + 0.5, c[1] + 1.0, c[2] + 0.5, false);
         sl.sendParticles(ParticleTypes.CRIMSON_SPORE, c[0] + 0.5, c[1] + 0.5, c[2] + 0.5, 10, 1, 1, 1, 0.05);
         sl.playSound(null, c[0], c[1], c[2], SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 2.0F, 0.6F);
         if (r == 2) {
@@ -661,6 +671,7 @@ public final class WhaleFinale implements ModInitializer {
         if (r == 0) { p.displayClientMessage(Component.literal("El núcleo está protegido: rompe las 3 válvulas."), true); return; }
         LeviathanEntity w = whale(sl);
         if (w != null) w.setHealth(Math.max(1.0F, w.getMaxHealth() * FinaleState.healthAfterCore(st.coreHits())));
+        hitFx(sl, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, true);
         sl.sendParticles(ParticleTypes.EXPLOSION, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 2, 0.5, 0.5, 0.5, 0.0);
         sl.playSound(null, pos, WhaleSounds.HURT, SoundSource.HOSTILE, 2.0F, 0.7F);
         save();
