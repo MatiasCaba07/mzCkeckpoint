@@ -324,12 +324,15 @@ public final class LeviathanEntity extends Mob {
         float pitch = LeviathanFlight.approach(getXRot(), wantPitch, pStep);
         float err = LeviathanFlight.wrap(wantYaw - yaw);
         boolean cs = combat != null && combat.s.speed >= 0;
-        speed = LeviathanFlight.approach((float) speed, (float) (cs ? combat.s.speed : LeviathanFlight.targetSpeed(err)), (float) (cs && combat.s.accel > 0 ? combat.s.accel : LeviathanFlight.ACCEL));
+        speed = LeviathanFlight.approach((float) speed, (float) (cs ? combat.s.speed * SPEED_MUL : LeviathanFlight.targetSpeed(err) * SPEED_MUL), (float) (cs && combat.s.accel > 0 ? combat.s.accel : LeviathanFlight.ACCEL));
         double[] d = LeviathanFlight.direction(yaw, pitch);
         setYRot(yaw); setXRot(pitch);
         yBodyRot = yaw; yHeadRot = yaw;
         setDeltaMovement(d[0] * speed, d[1] * speed, d[2] * speed);
     }
+
+    /** Everything the whale does is 20 % faster (user request). */
+    static final double SPEED_MUL = 1.2;
 
     private void pickWaypoint() {
         waypointAge = 0;

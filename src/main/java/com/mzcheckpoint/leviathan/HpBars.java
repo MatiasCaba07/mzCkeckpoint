@@ -29,6 +29,7 @@ final class HpBars {
     }
 
     static void update(ServerLevel sl, FinaleGeometry g, FinaleState st) {
+        if (true) return;          // no floating text any more (user): the valves and the core show their damage with the hit reaction (WhaleFinale.hitFx)
         if (!spawned) {
             run(sl, "kill @e[tag=" + TAG + "]");
             for (int i = 3; i < 4; i++) {          // only the core shows a bar: the valves react to hits like any mob (HitFx) instead

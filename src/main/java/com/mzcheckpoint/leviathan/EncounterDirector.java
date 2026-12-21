@@ -187,7 +187,7 @@ public final class EncounterDirector {
         Vec3 pos = w.position();
         double gy = LeviathanArena.groundY(w.level(), lock.x, lock.z);
         double hitY = Math.max(gy, Math.min(lock.y, gy + 6.0)) + lift;                              // belly on the ground (or on the player's own level if he stands on something)
-        s.dive = new com.mzcheckpoint.leviathan.fight.DivePath(pos.x, pos.y, pos.z, lock.x, lock.z, hitY, lead, skim, climb, 0.5, vmax, 0.04);
+        s.dive = new com.mzcheckpoint.leviathan.fight.DivePath(pos.x, pos.y, pos.z, lock.x, lock.z, hitY, lead, skim, climb, 0.5, vmax * LeviathanEntity.SPEED_MUL, 0.04);
         dir = new Vec3(s.dive.dirX(), 0, s.dive.dirZ());
     }
     boolean diveDone() { return s.dive == null || s.dive.done(); }
@@ -208,6 +208,7 @@ public final class EncounterDirector {
         if (!LeviathanArena.exposed(sl, p.blockPosition())) { timer = 40; return; }         // covered player: nothing here could be dodged, wait
         cur = choose(p);
         if (cur == null) { timer = 40; return; }
+        System.out.println("[mzcheckpoint] ballena inicia " + cur.def().id + (w.isClone() ? " (clon)" : ""));
         double a = w.getRandom().nextDouble() * Math.PI * 2;
         dir = new Vec3(Math.cos(a), 0, Math.sin(a));
         if (isStrike(cur.def().id)) {                                          // a strike run starts from where the whale already is: it turns and comes AT the player instead of flying off to a far starting point

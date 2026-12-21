@@ -118,10 +118,12 @@ public final class SceneClient implements ClientModInitializer {
                 {       // camera collision: march from the look point to the camera and stop before the first SOLID NON-LEAF block. Leaves are ignored: the old ClipContext treated the 150k leaves of the Great Tree as walls and
                         // collapsed every tree shot to 0.35 blocks from the look point inside the foliage (= sky / foliage only).
                     Vec3 dv = want.subtract(look); double len = dv.length();
-                    for (double d = 0.5; d <= len; d += 0.5) {
+                    boolean outOfSolid = false;                       // a look point inside a trunk/wall (tree shots) must not count: only blocks AFTER leaving the solid are obstacles
+                    for (double d = 0.5; d <= len && len <= 60.0; d += 0.5) {          // long shots are far outside by construction: no pull-in (it dragged tree shots into the trunk)
                         Vec3 q = look.add(dv.scale(d / len)); var bp = net.minecraft.core.BlockPos.containing(q); var st = mc.level.getBlockState(bp);
-                        if (st.isAir() || st.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock) continue;
-                        if (st.getCollisionShape(mc.level, bp).isEmpty()) continue;
+                        if (st.isAir() || st.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock) { outOfSolid = true; continue; }
+                        if (st.getCollisionShape(mc.level, bp).isEmpty()) { outOfSolid = true; continue; }
+                        if (!outOfSolid) continue;
                         double use = Math.max(0.35, d - 0.8); want = look.add(dv.scale(use / len)); cx = want.x; cy = want.y; cz = want.z; break;
                     }
                 }

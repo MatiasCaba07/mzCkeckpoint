@@ -70,7 +70,7 @@ import net.minecraft.world.phys.Vec3;
  * DamageSource#getDirectEntity/getEntity, ServerLevel#setChunkForced, ServerPlayer#teleportTo(ServerLevel,double,double,double,Set,float,float,boolean), Inventory#add.
  */
 public final class WhaleFinale implements ModInitializer {
-    static final int EYE_OPEN = 300, EYE_TIMEOUT = 900, HIT_LEN = 380, ENTRY_MIN = 250, EXIT_LEN = 120, EXPEL_AT = EXIT_LEN + StomachCycle.REGURG, EXPEL_LEN = 150, FALL_DELAY = 140, FALL_MIN = 600, PULLBACK = 90, WEDGE_SCENE = 90, QTE_WINDOW = 60, QTE_GAP = 30;
+    static final int EYE_OPEN = 90, EYE_TIMEOUT = 900, HIT_LEN = 380, ENTRY_MIN = 250, EXIT_LEN = 120, EXPEL_AT = EXIT_LEN + StomachCycle.REGURG, EXPEL_LEN = 150, FALL_DELAY = 140, FALL_MIN = 600, PULLBACK = 90, WEDGE_SCENE = 90, QTE_WINDOW = 60, QTE_GAP = 30;
     private static final int[] QTE_SEQ = {0, 1, 2, 0, 1};                 // 0 jump, 1 sneak, 2 sprint
     private static final String[] QTE_TXT = {"¡SALTA!", "¡AGÁCHATE!", "¡CORRE! (sprint)"};
 
@@ -263,14 +263,10 @@ public final class WhaleFinale implements ModInitializer {
     private static void tickEye(ServerLevel sl, LeviathanEntity w) {
         if (w == null) return;
         if (age == 1) {
-            Vec3 cp = LeviathanClones.firstClonePos(); double cyaw = LeviathanClones.firstCloneYaw(w.getYRot());
-            if (cp == null) cp = w.position().add(40, 0, 0);
-            final Vec3 cpf = cp; final Vec3 eye = eyeWorld(w); final double cd = Math.toRadians(cyaw);
-            WhaleScenes.play(members(sl, w), pl -> { var e = pl.getEyePosition(); return SceneBuilder.reveal(cpf.x, cpf.y, cpf.z, -Math.sin(cd), Math.cos(cd), e.x, e.y, e.z, w.getYRot(), eye.x, eye.y - 4, eye.z, eye.x, eye.y, eye.z); }, true);
+            // (no extra cinematic before the eye strike any more: the player gets control right away and the clones stay)
             snd(sl, w, WhaleSounds.SKY_RUMBLE, 8.0F, 0.8F);
         }
-        if (age == 100) snd(sl, w, WhaleSounds.ROAR, 12.0F, 0.7F);               // much louder roar while the camera turns to the sky
-        if (age == 60) LeviathanClones.clear();                                  // no clone survives the transition
+        if (age == 50) snd(sl, w, WhaleSounds.ROAR, 12.0F, 0.7F);
         if (age == EYE_OPEN) msgAll(sl, "¡El ojo de la Ballena! Dispara un proyectil a su cabeza o salta y golpéala.");
         if (age > 0 && age % 40 == 0 && age >= EYE_OPEN) hint(sl, w);
         if (age >= EYE_TIMEOUT) resolveEye(w, FinaleState.EYE_ASSISTED);
@@ -295,14 +291,15 @@ public final class WhaleFinale implements ModInitializer {
         }
         if (age % 4 == 0 && age < 80) sl.sendParticles(ParticleTypes.LAVA, eye.x, eye.y, eye.z, 4, 1.2, 1.2, 1.2, 0.2);
         if (age == 45) snd(sl, w, WhaleSounds.ROAR_PAIN, 10.0F, 1.0F);
-        if (age == 200) {                                                         // wounded transformation: pulls away, the wounded eye, writhing, full body
+        if (age == 200) {                                                         // wounded transformation (the clones dissolve one by one like holograms, in view, during it)
+            msgAll(sl, "Los clones se desvanecen..."); LeviathanClones.retire();
             w.releaseMouth();
             WhaleScenes.play(members(sl, w), pl -> SceneBuilder.wounded(w.getYRot(), eye.x, eye.y, eye.z, w.getX(), w.getY(), w.getZ()), true);
             snd(sl, w, WhaleSounds.ROAR, 12.0F, 0.6F);
         }
         if (age == 330) snd(sl, w, WhaleSounds.MIST_MOVE, 6.0F, 1.0F);           // the mist moves as the aggressive phase begins
         if (age >= HIT_LEN) {
-            if (st.advance(Step.WOUNDED)) { eyeFrom = null; msgAll(sl, "La Ballena ha perdido un ojo. ¡Está más furiosa!"); msgAll(sl, "Los clones se desvanecen en la niebla..."); LeviathanClones.retire(); System.out.println("[mzcheckpoint] final de la Ballena: WOUNDED"); }
+            if (st.advance(Step.WOUNDED)) { eyeFrom = null; msgAll(sl, "La Ballena ha perdido un ojo. ¡Está más furiosa!"); System.out.println("[mzcheckpoint] final de la Ballena: WOUNDED"); }
         }
     }
 
@@ -447,20 +444,20 @@ public final class WhaleFinale implements ModInitializer {
         if (rayStart < 0 && (ct == 170 || ct == 860) && !ps.isEmpty()) {
             rayStart = age; rayA0 = STOM.nextDouble() * Math.PI * 2; rayDir = STOM.nextBoolean() ? 1 : -1; rayHit.clear();
             sl.playSound(null, k[0], k[1], k[2], WhaleSounds.CALL, SoundSource.HOSTILE, 8.0F, 0.6F);
-            msgAll(sl, "¡El núcleo carga un rayo! Salta cuando pase o sube a una cornisa.");
+            msgAll(sl, "¡El núcleo carga un rayo verde a la altura de las plataformas! Salta cuando pase o bájate al suelo.");
         }
         if (rayStart >= 0) {
             final int TEL = 50, SWEEP = 130; int rt = age - rayStart;
-            double cx0 = k[0] + 0.5, cz0 = k[2] + 0.5, by = surface + 0.5;
+            double cx0 = k[0] + 0.5, cz0 = k[2] + 0.5, by = surface + 2.6;          // at the height of the stepping stones / upper ledge steps: standing on them is the challenge, the floor below is safe
             double ang = rayA0 + rayDir * Math.toRadians(2.8) * Math.max(0, rt - TEL), ux = Math.cos(ang), uz = Math.sin(ang);
-            net.minecraft.core.particles.DustParticleOptions green = new net.minecraft.core.particles.DustParticleOptions(0x3CFF3C, rt < TEL ? 1.0F : 2.2F);
+            net.minecraft.core.particles.DustParticleOptions green = new net.minecraft.core.particles.DustParticleOptions(0x45FF6B, rt < TEL ? 1.0F : 2.6F);
             if (rt < TEL) { if (rt % 2 == 0) for (double d = 3; d <= RAY_LEN; d += 1.5) sl.sendParticles(green, cx0 + ux * d, by, cz0 + uz * d, 1, 0.05, 0.05, 0.05, 0.0); if (rt % 10 == 0) sl.playSound(null, k[0], k[1], k[2], WhaleSounds.CORE_PULSE, SoundSource.HOSTILE, 4.0F, 1.4F + rt / 100F); }
             else {
-                for (double d = 3; d <= RAY_LEN; d += 1.0) { sl.sendParticles(green, cx0 + ux * d, by, cz0 + uz * d, 1, 0.1, 0.25, 0.1, 0.0); if (((int) d & 3) == 0) sl.sendParticles(ParticleTypes.END_ROD, cx0 + ux * d, by + 0.3, cz0 + uz * d, 1, 0.05, 0.05, 0.05, 0.0); }
+                for (double d = 3; d <= RAY_LEN; d += 1.0) { sl.sendParticles(green, true, true, cx0 + ux * d, by, cz0 + uz * d, 1, 0.12, 0.12, 0.12, 0.0); if (((int) d % 3) == 0) sl.sendParticles(WhaleParticles.SPARK, true, true, cx0 + ux * d, by, cz0 + uz * d, 1, 0.5, 0.5, 0.5, 0.0); if (((int) d & 1) == 0) sl.sendParticles(ParticleTypes.END_ROD, true, true, cx0 + ux * d, by, cz0 + uz * d, 1, 0.05, 0.05, 0.05, 0.0); }      // same recipe as the whale's horn beam, in green
                 if (rt % 8 == 0) sl.playSound(null, k[0], k[1], k[2], WhaleSounds.IMPACT, SoundSource.HOSTILE, 3.0F, 1.6F);
                 for (ServerPlayer p : ps) {
                     double rx = p.getX() - cx0, rz = p.getZ() - cz0, along = rx * ux + rz * uz, perp = Math.abs(-rx * uz + rz * ux);
-                    if (along < 2.0 || along > RAY_LEN + 1 || perp > 1.2 || p.getY() - surface > 0.7) continue;           // a jump (feet over 0.7) or any ledge clears it
+                    if (along < 2.0 || along > RAY_LEN + 1 || perp > 1.7 || p.getY() - surface < 1.5 || p.getY() - surface > 2.7) continue;           // only feet at platform height are hit: a jump clears it, the floor below is safe
                     Integer until = rayHit.get(p.getUUID()); if (until != null && until > age) continue;
                     rayHit.put(p.getUUID(), age + 25);
                     p.hurtServer(sl, sl.damageSources().magic(), 5.0F); p.setDeltaMovement(p.getDeltaMovement().add(-uz * rayDir * 0.6, 0.45, ux * rayDir * 0.6)); p.hurtMarked = true;
@@ -469,13 +466,14 @@ public final class WhaleFinale implements ModInitializer {
             if (rt >= TEL + SWEEP) rayStart = -1;
         }
         // --- contraction: a felt warning, then a pulse (crouch to ride it out); the peristaltic wave follows
-        if (ct >= StomachCycle.T_CONTRACT && ct < StomachCycle.T_DRAIN && age % 3 == 0) {                    // the walls visibly close in: rings of flesh-coloured sparks shrink towards the core, faster as the pulse nears
+        if (ct >= StomachCycle.T_CONTRACT && ct < StomachCycle.T_DRAIN && age % 2 == 0) {                    // the walls visibly close in: rings of flesh-coloured sparks shrink towards the core, faster as the pulse nears
             double f = (ct - StomachCycle.T_CONTRACT) / (double) StomachCycle.CONTRACT, rr = 19.0 - 13.0 * f * f;
-            for (int h = 0; h < 3; h++) for (int n = 0; n < 36; n++) { double an = Math.PI * 2 * n / 36; sl.sendParticles(ParticleTypes.CRIMSON_SPORE, g.cx + 0.5 + Math.cos(an) * rr, g.floorTop() + 2.0 + h * 4.0, g.cz + 0.5 + Math.sin(an) * rr, 1, 0.1, 0.3, 0.1, 0.0); }
+            net.minecraft.core.particles.DustParticleOptions flesh = new net.minecraft.core.particles.DustParticleOptions(0xE0303C, 2.4F);
+            for (int h = 0; h < 6; h++) for (int n = 0; n < 48; n++) { double an = Math.PI * 2 * n / 48; sl.sendParticles(flesh, true, true, g.cx + 0.5 + Math.cos(an) * rr, g.floorTop() + 2.0 + h * 2.6, g.cz + 0.5 + Math.sin(an) * rr, 1, 0.1, 0.2, 0.1, 0.0); }
             for (ServerPlayer p : ps) sl.sendParticles(WhaleParticles.SHOCK, p.getX(), p.getY() + 1, p.getZ(), 1, 1.5, 0.8, 1.5, 0.0);
             if (age % 12 == 0) sl.playSound(null, k[0], k[1], k[2], SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 6.0F, 0.6F + 0.5F * (float) f);
         }
-        if (StomachCycle.contractionWarning(age)) { msgAll(sl, "¡La Ballena se contrae! Agáchate."); sl.playSound(null, k[0], k[1], k[2], WhaleSounds.CONTRACT, SoundSource.HOSTILE, 5.0F, 1.0F); }
+        if (StomachCycle.contractionWarning(age)) { msgAll(sl, "¡Las paredes del estómago se cierran! Agáchate (Shift) o sube a una cornisa."); sl.playSound(null, k[0], k[1], k[2], WhaleSounds.CONTRACT, SoundSource.HOSTILE, 5.0F, 1.0F); }
         if (ct == StomachCycle.T_DRAIN - 10) for (ServerPlayer p : ps) sl.sendParticles(ParticleTypes.CRIMSON_SPORE, p.getX(), p.getY() + 1, p.getZ(), 25, 4, 2, 4, 0.02);
         if (StomachCycle.contractionPulse(age)) {
             for (ServerPlayer p : ps) if (!p.isShiftKeyDown() && !inNiche(g, p)) { p.hurtServer(sl, sl.damageSources().generic(), 4.0F); p.setDeltaMovement(p.getDeltaMovement().add(0, 0.5, 0)); p.hurtMarked = true; }

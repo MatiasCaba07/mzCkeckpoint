@@ -33,7 +33,7 @@ final class Attacks {
     static final AttackDef D_BITE = AttackDef.of(BITE).telegraph(35, 0.7).execute(75).recovery(70, 45).window(5, 45, 1.25)
         .weight(Role.ORIGINAL, 1, 1, 2).weight(Role.ORIGINAL, 3, 3, 2).weight(Role.CLONE_A, 2, 2, 3).weight(Role.CLONE_B, 2, 2, 1).far(0.5).build();
     /** Horn Beam: 134-tick anticipation (prep 24 + warning 40 + accumulation 30 + aiming 40, the aim frozen for the last 15), 20 ticks of beam, 12 of aftermath, then a 60-tick exposed window (x1.5 damage). Not shortened when wounded (it is a signature attack: always readable). */
-    static final AttackDef D_HORN_BEAM = AttackDef.of(HORN_BEAM).approachMax(260).telegraph(134, 1.0).execute(20).consequence(12).recovery(60, 50).window(0, 60, 1.5)
+    static final AttackDef D_HORN_BEAM = AttackDef.of(HORN_BEAM).approachMax(260).telegraph(134, 1.0).execute(60).consequence(12).recovery(60, 50).window(0, 60, 1.5)
         .weight(Role.ORIGINAL, 1, 3, 2.5).above(0.3).build();
     static final AttackDef D_FLYBY = AttackDef.of(FLYBY).telegraph(30, 0.7).execute(110).recovery(70, 45).window(5, 45, 1.25)
         .far(1.5).build();     // high pass removed from the rotation (no weights): only ground strikes now (log: it never reached the player)
@@ -41,7 +41,7 @@ final class Attacks {
         .weight(Role.ORIGINAL, 3, 3, 3).weight(Role.CLONE_A, 2, 2, 3).weight(Role.CLONE_B, 2, 2, 3).build();
 
     /** Howl: the whale hovers, opens its jaw and inhales (70 ticks), then a ground shockwave expands 1.1 blocks/tick up to 55 blocks. Jump to clear it. Original only, phases 1 and 3. */
-    static final AttackDef D_HOWL = AttackDef.of(HOWL).approachMax(220).telegraph(70, 0.8).execute(55).consequence(10).recovery(60, 45).window(5, 50, 1.3)
+    static final AttackDef D_HOWL = AttackDef.of(HOWL).approachMax(220).telegraph(70, 0.8).execute(125).consequence(10).recovery(60, 45).window(5, 50, 1.3)
         .weight(Role.ORIGINAL, 1, 1, 2).weight(Role.ORIGINAL, 3, 3, 2.5).build();
     /** Plunge: climbs above the locked point (ground ring grows), dives onto it, impact burst (radius 8); stuck low and exposed afterwards. Original only, phases 1 and 3. */
     static final AttackDef D_PLUNGE = AttackDef.of(PLUNGE).approachMax(220).telegraph(80, 0.8).execute(70).consequence(25).recovery(60, 45).window(0, 55, 1.5)
@@ -49,7 +49,7 @@ final class Attacks {
 
     /** Tail Sweep: the whale hovers low at ~28 blocks, winds up against the spin (70 ticks, a wide ring on the ground shows the reach), then spins a full turn (50 ticks) and the tail whips round at ground height. Jump it or stay outside the ring. Original only, phases 1 and 3. */
     static final AttackDef D_TAIL = AttackDef.of(TAIL).approachMax(220).telegraph(70, 0.8).execute(50).consequence(15).recovery(70, 45).window(5, 50, 1.3)
-        .weight(Role.ORIGINAL, 1, 1, 1.5).weight(Role.ORIGINAL, 3, 3, 2).build();
+        .weight(Role.ORIGINAL, 1, 1, 3.5).weight(Role.ORIGINAL, 3, 3, 3.5).build();     // log: the tail never came up in a whole fight
 
     static final List<AttackDef> DEFS = List.of(D_CHARGE, D_BITE, D_HORN_BEAM, D_HOWL, D_PLUNGE, D_TAIL, D_FLYBY, D_LOW);
     static final Map<String, Entry> ENTRIES = Map.of(
@@ -66,19 +66,19 @@ final class Attacks {
     }
 
     static final class Charge implements AttackLogic {
-        public double approachDist() { return 34; }
-        public double approachHeight() { return 14; }
+        public double approachDist() { return 72; }          // log: it passed 7-10 blocks over the player. It now starts the descent much farther out and is already level when it reaches him
+        public double approachHeight() { return 22; }
         public void telegraph(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age, int len) {
             warn(d, sl, p, age, len, false);
             Steer s = d.s; s.target = d.lock; s.speed = 0.10; s.yawStep = 3.0F; s.pitchMax = 30F; s.pitchStep = 1.5F;
             if (age == 1) d.snd(sl, WhaleSounds.CALL, 7.0F, 0.5F);
         }
-        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, WhaleSounds.WING, 8.0F, 0.5F); d.startDive(0, d.aggr() ? 1.5 : 1.25, 34, 30); }
+        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, WhaleSounds.WING, 8.0F, 0.5F); d.startDive(26, d.aggr() ? 1.5 : 1.25, 56, 30); }
         public boolean execute(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
             Vec3 pos = d.w.position();
             double ahead = d.strikeAhead(pos, 0);
             // ROOT-CAUSE FIX (measured, tools CombatDyn): aiming at lock+dir*90 made the whale cross the player ~11 blocks too high; it now homes on the player's own position (the belly skims the ground), then runs on through.
-            if ((age & 1) == 0) { d.damagePlayers(sl, false, 14.0F, 1.6); d.damageNear(sl, 30.0, 4.5, 14.0F, 1.6); }
+            if ((age & 1) == 0) { d.damagePlayers(sl, false, 14.0F, 1.6); d.damageNear(sl, 45.0, 7.0, 14.0F, 1.6); }
             if ((age & 3) == 0) LeviathanRide.offer(sl, d.w);                   // stage 6, opportunity A: the charge passes at body height
             if (age % 3 == 0 && d.s.dive != null && d.w.getY() - LeviathanArena.groundY(sl, d.w.getX(), d.w.getZ()) < 6) sl.sendParticles(ParticleTypes.CLOUD, d.w.getX(), d.w.getY() - 0.5, d.w.getZ(), 6, 5, 0.4, 5, 0.1);   // the belly drags a wall of dust over the ground
             if (d.diveDone() || age >= D_CHARGE.execute) { d.endDive(); return true; }
@@ -88,20 +88,20 @@ final class Attacks {
     }
 
     static final class Bite implements AttackLogic {
-        public double approachDist() { return 30; }
-        public double approachHeight() { return 10; }
+        public double approachDist() { return 58; }
+        public double approachHeight() { return 16; }
         public void telegraph(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age, int len) {
             warn(d, sl, p, age, len, true);
             Steer s = d.s; s.target = d.lock; s.speed = 0.12; s.yawStep = 3.0F; s.pitchMax = 30F; s.pitchStep = 1.5F;
             if (age == 1) { d.w.forceMouth(1F); d.snd(sl, WhaleSounds.CALL, 6.0F, 0.8F); }
         }
-        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, WhaleSounds.WING, 8.0F, 0.5F); d.startDive(18, d.aggr() ? 1.3 : 1.1, 22, 26); }
+        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, WhaleSounds.WING, 8.0F, 0.5F); d.startDive(34, d.aggr() ? 1.3 : 1.1, 30, 26); }
         public boolean execute(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
             Vec3 pos = d.w.position();
             double ahead = d.strikeAhead(pos, 18);                          // the HEAD (slices 11..28 ahead of the entity position) must arrive over the player: aim the entity 18 behind him
             if (age > 5 && age < 70) d.w.forceMouth(1F);                                   // the jaw stays open on the way down and snaps shut after the line
             if (age > 55) d.w.forceMouth(0F);
-            if ((age & 1) == 0 && age > 8 && age < 65) { d.damagePlayers(sl, true, 18.0F, 1.0); d.damageNear(sl, 8.0, 5.0, 18.0F, 1.0); }   // head/jaw zones only, plus a proximity check around the head
+            if ((age & 1) == 0 && age > 8 && age < 65) { d.damagePlayers(sl, true, 18.0F, 1.0); d.damageNear(sl, 12.0, 6.5, 18.0F, 1.0); }   // head/jaw zones only, plus a proximity check around the head
             if (d.diveDone() || age >= D_BITE.execute) { d.endDive(); return true; }
             return false;
         }
@@ -164,7 +164,7 @@ final class Attacks {
      */
     static final class HornBeam implements AttackLogic {
         static final int PREP = 24, WARN_END = 64, ACCUM_END = 94, RANGE = 120, RISE = 3, FADE = 6, FIXED = 8;
-        static final double RADIUS = 1.3, SWEEP_DEG = 5.0, SWEEP_WIDE = 9.0, CONE_DEG = 70.0;         // the beam is aimed straight at the player (the whale turns to face him during the aiming); the cone only stops a shot backwards
+        static final double RADIUS = 2.2, SWEEP_DEG = 5.0, SWEEP_WIDE = 9.0, CONE_DEG = 70.0;         // the beam is aimed straight at the player (the whale turns to face him during the aiming); the cone only stops a shot backwards
         private static final DustParticleOptions VIOLET = new DustParticleOptions(0x9B4DFF, 1.6F), VIOLET_SMALL = new DustParticleOptions(0xC48BFF, 0.9F);
 
         public double approachDist() { return 42; }
@@ -195,6 +195,13 @@ final class Attacks {
             }
         }
 
+        static double[] turnToward(double[] a, double[] b, double maxDeg) {
+            double c = Math.max(-1, Math.min(1, BeamGeom.dot(a, b))), ang = Math.acos(c), m = Math.toRadians(maxDeg);
+            if (ang <= m) return b.clone();
+            double t = m / ang;
+            return BeamGeom.norm(new double[] {a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t});
+        }
+
         public void begin(EncounterDirector d, ServerLevel sl) {
             Vec3 tip = d.tip();
             double[] fwd = BeamGeom.dir(d.w.getYRot(), d.w.getXRot()), want = BeamGeom.norm(new double[] {d.lock.x - tip.x, d.lock.y + 1.0 - tip.y, d.lock.z - tip.z});
@@ -206,10 +213,18 @@ final class Attacks {
         }
 
         public boolean execute(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
-            Steer s = d.s; s.target = d.lock.add(0, 1.0, 0); s.speed = 0.01; s.yawStep = 0.2F; s.pitchMax = 55F; s.pitchStep = 0.2F; s.clearance = 6.0;
+            Steer s = d.s; s.target = p != null ? p.position().add(0, 1.0, 0) : d.lock.add(0, 1.0, 0); s.speed = 0.01; s.yawStep = 1.2F; s.pitchMax = 55F; s.pitchStep = 0.6F; s.clearance = 6.0;
             Vec3 tip = d.tip();
             int total = D_HORN_BEAM.execute;
-            double[] dir = age > FIXED ? BeamGeom.sweep(d.beamDir, d.beamSign * (d.aggr() ? SWEEP_WIDE : SWEEP_DEG) * Math.min(1.0, (age - FIXED) / (double) (total - FIXED))) : d.beamDir;
+            if (age > FIXED && p != null) {                                       // the beam now FOLLOWS the player (turn-rate limited, so a sidestep and a run still beat it)
+                Vec3 pc = p.getBoundingBox().getCenter();
+                double[] want = BeamGeom.norm(new double[] {pc.x - tip.x, pc.y - tip.y, pc.z - tip.z}), fwd = BeamGeom.dir(d.w.getYRot(), d.w.getXRot());
+                want = BeamGeom.clampCone(fwd, want, CONE_DEG + 25.0);
+                d.beamDir = turnToward(d.beamDir, want, d.aggr() ? 2.8 : 2.2);
+            }
+            if (age % 25 == 0) d.hit.clear();                                     // a long beam can hurt again every ~1.2 s
+            if (age > 0 && age % 20 == 0) sl.playSound(null, tip.x, tip.y, tip.z, WhaleSounds.HORN_BEAM, SoundSource.HOSTILE, 12.0F, 1.1F);
+            double[] dir = d.beamDir;
             double dist = d.clipDist(sl, tip, dir, RANGE);
             double reach = Math.min(dist, RANGE * Math.min(1.0, age / 6.0));         // it leaves the horn and reaches its range in 6 ticks
             float pwr = BeamGeom.envelope(age, RISE, total, FADE);
@@ -222,7 +237,7 @@ final class Attacks {
                 Vec3 c = q.getBoundingBox().getCenter();
                 if (BeamGeom.segDist(a, b, new double[] {c.x, c.y, c.z}) > RADIUS) continue;
                 d.hit.add(q.getUUID());
-                q.hurtServer(sl, sl.damageSources().magic(), d.aggr() ? 20.0F : 16.0F);
+                q.hurtServer(sl, sl.damageSources().magic(), d.aggr() ? 15.0F : 12.0F);
                 q.setDeltaMovement(q.getDeltaMovement().add(dir[0] * 0.9, 0.5, dir[2] * 0.9)); q.hurtMarked = true;
             }
             if (pwr > 0.05F) {                                                      // the visible beam itself: a continuous column of big violet dust + a white core from the horn to the end, seen from any distance
@@ -278,24 +293,29 @@ final class Attacks {
         public boolean execute(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
             Steer s = d.s; s.target = d.lock.add(0, 16, 0); s.speed = 0.02; s.yawStep = 0.2F;
             Vec3 c = groundCentre(d);
-            double r = ShockGeom.radius(age, SPEED, MAX);
-            int n = 24 + (int) r * 2;
-            for (int i = 0; i < n; i++) {
-                double a = Math.PI * 2 * i / n, x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
-                double gy = LeviathanArena.groundY(sl, x, z) + 0.2;
-                sl.sendParticles(WhaleParticles.SHOCK, true, true, x, gy + 0.3, z, 1, 0.05, 0.1, 0.05, 0.0);
-                if ((i & 1) == 0) d.fx(sl, ParticleTypes.CLOUD, new Vec3(x, gy, z), 1, 0.2, 0.02);
-            }
-            if (age % 8 == 1) sl.playSound(null, c.x, c.y, c.z, WhaleSounds.CALL, SoundSource.HOSTILE, 10.0F, 0.5F);
-            for (ServerPlayer q : sl.players()) {
-                if (!q.isAlive() || q.isSpectator() || q.isCreative() || d.hit.contains(q.getUUID()) || LeviathanRide.isRiding(q.getUUID())) continue;
-                double dist = Math.hypot(q.getX() - c.x, q.getZ() - c.z);
-                double feet = q.getY() - LeviathanArena.groundY(sl, q.getX(), q.getZ());
-                if (!ShockGeom.hits(dist, r, HALF, feet, CLEAR)) continue;
-                d.hit.add(q.getUUID());
-                q.hurtServer(sl, sl.damageSources().magic(), d.aggr() ? 13.0F : 10.0F);
-                Vec3 push = new Vec3(q.getX() - c.x, 0, q.getZ() - c.z); push = push.lengthSqr() < 1.0E-4 ? d.dir : push.normalize();
-                q.setDeltaMovement(q.getDeltaMovement().add(push.x * 1.0, 0.35, push.z * 1.0)); q.hurtMarked = true;
+            final int[] STARTS = {0, 40, 80};                                      // three waves (the first used to be the only one): more time under pressure, more damage if you keep standing
+            for (int st : STARTS) {
+                if (age == st && st > 0) d.hit.clear();
+                int wa = age - st; if (wa < 0 || wa * SPEED > MAX + 3) continue;
+                double r = ShockGeom.radius(wa, SPEED, MAX);
+                int n = 24 + (int) r * 2;
+                for (int i = 0; i < n; i++) {
+                    double a = Math.PI * 2 * i / n, x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
+                    double gy = LeviathanArena.groundY(sl, x, z) + 0.2;
+                    sl.sendParticles(WhaleParticles.SHOCK, true, true, x, gy + 0.3, z, 1, 0.05, 0.1, 0.05, 0.0);
+                    if ((i & 1) == 0) d.fx(sl, ParticleTypes.CLOUD, new Vec3(x, gy, z), 1, 0.2, 0.02);
+                }
+                if (wa % 8 == 1) sl.playSound(null, c.x, c.y, c.z, WhaleSounds.CALL, SoundSource.HOSTILE, 10.0F, 0.5F);
+                for (ServerPlayer q : sl.players()) {
+                    if (!q.isAlive() || q.isSpectator() || q.isCreative() || d.hit.contains(q.getUUID()) || LeviathanRide.isRiding(q.getUUID())) continue;
+                    double dist = Math.hypot(q.getX() - c.x, q.getZ() - c.z);
+                    double feet = q.getY() - LeviathanArena.groundY(sl, q.getX(), q.getZ());
+                    if (!ShockGeom.hits(dist, r, HALF, feet, CLEAR)) continue;
+                    d.hit.add(q.getUUID());
+                    q.hurtServer(sl, sl.damageSources().magic(), d.aggr() ? 11.0F : 8.0F);
+                    Vec3 push = new Vec3(q.getX() - c.x, 0, q.getZ() - c.z); push = push.lengthSqr() < 1.0E-4 ? d.dir : push.normalize();
+                    q.setDeltaMovement(q.getDeltaMovement().add(push.x * 1.0, 0.35, push.z * 1.0)); q.hurtMarked = true;
+                }
             }
             return age >= D_HOWL.execute;
         }

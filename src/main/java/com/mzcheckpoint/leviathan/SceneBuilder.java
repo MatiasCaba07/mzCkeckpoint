@@ -242,28 +242,19 @@ public final class SceneBuilder {
     /** Interior tour. */
     public static SceneScript interior(double px, double py, double pz, double[][] valves, double cx, double cy, double cz) {
         SceneScript s = new SceneScript();
-        double ex = px, ey = py + 1.0, ez = pz;
-        double[] cur = { px + 6, ey, pz };
-        s.add(new Shot(12).cam(ex, ey, ez, ex, ey, ez).look(cur[0], cur[1], cur[2], cur[0], cur[1], cur[2]).fade(1F, 0F).fov(1.4F, 1.3F));
-        double mdx = cx - px, mdz = cz - pz, ml = Math.max(1.0E-3, Math.hypot(mdx, mdz)); mdx /= ml; mdz /= ml;      // sideways moves go towards the middle of the chamber (never into the wall)
+        // filmed from the CENTRE of the stomach, well above the core, inside the empty hollow: the camera never touches the walls (it used to clip through blocks and show the outside)
+        double kx = cx, ky = cy + 6, kz = cz;
+        double[] cam = v(kx, ky, kz), P = v(px, py + 1.0, pz), cur = P;
+        s.add(new Shot(24).cam(kx, ky, kz, kx, ky, kz).look(P[0], P[1], P[2], P[0], P[1], P[2]).fade(1F, 0F).fov(1.5F, 1.4F));
         for (double[] vv : valves) {
-            double vx = vv[0] - ex, vy = vv[1] - ey, vz = vv[2] - ez, vl = Math.max(1.0E-3, Math.sqrt(vx * vx + vy * vy + vz * vz));
-            if (vl < 6.0) {                                                                                                  // the valve is practically on the camera: hold, looking at it from a point 8 blocks along the same line
-                double[] gq = v(ex + vx / vl * 8, ey + vy / vl * 8, ez + vz / vl * 8);
-                s.add(A(30, v(ex, ey, ez), v(ex, ey, ez), cur, gq, 1.5F, 1.4F, 4F, 0F, 0.1F)); s.add(A(36, v(ex, ey, ez), v(ex, ey, ez), gq, gq, 1.4F, 1.1F, 0F, -4F, 0.12F).flash(0.3F, 0F)); cur = gq; continue;
-            }
-            double ux = vx / vl, uz = vz / vl, sdx = -uz, sdz = ux; if (sdx * mdx + sdz * mdz < 0) { sdx = -sdx; sdz = -sdz; }
-            double k = Math.min(1.0, vl / 22.0);                                                                             // a valve right next to the player: the camera moves less so the look never whips
-            double qx = ex + (ux * 3 + sdx * 5) * k, qy = ey + 0.5, qz = ez + (uz * 3 + sdz * 5) * k, tx = ex + (ux * 4.5 + sdx * 2.5) * k, tz = ez + (uz * 4.5 + sdz * 2.5) * k;
-            pan(s, ex, ey, ez, cur, v(vv[0], vv[1], vv[2]), 30, 0.12F, true);                                                         // a whip pan (spherical: it never sweeps through the camera)
-            s.add(A(24, v(ex, ey, ez), v(tx, ey + 0.6, tz), v(vv[0], vv[1], vv[2]), v(vv[0], vv[1], vv[2]), 1.5F, 1.1F, 9F, -4F, 0.06F).shake(0.05F, 0.16F));     // push-in on the valve
-            s.add(new Shot(12).cam(tx, ey + 0.6, tz, tx, ey + 0.6, tz).look(vv[0], vv[1], vv[2], vv[0], vv[1], vv[2]).fov(1.1F, 0.9F).flash(0.4F, 0F).shake(0.16F).roll(-4F, -4F));
-            ex = px; ey = py + 1.0; ez = pz; cur = v(vv[0], vv[1], vv[2]);
+            double[] V = v(vv[0], vv[1], vv[2]);
+            pan(s, kx, ky, kz, cur, V, 28, 0.1F, true);
+            s.add(A(34, cam, v(kx, ky + 0.8, kz), V, V, 1.4F, 1.1F, 4F, -3F, 0.08F).flash(0.3F, 0F));
+            cur = V;
         }
-        double gx = cx - px, gy = cy + 3 - (py + 1.0), gz = cz - pz, gl = Math.max(1.0E-3, Math.sqrt(gx * gx + gy * gy + gz * gz)), gk = Math.max(8.0, gl) / gl;       // the look point is always at least 8 blocks away (a core right next to the camera never makes it spin)
-        double[] gp = v(px + gx * gk, py + 1.0 + gy * gk, pz + gz * gk);
-        pan(s, px, py + 1.0, pz, cur, gp, 20, 0.12F, true);
-        s.add(A(20, v(px, py + 1.0, pz), v(px - mdx * 2, py + 2.0, pz - mdz * 2), gp, add(gp, 0, 1, 0), 1.55F, 1.4F, -6F, 0F, 0.2F));
+        double[] K = v(cx, cy + 1, cz);
+        pan(s, kx, ky, kz, cur, K, 24, 0.12F, true);
+        s.add(A(30, cam, v(kx, ky + 1.0, kz), K, K, 1.3F, 1.0F, -4F, 3F, 0.1F).shake(0.05F, 0.14F));
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
