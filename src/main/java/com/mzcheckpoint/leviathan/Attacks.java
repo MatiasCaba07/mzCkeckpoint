@@ -116,10 +116,10 @@ final class Attacks {
             Steer s = d.s; s.target = d.lock; s.speed = 0.15; s.yawStep = 1.5F;
             if (age == 1) d.snd(sl, WhaleSounds.CALL, 6.0F, 0.6F);
         }
-        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, WhaleSounds.WING, 8.0F, 0.5F); }
+        public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, WhaleSounds.WING, 8.0F, 0.5F); d.startDive(0, 1.0, 60, 30, 2.5); }   // was a level pass 9 blocks ABOVE the player (log: 'golpe NO'); now a real descent that skims over him
         public boolean execute(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
             Vec3 pos = d.w.position(), lock = d.lock, dir = d.dir;
-            Steer s = d.s; s.target = new Vec3(lock.x + dir.x * 90, lock.y + 9, lock.z + dir.z * 90); s.speed = 0.8; s.accel = 0.03; s.yawStep = 0.5F;
+            Steer s = d.s;
             if (age % 4 == 0) {
                 for (ServerPlayer q : sl.players()) {
                     double h = Math.hypot(q.getX() - d.w.getX(), q.getZ() - d.w.getZ());
@@ -133,7 +133,9 @@ final class Attacks {
                     }
                 }
             }
-            return age >= D_FLYBY.execute || pos.distanceTo(s.target) < 10;
+            if ((age & 1) == 0) { d.damagePlayers(sl, false, 10.0F, 1.4); d.damageNear(sl, 30.0, 4.5, 10.0F, 1.4); }
+            if (d.diveDone() || age >= D_FLYBY.execute) { d.endDive(); return true; }
+            return false;
         }
     }
 
