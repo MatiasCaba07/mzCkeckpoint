@@ -352,14 +352,15 @@ public final class WhaleFinale implements ModInitializer {
     private static int emptyTicks;                                                    // ticks with nobody fighting inside
     private static final List<double[]> drips = new ArrayList<>();                 // {x, z, fireAt}
 
-        private static void resetStomach() { java.util.Arrays.fill(valveShown, 0); coreShown = -1; waveStart = -1; waveHit.clear(); drips.clear(); reflux.clear(); emptyTicks = 0; }
+        private static void resetStomach() { rayStart = -1; rayHit.clear(); java.util.Arrays.fill(valveShown, 0); coreShown = -1; waveStart = -1; waveHit.clear(); drips.clear(); reflux.clear(); emptyTicks = 0; }
     private static boolean[] deadMask() { boolean[] d = new boolean[FinaleState.VALVES]; for (int i = 0; i < d.length; i++) d[i] = st.valveDead(i); return d; }
     private static List<ServerPlayer> fighters(ServerLevel sl, FinaleGeometry g) { List<ServerPlayer> r = new ArrayList<>(); for (ServerPlayer p : insideMembers(sl, g)) if (!p.isCreative()) r.add(p); return r; }
 
     private static double[] nicheCentre(FinaleGeometry g, int i) { double a = Math.toRadians(90 + 120.0 * i + 30); return new double[] {Math.round(g.cx + Math.cos(a) * 15.5) + 0.5, g.floorTop() + 1, Math.round(g.cz + Math.sin(a) * 15.5) + 0.5}; }
     private static boolean inNiche(FinaleGeometry g, ServerPlayer p) { for (int i = 0; i < FinaleState.VALVES; i++) { double[] c = nicheCentre(g, i); if (Math.hypot(p.getX() - c[0], p.getZ() - c[2]) <= StomachCycle.NICHE_R && p.getY() >= c[1] + 0.5) return true; } return false; }
 
-    private static int stomachHold = 0;
+    private static int stomachHold = 0, rayStart = -1, rayDir = 1; private static double rayA0; private static final double RAY_LEN = 20.0;
+    private static final java.util.Map<java.util.UUID, Integer> rayHit = new java.util.HashMap<>();
     private static void tickInside(ServerLevel sl, LeviathanEntity w) {
         FinaleGeometry g = geo(sl);
         if (g == null) return;
@@ -441,6 +442,31 @@ public final class WhaleFinale implements ModInitializer {
                 sl.sendParticles(ParticleTypes.ITEM_SLIME, d[0], surface + 0.5, d[1], 30, 0.8, 0.4, 0.8, 0.1);
                 for (ServerPlayer p : ps) if (Math.hypot(p.getX() - d[0], p.getZ() - d[1]) <= 1.8 && p.getY() - surface < 1.5) p.hurtServer(sl, sl.damageSources().magic(), 5.0F);
             }
+        }
+        // --- Core ray ("Rayo del núcleo"): a green beam turns once around the core at floor level; jump it (or stand on a ledge / platform). 50 ticks of warning line, then one turn.
+        if (rayStart < 0 && (ct == 170 || ct == 860) && !ps.isEmpty()) {
+            rayStart = age; rayA0 = STOM.nextDouble() * Math.PI * 2; rayDir = STOM.nextBoolean() ? 1 : -1; rayHit.clear();
+            sl.playSound(null, k[0], k[1], k[2], WhaleSounds.CALL, SoundSource.HOSTILE, 8.0F, 0.6F);
+            msgAll(sl, "¡El núcleo carga un rayo! Salta cuando pase o sube a una cornisa.");
+        }
+        if (rayStart >= 0) {
+            final int TEL = 50, SWEEP = 130; int rt = age - rayStart;
+            double cx0 = k[0] + 0.5, cz0 = k[2] + 0.5, by = surface + 0.5;
+            double ang = rayA0 + rayDir * Math.toRadians(2.8) * Math.max(0, rt - TEL), ux = Math.cos(ang), uz = Math.sin(ang);
+            net.minecraft.core.particles.DustParticleOptions green = new net.minecraft.core.particles.DustParticleOptions(0x3CFF3C, rt < TEL ? 1.0F : 2.2F);
+            if (rt < TEL) { if (rt % 2 == 0) for (double d = 3; d <= RAY_LEN; d += 1.5) sl.sendParticles(green, cx0 + ux * d, by, cz0 + uz * d, 1, 0.05, 0.05, 0.05, 0.0); if (rt % 10 == 0) sl.playSound(null, k[0], k[1], k[2], WhaleSounds.CORE_PULSE, SoundSource.HOSTILE, 4.0F, 1.4F + rt / 100F); }
+            else {
+                for (double d = 3; d <= RAY_LEN; d += 1.0) { sl.sendParticles(green, cx0 + ux * d, by, cz0 + uz * d, 1, 0.1, 0.25, 0.1, 0.0); if (((int) d & 3) == 0) sl.sendParticles(ParticleTypes.END_ROD, cx0 + ux * d, by + 0.3, cz0 + uz * d, 1, 0.05, 0.05, 0.05, 0.0); }
+                if (rt % 8 == 0) sl.playSound(null, k[0], k[1], k[2], WhaleSounds.IMPACT, SoundSource.HOSTILE, 3.0F, 1.6F);
+                for (ServerPlayer p : ps) {
+                    double rx = p.getX() - cx0, rz = p.getZ() - cz0, along = rx * ux + rz * uz, perp = Math.abs(-rx * uz + rz * ux);
+                    if (along < 2.0 || along > RAY_LEN + 1 || perp > 1.2 || p.getY() - surface > 0.7) continue;           // a jump (feet over 0.7) or any ledge clears it
+                    Integer until = rayHit.get(p.getUUID()); if (until != null && until > age) continue;
+                    rayHit.put(p.getUUID(), age + 25);
+                    p.hurtServer(sl, sl.damageSources().magic(), 5.0F); p.setDeltaMovement(p.getDeltaMovement().add(-uz * rayDir * 0.6, 0.45, ux * rayDir * 0.6)); p.hurtMarked = true;
+                }
+            }
+            if (rt >= TEL + SWEEP) rayStart = -1;
         }
         // --- contraction: a felt warning, then a pulse (crouch to ride it out); the peristaltic wave follows
         if (ct >= StomachCycle.T_CONTRACT && ct < StomachCycle.T_DRAIN && age % 3 == 0) {                    // the walls visibly close in: rings of flesh-coloured sparks shrink towards the core, faster as the pulse nears
