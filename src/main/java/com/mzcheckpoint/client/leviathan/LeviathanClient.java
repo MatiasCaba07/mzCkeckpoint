@@ -13,5 +13,6 @@ public final class LeviathanClient implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(LeviathanModel.LAYER, LeviathanModel::createLayer);
         EntityRendererRegistry.register(LeviathanEntities.LEVIATHAN, LeviathanRenderer::new);
         EntityRendererRegistry.register(LeviathanEntities.PART, LeviathanPartRenderer::new);
+        EntityRendererRegistry.register(LeviathanEntities.RAY, WhaleRayRenderer::new);
     }
 }

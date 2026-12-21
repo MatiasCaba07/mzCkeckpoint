@@ -19,6 +19,8 @@ public final class LeviathanEntities implements ModInitializer {
     public static EntityType<LeviathanEntity> LEVIATHAN;
     /** Invisible, unsaved selection zone of the whale (see LeviathanPart). */
     public static EntityType<LeviathanPart> PART;
+    /** Invisible carrier of the stomach core's green ray (see WhaleRay). */
+    public static EntityType<WhaleRay> RAY;
 
     @Override
     public void onInitialize() {
@@ -29,5 +31,8 @@ public final class LeviathanEntities implements ModInitializer {
         ResourceKey<EntityType<?>> pk = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("mzcheckpoint", "leviathan_part"));
         PART = Registry.register(BuiltInRegistries.ENTITY_TYPE, pk,
             EntityType.Builder.<LeviathanPart>of(LeviathanPart::new, MobCategory.MISC).sized(1.0F, 1.0F).noSave().noSummon().fireImmune().clientTrackingRange(16).updateInterval(2).build(pk));
+        ResourceKey<EntityType<?>> rk = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("mzcheckpoint", "whale_ray"));
+        RAY = Registry.register(BuiltInRegistries.ENTITY_TYPE, rk,
+            EntityType.Builder.<WhaleRay>of(WhaleRay::new, MobCategory.MISC).sized(44.0F, 6.0F).noSave().noSummon().fireImmune().clientTrackingRange(16).updateInterval(1).build(rk));
     }
 }

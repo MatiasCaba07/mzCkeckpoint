@@ -70,7 +70,7 @@ import net.minecraft.world.phys.Vec3;
  * DamageSource#getDirectEntity/getEntity, ServerLevel#setChunkForced, ServerPlayer#teleportTo(ServerLevel,double,double,double,Set,float,float,boolean), Inventory#add.
  */
 public final class WhaleFinale implements ModInitializer {
-    static final int EYE_OPEN = 90, EYE_TIMEOUT = 900, HIT_LEN = 380, ENTRY_MIN = 250, EXIT_LEN = 120, EXPEL_AT = EXIT_LEN + StomachCycle.REGURG, EXPEL_LEN = 150, FALL_DELAY = 140, FALL_MIN = 600, PULLBACK = 90, WEDGE_SCENE = 90, QTE_WINDOW = 60, QTE_GAP = 30;
+    static final int EYE_OPEN = 90, EYE_TIMEOUT = 900, HIT_LEN = 490, ENTRY_MIN = 250, EXIT_LEN = 120, EXPEL_AT = EXIT_LEN + StomachCycle.REGURG, EXPEL_LEN = 150, FALL_DELAY = 140, FALL_MIN = 600, PULLBACK = 90, WEDGE_SCENE = 90, QTE_WINDOW = 60, QTE_GAP = 30;
     private static final int[] QTE_SEQ = {0, 1, 2, 0, 1};                 // 0 jump, 1 sneak, 2 sprint
     private static final String[] QTE_TXT = {"¡SALTA!", "¡AGÁCHATE!", "¡CORRE! (sprint)"};
 
@@ -291,13 +291,18 @@ public final class WhaleFinale implements ModInitializer {
         }
         if (age % 4 == 0 && age < 80) sl.sendParticles(ParticleTypes.LAVA, eye.x, eye.y, eye.z, 4, 1.2, 1.2, 1.2, 0.2);
         if (age == 45) snd(sl, w, WhaleSounds.ROAR_PAIN, 10.0F, 1.0F);
-        if (age == 200) {                                                         // wounded transformation (the clones dissolve one by one like holograms, in view, during it)
-            msgAll(sl, "Los clones se desvanecen..."); LeviathanClones.retire();
+        if (age == 200) {                                                         // the clones dissolve one by one like holograms: the camera shows each of them in turn
+            msgAll(sl, "Los clones se desvanecen...");
+            final java.util.List<Vec3> cps = LeviathanClones.positions();
+            LeviathanClones.retire();
+            WhaleScenes.play(members(sl, w), pl -> { var e = pl.getEyePosition(); double[][] cl = new double[cps.size()][]; for (int i = 0; i < cl.length; i++) cl[i] = new double[] {cps.get(i).x, cps.get(i).y, cps.get(i).z}; return SceneBuilder.holo(e.x, e.y, e.z, cl); }, true);
+        }
+        if (age == 320) {                                                         // wounded transformation: pulls away, the wounded eye, writhing, full body
             w.releaseMouth();
             WhaleScenes.play(members(sl, w), pl -> SceneBuilder.wounded(w.getYRot(), eye.x, eye.y, eye.z, w.getX(), w.getY(), w.getZ()), true);
             snd(sl, w, WhaleSounds.ROAR, 12.0F, 0.6F);
         }
-        if (age == 330) snd(sl, w, WhaleSounds.MIST_MOVE, 6.0F, 1.0F);           // the mist moves as the aggressive phase begins
+        if (age == 450) snd(sl, w, WhaleSounds.MIST_MOVE, 6.0F, 1.0F);           // the mist moves as the aggressive phase begins
         if (age >= HIT_LEN) {
             if (st.advance(Step.WOUNDED)) { eyeFrom = null; msgAll(sl, "La Ballena ha perdido un ojo. ¡Está más furiosa!"); System.out.println("[mzcheckpoint] final de la Ballena: WOUNDED"); }
         }
@@ -349,7 +354,9 @@ public final class WhaleFinale implements ModInitializer {
     private static int emptyTicks;                                                    // ticks with nobody fighting inside
     private static final List<double[]> drips = new ArrayList<>();                 // {x, z, fireAt}
 
-        private static void resetStomach() { rayStart = -1; rayHit.clear(); java.util.Arrays.fill(valveShown, 0); coreShown = -1; waveStart = -1; waveHit.clear(); drips.clear(); reflux.clear(); emptyTicks = 0; }
+        private static WhaleRay rayEnt;
+    private static void killRay() { if (rayEnt != null && !rayEnt.isRemoved()) rayEnt.discard(); rayEnt = null; }
+    private static void resetStomach() { killRay(); rayStart = -1; rayHit.clear(); java.util.Arrays.fill(valveShown, 0); coreShown = -1; waveStart = -1; waveHit.clear(); drips.clear(); reflux.clear(); emptyTicks = 0; }
     private static boolean[] deadMask() { boolean[] d = new boolean[FinaleState.VALVES]; for (int i = 0; i < d.length; i++) d[i] = st.valveDead(i); return d; }
     private static List<ServerPlayer> fighters(ServerLevel sl, FinaleGeometry g) { List<ServerPlayer> r = new ArrayList<>(); for (ServerPlayer p : insideMembers(sl, g)) if (!p.isCreative()) r.add(p); return r; }
 
@@ -453,7 +460,10 @@ public final class WhaleFinale implements ModInitializer {
             net.minecraft.core.particles.DustParticleOptions green = new net.minecraft.core.particles.DustParticleOptions(0x45FF6B, rt < TEL ? 1.0F : 2.6F);
             if (rt < TEL) { if (rt % 2 == 0) for (double d = 3; d <= RAY_LEN; d += 1.5) sl.sendParticles(green, cx0 + ux * d, by, cz0 + uz * d, 1, 0.05, 0.05, 0.05, 0.0); if (rt % 10 == 0) sl.playSound(null, k[0], k[1], k[2], WhaleSounds.CORE_PULSE, SoundSource.HOSTILE, 4.0F, 1.4F + rt / 100F); }
             else {
-                for (double d = 3; d <= RAY_LEN; d += 1.0) { sl.sendParticles(green, true, true, cx0 + ux * d, by, cz0 + uz * d, 1, 0.12, 0.12, 0.12, 0.0); if (((int) d % 3) == 0) sl.sendParticles(WhaleParticles.SPARK, true, true, cx0 + ux * d, by, cz0 + uz * d, 1, 0.5, 0.5, 0.5, 0.0); if (((int) d & 1) == 0) sl.sendParticles(ParticleTypes.END_ROD, true, true, cx0 + ux * d, by, cz0 + uz * d, 1, 0.05, 0.05, 0.05, 0.0); }      // same recipe as the whale's horn beam, in green
+                if (rayEnt == null || rayEnt.isRemoved()) { rayEnt = new WhaleRay(LeviathanEntities.RAY, sl); rayEnt.setPos(cx0, by, cz0); sl.addFreshEntity(rayEnt); }
+                float pw = (float) Math.min(1.0, Math.min((rt - TEL + 1) / 6.0, (TEL + SWEEP - rt) / 6.0));
+                rayEnt.set((float) Math.toDegrees(ang), (float) (RAY_LEN - 3.0), Math.max(0.05F, pw));             // drawn by WhaleRayRenderer: the horn beam's own geometry, in green
+                for (double d = 3; d <= RAY_LEN; d += 4.0) sl.sendParticles(WhaleParticles.SPARK, true, true, cx0 + ux * d, by, cz0 + uz * d, 1, 0.6, 0.6, 0.6, 0.0);
                 if (rt % 8 == 0) sl.playSound(null, k[0], k[1], k[2], WhaleSounds.IMPACT, SoundSource.HOSTILE, 3.0F, 1.6F);
                 for (ServerPlayer p : ps) {
                     double rx = p.getX() - cx0, rz = p.getZ() - cz0, along = rx * ux + rz * uz, perp = Math.abs(-rx * uz + rz * ux);
@@ -463,7 +473,7 @@ public final class WhaleFinale implements ModInitializer {
                     p.hurtServer(sl, sl.damageSources().magic(), 5.0F); p.setDeltaMovement(p.getDeltaMovement().add(-uz * rayDir * 0.6, 0.45, ux * rayDir * 0.6)); p.hurtMarked = true;
                 }
             }
-            if (rt >= TEL + SWEEP) rayStart = -1;
+            if (rt >= TEL + SWEEP) { rayStart = -1; killRay(); }
         }
         // --- contraction: a felt warning, then a pulse (crouch to ride it out); the peristaltic wave follows
         if (ct >= StomachCycle.T_CONTRACT && ct < StomachCycle.T_DRAIN && age % 2 == 0) {                    // the walls visibly close in: rings of flesh-coloured sparks shrink towards the core, faster as the pulse nears
@@ -855,7 +865,7 @@ public final class WhaleFinale implements ModInitializer {
         if (g == null) { dismantled = true; return; }
         if (!st.built()) { dismantled = true; return; }
         int x = g.minX() + dismantleSlice;
-        if (x > g.maxX()) { AcidSurface.clear(sl); HpBars.clear(sl); force(sl, false); st.clearBuilt(); dismantled = true; save(); return; }
+        if (x > g.maxX()) { AcidSurface.clear(sl); HpBars.clear(sl); killRay(); force(sl, false); st.clearBuilt(); dismantled = true; save(); return; }
         force(sl, true);
         sl.getChunk(x >> 4, g.minZ() >> 4);
         BlockJournal.unrecorded(() -> {

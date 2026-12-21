@@ -108,7 +108,8 @@ public final class EncounterDirector {
             var o = LeviathanClones.original();
             if (o != null && w.tickCount % 20 == 0) w.setHealth(Math.min(w.getMaxHealth(), o.getHealth()));
             ServerPlayer cp = nearestTarget(sl);                              // clones always circle the player (different radius/height/phase each): they were idle before and never reached an attack position
-            if (cp != null && cp.level().equals(sl) && !(state == State.APPROACH || state == State.TELEGRAPH || state == State.ATTACK || state == State.CONSEQUENCE)) {
+            if (LeviathanClones.retiring()) { s.target = w.position(); s.speed = 0.02; }          // dissolving: hold still so the hologram scene can film it
+            else if (cp != null && cp.level().equals(sl) && !(state == State.APPROACH || state == State.TELEGRAPH || state == State.ATTACK || state == State.CONSEQUENCE)) {
                 int ix = Math.max(0, LeviathanClones.indexOf(w)); double ca = w.tickCount * 0.014 + ix * Math.PI;
                 s.target = cp.position().add(Math.cos(ca) * (44 + 12 * ix), 22 + 9 * ix, Math.sin(ca) * (44 + 12 * ix)); s.speed = LeviathanFlight.CRUISE; s.yawStep = 1.4F;
             }

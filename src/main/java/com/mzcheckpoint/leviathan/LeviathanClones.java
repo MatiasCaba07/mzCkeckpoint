@@ -77,7 +77,10 @@ public final class LeviathanClones {
     public static boolean owns(LeviathanEntity e) { return active && clones.contains(e); }
     public static boolean attacksEnabled() { var o = original(); return o != null && !retire && o.stage() == 5 && o.combatState() != EncounterDirector.State.TRANSITION && t >= READY_T; }
     public static void dip() { }   // fog is constant (70%): kept so callers need no change
-    static void retire() { retire = true; retireT = 0; }
+    static int holoStep = 50;
+    static void retire() { retire = true; retireT = 0; holoStep = Math.max(30, 120 / Math.max(1, positions().size())); }
+    /** World positions of every clone / stand-in (for the hologram scene). */
+    static List<Vec3> positions() { List<Vec3> r = new ArrayList<>(); for (LeviathanEntity c : clones) if (!c.isRemoved()) r.add(c.position()); for (Cine c : cines) if (!c.e.isRemoved()) r.add(c.e.position()); return r; }
     static boolean retiring() { return active && retire; }
     /** Position / yaw of the first clone (for the 30% scene), null when there is none. */
     static Vec3 firstClonePos() { for (LeviathanEntity c : clones) if (!c.isRemoved()) return c.position(); return null; }
@@ -110,7 +113,7 @@ public final class LeviathanClones {
             // hologram: each whale flickers and dissolves in turn (HOLO_STEP ticks apart), with scan sparks, instead of all fading together
             java.util.List<LeviathanEntity> all = new ArrayList<>(clones); for (Cine c : cines) all.add(c.e);
             for (int i = 0; i < all.size(); i++) {
-                LeviathanEntity c = all.get(i); int lt = retireT - i * HOLO_STEP;
+                LeviathanEntity c = all.get(i); int lt = retireT - i * holoStep;
                 if (lt < 0) continue;
                 float base = Math.max(0F, 1F - lt / (float) HOLO_LEN);
                 boolean glitch = lt < HOLO_LEN && (lt / 3) % 2 == 0;
@@ -122,7 +125,7 @@ public final class LeviathanClones {
                 if (lt == 0) sl.playSound(null, c.getX(), c.getY(), c.getZ(), WhaleSounds.WING, net.minecraft.sounds.SoundSource.HOSTILE, 10.0F, 1.8F);
             }
             if (retireT == 1) for (ServerPlayer p : sl.players()) if (LifausService.isParticipant(p.getUUID())) WhaleScenes.farSound(p, WhaleSounds.MIST_MOVE, p.getRandom().nextDouble() * Math.PI * 2, 60, 30, 4.0F, 1.0F);
-            if (retireT < Math.max(1, all.size()) * HOLO_STEP + HOLO_LEN) return;
+            if (retireT < Math.max(1, all.size()) * holoStep + HOLO_LEN) return;
             for (LeviathanEntity c : new ArrayList<>(clones)) { LeviathanRide.releaseFrom(c); c.discard(); }
             for (Cine c : new ArrayList<>(cines)) c.e.discard();
             clones.clear(); cines.clear(); unfreeze(); active = false; retire = false; LifausService.setEventFog(EncounterDirector.FOG_ENABLED ? LifausFog.ENCOUNTER_DENSITY : 0.0); return;

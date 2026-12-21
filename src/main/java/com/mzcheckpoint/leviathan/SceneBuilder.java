@@ -259,6 +259,23 @@ public final class SceneBuilder {
         return s;
     }
 
+    /** The clones dissolving as holograms (120 ticks): the camera shows each one in turn from a long way off (clones hold still while they dissolve); with none left, a calm look at the sky. */
+    public static SceneScript holo(double px, double py, double pz, double[][] cl) {
+        SceneScript s = new SceneScript();
+        if (cl.length == 0) {
+            s.add(A(120, v(px, py + 2, pz), v(px, py + 5, pz), v(px + 30, py + 30, pz), v(px - 30, py + 34, pz), 1.4F, 1.3F, 0F, 0F, 0.05F));
+            return s;
+        }
+        int n = Math.min(cl.length, 3), d = 120 / n;
+        for (int i = 0; i < n; i++) {
+            double[] c = cl[i];
+            double ux = c[0] - px, uz = c[2] - pz, ul = Math.max(1.0E-3, Math.hypot(ux, uz)); ux /= ul; uz /= ul;
+            double sx = -uz, sz = ux, dd = (i == n - 1) ? 120 - d * (n - 1) : d;
+            s.add(A((int) dd, v(c[0] - ux * 62 + sx * 18, c[1] + 10, c[2] - uz * 62 + sz * 18), v(c[0] - ux * 52 + sx * 30, c[1] + 6, c[2] - uz * 52 + sz * 30), v(c[0], c[1] + 2, c[2]), v(c[0], c[1] + 2, c[2]), 1.4F, 1.3F, 4F, 0F, 0.05F).flash(0.35F, 0F));
+        }
+        return s;
+    }
+
     /** One valve breaking (64). */
     public static SceneScript valve(double px, double py, double pz, double vx, double vy, double vz) {
         double dx = vx - px, dz = vz - pz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
