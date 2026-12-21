@@ -264,17 +264,17 @@ final class Attacks {
         public double approachDist() { return 20; }
         public double approachHeight() { return 16; }
         public void telegraph(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age, int len) {
-            Steer s = d.s; s.target = d.lock.add(0, 16, 0); s.speed = 0.05; s.yawStep = 1.0F; s.pitchMax = 20F; s.pitchStep = 0.8F; s.clearance = 8.0;
+            Steer s = d.s; s.target = d.lock.add(0, 16, 0); s.speed = 0.09; s.yawStep = 1.0F; s.pitchMax = 20F; s.pitchStep = 0.8F; s.clearance = 8.0;
             d.w.forceMouth(Math.min(1F, age / 30F));
             Vec3 mouth = d.tip().add(0, -3, 0);
             if (age == 1) d.snd(sl, WhaleSounds.ROAR, 9.0F, 0.6F);
             if (age % 2 == 0) d.fx(sl, ParticleTypes.CLOUD, mouth.add(d.dir.x * 6, 2, d.dir.z * 6), 3, 4.0, -0.2);   // inhale
             if (age % 6 == 0) d.ring(sl, groundCentre(d), 3.0 + 9.0 * age / len, 14 + age / 4);                       // pulsing ground ring that closes in on the centre
         }
-        static Vec3 groundCentre(EncounterDirector d) { return new Vec3(d.w.getX(), LeviathanArena.groundY((ServerLevel) d.w.level(), d.w.getX(), d.w.getZ()), d.w.getZ()); }
+        static Vec3 groundCentre(EncounterDirector d) { return new Vec3(d.lock.x, LeviathanArena.groundY((ServerLevel) d.w.level(), d.lock.x, d.lock.z), d.lock.z); }   // the marked point (frozen with the lock), never the whale's drifting position
         public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, WhaleSounds.ROAR, 14.0F, 0.5F); d.fx(sl, ParticleTypes.CLOUD, d.tip(), 30, 3.0, 0.4); }
         public boolean execute(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
-            Steer s = d.s; s.target = d.w.position(); s.speed = 0.01; s.yawStep = 0.2F;
+            Steer s = d.s; s.target = d.lock.add(0, 16, 0); s.speed = 0.02; s.yawStep = 0.2F;
             Vec3 c = groundCentre(d);
             double r = ShockGeom.radius(age, SPEED, MAX);
             int n = 24 + (int) r * 2;
@@ -322,7 +322,7 @@ final class Attacks {
             Steer s = d.s; s.target = d.lock.add(0, 1.0, 0); s.speed = 1.5; s.accel = 0.08; s.yawStep = 2.5F; s.pitchMax = 80F; s.pitchStep = 4.0F; s.clearance = 0.6;
             if ((age & 1) == 0) d.damagePlayers(sl, true, 20.0F, 1.4);
             double gy = LeviathanArena.groundY(sl, pos.x, pos.z);
-            if (age >= 8 && (pos.y - gy < 6.0 || age >= D_PLUNGE.execute - 1) && !landed) { landed = true; impact(d, sl, pos, gy); return true; }
+            if (age >= 8 && (pos.y - gy < 6.0 || age >= D_PLUNGE.execute - 1) && !landed) { landed = true; impact(d, sl, d.lock, LeviathanArena.groundY(sl, d.lock.x, d.lock.z)); return true; }   // the burst is where the ring was marked
             return age >= D_PLUNGE.execute;
         }
         private void impact(EncounterDirector d, ServerLevel sl, Vec3 pos, double gy) {
@@ -366,7 +366,7 @@ final class Attacks {
             double wind = -sign * Math.toRadians(40) * Math.min(1.0, age / (double) (len - 15));       // coils back against the spin
             Steer s = d.s; s.target = d.w.position().add(bearing(base + wind).scale(60)); s.speed = 0.01; s.yawStep = 1.6F; s.clearance = 3.0;
             Vec3 c = new Vec3(d.w.getX(), d.w.getY(), d.w.getZ());
-            if (age % (age > len - 20 ? 3 : 6) == 0) d.ring(sl, c, REACH, 72);
+            if (age % (age > len - 20 ? 3 : 6) == 0) d.ring(sl, c, REACH, 72);   // ring() draws on the ground under its centre
             if (age == len - 20) d.snd(sl, WhaleSounds.WING, 10.0F, 0.4F);
         }
         public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, WhaleSounds.TAIL_WHIP, 12.0F, 1.0F); }

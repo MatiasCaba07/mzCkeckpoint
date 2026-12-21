@@ -337,3 +337,10 @@ Verificado = compila en CI (compile-check) y/o prueba pura/humo en servidor sin 
 - **Arbol pequeno tras la caida**: apareceria tras la copia visual inclinada (`TreeFallVisual`); desactivada (`ENABLED=false`) y purga de cubos fantasma al cargar chunk. Causa exacta sin confirmar; diagnostico en consola (`restos de madera/hojas`).
 - **Audio**: `tools/generar_sonidos_combate.py` (voces, aleteo, cola, impacto, acido, contraccion, 4 temas de batalla) + `WhaleMusic` (por jugador, canal MUSIC). Se quitaron los sonidos del dragon.
 - **Cinematicas**: `SceneStyle.trailer` (gran angular, plano holandes, destello en cortes, avance lento) aplicado a toda escena al enviarla; intro con cortes de seguimiento. Probado puro (SceneStyleSim, SceneFrameSim 6210).
+
+## Ronda 2026-12-20 (reescritura de cinemáticas, clones, vida de válvulas)
+- **Cinemáticas**: `SceneBuilder` reescrito desde cero (15 escenas, cortes de 10–30 ticks, cámara siempre en movimiento, lente ancha, rolls, flashes); duraciones conservadas. `LeviathanIntro.END` 345→370 (intro 330 ticks). Probado solo con simuladores puros (`SceneSim`, `SceneFrameSim`, `SceneStyleSim`); queda 1 fallo heredado de `SceneSim` sin revisar. No visto en el juego.
+- **Clones**: orbitan al jugador (radio 44+12·i, altura 22+9·i) para poder atacar; ya no se retiran antes del ataque al ojo, sino al pasar a la fase 3 (`WhaleFinale`, tras `Step.WOUNDED`).
+- **Estómago**: `HpBars` (text_display sobre válvulas y núcleo, color verde/amarillo/rojo, "(protegido)" si el núcleo no está expuesto); plataformas `FinaleGeometry.stones()` en diagonal (cuerdas entre repisas + radios al núcleo).
+- **Marca vs. ataque**: aullido (centro = punto marcado, antes la posición de la ballena), caída (impacto en el círculo marcado, antes en la posición de la ballena), cola (anillo dibujado sobre el suelo, antes a la altura de la ballena en el aire), embestida/mordisco/pasada (la dirección del carril queda congelada y no se recalcula al empezar el golpe). Sin ver en el juego.
+- Estructuras vanilla bloqueadas cerca del árbol (`StructureKeepOutMixin`, radio 380); `TreeFallVisual` desactivado (+ purga de `mz_treefall`); smoke ajustado.

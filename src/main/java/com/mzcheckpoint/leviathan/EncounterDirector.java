@@ -252,7 +252,7 @@ public final class EncounterDirector {
 
     private void attack(ServerLevel sl, ServerPlayer p) {
         if (age == 1) {
-            Vec3 d = lock.subtract(w.position()); dir = new Vec3(d.x, 0, d.z); dir = dir.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : dir.normalize();
+            if (!isStrike(cur.def().id) || dir.lengthSqr() < 1.0E-4) { Vec3 d = lock.subtract(w.position()); dir = new Vec3(d.x, 0, d.z); dir = dir.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : dir.normalize(); }   // strikes keep the direction the lane showed
             cur.logic().begin(this, sl);
         }
         if (cur.logic().execute(this, sl, p, age)) go(cur.def().consequence > 0 ? State.CONSEQUENCE : State.RECOVERY);
@@ -350,10 +350,9 @@ public final class EncounterDirector {
     }
 
     void ring(ServerLevel sl, Vec3 c, double r, int n) {
-        double gy = LeviathanArena.groundY(sl, c.x, c.z) + 0.3;
         for (int i = 0; i < n; i++) {
-            double a = Math.PI * 2 * i / n;
-            sl.sendParticles(ParticleTypes.END_ROD, c.x + Math.cos(a) * r, gy, c.z + Math.sin(a) * r, 1, 0, 0.1, 0, 0.0);
+            double a = Math.PI * 2 * i / n, x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
+            sl.sendParticles(ParticleTypes.END_ROD, x, LeviathanArena.groundY(sl, x, z) + 0.3, z, 1, 0, 0.1, 0, 0.0);
         }
     }
 
