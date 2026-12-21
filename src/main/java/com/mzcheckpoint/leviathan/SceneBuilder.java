@@ -224,7 +224,7 @@ public final class SceneBuilder {
         double[] o = v(ox, oy, oz);
         SceneScript s = new SceneScript();
         s.add(W(25, add(L(wfx, wfz, 34, 6, 18), ox, oy, oz), add(L(wfx, wfz, 24, 3, 12), ox, oy, oz), o, o, 1.45F, 1.3F, 8F, 0F, 0.5F).fade(1F, 0F));
-        s.add(W(14, add(L(wfx, wfz, 10, 12, 30), ox, oy, oz), add(L(wfx, wfz, 34, 8, 22), ox, oy, oz), o, add(L(wfx, wfz, 6, -4, 0), ox, oy, oz), 1.4F, 1.5F, -10F, 4F, 0.4F));
+        s.add(W(14, add(L(wfx, wfz, 10, 12, 30), ox, oy, oz), add(L(wfx, wfz, 34, 8, 22), ox, oy, oz), o, add(L(wfx, wfz, 6, -4, 0), ox, oy, oz), 1.4F, 1.5F, -10F, 4F, 0.4F).flash(1F, 0F));       // the cut flashes open
         s.add(W(16, add(L(wfx, wfz, 40, 3, -24), ox, oy, oz), add(L(wfx, wfz, 46, 9, -30), ox, oy, oz), add(L(wfx, wfz, 12, -6, 0), ox, oy, oz), add(L(wfx, wfz, 30, -14, 0), ox, oy, oz), 1.5F, 1.35F, 7F, -5F, 0.35F));
         s.add(A(18, v(lx + sx * 22, ly + 1, lz + sz * 22), v(lx + sx * 14, ly + 2, lz + sz * 14), v(lx, ly + 30, lz), v(lx, ly + 18, lz), 1.5F, 1.4F, 10F, 4F, 0.3F));
         s.add(A(18, v(lx - dx * 6, ly + 40, lz - dz * 6), v(lx - dx * 3, ly + 20, lz - dz * 3), v(lx, ly, lz), v(lx, ly, lz), 1.4F, 1.6F, -14F, -6F, 0.3F));

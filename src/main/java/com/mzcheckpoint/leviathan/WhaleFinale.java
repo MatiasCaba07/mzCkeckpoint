@@ -311,7 +311,7 @@ public final class WhaleFinale implements ModInitializer {
         FinaleGeometry g = geo(sl);
         if (age == 1) { if (w != null) {
                 w.forceMouth(1F); snd(sl, w, WhaleSounds.ROAR, 12.0F, 0.55F);
-                final Vec3 m = eyeWorld(w).add(0, -6, 0);
+                final Vec3 m = eyeWorld(w).add(0, -11, 0);          // out through the belly (the cut), below the whale: the player drops out downwards
                 WhaleScenes.play(members(sl, w), pl -> SceneBuilder.swallow(w.getYRot(), w.getX(), w.getY(), w.getZ(), m.x, m.y, m.z), true);
             }
             msgAll(sl, "La Ballena abre las fauces..."); }
@@ -535,7 +535,9 @@ public final class WhaleFinale implements ModInitializer {
         if (age > EXIT_LEN && age < EXPEL_AT) {                                  // regurgitation: 20 s of convulsions before the spit (nobody can be hurt, nothing can be hit)
             if (age % 40 == 0) { FinaleGeometry gr = geo(sl); if (gr != null) { int[] k = gr.core(); sl.playSound(null, k[0], k[1], k[2], WhaleSounds.ROAR_INNER, SoundSource.HOSTILE, 6.0F, 0.5F + (age - EXIT_LEN) / 800.0F); for (ServerPlayer p : insideMembers(sl, gr)) { p.setDeltaMovement(p.getDeltaMovement().add(0, 0.35, 0)); p.hurtMarked = true; sl.sendParticles(ParticleTypes.CRIMSON_SPORE, p.getX(), p.getY() + 1, p.getZ(), 20, 3, 2, 3, 0.02); } } }
             if (age == EXIT_LEN + 1) msgAll(sl, "El estómago convulsiona. La Ballena va a escupirte...");
-            if (age == EXPEL_AT - 100) msgAll(sl, "¡Aguanta! Va a escupirte en 5 segundos.");
+            if (age == EXPEL_AT - 100) msgAll(sl, "¡Aguanta! La pared del estómago cede...");
+            if (age >= EXPEL_AT - 40 && age < EXPEL_AT && age % 3 == 0) for (ServerPlayer p : (gx != null ? insideMembers(sl, gx) : List.<ServerPlayer>of())) {         // the character cuts the stomach wall open before dropping out
+                Vec3 f = p.getLookAngle(); sl.sendParticles(ParticleTypes.SWEEP_ATTACK, p.getX() + f.x * 2.5, p.getEyeY() - 0.3 + f.y * 2.5, p.getZ() + f.z * 2.5, 2, 0.8, 0.6, 0.8, 0.0); sl.sendParticles(ParticleTypes.END_ROD, p.getX() + f.x * 3, p.getEyeY() + f.y * 3, p.getZ() + f.z * 3, 6, 0.6, 0.6, 0.6, 0.05); }
         }
         if (age == EXPEL_AT) expelFromMouth(sl, w);                              // thrown out of the mouth towards a valid spot of the arena (never on top of the tree)
         if (age < EXPEL_AT + EXPEL_LEN) return;
@@ -941,11 +943,13 @@ public final class WhaleFinale implements ModInitializer {
             tp(p, sl, m.x, m.y, m.z);
             Vec3 dv = new Vec3(l.x - m.x, 0, l.z - m.z); double len = Math.max(1.0, dv.length());
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 600, 0, false, false, true));     // thrown out, lands safely
-            p.setDeltaMovement(dv.x / len * 0.9, 0.35, dv.z / len * 0.9); p.hurtMarked = true;
+            p.setDeltaMovement(dv.x / len * 0.5, -0.25, dv.z / len * 0.5); p.hurtMarked = true;
             final Vec3 lf = l;
             WhaleScenes.play(List.of(p), pl -> SceneBuilder.expulsion(w.getYRot(), w.getX(), w.getY(), w.getZ(), m.x, m.y, m.z, lf.x, lf.y, lf.z), true);
         }
         snd(sl, w, WhaleSounds.ROAR, 12.0F, 0.9F);
+        sl.sendParticles(ParticleTypes.SWEEP_ATTACK, m.x, m.y + 4, m.z, 12, 3, 4, 3, 0.0);
+        sl.sendParticles(ParticleTypes.END_ROD, m.x, m.y + 4, m.z, 60, 2, 5, 2, 0.15);
         sl.sendParticles(ParticleTypes.CLOUD, m.x, m.y, m.z, 40, 3, 3, 3, 0.3);
     }
 
