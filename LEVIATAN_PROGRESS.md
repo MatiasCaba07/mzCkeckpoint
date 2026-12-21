@@ -356,3 +356,9 @@ Verificado = compila en CI (compile-check) y/o prueba pura/humo en servidor sin 
 - **QTE del árbol**: sin cámara por ronda. **Caída del árbol**: 7 planos largos a 150–200 bloques. Barrido final de restos (`MapTreeFall.sweepResidue`; el log mostró 282 bloques sobre el tocón).
 - **Clones**: una sola escena continua (`withdraw` ampliada a ~335 ticks), se quitó la cámara separada de `LeviathanClones.camera`. **Intro** ampliada a 411 ticks (eventos del servidor desplazados +48).
 - Sin ver en el juego. Pendiente: alargar reveal/ojo/herida (atadas a temporizadores del servidor), distancia de render durante escenas (no se tocó: recarga chunks).
+
+## Ronda 2026-12-21 — audio rehecho
+- `tools/generar_sonidos_epico.py` regenera TODOS los sonidos de la ballena (mismos nombres y duraciones) y las 4 músicas (síntesis propia, sin material protegido).
+- Voces: fundamental muy grave (40–120 Hz) + armónicos con formantes móviles, gruñido, saturación y reverb de sala enorme (antes sonaba agudo/infantil).
+- Música: Re menor, taiko, cuerdas graves, metales, coro, melodía de cuerno, risers y golpes de conjunto, estéreo, bucle sin cortes. Duraciones nuevas: battle_1 38,4 s, battle_2 31,0 s, final 27,4 s, inside 30 s (ticks actualizados en `WhaleMusic`).
+- No escuchado por mí: solo se verificó duración/generación. El gusto se juzga en el juego.

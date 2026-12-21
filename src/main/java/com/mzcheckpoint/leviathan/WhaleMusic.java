@@ -47,15 +47,15 @@ final class WhaleMusic {
         java.util.List<ServerPlayer> near = new java.util.ArrayList<>();
         for (ServerPlayer p : sl.players()) if (p.isAlive() && !p.isSpectator() && p.distanceToSqr(w) < 170.0 * 170.0) near.add(p);
         for (ServerPlayer p : near) switch (w.stage()) {
-            case 4 -> play(sl, p, "m1", WhaleSounds.MUSIC_1, 1200);
-            case 5 -> play(sl, p, "m2", WhaleSounds.MUSIC_2, 990);
-            default -> play(sl, p, "mf", WhaleSounds.MUSIC_FINAL, 870);
+            case 4 -> play(sl, p, "m1", WhaleSounds.MUSIC_1, 768);
+            case 5 -> play(sl, p, "m2", WhaleSounds.MUSIC_2, 619);
+            default -> play(sl, p, "mf", WhaleSounds.MUSIC_FINAL, 549);
         }
         release(sl, near);
     }
 
     static void inside(ServerLevel sl, java.util.Collection<ServerPlayer> ps) {
-        for (ServerPlayer p : ps) play(sl, p, "mi", WhaleSounds.MUSIC_INSIDE, 1600);
+        for (ServerPlayer p : ps) play(sl, p, "mi", WhaleSounds.MUSIC_INSIDE, 600);
         release(sl, ps);
     }
 }
