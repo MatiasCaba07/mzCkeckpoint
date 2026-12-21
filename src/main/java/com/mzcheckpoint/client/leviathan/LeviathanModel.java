@@ -76,6 +76,10 @@ public final class LeviathanModel extends EntityModel<LeviathanRenderer.State> {
         rot("tail_1", Mth.sin(swim) * 0.04F, Mth.sin(swim * 0.5F) * 0.03F, 0);
         rot("tail_2", Mth.sin(swim - 0.7F) * 0.07F, Mth.sin(swim * 0.5F - 0.6F) * 0.05F, 0);
         rot("tail_3", Mth.sin(swim - 1.4F) * 0.10F, Mth.sin(swim * 0.5F - 1.2F) * 0.06F, 0);
+        // turning like a dragon, not like a stick: the head leads into the turn, the torso follows a little and the tail chain whips the other way (increasing lag along the spine)
+        float tf = Mth.clamp(s.bank / 28F, -1F, 1F);
+        rot("head", 0, 0.38F * tf, 0); rot("torso", 0, 0.12F * tf, 0.05F * tf);
+        rot("tail_1", 0, -0.18F * tf, 0); rot("tail_2", 0, -0.28F * tf, 0); rot("tail_3", 0, -0.38F * tf, 0);
         // attack pose (all signs in the y-down model frame: +xRot on a part that points forward drops it, on the tail raises it)
         float wA = 0F, eA = 0F;                                                            // wind-up 0..1 and execution 0..1, smoothed
         if (s.animId != 0) { float u = Mth.clamp(s.animT, 0F, 1F), v = Mth.clamp(s.animT - 1F, 0F, 1F); wA = u * u * (3F - 2F * u); eA = v * v * (3F - 2F * v); if (s.animT < 1F) eA = 0F; if (s.animT >= 1F) wA = 1F - eA * 0.0F; }
