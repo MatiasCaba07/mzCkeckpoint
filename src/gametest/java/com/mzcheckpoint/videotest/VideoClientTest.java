@@ -37,6 +37,18 @@ public final class VideoClientTest implements FabricClientGameTest {
             context.runOnClient(mc -> mc.getConnection().sendCommand("zerovideo"));
             context.waitFor(mc -> report(mc) != null, 1200);
             context.takeScreenshot("despues");
+            context.waitTicks(100);
+            context.runOnClient(mc -> mc.getConnection().sendCommand("zerovideo repetir"));
+            context.waitTicks(100);
+            context.runOnClient(mc -> mc.getConnection().sendCommand("zerovideo rapido"));
+            context.waitFor(mc -> reports(mc) == 2, 1200);
+            context.waitTicks(80);
+            context.runOnClient(mc -> {
+                try (Stream<Path> files = Files.walk(mc.gameDirectory.toPath().resolve("zerovideo"))) {
+                    for (Path f : files.filter(x -> x.endsWith("informe.txt")).sorted().toList())
+                        for (String line : Files.readAllLines(f)) System.out.println("[informe] " + line);
+                } catch (IOException e) { throw new AssertionError(e); }
+            });
             context.runOnClient(mc -> {
                 Path dir = report(mc).getParent();
                 try {
@@ -56,6 +68,12 @@ public final class VideoClientTest implements FabricClientGameTest {
             f.setAccessible(true);
             return f.getBoolean(null);
         } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+    }
+
+    private static long reports(Minecraft mc) {
+        try (Stream<Path> files = Files.walk(mc.gameDirectory.toPath().resolve("zerovideo"))) {
+            return files.filter(f -> f.endsWith("informe.txt")).count();
+        } catch (IOException e) { return 0; }
     }
 
     private static Path report(Minecraft mc) {
