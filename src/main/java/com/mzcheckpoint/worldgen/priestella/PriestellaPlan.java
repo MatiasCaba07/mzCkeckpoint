@@ -1,7 +1,11 @@
 package com.mzcheckpoint.worldgen.priestella;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Modelo geometrico puro de Priestella (sin clases de Minecraft). Ver docs/priestella/diseno.md, secciones 5 y 16.
@@ -78,12 +82,14 @@ public final class PriestellaPlan {
     /** Muelle junto a cada canal, calle entre filas y junto a las vias radiales; callejon cada ALLEY_EVERY parcelas. */
     public static final int QUAY = 5, STREET = 5, ALLEY = 4, ALLEY_EVERY = 8;
     public static final int MIN_FRONT = 5, MAX_FRONT = 11;
+    /** Parte de las parcelas de cada anillo y distrito que no lleva casa: plazas, parques, patios y emblematicos. */
+    public static final double RESERVED = 0.40;
 
     /**
      * Parcela en forma de sector de corona: radios [r0, r1) y angulos [a0, a1) en radianes (0 = este, PI/2 = sur).
      * El frente se mide sobre el radio medio.
      */
-    public record Parcel(Zone zone, int district, int row, int index, double r0, double r1, double a0, double a1) {
+    public record Parcel(Zone zone, int district, int row, int index, double r0, double r1, double a0, double a1, boolean reserved) {
         public double depth() { return r1 - r0; }
         public double front() { return (a1 - a0) * (r0 + r1) / 2; }
         public boolean contains(int x, int z) {
@@ -115,6 +121,35 @@ public final class PriestellaPlan {
                 }
             }
         }
+        return reserve(out);
+    }
+
+    /** Reserva manzanas enteras (tramos de ALLEY_EVERY parcelas de una fila), elegidas por hash, hasta llegar a RESERVED. */
+    private static List<Parcel> reserve(List<Parcel> all) {
+        Map<String, List<Integer>> blocks = new LinkedHashMap<>();
+        Map<String, Integer> totals = new HashMap<>(), taken = new HashMap<>();
+        for (int i = 0; i < all.size(); i++) {
+            Parcel p = all.get(i);
+            String sector = p.zone() + ":" + p.district();
+            blocks.computeIfAbsent(sector + ":" + p.row() + ":" + p.index() / ALLEY_EVERY, k -> new ArrayList<>()).add(i);
+            totals.merge(sector, 1, Integer::sum);
+        }
+        List<List<Integer>> order = new ArrayList<>(blocks.values());
+        order.sort(Comparator.comparingInt((List<Integer> b) -> {
+            Parcel p = all.get(b.get(0));
+            return hash(p.zone().ordinal(), p.district(), p.row(), p.index() / ALLEY_EVERY);
+        }));
+        List<Parcel> out = new ArrayList<>(all);
+        for (List<Integer> block : order) {
+            Parcel first = all.get(block.get(0));
+            String sector = first.zone() + ":" + first.district();
+            if (taken.getOrDefault(sector, 0) >= RESERVED * totals.get(sector)) continue;
+            taken.merge(sector, block.size(), Integer::sum);
+            for (int i : block) {
+                Parcel p = all.get(i);
+                out.set(i, new Parcel(p.zone(), p.district(), p.row(), p.index(), p.r0(), p.r1(), p.a0(), p.a1(), true));
+            }
+        }
         return out;
     }
 
@@ -124,13 +159,13 @@ public final class PriestellaPlan {
         while (length - at > MAX_FRONT + MIN_FRONT) {
             if (i > 0 && i % ALLEY_EVERY == 0 && length - at - ALLEY > MAX_FRONT + MIN_FRONT) at += ALLEY;
             double front = MIN_FRONT + Math.floorMod(hash(ring.ordinal(), district, row, i), MAX_FRONT - MIN_FRONT + 1);
-            out.add(new Parcel(ring, district, row, i++, r0, r1, start + at / mid, start + (at + front) / mid));
+            out.add(new Parcel(ring, district, row, i++, r0, r1, start + at / mid, start + (at + front) / mid, false));
             at += front;
         }
         double rest = length - at;   // queda en (MIN_FRONT, MAX_FRONT + MIN_FRONT]
         int last = rest <= MAX_FRONT ? 1 : 2;
         for (int k = 0; k < last; k++)
-            out.add(new Parcel(ring, district, row, i++, r0, r1, start + (at + k * rest / last) / mid, start + (at + (k + 1) * rest / last) / mid));
+            out.add(new Parcel(ring, district, row, i++, r0, r1, start + (at + k * rest / last) / mid, start + (at + (k + 1) * rest / last) / mid, false));
     }
 
     private static int hash(int a, int b, int c, int d) {

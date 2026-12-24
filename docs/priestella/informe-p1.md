@@ -28,3 +28,6 @@
    El modelo aún no descuenta plazas, parques, emblemáticos ni patios. Opciones: (a) reservar cerca de un 40 % para ellos; (b) fachadas más anchas que 11; (c) aceptar más edificios, con más trabajo de interiores y peso. Hay que decidirlo antes de P4.
 2. La sección 16 dice que el agua radial coincide con el canal del borde **interior**, pero su tabla da la del borde **exterior**. Se siguió la tabla.
 3. Las filas de la franja y las 4 esclusas salen del modelo; el mecanismo de esclusas sigue sin elegir (P5).
+
+## Ajuste aceptado (24/12/2026)
+La duda 1 se resolvió reservando ~40 % de las parcelas de cada anillo (manzanas enteras, `Parcel.reserved`) para plazas, parques, patios y emblemáticos. Quedan **6.351 casas en los anillos** (794 · 1.389 · 1.964 · 2.204); con las ~110 del centro, unas 6.460. Qué va en cada reserva se decide en P4.

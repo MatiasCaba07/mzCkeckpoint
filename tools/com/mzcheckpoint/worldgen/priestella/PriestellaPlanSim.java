@@ -84,10 +84,18 @@ public final class PriestellaPlanSim {
             prev = p;
         }
 
+        // ~40 % reservado en cada anillo; con las ~110 del centro, dentro de 5.500-7.000
         StringBuilder count = new StringBuilder();
-        for (Zone zone : Zone.values()) if (zone.ring())
-            count.append(zone).append('=').append(parcels.stream().filter(p -> p.zone() == zone).count()).append(' ');
-        System.out.println("parcelas " + parcels.size() + " (" + count.toString().trim() + ")");
+        for (Zone zone : Zone.values()) if (zone.ring()) {
+            long all = parcels.stream().filter(p -> p.zone() == zone).count();
+            long built = parcels.stream().filter(p -> p.zone() == zone && !p.reserved()).count();
+            double share = 1 - built / (double) all;
+            check(share >= 0.39 && share <= 0.43, "reserva " + zone + " " + share);
+            count.append(zone).append('=').append(built).append(' ');
+        }
+        long built = parcels.stream().filter(p -> !p.reserved()).count();
+        check(built + 110 >= 5500 && built + 110 <= 7000, "edificios " + built);
+        System.out.println("parcelas " + parcels.size() + ", con casa " + built + " (" + count.toString().trim() + ")");
         System.out.println("PriestellaPlanSim: " + ok + " ok, " + fail + " fallos");
         if (fail > 0) System.exit(1);
     }
