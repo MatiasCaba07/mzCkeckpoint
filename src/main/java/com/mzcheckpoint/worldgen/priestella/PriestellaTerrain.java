@@ -1,0 +1,79 @@
+package com.mzcheckpoint.worldgen.priestella;
+
+import com.mzcheckpoint.worldgen.priestella.PriestellaPlan.Surface;
+import com.mzcheckpoint.worldgen.priestella.PriestellaPlan.Zone;
+
+/**
+ * Terreno analitico del prototipo (sin clases de Minecraft): cuenca, terrazas, cauces y lago, columna por columna.
+ * Cada columna depende solo de sus coordenadas y de la altura natural de esa misma columna, asi que no hay costuras entre chunks.
+ * Fuera de la franja: un dique de DIKE columnas que contiene el agua y una rampa hasta el terreno natural.
+ */
+public final class PriestellaTerrain {
+    private PriestellaTerrain() {}
+
+    public static final int NONE = PriestellaPlan.NONE;
+    /** Profundidad de canales y cauces, y fondo del lago (el diseno no los fija). */
+    public static final int CANAL_DEPTH = 3, LAKE_BED = 52;
+    /** Por encima de esta cota toda columna de la franja y del dique queda maciza. */
+    public static final int BASE = 40;
+    public static final int DIKE = 4, REACH = 48;
+    /** Primer bloque de aire sobre el mar vainilla (nivel del mar 63). */
+    public static final int DIKE_TOP = 63;
+
+    public enum Kind { CIUDAD, DIQUE, RAMPA, NATURAL }
+    public enum Cover { TERRAZA, PASEO, FONDO, MURALLA, LECHO, DIQUE, PASTO, NINGUNA }
+
+    /** top: ultimo bloque solido. water: bloque de agua mas alto, o NONE. */
+    public record Column(Kind kind, int top, int water, Cover cover) {}
+
+    private static final int MIN_X = -64, MAX_X = 63, MIN_Z = 0, MAX_Z = PriestellaPlan.BRIDGE_END - 1;
+    private static final Column UNTOUCHED = new Column(Kind.NATURAL, NONE, NONE, Cover.NINGUNA);
+
+    /** Distancia a la franja (0 dentro). */
+    public static double distance(int x, int z) {
+        return Math.hypot(Math.max(0, Math.max(MIN_X - x, x - MAX_X)), Math.max(0, Math.max(MIN_Z - z, z - MAX_Z)));
+    }
+
+    /** natural: altura del suelo natural de la columna; solo cuenta fuera de la franja. */
+    public static Column column(int x, int z, int natural) {
+        double d = distance(x, z);
+        if (d == 0) return city(x, z);
+        if (d > REACH) return UNTOUCHED;
+        Column edge = city(Math.max(MIN_X, Math.min(MAX_X, x)), Math.max(MIN_Z, Math.min(MAX_Z, z)));
+        int dike = Math.max(DIKE_TOP, edge.top());
+        if (d <= DIKE) return new Column(Kind.DIQUE, dike, NONE, Cover.DIQUE);
+        double t = (d - DIKE) / (REACH - DIKE);
+        t = t * t * (3 - 2 * t);
+        return new Column(Kind.RAMPA, (int) Math.round(dike + (natural - dike) * t), NONE, Cover.PASTO);
+    }
+
+    private static Column city(int x, int z) {
+        Zone zone = PriestellaPlan.zoneAt(x, z);
+        double axis = PriestellaPlan.axisDistance(x, z);
+        Surface surface = PriestellaPlan.surfaceAt(x, z);
+        return switch (surface) {
+            case SUELO -> solid(zone.floor, Cover.TERRAZA);
+            case CANAL_ANULAR -> water(zone.water);
+            case CAUCE_RADIAL -> radial(zone, x, z);
+            // en el cruce con un canal anular el paseo se corta para que la barca pueda seguir el canal
+            case PASEO_CENTRAL -> zone.canal() ? water(zone.water) : solid(zone.water + 1, Cover.PASEO);
+            case MURALLA -> {
+                int level = Zone.ANILLO_4.water;   // la puerta: la via radial atraviesa la muralla
+                yield axis < PriestellaPlan.WALK_HALF ? solid(level + 1, Cover.PASEO) : axis < PriestellaPlan.RADIAL_HALF ? water(level) : solid(Zone.ANILLO_4.floor, Cover.MURALLA);
+            }
+            // el puente es una construccion de una etapa posterior: debajo solo hay lago
+            case PUENTE, LAGO -> new Column(Kind.CIUDAD, LAKE_BED, PriestellaPlan.LAKE_Y, Cover.LECHO);
+            case EXTERIOR -> UNTOUCHED;
+        };
+    }
+
+    /** Las vias radiales no cascadean todavia: un tabique de un bloque al inicio de cada anillo separa los dos niveles (ahi va la esclusa, P5). */
+    private static Column radial(Zone zone, int x, int z) {
+        if (zone.ring() && PriestellaPlan.radius(x, z) < zone.r0 + 1) return solid(zone.water, Cover.FONDO);
+        return water(zone.water);
+    }
+
+    private static Column solid(int top, Cover cover) { return new Column(Kind.CIUDAD, top, NONE, cover); }
+
+    private static Column water(int level) { return new Column(Kind.CIUDAD, level - CANAL_DEPTH, level, Cover.FONDO); }
+}
