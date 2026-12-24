@@ -30,3 +30,20 @@ jobs:
             build/run/clientGameTest/zerovideo
             build/run/clientGameTest/screenshots
             build/run/clientGameTest/logs/latest.log
+      - name: Devolver fotogramas por el registro
+        if: always()
+        run: |
+          pip install -q pillow
+          cd build/run/clientGameTest/zerovideo/*/
+          ffmpeg -loglevel error -y -framerate 24 -i f%03d.png -c:v libx264 -crf 24 -pix_fmt yuv420p /tmp/prototipo.mp4 || (sudo apt-get install -y -qq ffmpeg >/dev/null && ffmpeg -loglevel error -y -framerate 24 -i f%03d.png -c:v libx264 -crf 24 -pix_fmt yuv420p /tmp/prototipo.mp4)
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          idx=[0,4,9,13,18,22,27,31,35,39,43,47]
+          sheet=Image.new('RGB',(427*3,240*4))
+          for k,i in enumerate(idx):
+              im=Image.open(f'f{i:03d}.png').convert('RGB').resize((427,240),Image.LANCZOS)
+              ImageDraw.Draw(im).text((6,6),str(i),fill=(255,255,0))
+              sheet.paste(im,((k%3)*427,(k//3)*240))
+          sheet.save('/tmp/hoja.jpg',quality=85)
+          PY
+          for f in hoja.jpg prototipo.mp4; do echo "B64BEGIN $f"; base64 -w 200 /tmp/$f | sed 's/^/B64 /'; echo "B64END $f"; done
