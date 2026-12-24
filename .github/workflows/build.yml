@@ -2,7 +2,7 @@ name: build
 
 on:
   push:
-    branches: [ main, 'feature/**' ]
+    branches: [ main, 'feature/**', priestella ]
   pull_request:
   workflow_dispatch:
 
