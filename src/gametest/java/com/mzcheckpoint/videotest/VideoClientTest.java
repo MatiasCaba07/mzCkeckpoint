@@ -21,9 +21,11 @@ public final class VideoClientTest implements FabricClientGameTest {
         try (TestSingleplayerContext game = context.worldBuilder().create()) {
             game.getClientWorld().waitForChunksRender();
             game.getServer().runOnServer(server -> {
-                Field building = GardenService.class.getDeclaredField("building");
-                building.setAccessible(true);
-                building.setBoolean(null, true);
+                try {
+                    Field building = GardenService.class.getDeclaredField("building");
+                    building.setAccessible(true);
+                    building.setBoolean(null, true);
+                } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
             });
             context.waitFor(mc -> gardenFlag("built"), 1200);
             game.getServer().runCommand("time set 6000");
@@ -37,11 +39,13 @@ public final class VideoClientTest implements FabricClientGameTest {
             context.takeScreenshot("despues");
             context.runOnClient(mc -> {
                 Path dir = report(mc).getParent();
-                System.out.println("[videotest] " + Files.readString(report(mc)));
+                try {
+                    System.out.println("[videotest] " + Files.readString(report(mc)));
+                } catch (IOException e) { throw new AssertionError(e); }
                 try (Stream<Path> files = Files.list(dir)) {
                     long png = files.filter(f -> f.toString().endsWith(".png")).count();
                     if (png != 48) throw new AssertionError("fotogramas: " + png);
-                }
+                } catch (IOException e) { throw new AssertionError(e); }
             });
         }
     }
