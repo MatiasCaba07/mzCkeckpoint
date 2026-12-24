@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "mzcheckpoint-videotest",
+  "version": "1.0.0",
+  "environment": "*",
+  "entrypoints": { "fabric-client-gametest": [ "com.mzcheckpoint.videotest.VideoClientTest" ] }
+}

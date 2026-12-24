@@ -1,0 +1,32 @@
+name: videotest
+
+# Solo rama de pruebas: cliente real (pantalla virtual, render por software). Maximo 6 minutos.
+on:
+  push:
+    branches: [ 'test/video-jardin-cliente' ]
+
+permissions:
+  contents: read
+
+jobs:
+  cliente:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x ./gradlew
+      - name: Cliente de Minecraft
+        run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: video
+          path: |
+            build/run/clientGameTest/zerovideo
+            build/run/clientGameTest/screenshots
+            build/run/clientGameTest/logs/latest.log

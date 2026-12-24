@@ -26,3 +26,14 @@ java {
 
 // El mapa exportado (cientos de MB) no se duplica en el jar de fuentes.
 tasks.named('sourcesJar') { exclude 'rezero_map/**' }
+
+// SOLO rama de pruebas: cliente real de Minecraft para verificar el prototipo de video.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'mzcheckpoint-videotest'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = false
+    }
+}
