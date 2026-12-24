@@ -12,9 +12,9 @@ import java.util.UUID;
 public final class TreeGhostPlan {
     private TreeGhostPlan() {}
 
-    public static final int CELL = 6;
+    public static final int CELL = 4;
     /** Minimum blocks of the tree inside a cube for it to be drawn (6 of 216: also keeps thin branches). */
-    public static final int MIN_BLOCKS = 6;
+    public static final int MIN_BLOCKS = 4;
 
     /** What the plan needs from the tree: wood/leaf per block. */
     public interface Tree { boolean wood(int x, int y, int z); boolean leaf(int x, int y, int z); }

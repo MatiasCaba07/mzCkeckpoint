@@ -19,8 +19,8 @@ public final class TreeFallVisual {
     private TreeFallVisual() {}
     static final String TAG = "mz_treefall";
     /** OFF: the tilting copy left a standing "small tree" in the centre after the fall (reported by the user, cause not found yet). Only the real layer-by-layer collapse runs until it is diagnosed. */
-    static final boolean ENABLED = false;
-    static final int SPAWN_PER_TICK = 250, TILT_DELAY = 24, TILT_LEN = 240, STEP = 10, CMD_PER_TICK = 500;
+    static final boolean ENABLED = true;
+    static final int SPAWN_PER_TICK = 250, TILT_DELAY = 24, TILT_LEN = 260, STEP = 12, CMD_PER_TICK = 900;
 
     private enum Phase { IDLE, SPAWN, TILT, REST }
     private static Phase phase = Phase.IDLE;
@@ -36,6 +36,11 @@ public final class TreeFallVisual {
     }
 
     public static boolean active() { return phase != Phase.IDLE; }
+    /** The ghost exists and is still being spawned (the real tree stays until it is complete). */
+    public static boolean tilting() { return phase == Phase.SPAWN || phase == Phase.TILT; }
+    public static boolean spawning() { return phase == Phase.SPAWN; }
+    /** 1 = upright, 0 = landed (drives the whale's health and the real collapse while the ghost tilts). */
+    public static double uprightFraction() { return phase == Phase.SPAWN ? 1.0 : phase == Phase.TILT ? Math.max(0.0, 1.0 - Math.max(0, tick - TILT_DELAY) / (double) TILT_LEN) : 0.0; }
 
     private static void run(MinecraftServer s, String cmd) {
         try { s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), cmd); } catch (Throwable t) { System.out.println("[mzcheckpoint] arbol visual: " + t); }

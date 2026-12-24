@@ -230,7 +230,7 @@ public final class EncounterDirector {
     }
 
     private void approach(ServerPlayer p) {
-        Vec3 st = p.position().subtract(dir.scale(cur.logic().approachDist())).add(0, cur.logic().approachHeight() + (orig2() ? 23 : 0), 0);
+        Vec3 st = p.position().subtract(dir.scale(cur.logic().approachDist())).add(0, cur.logic().approachHeight() + (orig2() && !Attacks.TAIL.equals(cur.def().id) ? 23 : 0), 0);
         s.target = st;
         if (w.position().distanceTo(st) < 14.0 || age > cur.def().approachMax) go(State.TELEGRAPH);
     }

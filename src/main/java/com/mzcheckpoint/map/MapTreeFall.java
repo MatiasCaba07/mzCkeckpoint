@@ -35,7 +35,7 @@ import net.minecraft.world.level.storage.LevelResource;
 public final class MapTreeFall implements ModInitializer {
     static final int LAYER_TICKS = 2, SAVE_EVERY = 8;
     private static int nextY = Integer.MIN_VALUE;           // next layer to clear (descending); MIN_VALUE = idle
-    private static boolean resumeChecked;
+    private static boolean resumeChecked, pendingReplica;
     private static int restoreY = Integer.MIN_VALUE;       // /zerowhale reset: next layer to rebuild (ascending); MIN_VALUE = idle
     private static Path file;
 
@@ -63,10 +63,12 @@ public final class MapTreeFall implements ModInitializer {
     }
 
     /** 1.0 = crown still intact, 0.0 = fall finished (for the whale health drain); 1.0 when idle. */
-    public static double remainingFraction() { return nextY == Integer.MIN_VALUE ? 1.0 : Math.max(0.0, Math.min(1.0, (nextY - MapTree.STUMP_TOP_Y) / (double) (MapTree.Y1 - MapTree.STUMP_TOP_Y))); }
+    public static double remainingFraction() { if (TreeFallVisual.active()) return TreeFallVisual.uprightFraction(); return nextY == Integer.MIN_VALUE ? 1.0 : Math.max(0.0, Math.min(1.0, (nextY - MapTree.STUMP_TOP_Y) / (double) (MapTree.Y1 - MapTree.STUMP_TOP_Y))); }
     /** True when the manifest of the tree's blocks is present and valid (otherwise the fall refuses to start). */
     public static boolean available() { return TreeManifest.get() != null; }
     public static boolean isFalling() { return nextY != Integer.MIN_VALUE; }
+    /** True while the tilting copy is still in the air (the whale must not die before it lands). */
+    public static boolean treeInAir() { return TreeFallVisual.tilting(); }
     public static boolean isRestoring() { return restoreY != Integer.MIN_VALUE; }
 
     /**
@@ -129,7 +131,15 @@ public final class MapTreeFall implements ModInitializer {
                 System.out.println("[mzcheckpoint] Gran Arbol: se reanuda la caida desde la capa " + nextY);
             }
         }
-        if (nextY == Integer.MIN_VALUE || s.getTickCount() % LAYER_TICKS != 0) return;
+        if (pendingReplica && !TreeFallVisual.tilting()) { pendingReplica = false; FinaleReplica.start(s); }
+        if (nextY == Integer.MIN_VALUE) return;
+        if (TreeFallVisual.spawning()) return;                       // the tilting copy is being built over the real tree: the real blocks go once it is complete
+        boolean ghost = TreeFallVisual.active();
+        if (!ghost && s.getTickCount() % LAYER_TICKS != 0) return;
+        for (int rep = ghost ? 10 : 1; rep > 0 && nextY != Integer.MIN_VALUE; rep--) layerStep(s);
+    }
+
+    private static void layerStep(MinecraftServer s) {
         ServerLevel lv = s.overworld();
         int y = nextY;
         TreeManifest man = TreeManifest.get();
@@ -143,7 +153,7 @@ public final class MapTreeFall implements ModInitializer {
             sweepResidue(lv);                             // log of the user's game: 282 tree blocks stayed standing over the stump (the 'small tree'): the manifest pass missed them
             logResidue(lv);                               // diagnostic: anything of the tree still standing above the stump (a "small tree" left behind would show here)
             System.out.println("[mzcheckpoint] Gran Arbol: caida completa=" + LifausService.completeFall());
-            FinaleReplica.start(lv.getServer());          // felled tree (manifest rotated) + block whale corpse, built in slices and recorded for reset
+            pendingReplica = true;                         // felled tree + corpse are built once the tilting copy has landed (tick)
         } else {
             nextY = y - 1;
             if (y % SAVE_EVERY == 0) save();

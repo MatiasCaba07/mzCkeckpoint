@@ -362,3 +362,10 @@ Verificado = compila en CI (compile-check) y/o prueba pura/humo en servidor sin 
 - Voces: fundamental muy grave (40–120 Hz) + armónicos con formantes móviles, gruñido, saturación y reverb de sala enorme (antes sonaba agudo/infantil).
 - Música: Re menor, taiko, cuerdas graves, metales, coro, melodía de cuerno, risers y golpes de conjunto, estéreo, bucle sin cortes. Duraciones nuevas: battle_1 38,4 s, battle_2 31,0 s, final 27,4 s, inside 30 s (ticks actualizados en `WhaleMusic`).
 - No escuchado por mí: solo se verificó duración/generación. El gusto se juzga en el juego.
+
+## Ronda 2026-12-22/23
+- Cola: en fase 5 flotaba +23 sobre el jugador (órbita alta); ahora la cola se acerca a 3 bloques sobre el jugador.
+- Ácido: flota como agua (empuje, arrastre, salpicaduras); sigue quemando bajo la superficie. Sin probar en el juego.
+- Salida del estómago: hay que cortar la pared (zona brillante, 14 golpes); respaldo a los 75 s para no atrapar a nadie.
+- Árbol: vuelve la copia que se inclina (cubos de 4, `TreeFallVisual.ENABLED=true`); los bloques reales se quitan rápido al estar completa; la réplica del árbol caído se construye al aterrizar; la ballena baja al punto de caída y muere al impacto.
+- Cámaras tras salir (`treeIntro`): a 100+ bloques del eje.

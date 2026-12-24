@@ -322,11 +322,11 @@ public final class SceneBuilder {
         double sx = -dz, sz = dx, midY = (ty + topY) / 2;
         SceneScript s = new SceneScript();
         s.add(A(15, v(mx + sx * 130, ty + 3, mz + sz * 130), v(mx + sx * 115, ty + 6, mz + sz * 115), v(mx, midY, mz), v(mx, midY + 10, mz), 1.45F, 1.4F, 8F, 3F, 0.06F).fade(1F, 0.2F));                     // far, low: the tree and the whale on one skyline
-        s.add(A(15, v(tx + sx * 60, ty + 2, tz + sz * 60), v(tx + sx * 54, ty + 40, tz + sz * 54), v(tx, ty + 20, tz), v(tx, topY - 40, tz), 1.5F, 1.6F, -10F, 6F, 0.1F).fade(0.2F, 0F));           // crane up the trunk
+        s.add(A(15, v(tx + sx * 120, ty + 4, tz + sz * 120), v(tx + sx * 112, ty + 45, tz + sz * 112), v(tx, ty + 20, tz), v(tx, topY - 40, tz), 1.5F, 1.6F, -10F, 6F, 0.1F).fade(0.2F, 0F));           // crane up the trunk
         s.add(A(15, v(wx - dx * 60 + sx * 50, wy + 4, wz - dz * 60 + sz * 50), v(wx - dx * 40 + sx * 44, wy + 8, wz - dz * 40 + sz * 44), v(wx, wy + 8, wz), v(wx, wy + 8, wz), 1.45F, 1.3F, 12F, 6F, 0.12F));  // the whale circling
-        s.add(A(25, v(tx + sx * 50, ty + 2, tz + sz * 50), v(tx + sx * 30, ty + 3, tz + sz * 30), v(tx, midY, tz), v(tx, topY - 20, tz), 1.5F, 1.25F, -9F, 0F, 0.1F));
-        s.add(A(35, v(tx + sx * 16, ty + 5, tz + sz * 16), v(tx + sx * 13, ty + 16, tz + sz * 13), v(tx, ty + 3, tz), v(tx, ty + 14, tz), 1.45F, 1.2F, 7F, -3F, 0.07F));
-        s.add(A(35, v(tx - sx * 22, ty + 1.5, tz - sz * 22), v(tx - sx * 18, ty + 3, tz - sz * 18), v(tx, ty + 2, tz), v(tx, ty + 2, tz), 1.5F, 1.1F, -8F, 2F, 0.08F));
+        s.add(A(25, v(tx + sx * 135, ty + 4, tz + sz * 135), v(tx + sx * 110, ty + 5, tz + sz * 110), v(tx, midY, tz), v(tx, topY - 20, tz), 1.5F, 1.25F, -9F, 0F, 0.1F));
+        s.add(A(35, v(tx + sx * 105, ty + 6, tz + sz * 105), v(tx + sx * 100, ty + 14, tz + sz * 100), v(tx, ty + 10, tz), v(tx, ty + 30, tz), 1.45F, 1.2F, 7F, -3F, 0.07F));
+        s.add(A(35, v(tx - sx * 115, ty + 3, tz - sz * 115), v(tx - sx * 105, ty + 5, tz - sz * 105), v(tx, ty + 8, tz), v(tx, ty + 8, tz), 1.5F, 1.1F, -8F, 2F, 0.08F));
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }

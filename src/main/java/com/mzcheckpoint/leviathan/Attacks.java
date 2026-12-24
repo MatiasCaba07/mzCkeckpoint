@@ -378,7 +378,7 @@ final class Attacks {
         static final double REACH = 36, NEAR = 8, RADIUS = 6.0, CLEAR = 0.9;
         private double base; private int sign = 1;
         public double approachDist() { return 28; }
-        public double approachHeight() { return 4; }
+        public double approachHeight() { return 3 - 23 * 0; }      // the director does not add the stage-5 high-orbit offset for the tail (see EncounterDirector.approach)
         private static Vec3 bearing(double a) { return new Vec3(Math.cos(a), 0, Math.sin(a)); }
         public void telegraph(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age, int len) {
             if (age == 1) {

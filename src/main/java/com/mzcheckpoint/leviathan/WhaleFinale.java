@@ -209,7 +209,9 @@ public final class WhaleFinale implements ModInitializer {
                 Vec3 off = eyeWorld(w).subtract(w.position()); Vec3 t = p.position().subtract(off.x, 0, off.z).add(0, 5, 0);
                 double dd = w.position().distanceTo(t); c.s.target = t; c.s.speed = dd > 30 ? 0.4 : Math.max(0.05, dd * 0.012); c.s.clearance = 3.0; c.s.yawStep = 2.0F; }
             case EXIT -> { c.s.target = new Vec3(axis.x + 45, treeBaseY() + 45, axis.z); c.s.speed = 0.25; c.s.clearance = 8.0; }                // low over the arena: players are thrown out close to the ground
-            case FALL -> { c.s.target = new Vec3(axis.x, MapTree.CROWN_TOP_Y + 16, axis.z); c.s.speed = 0.15; }
+            case FALL -> {
+                if (MapTreeFall.isFalling() || MapTreeFall.treeInAir()) { double fx = fallDirX, fz = fallDirZ; c.s.target = new Vec3(axis.x + fx * 75, treeBaseY() + 12, axis.z + fz * 75); c.s.speed = 0.12; c.s.clearance = 6.0; c.s.yawStep = 0.8F; }    // it drifts down to where the trunk will land: the tree crushes it
+                else { c.s.target = new Vec3(axis.x, MapTree.CROWN_TOP_Y + 16, axis.z); c.s.speed = 0.15; } }
             default -> { double a = w.tickCount * 0.004; c.s.target = new Vec3(axis.x + Math.cos(a) * 55, top, axis.z + Math.sin(a) * 55); c.s.speed = 0.3; }
         }
     }
@@ -404,6 +406,15 @@ public final class WhaleFinale implements ModInitializer {
                 double a = STOM.nextDouble() * Math.PI * 2, r = Math.sqrt(STOM.nextDouble()) * 19.0, x = g.cx + 0.5 + Math.cos(a) * r, z = g.cz + 0.5 + Math.sin(a) * r;
                 if (g.inHollow((int) Math.floor(x), g.floorTop() + 1, (int) Math.floor(z))) { sl.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0x8BFF2A, 2.6F), x, surface + acid, z, 1, 0.0, 0.0, 0.0, 0.0); if (STOM.nextInt(2) == 0) sl.sendParticles(WhaleParticles.ACID, x, surface + acid + 0.3, z, 1, 0.1, 0.2, 0.1, 0.0); }
             }
+            for (ServerPlayer p : ps) {                                                       // acid behaves like water: it holds you up, slows you and you can swim on it
+                if (p.isCreative() || p.isSpectator() || LeviathanRide.isRiding(p.getUUID())) continue;
+                double depth = surface + acid - p.getY();                                      // blocks of body below the surface
+                if (depth <= 0.15) continue;
+                Vec3 v = p.getDeltaMovement(); double vy = v.y * 0.8 + (depth > 1.0 ? 0.075 : depth > 0.45 ? 0.03 : 0.0);
+                if (depth <= 1.0 && vy > 0.18) vy = 0.18;
+                p.setDeltaMovement(v.x * 0.86, Math.min(vy, 0.30), v.z * 0.86); p.hurtMarked = true; p.fallDistance = 0F;
+                if (age % 6 == 0) sl.sendParticles(ParticleTypes.SPLASH, p.getX(), surface + acid, p.getZ(), 6, 0.4, 0.05, 0.4, 0.1);
+            }
             if (age % 10 == 0) for (ServerPlayer p : ps) if (StomachCycle.submerged(p.getY() - surface, acid)) {
                 p.hurtServer(sl, sl.damageSources().magic(), 2.0F);
                 sl.sendParticles(ParticleTypes.ITEM_SLIME, p.getX(), p.getY() + 0.5, p.getZ(), 6, 0.3, 0.3, 0.3, 0.05);
@@ -512,7 +523,7 @@ public final class WhaleFinale implements ModInitializer {
 
     private static void finishCore(ServerLevel sl, LeviathanEntity w) {
         if (st.step() != Step.INSIDE || !st.advance(Step.EXIT)) return;      // only once, only from INSIDE
-        age = 0;
+        age = 0; wallHits = 0; expelAt = Integer.MAX_VALUE; wallPos = null;
         st.grantWedge();
         if (w != null) { w.setStage(8); w.setHealth(w.getMaxHealth() * FinaleState.HP_FINAL); w.releaseMouth(); }
         FinaleGeometry g = geo(sl);
@@ -540,15 +551,24 @@ public final class WhaleFinale implements ModInitializer {
             }
         }
         if (age == 70 && w != null) { int[] k = geo(sl) == null ? null : geo(sl).core(); if (k != null) sl.playSound(null, k[0], k[1], k[2], WhaleSounds.ROAR_PAIN, SoundSource.HOSTILE, 8.0F, 0.6F); }       // last roar
-        if (age > EXIT_LEN && age < EXPEL_AT) {                                  // regurgitation: 20 s of convulsions before the spit (nobody can be hurt, nothing can be hit)
+        if (age > EXIT_LEN && age < Math.min(EXPEL_AT, expelAt)) {                                  // regurgitation: 20 s of convulsions before the spit (nobody can be hurt, nothing can be hit)
             if (age % 40 == 0) { FinaleGeometry gr = geo(sl); if (gr != null) { int[] k = gr.core(); sl.playSound(null, k[0], k[1], k[2], WhaleSounds.ROAR_INNER, SoundSource.HOSTILE, 6.0F, 0.5F + (age - EXIT_LEN) / 800.0F); for (ServerPlayer p : insideMembers(sl, gr)) { p.setDeltaMovement(p.getDeltaMovement().add(0, 0.35, 0)); p.hurtMarked = true; sl.sendParticles(ParticleTypes.CRIMSON_SPORE, p.getX(), p.getY() + 1, p.getZ(), 20, 3, 2, 3, 0.02); } } }
             if (age == EXIT_LEN + 1) msgAll(sl, "El estómago convulsiona. La Ballena va a escupirte...");
-            if (age == EXPEL_AT - 100) msgAll(sl, "¡Aguanta! La pared del estómago cede...");
-            if (age >= EXPEL_AT - 40 && age < EXPEL_AT && age % 3 == 0) for (ServerPlayer p : (gx != null ? insideMembers(sl, gx) : List.<ServerPlayer>of())) {         // the character cuts the stomach wall open before dropping out
-                Vec3 f = p.getLookAngle(); sl.sendParticles(ParticleTypes.SWEEP_ATTACK, p.getX() + f.x * 2.5, p.getEyeY() - 0.3 + f.y * 2.5, p.getZ() + f.z * 2.5, 2, 0.8, 0.6, 0.8, 0.0); sl.sendParticles(ParticleTypes.END_ROD, p.getX() + f.x * 3, p.getEyeY() + f.y * 3, p.getZ() + f.z * 3, 6, 0.6, 0.6, 0.6, 0.05); }
+            if (age == EXPEL_AT - 100) msgAll(sl, "¡La pared del estómago está débil! Córtala a golpes (la zona brillante) para escapar.");
         }
-        if (age == EXPEL_AT) expelFromMouth(sl, w);                              // thrown out of the mouth towards a valid spot of the arena (never on top of the tree)
-        if (age < EXPEL_AT + EXPEL_LEN) return;
+        if (age >= EXPEL_AT - 100 && expelAt == Integer.MAX_VALUE) {                  // the weak wall: a glowing spot on the stomach wall that must be hit to get out
+            if (wallPos == null && gx != null) {
+                int[] k = gx.core(); int y = gx.floorTop() + 3, x = k[0];
+                while (gx.inHollow(x, y, k[2]) && x < k[0] + 40) x++;
+                wallPos = new int[] {x, y, k[2]};
+            }
+            if (wallPos != null && age % 4 == 0) { double x = wallPos[0] + 0.5, y = wallPos[1] + 0.5, z = wallPos[2] + 0.5;
+                for (int i = 0; i < 10; i++) { double a = i * Math.PI / 5 + age * 0.1; sl.sendParticles(ParticleTypes.END_ROD, x - 0.7, y + Math.sin(a) * 2.4, z + Math.cos(a) * 2.4, 1, 0, 0, 0, 0); }
+                sl.sendParticles(ParticleTypes.GLOW, x - 0.8, y, z, 3, 0.3, 1.6, 1.6, 0.0); }
+            if (age >= EXPEL_AT + WALL_FALLBACK) expelAt = age + 1;                    // never trap anyone
+        }
+        if (age == expelAt) expelFromMouth(sl, w);                              // thrown out of the mouth towards a valid spot of the arena (never on top of the tree)
+        if (expelAt == Integer.MAX_VALUE || age < expelAt + EXPEL_LEN) return;
         if (st.advance(Step.TREE)) {
             age = 0;
             final double tx = axisX() + 0.5, ty = treeBaseY(), tz = axisZ() + 0.5, top = treeTopY();
@@ -601,7 +621,9 @@ public final class WhaleFinale implements ModInitializer {
         if (qteAge > QTE_GAP + QTE_WINDOW) { qteRound = 0; qteAge = 0; qteAttempts++; msgAll(sl, "La Ballena resiste... ¡otra vez!"); sl.playSound(null, axisX() + 0.5, treeBaseY() + 2, axisZ() + 0.5, WhaleSounds.TREE_CREAK, SoundSource.HOSTILE, 3.0F, 1.0F); }
     }
 
+    private static double fallDirX = 1, fallDirZ = 0;
     private static void startFall(ServerLevel sl) {
+        { LeviathanEntity wh0 = whale(sl); if (wh0 != null) { double a = wh0.getX() - (axisX() + 0.5), b = wh0.getZ() - (axisZ() + 0.5), l = Math.hypot(a, b); if (l >= 25) { fallDirX = a / l; fallDirZ = b / l; } else { fallDirX = 1; fallDirZ = 0; } } }
         if (RezeroMap.active()) { LeviathanEntity wh = whale(sl); double ddx = wh == null ? 0 : wh.getX() - (axisX() + 0.5), ddz = wh == null ? 0 : wh.getZ() - (axisZ() + 0.5); if (Math.hypot(ddx, ddz) < 25) { ddx = 1; ddz = 0; } MapTreeFall.start(sl.getServer(), ddx, ddz); }      // the visible tree tilts towards the whale (+X when it hovers right above)
         else LifausService.beginFall();
     }
@@ -622,7 +644,7 @@ public final class WhaleFinale implements ModInitializer {
         }
         if (age == 20 || age == 70 || age == 130) snd(sl, axisX() + 0.5, treeBaseY() + 6, axisZ() + 0.5, WhaleSounds.TREE_CREAK, 8.0F, 0.9F);
         if (age == 90 || age == 160) snd(sl, axisX() + 0.5, treeBaseY() + 20, axisZ() + 0.5, WhaleSounds.TREE_CRACK, 8.0F, 1.0F);
-        boolean over = map ? (d != null && d.isFallen()) : age > 400;
+        boolean over = map ? (d != null && d.isFallen() && !MapTreeFall.treeInAir()) : age > 400;
         if (over && !impactDone) { impactDone = true; if (w != null) { snd(sl, w, WhaleSounds.IMPACT_FINAL, 14.0F, 1.0F); sl.sendParticles(ParticleTypes.EXPLOSION, w.getX(), w.getY(), w.getZ(), 12, 6, 3, 6, 0.1); } }
         if (over && age < FALL_MIN) return;                                       // the death waits for the end of the fall scene (the camera has to show the impact first)
         if (!map && over && d != null && !d.isFallen()) LifausService.completeFall();
@@ -642,11 +664,30 @@ public final class WhaleFinale implements ModInitializer {
     }
 
     // ------------------------------------------------------------------------------------------ player interaction
+    /** Exit: the stomach wall must be cut open. wallHits counts the cuts, expelAt = age at which the players are spat out (MAX until the wall is cut). */
+    static final int WALL_HITS = 14, WALL_FALLBACK = 1500;
+    private static int wallHits = 0, expelAt = Integer.MAX_VALUE; private static int[] wallPos = null;
+
+    private static void wallHit(ServerLevel sl, ServerPlayer p, BlockPos pos) {
+        if (wallPos == null || expelAt != Integer.MAX_VALUE || age < EXPEL_AT - 100) return;
+        if (pos.distSqr(new BlockPos(wallPos[0], wallPos[1], wallPos[2])) > 16) return;
+        long now = sl.getGameTime(); Long last = hitCd.get(p.getUUID()); if (last != null && now - last < 5) return; hitCd.put(p.getUUID(), now);
+        wallHits++;
+        double x = wallPos[0] + 0.5, y = wallPos[1] + 0.5, z = wallPos[2] + 0.5;
+        sl.sendParticles(ParticleTypes.SWEEP_ATTACK, x, y, z, 3, 1.5, 1.5, 1.5, 0.0); hitFx(sl, x, y, z, false);
+        sl.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 2.0F, 0.8F);
+        if (wallHits >= WALL_HITS) {
+            expelAt = age + 30; msgAll(sl, "¡La pared se abre! ¡Salta!");
+            sl.sendParticles(ParticleTypes.EXPLOSION, x, y, z, 8, 2, 2, 2, 0.1); sl.playSound(null, x, y, z, WhaleSounds.VALVE_BREAK, SoundSource.HOSTILE, 8.0F, 0.8F);
+        } else p.displayClientMessage(Component.literal("Cortando la pared del estómago " + wallHits + "/" + WALL_HITS), true);
+    }
+
     private static InteractionResult onAttackBlock(net.minecraft.world.entity.player.Player pl, net.minecraft.world.level.Level lv, BlockPos pos) {
         if (st == null || locked || !(pl instanceof ServerPlayer p) || !(lv instanceof ServerLevel sl)) return InteractionResult.PASS;
         FinaleGeometry g = geo(sl);
         if (g == null || !g.contains(pos.getX(), pos.getY(), pos.getZ())) return InteractionResult.PASS;
         if (p.isCreative()) return InteractionResult.PASS;
+        if (st.step() == Step.EXIT) wallHit(sl, p, pos);
         if (st.step() == Step.INSIDE) {
             long now = sl.getGameTime(); Long last = hitCd.get(p.getUUID());
             if (last == null || now - last >= 6) {
@@ -756,7 +797,7 @@ public final class WhaleFinale implements ModInitializer {
         for (ServerPlayer p : sl.players()) {
             if (!p.isAlive() || p.isSpectator()) continue;
             boolean in = g != null && g.contains(p.getX(), p.getY(), p.getZ());
-            if (in && s != Step.INSIDE && s != Step.ENTRY && !(s == Step.EXIT && age <= EXPEL_AT)) { expel(sl, p); continue; }     // EXIT: they stay inside until the expulsion scene (this guard used to throw them out within a second, onto the tree)               // checkpoint rewinds or stale positions can never trap anybody
+            if (in && s != Step.INSIDE && s != Step.ENTRY && !(s == Step.EXIT && age <= expelAt)) { expel(sl, p); continue; }     // EXIT: they stay inside until the expulsion scene (this guard used to throw them out within a second, onto the tree)               // checkpoint rewinds or stale positions can never trap anybody
             if (s == Step.INSIDE && g != null && !in && isMember(p, w)) { int[] e = g.entry(); tp(p, sl, e[0] + 0.5, e[1], e[2] + 0.5); }
             if (s.ordinal() >= Step.QTE.ordinal()) purge(p);
         }
