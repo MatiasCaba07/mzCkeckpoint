@@ -15,7 +15,9 @@
                    "RecapRespawnMixin",
                    "CameraAccessor",
                    "CameraCinematicMixin",
-                   "SceneFovMixin"
+                   "SceneFovMixin",
+                   "GardenVideoCameraMixin",
+                   "GardenVideoCaptureMixin"
                ],
     "injectors":  {
                       "defaultRequire":  1

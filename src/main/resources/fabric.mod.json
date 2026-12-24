@@ -71,7 +71,8 @@
       "com.mzcheckpoint.client.leviathan.LeviathanBarClient",
       "com.mzcheckpoint.client.leviathan.WhaleParticlesClient",
       "com.mzcheckpoint.client.leviathan.LeviathanRideClient",
-      "com.mzcheckpoint.client.witch.WitchClient"
+      "com.mzcheckpoint.client.witch.WitchClient",
+      "com.mzcheckpoint.client.video.GardenVideoClient"
     ]
   },
   "depends": {
