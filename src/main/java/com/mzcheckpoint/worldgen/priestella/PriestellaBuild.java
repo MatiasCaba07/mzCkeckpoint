@@ -14,7 +14,7 @@ import java.util.Map;
 public final class PriestellaBuild {
     private PriestellaBuild() {}
 
-    public enum Material { MURO_A, MURO_B, MURO_C, TEJADO, MURALLA, TORRE, AGUJA, PUENTE, BARANDA, MUELLE, PLAZA }
+    public enum Material { MURO_A, MURO_B, MURO_C, TEJADO, MURALLA, TORRE, AGUJA, PUENTE, BARANDA, MUELLE, PLAZA, COMPUERTA }
 
     /** Bloques de y0 a y1, ambos incluidos. */
     public record Span(int y0, int y1, Material material) {}
@@ -83,6 +83,10 @@ public final class PriestellaBuild {
         double r = PriestellaPlan.radius(x, z), axis = PriestellaPlan.axisDistance(x, z);
         boolean radial = axis < PriestellaPlan.RADIAL_HALF;
         if (tower(x, z, out)) return out;
+        // compuerta baja cerrada al generar; la alta queda abierta y la camara llena
+        if (x >= PriestellaLocks.X0 && x <= PriestellaLocks.X1)
+            for (PriestellaLocks.Lock l : PriestellaLocks.LOCKS)
+                if (z == l.r0()) return List.of(new Span(l.bed() + 1, l.high() + 1, Material.COMPUERTA));
         switch (zone) {
             case CENTRO, ANILLO_1, ANILLO_2, ANILLO_3, ANILLO_4 -> {
                 if (radial) {

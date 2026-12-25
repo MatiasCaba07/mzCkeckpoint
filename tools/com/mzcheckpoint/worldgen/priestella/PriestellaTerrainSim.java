@@ -6,10 +6,12 @@ import com.mzcheckpoint.worldgen.priestella.PriestellaTerrain.Kind;
 /** Pruebas puras del terreno: agua contenida, cotas, y union con terrenos naturales altos, bajos y bajo el mar. */
 public final class PriestellaTerrainSim {
     private static final int[][] side = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-    private static final int SOLID = -2;
+    static final int SOLID = -2;
 
     /** Contenido de un bloque: SOLID, DRY (aire) o nivel de agua. El terreno sin tocar cuenta como aire: asi una fuga hacia el se detecta. */
-    private static int at(int x, int y, int z, int natural) {
+    static int at(int x, int y, int z, int natural) {
+        Integer changed = override.get(x + "," + y + "," + z);
+        if (changed != null) return changed;
         for (var s : PriestellaBuild.column(x, z)) if (y >= s.y0() && y <= s.y1()) return SOLID;
         Column c = PriestellaTerrain.column(x, z, natural);
         return c.kind() != Kind.NATURAL && y <= c.top() ? SOLID : c.fluid(y);
@@ -18,7 +20,7 @@ public final class PriestellaTerrainSim {
     private static int amount(int fluid) { return fluid == 0 || fluid == 8 ? 8 : 8 - fluid; }
 
     /** Reglas del agua vainilla: el bloque no cambia al recalcularse ni tiene adonde fluir. */
-    private static void still(int x, int y, int z, int natural) {
+    static void still(int x, int y, int z, int natural) {
         int self = at(x, y, z, natural), below = at(x, y - 1, z, natural), sources = 0, most = 0;
         for (int[] s : side) {
             int n = at(x + s[0], y, z + s[1], natural);
@@ -37,7 +39,9 @@ public final class PriestellaTerrainSim {
             for (int[] s : side) check(at(x + s[0], y, z + s[1], natural) != -1, "se extenderia en " + where);
     }
 
-    private static int ok, fail;
+    static int ok, fail;
+    /** Bloques cambiados por un mecanismo, sobre lo generado. */
+    static final java.util.Map<String, Integer> override = new java.util.HashMap<>();
 
     private static void check(boolean condition, String what) {
         if (condition) ok++; else if (fail++ < 20) System.err.println("FALLA: " + what);
@@ -68,7 +72,7 @@ public final class PriestellaTerrainSim {
         // cascada en cada escalon: labio, lamina, cuatro bloques de salto
         int[][] falls = {{174, 46, 50}, {334, 50, 54}, {502, 54, 58}, {662, 58, 62}};
         for (int[] f : falls)
-            for (int x : new int[] {-11, -3, 2, 10}) {
+            for (int x : new int[] {-11, -8, -5, -3}) {
                 Column lip = PriestellaTerrain.column(x, f[0], 70), edge = PriestellaTerrain.column(x, f[0] - 1, 70);
                 check(lip.top() == f[2] - 1 && lip.fluid(f[2]) == 1, "labio z=" + f[0] + " x=" + x);
                 check(edge.fluid(f[1]) == 0 && edge.fluid(f[1] + 1) == 8 && edge.fluid(f[2] - 1) == 8 && edge.fluid(f[2]) == 2, "caida z=" + f[0] + " x=" + x);

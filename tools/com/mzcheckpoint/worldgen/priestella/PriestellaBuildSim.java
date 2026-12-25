@@ -92,7 +92,7 @@ public final class PriestellaBuildSim {
                     box(g, x, z - z0, s.y0() - 1, s.y1(), switch (s.material()) {
                         case MURO_A -> 0xd8d8d8; case MURO_B -> 0xbdbdbd; case MURO_C -> 0xa8a8a8; case TEJADO -> 0x6e6e6e;
                         case MURALLA -> 0xe8e8e8; case TORRE -> 0xcfcfcf; case AGUJA -> 0x55606e; case PUENTE, MUELLE -> 0x9a9284;
-                        case BARANDA -> 0xeeeeee; case PLAZA -> 0x9fae8f;
+                        case BARANDA -> 0xeeeeee; case PLAZA -> 0x9fae8f; case COMPUERTA -> 0x6b4a2b;
                     }, k, margin);
             }
         ImageIO.write(img, "png", new File(file));

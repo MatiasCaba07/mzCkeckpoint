@@ -92,6 +92,14 @@ public final class PriestellaTerrain {
      */
     private static Column radial(Zone zone, int x, int z) {
         double r = PriestellaPlan.radius(x, z);
+        // cauce este de la via sur: ahi hay esclusa (PriestellaLocks); la compuerta la pone PriestellaBuild
+        if (z >= 0 && x >= PriestellaLocks.X0 && x <= PriestellaLocks.X1) {
+            for (PriestellaLocks.Lock l : PriestellaLocks.LOCKS) {
+                if (z == l.r0()) return solid(l.bed(), Cover.FONDO);
+                if (z > l.r0() && z < l.upperGate()) return new Column(Kind.CIUDAD, l.bed(), l.high(), Cover.FONDO);
+                if (z == l.r0() - 1) return water(zone.water);
+            }
+        }
         if (zone.ring() && r < zone.r0 + 1) return new Column(Kind.CIUDAD, zone.water - 1, NONE, Cover.FONDO, zone.water, LIP);
         if (zone.canal() && r >= zone.r1 - 1) {
             int upper = Zone.values()[zone.ordinal() + 1].water;

@@ -85,6 +85,7 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
             case PUENTE -> Blocks.STONE_BRICKS;
             case BARANDA -> Blocks.POLISHED_DIORITE;
             case MUELLE, PLAZA -> Blocks.POLISHED_ANDESITE;
+            case COMPUERTA -> Blocks.DARK_OAK_PLANKS;
         }).defaultBlockState();
     }
 
