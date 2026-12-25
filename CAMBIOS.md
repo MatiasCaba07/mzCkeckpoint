@@ -984,3 +984,4 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - `RegionRules`: biomas de BWG permitidos por región (decisión de diseño, no canon).
 - **Estructuras ajenas:** las de superficie (vanilla y mods) no nacen sobre las regiones ni a menos de 128 bloques (`RegionKeepOut`). Las subterráneas siguen igual. El radio del Gran Árbol (`BattleKeepOut`) ahora también vale para otros mods. Solo afecta chunks sin generar, también en mundos existentes con preset de regiones.
 - Prueba pura nueva: `RegionKeepOutSim`.
+- **Niebla de Lifaus con Sodium:** Sodium dibuja el terreno con su propia copia de la niebla. `LifausFogPlugin` ahora la reemplaza al entrar a `SodiumWorldRenderer.setupTerrain` (Sodium 0.8.15; sin dependencia de compilación). Probado fuera del juego contra su `FogParameters`; falta verlo en el juego.
