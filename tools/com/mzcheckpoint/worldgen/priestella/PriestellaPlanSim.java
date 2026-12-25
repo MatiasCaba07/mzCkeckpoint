@@ -94,7 +94,9 @@ public final class PriestellaPlanSim {
             count.append(zone).append('=').append(built).append(' ');
         }
         long built = parcels.stream().filter(p -> !p.reserved()).count();
-        check(built + 110 >= 5500 && built + 110 <= 7000, "edificios " + built);
+        long center = parcels.stream().filter(p -> p.zone() == Zone.CENTRO && !p.reserved()).count();
+        check(center >= 80 && center <= 130, "centro " + center);
+        check(built >= 5500 && built <= 7000, "edificios " + built);
         System.out.println("parcelas " + parcels.size() + ", con casa " + built + " (" + count.toString().trim() + ")");
         System.out.println("PriestellaPlanSim: " + ok + " ok, " + fail + " fallos");
         if (fail > 0) System.exit(1);

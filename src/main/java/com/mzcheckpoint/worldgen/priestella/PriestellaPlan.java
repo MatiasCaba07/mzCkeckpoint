@@ -99,20 +99,24 @@ public final class PriestellaPlan {
         }
     }
 
-    /** Filas de parcelas de un anillo: profundidad entre 12 y 16. */
+    /** Centro: jardin y plaza hasta CENTER_GARDEN y dos filas de parcelas detras (criterio propio; el diseno pide unos 110 edificios). */
+    public static final int CENTER_GARDEN = 124, CENTER_DEPTH = 14;
+
+    /** Filas de parcelas de una zona: profundidad entre 12 y 16. */
     public static int rows(Zone ring) {
+        if (ring == Zone.CENTRO) return 2;
         return (int) Math.round((ring.r1 - ring.r0 - 2.0 * QUAY + STREET) / (14 + STREET));
     }
 
-    /** Todas las parcelas de los anillos. Determinista. El centro no se parcela: el diseno no fija el tamano de su jardin. */
+    /** Todas las parcelas del centro y los anillos. Determinista. */
     public static List<Parcel> parcels() {
         List<Parcel> out = new ArrayList<>();
         for (Zone ring : Zone.values()) {
-            if (!ring.ring()) continue;
+            if (!ring.ring() && ring != Zone.CENTRO) continue;
             int rows = rows(ring);
-            double depth = (ring.r1 - ring.r0 - 2.0 * QUAY - (rows - 1) * STREET) / rows;
+            double depth = ring == Zone.CENTRO ? CENTER_DEPTH : (ring.r1 - ring.r0 - 2.0 * QUAY - (rows - 1) * STREET) / rows;
             for (int row = 0; row < rows; row++) {
-                double r0 = ring.r0 + QUAY + row * (depth + STREET), r1 = r0 + depth, mid = (r0 + r1) / 2;
+                double r0 = (ring == Zone.CENTRO ? CENTER_GARDEN : ring.r0 + QUAY) + row * (depth + STREET), r1 = r0 + depth, mid = (r0 + r1) / 2;
                 double margin = Math.asin((RADIAL_HALF + STREET) / r0);   // del lado interior, el mas estrecho
                 for (int district = 1; district <= 4; district++) {
                     double start = (district - 1) * Math.PI / 2 + margin;
@@ -168,7 +172,7 @@ public final class PriestellaPlan {
             out.add(new Parcel(ring, district, row, i++, r0, r1, start + (at + k * rest / last) / mid, start + (at + (k + 1) * rest / last) / mid, false));
     }
 
-    private static int hash(int a, int b, int c, int d) {
+    static int hash(int a, int b, int c, int d) {
         long h = 0x9E3779B97F4A7C15L;
         for (int v : new int[] {a, b, c, d}) h = (h ^ v) * 0xBF58476D1CE4E5B9L;
         return (int) (h ^ (h >>> 31));

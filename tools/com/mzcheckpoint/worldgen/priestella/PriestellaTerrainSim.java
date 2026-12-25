@@ -10,6 +10,7 @@ public final class PriestellaTerrainSim {
 
     /** Contenido de un bloque: SOLID, DRY (aire) o nivel de agua. El terreno sin tocar cuenta como aire: asi una fuga hacia el se detecta. */
     private static int at(int x, int y, int z, int natural) {
+        for (var s : PriestellaBuild.column(x, z)) if (y >= s.y0() && y <= s.y1()) return SOLID;
         Column c = PriestellaTerrain.column(x, z, natural);
         return c.kind() != Kind.NATURAL && y <= c.top() ? SOLID : c.fluid(y);
     }
@@ -48,7 +49,7 @@ public final class PriestellaTerrainSim {
             for (int x = -130; x < 130; x++) for (int z = -70; z < 1060; z++) {
                 Column c = PriestellaTerrain.column(x, z, natural);
                 if (c.water() != none) check(c.top() < c.water(), "fondo sobre el agua " + x + "," + z);
-                if (c.highest() != none) for (int y = c.top() + 1; y <= c.highest(); y++) if (c.fluid(y) != PriestellaTerrain.DRY) still(x, y, z, natural);
+                if (c.highest() != none) for (int y = c.top() + 1; y <= c.highest(); y++) if (at(x, y, z, natural) >= 0) still(x, y, z, natural);
                 // una columna seca bajo el nivel del mar no toca nunca terreno natural
                 if (c.kind() == Kind.CIUDAD && c.water() == none && c.top() < sea)
                     for (int[] s : side) check(PriestellaTerrain.column(x + s[0], z + s[1], natural).kind() != Kind.NATURAL, "borde sin dique " + x + "," + z);

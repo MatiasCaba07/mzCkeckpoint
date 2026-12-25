@@ -42,6 +42,13 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
         while (natural > level.getMinY() && !ground(level.getBlockState(pos.set(x, natural, z)))) natural--;
         PriestellaTerrain.Column c = PriestellaTerrain.column(x, z, natural);
         if (c.kind() == PriestellaTerrain.Kind.NATURAL) return false;
+        terrain(level, pos, x, z, surface, natural, c);
+        for (PriestellaBuild.Span s : PriestellaBuild.column(x, z))
+            for (int y = s.y0(); y <= s.y1(); y++) set(level, pos.set(x, y, z), block(s.material()));
+        return true;
+    }
+
+    private static void terrain(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z, int surface, int natural, PriestellaTerrain.Column c) {
         int top = c.top();
         boolean ramp = c.kind() == PriestellaTerrain.Kind.RAMPA;
 
@@ -54,7 +61,7 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
             else if (ramp && y < PriestellaTerrain.DIKE_TOP && !state.getFluidState().isEmpty()) continue;
             else if (!state.isAir() && !state.is(Blocks.BEDROCK)) set(level, pos, Blocks.AIR.defaultBlockState());
         }
-        if (ramp && top == natural) return true;
+        if (ramp && top == natural) return;
 
         // abajo: macizo hasta BASE (cuevas y acuiferos incluidos) y, por debajo, hasta dar con suelo
         for (int y = top; y > level.getMinY(); y--) {
@@ -64,7 +71,21 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
             else if (!ground(state)) set(level, pos, (ramp && y > top - 4 ? Blocks.DIRT : Blocks.STONE).defaultBlockState());
             else if (y < PriestellaTerrain.BASE) break;
         }
-        return true;
+    }
+
+    /** Caja gris: tonos neutros; el detalle visual llega despues. */
+    private static BlockState block(PriestellaBuild.Material material) {
+        return (switch (material) {
+            case MURO_A -> Blocks.WHITE_CONCRETE;
+            case MURO_B -> Blocks.LIGHT_GRAY_CONCRETE;
+            case MURO_C -> Blocks.SMOOTH_STONE;
+            case TEJADO -> Blocks.GRAY_CONCRETE;
+            case MURALLA, TORRE -> Blocks.CALCITE;
+            case AGUJA -> Blocks.DEEPSLATE_TILES;
+            case PUENTE -> Blocks.STONE_BRICKS;
+            case BARANDA -> Blocks.POLISHED_DIORITE;
+            case MUELLE, PLAZA -> Blocks.POLISHED_ANDESITE;
+        }).defaultBlockState();
     }
 
     private static BlockState cover(PriestellaTerrain.Cover cover, int top) {
