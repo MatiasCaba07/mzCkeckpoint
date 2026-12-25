@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
 import java.nio.ShortBuffer;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.GZIPInputStream;
 import net.minecraft.core.BlockPos;
@@ -115,7 +116,9 @@ final class RegionTerrain {
     }
 
     static void shape(WorldGenLevel level, ChunkPos chunk, RegionData.Group g, RegionPlanner.Placement pl) {
-        if (g.structures().stream().noneMatch(s -> s.touches(pl.x(), pl.z(), chunk.x, chunk.z, REACH))) return;
+        boolean slopes = RegionLayout.slopeEnabled(g.name());
+        int margin = slopes ? MountainSlope.REACH : REACH;
+        if (g.structures().stream().noneMatch(s -> s.touches(pl.x(), pl.z(), chunk.x, chunk.z, margin))) return;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++)
             for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) {
@@ -123,8 +126,47 @@ final class RegionTerrain {
                 if (top != Integer.MIN_VALUE) {
                     clearAbove(level, pos, x, z, top);
                     fillUnder(level, pos, x, z, g, pl);
-                } else ramp(level, pos, x, z, g, pl);
+                } else {
+                    ramp(level, pos, x, z, g, pl);
+                    if (slopes) mountainSide(level, pos, x, z, g, pl);
+                }
             }
+    }
+
+    private static final ConcurrentHashMap<String, List<MountainSlope.Point>> CUTS = new ConcurrentHashMap<>();
+
+    private static List<MountainSlope.Point> cuts(RegionData.Structure s) {
+        return CUTS.computeIfAbsent(s.id(), id -> {
+            if (id.equals("augria_roads")) return List.of();
+            Columns c = columns(id);
+            return MountainSlope.cuts(c.sx, c.sz, s.ground(), (x, z) -> c.core.get(z * c.sx + x) != 0 ? c.ground.get(z * c.sx + x) : -1);
+        });
+    }
+
+    /** Continues, outside the footprint, the hills that the export cut at the edge of its rectangle. Only raises the ground (see MountainSlope). */
+    private static void mountainSide(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z, RegionData.Group g, RegionPlanner.Placement pl) {
+        int target = Integer.MIN_VALUE;
+        boolean sandy = false;
+        for (RegionData.Structure s : g.structures()) {
+            if (!s.touches(pl.x(), pl.z(), x >> 4, z >> 4, MountainSlope.REACH) || cuts(s).isEmpty()) continue;
+            int h = MountainSlope.height(cuts(s), pl.y().get(s.id()), x - pl.x() - s.rx(), z - pl.z() - s.rz(), x, z);
+            if (h > target) {
+                target = h;
+                sandy = s.id().startsWith("augria");
+            }
+        }
+        if (target == Integer.MIN_VALUE) return;
+        int natural = groundBelow(level, pos, x, z, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z));
+        target = Math.min(target, level.getMaxY() - 2);
+        if (target <= natural) return;
+        boolean rock = !sandy && MountainSlope.noise(x, z, 11) > 0.45;   // patches of bare rock, as on the exported hills
+        for (int y = natural + 1; y <= target; y++) {
+            BlockState state = level.getBlockState(pos.set(x, y, z));
+            if (!state.isAir() && !natural(state)) continue;
+            Block block = sandy ? (y == target ? Blocks.SAND : Blocks.SANDSTONE)
+                : rock || y <= target - 4 ? Blocks.STONE : y == target && target >= SEA_TOP ? Blocks.GRASS_BLOCK : Blocks.DIRT;
+            set(level, pos, block.defaultBlockState());
+        }
     }
 
     private static void clearAbove(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z, int top) {
