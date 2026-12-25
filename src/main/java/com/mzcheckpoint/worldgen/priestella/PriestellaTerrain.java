@@ -23,8 +23,27 @@ public final class PriestellaTerrain {
     public enum Kind { CIUDAD, DIQUE, RAMPA, NATURAL }
     public enum Cover { TERRAZA, PASEO, FONDO, MURALLA, LECHO, DIQUE, PASTO, NINGUNA }
 
-    /** top: ultimo bloque solido. water: bloque de agua mas alto, o NONE. */
-    public record Column(Kind kind, int top, int water, Cover cover) {}
+    /** Niveles del bloque de agua vainilla: 0 fuente, 1-7 corriente, 8 cayendo. DRY: sin agua. */
+    public static final int SOURCE = 0, LIP = 1, EDGE = 2, FALLING = 8, DRY = -1;
+
+    /**
+     * top: ultimo bloque solido. water: bloque de agua fuente mas alto, o NONE.
+     * spill: cota de la lamina de una cascada, o NONE; spillLevel es su nivel. Si ademas hay agua abajo, entre ambas cae agua.
+     */
+    public record Column(Kind kind, int top, int water, Cover cover, int spill, int spillLevel) {
+        Column(Kind kind, int top, int water, Cover cover) { this(kind, top, water, cover, NONE, DRY); }
+
+        /** Agua que va en la cota y. */
+        public int fluid(int y) {
+            if (y <= top) return DRY;
+            if (water != NONE && y <= water) return SOURCE;
+            if (spill == NONE || y > spill) return DRY;
+            return y == spill ? spillLevel : water != NONE ? FALLING : DRY;
+        }
+
+        /** Cota mas alta con agua, o NONE. */
+        public int highest() { return Math.max(water, spill); }
+    }
 
     private static final int MIN_X = -64, MAX_X = 63, MIN_Z = 0, MAX_Z = PriestellaPlan.BRIDGE_END - 1;
     private static final Column UNTOUCHED = new Column(Kind.NATURAL, NONE, NONE, Cover.NINGUNA);
@@ -67,9 +86,17 @@ public final class PriestellaTerrain {
         };
     }
 
-    /** Las vias radiales no cascadean todavia: un tabique de un bloque al inicio de cada anillo separa los dos niveles (ahi va la esclusa, P5). */
+    /**
+     * Cascada en cada escalon de una via radial: el primer bloque del anillo es el labio (corriente de nivel 1 sobre piedra) y el ultimo del canal
+     * recibe la caida. Es el estado en que el agua vainilla se queda quieta: el labio toca una sola fuente, asi que no se vuelve fuente.
+     */
     private static Column radial(Zone zone, int x, int z) {
-        if (zone.ring() && PriestellaPlan.radius(x, z) < zone.r0 + 1) return solid(zone.water, Cover.FONDO);
+        double r = PriestellaPlan.radius(x, z);
+        if (zone.ring() && r < zone.r0 + 1) return new Column(Kind.CIUDAD, zone.water - 1, NONE, Cover.FONDO, zone.water, LIP);
+        if (zone.canal() && r >= zone.r1 - 1) {
+            int upper = Zone.values()[zone.ordinal() + 1].water;
+            return new Column(Kind.CIUDAD, zone.water - CANAL_DEPTH, zone.water, Cover.FONDO, upper, EDGE);
+        }
         return water(zone.water);
     }
 

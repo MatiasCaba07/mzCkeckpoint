@@ -7,6 +7,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -45,10 +46,11 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
         boolean ramp = c.kind() == PriestellaTerrain.Kind.RAMPA;
 
         // arriba: aire o el agua del tramo. En la rampa se respeta el agua natural bajo el nivel del mar
-        int high = Math.max(surface, c.water());
+        int high = Math.max(surface, c.highest());
         for (int y = high; y > top; y--) {
             BlockState state = level.getBlockState(pos.set(x, y, z));
-            if (c.water() != PriestellaTerrain.NONE && y <= c.water()) set(level, pos, Blocks.WATER.defaultBlockState());
+            int fluid = c.fluid(y);
+            if (fluid != PriestellaTerrain.DRY) set(level, pos, Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, fluid));
             else if (ramp && y < PriestellaTerrain.DIKE_TOP && !state.getFluidState().isEmpty()) continue;
             else if (!state.isAir() && !state.is(Blocks.BEDROCK)) set(level, pos, Blocks.AIR.defaultBlockState());
         }
@@ -94,7 +96,7 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
                 if (PriestellaTerrain.distance(x, z) > PriestellaTerrain.DIKE) continue;
                 PriestellaTerrain.Column c = PriestellaTerrain.column(x, z, 0);
                 if (c.kind() == PriestellaTerrain.Kind.NATURAL) continue;
-                for (int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); y > Math.max(c.top(), c.water()); y--)
+                for (int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); y > Math.max(c.top(), c.highest()); y--)
                     if (vegetation(level.getBlockState(pos.set(x, y, z)))) set(level, pos, Blocks.AIR.defaultBlockState());
             }
     }
