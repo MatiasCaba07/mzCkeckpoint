@@ -20,7 +20,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Mueve las esclusas y el ascensor cuando un jugador en barca se queda en una de sus zonas (PriestellaLocks).
+ * Mueve las esclusas cuando un jugador en barca se queda en una de sus zonas (PriestellaLocks).
  * El estado de una esclusa se lee de sus bloques, asi que un ciclo cortado (cierre del servidor) se completa la proxima vez.
  */
 final class PriestellaLockService {
@@ -63,16 +63,9 @@ final class PriestellaLockService {
             }
             if (++visit.ticks != DWELL) continue;   // una sola vez por visita
             PriestellaLocks.Lock lock = PriestellaLocks.LOCKS.get(spot.lock());
-            if (spot.elevator()) lift(level, boat, lock, spot.zone());
-            else request(level, spot.lock(), lock, spot.zone());
+            request(level, spot.lock(), lock, spot.zone());
         }
         CYCLES.entrySet().removeIf(e -> step(level, PriestellaLocks.LOCKS.get(e.getKey()), e.getValue()));
-    }
-
-    private static void lift(ServerLevel level, Entity boat, PriestellaLocks.Lock lock, PriestellaLocks.Zone from) {
-        double[] to = PriestellaLocks.elevatorTarget(lock, from);
-        move(level, boat, new Vec3(boat.getX(), to[0], to[1]));
-        sound(level, BlockPos.containing(boat.getX(), to[0], to[1]));
     }
 
     private static void request(ServerLevel level, int index, PriestellaLocks.Lock lock, PriestellaLocks.Zone zone) {

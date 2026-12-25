@@ -20,3 +20,6 @@ Los cambios de la esclusa no entran en el diario de Volver por la Muerte (`Block
 
 ## Cómo probarlo
 Mundo nuevo «Priestella (prototipo)», con una barca: `/tp 6 48 165` (esclusa) y `/tp -7 48 165` (ascensor), navegar hacia el sur.
+
+## Decisión (25/12/2026)
+Se eligió la **esclusa**. El ascensor se quitó; el cauce oeste conserva la cascada (la de la captura 2) y el este es la vía navegable.

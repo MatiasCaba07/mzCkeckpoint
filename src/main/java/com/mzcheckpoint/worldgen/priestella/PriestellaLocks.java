@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Geometria y estados de los dos mecanismos a prueba en los cuatro escalones de la via sur (sin clases de Minecraft).
- * Cauce este (x 2..10): esclusa con camara de 9 de largo y dos compuertas. Cauce oeste (x -11..-3): la cascada queda y la barca salta con un ascensor.
+ * Geometria y estados de las esclusas de los cuatro escalones de la via sur (sin clases de Minecraft).
+ * Cauce este (x 2..10): esclusa con camara de 9 de largo y dos compuertas. El cauce oeste conserva la cascada.
  */
 public final class PriestellaLocks {
     private PriestellaLocks() {}
@@ -42,28 +42,18 @@ public final class PriestellaLocks {
     /** Donde esta una barca respecto a un escalon. */
     public enum Zone { BAJA, ARRIBA, CAMARA }
 
-    public record Spot(int lock, Zone zone, boolean elevator) {}
+    public record Spot(int lock, Zone zone) {}
 
     /** null si la posicion no activa nada. */
     public static Spot spot(double x, double y, double z) {
-        boolean east = x >= X0 && x < X1 + 1, west = x >= -PriestellaPlan.RADIAL_HALF && x < -PriestellaPlan.WALK_HALF;
-        if (!east && !west) return null;
+        if (x < X0 || x >= X1 + 1) return null;
         for (int i = 0; i < LOCKS.size(); i++) {
             Lock l = LOCKS.get(i);
             boolean lowWater = y > l.low() - 1.5 && y < l.low() + 2.5, highWater = y > l.high() - 1.5 && y < l.high() + 2.5;
-            if (lowWater && z >= l.r0() - 4 && z < l.r0()) return new Spot(i, Zone.BAJA, west);
-            if (west) {
-                if (highWater && z >= l.r0() && z < l.r0() + 5) return new Spot(i, Zone.ARRIBA, true);
-            } else {
-                if (z >= l.r0() + 1.8 && z <= l.upperGate() - 0.8 && y > l.low() - 1.5 && y < l.high() + 2.5) return new Spot(i, Zone.CAMARA, false);
-                if (highWater && z >= l.upperGate() + 1 && z < l.upperGate() + 5) return new Spot(i, Zone.ARRIBA, false);
-            }
+            if (lowWater && z >= l.r0() - 4 && z < l.r0()) return new Spot(i, Zone.BAJA);
+            if (z >= l.r0() + 1.8 && z <= l.upperGate() - 0.8 && y > l.low() - 1.5 && y < l.high() + 2.5) return new Spot(i, Zone.CAMARA);
+            if (highWater && z >= l.upperGate() + 1 && z < l.upperGate() + 5) return new Spot(i, Zone.ARRIBA);
         }
         return null;
-    }
-
-    /** Destino del ascensor: {y, z}. Queda fuera de las zonas de activacion para no rebotar. */
-    public static double[] elevatorTarget(Lock l, Zone from) {
-        return from == Zone.BAJA ? new double[] {l.high() + 1, l.r0() + 8.5} : new double[] {l.low() + 1, l.r0() - 7.5};
     }
 }

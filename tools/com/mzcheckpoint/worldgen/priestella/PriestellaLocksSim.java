@@ -26,15 +26,10 @@ public final class PriestellaLocksSim {
                     states++;
                 }
             PriestellaTerrainSim.override.clear();
-            // zonas de activacion, y el ascensor no rebota
+            // zonas de activacion
             check(PriestellaLocks.spot(6, l.low() + 0.5, l.r0() - 2).zone() == Zone.BAJA, "baja este");
             check(PriestellaLocks.spot(6, l.high() + 0.5, l.upperGate() + 2).zone() == Zone.ARRIBA, "arriba este");
             check(PriestellaLocks.spot(6, l.high() + 0.5, l.r0() + 5).zone() == Zone.CAMARA, "camara");
-            for (Zone from : new Zone[] {Zone.BAJA, Zone.ARRIBA}) {
-                double[] to = PriestellaLocks.elevatorTarget(l, from);
-                check(PriestellaLocks.spot(-6, to[0], to[1]) == null, "destino del ascensor dentro de una zona " + from);
-                check(PriestellaTerrain.column(-6, (int) Math.floor(to[1]), 70).water() == (int) to[0] - 1, "destino sin agua " + from);
-            }
         }
         System.out.println("PriestellaLocksSim: " + PriestellaTerrainSim.ok + " ok, " + PriestellaTerrainSim.fail + " fallos (" + states + " estados)");
         if (PriestellaTerrainSim.fail > 0) System.exit(1);
