@@ -45,7 +45,7 @@ final class Attacks {
         .weight(Role.ORIGINAL, 1, 1, 2).weight(Role.ORIGINAL, 3, 3, 2.5).build();
     /** Plunge: climbs above the locked point (ground ring grows), dives onto it, impact burst (radius 8); stuck low and exposed afterwards. Original only, phases 1 and 3. */
     static final AttackDef D_PLUNGE = AttackDef.of(PLUNGE).approachMax(220).telegraph(80, 0.8).execute(70).consequence(25).recovery(60, 45).window(0, 55, 1.5)
-        .weight(Role.ORIGINAL, 1, 1, 2).weight(Role.ORIGINAL, 3, 3, 2).above(0.3).build();
+        .build();      // no weights: never chosen (the dive onto a marked point read as "the whale leaves and the ground explodes")
 
     /** Tail Sweep: the whale hovers low at ~28 blocks, winds up against the spin (70 ticks, a wide ring on the ground shows the reach), then spins a full turn (50 ticks) and the tail whips round at ground height. Jump it or stay outside the ring. Original only, phases 1 and 3. */
     static final AttackDef D_TAIL = AttackDef.of(TAIL).approachMax(220).telegraph(70, 0.8).execute(50).consequence(15).recovery(70, 45).window(5, 50, 1.3)
@@ -380,11 +380,17 @@ final class Attacks {
         public double approachDist() { return 28; }
         public double approachHeight() { return 3 - 23 * 0; }      // the director does not add the stage-5 high-orbit offset for the tail (see EncounterDirector.approach)
         private static Vec3 bearing(double a) { return new Vec3(Math.cos(a), 0, Math.sin(a)); }
+        /** Brings the whale down to ~4 blocks over the ground under it, so the tail really sweeps at body height (it used to start from whatever altitude it arrived at). */
+        private static void settle(EncounterDirector d, ServerLevel sl) {
+            Vec3 q = d.w.position(); double want = LeviathanArena.groundY(sl, q.x, q.z) + 4.0, dy = want - q.y;
+            if (Math.abs(dy) > 0.2) d.w.setPos(q.x, q.y + Math.max(-0.7, Math.min(0.7, dy)), q.z);
+        }
         public void telegraph(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age, int len) {
             if (age == 1) {
                 base = Math.atan2(p.getZ() - d.w.getZ(), p.getX() - d.w.getX()); sign = d.w.getRandom().nextBoolean() ? 1 : -1;
                 d.snd(sl, WhaleSounds.ROAR, 9.0F, 0.8F);
             }
+            settle(d, sl);
             double wind = -sign * Math.toRadians(40) * Math.min(1.0, age / (double) (len - 15));       // coils back against the spin
             Steer s = d.s; s.target = d.w.position().add(bearing(base + wind).scale(60)); s.speed = 0.01; s.yawStep = 1.6F; s.clearance = 3.0;
             Vec3 c = new Vec3(d.w.getX(), d.w.getY(), d.w.getZ());
@@ -393,6 +399,7 @@ final class Attacks {
         }
         public void begin(EncounterDirector d, ServerLevel sl) { d.snd(sl, WhaleSounds.TAIL_WHIP, 12.0F, 1.0F); }
         public boolean execute(EncounterDirector d, ServerLevel sl, ServerPlayer p, int age) {
+            settle(d, sl);
             double u = Math.min(1.0, age / (double) D_TAIL.execute);
             double ang = base - sign * Math.toRadians(40) + sign * Math.toRadians(400) * u;
             Steer s = d.s; s.target = d.w.position().add(bearing(ang).scale(60)); s.speed = 0.01; s.yawStep = 9.0F; s.clearance = 3.0;

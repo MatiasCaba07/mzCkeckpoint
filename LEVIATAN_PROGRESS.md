@@ -369,3 +369,11 @@ Verificado = compila en CI (compile-check) y/o prueba pura/humo en servidor sin 
 - Salida del estómago: hay que cortar la pared (zona brillante, 14 golpes); respaldo a los 75 s para no atrapar a nadie.
 - Árbol: vuelve la copia que se inclina (cubos de 4, `TreeFallVisual.ENABLED=true`); los bloques reales se quitan rápido al estar completa; la réplica del árbol caído se construye al aterrizar; la ballena baja al punto de caída y muere al impacto.
 - Cámaras tras salir (`treeIntro`): a 100+ bloques del eje.
+
+## Ronda 2026-12-25 (log a94ec018)
+- Log: la copia del árbol (6107 cubos) dejó el servidor 40–170 ticks atrasado y su fase nunca terminó, por eso el árbol quedó fantasma y la ballena en 1 de vida. Copia desactivada (`TreeFallVisual.ENABLED=false`): ahora el árbol **explota** (4 capas por tick, explosiones en cadena, fuego y humo) y luego muere la ballena.
+- Caída (plunge) sin pesos: ya no se elige.
+- Cola: la ballena baja a ~4 bloques del suelo antes y durante el barrido.
+- Ácido: empujar contra una cornisa/plataforma te saca (como el agua vanilla).
+- Plataformas: balsas rústicas irregulares (2x2/3x2/3x3) con tablones, adoquín, musgo, heno y troncos, posiciones con ruido determinista; mismo nivel y huecos ≤ 2–3 bloques.
+- Pared de salida: lado oeste (a 60° de las válvulas, ya no coincide con una).

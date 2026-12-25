@@ -69,14 +69,24 @@ public final class FinaleGeometry {
             double mx = cx + 0.5 - a[0], mz = cz + 0.5 - a[1], ml = Math.hypot(mx, mz);                       // spoke from the ledge to near the core (stops 5 blocks short of it)
             for (double d = 4.0; d < ml - 5.0; d += 3.0) pts.add(new double[] {a[0] + mx / ml * d, a[1] + mz / ml * d});
         }
+        java.util.Random rnd = new java.util.Random(cx * 73856093L ^ cz * 19349663L ^ 0x5EEDL);       // deterministic: rebuilds and dismantles always see the same layout
         for (double[] pt : pts) {
-            int px = (int) Math.round(pt[0]), pz = (int) Math.round(pt[1]);
-            boolean bad = false; for (int dx = 0; dx <= 1; dx++) for (int dz = 0; dz <= 1; dz++) { int x = px + dx, z = pz + dz; if (ledge.contains(x + "," + z) || (Math.abs(x - en[0]) <= 1 && Math.abs(z - en[2]) <= 1) || (Math.abs(x - co[0]) <= 3 && Math.abs(z - co[2]) <= 3) || !inHollow(x, floorTop() + 2, z)) bad = true; }
+            int px = (int) Math.round(pt[0] + (rnd.nextDouble() - 0.5) * 1.8), pz = (int) Math.round(pt[1] + (rnd.nextDouble() - 0.5) * 1.8);
+            int w = 2 + (rnd.nextInt(4) == 0 ? 1 : 0), h = 2 + (rnd.nextInt(4) == 0 ? 1 : 0);                 // irregular rafts: 2x2, 3x2, 2x3 (rarely 3x3), never narrower than 2 so every jump stays doable
+            java.util.ArrayList<int[]> cells = new java.util.ArrayList<>(); boolean bad = false;
+            for (int dx = 0; dx < w; dx++) for (int dz = 0; dz < h; dz++) {
+                if (w * h >= 6 && rnd.nextInt(7) == 0 && (dx == w - 1 && dz == h - 1)) continue;                    // ragged corner
+                int x = px + dx, z = pz + dz;
+                if (ledge.contains(x + "," + z) || (Math.abs(x - en[0]) <= 1 && Math.abs(z - en[2]) <= 1) || (Math.abs(x - co[0]) <= 3 && Math.abs(z - co[2]) <= 3) || !inHollow(x, floorTop() + 2, z)) bad = true;
+                cells.add(new int[] {x, z});
+            }
             if (bad) continue;
-            for (int dx = 0; dx <= 1; dx++) for (int dz = 0; dz <= 1; dz++) if (seen.add((px + dx) + "," + (pz + dz))) r.add(new int[] {px + dx, floorTop() + 2, pz + dz});
+            for (int[] c : cells) if (seen.add(c[0] + "," + c[1])) r.add(new int[] {c[0], floorTop() + 2, c[1]});
         }
         return r.toArray(new int[0][]);
     }
+    /** Which salvaged object a stepping stone is made of (0..5), stable per column. */
+    public int stoneKind(int x, int z) { return Math.floorMod(x * 31 + z * 17 + (x >> 2) * 7 + (z >> 2) * 13, 6); }
     /** Candidate valve patches must be on the shell inner wall, never in the middle of the air (checked by tests). */
     public boolean valveOnWall(int i) { int[] v = valve(i); return inOuter(v[0], v[1], v[2]) && !inHollow(v[0], v[1], v[2]) || norm(v[0] - cx, v[1] - cy, v[2] - cz, A - SHELL + 0.5, B - SHELL + 0.5, C - SHELL + 0.5) > 0.8; }
 }

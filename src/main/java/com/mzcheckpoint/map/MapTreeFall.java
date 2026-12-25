@@ -135,8 +135,8 @@ public final class MapTreeFall implements ModInitializer {
         if (nextY == Integer.MIN_VALUE) return;
         if (TreeFallVisual.spawning()) return;                       // the tilting copy is being built over the real tree: the real blocks go once it is complete
         boolean ghost = TreeFallVisual.active();
-        if (!ghost && s.getTickCount() % LAYER_TICKS != 0) return;
-        for (int rep = ghost ? 10 : 1; rep > 0 && nextY != Integer.MIN_VALUE; rep--) layerStep(s);
+
+        for (int rep = ghost ? 10 : 4; rep > 0 && nextY != Integer.MIN_VALUE; rep--) layerStep(s);
     }
 
     private static void layerStep(MinecraftServer s) {
@@ -145,7 +145,12 @@ public final class MapTreeFall implements ModInitializer {
         TreeManifest man = TreeManifest.get();
         if (man == null) { nextY = Integer.MIN_VALUE; force(lv, false); System.out.println("[mzcheckpoint] Gran Arbol: sin manifiesto valido, la caida se detiene sin borrar nada"); return; }
         BlockJournal.unrecorded(() -> clearLayer(lv, y, man));
-        if (y % 6 == 0) lv.playSound(null, new BlockPos(MapTree.AXIS_X, y, MapTree.AXIS_Z), SoundEvents.WOOD_BREAK, SoundSource.AMBIENT, 6.0F, 0.5F);
+        { java.util.Random r = new java.util.Random(y * 7919L);                      // the tree blows up: chained blasts through the whole crown, top to bottom
+            double ex = MapTree.AXIS_X + 0.5 + (r.nextDouble() - 0.5) * 70, ez = MapTree.AXIS_Z + 0.5 + (r.nextDouble() - 0.5) * 70;
+            lv.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER, true, true, ex, y, ez, 1, 0, 0, 0, 0);
+            lv.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, true, true, ex, y, ez, 30, 6, 4, 6, 0.08);
+            lv.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, true, true, ex, y, ez, 20, 8, 5, 8, 0.05);
+            if (y % 3 == 0) lv.playSound(null, new BlockPos((int) ex, y, (int) ez), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.AMBIENT, 14.0F, 0.6F + r.nextFloat() * 0.3F); }
         if (y - 1 < MapTree.Y0) {
             nextY = Integer.MIN_VALUE;
             force(lv, false);

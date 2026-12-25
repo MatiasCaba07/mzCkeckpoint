@@ -412,6 +412,7 @@ public final class WhaleFinale implements ModInitializer {
                 if (depth <= 0.15) continue;
                 Vec3 v = p.getDeltaMovement(); double vy = v.y * 0.8 + (depth > 1.0 ? 0.075 : depth > 0.45 ? 0.03 : 0.0);
                 if (depth <= 1.0 && vy > 0.18) vy = 0.18;
+                if (p.horizontalCollision && depth < 2.2) vy = 0.42;                                  // like vanilla water: pushing against a ledge lifts you out
                 p.setDeltaMovement(v.x * 0.86, Math.min(vy, 0.30), v.z * 0.86); p.hurtMarked = true; p.fallDistance = 0F;
                 if (age % 6 == 0) sl.sendParticles(ParticleTypes.SPLASH, p.getX(), surface + acid, p.getZ(), 6, 0.4, 0.05, 0.4, 0.1);
             }
@@ -559,12 +560,12 @@ public final class WhaleFinale implements ModInitializer {
         if (age >= EXPEL_AT - 100 && expelAt == Integer.MAX_VALUE) {                  // the weak wall: a glowing spot on the stomach wall that must be hit to get out
             if (wallPos == null && gx != null) {
                 int[] k = gx.core(); int y = gx.floorTop() + 3, x = k[0];
-                while (gx.inHollow(x, y, k[2]) && x < k[0] + 40) x++;
+                while (gx.inHollow(x, y, k[2]) && x > k[0] - 40) x--;                  // west: 60 degrees from both neighbouring valves
                 wallPos = new int[] {x, y, k[2]};
             }
             if (wallPos != null && age % 4 == 0) { double x = wallPos[0] + 0.5, y = wallPos[1] + 0.5, z = wallPos[2] + 0.5;
-                for (int i = 0; i < 10; i++) { double a = i * Math.PI / 5 + age * 0.1; sl.sendParticles(ParticleTypes.END_ROD, x - 0.7, y + Math.sin(a) * 2.4, z + Math.cos(a) * 2.4, 1, 0, 0, 0, 0); }
-                sl.sendParticles(ParticleTypes.GLOW, x - 0.8, y, z, 3, 0.3, 1.6, 1.6, 0.0); }
+                for (int i = 0; i < 10; i++) { double a = i * Math.PI / 5 + age * 0.1; sl.sendParticles(ParticleTypes.END_ROD, x + 0.7, y + Math.sin(a) * 2.4, z + Math.cos(a) * 2.4, 1, 0, 0, 0, 0); }
+                sl.sendParticles(ParticleTypes.GLOW, x + 0.8, y, z, 3, 0.3, 1.6, 1.6, 0.0); }
             if (age >= EXPEL_AT + WALL_FALLBACK) expelAt = age + 1;                    // never trap anyone
         }
         if (age == expelAt) expelFromMouth(sl, w);                              // thrown out of the mouth towards a valid spot of the arena (never on top of the tree)
@@ -842,7 +843,7 @@ public final class WhaleFinale implements ModInitializer {
     /** Blocks the interior is made of: the own blocks plus the vanilla ones older versions used (so an interior built before this change is still dismantled). Built lazily: the own blocks exist only after mod init. */
     private static Set<Block> palette() {
         if (palette == null) palette = Set.of(WhaleBlocks.FLESH, WhaleBlocks.FLESH_LIT, WhaleBlocks.FLOOR, WhaleBlocks.BONE, WhaleBlocks.VALVE, WhaleBlocks.VALVE_OPEN, WhaleBlocks.VALVE_BROKEN, WhaleBlocks.CORE, WhaleBlocks.CORE_OPEN, WhaleBlocks.ACID,
-            Blocks.NETHER_WART_BLOCK, Blocks.PINK_TERRACOTTA, Blocks.BONE_BLOCK, Blocks.SHROOMLIGHT, Blocks.CRYING_OBSIDIAN, Blocks.REDSTONE_BLOCK, Blocks.OBSIDIAN);
+            Blocks.NETHER_WART_BLOCK, Blocks.PINK_TERRACOTTA, Blocks.BONE_BLOCK, Blocks.OAK_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.HAY_BLOCK, Blocks.STRIPPED_OAK_LOG, Blocks.SHROOMLIGHT, Blocks.CRYING_OBSIDIAN, Blocks.REDSTONE_BLOCK, Blocks.OBSIDIAN);
         return palette;
     }
 
@@ -881,6 +882,7 @@ public final class WhaleFinale implements ModInitializer {
     }
 
     /** Pedestal, ribs, valves and core in their current state (idempotent: used after the build, after a restart and on join). */
+    private static final Block[] STONE_KINDS = {Blocks.OAK_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.HAY_BLOCK, Blocks.STRIPPED_OAK_LOG};
     private static void fixtures(ServerLevel sl, FinaleGeometry g) {
         BlockJournal.unrecorded(() -> {
             int[] k = g.core();
@@ -888,7 +890,7 @@ public final class WhaleFinale implements ModInitializer {
             setCluster(sl, k, st.coreDead() || st.step().ordinal() >= Step.EXIT.ordinal() ? Blocks.AIR : st.coreExposed() ? WhaleBlocks.CORE_OPEN : WhaleBlocks.CORE);
             for (int i = 0; i < FinaleState.VALVES; i++) setPatch(sl, g.valve(i), st.valveDead(i) ? WhaleBlocks.VALVE_BROKEN : WhaleBlocks.VALVE);
             for (int i = 0; i < FinaleState.VALVES; i++) for (int[] c : g.ledge(i)) { BlockPos bp = new BlockPos(c[0], c[1], c[2]); if (sl.getBlockState(bp).isAir()) sl.setBlock(bp, WhaleBlocks.BONE.defaultBlockState(), Block.UPDATE_CLIENTS); }      // dry ledges against the acid
-            for (int[] c : g.stones()) { BlockPos bp = new BlockPos(c[0], c[1], c[2]); if (sl.getBlockState(bp).isAir()) sl.setBlock(bp, WhaleBlocks.BONE.defaultBlockState(), Block.UPDATE_CLIENTS); }      // stepping stones between the ledges
+            for (int[] c : g.stones()) { BlockPos bp = new BlockPos(c[0], c[1], c[2]); if (sl.getBlockState(bp).isAir()) sl.setBlock(bp, STONE_KINDS[g.stoneKind(c[0], c[2])].defaultBlockState(), Block.UPDATE_CLIENTS); }      // rustic rafts: things the whale swallowed
             for (int rz = -16; rz <= 16; rz += 8) for (int a = 0; a <= 180; a += 4) {                      // bone ribs along the ceiling
                 double sc = Math.sqrt(Math.max(0, 1.0 - Math.pow(rz / (double) (FinaleGeometry.C - 1), 2)));
                 int x = (int) Math.round(g.cx + Math.cos(Math.toRadians(a)) * (FinaleGeometry.A - 2.5) * sc), y = (int) Math.round(g.cy + Math.sin(Math.toRadians(a)) * (FinaleGeometry.B - 2.5) * sc);

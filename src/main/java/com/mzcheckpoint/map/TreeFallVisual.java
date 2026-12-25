@@ -19,7 +19,7 @@ public final class TreeFallVisual {
     private TreeFallVisual() {}
     static final String TAG = "mz_treefall";
     /** OFF: the tilting copy left a standing "small tree" in the centre after the fall (reported by the user, cause not found yet). Only the real layer-by-layer collapse runs until it is diagnosed. */
-    static final boolean ENABLED = true;
+    static final boolean ENABLED = false;
     static final int SPAWN_PER_TICK = 250, TILT_DELAY = 24, TILT_LEN = 260, STEP = 12, CMD_PER_TICK = 900;
 
     private enum Phase { IDLE, SPAWN, TILT, REST }
