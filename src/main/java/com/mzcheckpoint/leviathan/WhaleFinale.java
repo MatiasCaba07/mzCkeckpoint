@@ -624,7 +624,7 @@ public final class WhaleFinale implements ModInitializer {
         for (java.util.Iterator<int[]> it = placeFx.iterator(); it.hasNext(); ) {
             int[] f = it.next(); int t = f[1]++; BlockPos r = rp[f[0]]; double x = r.getX() + 0.5, y = r.getY() + 0.5, z = r.getZ() + 0.5;
             if (t < 40) for (int k = 0; k < 3; k++) { double a = t * 0.5 + k * 2.094, rr = 2.0 * (1 - t / 40.0) + 0.2; sl.sendParticles(ParticleTypes.END_ROD, x + Math.cos(a) * rr, y + t * 0.02, z + Math.sin(a) * rr, 1, 0, 0, 0, 0.0); }
-            if (t == 40) { sl.sendParticles(ParticleTypes.FLASH, x, y + 0.5, z, 1, 0, 0, 0, 0.0); sl.playSound(null, x, y, z, WhaleSounds.WEDGE_PLACE, SoundSource.HOSTILE, 6.0F, 1.0F + 0.1F * f[0]); }
+            if (t == 40) { sl.sendParticles(ParticleTypes.EXPLOSION, x, y + 0.5, z, 2, 0.3, 0.3, 0.3, 0.0); sl.playSound(null, x, y, z, WhaleSounds.WEDGE_PLACE, SoundSource.HOSTILE, 6.0F, 1.0F + 0.1F * f[0]); }
             if (t >= 40 && t < 70) { double fr = (t - 40) / 30.0; for (int k = 0; k <= 12; k++) { double u = fr * k / 12.0; sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, x + (ax - x) * u, y + 0.3, z + (az - z) * u, 1, 0.1, 0.1, 0.1, 0.02); } }
             if (t == 70) { sl.playSound(null, ax, base + 3, az, WhaleSounds.RESONANCE, SoundSource.HOSTILE, 6.0F, 0.7F + 0.1F * st.rootsDone()); sl.sendParticles(ParticleTypes.END_ROD, ax, base + 3, az, 60, 3, 2, 3, 0.2); }
             if (t >= 70 && t < 110) { double yy = base + 1 + (t - 70) * 0.9; for (int k = 0; k < 16; k++) { double a = k * Math.PI / 8; sl.sendParticles(ParticleTypes.END_ROD, ax + Math.cos(a) * 5.5, yy, az + Math.sin(a) * 5.5, 1, 0, 0.05, 0, 0.0); } }
