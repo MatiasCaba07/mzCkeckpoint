@@ -1,5 +1,8 @@
 package com.mzcheckpoint.worldgen;
 
+import com.mzcheckpoint.mixin.MultiNoiseParametersAccessor;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
@@ -17,12 +20,29 @@ public final class NaturalWorldgen implements ModInitializer {
     /** Any natural-generation preset: the temple prototype or the full regions. Used to keep LifausTerrain from levelling. */
     public static boolean active(MinecraftServer server) {
         var source = server.overworld().getChunkSource().getGenerator().getBiomeSource();
-        return source instanceof RezeroBiomeSource || source instanceof RezeroRegionsBiomeSource;
+        return source instanceof RezeroBiomeSource || regionsActive(server);
     }
 
     /** Only the full RezeroMap regions preset. */
     public static boolean regionsActive(MinecraftServer server) {
-        return server.overworld().getChunkSource().getGenerator().getBiomeSource() instanceof RezeroRegionsBiomeSource;
+        var source = server.overworld().getChunkSource().getGenerator().getBiomeSource();
+        if (source instanceof RezeroRegionsBiomeSource) return true;   // worlds created before the preset used a plain multi_noise source
+        // Newer worlds: a real MultiNoiseBiomeSource (TerraBlender only adds modded biomes to that class), marked by its parameter list.
+        return source instanceof MultiNoiseBiomeSource
+            && ((MultiNoiseParametersAccessor) source).mzcheckpoint$parameters().right().map(list -> list.is(REGIONS_PARAMETERS)).orElse(false);
+    }
+
+    private static final ResourceKey<MultiNoiseBiomeSourceParameterList> REGIONS_PARAMETERS = ResourceKey.create(
+        Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST, Identifier.fromNamespaceAndPath("mzcheckpoint", "overworld_regions"));
+
+    private static volatile MinecraftServer current;
+
+    /** True when a surface structure of another mod (or vanilla) must not start in this overworld chunk because a region stands there. Worldgen threads. */
+    public static boolean regionKeepsOut(String structureId, int chunkX, int chunkZ) {
+        MinecraftServer server = current;
+        if (server == null || server.overworld() == null || !regionsActive(server)) return false;
+        RegionLayout.ensure(server);   // structure starts run before any feature: the sites must already be decided
+        return RegionKeepOut.blocks(structureId, chunkX, chunkZ, RegionLayout.groups(), RegionLayout::placement);
     }
 
     @Override
@@ -35,6 +55,7 @@ public final class NaturalWorldgen implements ModInitializer {
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.TOP_LAYER_MODIFICATION, regionSlice);
         BiomeModifications.addFeature(BiomeSelectors.foundInTheNether(), GenerationStep.Decoration.TOP_LAYER_MODIFICATION, regionSlice);
         RezeroCommand.register();
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> current = server);
         // Last step: vanilla terrain, structures and this chunk's vegetation are already there.
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
             ResourceKey.create(Registries.PLACED_FEATURE, Identifier.fromNamespaceAndPath("mzcheckpoint", "petelgeuse_slice")));
@@ -44,6 +65,6 @@ public final class NaturalWorldgen implements ModInitializer {
             System.out.println("[mzcheckpoint] prototipo natural: templo de Petelgeuse en x=" + o[0] + " y=" + (o[1] + ProtoPlan.GROUND_IN_TEMPLATE) + " z=" + o[2]);
         });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> { if (regionsActive(server)) RegionLayout.ensure(server); });
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> { ProtoLayout.forget(); RegionLayout.forget(); });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> { current = null; ProtoLayout.forget(); RegionLayout.forget(); });
     }
 }
