@@ -54,6 +54,7 @@ public final class NaturalWorldgen implements ModInitializer {
         ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> regionSlice = ResourceKey.create(Registries.PLACED_FEATURE, Identifier.fromNamespaceAndPath("mzcheckpoint", "region_slice"));
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.TOP_LAYER_MODIFICATION, regionSlice);
         BiomeModifications.addFeature(BiomeSelectors.foundInTheNether(), GenerationStep.Decoration.TOP_LAYER_MODIFICATION, regionSlice);
+        IntegrationConfig.load(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir());
         RezeroCommand.register();
         ServerLifecycleEvents.SERVER_STARTING.register(server -> current = server);
         // Last step: vanilla terrain, structures and this chunk's vegetation are already there.

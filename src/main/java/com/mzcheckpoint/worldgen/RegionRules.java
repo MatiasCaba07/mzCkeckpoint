@@ -50,6 +50,17 @@ public final class RegionRules {
         // Nether Roof: el bioma no se muestrea (no hay terreno a 128+); sin reglas
         Map.entry("sanctuary_snow_forest", new Rule(Set.of(), 0, 0)));
 
+    /** The rule of a construction with the biomes the configuration adds or removes; null when there is no rule. */
+    public static Rule rule(String id) {
+        Rule base = RULES.get(id);
+        IntegrationConfig c = IntegrationConfig.get();
+        if (base == null || !c.extraBiomes().containsKey(id) && !c.removedBiomes().containsKey(id)) return base;
+        Set<String> allowed = new java.util.HashSet<>(base.allowed());
+        allowed.addAll(c.extraBiomes().getOrDefault(id, Set.of()));
+        allowed.removeAll(c.removedBiomes().getOrDefault(id, Set.of()));
+        return new Rule(allowed, base.minFrac(), base.maxRelief());
+    }
+
     /** Biomes never acceptable under any construction. */
     public static boolean forbidden(String biome) {
         return biome.contains("ocean") || biome.contains("peaks") || biome.contains("mountain") || biome.contains("frozen") || biome.contains("ice")

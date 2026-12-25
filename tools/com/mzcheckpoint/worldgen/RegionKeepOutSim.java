@@ -28,6 +28,18 @@ public final class RegionKeepOutSim {
         check(!RegionKeepOut.blocks("ctov:village", 560, 500, groups, placed::get), "empty part of the roads box (960,960 stretch omitted)");
         check(!RegionKeepOut.blocks("ctov:village", 561, 561, groups, placed::get), "omitted stretch");
         check(!RegionKeepOut.blocks("ctov:village", 205, 205, groups, name -> null), "nothing placed");
+
+        IntegrationConfig.apply(IntegrationConfig.parse("modsSinBloqueo=ctov\nmargenProteccion=0\nbiomesExtra.great_tree=biomeswevegone:orchard, ,x\nbiomesQuitar.great_tree=taiga\ndistanciaMaxima=999999\ndistanciaMinima=abc"));
+        check(!RegionKeepOut.blocks("ctov:village", 205, 205, groups, placed::get), "excepted mod");
+        check(RegionKeepOut.blocks("t_and_t:village", 205, 205, groups, placed::get), "other mods still blocked");
+        check(!RegionKeepOut.blocks("t_and_t:village", 193, 205, groups, placed::get), "margin 0");
+        check(RegionRules.rule("great_tree").allowed().contains("orchard") && !RegionRules.rule("great_tree").allowed().contains("taiga"), "biomes added and removed");
+        check(RegionPlanner.MAX_DIST == 15000 && RegionPlanner.STAGE_MAX[0] == 15000 && RegionPlanner.MIN_DIST == 1500, "clamped and defaulted distances");
+        IntegrationConfig.apply(IntegrationConfig.parse(IntegrationConfig.defaultText()));
+        check(IntegrationConfig.get().equals(IntegrationConfig.parse("")), "the written file is the default");
+        check(RegionKeepOut.blocks("ctov:village", 193, 205, groups, placed::get), "defaults restored");
+        IntegrationConfig.apply(IntegrationConfig.parse("protegerRegiones=false"));
+        check(!RegionKeepOut.blocks("ctov:village", 205, 205, groups, placed::get), "disabled");
         System.out.println("RegionKeepOutSim: " + checks + " comprobaciones OK");
     }
 }
