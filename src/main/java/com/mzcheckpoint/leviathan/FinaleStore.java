@@ -108,8 +108,9 @@ public final class FinaleStore {
                 if (!Long.toHexString(c.getValue()).equals(crc)) return null;
             } else if (!v.equals("1")) return null;
             for (String k : KEYS) if (!kv.containsKey(k)) return null;                          // incomplete file
-            Step step = Step.valueOf(kv.get("step"));
+            Step step = FinaleState.stepOf(kv.get("step"));
             int eye = num(kv.get("eye"), 0, 3), wedge = num(kv.get("wedge"), 0, 2), core = num(kv.get("core"), 0, FinaleState.CORE_HITS);
+            int roots = kv.containsKey("roots") ? num(kv.get("roots"), 0, FinaleState.ALL_ROOTS) : (step.ordinal() >= Step.OVERLOAD.ordinal() ? FinaleState.ALL_ROOTS : 0);       // optional: older files have none
             String bl = kv.get("built");
             if (!bl.equals("true") && !bl.equals("false")) return null;
             String[] vs = kv.get("valves").split(",", -1);
@@ -125,12 +126,15 @@ public final class FinaleStore {
             if (o < Step.INSIDE.ordinal() && (core > 0 || valves[0] + valves[1] + valves[2] > 0)) return null;
             if (core > 0 && (valves[0] < FinaleState.VALVE_HITS || valves[1] < FinaleState.VALVE_HITS || valves[2] < FinaleState.VALVE_HITS)) return null;   // core hit while sealed
             if (o < Step.EXIT.ordinal() && wedge != FinaleState.WEDGE_NONE) return null;
-            if (o >= Step.QTE.ordinal() && wedge != FinaleState.WEDGE_PLACED) return null;
-            if (o < Step.QTE.ordinal() && wedge == FinaleState.WEDGE_PLACED) return null;
+            if (o >= Step.OVERLOAD.ordinal() && wedge != FinaleState.WEDGE_PLACED) return null;
+            if (o < Step.OVERLOAD.ordinal() && wedge == FinaleState.WEDGE_PLACED) return null;
+            if (o != Step.TREE.ordinal() && o < Step.OVERLOAD.ordinal() && roots != 0) return null;
+            if (o >= Step.OVERLOAD.ordinal() && roots != FinaleState.ALL_ROOTS) return null;
+            if (o == Step.TREE.ordinal() && roots == FinaleState.ALL_ROOTS) return null;
             if (o < Step.EYE.ordinal() && eye != 0) return null;
             if (o >= Step.EYE_HIT.ordinal() && eye == 0) return null;
             if (o == Step.NONE.ordinal() && (!members.isEmpty() || !bl.equals("false"))) return null;
-            return FinaleState.restore(step, eye, wedge, core, bl.equals("true"), valves, members);
+            return FinaleState.restore(step, eye, wedge, core, bl.equals("true"), valves, members, roots);
         } catch (RuntimeException e) { return null; }
     }
     private static int num(String s, int lo, int hi) {

@@ -63,26 +63,28 @@ import net.minecraft.world.phys.Vec3;
  *    nobody acts for 30 s -> assisted resolution (never stuck). EYE_HIT: impact shot, violent reaction. WOUNDED: normal combat, bloody texture, blood particles.
  *  ENTRY (20%): swallowed; the interior (ellipsoid chamber in the sky, see {@link FinaleGeometry}) is built slice by slice, no new dimension.
  *  INSIDE (20-5%): 3 valves (5 hits each) open the core (24 hits, each lowers the whale's health 20% -> 5%); breaking/placing blocks is blocked; contractions (crouch!).
- *  EXIT/TREE/QTE (5%): whale invulnerable (stage 8), players expelled to the tree base, Cuña de Resonancia (amethyst shard with custom data) placed on the tree base, QTE (jump/sneak/sprint).
+ *  EXIT/TREE/OVERLOAD (10%): whale invulnerable (stage 8), players expelled to the tree base, Cuña de Resonancia (relic item, custom data) placed in the 4 lit roots, then the tree overloads and the players run (no QTE).
  *  FALL: {@link MapTreeFall} layer collapse (NOT a rotation) while the whale's health drains 5% -> 0; DONE: whale dies, stump stays forever, chamber dismantled, wedges purged.
  * Safety: never touches blocks outside the chamber palette/ellipsoid; forced chunks released; members re-pulled or rescued every second (death, disconnect, Return by Death).
  * UNVERIFIED APIs: AttackBlockCallback/UseBlockCallback (InteractionResult), PlayerBlockBreakEvents.BEFORE, DataComponents.CUSTOM_DATA/CUSTOM_NAME, CustomData.of/contains,
  * DamageSource#getDirectEntity/getEntity, ServerLevel#setChunkForced, ServerPlayer#teleportTo(ServerLevel,double,double,double,Set,float,float,boolean), Inventory#add.
  */
 public final class WhaleFinale implements ModInitializer {
-    static final int EYE_OPEN = 90, EYE_TIMEOUT = 900, HIT_LEN = 490, ENTRY_MIN = 250, EXIT_LEN = 120, EXPEL_AT = EXIT_LEN + StomachCycle.REGURG, EXPEL_LEN = 150, FALL_DELAY = 140, FALL_MIN = 600, PULLBACK = 90, WEDGE_SCENE = 90, QTE_WINDOW = 60, QTE_GAP = 30;
-    private static final int[] QTE_SEQ = {0, 1, 2, 0, 1};                 // 0 jump, 1 sneak, 2 sprint
-    private static final String[] QTE_TXT = {"¡SALTA!", "¡AGÁCHATE!", "¡CORRE! (sprint)"};
+    static final int EYE_OPEN = 90, EYE_TIMEOUT = 900, HIT_LEN = 490, ENTRY_MIN = 250, EXIT_LEN = 120, EXPEL_AT = EXIT_LEN + StomachCycle.REGURG, EXPEL_LEN = 150, FALL_DELAY = 140, FALL_MIN = 600;
+    /** Overload: IGNITE_SCENE ticks of short camera (the tree lights up), then OVERLOAD_LEN ticks WITH CONTROL to get at least SAFE_R blocks away from the trunk before it blows up. */
+    static final int IGNITE_SCENE = 90, OVERLOAD_LEN = 1500;
+    static final double SAFE_R = 85.0;
+    private static BlockPos[] rootPts;                                                   // the 4 resonance points on the base of the tree (computed once per encounter)
+    private static final java.util.ArrayList<int[]> placeFx = new java.util.ArrayList<>();   // running placement animations {root, tick}
 
     private static MinecraftServer srv;
     private static FinaleState st;
     private static Path dir;
     private static boolean locked;                 // safe mode: the saved progress could not be trusted (see FinaleStore)
     private static int lockedLogAge;
-    private static int qteEnd;
     private static boolean impactDone;
     private static Vec3 eyeFrom;                   // where the eye strike came from (visual trail of the shot), null = nearest member
-    private static int age, buildSlice, dismantleSlice, qteRound, qteAge, qteAttempts;
+    private static int age, buildSlice, dismantleSlice;
     private static boolean siteBlocked, dismantled, fixturesOk, forcedChunks;
     private static final Map<UUID, Long> hitCd = new HashMap<>();
 
@@ -128,7 +130,7 @@ public final class WhaleFinale implements ModInitializer {
     }
 
     private static void load(MinecraftServer s) {
-        srv = s; age = 0; buildSlice = 0; dismantleSlice = 0; qteRound = 0; qteAge = 0; qteEnd = 0; impactDone = false; qteAttempts = 0; siteBlocked = false; dismantled = false; fixturesOk = false; forcedChunks = false; locked = false; lockedLogAge = 0;
+        srv = s; age = 0; buildSlice = 0; dismantleSlice = 0; rootPts = null; placeFx.clear(); impactDone = false; siteBlocked = false; dismantled = false; fixturesOk = false; forcedChunks = false; locked = false; lockedLogAge = 0;
         dir = s.getWorldPath(LevelResource.ROOT).resolve("mzcheckpoint");
         FinaleStore.Loaded r = FinaleStore.load(dir);
         st = r.state();
@@ -242,7 +244,7 @@ public final class WhaleFinale implements ModInitializer {
             case INSIDE -> tickInside(ow, w);
             case EXIT -> tickExit(ow, w);
             case TREE -> tickTree(ow, w);
-            case QTE -> tickQte(ow, w);
+            case OVERLOAD -> tickOverload(ow, w);
             case FALL -> tickFall(ow, w);
             default -> { }
         }
@@ -576,50 +578,103 @@ public final class WhaleFinale implements ModInitializer {
             final Vec3 wp = w == null ? new Vec3(tx + 60, top + 30, tz) : w.position();
             WhaleScenes.play(members(sl, w), pl -> { var pe = pl.getEyePosition(); return SceneBuilder.treeIntro(tx, ty, tz, top, wp.x, wp.y, wp.z, pe.x, pe.y, pe.z); }, true);
             if (w != null) snd(sl, w, WhaleSounds.ROAR, 10.0F, 0.8F);
-            msgAll(sl, "Clic derecho sobre cualquier tronco de la base del Árbol de la Bruma para cortarlo."); }
+            msgAll(sl, "Sostén la Cuña de Resonancia y haz clic derecho en las 4 luces de las raíces del Árbol de Flugel."); }
+    }
+
+    // ------------------------------------------------------------------------------------------ TREE: the wedge goes into 4 roots (option B)
+    /** The 4 resonance points: on the outer face of the trunk base at 45/135/225/315 degrees from the axis (real wood, so the signal sits on the tree). */
+    static BlockPos[] rootPoints(ServerLevel sl) {
+        if (rootPts != null) return rootPts;
+        BlockPos[] r = new BlockPos[FinaleState.ROOTS]; int y0 = (int) Math.floor(treeBaseY()) + 1;
+        for (int i = 0; i < r.length; i++) {
+            double a = Math.PI / 4 + i * Math.PI / 2, dx = Math.cos(a), dz = Math.sin(a); BlockPos best = null; int miss = 0;
+            for (double d = 0; d <= 40 && miss < 8; d += 0.5) {
+                boolean hit = false;
+                for (int dy = 0; dy <= 3 && !hit; dy++) { BlockPos q = BlockPos.containing(axisX() + 0.5 + dx * d, y0 + dy, axisZ() + 0.5 + dz * d); if (isBaseTrunk(sl, q)) { best = q; hit = true; } }
+                miss = hit ? 0 : (best == null ? 0 : miss + 1);
+            }
+            r[i] = best != null ? best : BlockPos.containing(axisX() + 0.5 + dx * 7, y0, axisZ() + 0.5 + dz * 7);
+        }
+        return rootPts = r;
+    }
+    /** Index of the pending root whose point is within 3.2 blocks of {@code pos}, or -1. */
+    static int rootAt(ServerLevel sl, BlockPos pos) {
+        BlockPos[] r = rootPoints(sl); int best = -1; double bd = 3.2 * 3.2;
+        for (int i = 0; i < r.length; i++) { if (st.rootDone(i)) continue; double d = r[i].distSqr(pos); if (d <= bd) { bd = d; best = i; } }
+        return best;
     }
 
     private static void tickTree(ServerLevel sl, LeviathanEntity w) {
-        if (age % 10 == 0) for (int i = 0; i < 12; i++) { double a = Math.PI * 2 * i / 12 + age * 0.05; sl.sendParticles(ParticleTypes.END_ROD, axisX() + 0.5 + Math.cos(a) * 6, treeBaseY() + 1.5 + (i % 3), axisZ() + 0.5 + Math.sin(a) * 6, 1, 0.1, 0.3, 0.1, 0.0); }   // clear signal around the base
+        BlockPos[] rp = rootPoints(sl);
+        if (age % 4 == 0) for (int i = 0; i < rp.length; i++) {                       // the signal: pending roots are a tall column of light with a pulsing ring; finished ones glow steadily
+            double x = rp[i].getX() + 0.5, y = rp[i].getY() + 0.5, z = rp[i].getZ() + 0.5;
+            if (st.rootDone(i)) { sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y + 0.5, z, 3, 0.6, 0.8, 0.6, 0.05); continue; }
+            for (int k = 0; k < 10; k++) sl.sendParticles(ParticleTypes.END_ROD, x, y + 1 + k * 1.6, z, 1, 0.05, 0, 0.05, 0.0);
+            double rr = 1.2 + 0.5 * Math.sin(age * 0.15);
+            for (int k = 0; k < 8; k++) { double a = k * Math.PI / 4 + age * 0.08; sl.sendParticles(ParticleTypes.GLOW, x + Math.cos(a) * rr, y + 0.3, z + Math.sin(a) * rr, 1, 0, 0, 0, 0.0); }
+        }
         if (age % 20 == 0) for (ServerPlayer q : nearTree(sl)) if (q.onGround()) q.removeEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING);
-        if (age % 20 == 0) { giveWedges(sl); if (age % 200 == 0 && age > 0) msgAll(sl, "Clic derecho sobre cualquier tronco de la base del Árbol de la Bruma."); }
+        if (age % 20 == 0) { giveWedges(sl); if (age % 200 == 0 && age > 0) msgAll(sl, "Cuña de Resonancia: haz clic derecho en las luces de las raíces (" + st.rootsDone() + "/" + FinaleState.ROOTS + ")."); }
+        runPlaceFx(sl);
     }
 
-    private static void tickQte(ServerLevel sl, LeviathanEntity w) {
-        List<ServerPlayer> ps = nearTree(sl);
-        if (ps.isEmpty()) return;                                                // nobody here: the timer waits (no unfair failure)
-        if (qteRound >= QTE_SEQ.length) {
-            if (qteEnd == 0) {                                                   // silence, the camera pulls back to the whole tree; then the fall starts
-                qteEnd = 1;
-                final double tx = axisX() + 0.5, ty = treeBaseY(), tz = axisZ() + 0.5, top = treeTopY();
-                WhaleScenes.play(ps, pl -> { var pe = pl.getEyePosition(); return SceneBuilder.qtePullback(tx, ty, tz, top, pe.x, pe.y, pe.z); }, true);
-                return;
-            }
-            if (++qteEnd < PULLBACK) return;
-            if (st.advance(Step.FALL)) {
-                age = 0; qteEnd = 0; msgAll(sl, "¡El árbol cede! Cae sobre la Ballena.");     // the collapse itself starts at FALL_DELAY (tickFall), in step with the cinematic
-                final double tx = axisX() + 0.5, ty = treeBaseY(), tz = axisZ() + 0.5, top = treeTopY();
-                final Vec3 wp = w == null ? new Vec3(tx, top + 16, tz) : w.position();
-                WhaleScenes.play(members(sl, w), pl -> { var pe = pl.getEyePosition(); return SceneBuilder.treeFall(tx, ty, tz, top, wp.x, wp.y, wp.z, pe.x, pe.y, pe.z); }, true);
-            }
-            return;
+    /** Placement animation of one root: spiral of light into the point, then the energy runs along the ground to the trunk and a ring climbs the tree. 90 ticks. */
+    private static void runPlaceFx(ServerLevel sl) {
+        BlockPos[] rp = rootPoints(sl); double ax = axisX() + 0.5, az = axisZ() + 0.5, base = treeBaseY();
+        for (java.util.Iterator<int[]> it = placeFx.iterator(); it.hasNext(); ) {
+            int[] f = it.next(); int t = f[1]++; BlockPos r = rp[f[0]]; double x = r.getX() + 0.5, y = r.getY() + 0.5, z = r.getZ() + 0.5;
+            if (t < 40) for (int k = 0; k < 3; k++) { double a = t * 0.5 + k * 2.094, rr = 2.0 * (1 - t / 40.0) + 0.2; sl.sendParticles(ParticleTypes.END_ROD, x + Math.cos(a) * rr, y + t * 0.02, z + Math.sin(a) * rr, 1, 0, 0, 0, 0.0); }
+            if (t == 40) { sl.sendParticles(ParticleTypes.FLASH, x, y + 0.5, z, 1, 0, 0, 0, 0.0); sl.playSound(null, x, y, z, WhaleSounds.WEDGE_PLACE, SoundSource.HOSTILE, 6.0F, 1.0F + 0.1F * f[0]); }
+            if (t >= 40 && t < 70) { double fr = (t - 40) / 30.0; for (int k = 0; k <= 12; k++) { double u = fr * k / 12.0; sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, x + (ax - x) * u, y + 0.3, z + (az - z) * u, 1, 0.1, 0.1, 0.1, 0.02); } }
+            if (t == 70) { sl.playSound(null, ax, base + 3, az, WhaleSounds.RESONANCE, SoundSource.HOSTILE, 6.0F, 0.7F + 0.1F * st.rootsDone()); sl.sendParticles(ParticleTypes.END_ROD, ax, base + 3, az, 60, 3, 2, 3, 0.2); }
+            if (t >= 70 && t < 110) { double yy = base + 1 + (t - 70) * 0.9; for (int k = 0; k < 16; k++) { double a = k * Math.PI / 8; sl.sendParticles(ParticleTypes.END_ROD, ax + Math.cos(a) * 5.5, yy, az + Math.sin(a) * 5.5, 1, 0, 0.05, 0, 0.0); } }
+            if (t >= 110) it.remove();
         }
-        qteAge++;
-        int kind = QTE_SEQ[qteRound];
-        if (qteAge == 1) for (ServerPlayer p : ps) p.displayClientMessage(Component.literal(QTE_TXT[kind] + "  (" + (qteRound + 1) + "/" + QTE_SEQ.length + ")"), true);
-        if (qteAge > QTE_GAP) {
-            for (ServerPlayer p : ps) {
-                boolean ok = kind == 0 ? (!p.onGround() && p.getDeltaMovement().y > 0.3) : kind == 1 ? p.isShiftKeyDown() : p.isSprinting();
-                if (ok) {
-                    qteRound++; qteAge = 0;
-                    sl.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 2.0F, 1.0F + qteRound * 0.15F);
-                    sl.playSound(null, axisX() + 0.5, treeBaseY() + 2, axisZ() + 0.5, WhaleSounds.RESONANCE, SoundSource.HOSTILE, 3.0F + qteRound * 0.6F, 0.8F + qteRound * 0.1F);     // intensity rises each round
-                    if (qteRound < QTE_SEQ.length) sl.sendParticles(ParticleTypes.CRIT, axisX() + 0.5, treeBaseY() + 3, axisZ() + 0.5, 40, 4, 3, 4, 0.3);       // feedback without any camera change (a shot inside the tree looked bad)
-                    return;
-                }
-            }
+    }
+
+    /** All four roots are lit: short scene (the tree ignites), then the player keeps control and has to run. */
+    private static void beginOverload(ServerLevel sl, LeviathanEntity w) {
+        age = 0; purgeWedges(sl);
+        final double tx = axisX() + 0.5, ty = treeBaseY(), tz = axisZ() + 0.5; final Vec3 wp = w == null ? new Vec3(tx, treeTopY() + 20, tz) : w.position();
+        WhaleScenes.play(nearTree(sl), q -> { var pe = q.getEyePosition(); return SceneBuilder.wedge(tx, ty, tz, pe.x, pe.y, pe.z, wp.x, wp.y, wp.z); }, true);
+        if (w != null) snd(sl, w, WhaleSounds.ROAR_PAIN, 8.0F, 0.9F);
+        msgAll(sl, "¡Las raíces resuenan! El árbol se sobrecarga. ¡Corre lejos de él!");
+        save();
+    }
+
+    private static void tickOverload(ServerLevel sl, LeviathanEntity w) {
+        runPlaceFx(sl);
+        double ax = axisX() + 0.5, az = axisZ() + 0.5, base = treeBaseY(); java.util.Random rnd = new java.util.Random(sl.getGameTime());
+        int t = age - IGNITE_SCENE; double u = Math.max(0.0, Math.min(1.0, t / (double) OVERLOAD_LEN));
+        int n = 2 + (int) (14 * u);                                                  // the trunk glows more and more and vibrates (sound + light)
+        for (int i = 0; i < n; i++) { double a = rnd.nextDouble() * Math.PI * 2, yy = base + 1 + rnd.nextDouble() * (40 + 60 * u); sl.sendParticles(ParticleTypes.END_ROD, ax + Math.cos(a) * 5.0, yy, az + Math.sin(a) * 5.0, 1, 0, 0.1, 0, 0.0); }
+        if (age % 20 == 0) sl.playSound(null, ax, base + 4, az, WhaleSounds.RESONANCE, SoundSource.HOSTILE, 5.0F + 8.0F * (float) u, 0.6F + 0.7F * (float) u);
+        if (age % Math.max(8, 50 - (int) (42 * u)) == 0) {                          // cracks and falling debris
+            double a = rnd.nextDouble() * Math.PI * 2, cy = base + 5 + rnd.nextDouble() * 60;
+            sl.playSound(null, ax + Math.cos(a) * 5, cy, az + Math.sin(a) * 5, WhaleSounds.TREE_CRACK, SoundSource.HOSTILE, 8.0F, 0.7F + rnd.nextFloat() * 0.5F);
+            for (int k = 0; k < 14; k++) sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, ax + Math.cos(a) * 5.4, cy + k * 0.8 - 5, az + Math.sin(a) * 5.4, 1, 0.05, 0.1, 0.05, 0.02);
+            sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Blocks.OAK_LEAVES.defaultBlockState()), ax + (rnd.nextDouble() - 0.5) * 60, base + 40 + rnd.nextDouble() * 50, az + (rnd.nextDouble() - 0.5) * 60, 40, 5, 3, 5, 0.1);
+            sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Blocks.DIRT.defaultBlockState()), ax + Math.cos(a) * 7, base + 1, az + Math.sin(a) * 7, 25, 1.5, 0.3, 1.5, 0.1);
         }
-        if (qteAge > QTE_GAP + QTE_WINDOW) { qteRound = 0; qteAge = 0; qteAttempts++; msgAll(sl, "La Ballena resiste... ¡otra vez!"); sl.playSound(null, axisX() + 0.5, treeBaseY() + 2, axisZ() + 0.5, WhaleSounds.TREE_CREAK, SoundSource.HOSTILE, 3.0F, 1.0F); }
+        if (t < 0) return;                                                           // the ignition scene is playing
+        int left = (OVERLOAD_LEN - t + 19) / 20;
+        if (age % 10 == 0) for (ServerPlayer p : sl.players()) {
+            if (!p.isAlive() || p.isSpectator()) continue;
+            double d = Math.hypot(p.getX() - ax, p.getZ() - az);
+            p.displayClientMessage(Component.literal(d < SAFE_R ? "§c¡CORRE! Explosión en " + left + " s · distancia " + (int) d + "/" + (int) SAFE_R : "§aA salvo (" + (int) d + " bloques) · explosión en " + left + " s"), true);
+        }
+        if (t < OVERLOAD_LEN) return;
+        for (ServerPlayer p : sl.players()) {                                        // detonation: whoever stayed near is caught
+            if (!p.isAlive() || p.isSpectator() || p.isCreative()) continue;
+            if (Math.hypot(p.getX() - ax, p.getZ() - az) < SAFE_R) p.hurtServer(sl, sl.damageSources().explosion(null, null), 1000.0F);
+        }
+        if (st.advance(Step.FALL)) {
+            age = 0; msgAll(sl, "¡El Árbol de Flugel estalla y cae sobre la Ballena!");
+            sl.playSound(null, ax, base + 10, az, WhaleSounds.IMPACT_FINAL, SoundSource.HOSTILE, 16.0F, 0.8F);
+            sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, ax, base + 6, az, 6, 6, 3, 6, 0.0);
+            final double tx = ax, ty = base, tz = az, top = treeTopY(); final Vec3 wp = w == null ? new Vec3(tx, top + 16, tz) : w.position();
+            WhaleScenes.play(members(sl, w), pl -> { var pe = pl.getEyePosition(); return SceneBuilder.treeFall(tx, ty, tz, top, wp.x, wp.y, wp.z, pe.x, pe.y, pe.z); }, true);
+        }
     }
 
     private static double fallDirX = 1, fallDirZ = 0;
@@ -757,17 +812,15 @@ public final class WhaleFinale implements ModInitializer {
     private static InteractionResult onUseBlock(net.minecraft.world.entity.player.Player pl, net.minecraft.world.level.Level lv, net.minecraft.world.InteractionHand hand, BlockPos pos) {
         if (st == null || locked || !(pl instanceof ServerPlayer p) || !(lv instanceof ServerLevel sl)) return InteractionResult.PASS;
         ItemStack held = p.getItemInHand(hand);
-        if (st.step() == Step.TREE && isBaseTrunk(sl, pos)) {                      // ANY real trunk block of the base accepts the click (no hidden coordinate, no special item in hand)
-            if (st.placeWedge()) {
-                qteRound = 0; qteAge = -WEDGE_SCENE; qteEnd = 0; age = 0;              // the first prompt waits for the wedge scene to end
-                purgeWedges(sl);
-                final double tx = axisX() + 0.5, ty = treeBaseY(), tz = axisZ() + 0.5; final LeviathanEntity wh = whale(sl); final Vec3 wp = wh == null ? new Vec3(tx, treeTopY() + 20, tz) : wh.position();
-                WhaleScenes.play(nearTree(sl), q -> { var pe = q.getEyePosition(); return SceneBuilder.wedge(tx, ty, tz, pe.x, pe.y, pe.z, wp.x, wp.y, wp.z); }, true);
-                sl.playSound(null, tx, ty + 2, tz, WhaleSounds.WEDGE_PLACE, SoundSource.HOSTILE, 5.0F, 1.0F);
-                if (wh != null) snd(sl, wh, WhaleSounds.ROAR_PAIN, 8.0F, 0.9F);       // the whale reacts in the background
-                sl.sendParticles(ParticleTypes.END_ROD, axisX() + 0.5, MapTreeBase() + 2, axisZ() + 0.5, 40, 2, 2, 2, 0.1);
-                msgAll(sl, "La Cuña resuena en las raíces. ¡Ahora! Sigue las indicaciones.");
-                save();
+        if (st.step() == Step.TREE) {                                                 // option B: the wedge goes into each of the 4 lit roots
+            int idx = rootAt(sl, pos);
+            if (idx < 0) { if (isBaseTrunk(sl, pos)) { p.displayClientMessage(Component.literal("Ahí no resuena. Busca las columnas de luz en las raíces (" + st.rootsDone() + "/" + FinaleState.ROOTS + ")."), true); return InteractionResult.SUCCESS; } return InteractionResult.PASS; }
+            if (!isWedge(held)) { p.displayClientMessage(Component.literal("Sostén la Cuña de Resonancia de Flugel en la mano y vuelve a hacer clic."), true); return InteractionResult.SUCCESS; }
+            if (st.placeRoot(idx)) {
+                placeFx.add(new int[] {idx, 0});
+                BlockPos r = rootPoints(sl)[idx]; sl.playSound(null, r.getX() + 0.5, r.getY() + 0.5, r.getZ() + 0.5, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 3.0F, 0.7F);
+                msgAll(sl, st.step() == Step.OVERLOAD ? "¡Cuarta raíz! La resonancia recorre todo el árbol..." : "La Cuña resuena en la raíz " + st.rootsDone() + "/" + FinaleState.ROOTS + ". Faltan " + (FinaleState.ROOTS - st.rootsDone()) + ".");
+                if (st.step() == Step.OVERLOAD) beginOverload(sl, whale(sl)); else save();
             }
             return InteractionResult.SUCCESS;
         }
@@ -786,7 +839,7 @@ public final class WhaleFinale implements ModInitializer {
         if (st == null) return;
         Step s = st.step();
         if (s == Step.DONE) WhaleAftermath.onJoin(p);
-        if (s.ordinal() >= Step.QTE.ordinal() || s == Step.EXIT) { if (s.ordinal() >= Step.QTE.ordinal()) purge(p); }
+        if (s.ordinal() >= Step.OVERLOAD.ordinal() || s == Step.EXIT) { if (s.ordinal() >= Step.OVERLOAD.ordinal()) purge(p); }
         fixturesOk = false;
     }
 
@@ -800,7 +853,7 @@ public final class WhaleFinale implements ModInitializer {
             boolean in = g != null && g.contains(p.getX(), p.getY(), p.getZ());
             if (in && s != Step.INSIDE && s != Step.ENTRY && !(s == Step.EXIT && age <= expelAt)) { expel(sl, p); continue; }     // EXIT: they stay inside until the expulsion scene (this guard used to throw them out within a second, onto the tree)               // checkpoint rewinds or stale positions can never trap anybody
             if (s == Step.INSIDE && g != null && !in && isMember(p, w)) { int[] e = g.entry(); tp(p, sl, e[0] + 0.5, e[1], e[2] + 0.5); }
-            if (s.ordinal() >= Step.QTE.ordinal()) purge(p);
+            if (s.ordinal() >= Step.OVERLOAD.ordinal()) purge(p);
         }
     }
 
@@ -820,6 +873,8 @@ public final class WhaleFinale implements ModInitializer {
     static ItemStack wedge() {
         ItemStack s = new ItemStack(Items.AMETHYST_SHARD);
         s.set(DataComponents.CUSTOM_NAME, Component.literal("Cuña de Resonancia de Flugel"));
+        s.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath("mzcheckpoint", "whale_wedge"));     // own relic texture (assets/mzcheckpoint/items/whale_wedge.json)
+        s.set(DataComponents.MAX_STACK_SIZE, 1);
         CompoundTag t = new CompoundTag(); t.putBoolean("mz_wedge", true);
         s.set(DataComponents.CUSTOM_DATA, CustomData.of(t));
         return s;
@@ -1033,8 +1088,8 @@ public final class WhaleFinale implements ModInitializer {
         switch (st.step()) {
             case EYE -> { if (w != null) { age = EYE_OPEN; resolveEye(w, FinaleState.EYE_ASSISTED); return true; } return false; }
             case INSIDE -> { for (int i = 0; i < FinaleState.CORE_HITS + FinaleState.VALVES * FinaleState.VALVE_HITS; i++) { for (int v = 0; v < 3; v++) st.hitValve(v); st.hitCore(); } if (w != null) w.setHealth(w.getMaxHealth() * FinaleState.HP_FINAL); return true; }
-            case TREE -> { if (st.placeWedge()) { qteRound = 0; qteAge = 0; qteEnd = 0; age = 0; purgeWedges(sl); return true; } return false; }
-            case QTE -> { qteRound = QTE_SEQ.length; return true; }
+            case TREE -> { if (st.placeWedge()) { age = IGNITE_SCENE; purgeWedges(sl); return true; } return false; }
+            case OVERLOAD -> { age = IGNITE_SCENE + OVERLOAD_LEN; return true; }
             default -> { return false; }
         }
     }
@@ -1063,6 +1118,11 @@ public final class WhaleFinale implements ModInitializer {
         else r.add(String.format("Ballena: vida %.0f/%.0f (%.0f%%), etapa %d, estado %s, pos %.0f %.0f %.0f", w.getHealth(), w.getMaxHealth(), 100.0 * w.getHealth() / w.getMaxHealth(), w.stage(), w.combatState(), w.getX(), w.getY(), w.getZ()));
         int clones = sl.getEntities(LeviathanEntities.LEVIATHAN, x -> x.isClone() && !x.isRemoved()).size();
         r.add("Clones: " + clones + (LeviathanClones.original() != null ? " | fase de clones activa, ataques " + (LeviathanClones.attacksEnabled() ? "si" : "no") : ""));
+        if (st != null) {
+            String ex = st.step() == Step.TREE ? " | raíces " + st.rootsDone() + "/" + FinaleState.ROOTS + " " + java.util.stream.IntStream.range(0, FinaleState.ROOTS).mapToObj(i -> st.rootDone(i) ? "[x]" : "[ ]").collect(java.util.stream.Collectors.joining())
+                : st.step() == Step.OVERLOAD ? " | sobrecarga: " + Math.max(0, (OVERLOAD_LEN + IGNITE_SCENE - age) / 20) + " s para la explosión" : "";
+            r.add("Cuña: " + (st.wedge() == FinaleState.WEDGE_NONE ? "no entregada" : st.wedge() == FinaleState.WEDGE_GIVEN ? "entregada" : "colocada") + ex + " | ojo=" + st.eyeMethod() + " válvulas=" + st.valvesDead() + "/3 núcleo=" + st.coreHits() + "/" + FinaleState.CORE_HITS);
+        }
         r.addAll(treeLines());
         return r;
     }
@@ -1094,11 +1154,11 @@ public final class WhaleFinale implements ModInitializer {
      */
     static String resetEncounter(ServerLevel sl) {
         if (st == null || dir == null) return "Sin servidor.";
-        LeviathanClones.clear(); LeviathanRide.clearAll();
+        LeviathanClones.clear(); LeviathanRide.clearAll(); WhaleScenes.stop(sl.players());                  // running cameras end too
         if (st.built() || !dismantled) { int guard = 0; dismantled = false; while (st.built() && !dismantled && guard++ < 5000) dismantle(sl); }
         force(sl, false); purgeWedges(sl);
         FinaleState n = new FinaleState();
-        st = n; locked = false; age = 0; buildSlice = 0; dismantleSlice = 0; qteRound = 0; qteAge = 0; qteEnd = 0; qteAttempts = 0; impactDone = false; siteBlocked = false; dismantled = false; fixturesOk = false; forcedChunks = false; hitCd.clear();
+        st = n; locked = false; age = 0; buildSlice = 0; dismantleSlice = 0; rootPts = null; placeFx.clear(); impactDone = false; siteBlocked = false; dismantled = false; fixturesOk = false; forcedChunks = false; hitCd.clear();
         n.markDirty(); save();
         for (LeviathanEntity e : new ArrayList<>(sl.getEntities(LeviathanEntities.LEVIATHAN, x -> x.isClone() || x.isCine()))) e.discard();      // temporary entities of the encounter only
         LeviathanEntity w = whale(sl);
@@ -1113,6 +1173,6 @@ public final class WhaleFinale implements ModInitializer {
             tree = MapTreeFall.restore(sl.getServer()) ? "arbol: restaurando capa a capa (solo celdas de aire)" : "arbol: no se pudo restaurar (cayendo o sin manifiesto)";
         }
         LifausService.resetFogNow(null);
-        return "Encuentro reiniciado: final=NONE, " + (w == null ? "no hay Ballena (usa /zeroleviathan intro para invocarla de nuevo)" : "Ballena restaurada a la fase 1 con vida completa") + ", clones/QTE/interior/cuñas limpiados, " + tree + ".";
+        return "Encuentro reiniciado: final=NONE, " + (w == null ? "no hay Ballena (usa /zeroleviathan intro para invocarla de nuevo)" : "Ballena restaurada a la fase 1 con vida completa") + ", clones/raíces/interior/cuñas limpiados, " + tree + ".";
     }
 }

@@ -11,19 +11,22 @@ import java.util.UUID;
  * Persistent state machine of the White Whale finale (pure Java, no Minecraft classes: unit-tested by tools/.../FinaleSim).
  * Phases 3-5 of the design: NONE -> EYE (30%: eye-strike window) -> EYE_HIT (impact cinematic) -> WOUNDED (30-20%, normal combat, one eye lost)
  * -> ENTRY (20%: swallowed, interior built) -> INSIDE (20-5%: valves + core) -> EXIT (5%: whale invulnerable, players expelled to the tree)
- * -> TREE (place the wedge) -> QTE -> FALL (tree falls on the whale, 5% -> 0%) -> DONE (whale dead, tree stump forever).
+ * -> TREE (place the wedge at the 4 roots) -> OVERLOAD (the tree overloads: run) -> FALL (tree falls on the whale, 5% -> 0%) -> DONE (whale dead, tree stump forever).
  * Every step can be entered ONLY from its predecessor, exactly once ({@link #advance}); the file survives restarts; unknown/corrupt input = NONE (never a later step).
  */
 public final class FinaleState {
-    public enum Step { NONE, EYE, EYE_HIT, WOUNDED, ENTRY, INSIDE, EXIT, TREE, QTE, FALL, DONE }
+    public enum Step { NONE, EYE, EYE_HIT, WOUNDED, ENTRY, INSIDE, EXIT, TREE, OVERLOAD, FALL, DONE }
+    /** Old saves call the escape step QTE (the quick-time event was removed): it is the same point of the story. */
+    public static Step stepOf(String name) { String n = name == null ? "NONE" : name.trim(); return n.equals("QTE") ? Step.OVERLOAD : Step.valueOf(n); }
 
-    public static final float HP_EYE = 0.30F, HP_INSIDE = 0.20F, HP_FINAL = 0.05F, HP_CORE_START = 0.14F, HP_PER_VALVE = 0.02F;
+    public static final float HP_EYE = 0.40F, HP_INSIDE = 0.20F, HP_FINAL = 0.10F, HP_CORE_START = 0.155F, HP_PER_VALVE = 0.015F;      // phases: 100-70 / 70-40 (clones) / 40-20 (eye, wounded) / 20-10 (interior) / 10-0 (Flugel tree)
+    public static final int ROOTS = 4, ALL_ROOTS = (1 << ROOTS) - 1;
     public static final int VALVES = 3, VALVE_HITS = 5, CORE_HITS = 24, MAX_MEMBERS = 16;
     public static final int WEDGE_NONE = 0, WEDGE_GIVEN = 1, WEDGE_PLACED = 2;
     public static final int EYE_NONE = 0, EYE_RANGED = 1, EYE_MELEE = 2, EYE_ASSISTED = 3;
 
     private Step step = Step.NONE;
-    private int eyeMethod = EYE_NONE, wedge = WEDGE_NONE, coreHits;
+    private int eyeMethod = EYE_NONE, wedge = WEDGE_NONE, coreHits, roots;       // roots = bit mask of the tree roots that already hold the wedge
     private final int[] valveHits = new int[VALVES];
     private final Set<UUID> members = new LinkedHashSet<>();
     private boolean built;                       // interior fully built
@@ -32,6 +35,9 @@ public final class FinaleState {
     public Step step() { return step; }
     public int eyeMethod() { return eyeMethod; }
     public int wedge() { return wedge; }
+    public int roots() { return roots; }
+    public boolean rootDone(int i) { return i >= 0 && i < ROOTS && (roots & (1 << i)) != 0; }
+    public int rootsDone() { return Integer.bitCount(roots); }
     public int coreHits() { return coreHits; }
     public boolean built() { return built; }
     public boolean dirty() { return dirty; }
@@ -79,14 +85,19 @@ public final class FinaleState {
 
     // ---- wedge (Cuña de Resonancia de Flugel)
     public boolean grantWedge() { if (step.ordinal() < Step.EXIT.ordinal() || wedge != WEDGE_NONE) return false; wedge = WEDGE_GIVEN; dirty = true; return true; }
-    /** Placing is only valid at the tree (step TREE) and only once; moves TREE -> QTE atomically. */
-    public boolean placeWedge() { if (step != Step.TREE || wedge != WEDGE_GIVEN) return false; wedge = WEDGE_PLACED; step = Step.QTE; dirty = true; return true; }
+    /** Marks root i as resonating. Only at the tree (step TREE), once per root; the fourth one moves TREE -> OVERLOAD atomically (two players can never complete it twice). */
+    public boolean placeRoot(int i) {
+        if (step != Step.TREE || wedge != WEDGE_GIVEN || i < 0 || i >= ROOTS || rootDone(i)) return false;
+        roots |= 1 << i; if (roots == ALL_ROOTS) { wedge = WEDGE_PLACED; step = Step.OVERLOAD; } dirty = true; return true;
+    }
+    /** Admin skip: completes every remaining root at once. */
+    public boolean placeWedge() { if (step != Step.TREE || wedge != WEDGE_GIVEN) return false; roots = ALL_ROOTS; wedge = WEDGE_PLACED; step = Step.OVERLOAD; dirty = true; return true; }
     public boolean wedgeUsable() { return wedge == WEDGE_GIVEN && (step == Step.EXIT || step == Step.TREE); }
 
     /** Rebuilds a state from ALREADY VALIDATED values (FinaleStore.parseStrict is the only caller): no transition rules are applied, nothing advances. */
-    static FinaleState restore(Step step, int eye, int wedge, int core, boolean built, int[] valves, List<UUID> members) {
+    static FinaleState restore(Step step, int eye, int wedge, int core, boolean built, int[] valves, List<UUID> members, int roots) {
         FinaleState s = new FinaleState();
-        s.step = step; s.eyeMethod = eye; s.wedge = wedge; s.coreHits = core; s.built = built;
+        s.step = step; s.eyeMethod = eye; s.wedge = wedge; s.coreHits = core; s.built = built; s.roots = roots;
         System.arraycopy(valves, 0, s.valveHits, 0, VALVES);
         for (UUID u : members) s.members.add(u);
         return s;
@@ -94,7 +105,7 @@ public final class FinaleState {
 
     // ---- persistence
     public String encode() {
-        StringBuilder sb = new StringBuilder("v=1\nstep=").append(step.name()).append("\neye=").append(eyeMethod).append("\nwedge=").append(wedge)
+        StringBuilder sb = new StringBuilder("v=1\nstep=").append(step.name()).append("\neye=").append(eyeMethod).append("\nwedge=").append(wedge).append("\nroots=").append(roots)
             .append("\ncore=").append(coreHits).append("\nbuilt=").append(built).append("\nvalves=");
         for (int i = 0; i < VALVES; i++) sb.append(i == 0 ? "" : ",").append(valveHits[i]);
         sb.append("\nmembers=");
@@ -110,11 +121,12 @@ public final class FinaleState {
         try {
             Properties p = new Properties();
             p.load(new java.io.StringReader(text));
-            Step st = Step.valueOf(p.getProperty("step", "NONE").trim());
+            Step st = stepOf(p.getProperty("step", "NONE"));
             s.step = st;
             s.eyeMethod = clamp(Integer.parseInt(p.getProperty("eye", "0").trim()), 0, 3);
             s.wedge = clamp(Integer.parseInt(p.getProperty("wedge", "0").trim()), 0, 2);
             s.coreHits = clamp(Integer.parseInt(p.getProperty("core", "0").trim()), 0, CORE_HITS);
+            s.roots = clamp(Integer.parseInt(p.getProperty("roots", "0").trim()), 0, ALL_ROOTS);
             s.built = Boolean.parseBoolean(p.getProperty("built", "false").trim());
             String[] v = p.getProperty("valves", "0,0,0").split(",");
             for (int i = 0; i < VALVES && i < v.length; i++) s.valveHits[i] = clamp(Integer.parseInt(v[i].trim()), 0, VALVE_HITS);
@@ -123,7 +135,8 @@ public final class FinaleState {
             // consistency: mechanics progress that belongs to a later step can only exist if that step was reached
             if (s.step.ordinal() < Step.INSIDE.ordinal()) { s.coreHits = 0; java.util.Arrays.fill(s.valveHits, 0); }
             if (s.step.ordinal() < Step.EXIT.ordinal() && s.wedge != WEDGE_NONE) s.wedge = WEDGE_NONE;
-            if (s.step.ordinal() >= Step.QTE.ordinal() && s.wedge != WEDGE_PLACED) s.wedge = WEDGE_PLACED;
+            if (s.step.ordinal() >= Step.OVERLOAD.ordinal() && s.wedge != WEDGE_PLACED) s.wedge = WEDGE_PLACED;
+            if (s.step.ordinal() >= Step.OVERLOAD.ordinal()) s.roots = ALL_ROOTS; else if (s.step != Step.TREE) s.roots = 0; else if (s.roots == ALL_ROOTS) s.roots = ALL_ROOTS >> 1;
             if (s.step.ordinal() < Step.EYE_HIT.ordinal()) s.eyeMethod = EYE_NONE;
             return s;
         } catch (Exception e) { return new FinaleState(); }

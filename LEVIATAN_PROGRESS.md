@@ -377,3 +377,12 @@ Verificado = compila en CI (compile-check) y/o prueba pura/humo en servidor sin 
 - Ácido: empujar contra una cornisa/plataforma te saca (como el agua vanilla).
 - Plataformas: balsas rústicas irregulares (2x2/3x2/3x3) con tablones, adoquín, musgo, heno y troncos, posiciones con ruido determinista; mismo nivel y huecos ≤ 2–3 bloques.
 - Pared de salida: lado oeste (a 60° de las válvulas, ya no coincide con una).
+
+## Ronda 2026-12-25 (noche): vida/fases, barra, Cuña, huida
+- **Fases** (umbrales reales en `EncounterDirector.PHASE_*_FLOOR`, `FinaleState.HP_*`): 100→70 / 70→40 clones / 40→20 ojo y herida / 20→10 interior (3 válvulas 20→15,5 %, núcleo 15,5→10 %) / 10→0 árbol de Flugel.
+- **Vida** 1000 → 2000 (`LeviathanEntity.MAX_HP`). El límite por golpe es el 6 % del máximo (ahora 120 HP). Estimación con tu log anterior: las fases 1-3 duraban ~5-6 min con 1000 HP; con 2000 serán ~10-12 min (interior y final no cambian: dependen de golpes fijos). Una ballena guardada con 1000 conserva su porcentaje al reanudar.
+- **Barra**: ya existía (`LeviathanBarClient` + `LeviathanBarPayload`, vida real del original, nunca clones). Añadido: texto de fase bajo la barra, marcas 70/40/20/10 %, relleno rojo desde la fase 3, fondo rojo oscuro vacío y pulso con <20 %.
+- **Cuña**: textura propia (`textures/item/whale_wedge.png`, modelo `items/whale_wedge.json`), ya no es una amatista.
+- **Opción B**: 4 puntos en la base del tronco (45/135/225/315°, madera real), columna de luz + anillo en los pendientes, chispas fijas en los hechos. Clic derecho con la Cuña en mano: espiral de luz, destello, energía por el suelo hasta el tronco y anillo que sube. Progreso persistente (`roots=` en el archivo del final; partidas viejas siguen cargando; el paso `QTE` antiguo pasa a `OVERLOAD`).
+- **Sin QTE**: eliminados `tickQte`, `qteRound`, `qtePullback` y sus constantes. Tras la 4ª raíz: escena corta (90 ticks) y control total. Sobrecarga de 75 s: el tronco brilla/vibra, grietas, chispas y hojas cayendo, aviso con distancia en la barra de acción. A los 75 s explota: quien esté a menos de 85 bloques del eje muere; luego cae el árbol y muere la Ballena.
+- **Reset/consulta**: `/zerowhale reset` (ahora corta también las cámaras en curso), `/zerowhale info` (añade cuña, raíces o cuenta atrás), `/zerowhale treeinfo`.

@@ -73,7 +73,7 @@ public final class WhaleScenes implements ModInitializer {
                 .then(Commands.argument("escena", StringArgumentType.word()).executes(c -> {
                     ServerPlayer p = c.getSource().getPlayer(); if (p == null) return 0;
                     SceneScript sc = preview(StringArgumentType.getString(c, "escena"), p);
-                    if (sc == null) { c.getSource().sendFailure(Component.literal("Escenas: intro retirada reveal ojo herida tragar interior valvula nucleo apagado arbol cuna qte retroceso caida")); return 0; }
+                    if (sc == null) { c.getSource().sendFailure(Component.literal("Escenas: intro retirada reveal ojo herida tragar interior valvula nucleo apagado arbol cuna caida")); return 0; }
                     play(List.of(p), q -> sc, true);
                     return 1; })))));
     }
@@ -149,8 +149,6 @@ public final class WhaleScenes implements ModInitializer {
             case "apagado" -> SceneBuilder.coreDown(e.x, e.y, e.z, e.x, e.y + 8, e.z + 10);
             case "arbol" -> SceneBuilder.treeIntro(e.x + fx * 30, e.y - 1.6, e.z + fz * 30, e.y + 120, wx, wy, wz, e.x, e.y, e.z);
             case "cuna" -> SceneBuilder.wedge(e.x + fx * 6, e.y - 1.6, e.z + fz * 6, e.x, e.y, e.z, wx, wy, wz);
-            case "qte" -> SceneBuilder.qteRound(e.x + fx * 6, e.y - 1.6, e.z + fz * 6, e.x, e.y, e.z, 0.6F);
-            case "retroceso" -> SceneBuilder.qtePullback(e.x + fx * 6, e.y - 1.6, e.z + fz * 6, e.y + 120, e.x, e.y, e.z);
             case "caida" -> SceneBuilder.treeFall(e.x + fx * 30, e.y - 1.6, e.z + fz * 30, e.y + 120, wx, wy, wz, e.x, e.y, e.z);
             default -> null;
         };

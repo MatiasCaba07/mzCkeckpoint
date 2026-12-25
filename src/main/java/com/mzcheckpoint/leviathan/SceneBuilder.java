@@ -344,31 +344,6 @@ public final class SceneBuilder {
         return s;
     }
 
-    /** One QTE round reaction (36). */
-    public static SceneScript qteRound(double tx, double ty, double tz, double px, double py, double pz, float intensity) {
-        double dx = px - tx, dz = pz - tz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
-        SceneScript s = new SceneScript();
-        double[] sh = shoulder(px, py, pz, tx, tz);
-        if (intensity > 0.5F) s.add(A(12, v(tx + dx * 11, ty + 1.0, tz + dz * 11), v(tx + dx * 8.5, ty + 1.6, tz + dz * 8.5), v(tx, ty + 14, tz), v(tx, ty + 26, tz), 1.5F, 1.6F, 8F, -4F, 0.4F + 0.4F * intensity).flash(0.7F, 0F));
-        else s.add(A(12, v(sh[0], sh[1], sh[2]), v(tx + dx * 18, ty + 8, tz + dz * 18), v(sh[3], sh[4], sh[5]), v(tx, ty + 10, tz), 1.4F, 1.5F, -6F, 3F, 0.15F + 0.35F * intensity).flash(0.5F, 0F));
-        s.add(new Shot(24).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
-        return s;
-    }
-
-    /** End of the QTE (90): silence; the camera pulls back from the whole tree. */
-    public static SceneScript qtePullback(double tx, double ty, double tz, double topY, double px, double py, double pz) {
-        double dx = px - tx, dz = pz - tz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
-        double sx = -dz, sz = dx, midY = (ty + topY) / 2;
-        double[] sh = shoulder(px, py, pz, tx, tz);
-        SceneScript s = new SceneScript();
-        s.add(A(30, v(sh[0], sh[1], sh[2]), v(tx + dx * 60, ty + 20, tz + dz * 60), v(sh[3], sh[4], sh[5]), v(tx, ty + 30, tz), 1.35F, 1.5F, 5F, -3F, 0.1F));
-        s.add(A(13, v(tx + dx * 120 + sx * 20, ty + 6, tz + dz * 120 + sz * 20), v(tx + dx * 110 + sx * 26, ty + 12, tz + dz * 110 + sz * 26), v(tx, midY, tz), v(tx, midY, tz), 1.5F, 1.45F, 10F, 5F, 0.04F));
-        s.add(A(13, v(tx + sx * 130, midY + 60, tz + sz * 130), v(tx + sx * 120, midY + 90, tz + sz * 120), v(tx, midY, tz), v(tx, midY - 20, tz), 1.45F, 1.6F, -12F, -6F, 0.04F));
-        s.add(A(14, v(tx - dx * 110, ty + 2, tz - dz * 110), v(tx - dx * 100 + sx * 20, ty + 6, tz - dz * 100 + sz * 20), v(tx, midY, tz), v(tx, midY + 20, tz), 1.55F, 1.5F, 8F, 3F, 0.04F));
-        s.add(A(20, v(tx + dx * 140, midY + 20, tz + dz * 140), v(tx + dx * 160, midY + 30, tz + dz * 160), v(tx, midY + 10, tz), v(tx, midY + 10, tz), 1.3F, 1.5F, 0F, -4F, 0.03F));
-        return s;
-    }
-
     /** Tree fall (760). Anchors: the first three beats (140 ticks) happen before anything falls; the collapse starts at tick 140. */
     public static SceneScript treeFall(double tx, double ty, double tz, double topY, double wx, double wy, double wz, double px, double py, double pz) {
         double dx = px - tx, dz = pz - tz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;

@@ -67,13 +67,13 @@ final class StoreSim {
             check(r.status() == Status.LOCKED, "principal corrupto sin respaldo = LOCKED");
             // a corrupt main never overwrites a good backup on save
             Path d2 = Files.createTempDirectory("finale2");
-            FinaleStore.save(d2, at(Step.TREE)); FinaleStore.save(d2, at(Step.QTE));          // main=QTE, bak=TREE
+            FinaleStore.save(d2, at(Step.TREE)); FinaleStore.save(d2, at(Step.OVERLOAD));          // main=OVERLOAD, bak=TREE
             Files.writeString(d2.resolve(FinaleStore.MAIN), "roto");
             FinaleStore.save(d2, at(Step.FALL));                                               // main corrupt: backup (TREE) must stay valid
             check(FinaleStore.parseStrict(Files.readString(d2.resolve(FinaleStore.BAK))).step() == Step.TREE, "un principal corrupto no pisa un respaldo valido");
 
             // restart at every late step, with the cuña state
-            for (Step t : new Step[] {Step.INSIDE, Step.EXIT, Step.TREE, Step.QTE, Step.FALL, Step.DONE}) {
+            for (Step t : new Step[] {Step.INSIDE, Step.EXIT, Step.TREE, Step.OVERLOAD, Step.FALL, Step.DONE}) {
                 Path dd = Files.createTempDirectory("fin_" + t);
                 FinaleState x = at(t);
                 FinaleStore.save(dd, x);
@@ -81,14 +81,14 @@ final class StoreSim {
                 check(rr.status() == Status.OK && rr.state().step() == t, "reinicio en " + t + ": mismo paso");
                 same(x, rr.state(), "reinicio en " + t);
                 if (t == Step.TREE) check(rr.state().wedge() == FinaleState.WEDGE_GIVEN && rr.state().wedgeUsable() && !rr.state().placeWedge() == false, "TREE: cuña disponible, se puede colocar una sola vez");
-                if (t == Step.QTE || t == Step.FALL) check(rr.state().wedge() == FinaleState.WEDGE_PLACED && !rr.state().placeWedge() && !rr.state().grantWedge(), t + ": cuña ya colocada, no se duplica ni se vuelve a colocar");
+                if (t == Step.OVERLOAD || t == Step.FALL) check(rr.state().wedge() == FinaleState.WEDGE_PLACED && !rr.state().placeWedge() && !rr.state().grantWedge(), t + ": cuña ya colocada, no se duplica ni se vuelve a colocar");
                 // crash right after writing the tmp file (before the move): the old main is still the truth
                 Files.writeString(dd.resolve(FinaleStore.TMP), "a medias");
                 check(FinaleStore.load(dd).status() == Status.OK, "tmp huerfano se ignora (" + t + ")");
             }
             // simulated crash while replacing: main intact + stale tmp
             // legacy v=1 file written by the previous delivery is still accepted
-            Path d3 = Files.createTempDirectory("legacy"); FinaleState l = at(Step.QTE);
+            Path d3 = Files.createTempDirectory("legacy"); FinaleState l = at(Step.OVERLOAD);
             Files.writeString(d3.resolve(FinaleStore.MAIN), l.encode());
             check(FinaleStore.load(d3).status() == Status.OK && FinaleStore.load(d3).state().encode().equals(l.encode()), "archivo valido de la entrega anterior (v=1, sin CRC) sigue funcionando");
 

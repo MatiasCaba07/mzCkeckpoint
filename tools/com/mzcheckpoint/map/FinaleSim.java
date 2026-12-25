@@ -23,9 +23,9 @@ public final class FinaleSim {
         check(s.step() == Step.DONE && !s.advance(Step.DONE), "DONE es final y permanente");
 
         // ---- phase thresholds are ordered 100 > 60 > 30 > 20 > 5 > 0
-        check(0.60F > FinaleState.HP_EYE && FinaleState.HP_EYE > FinaleState.HP_INSIDE && FinaleState.HP_INSIDE > FinaleState.HP_FINAL && FinaleState.HP_FINAL > 0F, "umbrales 60>30>20>5>0");
+        check(0.70F > FinaleState.HP_EYE && FinaleState.HP_EYE > FinaleState.HP_INSIDE && FinaleState.HP_INSIDE > FinaleState.HP_FINAL && FinaleState.HP_FINAL > 0F, "umbrales 70>40>20>10>0");
         check(FinaleState.healthAfterCore(0) == FinaleState.HP_CORE_START && Math.abs(FinaleState.healthAfterValves(3) - FinaleState.HP_CORE_START) < 1e-6 && FinaleState.healthAfterValves(0) == FinaleState.HP_INSIDE, "tres valvulas rotas = 14%, nucleo sin golpes = 14%");
-        check(Math.abs(FinaleState.healthAfterCore(FinaleState.CORE_HITS) - FinaleState.HP_FINAL) < 1e-6, "nucleo destruido = exactamente 5%");
+        check(Math.abs(FinaleState.healthAfterCore(FinaleState.CORE_HITS) - FinaleState.HP_FINAL) < 1e-6, "nucleo destruido = exactamente 10%");
         float prev = 1F; boolean mono = true; for (int h = 0; h <= FinaleState.CORE_HITS; h++) { float v = FinaleState.healthAfterCore(h); if (v > prev) mono = false; prev = v; }
         check(mono && FinaleState.healthAfterCore(999) == FinaleState.healthAfterCore(FinaleState.CORE_HITS) && FinaleState.healthAfterCore(-4) == FinaleState.HP_CORE_START, "salud decrece monotona y se acota");
 
@@ -55,7 +55,17 @@ public final class FinaleSim {
         check(!s.placeWedge(), "no se puede colocar fuera del arbol (paso TREE)");
         s.advance(Step.TREE); FinaleState viaFile = reload(s);
         check(viaFile.wedge() == FinaleState.WEDGE_GIVEN && viaFile.wedgeUsable(), "cuña persiste tras reinicio");
-        check(s.placeWedge() && s.step() == Step.QTE && !s.placeWedge() && !s.wedgeUsable(), "colocar la cuña: TREE->QTE una sola vez (dos jugadores no duplican)");
+        check(s.placeWedge() && s.step() == Step.OVERLOAD && !s.placeWedge() && !s.wedgeUsable() && s.rootsDone() == FinaleState.ROOTS, "colocar la cuña (salto admin): TREE->OVERLOAD una sola vez");
+        { FinaleState f = new FinaleState(); for (Step x : new Step[] {Step.EYE, Step.EYE_HIT, Step.WOUNDED, Step.ENTRY, Step.INSIDE, Step.EXIT, Step.TREE}) f.advance(x);
+          f.grantWedge();
+          boolean ok = f.placeRoot(2) && !f.placeRoot(2) && f.step() == Step.TREE && f.rootsDone() == 1 && f.rootDone(2) && f.wedgeUsable();
+          ok &= f.placeRoot(0) && f.placeRoot(1) && f.step() == Step.TREE && !f.placeRoot(7) && !f.placeRoot(-1);
+          ok &= f.placeRoot(3) && f.step() == Step.OVERLOAD && f.wedge() == FinaleState.WEDGE_PLACED && !f.placeRoot(3) && f.rootsDone() == 4;
+          check(ok, "4 raices: cada una una sola vez, la cuarta pasa a OVERLOAD");
+          FinaleState g2 = FinaleState.decode(f.encode()); check(g2.step() == Step.OVERLOAD && g2.rootsDone() == 4, "persistencia de raices en OVERLOAD");
+          FinaleState h = new FinaleState(); for (Step x : new Step[] {Step.EYE, Step.EYE_HIT, Step.WOUNDED, Step.ENTRY, Step.INSIDE, Step.EXIT, Step.TREE}) h.advance(x); h.grantWedge(); h.placeRoot(1); h.placeRoot(3);
+          FinaleState h2 = FinaleState.decode(h.encode()); check(h2.step() == Step.TREE && h2.rootDone(1) && h2.rootDone(3) && !h2.rootDone(0) && h2.rootsDone() == 2, "raices parciales sobreviven a guardar/cargar");
+          check(FinaleState.decode("v=1\nstep=QTE\neye=3\nwedge=2\ncore=24\nbuilt=true\nvalves=5,5,5\nmembers=\n").step() == Step.OVERLOAD, "partidas viejas con QTE pasan a OVERLOAD"); }
         s.advance(Step.FALL); check(reload(s).wedge() == FinaleState.WEDGE_PLACED && reload(s).step() == Step.FALL, "caida: cuña colocada persiste");
 
         // ---- persistence of every step + hostile files

@@ -36,7 +36,7 @@ public final class EncounterDirector {
     public static Consumer<LeviathanEntity> PHASE_2_END = e -> { };
     /** At 20% (swallowed: WhaleFinale.beginInside). */
     public static Consumer<LeviathanEntity> PHASE_3_END = e -> { };
-    public static final float PHASE_1_FLOOR = 0.60F, PHASE_2_FLOOR = 0.30F, PHASE_3_FLOOR = 0.20F, MAX_HIT_FRACTION = 0.06F;
+    public static final float PHASE_1_FLOOR = 0.70F, PHASE_2_FLOOR = 0.40F, PHASE_3_FLOOR = 0.20F, MAX_HIT_FRACTION = 0.06F;
 
     final LeviathanEntity w;
     final Steer s = new Steer();

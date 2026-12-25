@@ -69,6 +69,8 @@ public final class LeviathanEntity extends Mob {
     private boolean cine; private net.minecraft.world.phys.Vec3 cineDir; private double cineSpeed;   // temporary cinematic stand-in: same model, scripted path, no AI/parts/damage
     private int stage = 4;     // 4 = phase 1 (100-60%), 5 = original + two clones (60-30%), 6 = held at 30% (next stage connects here)
     private EncounterDirector combat;
+    /** Total health of the original whale (was 1000). Per-hit cap is a fraction of it (EncounterDirector.MAX_HIT_FRACTION), so phases scale with it. */
+    public static final double MAX_HP = 2000.0;
 
     public LeviathanEntity(EntityType<? extends Mob> type, Level level) {
         super(type, level);
@@ -78,7 +80,7 @@ public final class LeviathanEntity extends Mob {
 
     public static AttributeSupplier.Builder attributes() {
         // MAX_HEALTH is a placeholder: stage 4 defines the real boss health and damage model.
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 1000.0).add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, MAX_HP).add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
             .add(Attributes.FOLLOW_RANGE, 128.0).add(Attributes.MOVEMENT_SPEED, 0.35);
     }
 
@@ -226,7 +228,10 @@ public final class LeviathanEntity extends Mob {
 
     // ------------------------------------------------------------------ stage 4 hooks
     /** Server: starts the phase-1 fight (boss bar, attacks, damage rules). Called when the appearance ends and by /zeroleviathan combat. */
-    public void startCombat() { combatOn = true; setInvulnerable(false); if (combat == null) combat = new EncounterDirector(this); }
+    public void startCombat() {
+        var mh = getAttribute(Attributes.MAX_HEALTH);                                    // a whale saved with the old 1000 HP keeps its fraction of health under the new maximum
+        if (mh != null && Math.abs(mh.getBaseValue() - MAX_HP) > 0.5) { float fr = Math.max(0F, Math.min(1F, getHealth() / (float) Math.max(1.0, getMaxHealth()))); mh.setBaseValue(MAX_HP); setHealth(Math.max(1F, fr * (float) MAX_HP)); }
+        combatOn = true; setInvulnerable(false); if (combat == null) combat = new EncounterDirector(this); }
     /** Server: end of the fight (death / unload): hides the custom boss bar. */
     public void stopCombat(boolean defeated) { if (combat != null) combat.stop(defeated); }
     /** Server: turns this entity into a cinematic stand-in flying along {@code dir} at {@code v} blocks/tick (no collision, damage, zones or AI). */
@@ -246,7 +251,7 @@ public final class LeviathanEntity extends Mob {
         stage = 9; discardParts();
         setInvulnerable(true); noPhysics = true; setNoGravity(true);
         setPos(x, y, z); setYRot(yaw); setXRot(0F); yBodyRot = yaw; yHeadRot = yaw; setDeltaMovement(Vec3.ZERO);
-        setHealth(getMaxHealth() * 0.05F);
+        setHealth(getMaxHealth() * FinaleState.HP_FINAL);
         forceMouth(0.55F);
     }
     /** Admin reset (/zerowhale reset): back to the first phase with full health and a fresh combat machine (model, hitboxes and renderer untouched). */

@@ -36,8 +36,6 @@ public final class SceneSim {
             double pyT = 74 + r.nextDouble() * 3;                                  // at the tree the players stand on the ground next to the base (y 72)
             add(sc, "treeIntro", SceneBuilder.treeIntro(tx, ty, tz, 207, wx, wy, wz, px, pyT, pz));
             add(sc, "wedge", SceneBuilder.wedge(tx, ty, tz, px, pyT, pz, wx, wy, wz));
-            add(sc, "qteRound", SceneBuilder.qteRound(tx, ty, tz, px, pyT, pz, r.nextFloat()));
-            add(sc, "qtePullback", SceneBuilder.qtePullback(tx, ty, tz, 207, px, pyT, pz));
             add(sc, "treeFall", SceneBuilder.treeFall(tx, ty, tz, 207, wx, wy, wz, px, pyT, pz));
         }
         for (var e : sc.entrySet()) for (SceneScript s : e.getValue()) verify(e.getKey(), s, r);
@@ -50,10 +48,8 @@ public final class SceneSim {
         check(sc.get("swallow").get(0).total() == 250, "tragar dura 250 = ENTRY_MIN");
         check(sc.get("coreDown").get(0).total() <= 120, "apagado del nucleo cabe en EXIT_LEN 120");
         check(sc.get("wedge").get(0).total() >= 100 && sc.get("wedge").get(0).total() <= 140, "cuna dura 100-140 (WEDGE_SCENE 90 retrasa el primer aviso; el regreso suave termina con el primer aviso en pantalla)");
-        check(sc.get("qtePullback").get(0).total() == 90, "retroceso dura 90 = PULLBACK");
         check(sc.get("reveal").get(0).total() == 300, "revelacion 300 = EYE_OPEN");
         check(sc.get("eyeHit0").get(0).total() <= 200 && sc.get("wounded").get(0).total() == 150, "golpe <= 200 (wounded empieza en el tick 200) + herida 150 <= HIT_LEN 380");
-        check(sc.get("qteRound").get(0).total() <= 40, "reaccion de ronda QTE corta (<=40) y sin bloqueo");
         check(sc.get("valve").get(0).total() <= 70, "valvula corta (<=70)");
         // multiplayer: two players get different cameras (per-player scripts) but the same duration
         SceneScript p1 = SceneBuilder.valve(0, 70, 0, 10, 73, 5), p2 = SceneBuilder.valve(20, 70, -9, 10, 73, 5);
@@ -96,7 +92,7 @@ public final class SceneSim {
         check(!s.shots.isEmpty() && s.shots.size() <= SceneScript.MAX_SHOTS, name + ": numero de planos valido");
         check(s.total() > 0 && s.total() <= SceneScript.MAX_TICKS, name + ": duracion valida " + s.total());
         Shot last = s.shots.get(s.shots.size() - 1);
-        check(last.toPlayer || last.fade1 >= 0.99F || name.equals("qtePullback"), name + ": termina devolviendo la vista o en negro");
+        check(last.toPlayer || last.fade1 >= 0.99F, name + ": termina devolviendo la vista o en negro");
         for (Shot h : s.shots) check(h.dur >= 10 || h.linear, name + ": plano >= 10 ticks salvo segmentos lineales de paneo");
         // sample every tick with a slowly moving whale (0.6 b/t) for rel shots
         double[] prevCam = null, prevLook = null, o = new double[6], lastPos = null; double lastYaw = 0, lastPitch = 0; double wx = 100, wy = 120, wz = -40; int gt = 0;
