@@ -99,8 +99,13 @@ public final class TeaCeremony implements ModInitializer {
 
     /** A subtitle line for this player (clients without the mod simply do not get it: the chat has the same text). */
     static void subtitle(ServerPlayer p, int who, String speaker, String text, int ticks) {
-        try { if (ServerPlayNetworking.canSend(p, SubtitlePayload.TYPE)) ServerPlayNetworking.send(p, new SubtitlePayload(who, speaker, text, ticks)); }
+        try { if (hasSubtitles(p)) ServerPlayNetworking.send(p, new SubtitlePayload(who, speaker, text, ticks)); }
         catch (Throwable t) { System.out.println("[mzcheckpoint] subtitulo: " + t); }
+    }
+
+    /** True when the client shows subtitles; then the dialogue is NOT repeated in the chat (without the mod on the client the chat is the fallback). */
+    static boolean hasSubtitles(ServerPlayer p) {
+        try { return ServerPlayNetworking.canSend(p, SubtitlePayload.TYPE); } catch (Throwable t) { return false; }
     }
 
     // ------------------------------------------------------------------ entry points
@@ -253,7 +258,7 @@ public final class TeaCeremony implements ModInitializer {
                 silence();
                 if (b.voice() != null) { playerClip = b.voice(); EchidnaVoice.sayPlayer(p, b.voice()); }
                 subtitle(p, 1, p.getName().getString(), b.text(), Math.max(40, b.hold() - 4));
-                p.sendSystemMessage(Component.literal(p.getName().getString() + ": ").withStyle(ChatFormatting.AQUA).append(Component.literal(b.text()).withStyle(ChatFormatting.WHITE)));
+                if (!hasSubtitles(p)) p.sendSystemMessage(Component.literal(p.getName().getString() + ": ").withStyle(ChatFormatting.AQUA).append(Component.literal(b.text()).withStyle(ChatFormatting.WHITE)));
                 return;
             }
             ech.setExpression(b.expr());
@@ -272,7 +277,7 @@ public final class TeaCeremony implements ModInitializer {
             if (b.voice() != null) { silence(); voicing = b.voice(); EchidnaVoice.say(p, b.voice(), ECHIDNA_CHAIR.above()); }
             String text = b.text().replace("{n}", p.getName().getString());
             if (!b.action()) subtitle(p, 0, "Echidna", text, Math.max(40, b.hold() - 4));
-            p.sendSystemMessage(b.action()
+            if (!hasSubtitles(p)) p.sendSystemMessage(b.action()
                 ? Component.literal("* " + text + " *").withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY)
                 : Component.literal("Echidna: ").withStyle(ChatFormatting.LIGHT_PURPLE).append(Component.literal(text).withStyle(ChatFormatting.WHITE)));
         }
@@ -281,7 +286,7 @@ public final class TeaCeremony implements ModInitializer {
         public void menu(String prompt, List<Opt> options) {
             ServerPlayer p = player(); if (p == null) return;
             ech.setExpression(EchidnaEntity.EXPR_CURIOUS); ech.playGesture(EchidnaEntity.G_NONE, 0);
-            p.sendSystemMessage(Component.literal("Echidna: ").withStyle(ChatFormatting.LIGHT_PURPLE).append(Component.literal(prompt).withStyle(ChatFormatting.WHITE)));
+            if (!hasMenuUi(p)) p.sendSystemMessage(Component.literal("Echidna: ").withStyle(ChatFormatting.LIGHT_PURPLE).append(Component.literal(prompt).withStyle(ChatFormatting.WHITE)));
             if (hasMenuUi(p)) {
                 MemoryBook mb = MemoryService.bookOf(id);
                 List<DialogueMenuPayload.Entry> es = new java.util.ArrayList<>();

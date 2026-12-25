@@ -28,7 +28,7 @@ public final class SubtitleClient implements ClientModInitializer {
     private static final Identifier LAYER = Identifier.fromNamespaceAndPath("mzcheckpoint", "subtitles");
     private static final int FADE = 8, MAX_W = 340, PAD_X = 5, PAD_Y = 3, LINE_H = 12, BOTTOM = 84;
     /** Text scale: the plain font is small. Lines wrap at MAX_W / SUB_S so the block keeps its width on screen. */
-    private static final float SUB_S = 1.4f;
+    private static final float SUB_S = 1.2f;
 
     private static Component line;
     private static int left, total;
