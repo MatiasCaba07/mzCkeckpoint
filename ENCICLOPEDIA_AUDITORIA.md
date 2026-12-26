@@ -61,3 +61,12 @@ Rama `feature/enciclopedia` (desde `main` cbf892a). Nada de esto está implement
 - Descubrimiento por visita: Jardín (estar en su dimensión), Bruma de la Corona (estar en su bioma), Santuario (a menos de 40 bloques del atril). Las regiones del mapa (Gran Árbol, Templo, Capital, Mathers, Augria) todavía no tienen detector: solo por comando.
 - Verificación: compila en CI; `EncyclopediaSim` 366 comprobaciones. NO visto en el juego.
 - Criaturas por lugar: solo donde el código las define (Jardín: Echidna; Bruma: Ballena Blanca). En el resto se dice que no hay criaturas propias definidas.
+
+## 9. Estado de los Bloques 5 y 6 (hechos)
+- Magia y Autoridades (6 fichas): Retorno por Muerte, Olor de la Bruja, Factores de Bruja, Autoridad de la Pereza, Habilidades y ranuras, Maldición del Wolgarm. Más el objeto Caja del Sabio en Objetos.
+- Historia y Registros (3 fichas): Registro de Memorias, Culto de la Bruja, La Bruja de la Envidia.
+- Todo sale del código y de los documentos del repo (`OLOR_DE_LA_BRUJA.md`, `CULTO.md`, `sin/`, `sloth/`, `mabeast/CurseBook`, `memory/`, `power/`). Lo que NO existe en el mod no aparece: no hay Maná/Od, hechizos, espíritus ni contratos (el código solo menciona «maná» en la maldición del Wolgarm). Y no se inventó historia del mundo: la sección tiene solo lo que está escrito en el mod.
+- Cada ficha tiene su emblema animado propio (anillo de runas, estrella giratoria, núcleo que late y chispas; color y puntas distintos por entrada). Es un símbolo procedural, no una ilustración.
+- Descubrimiento: se registran cuando el jugador conoce el sistema (primera muerte, olor ≥150 u ≥400, habilidades de la Pereza, maldición activa, primera memoria, objetos/criaturas del Culto).
+- Cambio mínimo y de solo lectura en un sistema existente: `CurseService.isCursed(UUID)`.
+- Verificación: compila en CI; `EncyclopediaSim` 483 comprobaciones. NO visto en el juego.
