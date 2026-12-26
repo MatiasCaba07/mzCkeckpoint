@@ -24,7 +24,8 @@ public final class PriestellaBuild {
         MURALLA, BANDA, AGUJA, CRISTAL, PUENTE, BARANDA, MUELLE, COMPUERTA,
         CESPED, CAMINO, AGUA, TRONCO, HOJAS, SETO, POSTE_ROJO, POSTE, FAROL, TIERRA,
         LUZ, ALFOMBRA, LANA, LIBRERO, SILLA, MADERA, PELDANO,
-        AIRE, CUPULA, CRISTAL_VERDE, LOSA, GRAVA, ARENA, ROCA, MADERA_CLARA, MADERA_OSCURA, PAPEL, TEJA_OSCURA, COJIN, PLAZA, PLAZA_BANDA, POSTE_VERDE;
+        AIRE, CUPULA, CRISTAL_VERDE, LOSA, GRAVA, ARENA, ROCA, MADERA_CLARA, MADERA_OSCURA, PAPEL, TEJA_OSCURA, COJIN, PLAZA, PLAZA_BANDA, POSTE_VERDE,
+        FLOR_ROJA, FLOR_AMARILLA, FLOR_AZUL, ESCALERA_MANO, PUERTA_ALTA, TOLDO_ROJO, TOLDO_AZUL;
 
         public boolean wall() { return ordinal() <= MURO_CALIZA.ordinal(); }
         public boolean roof() { return ordinal() >= TEJA_NARANJA.ordinal() && ordinal() <= TEJA_VERDE.ordinal(); }
@@ -83,11 +84,16 @@ public final class PriestellaBuild {
     static final Lot CITY_HALL = new Lot(-16, 15, -16, 15), CHURCH = new Lot(-70, -38, -250, -206), INN = new Lot(700, 744, 20, 68);
     /** Torres del Tiempo, una por distrito, en el primer anillo; la primera es la de la plaza principal. */
     static final Lot[] TIME_TOWERS = {new Lot(47, 61, 191, 205), new Lot(-61, -47, 191, 205), new Lot(-95, -81, -212, -198), new Lot(47, 61, -205, -191)};
+    static final Lot SHIPYARD = new Lot(716, 740, -440, -412);
     static final Lot[] PLAZA_PALACES = {new Lot(20, 46, 228, 244), new Lot(50, 76, 228, 244), new Lot(77, 89, 196, 208)};
 
     /** Plaza principal (1.er distrito) y plaza de la iglesia (3.er distrito), contra el primer canal. */
     static boolean plaza(int x, int z) { return x >= 18 && x <= 90 && z > 0 && inPlazaRing(x, z); }
     static boolean churchPlaza(int x, int z) { return x >= -100 && x <= -18 && z < 0 && inPlazaRing(x, z); }
+
+    /** Parque de la Ciudad (4.º distrito, primer anillo) y centro de su fuente. */
+    static boolean park(int x, int z) { return x >= 68 && x <= 150 && z < 0 && inPlazaRing(x, z); }
+    public static final int PARK_X = 108, PARK_Z = -188;
 
     private static boolean inPlazaRing(int x, int z) {
         double r = PriestellaPlan.radius(x, z);
@@ -105,6 +111,7 @@ public final class PriestellaBuild {
                     if (p != null) out.add(p);
                 }
         List<Lot> lots = new ArrayList<>(List.of(CHURCH, INN));
+        for (var s : PriestellaShelters.ALL) lots.add(new Lot(s.x() + 6, s.x() + 10, s.z() - 1, s.z() + 2));
         lots.addAll(List.of(TIME_TOWERS));
         for (Lot lot : lots)
             for (int x = lot.x0() - 2; x <= lot.x1() + 2; x++)
@@ -112,9 +119,9 @@ public final class PriestellaBuild {
                     Parcel p = parcelAt(x, z);
                     if (p != null) out.add(p);
                 }
-        for (int x = -102; x <= 92; x++)
+        for (int x = -102; x <= 152; x++)
             for (int z = -264; z <= 264; z++)
-                if (plaza(x, z) || churchPlaza(x, z)) {
+                if (plaza(x, z) || churchPlaza(x, z) || park(x, z)) {
                     Parcel p = parcelAt(x, z);
                     if (p != null) out.add(p);
                 }
@@ -166,6 +173,14 @@ public final class PriestellaBuild {
 
     public static List<Span> column(int x, int z) {
         if (PriestellaTerrain.distance(x, z) != 0) return List.of();
+        List<Span> surface = surface(x, z), under = PriestellaShelters.column(x, z);
+        if (under.isEmpty()) return surface;
+        List<Span> out = new ArrayList<>(surface);
+        out.addAll(under);   // los refugios van al final: mandan sobre lo anterior
+        return out;
+    }
+
+    private static List<Span> surface(int x, int z) {
         PriestellaFrame frame = PriestellaFrame.of(x, z);
         int u = frame.u(x, z), v = frame.v(x, z);
         List<Span> inside = PriestellaInteriors.gate(u, v);
@@ -235,6 +250,7 @@ public final class PriestellaBuild {
         if (edge < 1 && Math.abs(Math.abs(u) - CANAL_BRIDGE_X) > 3 && Math.floorMod(u, 6) == 0)
             out.add(new Span(floor + 1, floor + 2, Material.POSTE_ROJO));
         if (plaza(x, z) || churchPlaza(x, z)) { paving(x, z, r, floor, out); return; }
+        if (park(x, z)) { garden(x, z, r, floor, out, true); return; }
         if (PALACE.has(x, z)) { palace(x, z, floor, out); return; }
         if (PALACE_SQUARE.has(x, z)) { out.add(new Span(floor, floor, Material.CAMINO)); return; }
         if (CASTLE.has(x, z)) { castle(x, z, floor, out); return; }
@@ -243,6 +259,36 @@ public final class PriestellaBuild {
         // las parcelas reservadas llevan casas provisionales; una de cada cuatro queda como plazoleta
         if (p.reserved() && pick(p, 5, 4) == 0) square(x, z, p, floor, out);
         else house(x, z, p, floor, r, out);
+    }
+
+    /** Gran cesped, canteros de flores, senderos, arboles, bancos y una fuente de dos tazas en el centro. */
+    private static void garden(int x, int z, double r, int floor, List<Span> out, boolean park) {
+        int dx = x - PARK_X, dz = z - PARK_Z;
+        double d = Math.hypot(dx, dz), a = Math.atan2(dz, dx);
+        if (d < 11) {   // fuente
+            out.add(new Span(floor, floor, Material.REMATE));
+            if (d < 1.5) {
+                out.add(new Span(floor + 1, floor + 6, Material.REMATE));
+                out.add(new Span(floor + 7, floor + 8, Material.CRISTAL));
+                out.add(new Span(floor + 9, floor + 9, Material.LUZ));
+            } else if (d < 3.6) {
+                if (d < 2.6) out.add(new Span(floor + 1, floor + 3, Material.PUENTE));
+                else out.add(new Span(floor + 1, floor + 1, Material.AGUA));
+                if (d < 2.6) out.add(new Span(floor + 4, floor + 4, Material.PUENTE));
+            } else if (d < 9.5) out.add(new Span(floor + 1, floor + 1, Material.AGUA));
+            else out.add(new Span(floor + 1, floor + 1, Material.PUENTE));
+            return;
+        }
+        double edge = Math.min(Math.min(x - 68, 150 - x), Math.min(r - 175, 262 - r));
+        boolean path = d < 14 || Math.abs(d - 27) < 1.5 || Math.abs(Math.sin(a * 2)) * d < 2.2;
+        if (path) { out.add(new Span(floor, floor, Material.CAMINO)); return; }
+        out.add(new Span(floor, floor, Material.CESPED));
+        if (edge < 1) out.add(new Span(floor + 1, floor + 1, Material.SETO));
+        else if (d >= 14 && d < 18 || Math.abs(d - 31) < 2) {   // canteros
+            Material flower = new Material[] {Material.FLOR_ROJA, Material.FLOR_AMARILLA, Material.FLOR_AZUL}[(int) Math.floor((a + Math.PI) / (Math.PI / 6)) % 3];
+            out.add(new Span(floor + 1, floor + 1, flower));
+        } else if (d >= 23 && d < 24 && Math.floorMod(dx + dz, 5) == 0) out.add(new Span(floor + 1, floor + 1, Material.SILLA, Facing.SUR));
+        else if (d > 36) tree(x - (Math.floorDiv(x, 11) * 11 + 5), z - (Math.floorDiv(z, 11) * 11 + 5), floor, out);
     }
 
     /** Losas claras con una banda oscura entre dos filetes blancos, como en la captura, y farolas verdes. */
@@ -258,11 +304,21 @@ public final class PriestellaBuild {
         }
     }
 
-    /** Plazoleta: cesped con un arbol en medio. */
+    /** Plazoleta: en los distritos comerciales (1.º y 2.º) un puesto de mercado; en los residenciales, cesped con un arbol. */
     private static void square(int x, int z, Parcel p, int floor, List<Span> out) {
-        out.add(new Span(floor, floor, Material.CESPED));
         double r = (p.r0() + p.r1()) / 2, a = (p.a0() + p.a1()) / 2;
-        tree(x - (int) Math.floor(r * Math.cos(a)), z - (int) Math.floor(r * Math.sin(a)), floor, out);
+        int dx = x - (int) Math.floor(r * Math.cos(a)), dz = z - (int) Math.floor(r * Math.sin(a));
+        if (p.district() > 2) {
+            out.add(new Span(floor, floor, Material.CESPED));
+            tree(dx, dz, floor, out);
+            return;
+        }
+        if (Math.abs(dx) > 2 || Math.abs(dz) > 2) return;
+        if (Math.abs(dx) == 2 && Math.abs(dz) == 2) out.add(new Span(floor + 1, floor + 3, Material.POSTE));
+        else if (dz == 1 && Math.abs(dx) < 2) out.add(new Span(floor + 1, floor + 1, Material.MADERA));   // mostrador
+        else if (dz == -1 && dx == -1) out.add(new Span(floor + 1, floor + 2, Material.MADERA_OSCURA));   // cajones
+        else if (dz == -1 && dx == 1) out.add(new Span(floor + 1, floor + 1, Material.MADERA_OSCURA));
+        out.add(new Span(floor + 4, floor + 4, Math.floorMod(dx, 2) == 0 ? (p.district() == 1 ? Material.TOLDO_ROJO : Material.TOLDO_AZUL) : Material.LANA));
     }
 
     /** Copa redonda; dx, dz: distancia al tronco. */
@@ -281,29 +337,40 @@ public final class PriestellaBuild {
         double dr = Math.min(front, back), da = Math.min(left, right), d = Math.min(dr, da);
         boolean facesStreet = dr <= da;
         int floors = floors(p), eaves = floor + floors * FLOOR_HEIGHT;
-        Material wall = Material.values()[Material.MURO_BLANCO.ordinal() + pick(p, 1, 6)];
-        Material roof = new Material[] {Material.TEJA_NARANJA, Material.TEJA_NARANJA, Material.TEJA_NARANJA,
-            Material.TEJA_ROJA, Material.TEJA_ROJA, Material.TEJA_GRANATE, Material.TEJA_VIOLETA}[pick(p, 2, 7)];
+        int district = p.district();
+        boolean wafuu = district == 1 && pick(p, 9, 14) == 0;   // posadas y tiendas de estilo Kararagi en el 1.º
+        Material wall = wafuu ? Material.MADERA_OSCURA : WALLS[district - 1][pick(p, 1, WALLS[district - 1].length)];
+        Material roof = wafuu ? Material.TEJA_OSCURA : ROOFS[district - 1][pick(p, 2, ROOFS[district - 1].length)];
 
-        // muro, con ventanas y puerta solo en la cara exterior
-        int y = floor + 1;
-        if (d < 1) {
+        if (d < 1) {   // muro con ventanas, puerta y, en los distritos comerciales, toldo
+            int y = floor + 1;
             double t = facesStreet ? left : front, width = facesStreet ? left + right : front + back;
-            boolean door = facesStreet && front < back && Math.abs(t - width / 2) < 1;
+            boolean door = facesStreet && front < back && Math.abs(t - width / 2) < 0.75;
             boolean window = t > 1.2 && t < width - 1.2 && (int) t % 2 == 1;
-            Material glass = pick(p, 3, 3) == 0 ? Material.POSTIGO : Material.VENTANA;
+            Material glass = wafuu ? Material.PAPEL : pick(p, 3, 3) == 0 ? Material.POSTIGO : Material.VENTANA;
             for (int f = 0; f < floors; f++) {
                 int base = floor + 1 + f * FLOOR_HEIGHT;
-                Material opening = f == 0 && door ? Material.PUERTA : f > 0 && window || f == 0 && window && !door ? glass : null;
-                if (opening == null) continue;
-                int from = opening == Material.PUERTA ? base : base + 1;
-                if (from > y) out.add(new Span(y, from - 1, wall));
-                out.add(new Span(from, base + (opening == Material.PUERTA ? 1 : 2), opening));
-                y = base + (opening == Material.PUERTA ? 2 : 3);
+                if (f == 0 && door) {
+                    out.add(new Span(base, base, Material.PUERTA, towards(Math.cos(a), Math.sin(a))));
+                    out.add(new Span(base + 1, base + 1, Material.PUERTA_ALTA, towards(Math.cos(a), Math.sin(a))));
+                    y = base + 2;
+                } else if (window) {
+                    if (base + 1 > y) out.add(new Span(y, base, wall));
+                    out.add(new Span(base + 1, base + 2, glass));
+                    y = base + 3;
+                }
+                if (f == 0 && district <= 2 && facesStreet && front < back && t > 1 && t < width - 1) {
+                    if (y <= floor + 3) out.add(new Span(y, floor + 3, wall));
+                    out.add(new Span(floor + 4, floor + 4, Math.floorMod((int) t, 2) == 0 ? (district == 1 ? Material.TOLDO_ROJO : Material.TOLDO_AZUL) : Material.LANA));
+                    y = floor + 5;
+                }
             }
+            if (y < eaves) out.add(new Span(y, eaves - 1, wall));
+            out.add(new Span(eaves, eaves, Material.REMATE));   // cornisa blanca
+        } else {
+            double cr = (p.r0() + p.r1()) / 2, ca = (p.a0() + p.a1()) / 2;
+            interior(x - (int) Math.floor(cr * Math.cos(ca)), z - (int) Math.floor(cr * Math.sin(ca)), floor, floors, district <= 2, out);
         }
-        if (y < eaves) out.add(new Span(y, eaves - 1, wall));
-        out.add(new Span(eaves, eaves, d < 1 ? Material.REMATE : wall));   // cornisa blanca
 
         // tejado a cuatro aguas: sube un bloque por cada bloque hacia dentro
         int h = (int) Math.min(4, d);
@@ -319,7 +386,7 @@ public final class PriestellaBuild {
                 double s = left < right ? 1 : -1;
                 ux = -s * Math.sin(a); uz = s * Math.cos(a);
             }
-            Facing facing = Math.abs(ux) > Math.abs(uz) ? ux > 0 ? Facing.ESTE : Facing.OESTE : uz > 0 ? Facing.SUR : Facing.NORTE;
+            Facing facing = towards(ux, uz);
             out.add(new Span(top, top, roof, facing));
         } else out.add(new Span(top, top, roof));
         if (left >= 1.5 && left < 2.5 && front >= 3 && front < 4 && pick(p, 4, 3) != 0) out.add(new Span(top + 1, top + 3, Material.CHIMENEA));
@@ -396,6 +463,49 @@ public final class PriestellaBuild {
             if (Math.hypot(tx - i[0], tz - i[1]) < i[2] - 3) tree(x - tx, z - tz, top, out);
             return;
         }
+    }
+
+    private static final Material[][] WALLS = {
+        {Material.MURO_OCRE, Material.MURO_CREMA, Material.MURO_BLANCO, Material.MURO_CALIZA},
+        {Material.MURO_OCRE, Material.MURO_CREMA, Material.MURO_AMARILLO, Material.MURO_ROSA},
+        {Material.MURO_ROSA, Material.MURO_BLANCO, Material.MURO_CALIZA, Material.MURO_CREMA},
+        {Material.MURO_CREMA, Material.MURO_AMARILLO, Material.MURO_BLANCO, Material.MURO_CALIZA}};
+    private static final Material[][] ROOFS = {
+        {Material.TEJA_NARANJA, Material.TEJA_NARANJA, Material.TEJA_ROJA, Material.TEJA_ROJA, Material.TEJA_GRANATE},
+        {Material.TEJA_ROJA, Material.TEJA_ROJA, Material.TEJA_GRANATE, Material.TEJA_VIOLETA, Material.TEJA_NARANJA},
+        {Material.TEJA_NARANJA, Material.TEJA_VERDE, Material.TEJA_VERDE, Material.TEJA_VIOLETA, Material.TEJA_ROJA},
+        {Material.TEJA_NARANJA, Material.TEJA_NARANJA, Material.TEJA_OSCURA, Material.TEJA_ROJA, Material.TEJA_GRANATE}};
+
+    private static Facing towards(double ux, double uz) {
+        return Math.abs(ux) > Math.abs(uz) ? ux > 0 ? Facing.ESTE : Facing.OESTE : uz > 0 ? Facing.SUR : Facing.NORTE;
+    }
+
+    /**
+     * Interior de una casa: pilar central con luz, escalera de mano apoyada en el, un piso de madera por planta y muebles.
+     * dx, dz: posicion respecto al pilar.
+     */
+    private static void interior(int dx, int dz, int floor, int floors, boolean shop, List<Span> out) {
+        int eaves = floor + floors * FLOOR_HEIGHT;
+        boolean ladder = dx == 1 && dz == 0;
+        for (int f = 0; f < floors; f++) {
+            int slab = floor + f * FLOOR_HEIGHT;
+            if (f == 0 || !ladder) out.add(new Span(slab, slab, Material.MADERA));
+            if (f == 0) {
+                if (shop && dx == -2 && Math.abs(dz) <= 1) out.add(new Span(slab + 1, slab + 1, Material.MADERA));   // mostrador
+                else if (shop && dx == -1 && dz == -2) out.add(new Span(slab + 1, slab + 2, Material.MADERA_OSCURA));
+                else if (!shop && dx == -2 && dz == 0) out.add(new Span(slab + 1, slab + 1, Material.LOSA));
+                else if (!shop && dx == -2 && dz == 1) out.add(new Span(slab + 1, slab + 1, Material.SILLA, Facing.SUR));
+            } else {
+                if (dx == -2 && (dz == 0 || dz == 1)) out.add(new Span(slab + 1, slab + 1, dz == 0 ? Material.LANA : Material.COJIN));   // cama
+                else if (dx == 0 && dz == -2) out.add(new Span(slab + 1, slab + 2, Material.LIBRERO));
+                else if (dx == 0 && dz == 2) out.add(new Span(slab + 1, slab + 1, Material.LOSA));
+            }
+        }
+        out.add(new Span(eaves, eaves, Material.MADERA));
+        if (dx == 0 && dz == 0) {
+            out.add(new Span(floor + 1, eaves - 1, Material.MADERA_OSCURA));
+            for (int f = 0; f < floors; f++) out.add(new Span(floor + f * FLOOR_HEIGHT + 3, floor + f * FLOOR_HEIGHT + 3, Material.LUZ));
+        } else if (ladder) out.add(new Span(floor + 1, floor + (floors - 1) * FLOOR_HEIGHT + 1, Material.ESCALERA_MANO, Facing.ESTE));
     }
 
     /** Isla central: paseos circulares y radiales, cesped, arboles y obelisco; en medio esta el Ayuntamiento. */

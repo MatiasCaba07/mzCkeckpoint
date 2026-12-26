@@ -3,6 +3,8 @@ package com.mzcheckpoint.worldgen.priestella;
 import java.util.concurrent.atomic.LongAdder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -13,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -88,7 +91,21 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
+    private static Direction direction(PriestellaBuild.Facing facing) {
+        return switch (facing) {
+            case NORTE -> Direction.NORTH;
+            case SUR -> Direction.SOUTH;
+            case ESTE -> Direction.EAST;
+            default -> Direction.WEST;
+        };
+    }
+
     private static BlockState block(PriestellaBuild.Material material, PriestellaBuild.Facing facing) {
+        if (material == PriestellaBuild.Material.ESCALERA_MANO)
+            return Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, direction(facing));
+        if (material == PriestellaBuild.Material.PUERTA || material == PriestellaBuild.Material.PUERTA_ALTA)
+            return Blocks.SPRUCE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, direction(facing))
+                .setValue(DoorBlock.HALF, material == PriestellaBuild.Material.PUERTA ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
         if (facing != PriestellaBuild.Facing.NINGUNO) {
             Block stairs = switch (material) {
                 case TEJA_ROJA -> Blocks.BRICK_STAIRS;
@@ -100,12 +117,7 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
                 case TEJA_OSCURA -> Blocks.DEEPSLATE_TILE_STAIRS;
                 default -> Blocks.ACACIA_STAIRS;
             };
-            return stairs.defaultBlockState().setValue(StairBlock.FACING, switch (facing) {
-                case NORTE -> Direction.NORTH;
-                case SUR -> Direction.SOUTH;
-                case ESTE -> Direction.EAST;
-                default -> Direction.WEST;
-            });
+            return stairs.defaultBlockState().setValue(StairBlock.FACING, direction(facing));
         }
         return switch (material) {
             case MURO_BLANCO -> Blocks.WHITE_CONCRETE.defaultBlockState();
@@ -145,7 +157,13 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
             case REMATE, PUENTE -> Blocks.SMOOTH_QUARTZ.defaultBlockState();
             case VENTANA -> Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState();
             case POSTIGO -> Blocks.DARK_PRISMARINE.defaultBlockState();
-            case PUERTA -> Blocks.SPRUCE_PLANKS.defaultBlockState();
+            case PUERTA, PUERTA_ALTA -> Blocks.SPRUCE_DOOR.defaultBlockState();
+            case ESCALERA_MANO -> Blocks.LADDER.defaultBlockState();
+            case FLOR_ROJA -> Blocks.POPPY.defaultBlockState();
+            case FLOR_AMARILLA -> Blocks.DANDELION.defaultBlockState();
+            case FLOR_AZUL -> Blocks.CORNFLOWER.defaultBlockState();
+            case TOLDO_ROJO -> Blocks.RED_WOOL.defaultBlockState();
+            case TOLDO_AZUL -> Blocks.BLUE_WOOL.defaultBlockState();
             case CHIMENEA -> Blocks.WHITE_TERRACOTTA.defaultBlockState();
             case BANDA -> Blocks.STONE_BRICKS.defaultBlockState();
             case AGUJA -> Blocks.DEEPSLATE_TILES.defaultBlockState();

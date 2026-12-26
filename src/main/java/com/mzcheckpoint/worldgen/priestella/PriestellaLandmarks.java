@@ -333,6 +333,31 @@ public final class PriestellaLandmarks {
         return c;
     }
 
+    /** Astillero sobre el lago, en el 4.º distrito: plataforma, cobertizo, dos cascos en construccion y madera apilada. */
+    private static Canvas shipyard() {
+        Lot l = PriestellaBuild.SHIPYARD;
+        Canvas c = new Canvas(l, false);
+        int deck = PriestellaBuild.DOCK, x0 = l.x0(), x1 = l.x1(), z0 = l.z0(), z1 = l.z1();
+        c.fill(x0, x1, PriestellaTerrain.LAKE_BED + 1, deck, z0, z1, Material.MUELLE);
+        c.fill(x0, x1, deck, deck, z0, z1, Material.MADERA);
+        for (int x = x0 + 1; x <= x1 - 1; x += 7)
+            for (int z : new int[] {z0 + 1, z1 - 1}) c.fill(x, x, deck + 1, deck + 7, z, z, Material.MADERA_OSCURA);
+        c.fill(x0, x1, deck + 8, deck + 8, z0, z1, Material.TEJA_ROJA);
+        c.fill(x0 + 2, x1 - 2, deck + 9, deck + 9, z0 + 4, z1 - 4, Material.TEJA_ROJA);
+        for (int z : new int[] {z0 + 8, z0 + 18}) {
+            c.fill(x0 + 5, x1 - 6, deck + 1, deck + 1, z, z, Material.MADERA_OSCURA);   // quilla
+            for (int x = x0 + 6; x <= x1 - 7; x += 2) {
+                c.fill(x, x, deck + 1, deck + 2, z - 2, z - 2, Material.MADERA_CLARA);
+                c.fill(x, x, deck + 1, deck + 2, z + 2, z + 2, Material.MADERA_CLARA);
+                c.fill(x, x, deck + 1, deck + 1, z - 1, z + 1, Material.MADERA_CLARA);
+            }
+        }
+        c.fill(x0 + 1, x0 + 3, deck + 1, deck + 3, z0 + 3, z0 + 5, Material.TRONCO);
+        for (int x = x0 + 3; x <= x1; x += 7)
+            for (int z = z0 + 3; z <= z1; z += 7) c.put(x, deck, z, Material.LUZ);
+        return c;
+    }
+
     /** Palacio de la plaza: arcada abajo, plantas con ventanas en arco y tejado rojo. La fachada de la galeria mira al norte, hacia la plaza. */
     private static Canvas palace(Lot l, Material wall, int floors) {
         Canvas c = new Canvas(l, false);
@@ -367,6 +392,7 @@ public final class PriestellaLandmarks {
         cityHall().into(COLUMNS);
         church().into(COLUMNS);
         inn().into(COLUMNS);
+        shipyard().into(COLUMNS);
         palace(PriestellaBuild.PLAZA_PALACES[0], Material.MURO_OCRE, 3).into(COLUMNS);
         palace(PriestellaBuild.PLAZA_PALACES[1], Material.MURO_AMARILLO, 3).into(COLUMNS);
         palace(PriestellaBuild.PLAZA_PALACES[2], Material.MURO_ROSA, 5).into(COLUMNS);
