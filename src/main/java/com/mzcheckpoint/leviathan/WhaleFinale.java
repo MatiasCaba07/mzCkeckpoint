@@ -73,7 +73,7 @@ public final class WhaleFinale implements ModInitializer {
     static final int EYE_OPEN = 90, EYE_TIMEOUT = 900, HIT_LEN = 490, ENTRY_MIN = 250, EXIT_LEN = 120, EXPEL_AT = EXIT_LEN + StomachCycle.REGURG, EXPEL_LEN = 150, FALL_DELAY = 140, FALL_MIN = 600;
     /** Overload: IGNITE_SCENE ticks of short camera (the tree lights up), then OVERLOAD_LEN ticks WITH CONTROL to get at least SAFE_R blocks away from the trunk before it blows up. */
     static final int IGNITE_SCENE = 90, OVERLOAD_LEN = 200;
-    static final double SAFE_R = 85.0;
+    static final double SAFE_R = 80.0;
     private static BlockPos[] rootPts;                                                   // the 4 resonance points on the base of the tree (computed once per encounter)
     private static final java.util.ArrayList<int[]> placeFx = new java.util.ArrayList<>();   // running placement animations {root, tick}
 

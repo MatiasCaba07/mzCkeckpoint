@@ -391,6 +391,6 @@ Verificado = compila en CI (compile-check) y/o prueba pura/humo en servidor sin 
 - Ácido: al salir del ácido se mantiene 8 ticks el impulso de salida (como el agua vanilla) → se puede trepar una cornisa de 2 bloques desde abajo.
 - Plataformas rústicas: apoyadas en el suelo (y = floorTop+1) y suben con el ácido (`liftStones`, 1 bloque por bloque entero de ácido, máx. 1). Quien está encima sube con ellas. El rayo verde sigue la altura de las plataformas.
 - Rayo verde: se apaga (`killRay`) al romperse el núcleo (`finishCore`) y si el núcleo ya está muerto.
-- Carrera antes de la explosión del árbol: `OVERLOAD_LEN = 200` (10 s), `SAFE_R` queda en 85.
+- Carrera antes de la explosión del árbol: `OVERLOAD_LEN = 200` (10 s), `SAFE_R = 80`.
 - Cinemática de caída: los 3 primeros planos van con destello blanco y temblor (explosión), sin ver la muerte de la ballena ni el árbol reconstruyéndose.
 - Estado: sims puras OK (Fight 89, Scene 598483, Frame 4698; Finale con el fallo heredado de great_tree.bin). NO visto en el juego.
