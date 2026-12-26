@@ -28,6 +28,8 @@ jobs:
       - name: "sonda de API (temporal)"
         if: always()
         run: |
-          J=$(find ~/.gradle /home/runner/work -name "*.jar" 2>/dev/null | grep -iE "minecraft.*(merged|mapped|named)|mapped.*minecraft" | head -3)
-          echo "JARS: $J"
-          for j in $J; do echo "== $j"; javap -cp "$j" -public net.minecraft.client.gui.screens.inventory.InventoryScreen 2>&1 | grep -i "entity" ; javap -cp "$j" -public net.minecraft.client.gui.GuiGraphics 2>&1 | grep -iE "entity|pose" ; done
+          J=$(find /home/runner/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged -name "*.jar" | head -1)
+          echo "JAR: $J"
+          javap -cp "$J" -public net.minecraft.client.gui.screens.inventory.InventoryScreen | grep -i entity || true
+          javap -cp "$J" -public net.minecraft.client.gui.GuiGraphics | grep -iE "entity|pose" || true
+          javap -cp "$J" -public net.minecraft.client.gui.screens.inventory.InventoryScreen | head -5 || true
