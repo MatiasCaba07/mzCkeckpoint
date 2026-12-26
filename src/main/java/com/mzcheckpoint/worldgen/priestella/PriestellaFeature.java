@@ -82,6 +82,7 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
                 case TEJA_ROJA -> Blocks.BRICK_STAIRS;
                 case TEJA_GRANATE -> Blocks.MANGROVE_STAIRS;
                 case TEJA_VIOLETA -> Blocks.CRIMSON_STAIRS;
+                case TEJA_VERDE -> Blocks.DARK_PRISMARINE_STAIRS;
                 default -> Blocks.ACACIA_STAIRS;
             };
             return stairs.defaultBlockState().setValue(StairBlock.FACING, switch (facing) {
@@ -102,6 +103,8 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
             case TEJA_ROJA -> Blocks.BRICKS.defaultBlockState();
             case TEJA_GRANATE -> Blocks.MANGROVE_PLANKS.defaultBlockState();
             case TEJA_VIOLETA -> Blocks.CRIMSON_PLANKS.defaultBlockState();
+            case TEJA_VERDE -> Blocks.DARK_PRISMARINE.defaultBlockState();
+            case TIERRA -> Blocks.DIRT.defaultBlockState();
             case REMATE, PUENTE -> Blocks.SMOOTH_QUARTZ.defaultBlockState();
             case VENTANA -> Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState();
             case POSTIGO -> Blocks.DARK_PRISMARINE.defaultBlockState();

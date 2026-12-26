@@ -62,6 +62,17 @@ public final class PriestellaBuildSim {
         check(solid(30, 88, 808) && !solid(30, 90, 808), "coronacion");
         check(solid(-18, 100, 808) && solid(17, 100, 808) && !solid(30, 100, 808), "bastiones");
         check(solid(0, PriestellaBuild.TOWER_TOP, 808), "torre sobre la puerta");
+        // palacio, castillo e islas; los edificios singulares no pisan las vias ni las calzadas de los puentes
+        for (var lot : new PriestellaBuild.Lot[] {PriestellaBuild.PALACE, PriestellaBuild.CASTLE})
+            for (int x = lot.x0(); x <= lot.x1(); x++)
+                for (int z = lot.z0(); z <= lot.z1(); z++) {
+                    check(PriestellaPlan.axisDistance(x, z) >= 16, "singular sobre la via " + x + "," + z);
+                    var zone = PriestellaPlan.zoneAt(x, z);
+                    check(!zone.canal() && Math.abs(z - PriestellaBuild.radialBridge(zone)) > 3, "singular mal puesto " + x + "," + z);
+                }
+        check(solid(-38, 68, 116), "palacio");
+        check(solid(37, 105, 373), "castillo");
+        check(solid(36, 63, 925) && !solid(20, 63, 990 - 1), "isla");
         // cada casa tiene tejado y ventanas
         var materials = new HashSet<Material>();
         for (int x = -64; x < 64; x++) for (int z = 0; z < 800; z++) for (Span s : PriestellaBuild.column(x, z)) materials.add(s.material());
@@ -100,7 +111,7 @@ public final class PriestellaBuildSim {
                     box(g, x, z - z0, s.y0() - 1, s.y1(), switch (s.material()) {
                         case MURO_BLANCO -> 0xdfe0e0; case MURO_CREMA -> 0xe6d8a8; case MURO_AMARILLO -> 0xd8c255; case MURO_ROSA -> 0xe5b5ae;
                         case MURO_OCRE -> 0xc08a2a; case MURO_CALIZA, MURALLA -> 0xe0e1dc; case TEJA_NARANJA -> 0xc4632f; case TEJA_ROJA -> 0xa3503f;
-                        case TEJA_GRANATE -> 0x7b3a35; case TEJA_VIOLETA -> 0x6b344a; case REMATE, PUENTE -> 0xf2efe8; case VENTANA -> 0x6aa8d8;
+                        case TEJA_GRANATE -> 0x7b3a35; case TEJA_VERDE -> 0x3f7a66; case TIERRA -> 0x6b4a2a; case TEJA_VIOLETA -> 0x6b344a; case REMATE, PUENTE -> 0xf2efe8; case VENTANA -> 0x6aa8d8;
                         case POSTIGO -> 0x34705c; case PUERTA -> 0x6f5031; case CHIMENEA -> 0xd8c0b4; case BANDA -> 0x8a8a8a; case AGUJA -> 0x39404c;
                         case CRISTAL -> 0x9a6ad0; case BARANDA, MUELLE -> 0xcfcfcf; case COMPUERTA -> 0x3f2a14; case CESPED -> 0x8ccf4d;
                         case CAMINO -> 0x85878a; case AGUA -> 0x1eb3c8; case TRONCO -> 0x6b5030; case HOJAS, SETO -> 0x4f9a36;
