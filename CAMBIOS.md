@@ -978,3 +978,9 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - **Voz de los comentarios del jugador (19-dic-2026):** 12 clips `say_*` integrados (sounds/player, VoiceTimings.PLAYER, sounds.json); `EchidnaDialogue.me` los usa solo. Sin oír ni probar en el juego.
 - **Ajuste de UI (19-dic-2026):** sonido del menú más bajo (elegir 0,3, mover 0,18), texto del menú flotante x1,45 con más separación entre opciones, subtítulos x1,4 (ancho de bloque igual). Sin probar en el juego.
 - **Subtítulos (25-dic-2026):** texto x1,2 (antes x1,4) y el diálogo ya no se repite en el chat si el cliente tiene subtítulos (`TeaCeremony.hasSubtitles`; el chat sigue como respaldo sin el mod). Tampoco sale la pregunta del menú en el chat si hay menú flotante.
+
+## Motor cinematográfico, fase 1 (26-dic-2026, rama `feature/motor-cinematico`, backup `backup/pre-motor-cinematico`)
+- Estudio de Immersive Cinematics 0.4.0 (MIT) y auditoría de nuestro sistema: ver `MOTOR_CINEMATICO.md`.
+- Núcleo puro nuevo `com.mzcheckpoint.direct` (Ease, Pose, Track, PosFn/Spline/Orbit, Spring3, Handheld, Shot, Sequence, CameraGuard) + `tools/com/mzcheckpoint/direct/DirectorSim.java` (89 comprobaciones).
+- Cliente `client/direct/DirectorClient` + demo `DirectorDemo` (`/zerocine demo|stop`), mixins `DirectorCameraMixin` y `DirectorFovMixin` (nuevos; solo dos líneas añadidas a `mzcheckpoint.mixins.json`, una a `fabric.mod.json`).
+- No se tocó ninguna cinemática existente, ni Return by Death, Santuario, Jardín, Culto de la Bruja ni Ballena Blanca. Sin probar en el juego.
