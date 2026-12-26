@@ -40,6 +40,16 @@ public final class ShadowVeil {
         return Math.min(MAX_OPACITY, (base + freshPart) * light) * pct;
     }
 
+    /**
+     * Local darkening when an apparition of Satella is near: proximity 0..1 (1 = very close) raises the veil up to 75 % of the usual maximum (12 % opacity), even with
+     * no scent. It never passes the global maximum and obeys the same intensity setting and suppression (combat, cinematics...).
+     */
+    public static float presence(float proximity, int intensityPct, boolean suppressed) {
+        if (suppressed || intensityPct <= 0) return 0F;
+        float p = Math.max(0F, Math.min(1F, proximity));
+        return Math.min(MAX_OPACITY, MAX_OPACITY * 0.75F * p) * Math.min(100, intensityPct) / 100F;
+    }
+
     // ------------------------------------------------------------------ redesign: layers and slow organic motion
 
     /** Layer weights: the composite never passes {@code shown} (they add up to 1). */

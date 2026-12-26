@@ -74,6 +74,8 @@ public final class WitchClient implements ClientModInitializer {
     private static int total, fresh;
     private static boolean shielded, known;
     private static int sinceUpdate;
+    private static float proxTarget;
+    private static float proxSmooth;    // smoothed proximity of an apparition (0..1)
     private static float shown;       // opacity actually drawn
     private static float darkness;    // 0 = full light, 1 = darkness (smoothed)
     private static int combat;        // ticks left of "in combat"
@@ -93,6 +95,7 @@ public final class WitchClient implements ClientModInitializer {
         }));
         ClientPlayNetworking.registerGlobalReceiver(com.mzcheckpoint.witch.PresencePayload.TYPE, (p, ctx) -> ctx.client().execute(() -> { handDur = p.ticks(); handAge = 0; }));
         ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> reset());
+        com.mzcheckpoint.witch.ShadowFigure.clientTick = ShadowFx::tick;
         ClientTickEvents.END_CLIENT_TICK.register(WitchClient::tick);
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (world.isClientSide()) combat = COMBAT_TICKS;
@@ -127,7 +130,7 @@ public final class WitchClient implements ClientModInitializer {
                 }))));
     }
 
-    private static void reset() { try { WitchAudio.reset(Minecraft.getInstance()); } catch (Throwable ignored) { } handDur = 0; handAge = 0; known = false; total = fresh = 0; shown = 0F; darkness = 0F; combat = 0; }
+    private static void reset() { try { WitchAudio.reset(Minecraft.getInstance()); } catch (Throwable ignored) { } handDur = 0; handAge = 0; known = false; total = fresh = 0; shown = 0F; darkness = 0F; combat = 0; proxSmooth = 0F; proxTarget = 0F; }
 
     private static void tick(Minecraft mc) {
         if (mc.level == null || mc.player == null) { if (known) reset(); return; }
@@ -140,8 +143,12 @@ public final class WitchClient implements ClientModInitializer {
         BlockPos eye = BlockPos.containing(mc.player.getX(), mc.player.getEyeY(), mc.player.getZ());
         float dark = 1F - mc.level.getMaxLocalRawBrightness(eye) / 15F;
         darkness += (dark - darkness) * 0.01F;                 // eyes adjust slowly
-        boolean suppressed = !known || hidden(mc);
-        shown = ShadowVeil.step(shown, ShadowVeil.target(total, fresh, darkness, intensity, suppressed));
+        boolean hid = hidden(mc);
+        boolean suppressed = !known || hid;
+        if (age % 5 == 0) proxTarget = ShadowFx.proximity(mc);          // an apparition of Satella nearby darkens the screen edges, even with no scent
+        proxSmooth += (proxTarget - proxSmooth) * 0.04F;
+        float want = Math.max(ShadowVeil.target(total, fresh, darkness, intensity, suppressed), ShadowVeil.presence(proxSmooth, intensity, hid));
+        shown = ShadowVeil.step(shown, Math.min(ShadowVeil.MAX_OPACITY, want));
         try {
             WitchAudio.tick(mc, mc.level.getGameTime(), known ? total : 0, audioMuted(mc), audio, mc.player.getUUID().hashCode());
         } catch (Throwable t) { WitchAudio.reset(mc); }
@@ -231,7 +238,7 @@ public final class WitchClient implements ClientModInitializer {
         Minecraft mc = Minecraft.getInstance();
         boolean h = mc.player != null && hidden(mc);
         return "known=" + known + " total=" + total + " fresh=" + fresh + " nivel=" + com.mzcheckpoint.witch.WitchModel.levelOf(total) + " shielded=" + shielded
-            + " intensidad=" + intensity + " shown=" + String.format("%.3f", shown) + " oscuridad=" + String.format("%.2f", darkness)
+            + " cercaniaAparicion=" + String.format("%.2f", proxSmooth) + " intensidad=" + intensity + " shown=" + String.format("%.3f", shown) + " oscuridad=" + String.format("%.2f", darkness)
             + " combate=" + combat + " oculto=" + h + " manoOculta=" + (mc.player != null && handHidden(mc)) + " mano=" + handAge + "/" + handDur
             + " hideGui=" + mc.options.hideGui + " tick=" + age;
     }

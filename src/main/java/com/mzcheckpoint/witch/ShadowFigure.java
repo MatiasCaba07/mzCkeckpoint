@@ -48,6 +48,9 @@ public final class ShadowFigure extends PathfinderMob {
         setInvulnerable(true);
     }
 
+    /** Client-only effects (particles); set by WitchClient so this common class never touches client code. */
+    public static java.util.function.Consumer<ShadowFigure> clientTick = null;
+
     public static AttributeSupplier.Builder attributes() { return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 1.0); }
 
     public void start(ServerPlayer owner, Mode mode, double dx, double dz, int life) {
@@ -80,7 +83,8 @@ public final class ShadowFigure extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide() || !(level() instanceof ServerLevel sl)) return;
+        if (level().isClientSide()) { if (clientTick != null) clientTick.accept(this); return; }
+        if (!(level() instanceof ServerLevel sl)) return;
         Entity e = sl.getEntity(ownerId());
         if (!(e instanceof ServerPlayer owner) || !owner.isAlive() || owner.level() != sl || ++age >= life) { discard(); return; }
         Vec3 to = new Vec3(getX() - owner.getX(), getY() + 1.7 - owner.getEyeY(), getZ() - owner.getZ());

@@ -21,6 +21,17 @@ for i, wd in enumerate(widths):
     part(f"body_{i}", "", "body", (wd, 4, 12), (-wd / 2, 0, -6), (0, 13 + 4 * i, 0))
 part("gem_r", "", "gem", (5, 5, 1), (-2.5, -2.5, -0.5), (-6.2, 31, -6.6))
 part("gem_l", "", "gem", (5, 5, 1), (-2.5, -2.5, -0.5), (6.2, 31, -6.6))
+# tentaculos / manos de sombra: dos laterales y dos traseros, cada uno 3 segmentos + mano (se mueven en SatellaModel)
+for sd, sx in (("r", -1), ("l", 1)):
+    part(f"tent_{sd}0", "", "tent", (3, 9, 3), (-1.5, 0, -1.5), (sx * 12.9, 20, -1.0))
+    part(f"tent_{sd}1", f"tent_{sd}0", "tent", (3, 9, 3), (-1.5, 0, -1.5), (0, 9, 0))
+    part(f"tent_{sd}2", f"tent_{sd}1", "tent", (2, 8, 2), (-1, 0, -1), (0, 9, 0))
+    part(f"hand_{sd}", f"tent_{sd}2", "hand", (4, 5, 2), (-2, 0, -1), (0, 8, 0))
+for sd, sx in (("br", -1), ("bl", 1)):
+    part(f"tent_{sd}0", "", "tent", (3, 10, 3), (-1.5, 0, -1.5), (sx * 7.0, 36, 6.6))
+    part(f"tent_{sd}1", f"tent_{sd}0", "tent", (3, 10, 3), (-1.5, 0, -1.5), (0, 10, 0))
+    part(f"tent_{sd}2", f"tent_{sd}1", "tent", (2, 9, 2), (-1, 0, -1), (0, 10, 0))
+    part(f"hand_{sd}", f"tent_{sd}2", "hand", (4, 5, 2), (-2, 0, -1), (0, 9, 0))
 FEET = 13 + 4 * len(widths)
 
 def S(v): r = v * K; assert abs(r - round(r)) < 1e-6, v; return int(round(r))
@@ -61,6 +72,20 @@ for i, (name, parent, mat, _, _, _) in enumerate(P):
                 g[10:23, 0:15] = np.array([24, 10, 50.])
         elif mat == "body":
             c = dark(r, (27, 24, 46)); g = np.zeros((h, w, 3)) + np.array([22, 8, 44.])
+            if name == "body_4" and f == "front":                     # corazon que late: textura tenue + brillo violeta (el pulso lo anima el render)
+                heart = ["..XX.XX..", ".XXXXXXX.", ".XXXXXXX.", "..XXXXX.."]
+                for ry, hrow in enumerate(heart):
+                    for rx, ch in enumerate(hrow):
+                        if ch == "X": c[ry, 7 + rx] = (84, 30, 150); g[ry, 7 + rx] = (190, 80, 255)
+            if name == "body_5" and f == "front":
+                for rx, ch in enumerate("...XXX..."):
+                    if ch == "X": c[0, 7 + rx] = (84, 30, 150); g[0, 7 + rx] = (190, 80, 255)
+        elif mat in ("tent", "hand"):
+            yy, xx = np.mgrid[0:h, 0:w]
+            t = (yy / max(1, h - 1))[..., None]
+            c = dark(r, (18, 14, 32)); g = np.array([90, 30, 170.]) * (0.15 + 0.85 * t ** 2) if mat == "tent" else np.zeros((h, w, 3)) + np.array([120, 45, 210.])
+            if mat == "hand": c = dark(r, (30, 20, 56))
+            g = np.zeros((h, w, 3)) + g
         elif mat == "gem":
             yy, xx = np.mgrid[0:h, 0:w]
             edge = np.minimum.reduce([yy, h - 1 - yy, xx, w - 1 - xx]) < 1

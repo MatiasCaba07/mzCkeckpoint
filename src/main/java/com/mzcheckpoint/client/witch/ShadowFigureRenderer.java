@@ -64,14 +64,15 @@ final class ShadowFigureRenderer extends LivingEntityRenderer<ShadowFigure, Shad
         @Override
         public void submit(PoseStack ps, SubmitNodeCollector c, int light, State s, float yRot, float xRot) {
             if (s.isInvisible) return;
-            // the dress of shadows pulses with her heartbeat: slow and soft (0.65..1.0 about once per second), never a flash
-            float k = 0.825F + 0.175F * net.minecraft.util.Mth.sin(s.ageInTicks * 0.314F);
+            // the dress of shadows pulses with her heartbeat (lub-dub once per second, smooth, glow 0.6..1.0), never a flash
+            float k = com.mzcheckpoint.witch.Heartbeat.glow(s.ageInTicks);
             c.order(1).submitModel(getParentModel(), s, ps, RenderTypes.eyes(GLOW), 0xF000F0, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(1.0F, k, k, k), null, s.outlineColor, null);
             // violet aura: two slightly inflated additive shells (the outer one fainter) that breathe with the same slow pulse
             float[][] shells = {{1.07F, 0.34F}, {1.16F, 0.17F}};
             for (int i = 0; i < shells.length; i++) {
                 ps.pushPose();
-                ps.scale(shells[i][0], 1.02F + 0.02F * i, shells[i][0]);
+                float br = 1F + 0.025F * com.mzcheckpoint.witch.Heartbeat.beat(s.ageInTicks);   // the aura swells slightly with each beat
+                ps.scale(shells[i][0] * br, 1.02F + 0.02F * i, shells[i][0] * br);
                 float v = shells[i][1] * (0.7F + 0.3F * k);
                 c.order(2 + i).submitModel(getParentModel(), s, ps, RenderTypes.eyes(AURA), 0xF000F0, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(1.0F, v, v, v), null, s.outlineColor, null);
                 ps.popPose();
