@@ -1728,5 +1728,7 @@
         "stream": false
       }
     ]
-  }
+  },
+  "weapon.whip_crack": {"subtitle": "subtitles.mzcheckpoint.whip_crack", "sounds": ["mzcheckpoint:weapon/whip_crack"]},
+  "weapon.whip_grab": {"subtitle": "subtitles.mzcheckpoint.whip_grab", "sounds": ["mzcheckpoint:weapon/whip_grab"]}
 }

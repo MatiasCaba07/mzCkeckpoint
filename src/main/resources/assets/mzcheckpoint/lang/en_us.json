@@ -102,5 +102,8 @@
   "key.mzcheckpoint.power_2": "Use ability 2",
   "key.mzcheckpoint.power_3": "Use ability 3",
   "power.mzcheckpoint.resource.mana": "Mana",
-  "power.mzcheckpoint.resource.od": "Od"
+  "power.mzcheckpoint.resource.od": "Od",
+  "item.mzcheckpoint.guiltywhip": "Guiltywhip",
+  "subtitles.mzcheckpoint.whip_crack": "Whip cracks",
+  "subtitles.mzcheckpoint.whip_grab": "Whip latches on"
 }
