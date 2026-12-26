@@ -25,3 +25,9 @@ jobs:
           ./gradlew compileJava --stacktrace --no-daemon > out.txt 2>&1 || RC=$?
           grep -nE "error:|went wrong|not found|BUILD|warning: \\[" -A3 out.txt | head -150
           exit ${RC:-0}
+      - name: "sonda de API (temporal)"
+        if: always()
+        run: |
+          J=$(find ~/.gradle /home/runner/work -name "*.jar" 2>/dev/null | grep -iE "minecraft.*(merged|mapped|named)|mapped.*minecraft" | head -3)
+          echo "JARS: $J"
+          for j in $J; do echo "== $j"; javap -cp "$j" -public net.minecraft.client.gui.screens.inventory.InventoryScreen 2>&1 | grep -i "entity" ; javap -cp "$j" -public net.minecraft.client.gui.GuiGraphics 2>&1 | grep -iE "entity|pose" ; done
