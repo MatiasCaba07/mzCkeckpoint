@@ -20,7 +20,7 @@ public final class PriestellaBuildSim {
     }
 
     private static boolean solid(int x, int y, int z) {
-        for (Span s : PriestellaBuild.column(x, z)) if (y >= s.y0() && y <= s.y1()) return true;
+        for (Span s : PriestellaBuild.column(x, z)) if (y >= s.y0() && y <= s.y1()) return s.material() != Material.AIRE;
         return y <= PriestellaTerrain.column(x, z, 70).top();
     }
 
@@ -94,10 +94,11 @@ public final class PriestellaBuildSim {
                     if (at(s[0] * i, PriestellaPlan.zoneAt(s[0] * i, s[1] * j).floor + 2, s[1] * j) != null) houses++;
             check(houses > 1000, "distrito vacio " + s[0] + "," + s[1] + ": " + houses);
         }
+        landmarks();
         // cada casa tiene tejado y ventanas
         var materials = new HashSet<Material>();
         for (int x = -64; x < 64; x++) for (int z = 0; z < 800; z++) for (Span s : PriestellaBuild.column(x, z)) materials.add(s.material());
-        for (Material m : new Material[] {Material.TEJA_NARANJA, Material.TEJA_ROJA, Material.VENTANA, Material.PUERTA, Material.CHIMENEA, Material.HOJAS, Material.FAROL, Material.AGUA})
+        for (Material m : new Material[] {Material.TEJA_NARANJA, Material.TEJA_ROJA, Material.VENTANA, Material.PUERTA, Material.CHIMENEA, Material.HOJAS, Material.FAROL, Material.CUPULA, Material.PLAZA, Material.CRISTAL_VERDE})
             check(materials.contains(m), "falta " + m);
         check(buildings.size() > 150, "edificios en la franja " + buildings.size());
         if (args.length > 0) picture(args[0]);
@@ -132,6 +133,31 @@ public final class PriestellaBuildSim {
         lit(gate, PriestellaInteriors.GATE);
     }
 
+    /** Se entra andando desde la calle en cada emblematico y se llega a sus plantas, iluminadas. */
+    private static void landmarks() {
+        for (PriestellaBuild.Lot t : PriestellaBuild.TIME_TOWERS) {
+            int cx = (t.x0() + t.x1()) / 2, cz = (t.z0() + t.z1()) / 2;
+            var seen = reach(t, cx, 54, t.z1() + 1);
+            check(seen.contains(pos(cx + 1, 54 + PriestellaLandmarks.TOWER_ROOM, cz)), "Torre del Tiempo: no se llega arriba " + cx + "," + cz);
+            lit(seen, t);
+        }
+        var h = PriestellaBuild.CITY_HALL;
+        var hall = reach(h, 0, 50, h.z1() + 1);
+        for (int floor : PriestellaLandmarks.HALL_FLOORS) check(hall.contains(pos(5, floor + 1, 9)), "Ayuntamiento: no se llega a la planta " + floor);
+        check(hall.contains(pos(5, PriestellaLandmarks.CRYPT + 1, 0)), "no se baja al templo");
+        lit(hall, h);
+        var ch = PriestellaBuild.CHURCH;
+        var church = reach(ch, -54, 54, ch.z1() + 1);
+        check(church.contains(pos(-54, 55, ch.z0() + 5)), "no se llega al altar");
+        lit(church, ch);
+        var in = PriestellaBuild.INN;
+        var inn = reach(in, 722, 66, in.z0() - 1);
+        check(inn.contains(pos(722, 67, in.z0() + 20)), "no se entra a la posada");
+        check(inn.contains(pos(715, 72, in.z0() + 26)), "no se sube en la posada");
+        check(inn.contains(pos(722, 66, in.z0() + 40)), "no se llega al jardin zen");
+        lit(inn, in);
+    }
+
     private static long pos(int x, int y, int z) { return ((x + 4096L) << 40) | ((z + 4096L) << 16) | y; }
 
     private static Material at(int x, int y, int z) {
@@ -142,7 +168,7 @@ public final class PriestellaBuildSim {
 
     private static boolean open(int x, int y, int z) {
         Material m = at(x, y, z);
-        if (m == Material.ALFOMBRA) return true;
+        if (m == Material.ALFOMBRA || m == Material.COJIN || m == Material.AIRE) return true;
         if (m != null) return false;
         Column c = PriestellaTerrain.column(x, z, 70);
         return y > c.top() && y > c.highest();
@@ -150,7 +176,7 @@ public final class PriestellaBuildSim {
 
     private static boolean floor(int x, int y, int z) {
         Material m = at(x, y, z);
-        if (m != null) return m != Material.ALFOMBRA;
+        if (m != null) return m != Material.ALFOMBRA && m != Material.COJIN && m != Material.AIRE;
         Column c = PriestellaTerrain.column(x, z, 70);
         return c.water() == PriestellaTerrain.NONE && y <= c.top();
     }
@@ -220,7 +246,9 @@ public final class PriestellaBuildSim {
                         case TEJA_GRANATE -> 0x7b3a35; case TEJA_VERDE -> 0x3f7a66; case TIERRA -> 0x6b4a2a; case TEJA_VIOLETA -> 0x6b344a; case REMATE, PUENTE -> 0xf2efe8; case VENTANA -> 0x6aa8d8;
                         case POSTIGO -> 0x34705c; case PUERTA -> 0x6f5031; case CHIMENEA -> 0xd8c0b4; case BANDA -> 0x8a8a8a; case AGUJA -> 0x39404c;
                         case CRISTAL -> 0x9a6ad0; case BARANDA, MUELLE -> 0xcfcfcf; case COMPUERTA -> 0x3f2a14; case CESPED -> 0x8ccf4d;
-                        case CAMINO -> 0x85878a; case LUZ -> 0xe8fff0; case ALFOMBRA -> 0xaa3030; case LANA -> 0xf0f0f0; case LIBRERO -> 0x9a7a40; case SILLA, MADERA -> 0x7a5a34; case PELDANO -> 0x808080; case AGUA -> 0x1eb3c8; case TRONCO -> 0x6b5030; case HOJAS, SETO -> 0x4f9a36;
+                        case CAMINO -> 0x85878a; case AIRE -> 0x202020; case CUPULA -> 0x9fc4e8; case CRISTAL_VERDE -> 0x60e070; case LOSA -> 0xb08c50; case GRAVA -> 0x9a9490;
+                        case ARENA -> 0xe4d8a8; case ROCA -> 0x6f7a60; case MADERA_CLARA -> 0xd0b060; case MADERA_OSCURA -> 0x3f2a14; case PAPEL -> 0xeef4f4; case TEJA_OSCURA -> 0x38383e;
+                        case COJIN -> 0x4a6a2a; case PLAZA -> 0xf0c478; case PLAZA_BANDA -> 0x9a6a48; case POSTE_VERDE -> 0x1f6a5a; case LUZ -> 0xe8fff0; case ALFOMBRA -> 0xaa3030; case LANA -> 0xf0f0f0; case LIBRERO -> 0x9a7a40; case SILLA, MADERA -> 0x7a5a34; case PELDANO -> 0x808080; case AGUA -> 0x1eb3c8; case TRONCO -> 0x6b5030; case HOJAS, SETO -> 0x4f9a36;
                         case POSTE_ROJO -> 0x9a3328; case POSTE -> 0x3a3020; case FAROL -> 0xffd060;
                     }, k, margin);
             }

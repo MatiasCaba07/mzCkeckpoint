@@ -26,7 +26,7 @@ public final class PriestellaInteriors {
     public static final int[] MUSE_FLOORS = {61, 67, 73, 79};
     public static final int MUSE_ROOF = 85;
 
-    private record Cell(Material material, Facing facing) {}
+    record Cell(Material material, Facing facing) {}
 
     private static final Map<Long, List<Span>> GATE_COLUMNS = new HashMap<>(), MUSE_COLUMNS = new HashMap<>();
     static {
@@ -43,7 +43,7 @@ public final class PriestellaInteriors {
     private static long key(int x, int z) { return ((long) x << 32) | (z & 0xffffffffL); }
 
     /** Lienzo de bloques de una huella. */
-    private static final class Canvas {
+    static final class Canvas {
         private final Map<Long, Map<Integer, Cell>> cells = new HashMap<>();
         private final boolean mirror;
 

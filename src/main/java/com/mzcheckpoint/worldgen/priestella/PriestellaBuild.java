@@ -23,7 +23,8 @@ public final class PriestellaBuild {
         TEJA_NARANJA, TEJA_ROJA, TEJA_GRANATE, TEJA_VIOLETA, TEJA_VERDE, REMATE, VENTANA, POSTIGO, PUERTA, CHIMENEA,
         MURALLA, BANDA, AGUJA, CRISTAL, PUENTE, BARANDA, MUELLE, COMPUERTA,
         CESPED, CAMINO, AGUA, TRONCO, HOJAS, SETO, POSTE_ROJO, POSTE, FAROL, TIERRA,
-        LUZ, ALFOMBRA, LANA, LIBRERO, SILLA, MADERA, PELDANO;
+        LUZ, ALFOMBRA, LANA, LIBRERO, SILLA, MADERA, PELDANO,
+        AIRE, CUPULA, CRISTAL_VERDE, LOSA, GRAVA, ARENA, ROCA, MADERA_CLARA, MADERA_OSCURA, PAPEL, TEJA_OSCURA, COJIN, PLAZA, PLAZA_BANDA, POSTE_VERDE;
 
         public boolean wall() { return ordinal() <= MURO_CALIZA.ordinal(); }
         public boolean roof() { return ordinal() >= TEJA_NARANJA.ordinal() && ordinal() <= TEJA_VERDE.ordinal(); }
@@ -78,6 +79,21 @@ public final class PriestellaBuild {
     /** Huella de la Compañia Muse (aqui y no en PriestellaInteriors para que las dos clases puedan cargarse en cualquier orden). */
     static final Lot MUSE_LOT = new Lot(-56, -18, radialBridge(Zone.ANILLO_3) + 8, radialBridge(Zone.ANILLO_3) + 38);
 
+    /** Emblematicos (posiciones propias, en el distrito que dice el diseño). */
+    static final Lot CITY_HALL = new Lot(-16, 15, -16, 15), CHURCH = new Lot(-70, -38, -250, -206), INN = new Lot(700, 744, 20, 68);
+    /** Torres del Tiempo, una por distrito, en el primer anillo; la primera es la de la plaza principal. */
+    static final Lot[] TIME_TOWERS = {new Lot(47, 61, 191, 205), new Lot(-61, -47, 191, 205), new Lot(-95, -81, -212, -198), new Lot(47, 61, -205, -191)};
+    static final Lot[] PLAZA_PALACES = {new Lot(20, 46, 228, 244), new Lot(50, 76, 228, 244), new Lot(77, 89, 196, 208)};
+
+    /** Plaza principal (1.er distrito) y plaza de la iglesia (3.er distrito), contra el primer canal. */
+    static boolean plaza(int x, int z) { return x >= 18 && x <= 90 && z > 0 && inPlazaRing(x, z); }
+    static boolean churchPlaza(int x, int z) { return x >= -100 && x <= -18 && z < 0 && inPlazaRing(x, z); }
+
+    private static boolean inPlazaRing(int x, int z) {
+        double r = PriestellaPlan.radius(x, z);
+        return r >= 175 && r < 262;
+    }
+
     private static final Set<Parcel> CLEARED = cleared();
 
     private static Set<Parcel> cleared() {
@@ -85,6 +101,20 @@ public final class PriestellaBuild {
         for (Lot lot : new Lot[] {PALACE, PALACE_SQUARE, CASTLE, MUSE_LOT})
             for (int x = lot.x0 - 2; x <= lot.x1 + 2; x++)
                 for (int z = lot.z0 - 2; z <= lot.z1 + 2; z++) {
+                    Parcel p = parcelAt(x, z);
+                    if (p != null) out.add(p);
+                }
+        List<Lot> lots = new ArrayList<>(List.of(CHURCH, INN));
+        lots.addAll(List.of(TIME_TOWERS));
+        for (Lot lot : lots)
+            for (int x = lot.x0() - 2; x <= lot.x1() + 2; x++)
+                for (int z = lot.z0() - 2; z <= lot.z1() + 2; z++) {
+                    Parcel p = parcelAt(x, z);
+                    if (p != null) out.add(p);
+                }
+        for (int x = -102; x <= 92; x++)
+            for (int z = -264; z <= 264; z++)
+                if (plaza(x, z) || churchPlaza(x, z)) {
                     Parcel p = parcelAt(x, z);
                     if (p != null) out.add(p);
                 }
@@ -142,6 +172,8 @@ public final class PriestellaBuild {
         if (inside != null) return frame == PriestellaFrame.SUR ? inside
             : inside.stream().map(s -> new Span(s.y0(), s.y1(), s.material(), frame.turn(s.facing()))).toList();
         inside = PriestellaInteriors.company(x, z);
+        if (inside != null) return inside;
+        inside = PriestellaLandmarks.column(x, z);
         if (inside != null) return inside;
         List<Span> out = new ArrayList<>(4);
         Zone zone = PriestellaPlan.zoneAt(x, z);
@@ -202,6 +234,7 @@ public final class PriestellaBuild {
         double edge = Math.min(r - inner, zone == Zone.CENTRO ? 100 : zone.r1 - r);
         if (edge < 1 && Math.abs(Math.abs(u) - CANAL_BRIDGE_X) > 3 && Math.floorMod(u, 6) == 0)
             out.add(new Span(floor + 1, floor + 2, Material.POSTE_ROJO));
+        if (plaza(x, z) || churchPlaza(x, z)) { paving(x, z, r, floor, out); return; }
         if (PALACE.has(x, z)) { palace(x, z, floor, out); return; }
         if (PALACE_SQUARE.has(x, z)) { out.add(new Span(floor, floor, Material.CAMINO)); return; }
         if (CASTLE.has(x, z)) { castle(x, z, floor, out); return; }
@@ -210,6 +243,19 @@ public final class PriestellaBuild {
         // las parcelas reservadas llevan casas provisionales; una de cada cuatro queda como plazoleta
         if (p.reserved() && pick(p, 5, 4) == 0) square(x, z, p, floor, out);
         else house(x, z, p, floor, r, out);
+    }
+
+    /** Losas claras con una banda oscura entre dos filetes blancos, como en la captura, y farolas verdes. */
+    private static void paving(int x, int z, double r, int floor, List<Span> out) {
+        int sx = Math.abs(x);
+        double side = z > 0 ? Math.min(sx - 18, 90 - sx) : Math.min(sx - 18, 100 - sx);
+        int d = (int) Math.floor(Math.min(side, Math.min(r - 175, 262 - r)));
+        Material m = d == 0 || d == 6 || d == 11 ? Material.REMATE : d > 6 && d < 11 ? Material.PLAZA_BANDA : Material.PLAZA;
+        out.add(new Span(floor, floor, m));
+        if (d == 3 && Math.floorMod(x + z, 14) == 0) {
+            out.add(new Span(floor + 1, floor + 4, Material.POSTE_VERDE));
+            out.add(new Span(floor + 5, floor + 5, Material.FAROL));
+        }
     }
 
     /** Plazoleta: cesped con un arbol en medio. */
@@ -352,15 +398,9 @@ public final class PriestellaBuild {
         }
     }
 
-    /** Isla central: paseos circulares y radiales, cesped, arboles, fuente y obelisco. */
+    /** Isla central: paseos circulares y radiales, cesped, arboles y obelisco; en medio esta el Ayuntamiento. */
     private static void garden(int x, int z, double r, List<Span> out) {
         int floor = Zone.CENTRO.floor;
-        if (r < 9) {
-            if (r >= 8) out.add(new Span(floor + 1, floor + 1, Material.PUENTE));   // brocal
-            else if (r < 1.5) out.add(new Span(floor + 1, floor + 4, Material.PUENTE));
-            else out.add(new Span(floor + 1, floor + 1, Material.AGUA));
-            return;
-        }
         int ox = Math.abs(x + 24), oz = Math.abs(z - 40);   // obelisco
         if (ox <= 2 && oz <= 2) {
             out.add(new Span(floor + 1, floor + 3, Material.PUENTE));
@@ -371,14 +411,14 @@ public final class PriestellaBuild {
         double step = Math.PI / 8, a = Math.atan2(z + 0.5, x + 0.5);
         double spoke = Math.abs(a - Math.round(a / step) * step) * r;
         double ring = Math.min(Math.abs(r - 26), Math.min(Math.abs(r - 50), Math.abs(r - 76)));
-        boolean path = r < 13 || ring < 2 || spoke < 1.5;
+        boolean path = r < 24 || ring < 2 || spoke < 1.5;
         out.add(new Span(floor, floor, path ? Material.CAMINO : Material.CESPED));
         if (r >= 79 && Math.floorMod(x, 6) == 0) out.add(new Span(floor + 1, floor + 2, Material.POSTE_ROJO));
         // arboles en una reticula desplazada, lejos de los caminos
         int cx = Math.floorDiv(x, 13), cz = Math.floorDiv(z, 13);
         int tx = cx * 13 + 4 + Math.floorMod(PriestellaPlan.hash(cx, cz, 1, 0), 5), tz = cz * 13 + 4 + Math.floorMod(PriestellaPlan.hash(cx, cz, 2, 0), 5);
         double tr = Math.hypot(tx, tz), ta = Math.atan2(tz, tx);
-        if (tr > 16 && tr < 72 && Math.abs(ta - Math.round(ta / step) * step) * tr > 3.5 && Math.abs(tr - 26) > 4 && Math.abs(tr - 50) > 4
+        if (tr > 27 && tr < 72 && Math.abs(ta - Math.round(ta / step) * step) * tr > 3.5 && Math.abs(tr - 26) > 4 && Math.abs(tr - 50) > 4
             && Math.hypot(tx + 24, tz - 40) > 6)
             tree(x - tx, z - tz, floor, out);
     }

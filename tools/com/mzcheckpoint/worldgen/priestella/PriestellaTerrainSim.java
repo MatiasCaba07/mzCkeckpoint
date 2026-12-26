@@ -12,7 +12,7 @@ public final class PriestellaTerrainSim {
     static int at(int x, int y, int z, int natural) {
         Integer changed = override.get(x + "," + y + "," + z);
         if (changed != null) return changed;
-        for (var s : PriestellaBuild.column(x, z)) if (y >= s.y0() && y <= s.y1()) return s.material() == PriestellaBuild.Material.AGUA ? 0 : SOLID;
+        for (var s : PriestellaBuild.column(x, z)) if (y >= s.y0() && y <= s.y1()) return s.material() == PriestellaBuild.Material.AGUA ? 0 : s.material() == PriestellaBuild.Material.AIRE ? -1 : SOLID;
         Column c = PriestellaTerrain.column(x, z, natural);
         return c.kind() != Kind.NATURAL && y <= c.top() ? SOLID : c.fluid(y);
     }

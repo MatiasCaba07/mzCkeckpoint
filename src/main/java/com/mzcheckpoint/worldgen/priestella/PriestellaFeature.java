@@ -97,6 +97,7 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
                 case TEJA_VERDE -> Blocks.DARK_PRISMARINE_STAIRS;
                 case PELDANO -> Blocks.STONE_BRICK_STAIRS;
                 case SILLA -> Blocks.SPRUCE_STAIRS;
+                case TEJA_OSCURA -> Blocks.DEEPSLATE_TILE_STAIRS;
                 default -> Blocks.ACACIA_STAIRS;
             };
             return stairs.defaultBlockState().setValue(StairBlock.FACING, switch (facing) {
@@ -126,6 +127,21 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
             case SILLA -> Blocks.SPRUCE_STAIRS.defaultBlockState();
             case MADERA -> Blocks.SPRUCE_PLANKS.defaultBlockState();
             case PELDANO -> Blocks.STONE_BRICK_STAIRS.defaultBlockState();
+            case AIRE -> Blocks.AIR.defaultBlockState();
+            case CUPULA -> Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState();
+            case CRISTAL_VERDE -> Blocks.LIME_STAINED_GLASS.defaultBlockState();
+            case LOSA -> Blocks.OAK_SLAB.defaultBlockState();
+            case GRAVA -> Blocks.GRAVEL.defaultBlockState();
+            case ARENA -> Blocks.SAND.defaultBlockState();
+            case ROCA -> Blocks.MOSSY_COBBLESTONE.defaultBlockState();
+            case MADERA_CLARA -> Blocks.BAMBOO_MOSAIC.defaultBlockState();
+            case MADERA_OSCURA -> Blocks.DARK_OAK_PLANKS.defaultBlockState();
+            case PAPEL -> Blocks.WHITE_STAINED_GLASS.defaultBlockState();
+            case TEJA_OSCURA -> Blocks.DEEPSLATE_TILES.defaultBlockState();
+            case COJIN -> Blocks.GREEN_CARPET.defaultBlockState();
+            case PLAZA -> Blocks.CUT_SANDSTONE.defaultBlockState();
+            case PLAZA_BANDA -> Blocks.BROWN_TERRACOTTA.defaultBlockState();
+            case POSTE_VERDE -> Blocks.WARPED_FENCE.defaultBlockState();
             case REMATE, PUENTE -> Blocks.SMOOTH_QUARTZ.defaultBlockState();
             case VENTANA -> Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState();
             case POSTIGO -> Blocks.DARK_PRISMARINE.defaultBlockState();

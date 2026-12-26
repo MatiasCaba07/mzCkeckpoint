@@ -53,7 +53,7 @@ def check(x, y, z, expected):
     if got != "minecraft:" + expected: bad.append((x, y, z))
 
 check(0, 46, 0 + 90, "water")          # foso o via junto al jardin
-check(5, 50, 5, "water")               # fuente central
+check(-1, 100, -1, "amethyst_block")     # antena del Ayuntamiento
 check(807, 143, -1, "amethyst_block")  # cristal de la torre de la puerta este
 check(-20, 62, -1180, "water")         # lago norte
 errors = [l for l in s.lines if re.search(r"ERROR|Exception", l) and re.search(r"priestella|mzcheckpoint|Feature|biome", l, re.I)]
