@@ -67,12 +67,12 @@ for i, (name, parent, mat, _, _, _) in enumerate(P):
         _, _, w, h = r
         g = None
         if mat == "head":
-            c = dark(r, (30, 28, 56)); g = np.zeros((h, w, 3)) + np.array([22, 8, 44.])
+            c = dark(r, (30, 28, 56)); g = np.zeros((h, w, 3)) + np.array([34, 12, 66.])
             if f == "front":                                        # mascara en la parte baja de la cabeza (filas 10..22), centrada
                 c[10:23, 0:11] = M[:, np.round(np.linspace(0, 14, 11)).astype(int)]
                 g[10:23, 0:11] = np.array([24, 10, 50.])
         elif mat == "body":
-            c = dark(r, (27, 24, 46)); g = np.zeros((h, w, 3)) + np.array([22, 8, 44.])
+            c = dark(r, (27, 24, 46)); g = np.zeros((h, w, 3)) + np.array([34, 12, 66.])
             if name == "body_4" and f == "front":                     # corazon que late: textura tenue + brillo violeta (el pulso lo anima el render)
                 heart = ["..XX.XX..", ".XXXXXXX.", ".XXXXXXX.", "..XXXXX.."]
                 for ry, hrow in enumerate(heart):
@@ -97,11 +97,6 @@ for i, (name, parent, mat, _, _, _) in enumerate(P):
 D = "src/main/resources/assets/mzcheckpoint/textures/entity/"
 Image.fromarray(tex, "RGBA").save(D + "satella.png")
 Image.fromarray(glow, "RGBA").save(D + "satella_glow.png")
-aura = np.zeros((H, W, 4), np.uint8); aura[..., 3] = 255          # aura: violeta con variacion suave en todas las partes (se pinta aditiva, mas grande que el cuerpo)
-yy, xx = np.mgrid[0:H, 0:W]
-vv = 0.75 + 0.25 * np.sin(yy * 0.35 + np.sin(xx * 0.3) * 2.0)
-aura[..., 0] = (150 * vv).astype(np.uint8); aura[..., 1] = (60 * vv).astype(np.uint8); aura[..., 2] = (255 * vv).astype(np.uint8)
-Image.fromarray(aura, "RGBA").save(D + "satella_aura.png")
 def f(v): return ("%.2fF" % v)
 lines = ["package com.mzcheckpoint.client.witch;", "",
          "/** GENERADO por tools/generar_satella.py (no editar a mano): cubos y UV de la aparicion de Satella (M2). Unidades x%d (el render escala 1/%d). */" % (K, K),

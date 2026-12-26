@@ -19,7 +19,6 @@ import net.minecraft.util.ARGB;
 /** Draws Satella (the Witch of Envy) ONLY for its owner (other players' clients skip it entirely) and with a faint emissive layer so it reads in the dark. */
 final class ShadowFigureRenderer extends LivingEntityRenderer<ShadowFigure, ShadowFigureRenderer.State, SatellaModel> {
     private static final Identifier TEX = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/satella.png");
-    private static final Identifier AURA = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/satella_aura.png");
     private static final Identifier GLOW = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/satella_glow.png");
 
     static final class State extends LivingEntityRenderState { boolean running; }
@@ -70,16 +69,6 @@ final class ShadowFigureRenderer extends LivingEntityRenderer<ShadowFigure, Shad
             // the dress of shadows pulses with her heartbeat (lub-dub once per second, smooth, glow 0.6..1.0), never a flash
             float k = com.mzcheckpoint.witch.Heartbeat.glow(s.ageInTicks);
             c.order(1).submitModel(getParentModel(), s, ps, RenderTypes.eyes(GLOW), 0xF000F0, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(1.0F, k, k, k), null, s.outlineColor, null);
-            // violet aura: two slightly inflated additive shells (the outer one fainter) that breathe with the same slow pulse
-            float[][] shells = {{1.07F, 0.34F}, {1.16F, 0.17F}};
-            for (int i = 0; i < shells.length; i++) {
-                ps.pushPose();
-                float br = 1F + 0.025F * com.mzcheckpoint.witch.Heartbeat.beat(s.ageInTicks);   // the aura swells slightly with each beat
-                ps.scale(shells[i][0] * br, 1.02F + 0.02F * i, shells[i][0] * br);
-                float v = shells[i][1] * (0.7F + 0.3F * k);
-                c.order(2 + i).submitModel(getParentModel(), s, ps, RenderTypes.eyes(AURA), 0xF000F0, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(1.0F, v, v, v), null, s.outlineColor, null);
-                ps.popPose();
-            }
         }
     }
 }

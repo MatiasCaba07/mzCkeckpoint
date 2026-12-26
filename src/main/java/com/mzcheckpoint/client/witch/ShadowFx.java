@@ -32,7 +32,7 @@ final class ShadowFx {
             double ang = r.nextDouble() * Math.PI * 2;
             e.level().addParticle(SMOKE, x + Math.cos(ang) * 0.6, y + 0.12, z + Math.sin(ang) * 0.6, Math.cos(ang) * 0.025, 0.002, Math.sin(ang) * 0.025);
         }
-        if (t % 9 == 0) {                                       // a rare violet spark
+        if (t % 3 == 0) {                                       // violet sparks: the aura
             e.level().addParticle(SPARK, x + (r.nextDouble() - 0.5) * 1.6, y + 0.5 + r.nextDouble() * 2.8, z + (r.nextDouble() - 0.5) * 1.6, 0, 0.02, 0);
         }
     }
