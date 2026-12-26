@@ -78,6 +78,7 @@ public final class SceneClient implements ClientModInitializer {
 
     private static void start(Minecraft mc, SceneScript s) {
         if (s == null || s.shots.isEmpty() || mc.player == null) { end(); return; }
+        com.mzcheckpoint.client.direct.WhaleSceneEngine.reset();
         script = s; total = s.total(); age = 0; shotIdx = -1; havePrev = false; whale = null;
         var e = mc.player.getEyePosition(); wx = e.x; wy = e.y; wz = e.z;
         frozenYaw = mc.player.getYRot(); frozenPitch = mc.player.getXRot();
@@ -129,6 +130,13 @@ public final class SceneClient implements ClientModInitializer {
             double cx = out[0], cy = out[1], cz = out[2], lx = out[3], ly = out[4], lz = out[5];
             float u = (float) (s.linear ? Mth.clamp(loc[0] / s.dur, 0, 1) : SceneScript.smooth(loc[0] / s.dur));
             double yaw = SceneScript.yawTo(lx - cx, lz - cz), pitch = SceneScript.pitchTo(lx - cx, ly - cy, lz - cz);
+            boolean eng = false; double engFov = 1.0, engRoll = 0.0;
+            if (com.mzcheckpoint.client.direct.WhaleSceneEngine.enabled() && !s.toPlayer) {          // cinematic-engine camera (opt-in, /zerocine ballena motor); the hand-back keeps the classic blend
+                try {
+                    double[] ev = new double[7];
+                    if (com.mzcheckpoint.client.direct.WhaleSceneEngine.sample(script, wx, wy, wz, t, mc.options.fov().get(), ev)) { cx = ev[0]; cy = ev[1]; cz = ev[2]; yaw = ev[3]; pitch = ev[4]; engFov = ev[5]; engRoll = ev[6]; eng = true; }
+                } catch (Throwable ex) { System.err.println("[ZeroCheckpoint] camara de la Ballena con el motor, vuelve a la clasica: " + ex); com.mzcheckpoint.client.direct.WhaleSceneEngine.setEnabled(false); }
+            }
             if (s.toPlayer) {                                                // hand-back: slide to the player's own view
                 Vec3 eye = mc.player.getEyePosition(partial); float py = mc.player.getViewYRot(partial), pp = mc.player.getViewXRot(partial);
                 double[] bl = new double[5]; SceneScript.blend(yaw, pitch, cx, cy, cz, eye.x, eye.y, eye.z, py, pp, u, bl);
@@ -161,12 +169,12 @@ public final class SceneClient implements ClientModInitializer {
                     }
                 }
             }
-            double k = Math.min(1.0, age / 10.0) * Math.min(1.0, Math.max(0.0, (total - t) / 10.0)), sh = s.shakeAt(u) * k;
+            double k = Math.min(1.0, age / 10.0) * Math.min(1.0, Math.max(0.0, (total - t) / 10.0)), sh = eng ? 0.0 : s.shakeAt(u) * k;
             yaw += sh * Math.sin(t * 1.9) * 0.9; pitch += sh * Math.sin(t * 2.7 + 1.0) * 0.6;
             yaw += sh * (Math.sin(t * 6.3) * 0.35 + Math.sin(t * 11.1 + 2.0) * 0.2); pitch += sh * Math.sin(t * 8.7 + 0.5) * 0.3;       // rumble: fast tremor on top of the slow sway
-            yaw += k * 0.12 * Math.sin(t * 0.41); pitch += k * 0.08 * Math.sin(t * 0.33 + 1.3);                                           // handheld drift: the camera is never perfectly still
-            fovMul = (float) SceneScript.lerp(s.fov0, s.fov1, u);
-            rollDeg = (float) (SceneScript.lerp(s.roll0, s.roll1, u) + sh * 3.0 * Math.sin(t * 1.1) * k);                       // sway: the horizon rocks with the tremor
+            if (!eng) { yaw += k * 0.12 * Math.sin(t * 0.41); pitch += k * 0.08 * Math.sin(t * 0.33 + 1.3); }                                           // handheld drift: the camera is never perfectly still
+            fovMul = eng ? (float) engFov : (float) SceneScript.lerp(s.fov0, s.fov1, u);
+            rollDeg = eng ? (float) engRoll : (float) (SceneScript.lerp(s.roll0, s.roll1, u) + sh * 3.0 * Math.sin(t * 1.1) * k);                       // sway: the horizon rocks with the tremor
             o[0] = yaw; o[1] = Mth.clamp(pitch, -90.0, 90.0); o[2] = cx; o[3] = cy; o[4] = cz;
             return true;
         } catch (Throwable ex) { end(); return false; }
