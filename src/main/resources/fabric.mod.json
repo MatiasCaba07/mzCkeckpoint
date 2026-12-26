@@ -52,10 +52,12 @@
       "com.mzcheckpoint.leviathan.WhaleScenes",
       "com.mzcheckpoint.lifaus.LifausBlocks",
       "com.mzcheckpoint.lifaus.LifausService",
-      "com.mzcheckpoint.garden.GardenPendant"
+      "com.mzcheckpoint.garden.GardenPendant",
+      "com.mzcheckpoint.encyclopedia.Encyclopedia"
     ],
     "client": [
       "com.mzcheckpoint.client.RestoreDoneClient",
+      "com.mzcheckpoint.client.encyclopedia.EncyclopediaClient",
       "com.mzcheckpoint.client.power.PowerClient",
       "com.mzcheckpoint.client.weapon.WhipClient",
       "com.mzcheckpoint.client.MemoryFrameRecorder",
