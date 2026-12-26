@@ -32,6 +32,8 @@ public final class RegionLayout {
     private static final Map<String, Integer> retries = new HashMap<>();
     /** Groups whose first slice was written with RegionBlending on: only those (and groups not generated yet) are blended, so older regions are never altered. */
     private static final Set<String> blended = new HashSet<>();
+    /** Same rule for the hills continued by MountainSlope. */
+    private static final Set<String> sloped = new HashSet<>();
     private static Path file;
 
     public static synchronized List<RegionData.Group> groups() {
@@ -47,7 +49,7 @@ public final class RegionLayout {
     public static synchronized void ensure(MinecraftServer server) {
         Path f = server.getWorldPath(LevelResource.ROOT).resolve("mzcheckpoint").resolve("rezero_regions.properties");
         if (f.equals(loadedFrom)) return;
-        placed.clear(); unplaced.clear(); generated.clear(); reasons.clear(); retries.clear(); blended.clear();
+        placed.clear(); unplaced.clear(); generated.clear(); reasons.clear(); retries.clear(); blended.clear(); sloped.clear();
         file = f;
         try {
             Properties p = new Properties();
@@ -67,6 +69,7 @@ public final class RegionLayout {
                     }
                     if (Boolean.parseBoolean(p.getProperty(g.name() + ".generated", "false"))) generated.add(g.name());
                     if (Boolean.parseBoolean(p.getProperty(g.name() + ".blend", "false"))) blended.add(g.name());
+                    if (Boolean.parseBoolean(p.getProperty(g.name() + ".slope", "false"))) sloped.add(g.name());
                 }
             } else {
                 var result = RegionPlanner.plan(server.overworld().getSeed(), groups(), new LiveProbe(server.overworld()));
@@ -103,6 +106,7 @@ public final class RegionLayout {
             p.setProperty(g.name() + ".status", pl == null ? "unplaced" : "placed");
             p.setProperty(g.name() + ".generated", Boolean.toString(generated.contains(g.name())));
             p.setProperty(g.name() + ".blend", Boolean.toString(blended.contains(g.name())));
+            p.setProperty(g.name() + ".slope", Boolean.toString(sloped.contains(g.name())));
             if (pl == null) {
                 p.setProperty(g.name() + ".reason", reasons.getOrDefault(g.name(), ""));
                 p.setProperty(g.name() + ".retries", Integer.toString(retries.getOrDefault(g.name(), 0)));
@@ -159,14 +163,17 @@ public final class RegionLayout {
     /** True for a group not generated yet or one started with blending on; false for regions generated before RegionBlending existed (never altered). */
     public static synchronized boolean blendEnabled(String group) { return !generated.contains(group) || blended.contains(group); }
 
+    public static synchronized boolean slopeEnabled(String group) { return !generated.contains(group) || sloped.contains(group); }
+
     /** First slice of a region written: remembered so that /rezero can tell "already generated" from "only located". */
     public static synchronized void markGenerated(String group) {
         if (!generated.add(group)) return;
         if (RegionBlending.ENABLED) blended.add(group);
+        sloped.add(group);
         try { save(); } catch (IOException e) { throw new UncheckedIOException(e); }
     }
 
-    public static synchronized void forget() { loadedFrom = null; placed.clear(); unplaced.clear(); generated.clear(); reasons.clear(); retries.clear(); blended.clear(); RegionCleanup.forget(); }
+    public static synchronized void forget() { loadedFrom = null; placed.clear(); unplaced.clear(); generated.clear(); reasons.clear(); retries.clear(); blended.clear(); sloped.clear(); RegionCleanup.forget(); }
 
     /** Biomes and ground heights straight from the generator: no chunk is loaded or generated. */
     private record LiveProbe(ServerLevel level) implements RegionPlanner.Probe {
