@@ -386,3 +386,11 @@ Verificado = compila en CI (compile-check) y/o prueba pura/humo en servidor sin 
 - **Opción B**: 4 puntos en la base del tronco (45/135/225/315°, madera real), columna de luz + anillo en los pendientes, chispas fijas en los hechos. Clic derecho con la Cuña en mano: espiral de luz, destello, energía por el suelo hasta el tronco y anillo que sube. Progreso persistente (`roots=` en el archivo del final; partidas viejas siguen cargando; el paso `QTE` antiguo pasa a `OVERLOAD`).
 - **Sin QTE**: eliminados `tickQte`, `qteRound`, `qtePullback` y sus constantes. Tras la 4ª raíz: escena corta (90 ticks) y control total. Sobrecarga de 75 s: el tronco brilla/vibra, grietas, chispas y hojas cayendo, aviso con distancia en la barra de acción. A los 75 s explota: quien esté a menos de 85 bloques del eje muere; luego cae el árbol y muere la Ballena.
 - **Reset/consulta**: `/zerowhale reset` (ahora corta también las cámaras en curso), `/zerowhale info` (añade cuña, raíces o cuenta atrás), `/zerowhale treeinfo`.
+
+## Ronda 2026-12-26 (retoques tras prueba d7e31d7b)
+- Ácido: al salir del ácido se mantiene 8 ticks el impulso de salida (como el agua vanilla) → se puede trepar una cornisa de 2 bloques desde abajo.
+- Plataformas rústicas: apoyadas en el suelo (y = floorTop+1) y suben con el ácido (`liftStones`, 1 bloque por bloque entero de ácido, máx. 1). Quien está encima sube con ellas. El rayo verde sigue la altura de las plataformas.
+- Rayo verde: se apaga (`killRay`) al romperse el núcleo (`finishCore`) y si el núcleo ya está muerto.
+- Carrera antes de la explosión del árbol: `OVERLOAD_LEN = 200` (10 s), `SAFE_R = 45`.
+- Cinemática de caída: los 3 primeros planos van con destello blanco y temblor (explosión), sin ver la muerte de la ballena ni el árbol reconstruyéndose.
+- Estado: sims puras OK (Fight 89, Scene 598483, Frame 4698; Finale con el fallo heredado de great_tree.bin). NO visto en el juego.

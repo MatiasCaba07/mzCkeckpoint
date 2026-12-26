@@ -72,8 +72,8 @@ import net.minecraft.world.phys.Vec3;
 public final class WhaleFinale implements ModInitializer {
     static final int EYE_OPEN = 90, EYE_TIMEOUT = 900, HIT_LEN = 490, ENTRY_MIN = 250, EXIT_LEN = 120, EXPEL_AT = EXIT_LEN + StomachCycle.REGURG, EXPEL_LEN = 150, FALL_DELAY = 140, FALL_MIN = 600;
     /** Overload: IGNITE_SCENE ticks of short camera (the tree lights up), then OVERLOAD_LEN ticks WITH CONTROL to get at least SAFE_R blocks away from the trunk before it blows up. */
-    static final int IGNITE_SCENE = 90, OVERLOAD_LEN = 1500;
-    static final double SAFE_R = 85.0;
+    static final int IGNITE_SCENE = 90, OVERLOAD_LEN = 200;
+    static final double SAFE_R = 45.0;
     private static BlockPos[] rootPts;                                                   // the 4 resonance points on the base of the tree (computed once per encounter)
     private static final java.util.ArrayList<int[]> placeFx = new java.util.ArrayList<>();   // running placement animations {root, tick}
 
@@ -368,6 +368,8 @@ public final class WhaleFinale implements ModInitializer {
     private static boolean inNiche(FinaleGeometry g, ServerPlayer p) { for (int i = 0; i < FinaleState.VALVES; i++) { double[] c = nicheCentre(g, i); if (Math.hypot(p.getX() - c[0], p.getZ() - c[2]) <= StomachCycle.NICHE_R && p.getY() >= c[1] + 0.5) return true; } return false; }
 
     private static int stomachHold = 0, rayStart = -1, rayDir = 1; private static double rayA0; private static final double RAY_LEN = 20.0;
+    private static final java.util.Map<java.util.UUID, Integer> wasInAcid = new java.util.HashMap<>();
+    private static int stoneLift = 0;
     private static final java.util.Map<java.util.UUID, Integer> rayHit = new java.util.HashMap<>();
     private static void tickInside(ServerLevel sl, LeviathanEntity w) {
         FinaleGeometry g = geo(sl);
@@ -402,6 +404,7 @@ public final class WhaleFinale implements ModInitializer {
         // --- acid: rises in RISE, drains in DRAIN; below the surface it burns (ledges stay dry)
         double acid = StomachCycle.acid(age), surface = g.floorTop() + 1.0;
         AcidSurface.update(sl, g, acid, age);
+        liftStones(sl, g, ps, (int) Math.floor(acid));
         if (age % 4 == 0) HpBars.update(sl, g, st);
         if (acid > 0.05) {
             if (age % 4 == 0) for (int n = 0; n < 8; n++) {
@@ -411,11 +414,18 @@ public final class WhaleFinale implements ModInitializer {
             for (ServerPlayer p : ps) {                                                       // acid behaves like water: it holds you up, slows you and you can swim on it
                 if (p.isCreative() || p.isSpectator() || LeviathanRide.isRiding(p.getUUID())) continue;
                 double depth = surface + acid - p.getY();                                      // blocks of body below the surface
-                if (depth <= 0.15) continue;
+                if (depth <= 0.15) {                                                           // just left the acid: keep the water-exit boost so a 2-high ledge can be climbed from below
+                    Integer rec = wasInAcid.get(p.getUUID());
+                    if (rec != null) { if (rec <= 1) wasInAcid.remove(p.getUUID()); else wasInAcid.put(p.getUUID(), rec - 1);
+                        if (p.horizontalCollision && p.getDeltaMovement().y < 0.42) { Vec3 v0 = p.getDeltaMovement(); p.setDeltaMovement(v0.x, 0.42, v0.z); p.hurtMarked = true; } }
+                    continue;
+                }
+                wasInAcid.put(p.getUUID(), 8);
                 Vec3 v = p.getDeltaMovement(); double vy = v.y * 0.8 + (depth > 1.0 ? 0.075 : depth > 0.45 ? 0.03 : 0.0);
                 if (depth <= 1.0 && vy > 0.18) vy = 0.18;
-                if (p.horizontalCollision && depth < 2.2) vy = 0.42;                                  // like vanilla water: pushing against a ledge lifts you out
-                p.setDeltaMovement(v.x * 0.86, Math.min(vy, 0.30), v.z * 0.86); p.hurtMarked = true; p.fallDistance = 0F;
+                boolean climb = p.horizontalCollision;                                                // like vanilla water: pushing against a ledge lifts you out
+                if (climb) vy = 0.42;
+                p.setDeltaMovement(v.x * 0.86, climb ? vy : Math.min(vy, 0.30), v.z * 0.86); p.hurtMarked = true; p.fallDistance = 0F;
                 if (age % 6 == 0) sl.sendParticles(ParticleTypes.SPLASH, p.getX(), surface + acid, p.getZ(), 6, 0.4, 0.05, 0.4, 0.1);
             }
             if (age % 10 == 0) for (ServerPlayer p : ps) if (StomachCycle.submerged(p.getY() - surface, acid)) {
@@ -467,9 +477,10 @@ public final class WhaleFinale implements ModInitializer {
             sl.playSound(null, k[0], k[1], k[2], WhaleSounds.CALL, SoundSource.HOSTILE, 8.0F, 0.6F);
             msgAll(sl, "¡El núcleo carga un rayo verde a la altura de las plataformas! Salta cuando pase o bájate al suelo.");
         }
+        if (rayStart >= 0 && st.coreDead()) { rayStart = -1; killRay(); }
         if (rayStart >= 0) {
             final int TEL = 50, SWEEP = 130; int rt = age - rayStart;
-            double cx0 = k[0] + 0.5, cz0 = k[2] + 0.5, by = surface + 2.6;          // at the height of the stepping stones / upper ledge steps: standing on them is the challenge, the floor below is safe
+            double cx0 = k[0] + 0.5, cz0 = k[2] + 0.5, by = surface + stoneLift + 1.6;          // at the height of the stepping stones / upper ledge steps: standing on them is the challenge, the floor below is safe
             double ang = rayA0 + rayDir * Math.toRadians(2.8) * Math.max(0, rt - TEL), ux = Math.cos(ang), uz = Math.sin(ang);
             net.minecraft.core.particles.DustParticleOptions green = new net.minecraft.core.particles.DustParticleOptions(0x45FF6B, rt < TEL ? 1.0F : 2.6F);
             if (rt < TEL) { if (rt % 2 == 0) for (double d = 3; d <= RAY_LEN; d += 1.5) sl.sendParticles(green, cx0 + ux * d, by, cz0 + uz * d, 1, 0.05, 0.05, 0.05, 0.0); if (rt % 10 == 0) sl.playSound(null, k[0], k[1], k[2], WhaleSounds.CORE_PULSE, SoundSource.HOSTILE, 4.0F, 1.4F + rt / 100F); }
@@ -481,7 +492,7 @@ public final class WhaleFinale implements ModInitializer {
                 if (rt % 8 == 0) sl.playSound(null, k[0], k[1], k[2], WhaleSounds.IMPACT, SoundSource.HOSTILE, 3.0F, 1.6F);
                 for (ServerPlayer p : ps) {
                     double rx = p.getX() - cx0, rz = p.getZ() - cz0, along = rx * ux + rz * uz, perp = Math.abs(-rx * uz + rz * ux);
-                    if (along < 2.0 || along > RAY_LEN + 1 || perp > 1.7 || p.getY() - surface < 1.5 || p.getY() - surface > 2.7) continue;           // only feet at platform height are hit: a jump clears it, the floor below is safe
+                    if (along < 2.0 || along > RAY_LEN + 1 || perp > 1.7 || p.getY() - surface - stoneLift < 0.9 || p.getY() - surface - stoneLift > 1.7) continue;           // only feet at platform height are hit: a jump clears it, the floor below is safe
                     Integer until = rayHit.get(p.getUUID()); if (until != null && until > age) continue;
                     rayHit.put(p.getUUID(), age + 25);
                     p.hurtServer(sl, sl.damageSources().magic(), 5.0F); p.setDeltaMovement(p.getDeltaMovement().add(-uz * rayDir * 0.6, 0.45, ux * rayDir * 0.6)); p.hurtMarked = true;
@@ -524,7 +535,30 @@ public final class WhaleFinale implements ModInitializer {
         if (st.coreDead()) finishCore(sl, w);
     }
 
+
+    /** The rustic rafts rest on the floor and rise with the acid (one block per whole block of acid); players standing on them are carried up so they never get buried. */
+    private static void liftStones(ServerLevel sl, FinaleGeometry g, java.util.List<ServerPlayer> ps, int lift) {
+        if (lift == stoneLift) return;
+        final int old = stoneLift, dy = lift - old; stoneLift = lift;
+        java.util.HashSet<Long> cols = new java.util.HashSet<>(); for (int[] c : g.stones()) cols.add(((long) c[0] << 32) ^ (c[2] & 0xffffffffL));
+        for (ServerPlayer p : ps) {
+            if (dy <= 0 || p.isSpectator()) continue;
+            long key = ((long) Math.floor(p.getX()) << 32) ^ (((int) Math.floor(p.getZ())) & 0xffffffffL);
+            double rel = p.getY() - (g.floorTop() + 1 + old);
+            if (cols.contains(key) && rel > 0.5 && rel < 3.0) { tp(p, sl, p.getX(), p.getY() + dy, p.getZ()); }
+        }
+        BlockJournal.unrecorded(() -> {
+            for (int[] c : g.stones()) {
+                BlockPos from = new BlockPos(c[0], c[1] - 1 + old, c[2]), to = new BlockPos(c[0], c[1] - 1 + lift, c[2]);
+                Block kind = STONE_KINDS[g.stoneKind(c[0], c[2])];
+                if (sl.getBlockState(from).is(kind)) sl.setBlock(from, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                if (sl.getBlockState(to).isAir()) sl.setBlock(to, kind.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        });
+    }
+
     private static void finishCore(ServerLevel sl, LeviathanEntity w) {
+        killRay(); rayStart = -1; rayHit.clear();
         if (st.step() != Step.INSIDE || !st.advance(Step.EXIT)) return;      // only once, only from INSIDE
         age = 0; wallHits = 0; expelAt = Integer.MAX_VALUE; wallPos = null;
         st.grantWedge();
@@ -958,7 +992,7 @@ public final class WhaleFinale implements ModInitializer {
             setCluster(sl, k, st.coreDead() || st.step().ordinal() >= Step.EXIT.ordinal() ? Blocks.AIR : st.coreExposed() ? WhaleBlocks.CORE_OPEN : WhaleBlocks.CORE);
             for (int i = 0; i < FinaleState.VALVES; i++) setPatch(sl, g.valve(i), st.valveDead(i) ? WhaleBlocks.VALVE_BROKEN : WhaleBlocks.VALVE);
             for (int i = 0; i < FinaleState.VALVES; i++) for (int[] c : g.ledge(i)) { BlockPos bp = new BlockPos(c[0], c[1], c[2]); if (sl.getBlockState(bp).isAir()) sl.setBlock(bp, WhaleBlocks.BONE.defaultBlockState(), Block.UPDATE_CLIENTS); }      // dry ledges against the acid
-            for (int[] c : g.stones()) { BlockPos bp = new BlockPos(c[0], c[1], c[2]); if (sl.getBlockState(bp).isAir()) sl.setBlock(bp, STONE_KINDS[g.stoneKind(c[0], c[2])].defaultBlockState(), Block.UPDATE_CLIENTS); }      // rustic rafts: things the whale swallowed
+            for (int[] c : g.stones()) { BlockPos bp = new BlockPos(c[0], c[1] - 1 + stoneLift, c[2]); if (sl.getBlockState(bp).isAir()) sl.setBlock(bp, STONE_KINDS[g.stoneKind(c[0], c[2])].defaultBlockState(), Block.UPDATE_CLIENTS); }      // rustic rafts: things the whale swallowed
             for (int rz = -16; rz <= 16; rz += 8) for (int a = 0; a <= 180; a += 4) {                      // bone ribs along the ceiling
                 double sc = Math.sqrt(Math.max(0, 1.0 - Math.pow(rz / (double) (FinaleGeometry.C - 1), 2)));
                 int x = (int) Math.round(g.cx + Math.cos(Math.toRadians(a)) * (FinaleGeometry.A - 2.5) * sc), y = (int) Math.round(g.cy + Math.sin(Math.toRadians(a)) * (FinaleGeometry.B - 2.5) * sc);

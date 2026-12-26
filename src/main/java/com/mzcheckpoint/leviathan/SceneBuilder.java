@@ -350,10 +350,10 @@ public final class SceneBuilder {
         double sx = -dz, sz = dx, mx = (tx + wx) / 2, mz = (tz + wz) / 2, midY = (ty + topY) / 2;
         double wdx = wx - tx, wdz = wz - tz, wl = Math.max(1.0E-3, Math.hypot(wdx, wdz)); wdx /= wl; wdz /= wl;
         SceneScript s = new SceneScript();
-        final double R = 175;      // every camera stays far outside the crown (no foliage or trunk blocks in frame): long, slow, wide shots
-        s.add(A(70, v(tx + sx * R, ty + 20, tz + sz * R), v(tx + sx * (R - 25), ty + 28, tz + sz * (R - 25)), v(tx, ty + 60, tz), v(tx, midY, tz), 1.35F, 1.25F, 2F, 0F, 0.04F));               // 1 the whole tree, calm
-        s.add(A(70, v(tx - dx * R + sx * 40, ty + 35, tz - dz * R + sz * 40), v(tx - dx * (R - 20) + sx * 55, ty + 50, tz - dz * (R - 20) + sz * 55), v(tx, midY, tz), v(tx, topY - 30, tz), 1.3F, 1.3F, -2F, 0F, 0.04F));   // 2 from the other side, it creaks
-        s.add(A(120, v(mx + sx * 200, midY + 60, mz + sz * 200), v(mx + sx * 190, midY + 70, mz + sz * 190), v(tx + wdx * 20, topY - 20, tz + wdz * 20), v(mx, midY - 20, mz), 1.3F, 1.25F, 3F, 0F, 0.05F));   // 3 the fall, wide side view
+        final double R = 175;      // shots 1-3 are blinded by a white flash with shaking (explosion: the whale's death and the tree rebuilding on the ground are never seen); every camera stays far outside the crown (no foliage or trunk blocks in frame): long, slow, wide shots
+        s.add(A(70, v(tx + sx * R, ty + 20, tz + sz * R), v(tx + sx * (R - 25), ty + 28, tz + sz * (R - 25)), v(tx, ty + 60, tz), v(tx, midY, tz), 1.35F, 1.25F, 2F, 0F, 0.04F).flash(1F, 1F).shake(1.1F, 0.9F));               // 1 the whole tree, calm
+        s.add(A(70, v(tx - dx * R + sx * 40, ty + 35, tz - dz * R + sz * 40), v(tx - dx * (R - 20) + sx * 55, ty + 50, tz - dz * (R - 20) + sz * 55), v(tx, midY, tz), v(tx, topY - 30, tz), 1.3F, 1.3F, -2F, 0F, 0.04F).flash(1F, 0.85F).shake(0.8F, 0.5F));   // 2 from the other side, it creaks
+        s.add(A(120, v(mx + sx * 200, midY + 60, mz + sz * 200), v(mx + sx * 190, midY + 70, mz + sz * 190), v(tx + wdx * 20, topY - 20, tz + wdz * 20), v(mx, midY - 20, mz), 1.3F, 1.25F, 3F, 0F, 0.05F).flash(0.85F, 0F).shake(0.4F, 0.1F));   // 3 the fall, wide side view
         s.add(A(120, v(mx - sx * 200, midY + 30, mz - sz * 200), v(mx - sx * 190, midY + 20, mz - sz * 190), v(mx, midY, mz), v(wx, wy + 10, wz), 1.3F, 1.35F, -3F, 0F, 0.05F));                          // 4 the other side, towards the whale
         s.add(A(120, v(mx, midY + 190, mz), v(mx + sx * 15, midY + 170, mz + sz * 15), v(mx, ty, mz), v(mx + wdx * 30, ty, mz + wdz * 30), 1.25F, 1.3F, 6F, 4F, 0.05F));                              // 5 from high above
         s.add(A(110, v(wx + wdx * 140 + sx * 40, wy + 30, wz + wdz * 140 + sz * 40), v(wx + wdx * 130 + sx * 50, wy + 40, wz + wdz * 130 + sz * 50), v(mx, midY - 30, mz), v(wx, wy, wz), 1.3F, 1.3F, 3F, 0F, 0.06F));   // 6 the whale under it, from beyond
