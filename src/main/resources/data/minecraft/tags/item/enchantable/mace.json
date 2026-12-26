@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mzcheckpoint:morningstar"
+    "mzcheckpoint:morningstar",
+    "mzcheckpoint:spiked_club"
   ]
 }

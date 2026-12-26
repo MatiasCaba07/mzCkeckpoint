@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mzcheckpoint:subaru_tracksuit"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mzcheckpoint:subaru_tracksuit"
+      }
+    ]
+  }
+}

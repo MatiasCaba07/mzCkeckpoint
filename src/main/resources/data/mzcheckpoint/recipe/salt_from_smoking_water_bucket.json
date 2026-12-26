@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smoking",
+  "ingredient": "minecraft:water_bucket",
+  "result": {
+    "id": "mzcheckpoint:salt"
+  },
+  "experience": 0.1,
+  "cookingtime": 100
+}

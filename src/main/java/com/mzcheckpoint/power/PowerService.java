@@ -32,6 +32,14 @@ public final class PowerService implements ModInitializer {
 
     public static final AbilityBook<ServerPlayer> ABILITIES = new AbilityBook<>();
 
+    /** Ids that can be owned but are not used from a slot (divine protections and other passives). */
+    public static final java.util.Set<String> PASSIVES = new java.util.LinkedHashSet<>();
+
+    public static boolean has(ServerPlayer p, String id) {
+        PowerState s = p.getAttached(STATE);
+        return s != null && s.has(id);
+    }
+
     private static final Codec<PowerState> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.listOf().optionalFieldOf("granted", List.of()).forGetter(PowerState::granted),
             Codec.STRING.listOf().optionalFieldOf("slots", List.of()).forGetter(PowerState::slots),
@@ -131,9 +139,10 @@ public final class PowerService implements ModInitializer {
                             .executes(c -> edit(c, (x, s) -> { s.setCooldown(word(x, "id"), number(x, "ticks")); return describe(s); })))))
                 .then(Commands.literal("otorgar")
                     .then(Commands.argument("id", StringArgumentType.word())
+                        .suggests((c, b) -> { ABILITIES.ids().forEach(b::suggest); PASSIVES.forEach(b::suggest); return b.buildFuture(); })
                         .executes(c -> edit(c, (x, s) -> {
                             String id = word(x, "id");
-                            if (!ABILITIES.exists(id)) return "No existe la habilidad " + id;
+                            if (!ABILITIES.exists(id) && !PASSIVES.contains(id)) return "No existe la habilidad " + id;
                             s.grant(id);
                             return describe(s);
                         }))))

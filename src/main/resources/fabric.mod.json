@@ -15,6 +15,8 @@
       "com.mzcheckpoint.power.PowerService",
       "com.mzcheckpoint.weapon.whip.WhipService",
       "com.mzcheckpoint.weapon.flail.FlailService",
+      "com.mzcheckpoint.arsenal.Arsenal",
+      "com.mzcheckpoint.arsenal.DragonSword",
       "com.mzcheckpoint.cinematic.RbdService",
       "com.mzcheckpoint.map.RezeroMap",
       "com.mzcheckpoint.map.TombDoor",
