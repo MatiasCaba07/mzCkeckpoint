@@ -10,7 +10,8 @@
           "source": {
             "type": "minecraft:multi_noise",
             "preset": "minecraft:overworld"
-          }
+          },
+          "city": "mzcheckpoint:priestella"
         }
       }
     },

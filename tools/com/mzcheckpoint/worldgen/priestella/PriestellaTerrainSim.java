@@ -12,7 +12,7 @@ public final class PriestellaTerrainSim {
     static int at(int x, int y, int z, int natural) {
         Integer changed = override.get(x + "," + y + "," + z);
         if (changed != null) return changed;
-        for (var s : PriestellaBuild.column(x, z)) if (y >= s.y0() && y <= s.y1()) return SOLID;
+        for (var s : PriestellaBuild.column(x, z)) if (y >= s.y0() && y <= s.y1()) return s.material() == PriestellaBuild.Material.AGUA ? 0 : SOLID;
         Column c = PriestellaTerrain.column(x, z, natural);
         return c.kind() != Kind.NATURAL && y <= c.top() ? SOLID : c.fluid(y);
     }
@@ -64,7 +64,7 @@ public final class PriestellaTerrainSim {
             check(Math.abs(PriestellaTerrain.column(-64 - 48, 400, natural).top() - natural) <= 0, "fin de rampa " + natural);
         }
         // cotas sobre el terreno seco, fuera de canales y vias
-        int[][] floors = {{100, 49}, {240, 53}, {400, 57}, {560, 61}, {720, 65}, {808, 65}};
+        int[][] floors = {{110, 49}, {240, 53}, {400, 57}, {560, 61}, {720, 65}, {808, 65}};
         for (int[] f : floors) check(PriestellaTerrain.column(40, f[0], 70).top() == f[1], "cota en z=" + f[0]);
         // agua por tramo en el cauce radial, y tabique de la esclusa en cada escalon
         int[][] waters = {{100, 46}, {168, 46}, {240, 50}, {400, 54}, {560, 58}, {720, 62}, {808, 62}, {900, 62}};

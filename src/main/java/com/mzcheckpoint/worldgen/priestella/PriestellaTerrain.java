@@ -70,6 +70,12 @@ public final class PriestellaTerrain {
         Zone zone = PriestellaPlan.zoneAt(x, z);
         double axis = PriestellaPlan.axisDistance(x, z);
         Surface surface = PriestellaPlan.surfaceAt(x, z);
+        // centro: isla jardin maciza rodeada por un foso al nivel de las vias
+        if (zone == Zone.CENTRO) {
+            double r = PriestellaPlan.radius(x, z);
+            if (r < PriestellaPlan.GARDEN) return solid(zone.floor, Cover.TERRAZA);
+            if (r < PriestellaPlan.MOAT) return water(zone.water);
+        }
         return switch (surface) {
             case SUELO -> solid(zone.floor, Cover.TERRAZA);
             case CANAL_ANULAR -> water(zone.water);

@@ -99,12 +99,12 @@ public final class PriestellaPlan {
         }
     }
 
-    /** Centro: jardin y plaza hasta CENTER_GARDEN y dos filas de parcelas detras (criterio propio; el diseno pide unos 110 edificios). */
-    public static final int CENTER_GARDEN = 124, CENTER_DEPTH = 14;
+    /** Centro (capturas del anime): isla jardin hasta GARDEN, foso de agua hasta MOAT y tres filas de parcelas desde CENTER_GARDEN. */
+    public static final int GARDEN = 80, MOAT = 96, CENTER_GARDEN = 101, CENTER_DEPTH = 14;
 
     /** Filas de parcelas de una zona: profundidad entre 12 y 16. */
     public static int rows(Zone ring) {
-        if (ring == Zone.CENTRO) return 2;
+        if (ring == Zone.CENTRO) return 3;
         return (int) Math.round((ring.r1 - ring.r0 - 2.0 * QUAY + STREET) / (14 + STREET));
     }
 

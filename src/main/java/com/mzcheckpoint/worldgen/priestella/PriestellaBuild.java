@@ -8,29 +8,38 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Caja gris de la franja (sin clases de Minecraft): lo que se levanta sobre el terreno de PriestellaTerrain, como tramos verticales por columna.
- * Edificios macizos en las parcelas, muralla con puerta, una torre de control, puentes y muelles. Las medidas que no fija el diseno son criterio propio.
+ * Lo que se levanta en la franja sobre el terreno de PriestellaTerrain (sin clases de Minecraft), como tramos verticales por columna.
+ * Aspecto tomado de las capturas del anime aportadas por el usuario: tejados de teja a cuatro aguas, fachadas de colores, isla jardin central,
+ * puentes y muralla blancos. Las medidas son criterio propio.
  */
 public final class PriestellaBuild {
     private PriestellaBuild() {}
 
-    public enum Material { MURO_A, MURO_B, MURO_C, TEJADO, MURALLA, TORRE, AGUJA, PUENTE, BARANDA, MUELLE, PLAZA, COMPUERTA }
+    public enum Material {
+        MURO_BLANCO, MURO_CREMA, MURO_AMARILLO, MURO_ROSA, MURO_OCRE, MURO_CALIZA,
+        TEJA_NARANJA, TEJA_ROJA, TEJA_GRANATE, TEJA_VIOLETA, REMATE, VENTANA, POSTIGO, PUERTA, CHIMENEA,
+        MURALLA, BANDA, AGUJA, CRISTAL, PUENTE, BARANDA, MUELLE, COMPUERTA,
+        CESPED, CAMINO, AGUA, TRONCO, HOJAS, SETO, POSTE_ROJO, POSTE, FAROL;
+
+        public boolean wall() { return ordinal() <= MURO_CALIZA.ordinal(); }
+        public boolean roof() { return ordinal() >= TEJA_NARANJA.ordinal() && ordinal() <= TEJA_VIOLETA.ordinal(); }
+    }
+
+    /** Hacia donde sube un peldano de tejado; NINGUNO es bloque entero. */
+    public enum Facing { NINGUNO, NORTE, SUR, ESTE, OESTE }
 
     /** Bloques de y0 a y1, ambos incluidos. */
-    public record Span(int y0, int y1, Material material) {}
+    public record Span(int y0, int y1, Material material, Facing facing) {
+        Span(int y0, int y1, Material material) { this(y0, y1, material, Facing.NINGUNO); }
+    }
 
     public static final int FLOOR_HEIGHT = 4;
-    /** Puerta: la muralla queda abierta sobre la via radial hasta esta cota. */
-    public static final int GATE_TOP = 73;
-    /** Torre de control del sur: del lado del 2.o distrito (x negativa), junto a la puerta. */
-    public static final int TOWER_X0 = -31, TOWER_X1 = -11, TOWER_R0 = 796, TOWER_R1 = 820, TOWER_TOP = 112, SPIRE = 16;
+    public static final int GATE_TOP = 73, WALL_TOP = PriestellaPlan.WALL_TOP, CASETA_TOP = 96, BASTION_TOP = 100, TOWER_TOP = 120;
     public static final int DECK = 65, DOCK = 63;
-    /** Pasarelas sobre los canales anulares, centradas en x = +-CANAL_BRIDGE_X. */
     public static final int CANAL_BRIDGE_X = 32;
 
     private static final Map<Long, List<Parcel>> ROWS = index();
 
-    /** Parcelas que caben enteras en la franja, agrupadas por zona y fila. */
     private static Map<Long, List<Parcel>> index() {
         Map<Long, List<Parcel>> rows = new HashMap<>();
         for (Parcel p : PriestellaPlan.parcels())
@@ -49,7 +58,6 @@ public final class PriestellaBuild {
         return true;
     }
 
-    /** Parcela de la franja que ocupa la columna, o null. */
     public static Parcel parcelAt(int x, int z) {
         Zone zone = PriestellaPlan.zoneAt(x, z);
         if (!zone.ring() && zone != Zone.CENTRO) return null;
@@ -60,16 +68,18 @@ public final class PriestellaBuild {
         return null;
     }
 
-    /** Plantas de una parcela: alturas por zona (seccion 8: casas de 2-4, palacios de 4-5). */
     public static int floors(Parcel p) {
         int min = switch (p.zone()) { case CENTRO -> 4; case ANILLO_1, ANILLO_2 -> 3; default -> 2; };
         int max = switch (p.zone()) { case CENTRO -> 5; case ANILLO_4 -> 3; default -> 4; };
-        return min + Math.floorMod(PriestellaPlan.hash(p.zone().ordinal(), p.district(), p.row(), p.index() + 1000), max - min + 1);
+        return min + pick(p, 1000, max - min + 1);
     }
 
-    /** Centro (z) de la pasarela que cruza la via radial en una zona: la calle entre las filas centrales. */
+    private static int pick(Parcel p, int salt, int n) {
+        return Math.floorMod(PriestellaPlan.hash(p.zone().ordinal(), p.district(), p.row(), p.index() + salt), n);
+    }
+
     public static int radialBridge(Zone zone) {
-        if (zone == Zone.CENTRO) return 140;
+        if (zone == Zone.CENTRO) return 136;
         int rows = PriestellaPlan.rows(zone);
         double depth = (zone.r1 - zone.r0 - 2.0 * PriestellaPlan.QUAY - (rows - 1) * PriestellaPlan.STREET) / rows;
         int before = rows / 2;
@@ -78,79 +88,215 @@ public final class PriestellaBuild {
 
     public static List<Span> column(int x, int z) {
         if (PriestellaTerrain.distance(x, z) != 0) return List.of();
-        List<Span> out = new ArrayList<>(3);
+        List<Span> out = new ArrayList<>(4);
         Zone zone = PriestellaPlan.zoneAt(x, z);
-        double r = PriestellaPlan.radius(x, z), axis = PriestellaPlan.axisDistance(x, z);
-        boolean radial = axis < PriestellaPlan.RADIAL_HALF;
-        if (tower(x, z, out)) return out;
         // compuerta baja cerrada al generar; la alta queda abierta y la camara llena
         if (x >= PriestellaLocks.X0 && x <= PriestellaLocks.X1)
             for (PriestellaLocks.Lock l : PriestellaLocks.LOCKS)
                 if (z == l.r0()) return List.of(new Span(l.bed() + 1, l.high() + 1, Material.COMPUERTA));
+        double r = PriestellaPlan.radius(x, z);
+        if (r >= Zone.ANILLO_4.r1 - 4 && r < Zone.MURALLA.r1 + 4 && fortification(x, z, r, out)) return out;
         switch (zone) {
-            case CENTRO, ANILLO_1, ANILLO_2, ANILLO_3, ANILLO_4 -> {
-                if (radial) {
-                    if (Math.abs(z - radialBridge(zone)) <= 2) out.add(new Span(zone.floor + 1, zone.floor + 1, Material.PUENTE));
-                } else building(x, z, zone, out);
+            case CENTRO -> {
+                if (r < PriestellaPlan.GARDEN) garden(x, z, r, out);
+                else if (r < PriestellaPlan.MOAT) canalBridge(x, z, r, PriestellaPlan.GARDEN, PriestellaPlan.MOAT, zone.floor, 0, 2, out);
+                else land(x, z, zone, r, out);
             }
-            case CANAL_1, CANAL_2, CANAL_3, CANAL_4 -> {
-                int off = Math.abs(Math.abs(x) - CANAL_BRIDGE_X);
-                if (off <= 2) {
-                    // sube 4 bloques, del suelo interior al exterior
-                    int y = zone.water + 3 + (int) Math.round(4 * (r - zone.r0) / (zone.r1 - zone.r0));
-                    out.add(new Span(y, y, Material.PUENTE));
-                    if (off == 2) out.add(new Span(y + 1, y + 1, Material.BARANDA));
-                }
-            }
-            case MURALLA -> {
-                int top = PriestellaPlan.WALL_TOP;
-                out.add(new Span(radial ? GATE_TOP + 1 : Zone.ANILLO_4.floor + 1, top, Material.MURALLA));
-                if (r >= zone.r1 - 1.5 && Math.floorMod(x, 4) < 2) out.add(new Span(top + 1, top + 1, Material.MURALLA));
-            }
+            case ANILLO_1, ANILLO_2, ANILLO_3, ANILLO_4 -> land(x, z, zone, r, out);
+            // sube 4 bloques, del suelo interior al exterior
+            case CANAL_1, CANAL_2, CANAL_3, CANAL_4 -> canalBridge(x, z, r, zone.r0, zone.r1, zone.water + 3, 4, 0, out);
             case MUELLES, LAGO -> lake(x, z, out);
-            case EXTERIOR -> {}
+            default -> {}
         }
         return out;
     }
 
-    private static void building(int x, int z, Zone zone, List<Span> out) {
-        Parcel p = parcelAt(x, z);
-        if (p == null) return;
-        if (p.reserved()) {
-            out.add(new Span(zone.floor, zone.floor, Material.PLAZA));
-            return;
-        }
-        int eaves = zone.floor + floors(p) * FLOOR_HEIGHT;
-        Material wall = Material.values()[Math.floorMod(PriestellaPlan.hash(p.district(), p.row(), p.index(), 7), 3)];
-        double r = PriestellaPlan.radius(x, z);
-        int slope = (int) Math.min(3, Math.min(r - p.r0(), p.r1() - r) / 2);   // tejado a dos aguas, cumbrera a lo largo de la fila
-        out.add(new Span(zone.floor + 1, eaves + slope, wall));
-        out.add(new Span(eaves + slope + 1, eaves + slope + 1, Material.TEJADO));
+    private static void canalBridge(int x, int z, double r, int r0, int r1, int start, int rise, int arch, List<Span> out) {
+        int off = Math.abs(Math.abs(x) - CANAL_BRIDGE_X);
+        if (off > 2) return;
+        double t = (r - r0) / (r1 - r0);
+        int y = start + (int) Math.round(rise * t + arch * Math.sin(Math.PI * t));
+        out.add(new Span(y, y, Material.PUENTE));
+        if (off == 2) out.add(new Span(y + 1, y + 1, Material.BARANDA));
     }
 
-    private static boolean tower(int x, int z, List<Span> out) {
-        double r = PriestellaPlan.radius(x, z);
-        if (x < TOWER_X0 || x >= TOWER_X1 || r < TOWER_R0 || r >= TOWER_R1) return false;
-        out.add(new Span(PriestellaPlan.LAKE_Y - 9, TOWER_TOP, Material.TORRE));
-        // aguja piramidal sobre la torre
-        double inset = Math.min(Math.min(x - TOWER_X0, TOWER_X1 - 1 - x), Math.min(r - TOWER_R0, TOWER_R1 - 1 - r));
-        int height = (int) Math.min(SPIRE, inset * 2);
-        if (height > 0) out.add(new Span(TOWER_TOP + 1, TOWER_TOP + height, Material.AGUJA));
+    /** Suelo firme de un anillo o del centro: via radial (puente), calle junto a ella y parcelas. */
+    private static void land(int x, int z, Zone zone, double r, List<Span> out) {
+        double axis = PriestellaPlan.axisDistance(x, z);
+        int bridge = radialBridge(zone), off = Math.abs(z - bridge), floor = zone.floor;
+        if (axis < PriestellaPlan.RADIAL_HALF) {
+            if (off <= 2) {
+                out.add(new Span(floor + 1, floor + 1, Material.PUENTE));
+                if (axis >= 9) out.add(new Span(floor, floor, Material.PUENTE));   // arranque del arco
+                if (off == 2) out.add(new Span(floor + 2, floor + 2, Material.BARANDA));
+            } else if (zone.ring() && axis < 1 && x >= 0 && z % 16 == 8 && off > 4) {   // farolas del paseo central
+                out.add(new Span(zone.water + 2, zone.water + 4, Material.POSTE));
+                out.add(new Span(zone.water + 5, zone.water + 5, Material.FAROL));
+            }
+            return;
+        }
+        if (axis < 16) {   // muelle junto a la via: postes rojos, seto y arboles
+            int along = Math.floorMod(Math.max(Math.abs(x), z), 16);
+            if (off <= 3) return;
+            if (axis < 12 && along % 6 == 0) out.add(new Span(floor + 1, floor + 2, Material.POSTE_ROJO));
+            else if (axis >= 12 && axis < 13 && along >= 3 && along < 9) out.add(new Span(floor + 1, floor + 1, Material.SETO));
+            tree(Math.abs(Math.abs(x + 0.5) - 14), along - 12, floor, out);
+            return;
+        }
+        double inner = zone == Zone.CENTRO ? PriestellaPlan.MOAT : zone.r0;
+        double edge = Math.min(r - inner, zone == Zone.CENTRO ? 100 : zone.r1 - r);
+        if (edge < 1 && Math.abs(Math.abs(x) - CANAL_BRIDGE_X) > 3 && Math.floorMod(x, 6) == 0)
+            out.add(new Span(floor + 1, floor + 2, Material.POSTE_ROJO));
+        Parcel p = parcelAt(x, z);
+        if (p == null) return;
+        if (p.reserved()) square(x, z, p, floor, out);
+        else house(x, z, p, floor, r, out);
+    }
+
+    /** Parcela reservada: cesped con un arbol en medio. */
+    private static void square(int x, int z, Parcel p, int floor, List<Span> out) {
+        out.add(new Span(floor, floor, Material.CESPED));
+        double r = (p.r0() + p.r1()) / 2, a = (p.a0() + p.a1()) / 2;
+        tree(x - (int) Math.floor(r * Math.cos(a)), z - (int) Math.floor(r * Math.sin(a)), floor, out);
+    }
+
+    /** Copa redonda; dx, dz: distancia al tronco. */
+    private static void tree(double dx, double dz, int ground, List<Span> out) {
+        double d = Math.hypot(dx, dz);
+        if (d < 0.6) {
+            out.add(new Span(ground + 1, ground + 3, Material.TRONCO));
+            out.add(new Span(ground + 4, ground + 6, Material.HOJAS));
+        } else if (d <= 1.5) out.add(new Span(ground + 3, ground + 6, Material.HOJAS));
+        else if (d <= 2.3) out.add(new Span(ground + 4, ground + 5, Material.HOJAS));
+    }
+
+    private static void house(int x, int z, Parcel p, int floor, double r, List<Span> out) {
+        double a = Math.atan2(z + 0.5, x + 0.5);
+        double front = r - p.r0(), back = p.r1() - r, left = (a - p.a0()) * r, right = (p.a1() - a) * r;
+        double dr = Math.min(front, back), da = Math.min(left, right), d = Math.min(dr, da);
+        boolean facesStreet = dr <= da;
+        int floors = floors(p), eaves = floor + floors * FLOOR_HEIGHT;
+        Material wall = Material.values()[Material.MURO_BLANCO.ordinal() + pick(p, 1, 6)];
+        Material roof = new Material[] {Material.TEJA_NARANJA, Material.TEJA_NARANJA, Material.TEJA_NARANJA,
+            Material.TEJA_ROJA, Material.TEJA_ROJA, Material.TEJA_GRANATE, Material.TEJA_VIOLETA}[pick(p, 2, 7)];
+
+        // muro, con ventanas y puerta solo en la cara exterior
+        int y = floor + 1;
+        if (d < 1) {
+            double t = facesStreet ? left : front, width = facesStreet ? left + right : front + back;
+            boolean door = facesStreet && front < back && Math.abs(t - width / 2) < 1;
+            boolean window = t > 1.2 && t < width - 1.2 && (int) t % 2 == 1;
+            Material glass = pick(p, 3, 3) == 0 ? Material.POSTIGO : Material.VENTANA;
+            for (int f = 0; f < floors; f++) {
+                int base = floor + 1 + f * FLOOR_HEIGHT;
+                Material opening = f == 0 && door ? Material.PUERTA : f > 0 && window || f == 0 && window && !door ? glass : null;
+                if (opening == null) continue;
+                int from = opening == Material.PUERTA ? base : base + 1;
+                if (from > y) out.add(new Span(y, from - 1, wall));
+                out.add(new Span(from, base + (opening == Material.PUERTA ? 1 : 2), opening));
+                y = base + (opening == Material.PUERTA ? 2 : 3);
+            }
+        }
+        if (y < eaves) out.add(new Span(y, eaves - 1, wall));
+        out.add(new Span(eaves, eaves, d < 1 ? Material.REMATE : wall));   // cornisa blanca
+
+        // tejado a cuatro aguas: sube un bloque por cada bloque hacia dentro
+        int h = (int) Math.min(4, d);
+        if (h > 0) out.add(new Span(eaves + 1, eaves + h, roof));
+        int top = eaves + h + 1;
+        if (h > 0 && Math.abs(dr - da) < 0.5) out.add(new Span(top, top, Material.REMATE));   // limatesas
+        else if (d < 4) {
+            double ux, uz;   // direccion en que sube
+            if (facesStreet) {
+                double s = front < back ? 1 : -1;
+                ux = s * Math.cos(a); uz = s * Math.sin(a);
+            } else {
+                double s = left < right ? 1 : -1;
+                ux = -s * Math.sin(a); uz = s * Math.cos(a);
+            }
+            Facing facing = Math.abs(ux) > Math.abs(uz) ? ux > 0 ? Facing.ESTE : Facing.OESTE : uz > 0 ? Facing.SUR : Facing.NORTE;
+            out.add(new Span(top, top, roof, facing));
+        } else out.add(new Span(top, top, roof));
+        if (left >= 1.5 && left < 2.5 && front >= 3 && front < 4 && pick(p, 4, 3) != 0) out.add(new Span(top + 1, top + 3, Material.CHIMENEA));
+    }
+
+    /** Isla central: paseos circulares y radiales, cesped, arboles, fuente y obelisco. */
+    private static void garden(int x, int z, double r, List<Span> out) {
+        int floor = Zone.CENTRO.floor;
+        if (r < 9) {
+            if (r >= 8) out.add(new Span(floor + 1, floor + 1, Material.PUENTE));   // brocal
+            else if (r < 1.5) out.add(new Span(floor + 1, floor + 4, Material.PUENTE));
+            else out.add(new Span(floor + 1, floor + 1, Material.AGUA));
+            return;
+        }
+        int ox = Math.abs(x + 24), oz = Math.abs(z - 40);   // obelisco
+        if (ox <= 2 && oz <= 2) {
+            out.add(new Span(floor + 1, floor + 3, Material.PUENTE));
+            if (ox <= 1 && oz <= 1) out.add(new Span(floor + 4, floor + 20, Material.REMATE));
+            if (ox == 0 && oz == 0) out.add(new Span(floor + 21, floor + 24, Material.REMATE));
+            return;
+        }
+        double step = Math.PI / 8, a = Math.atan2(z + 0.5, x + 0.5);
+        double spoke = Math.abs(a - Math.round(a / step) * step) * r;
+        double ring = Math.min(Math.abs(r - 26), Math.min(Math.abs(r - 50), Math.abs(r - 76)));
+        boolean path = r < 13 || ring < 2 || spoke < 1.5;
+        out.add(new Span(floor, floor, path ? Material.CAMINO : Material.CESPED));
+        if (r >= 79 && Math.floorMod(x, 6) == 0) out.add(new Span(floor + 1, floor + 2, Material.POSTE_ROJO));
+        // arboles en una reticula desplazada, lejos de los caminos
+        int cx = Math.floorDiv(x, 13), cz = Math.floorDiv(z, 13);
+        int tx = cx * 13 + 4 + Math.floorMod(PriestellaPlan.hash(cx, cz, 1, 0), 5), tz = cz * 13 + 4 + Math.floorMod(PriestellaPlan.hash(cx, cz, 2, 0), 5);
+        double tr = Math.hypot(tx, tz), ta = Math.atan2(tz, tx);
+        if (tr > 16 && tr < 72 && Math.abs(ta - Math.round(ta / step) * step) * tr > 3.5 && Math.abs(tr - 26) > 4 && Math.abs(tr - 50) > 4
+            && Math.hypot(tx + 24, tz - 40) > 6)
+            tree(x - tx, z - tz, floor, out);
+    }
+
+    /** Muralla blanca con casetas, y la puerta: dos bastiones y una torre con aguja y cristal sobre el arco. */
+    private static boolean fortification(int x, int z, double r, List<Span> out) {
+        double off = Math.abs(x + 0.5);
+        boolean wall = r >= Zone.MURALLA.r0 && r < Zone.MURALLA.r1;
+        boolean bastion = off >= 11 && off < 23 && r >= 796 && r < 820;
+        boolean caseta = off >= 40 && off < 52 && r >= 797 && r < 819;
+        if (!wall && !bastion && !caseta) return false;
+        if (off < PriestellaPlan.RADIAL_HALF) {   // arco de la puerta
+            int ceiling = GATE_TOP - (int) Math.max(0, off - 6);
+            out.add(new Span(ceiling + 1, WALL_TOP, Material.MURALLA));
+            if (off < 7) {
+                out.add(new Span(WALL_TOP + 1, TOWER_TOP, Material.MURALLA));
+                double inset = Math.min(7 - off, Math.min(r - Zone.MURALLA.r0, Zone.MURALLA.r1 - r));
+                int spire = (int) Math.max(1, inset * 3);
+                out.add(new Span(TOWER_TOP + 1, TOWER_TOP + spire, Material.AGUJA));
+                if (off < 1.5 && Math.abs(r - 808) < 1.5) out.add(new Span(TOWER_TOP + spire + 1, TOWER_TOP + spire + 5, Material.CRISTAL));
+            }
+            return true;
+        }
+        int top = bastion ? BASTION_TOP : caseta ? CASETA_TOP : WALL_TOP;
+        int base = PriestellaPlan.LAKE_Y - 9;
+        if (r < Zone.MURALLA.r0) base = Zone.ANILLO_4.floor + 1;
+        boolean face = r >= Zone.MURALLA.r1 - 1.5 || (bastion && r >= 818.5) || (caseta && r >= 817.5);
+        if (face && Math.floorMod(x, 8) == 0) out.add(new Span(base, top, Material.BANDA));   // pilastra
+        else {
+            out.add(new Span(base, WALL_TOP - 6, Material.MURALLA));
+            out.add(new Span(WALL_TOP - 5, WALL_TOP - 5, Material.BANDA));
+            out.add(new Span(WALL_TOP - 4, top, Material.MURALLA));
+        }
+        if (Math.floorMod(x, 4) < 2) out.add(new Span(top + 1, top + 1, Material.MURALLA));   // almenas
         return true;
     }
 
-    /** Puente sobre el eje y muelles al pie de la muralla. */
+    /** Puente blanco de arcos sobre el lago y muelles al pie de la muralla. */
     private static void lake(int x, int z, List<Span> out) {
-        int start = PriestellaPlan.Zone.MUELLES.r0, bed = PriestellaTerrain.LAKE_BED;
+        int start = Zone.MUELLES.r0, bed = PriestellaTerrain.LAKE_BED;
         if (z < start) return;
         double off = Math.abs(x + 0.5);
         // junto a la puerta solo sigue el paseo central, para que las barcas puedan salir por los cauces
         boolean narrow = z < start + 8;
         if (off < (narrow ? PriestellaPlan.WALK_HALF : PriestellaPlan.BRIDGE_HALF)) {
-            int y = Math.min(DECK, DOCK + (z - start) / 4);
+            int y = Math.min(DECK, DOCK + (z - start) / 4), m = Math.floorMod(z - start, 16);
             out.add(new Span(y, y, Material.PUENTE));
             if (!narrow && off > PriestellaPlan.BRIDGE_HALF - 1) out.add(new Span(y + 1, y + 1, Material.BARANDA));
-            if (off < 4 && z >= start + 16 && Math.floorMod(z - start, 16) < 2) out.add(new Span(bed + 1, y - 1, Material.PUENTE));   // pilas
+            if (z >= start + 16 && (m < 4 || m > 13)) out.add(new Span(y - 1, y - 1, Material.PUENTE));
+            if (off < 4 && z >= start + 16 && m < 2) out.add(new Span(bed + 1, y - 2, Material.PUENTE));
         } else if (off > PriestellaPlan.RADIAL_HALF + 2) {
             boolean quay = z < start + 4, jetty = z < start + 15 && Math.floorMod(x, 16) < 3;
             if (quay || jetty) out.add(new Span(bed + 1, DOCK, Material.MUELLE));

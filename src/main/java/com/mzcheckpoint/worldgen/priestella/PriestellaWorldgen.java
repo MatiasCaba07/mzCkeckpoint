@@ -18,7 +18,7 @@ public final class PriestellaWorldgen implements ModInitializer {
     public void onInitialize() {
         Registry.register(BuiltInRegistries.BIOME_SOURCE, id("priestella_proto"), PriestellaBiomeSource.CODEC);
         Registry.register(BuiltInRegistries.FEATURE, id("priestella_terrain"), new PriestellaFeature());
-        BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
+        BiomeModifications.addFeature(BiomeSelectors.foundInOverworld().or(BiomeSelectors.includeByKey(ResourceKey.create(Registries.BIOME, id("priestella")))), GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
             ResourceKey.create(Registries.PLACED_FEATURE, id("priestella_terrain")));
         ServerTickEvents.END_SERVER_TICK.register(PriestellaLockService::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> PriestellaLockService.forget());
