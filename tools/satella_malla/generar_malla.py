@@ -16,11 +16,20 @@ HAIR = [np.array(c, float) for c in ((246, 242, 255), (222, 214, 244), (190, 180
 GOLD = np.array([230, 186, 92.]); GOLD_D = np.array([160, 114, 48.])
 EYE = [np.array(c, float) for c in ((42, 26, 74), (96, 62, 176), (140, 100, 224), (186, 150, 246))]
 
-def sup(t, a, n=2.6):                       # superelipse: esquinas un poco cuadradas como en la hoja
-    return np.sign(t) * abs(t) ** (2 / n) * a
-def ring_pt(th, y, a, b, cx, cz):
-    s, c = math.sin(th), math.cos(th)
-    return (cx + sup(s, a), y, cz - sup(c, b))     # th=0 -> frente (-z)
+NEXP = 2.6
+_cache = {}
+def _perim(a, b, n):
+    k = (round(a, 3), round(b, 3), n)
+    if k not in _cache:
+        th = np.linspace(0, 2 * math.pi, 4097); x = np.sign(np.sin(th)) * np.abs(np.sin(th)) ** (2 / n) * a; z = -np.sign(np.cos(th)) * np.abs(np.cos(th)) ** (2 / n) * b
+        d = np.concatenate([[0], np.cumsum(np.hypot(np.diff(x), np.diff(z)))]); _cache[k] = (x, z, d / d[-1])
+    return _cache[k]
+def pt_u(u, a, b):
+    """punto de la seccion a la fraccion u del perimetro (u=0 frente, creciente hacia +x): texels uniformes en el ancho."""
+    x, z, f = _perim(a, b, NEXP); u = u % 1.0
+    return float(np.interp(u, f, x)), float(np.interp(u, f, z))
+def ring_pt_u(u, y, a, b, cx, cz):
+    x, z = pt_u(u, a, b); return (cx + x, y, cz + z)
 
 meshes = []
 def new_mesh(name): m = {"name": name, "v": {}, "f": []}; meshes.append(m); return m
@@ -30,11 +39,11 @@ def tri(m, a, b, c, ua, ub, uc): m["f"].append(([a, b, c], [ua, ub, uc]))
 def loft(name, rings, segs, reg, ppu, skip=None, cap_top=False, cap_bottom=False, flip=False):
     """rings: (y,a,b,cx,cz) de abajo a arriba. reg=(x0,y0,w): u=0..1 alrededor -> x0..x0+w; v: y alto -> filas (ppu px/unidad desde el anillo superior)."""
     m = new_mesh(name); x0, y0, w = reg; ytop = rings[-1][0]
-    vid = [[addv(m, ring_pt(2 * math.pi * i / segs, *r)) for i in range(segs)] for r in rings]
+    vid = [[addv(m, ring_pt_u(i / segs, *r)) for i in range(segs)] for r in rings]
     for j in range(len(rings) - 1):
         for i in range(segs):
             i2 = (i + 1) % segs
-            if skip and skip(j, i, segs, rings): continue
+            if skip and skip(j, i, segs, rings, pt_u((i + .5) / segs, (rings[j][1] + rings[j + 1][1]) / 2, (rings[j][2] + rings[j + 1][2]) / 2), (rings[j][1] + rings[j + 1][1]) / 2): continue
             va, vb = y0 + (ytop - rings[j][0]) * ppu, y0 + (ytop - rings[j + 1][0]) * ppu
             ua, ub = x0 + w * i / segs, x0 + w * (i + 1) / segs
             p00, p10, p01, p11 = vid[j][i], vid[j][i2], vid[j + 1][i], vid[j + 1][i2]
@@ -65,23 +74,24 @@ ROBE_RINGS = [(0.0, 6.3, 4.7, 0, 0.3), (3.5, 5.9, 4.3, 0, 0.2), (9.0, 5.3, 3.7, 
 SEG = 32
 R_ROBE = (0, 0, 256); PPU = 8
 robe_ytop = ROBE_RINGS[-1][0]
-def xz(th, y, rings):                         # posicion del contorno a esa altura (interpolada)
+def xz(th, y, rings):                         # posicion del contorno a esa altura (interpolada); th/2pi = fraccion del perimetro
     ys = [r[0] for r in rings]; a = np.interp(y, ys, [r[1] for r in rings]); b = np.interp(y, ys, [r[2] for r in rings])
-    return sup(math.sin(th), a), -sup(math.cos(th), b), a
+    x, z = pt_u(th / (2 * math.pi), a, b); return x, z, a
 def robe_color(th, yy):
     y = robe_ytop - yy; x, z, a = xz(th, y, ROBE_RINGS)
-    base = ROBE + (ROBE_L - ROBE) * (0.5 + 0.5 * math.sin(th * 9 + y * 0.12)) * 0.35 + noise()
-    front = math.cos(th) > 0.05; t = float(np.clip((robe_ytop - y - 6.5) / 22.0, 0, 1))   # 0 bajo los hombros -> 1 en el borde
+    base = ROBE + (ROBE_L - ROBE) * (0.5 + 0.5 * math.sin(x * 1.3 + y * 0.12)) * 0.35 + noise()
+    front = z < -0.3; t = float(np.clip((robe_ytop - y - 6.5) / 22.0, 0, 1))   # 0 bajo los hombros -> 1 en el borde
     c = base
     if y < 24.2 and front:
-        for k, (b0, sl, wd) in enumerate(((1.3, 1.0, 0.4), (2.5, 1.6, 0.4), (3.7, 1.9, 0.35))):
+        for k, (b0, sl, wd) in enumerate(((1.4, 1.0, 0.3), (2.7, 1.7, 0.3), (3.9, 2.0, 0.3))):
             if k == 2 and y > 16: continue
             if abs(abs(x) - (b0 + sl * t)) < wd: c = TR1 if ((int(y * 2) * 7 + int(abs(x) * 2) * 3 + k) % 5) else TR2
-    if y < 24.2 and abs(abs(math.sin(th)) - 1) < 0.045 and y < 16: c = TR2                  # costuras laterales
+    if y < 24.2 and abs(abs(x) / a - 1) < 0.06 and abs(z) < 1.2 and y < 16: c = TR2                  # costuras laterales
     if y < 1.6 and (int(abs(x) * 1.6) % 3 != 2): c = TR1 if (int(y * 2) % 2 == 0) else TR2   # ribete del borde
-    if y > 25.3 and y < 26.0 and abs(math.sin(th)) > 0.5: c = TR2                          # ribete de la hombrera
+    if y > 25.3 and y < 26.0 and abs(x) / a > 0.5: c = TR2                          # ribete de la hombrera
     if y > 26.6: c = ROBE_D + noise()                                                   # cuello alto oscuro
     return c
+NEXP = 7.0
 loft("tunica", ROBE_RINGS, SEG, R_ROBE, PPU, cap_bottom=False)
 paint_region(R_ROBE, int(robe_ytop * PPU), PPU, None, robe_color)
 
@@ -89,31 +99,32 @@ paint_region(R_ROBE, int(robe_ytop * PPU), PPU, None, robe_color)
 SLV = [(15.7, 1.55, 2.4, 0, 0), (17.5, 1.5, 2.35, 0, 0), (20.0, 1.45, 2.3, 0, 0), (22.8, 1.45, 2.25, 0, 0), (25.3, 1.55, 2.2, 0, 0)]
 R_SLV = (256, 0, 256); sl_top = SLV[-1][0]
 def sleeve_color(th, yy):
-    y = sl_top - yy; c = ROBE + (ROBE_L - ROBE) * (0.5 + 0.5 * math.sin(th * 5)) * 0.3 + noise()
-    s_, co = abs(math.sin(th)), math.cos(th)
-    if y < 17.0: c = TR1 if int(th * 6) % 4 else TR2                                       # puño
-    elif s_ > 0.35 and co > -0.3 and abs(y - (23.0 - (s_ - 0.35) * 10.8)) < 0.6: c = TR1   # escalera diagonal por el borde exterior
+    y = sl_top - yy; x, z, a = xz(th, y, SLV)
+    c = ROBE + (ROBE_L - ROBE) * (0.5 + 0.5 * math.sin(x * 2 + y * .2)) * 0.3 + noise()
+    s_ = abs(x) / a; co = -z
+    if y < 17.0: c = TR1 if int(x * 3 + 20) % 4 else TR2                                  # puño
+    elif s_ > 0.35 and co > -0.7 and abs(y - (23.0 - (s_ - 0.35) * 10.8)) < 0.6: c = TR1   # escalera diagonal por el borde exterior
     return c
+NEXP = 6.0
 for side in (-1, 1):
     rr = [(y, a, b, side * (4.95 + 0.04 * (25.3 - y) / 2), cz) for (y, a, b, _, cz) in SLV]
     loft("manga_" + ("izq" if side > 0 else "der"), rr, 20, R_SLV, PPU, cap_bottom=True, cap_top=False)
 paint_region(R_SLV, int((sl_top - SLV[0][0]) * PPU), PPU, None, sleeve_color)
 
 # ---------------- CAPUCHA ----------------
-HOOD = [(26.9, 5.1, 4.9, 0, -0.6), (28.5, 5.0, 4.9, 0, -0.8), (30.5, 4.6, 4.8, 0, -0.8), (32.5, 3.9, 4.4, 0, -0.5), (34.0, 2.9, 3.5, 0, -0.2), (35.0, 1.6, 2.3, 0, 0)]
+HOOD = [(26.9, 5.2, 5.0, 0, -0.6), (29.0, 5.0, 4.9, 0, -0.8), (31.0, 4.5, 4.8, 0, -0.8), (33.0, 4.0, 4.4, 0, -0.6), (34.6, 3.6, 4.0, 0, -0.4), (35.0, 3.4, 3.7, 0, -0.4)]
 R_HOOD = (256, 96, 256); h_top = 35.0
-def hood_skip(j, i, segs, rings):
-    th = 2 * math.pi * (i + 0.5) / segs; th = (th + math.pi) % (2 * math.pi) - math.pi
+def hood_skip(j, i, segs, rings, pt, a):
     y = (rings[j][0] + rings[j + 1][0]) / 2
-    return abs(th) < math.radians(66) and 27.7 < y < 33.8
+    return pt[1] < 0 and abs(pt[0]) < 0.8 * a and 27.7 < y < 33.8
 def hood_color(th, yy):
-    y = h_top - yy; t = (th + math.pi) % (2 * math.pi) - math.pi
-    c = ROBE + (ROBE_L - ROBE) * (0.5 + 0.5 * math.sin(th * 7 + y * .3)) * 0.4 + noise()
-    ad = abs(t)
-    if 27.6 < y < 34.2 and math.radians(62) < ad < math.radians(76): c = TR1 if int(y * 2) % 2 else TR2     # ribete de la abertura
-    if y < 28.0 and ad > math.radians(75) and (int(y * 2) + int(ad * 8)) % 3 == 0: c = TR2
-    if y < 28.5 and math.radians(80) < ad < math.radians(110) and int(y * 3) % 2: c = TR1
+    y = h_top - yy; x, z, a = xz(th, y, HOOD); side = abs(x) / a
+    c = ROBE + (ROBE_L - ROBE) * (0.5 + 0.5 * math.sin(x * 1.5 + y * .3)) * 0.4 + noise()
+    if 27.6 < y < 34.2 and z < 0 and 0.8 < side < 0.87: c = TR1 if int(y * 2) % 2 else TR2     # ribete de la abertura
+    if y < 28.0 and side > 0.9 and (int(y * 2) + int(abs(x) * 2)) % 3 == 0: c = TR2
+    if y < 28.5 and z > -0.5 and side > 0.9 and int(y * 3) % 2: c = TR1
     return c
+NEXP = 6.0
 loft("capucha", HOOD, 32, R_HOOD, PPU, skip=hood_skip, cap_top=True)
 paint_region(R_HOOD, int((h_top - HOOD[0][0]) * PPU), PPU, None, hood_color)
 
@@ -121,12 +132,12 @@ paint_region(R_HOOD, int((h_top - HOOD[0][0]) * PPU), PPU, None, hood_color)
 HEAD = [(27.9, 2.2, 2.2, 0, -0.3), (29.0, 3.0, 3.1, 0, -0.3), (31.0, 3.4, 3.5, 0, -0.3), (32.6, 3.2, 3.3, 0, -0.3), (33.6, 2.4, 2.5, 0, -0.3), (34.1, 1.1, 1.3, 0, -0.3)]
 R_HEAD = (0, 232, 256); hd_top = 34.1
 def head_color(th, yy):
-    y = hd_top - yy; t = (th + math.pi) % (2 * math.pi) - math.pi; x = math.sin(t) * 3.2
-    hair = HAIR[1] + noise() * 1.5 + (HAIR[0] - HAIR[1]) * (0.5 + 0.5 * math.sin(t * 11)) * 0.5
-    face = abs(t) < math.radians(52) and y < 32.6
+    y = hd_top - yy; x, z, a = xz(th, y, HEAD); t = x
+    hair = HAIR[1] + noise() * 1.5 + (HAIR[0] - HAIR[1]) * (0.5 + 0.5 * math.sin(x * 4)) * 0.5
+    face = z < 0 and abs(x) < 2.6 and y < 32.6
     if not face: return hair
     # frente de la cara: bangs arriba, ojos, boca
-    bang = y > 32.0 - 0.5 * abs(math.sin(t * 4.0)) * 1.6 or abs(t) > math.radians(46)
+    bang = y > 32.0 - 0.5 * abs(math.sin(x * 1.3)) * 1.6 or abs(x) > 2.3
     if bang: return HAIR[1] if int(x * 3) % 2 else HAIR[2] * 0.0 + HAIR[0] * 0.92
     c = SKIN
     for ex in (-1.3, 1.3):
@@ -142,6 +153,7 @@ def head_color(th, yy):
         if ((x - bx) / 0.7) ** 2 + ((y - 29.55) / 0.35) ** 2 < 1: c = BLUSH
     if y < 29.0: c = SKIN_S                                                                  # barbilla en sombra
     return c
+NEXP = 4.0
 loft("cabeza", HEAD, 32, R_HEAD, PPU, cap_top=True)
 paint_region(R_HEAD, int((hd_top - HEAD[0][0]) * PPU) + 4, PPU, None, head_color, cell=2)
 
