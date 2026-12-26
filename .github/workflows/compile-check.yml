@@ -32,4 +32,5 @@ jobs:
           echo "JAR: $J"
           javap -cp "$J" -public net.minecraft.client.gui.screens.inventory.InventoryScreen | grep -i entity || true
           javap -cp "$J" -public net.minecraft.client.gui.GuiGraphics | grep -iE "entity|pose" || true
-          javap -cp "$J" -public net.minecraft.client.gui.screens.inventory.InventoryScreen | head -5 || true
+          javap -cp "$J" -public net.minecraft.client.renderer.entity.EntityRenderDispatcher | grep -iE "extract|getRenderer" || true
+          javap -cp "$J" -public net.minecraft.client.renderer.entity.state.EntityRenderState | grep -iE "hitbox|shadow|outline" || true
