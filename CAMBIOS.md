@@ -1040,3 +1040,8 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 ## Priestella en RezeroMap
 - Se genera en el preset `rezero_map`, con el centro a 13000-18000 bloques de 0,0 (`PriestellaSite`, guardado en `mzcheckpoint/priestella.properties`). `/rezero priestella` muestra dónde.
 - Allí conserva el bioma natural (sin agua turquesa propia). Sin compilar ni probar.
+
+## Satella v14 — modelo nuevo segun la hoja de referencia (M2)
+- `tools/generar_satella.py` reescrito: bruja con capucha (ribetes violeta), cabello plateado-lavanda con flequillo y dos mechones largos, ojos violeta, broches dorados en el cuello, tunica larga acampanada, mangas de campana con manos palidas, capa trasera. ~2,2 bloques (hitbox 0,9×2,4). Sin mascara, rombos, tentaculos ni manos de sombra. ADAPTACION de diseño (no canon oficial).
+- **Causa probable de que no se viera la textura base:** `satella_glow.png` era opaca en todo el modelo y la capa `eyes` la dibujaba encima. Ahora el brillo usa alfa (solo ribetes/ojos). No verificado en el juego.
+- `SatellaModel.setupAnim`: balanceo de cabello/capa/mangas. Latido y particulas se mantienen. Compilacion: pendiente de CI.
