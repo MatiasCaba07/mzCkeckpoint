@@ -135,5 +135,17 @@
   "message.mzcheckpoint.sword_not_saint": "The Dragon Sword only answers the Sword Saint",
   "message.mzcheckpoint.sword_unworthy": "The sword refuses: no worthy opponent",
   "message.mzcheckpoint.sword_can_draw": "The Dragon Sword acknowledges your opponent",
-  "message.mzcheckpoint.sword_resheath": "The Dragon Sword returns to its sheath"
+  "message.mzcheckpoint.sword_resheath": "The Dragon Sword returns to its sheath",
+  "item.mzcheckpoint.sages_box": "Sage's Box",
+  "item.mzcheckpoint.sages_box.filled": "Sage's Box (%s)",
+  "sin.mzcheckpoint.sloth": "Sloth",
+  "entity.mzcheckpoint.witch_factor": "Witch Factor",
+  "message.mzcheckpoint.sin_granted": "The Witch Factor of %s now lives in you.",
+  "message.mzcheckpoint.box_trapped": "Witch Factor trapped",
+  "message.mzcheckpoint.box_refused": "Your body cannot host another Witch Factor",
+  "power.mzcheckpoint.ability.sloth.hand": "Unseen Hands",
+  "power.mzcheckpoint.ability.sloth.strike": "Quick Strike",
+  "power.mzcheckpoint.ability.sloth.grasp": "Quick Grasp",
+  "death.attack.mzcheckpoint.sloth": "%1$s was torn apart by unseen hands",
+  "death.attack.mzcheckpoint.sloth.player": "%1$s was torn apart by %2$s's unseen hands"
 }

@@ -135,5 +135,17 @@
   "message.mzcheckpoint.sword_not_saint": "La Espada del Dragón solo responde al Santo de la Espada",
   "message.mzcheckpoint.sword_unworthy": "La espada se niega a salir: no hay un rival digno",
   "message.mzcheckpoint.sword_can_draw": "La Espada del Dragón reconoce a tu rival",
-  "message.mzcheckpoint.sword_resheath": "La Espada del Dragón vuelve a su vaina"
+  "message.mzcheckpoint.sword_resheath": "La Espada del Dragón vuelve a su vaina",
+  "item.mzcheckpoint.sages_box": "Caja del Sabio",
+  "item.mzcheckpoint.sages_box.filled": "Caja del Sabio (%s)",
+  "sin.mzcheckpoint.sloth": "Pereza",
+  "entity.mzcheckpoint.witch_factor": "Factor de Bruja",
+  "message.mzcheckpoint.sin_granted": "El Factor de Bruja de la %s ahora vive en ti.",
+  "message.mzcheckpoint.box_trapped": "Factor de Bruja atrapado",
+  "message.mzcheckpoint.box_refused": "Tu cuerpo no puede alojar otro Factor de Bruja",
+  "power.mzcheckpoint.ability.sloth.hand": "Manos invisibles",
+  "power.mzcheckpoint.ability.sloth.strike": "Golpe rápido",
+  "power.mzcheckpoint.ability.sloth.grasp": "Agarre rápido",
+  "death.attack.mzcheckpoint.sloth": "%1$s fue destrozado por manos que no podía ver",
+  "death.attack.mzcheckpoint.sloth.player": "%1$s fue destrozado por las manos invisibles de %2$s"
 }

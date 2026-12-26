@@ -6,14 +6,14 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.phys.Vec3;
 
 /** Straight boxes between two points, for whip links, chain links and the morningstar head. */
-final class Boxes {
+public final class Boxes {
     private Boxes() {}
 
     /**
      * Box from {@code a} to {@code b} (camera relative) with half widths {@code w} (sideways) and {@code h} (the other way).
      * {@code u} picks the left (0) or right (0.5) half of the texture.
      */
-    static void draw(VertexConsumer out, PoseStack.Pose pose, Vec3 a, Vec3 b, float w, float h, int light, float u) {
+    public static void draw(VertexConsumer out, PoseStack.Pose pose, Vec3 a, Vec3 b, float w, float h, int light, float u) {
         Vec3 dir = b.subtract(a);
         if (dir.lengthSqr() < 1e-6) return;
         dir = dir.normalize();

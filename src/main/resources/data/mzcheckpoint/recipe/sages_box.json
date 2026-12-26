@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "BEB",
+    "BBB"
+  ],
+  "key": {
+    "B": "minecraft:bone",
+    "E": "minecraft:ender_chest"
+  },
+  "result": {
+    "count": 1,
+    "id": "mzcheckpoint:sages_box"
+  }
+}
