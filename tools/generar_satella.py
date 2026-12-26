@@ -48,19 +48,19 @@ def dark(rect, base):
 mask = json.load(open("tools/satella_mask.json"))      # 13 filas x 15 columnas, RGB medidos de la captura
 M = np.array(mask, float)
 lum = M.mean(-1)
-M = np.where((lum > 75)[..., None], np.clip(M * 1.55, 0, 255), np.array([28, 24, 38.]) + (M - M.min()) * 0.0)   # claros: se aclaran (la captura esta en sombra); oscuros: negro violaceo
+M = np.where((lum > 75)[..., None], np.clip(M * np.array([1.12, 0.95, 1.3]), 0, 255), np.array([28, 24, 38.]) + (M - M.min()) * 0.0)   # claros: se aclaran (la captura esta en sombra); oscuros: negro violaceo
 
 for i, (name, parent, mat, _, _, _) in enumerate(P):
     for f, r in faces(i).items():
         _, _, w, h = r
         g = None
         if mat == "head":
-            c = dark(r, (31, 35, 54))
+            c = dark(r, (30, 28, 56)); g = np.zeros((h, w, 3)) + np.array([22, 8, 44.])
             if f == "front":                                        # mascara en la parte baja de la cabeza (filas 10..22), centrada
                 c[10:23, 0:15] = M
-                g = np.zeros((h, w, 3))
+                g[10:23, 0:15] = np.array([24, 10, 50.])
         elif mat == "body":
-            c = dark(r, (28, 28, 43))
+            c = dark(r, (27, 24, 46)); g = np.zeros((h, w, 3)) + np.array([22, 8, 44.])
         elif mat == "gem":
             yy, xx = np.mgrid[0:h, 0:w]
             edge = np.minimum.reduce([yy, h - 1 - yy, xx, w - 1 - xx]) < 1
@@ -71,6 +71,11 @@ for i, (name, parent, mat, _, _, _) in enumerate(P):
 D = "src/main/resources/assets/mzcheckpoint/textures/entity/"
 Image.fromarray(tex, "RGBA").save(D + "satella.png")
 Image.fromarray(glow, "RGBA").save(D + "satella_glow.png")
+aura = np.zeros((H, W, 4), np.uint8); aura[..., 3] = 255          # aura: violeta con variacion suave en todas las partes (se pinta aditiva, mas grande que el cuerpo)
+yy, xx = np.mgrid[0:H, 0:W]
+vv = 0.75 + 0.25 * np.sin(yy * 0.35 + np.sin(xx * 0.3) * 2.0)
+aura[..., 0] = (150 * vv).astype(np.uint8); aura[..., 1] = (60 * vv).astype(np.uint8); aura[..., 2] = (255 * vv).astype(np.uint8)
+Image.fromarray(aura, "RGBA").save(D + "satella_aura.png")
 def f(v): return ("%.2fF" % v)
 lines = ["package com.mzcheckpoint.client.witch;", "",
          "/** GENERADO por tools/generar_satella.py (no editar a mano): cubos y UV de la aparicion de Satella (M2). Unidades x%d (el render escala 1/%d). */" % (K, K),
