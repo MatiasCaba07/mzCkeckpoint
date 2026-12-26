@@ -63,11 +63,14 @@ public final class PriestellaBuild {
     /** Islas boscosas del lago: x, z, radio. */
     static final int[][] ISLANDS = {{-40, 880, 15}, {36, 925, 19}, {-32, 962, 13}};
 
+    /** Huella de la Compañia Muse (aqui y no en PriestellaInteriors para que las dos clases puedan cargarse en cualquier orden). */
+    static final Lot MUSE_LOT = new Lot(-56, -18, radialBridge(Zone.ANILLO_3) + 8, radialBridge(Zone.ANILLO_3) + 38);
+
     private static final Set<Parcel> CLEARED = cleared();
 
     private static Set<Parcel> cleared() {
         Set<Parcel> out = new HashSet<>();
-        for (Lot lot : new Lot[] {PALACE, PALACE_SQUARE, CASTLE, PriestellaInteriors.MUSE})
+        for (Lot lot : new Lot[] {PALACE, PALACE_SQUARE, CASTLE, MUSE_LOT})
             for (int x = lot.x0 - 2; x <= lot.x1 + 2; x++)
                 for (int z = lot.z0 - 2; z <= lot.z1 + 2; z++) {
                     Parcel p = parcelAt(x, z);

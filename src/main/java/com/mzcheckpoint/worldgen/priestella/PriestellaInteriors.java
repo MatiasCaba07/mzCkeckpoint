@@ -20,16 +20,11 @@ public final class PriestellaInteriors {
     /** Puerta: dos bastiones con escalera y la torre sobre el arco. */
     public static final Lot GATE = new Lot(-23, 22, 796, 815);
     /** Compañia Muse, en el tercer anillo, del lado del 2.º distrito. */
-    public static final Lot MUSE = muse();
+    public static final Lot MUSE = PriestellaBuild.MUSE_LOT;
     /** Alturas del bloque de suelo de cada planta. */
     public static final int[] TOWER_FLOORS = {88, 96, 104, 112};
     public static final int[] MUSE_FLOORS = {61, 67, 73, 79};
     public static final int MUSE_ROOF = 85;
-
-    private static Lot muse() {
-        int z = PriestellaBuild.radialBridge(Zone.ANILLO_3) + 8;
-        return new Lot(-56, -18, z, z + 30);
-    }
 
     private record Cell(Material material, Facing facing) {}
 
