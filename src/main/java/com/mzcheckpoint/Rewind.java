@@ -62,7 +62,19 @@ public final class Rewind {
         ItemStack stack;
     }
 
+    /** State of other systems that has to come back with the player. See {@link PlayerStateRegistry}. */
+    public static final PlayerStateRegistry<net.minecraft.server.level.ServerPlayer> PLAYER_STATE = new PlayerStateRegistry<>();
+
+    static void capturePlayer(WorldSnap s, net.minecraft.server.level.ServerPlayer p) {
+        s.player = PLAYER_STATE.capture(p, (id, t) -> warn("estado del jugador: " + id, t));
+    }
+
+    static void restorePlayer(WorldSnap s, net.minecraft.server.level.ServerPlayer p) {
+        PLAYER_STATE.restore(p, s.player, (id, t) -> warn("estado del jugador: " + id, t));
+    }
+
     static final class WorldSnap {
+        Map<String, Object> player = Map.of();   // snapshots from PLAYER_STATE
         ResourceKey<Level> dim;
         double cx, cy, cz;
         BlockJournal.Seg seg;

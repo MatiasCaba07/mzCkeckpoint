@@ -96,5 +96,11 @@
   "block.mzcheckpoint.whale_valve_open": "Exhausted Whale Valve",
   "block.mzcheckpoint.whale_valve_broken": "Broken Whale Valve",
   "block.mzcheckpoint.whale_core": "Whale Core",
-  "block.mzcheckpoint.whale_core_open": "Beating Whale Core"
+  "block.mzcheckpoint.whale_core_open": "Beating Whale Core",
+  "key.category.mzcheckpoint.powers": "Powers (ZeroCheckpoint)",
+  "key.mzcheckpoint.power_1": "Use ability 1",
+  "key.mzcheckpoint.power_2": "Use ability 2",
+  "key.mzcheckpoint.power_3": "Use ability 3",
+  "power.mzcheckpoint.resource.mana": "Mana",
+  "power.mzcheckpoint.resource.od": "Od"
 }

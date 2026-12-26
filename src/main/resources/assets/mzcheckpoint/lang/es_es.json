@@ -96,5 +96,11 @@
   "block.mzcheckpoint.whale_valve_open": "Valvula agotada",
   "block.mzcheckpoint.whale_valve_broken": "Valvula rota",
   "block.mzcheckpoint.whale_core": "Nucleo de Ballena",
-  "block.mzcheckpoint.whale_core_open": "Nucleo latiendo"
+  "block.mzcheckpoint.whale_core_open": "Nucleo latiendo",
+  "key.category.mzcheckpoint.powers": "Poderes (ZeroCheckpoint)",
+  "key.mzcheckpoint.power_1": "Usar habilidad 1",
+  "key.mzcheckpoint.power_2": "Usar habilidad 2",
+  "key.mzcheckpoint.power_3": "Usar habilidad 3",
+  "power.mzcheckpoint.resource.mana": "Maná",
+  "power.mzcheckpoint.resource.od": "Od"
 }

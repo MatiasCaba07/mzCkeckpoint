@@ -1,3 +1,11 @@
+## Port de hahueuh, bloque 1: persistencia y base de habilidades (26-dic-2026)
+Rama `feature/hahueuh` desde `feature/worldgen-regiones` (c8ac60a); respaldo en `backup/pre-hahueuh-c8ac60a`. Este bloque no contiene código ni recursos de hahueuh.
+- Nuevo: `PlayerStateRegistry`, `power/{PowerState,AbilityBook,PowerPackets,PowerService}`, `client/power/PowerClient` (teclas R/G/V, barras y ranuras), comando de administrador `/zeropower`, prueba `PowerSim`.
+- Enganche en Return by Death: `Rewind.PLAYER_STATE` con `capturePlayer`/`restorePlayer`; dos líneas nuevas en `ZeroCheckpoint`. La restauración existente no cambia.
+- Al morir vuelven maná, Od y enfriamientos; las habilidades obtenidas, las ranuras y los máximos no retroceden.
+- Todavía no hay habilidades registradas: las teclas no hacen nada.
+- Sin probar en el juego.
+
 ## Rediseño de las cinemáticas del Jardín (12-dic-2026)
 Entrada "El pecho se hunde" y salida "El precio saldado", desde cero (propuestas aprobadas por el usuario). Detalle en CINEMATICA.md.
 - Nuevo: `cinematic/{GardenEntryTimeline,GardenExitTimeline,ViewMath}`, `client/cinematic/GardenFx`, sonidos `cine.breath/chord/tone`.
