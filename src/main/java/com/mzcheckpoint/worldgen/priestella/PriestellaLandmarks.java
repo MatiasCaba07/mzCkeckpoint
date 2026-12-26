@@ -340,19 +340,36 @@ public final class PriestellaLandmarks {
         int deck = PriestellaBuild.DOCK, x0 = l.x0(), x1 = l.x1(), z0 = l.z0(), z1 = l.z1();
         c.fill(x0, x1, PriestellaTerrain.LAKE_BED + 1, deck, z0, z1, Material.MUELLE);
         c.fill(x0, x1, deck, deck, z0, z1, Material.MADERA);
-        for (int x = x0 + 1; x <= x1 - 1; x += 7)
-            for (int z : new int[] {z0 + 1, z1 - 1}) c.fill(x, x, deck + 1, deck + 7, z, z, Material.MADERA_OSCURA);
-        c.fill(x0, x1, deck + 8, deck + 8, z0, z1, Material.TEJA_ROJA);
-        c.fill(x0 + 2, x1 - 2, deck + 9, deck + 9, z0 + 4, z1 - 4, Material.TEJA_ROJA);
-        for (int z : new int[] {z0 + 8, z0 + 18}) {
-            c.fill(x0 + 5, x1 - 6, deck + 1, deck + 1, z, z, Material.MADERA_OSCURA);   // quilla
-            for (int x = x0 + 6; x <= x1 - 7; x += 2) {
-                c.fill(x, x, deck + 1, deck + 2, z - 2, z - 2, Material.MADERA_CLARA);
-                c.fill(x, x, deck + 1, deck + 2, z + 2, z + 2, Material.MADERA_CLARA);
-                c.fill(x, x, deck + 1, deck + 1, z - 1, z + 1, Material.MADERA_CLARA);
+        // tres gradas con barcos en distinto grado de avance y mastiles
+        for (int i = 0; i < 3; i++) {
+            int z = z0 + 12 + i * 20, from = x0 + 24, to = x1 - 5;
+            c.fill(from, to, deck + 1, deck + 1, z, z, Material.MADERA_OSCURA);
+            for (int x = from + 1; x <= to - 1; x++) {
+                int half = x < from + 5 || x > to - 5 ? 2 : 4;
+                if (i == 0 && x % 3 != 0) continue;   // el primero, solo cuadernas
+                c.fill(x, x, deck + 1, deck + 2 + i, z - half, z - half, Material.MADERA_CLARA);
+                c.fill(x, x, deck + 1, deck + 2 + i, z + half, z + half, Material.MADERA_CLARA);
+                c.fill(x, x, deck + 1, deck + 1, z - half + 1, z + half - 1, Material.MADERA_CLARA);
+            }
+            if (i == 2) for (int x = from + 9; x < to - 6; x += 12) {
+                c.fill(x, x, deck + 2, deck + 16, z, z, Material.TRONCO);
+                c.fill(x, x, deck + 8, deck + 14, z - 3, z + 3, Material.LANA);
+                c.put(x, deck + 17, z, Material.TOLDO_ROJO);
             }
         }
-        c.fill(x0 + 1, x0 + 3, deck + 1, deck + 3, z0 + 3, z0 + 5, Material.TRONCO);
+        // dos galpones, gruas y pilas de troncos en el lado de la ciudad
+        for (int z = z0 + 3; z <= z1 - 24; z += 40) {
+            for (int x : new int[] {x0 + 2, x0 + 8, x0 + 15})
+                for (int dz : new int[] {0, 9, 18}) c.fill(x, x, deck + 1, deck + 6, z + dz, z + dz, Material.MADERA_OSCURA);
+            for (int k = 0; k < 5; k++)
+                c.fill(x0 + 1 + k * 2, x0 + 16 - k * 2, deck + 7 + k, deck + 7 + k, z, z + 18, k % 2 == 0 ? Material.TEJA_ROJA : Material.TEJA_OSCURA);
+        }
+        for (int z = z0 + 26; z <= z1 - 10; z += 20) {
+            c.fill(x0 + 20, x0 + 20, deck + 1, deck + 12, z, z, Material.TRONCO);
+            c.fill(x0 + 20, x0 + 30, deck + 12, deck + 12, z, z, Material.MADERA_OSCURA);
+            c.fill(x0 + 30, x0 + 30, deck + 8, deck + 11, z, z, Material.POSTE);
+            c.fill(x0 + 3, x0 + 14, deck + 1, deck + 2, z - 2, z - 1, Material.TRONCO);
+        }
         for (int x = x0 + 3; x <= x1; x += 7)
             for (int z = z0 + 3; z <= z1; z += 7) c.put(x, deck, z, Material.LUZ);
         return c;

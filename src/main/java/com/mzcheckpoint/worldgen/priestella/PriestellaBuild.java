@@ -84,7 +84,7 @@ public final class PriestellaBuild {
     static final Lot CITY_HALL = new Lot(-16, 15, -16, 15), CHURCH = new Lot(-70, -38, -250, -206), INN = new Lot(700, 744, 20, 68);
     /** Torres del Tiempo, una por distrito, en el primer anillo; la primera es la de la plaza principal. */
     static final Lot[] TIME_TOWERS = {new Lot(47, 61, 191, 205), new Lot(-61, -47, 191, 205), new Lot(-95, -81, -212, -198), new Lot(47, 61, -205, -191)};
-    static final Lot SHIPYARD = new Lot(716, 740, -440, -412);
+    static final Lot SHIPYARD = new Lot(716, 784, -496, -412);
     static final Lot[] PLAZA_PALACES = {new Lot(20, 46, 228, 244), new Lot(50, 76, 228, 244), new Lot(77, 89, 196, 208)};
 
     /** Plaza principal (1.er distrito) y plaza de la iglesia (3.er distrito), contra el primer canal. */
@@ -206,7 +206,10 @@ public final class PriestellaBuild {
             }
             case ANILLO_1, ANILLO_2, ANILLO_3, ANILLO_4 -> land(x, z, u, v, zone, r, out);
             // sube 4 bloques, del suelo interior al exterior
-            case CANAL_1, CANAL_2, CANAL_3, CANAL_4 -> canalBridge(u, r, zone.r0, zone.r1, zone.water + 3, 4, 0, out);
+            case CANAL_1, CANAL_2, CANAL_3, CANAL_4 -> {
+                canalBridge(u, r, zone.r0, zone.r1, zone.water + 3, 4, 0, out);
+                if (out.isEmpty()) PriestellaVariety.gondola(u, r, angle(x, z), zone, out);
+            }
             case MUELLES, LAGO -> lake(x, z, u, v, r, out);
             default -> {}
         }
@@ -255,9 +258,9 @@ public final class PriestellaBuild {
         if (PALACE_SQUARE.has(x, z)) { out.add(new Span(floor, floor, Material.CAMINO)); return; }
         if (CASTLE.has(x, z)) { castle(x, z, floor, out); return; }
         Parcel p = parcelAt(x, z);
-        if (p == null || CLEARED.contains(p)) return;
-        // las parcelas reservadas llevan casas provisionales; una de cada cuatro queda como plazoleta
-        if (p.reserved() && pick(p, 5, 4) == 0) square(x, z, p, floor, out);
+        if (p == null) { PriestellaVariety.street(x, z, zone, r, angle(x, z), out); return; }
+        if (CLEARED.contains(p)) return;
+        if (p.reserved()) PriestellaVariety.parcel(x, z, p, floor, r, angle(x, z), out);
         else house(x, z, p, floor, r, out);
     }
 
@@ -302,23 +305,6 @@ public final class PriestellaBuild {
             out.add(new Span(floor + 1, floor + 4, Material.POSTE_VERDE));
             out.add(new Span(floor + 5, floor + 5, Material.FAROL));
         }
-    }
-
-    /** Plazoleta: en los distritos comerciales (1.º y 2.º) un puesto de mercado; en los residenciales, cesped con un arbol. */
-    private static void square(int x, int z, Parcel p, int floor, List<Span> out) {
-        double r = (p.r0() + p.r1()) / 2, a = (p.a0() + p.a1()) / 2;
-        int dx = x - (int) Math.floor(r * Math.cos(a)), dz = z - (int) Math.floor(r * Math.sin(a));
-        if (p.district() > 2) {
-            out.add(new Span(floor, floor, Material.CESPED));
-            tree(dx, dz, floor, out);
-            return;
-        }
-        if (Math.abs(dx) > 2 || Math.abs(dz) > 2) return;
-        if (Math.abs(dx) == 2 && Math.abs(dz) == 2) out.add(new Span(floor + 1, floor + 3, Material.POSTE));
-        else if (dz == 1 && Math.abs(dx) < 2) out.add(new Span(floor + 1, floor + 1, Material.MADERA));   // mostrador
-        else if (dz == -1 && dx == -1) out.add(new Span(floor + 1, floor + 2, Material.MADERA_OSCURA));   // cajones
-        else if (dz == -1 && dx == 1) out.add(new Span(floor + 1, floor + 1, Material.MADERA_OSCURA));
-        out.add(new Span(floor + 4, floor + 4, Math.floorMod(dx, 2) == 0 ? (p.district() == 1 ? Material.TOLDO_ROJO : Material.TOLDO_AZUL) : Material.LANA));
     }
 
     /** Copa redonda; dx, dz: distancia al tronco. */
