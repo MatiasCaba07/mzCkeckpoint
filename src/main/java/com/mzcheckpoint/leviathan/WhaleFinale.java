@@ -615,6 +615,7 @@ public final class WhaleFinale implements ModInitializer {
         }
         if (age % 20 == 0) for (ServerPlayer q : nearTree(sl)) if (q.onGround()) q.removeEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING);
         if (age % 20 == 0) { giveWedges(sl); if (age % 200 == 0 && age > 0) msgAll(sl, "Cuña de Resonancia: haz clic derecho en las luces de las raíces (" + st.rootsDone() + "/" + FinaleState.ROOTS + ")."); }
+        if (age % 10 == 0) refreshWedgeLook(sl);
         runPlaceFx(sl);
     }
 
@@ -881,6 +882,18 @@ public final class WhaleFinale implements ModInitializer {
     }
     static boolean isWedge(ItemStack s) { if (s == null || s.isEmpty()) return false; CustomData cd = s.get(DataComponents.CUSTOM_DATA); return cd != null && cd.copyTag().getBooleanOr("mz_wedge", false); }
     private static boolean has(ServerPlayer p) { for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (isWedge(p.getInventory().getItem(i))) return true; return false; }
+    /** The wedge "wakes up" (lit runes, glint) when its holder is within 10 blocks of a root that still needs it, and goes back to normal otherwise. */
+    private static void refreshWedgeLook(ServerLevel sl) {
+        BlockPos[] rp = rootPoints(sl);
+        for (ServerPlayer p : sl.players()) {
+            boolean near = false; for (int i = 0; i < rp.length && !near; i++) near = !st.rootDone(i) && p.distanceToSqr(rp[i].getX() + 0.5, rp[i].getY() + 0.5, rp[i].getZ() + 0.5) < 100.0;
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+                ItemStack it = p.getInventory().getItem(i); if (!isWedge(it)) continue;
+                it.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath("mzcheckpoint", near ? "whale_wedge_active" : "whale_wedge"));
+                it.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, near);
+            }
+        }
+    }
     private static void giveWedges(ServerLevel sl) {
         if (!st.wedgeUsable()) return;
         for (ServerPlayer p : members(sl, whale(sl))) if (!has(p)) { ItemStack w = wedge(); if (!p.getInventory().add(w)) p.drop(w, false); p.displayClientMessage(Component.literal("Recibiste la Cuña de Resonancia de Flugel."), true); }
