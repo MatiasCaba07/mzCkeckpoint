@@ -17,7 +17,7 @@ public final class WitchEntities {
     public static void init() {
         ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("mzcheckpoint", "shadow_figure"));
         SHADOW_FIGURE = Registry.register(BuiltInRegistries.ENTITY_TYPE, key,
-            EntityType.Builder.of(ShadowFigure::new, MobCategory.MISC).sized(0.6F, 2.2F).clientTrackingRange(10).updateInterval(1).noSave().noSummon().build(key));
+            EntityType.Builder.of(ShadowFigure::new, MobCategory.MISC).sized(0.7F, 2.8F).clientTrackingRange(10).updateInterval(1).noSave().noSummon().build(key));
         FabricDefaultAttributeRegistry.register(SHADOW_FIGURE, ShadowFigure.attributes());
     }
 }

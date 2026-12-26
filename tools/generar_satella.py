@@ -20,29 +20,29 @@ def part(name, parent, mat, size, box, piv): P.append((name, parent, mat, size, 
 part("head", "", "head", (8, 8, 8), (-4, -8, -4), (0, 2, 0))
 part("hood", "head", "hood", (10, 9, 10), (-5, -9, -5), (0, 0, 0))
 part("hair_b1", "head", "hair", (9, 8, 2), (-4.5, 0, 0), (0, -3.0, 5.2))
-part("hair_b2", "hair_b1", "hair", (8.5, 7, 1.5), (-4.25, 0, 0), (0, 8, 0.1))
-part("hair_b3", "hair_b2", "hair", (7.5, 6, 1.5), (-3.75, 0, 0), (0, 7, 0.1))
-part("hair_b4", "hair_b3", "hair_tip", (5.5, 5, 1.5), (-2.75, 0, 0), (0, 6, 0.1))
-part("hair_lock_r", "head", "lock", (2, 15, 1.5), (-1, 0, -0.75), (-4.3, -3.5, -2.6))
-part("hair_lock_l", "head", "lock", (2, 15, 1.5), (-1, 0, -0.75), (4.3, -3.5, -2.6))
-part("body", "", "body", (6, 11, 4), (-3, 0, -2), (0, 2, 0))
+part("hair_b2", "hair_b1", "hair", (8.5, 8, 1.5), (-4.25, 0, 0), (0, 8, 0.1))
+part("hair_b3", "hair_b2", "hair", (7.5, 7, 1.5), (-3.75, 0, 0), (0, 8, 0.1))
+part("hair_b4", "hair_b3", "hair_tip", (5.5, 6, 1.5), (-2.75, 0, 0), (0, 7, 0.1))
+part("hair_lock_r", "head", "lock", (2, 18, 1.5), (-1, 0, -0.75), (-4.3, -3.5, -2.6))
+part("hair_lock_l", "head", "lock", (2, 18, 1.5), (-1, 0, -0.75), (4.3, -3.5, -2.6))
+part("body", "", "body", (6, 14, 4), (-3, 0, -2), (0, 2, 0))
 part("shawl", "", "trim", (6.5, 1, 4.5), (-3.25, 3.2, -2.25), (0, 2, 0))
-part("skirt_1", "", "skirt", (7, 3, 5), (-3.5, 0, -2.5), (0, 12.5, 0))
+part("skirt_1", "", "skirt", (7, 3, 5), (-3.5, 0, -2.5), (0, 15.5, 0))
 part("skirt_2", "skirt_1", "skirt", (9.5, 3, 7.5), (-4.75, 0, -3.75), (0, 3, 0))
 part("skirt_3", "skirt_2", "ruffle", (12, 2.5, 10), (-6, 0, -5), (0, 3, 0))
 for i in range(8):
     a = i * math.pi / 4
     part(f"wisp_{i}", "skirt_3", "wisp", (2, 4.5, 0.5), (-1, 0, -0.25), (math.cos(a) * 5.6, 2.0, math.sin(a) * 4.6))
-part("leg_r", "", "leg", (2.5, 10.5, 2.5), (-1.25, 0, -1.25), (-1.7, 13.5, 0))
-part("leg_l", "", "leg", (2.5, 10.5, 2.5), (-1.25, 0, -1.25), (1.7, 13.5, 0))
-part("arm_r", "", "arm", (2, 13, 2), (-1, -1, -1), (-4.2, 3, 0))
-part("arm_l", "", "arm", (2, 13, 2), (-1, -1, -1), (4.2, 3, 0))
-part("sleeve_r", "arm_r", "sleeve", (3.5, 3, 3.5), (-1.75, 2.5, -1.75), (0, 0, 0))
-part("sleeve_l", "arm_l", "sleeve", (3.5, 3, 3.5), (-1.75, 2.5, -1.75), (0, 0, 0))
-part("cuff_r", "arm_r", "bell", (6.5, 10, 6.5), (-3.25, 5.5, -3.25), (0, 0, 0))
-part("cuff_l", "arm_l", "bell", (6.5, 10, 6.5), (-3.25, 5.5, -3.25), (0, 0, 0))
-part("gem_r", "", "rose", (4, 4, 2), (-2, -2, -1), (-4.6, 13, -2.9))
-part("gem_l", "", "rose", (4, 4, 2), (-2, -2, -1), (4.6, 13, -2.9))
+part("leg_r", "", "leg", (2.5, 14, 2.5), (-1.25, 0, -1.25), (-1.7, 16.5, 0))
+part("leg_l", "", "leg", (2.5, 14, 2.5), (-1.25, 0, -1.25), (1.7, 16.5, 0))
+part("arm_r", "", "arm", (2, 17, 2), (-1, -1, -1), (-4.2, 3, 0))
+part("arm_l", "", "arm", (2, 17, 2), (-1, -1, -1), (4.2, 3, 0))
+part("sleeve_r", "arm_r", "sleeve", (3.5, 3, 3.5), (-1.75, 3, -1.75), (0, 0, 0))
+part("sleeve_l", "arm_l", "sleeve", (3.5, 3, 3.5), (-1.75, 3, -1.75), (0, 0, 0))
+part("cuff_r", "arm_r", "bell", (6.5, 12, 6.5), (-3.25, 7, -3.25), (0, 0, 0))
+part("cuff_l", "arm_l", "bell", (6.5, 12, 6.5), (-3.25, 7, -3.25), (0, 0, 0))
+part("gem_r", "", "rose", (4, 4, 2), (-2, -2, -1), (-4.6, 17, -2.9))
+part("gem_l", "", "rose", (4, 4, 2), (-2, -2, -1), (4.6, 17, -2.9))
 
 def S(v): r = v * K; assert abs(r - round(r)) < 1e-6, v; return int(round(r))
 dims = [(S(w), S(h), S(d)) for (_, _, _, (w, h, d), _, _) in P]
@@ -108,20 +108,25 @@ for i, (name, parent, mat, _, _, _) in enumerate(P):
         if mat == "head":
             if f == "front":
                 c = hair_rgb(r); g = hair_glow(r)
-                win = (yy >= 4) & (xx >= 3) & (xx <= 12)
-                c = np.where(win[..., None], skin_rgb(r, 0.06), c); g = np.where(win[..., None], 0, g)
-                # flequillo recto sobre la frente, con una pequeña abertura al centro
-                for col in range(3, 13):
-                    n = 4 + (1 if col in (7, 8) else 0) + (1 if col % 3 == 0 else 0)
-                    c[4:n, col] = hair_rgb((0, 0, 1, n - 4))[:, 0]; g[4:n, col] = (14, 14, 26)
-                # ojos grandes violeta: pestaña oscura arriba, iris con degradado, brillo blanco
-                for ex in (4, 9):
-                    c[7, ex:ex + 3] = (52, 34, 84)
-                    c[8, ex:ex + 3] = (150, 110, 230); c[9, ex:ex + 3] = (96, 66, 190)
-                    c[8, ex] = (252, 246, 255)
-                    g[8, ex:ex + 3] = (120, 80, 200); g[9, ex:ex + 3] = (90, 56, 160); g[8, ex] = 0
-                c[10, 3:5] = (246, 188, 200); c[10, 11:13] = (246, 188, 200)
-                c[10, 7:9] = (226, 202, 214); c[12, 7:9] = (214, 136, 152)
+                # rostro estilizado: ovalo palido con menton fino, flequillo recto en cortinas, ojos grandes violeta con brillo, cejas finas, boca pequeña
+                jaw = np.where(yy >= 12, 3 + (yy - 12), 3)
+                win = (yy >= 3) & (xx >= jaw) & (xx <= 15 - jaw)
+                c = np.where(win[..., None], skin_rgb(r, 0.05), c); g = np.where(win[..., None], 0, g)
+                for col in range(3, 13):                          # flequillo: 3 filas, con una abertura de 2 columnas al centro que se abre hacia abajo
+                    n = 6 if col in (3, 4, 11, 12) else (5 if col in (5, 10) else (4 if col in (6, 9) else 3))
+                    c[3:n, col] = hair_rgb((0, 0, 1, n - 3))[:, 0]; g[3:n, col] = (14, 14, 26)
+                for ex in (3, 9):                                  # ojos 4 de ancho x 5 de alto
+                    c[6, ex:ex + 4] = (56, 36, 92)                 # pestañas
+                    c[6, ex] = c[6, ex + 3] = (40, 26, 70)
+                    for row, col_ in ((7, (190, 150, 250)), (8, (150, 110, 232)), (9, (104, 70, 200)), (10, (84, 54, 170))):
+                        c[row, ex + 1:ex + 3] = col_; g[row, ex + 1:ex + 3] = tuple(int(v * 0.55) for v in col_)
+                    c[7:10, ex] = (222, 208, 240); c[7:10, ex + 3] = (222, 208, 240)       # esclera
+                    c[7, ex + 1] = (255, 255, 255)                                         # brillo
+                    c[10, ex:ex + 4] = (214, 190, 216)                                     # parpado inferior
+                c[5, 4:6] = (170, 160, 190); c[5, 10:12] = (170, 160, 190)                # cejas (bajo el flequillo, se ven poco)
+                c[11, 3:5] = (246, 190, 204); c[11, 11:13] = (246, 190, 204)             # mejillas
+                c[11, 7:9] = (224, 200, 212)                                              # nariz
+                c[13, 7:9] = (216, 130, 150)                                              # boca
             elif f in ("left", "right"):
                 c = hair_rgb(r); g = hair_glow(r)
                 sk = ((xx >= w - 5) if f == "right" else (xx < 5)) & (yy >= 6)
@@ -134,7 +139,7 @@ for i, (name, parent, mat, _, _, _) in enumerate(P):
             c, g = dress_rgb(r)
             inner = np.array([14, 22, 62.])                       # interior azul oscuro
             if f == "front":
-                a = np.full((h, w), 255.); a[5:, 4:16] = 0       # ventana del rostro
+                a = np.full((h, w), 255.); a[3:, 4:16] = 0       # ventana del rostro
             elif f == "bottom":
                 a = np.zeros((h, w)); c = blank(r, inner)
             elif f in ("left", "right"):
@@ -218,7 +223,7 @@ lines = ["package com.mzcheckpoint.client.witch;", "",
          "/** GENERADO por tools/generar_satella.py (no editar a mano): cubos y UV de la aparicion de Satella (M2). Unidades x%d (el render escala 1/%d). */" % (K, K),
          "final class SatellaLayout {", "    private SatellaLayout() {}",
          "    record Part(String name, String parent, int u, int v, float x, float y, float z, float w, float h, float d, float px, float py, float pz) {}",
-         f"    static final int TEX = {W};", f"    static final int K = {K};", "    static final Part[] PARTS = {"]
+         f"    static final int TEX = {W};", f"    static final int K = {K};", f"    static final float FEET_Y = {max((py+ (h if n.startswith('leg') else 0))*K for (n,_,_,(w,h,d),_,(px,py,pz)) in P if n.startswith('leg')):.1f}F;", "    static final Part[] PARTS = {"]
 for i, (n, par, mat, (w, h, d), (bx, by, bz), (px, py, pz)) in enumerate(P):
     u, v, _, _ = pos[i]
     lines.append(f'        new Part("{n}", "{par}", {u}, {v}, {f(bx*K)}, {f(by*K)}, {f(bz*K)}, {f(w*K)}, {f(h*K)}, {f(d*K)}, {f(px*K)}, {f(py*K)}, {f(pz*K)}),')

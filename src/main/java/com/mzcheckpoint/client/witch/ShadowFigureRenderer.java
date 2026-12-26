@@ -28,12 +28,18 @@ final class ShadowFigureRenderer extends LivingEntityRenderer<ShadowFigure, Shad
         addLayer(new Glow(this));
     }
 
-    /** The model is built at K texels per unit (denser texture); shrink it, and compensate the renderer's later translate(0,-1.501) which happens in the scaled space. */
+    /** Extra height factor: Satella is tall (about 2.4 blocks at 1.25). */
+    static final float SIZE = 1.25F;
+
+    /**
+     * The model is built at K texels per unit (denser texture) and is shrunk by SIZE/K. LivingEntityRenderer then translates (0,-1.501,0) in the scaled space,
+     * so the extra translate makes the model's feet land on the ground: origin height = FEET_Y/16 units of the scaled space.
+     */
     @Override
     protected void scale(State s, com.mojang.blaze3d.vertex.PoseStack ps) {
-        float inv = 1F / SatellaLayout.K;
-        ps.scale(inv, inv, inv);
-        ps.translate(0.0F, -1.501F * (SatellaLayout.K - 1), 0.0F);
+        float sc = SIZE / SatellaLayout.K;
+        ps.scale(sc, sc, sc);
+        ps.translate(0.0F, -(SatellaLayout.FEET_Y / 16F - 1.501F), 0.0F);
     }
 
     @Override public State createRenderState() { return new State(); }
