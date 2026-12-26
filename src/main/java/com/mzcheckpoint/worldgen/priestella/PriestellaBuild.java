@@ -21,7 +21,8 @@ public final class PriestellaBuild {
         MURO_BLANCO, MURO_CREMA, MURO_AMARILLO, MURO_ROSA, MURO_OCRE, MURO_CALIZA,
         TEJA_NARANJA, TEJA_ROJA, TEJA_GRANATE, TEJA_VIOLETA, TEJA_VERDE, REMATE, VENTANA, POSTIGO, PUERTA, CHIMENEA,
         MURALLA, BANDA, AGUJA, CRISTAL, PUENTE, BARANDA, MUELLE, COMPUERTA,
-        CESPED, CAMINO, AGUA, TRONCO, HOJAS, SETO, POSTE_ROJO, POSTE, FAROL, TIERRA;
+        CESPED, CAMINO, AGUA, TRONCO, HOJAS, SETO, POSTE_ROJO, POSTE, FAROL, TIERRA,
+        LUZ, ALFOMBRA, LANA, LIBRERO, SILLA, MADERA, PELDANO;
 
         public boolean wall() { return ordinal() <= MURO_CALIZA.ordinal(); }
         public boolean roof() { return ordinal() >= TEJA_NARANJA.ordinal() && ordinal() <= TEJA_VERDE.ordinal(); }
@@ -66,7 +67,7 @@ public final class PriestellaBuild {
 
     private static Set<Parcel> cleared() {
         Set<Parcel> out = new HashSet<>();
-        for (Lot lot : new Lot[] {PALACE, PALACE_SQUARE, CASTLE})
+        for (Lot lot : new Lot[] {PALACE, PALACE_SQUARE, CASTLE, PriestellaInteriors.MUSE})
             for (int x = lot.x0 - 2; x <= lot.x1 + 2; x++)
                 for (int z = lot.z0 - 2; z <= lot.z1 + 2; z++) {
                     Parcel p = parcelAt(x, z);
@@ -116,6 +117,8 @@ public final class PriestellaBuild {
 
     public static List<Span> column(int x, int z) {
         if (PriestellaTerrain.distance(x, z) != 0) return List.of();
+        List<Span> inside = PriestellaInteriors.column(x, z);
+        if (inside != null) return inside;
         List<Span> out = new ArrayList<>(4);
         Zone zone = PriestellaPlan.zoneAt(x, z);
         // compuerta baja cerrada al generar; la alta queda abierta y la camara llena
@@ -356,36 +359,24 @@ public final class PriestellaBuild {
             tree(x - tx, z - tz, floor, out);
     }
 
-    /** Muralla blanca con casetas, y la puerta: dos bastiones y una torre con aguja y cristal sobre el arco. */
+    /** Muralla blanca con casetas; la puerta esta en PriestellaInteriors. */
     private static boolean fortification(int x, int z, double r, List<Span> out) {
         double off = Math.abs(x + 0.5);
         boolean wall = r >= Zone.MURALLA.r0 && r < Zone.MURALLA.r1;
-        boolean bastion = off >= 11 && off < 23 && r >= 796 && r < 820;
         boolean caseta = off >= 40 && off < 52 && r >= 797 && r < 819;
-        if (!wall && !bastion && !caseta) return false;
-        if (off < PriestellaPlan.RADIAL_HALF) {   // arco de la puerta
-            int ceiling = GATE_TOP - (int) Math.max(0, off - 6);
-            out.add(new Span(ceiling + 1, WALL_TOP, Material.MURALLA));
-            if (off < 7) {
-                out.add(new Span(WALL_TOP + 1, TOWER_TOP, Material.MURALLA));
-                double inset = Math.min(7 - off, Math.min(r - Zone.MURALLA.r0, Zone.MURALLA.r1 - r));
-                int spire = (int) Math.max(1, inset * 3);
-                out.add(new Span(TOWER_TOP + 1, TOWER_TOP + spire, Material.AGUJA));
-                if (off < 1.5 && Math.abs(r - 808) < 1.5) out.add(new Span(TOWER_TOP + spire + 1, TOWER_TOP + spire + 5, Material.CRISTAL));
-            }
-            return true;
-        }
-        int top = bastion ? BASTION_TOP : caseta ? CASETA_TOP : WALL_TOP;
+        if (!wall && !caseta) return false;
+        int top = caseta ? CASETA_TOP : WALL_TOP;
         int base = PriestellaPlan.LAKE_Y - 9;
         if (r < Zone.MURALLA.r0) base = Zone.ANILLO_4.floor + 1;
-        boolean face = r >= Zone.MURALLA.r1 - 1.5 || (bastion && r >= 818.5) || (caseta && r >= 817.5);
+        boolean face = r >= Zone.MURALLA.r1 - 1.5 || (caseta && r >= 817.5);
         if (face && Math.floorMod(x, 8) == 0) out.add(new Span(base, top, Material.BANDA));   // pilastra
         else {
             out.add(new Span(base, WALL_TOP - 6, Material.MURALLA));
             out.add(new Span(WALL_TOP - 5, WALL_TOP - 5, Material.BANDA));
             out.add(new Span(WALL_TOP - 4, top, Material.MURALLA));
         }
-        if (Math.floorMod(x, 4) < 2) out.add(new Span(top + 1, top + 1, Material.MURALLA));   // almenas
+        boolean edge = r < Zone.MURALLA.r0 + 1 || r >= Zone.MURALLA.r1 - 1 || caseta;   // almenas, dejando libre el adarve
+        if (edge && Math.floorMod(x, 4) < 2) out.add(new Span(top + 1, top + 1, Material.MURALLA));
         return true;
     }
 
