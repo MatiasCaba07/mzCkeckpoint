@@ -12,7 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -28,7 +27,7 @@ import net.minecraft.sounds.SoundEvents;
  * The Encyclopedia screen: opening animation (the panel grows and fades in), cover, category cards that appear one after another, and per-category entry lists with sliding page changes.
  * Everything is drawn by hand (fills + text, no external textures yet); clicks go through invisible Buttons so the code does not depend on mouse-event signatures.
  * Locked entries are shown as "???" silhouettes: no information is revealed. Entry sheets (description, 3D model, stats) arrive per category in later blocks; until then an unlocked entry
- * says so plainly. UNVERIFIED APIs (compiled only in CI): AbstractWidget#setAlpha, SimpleSoundInstance#forUI(SoundEvent,float), GuiGraphics#fill/drawString.
+ * says so plainly. 3D model: EntityRenderDispatcher#extractEntity + GuiGraphics#submitEntityRenderState (signatures confirmed with javap in CI).
  */
 public final class EncyclopediaScreen extends Screen {
     private enum View { COVER, HOME, CATEGORY, ENTRY }
@@ -254,7 +253,9 @@ public final class EncyclopediaScreen extends Screen {
                 model.yBodyRot = yaw; model.yBodyRotO = yaw; model.setYRot(yaw); model.yRotO = yaw; model.yHeadRot = yaw; model.yHeadRotO = yaw; model.tickCount = (int) ((t - t0) / 50);
                 float hh = Math.max(model.getBbHeight(), model.getBbWidth() * 0.75F);
                 float scale = (bh - 10) * 0.8F / Math.max(0.3F, hh);
-                InventoryScreen.renderEntityInInventory(g, bx + 1, by + 1, bx + bw - 1, by + bh - 1, scale, new Vector3f(0F, model.getBbHeight() / 2F + 0.0625F, 0F), new Quaternionf().rotateZ((float) Math.PI), null, model);
+                var rs = Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(model, 1.0F);
+                rs.shadowPieces.clear(); rs.outlineColor = 0;
+                g.submitEntityRenderState(rs, scale, new Vector3f(0F, model.getBbHeight() / 2F + 0.0625F, 0F), new Quaternionf().rotateZ((float) Math.PI), null, bx + 1, by + 1, bx + bw - 1, by + bh - 1);
             } catch (Throwable e) { modelFailed = true; System.out.println("[ZeroCheckpoint] Enciclopedia: fallo al dibujar el modelo 3D de " + entry.id() + ": " + e); }
         }
         if (model == null || modelFailed) { textC(g, "Modelo 3D no disponible", bx + bw / 2, by + bh / 2 - 4, 0x6B7894, ta); }
