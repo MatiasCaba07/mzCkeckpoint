@@ -72,7 +72,7 @@ final class DirectorDemo {
             .shot(orbit).flash(0.3f, 0xFFFFFF, 0.7f)
             .shot(shoulder).morph(1.0f, Ease.SMOOTHER)
             .shot(dolly)
-            .bars(Track.scalar().key(0, 0).key(1.2f, 0.11f).key(total - 1.2f, 0.11).key(total, 0))
+            .bars(Track.scalar().key(0, 0).key(1.2f, 0.11f).key(total - 1.2f, 0.11f).key(total, 0))
             .build();
     }
 
