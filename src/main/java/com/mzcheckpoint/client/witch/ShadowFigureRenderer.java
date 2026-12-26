@@ -28,8 +28,8 @@ final class ShadowFigureRenderer extends LivingEntityRenderer<ShadowFigure, Shad
         addLayer(new Glow(this));
     }
 
-    /** Extra height factor: Satella is tall (about 2.4 blocks at 1.25). */
-    static final float SIZE = 1.25F;
+    /** Extra height factor: Satella is tall (3.6 blocks, measured from the reference). */
+    static final float SIZE = 1.0F;
 
     /**
      * The model is built at K texels per unit (denser texture) and is shrunk by SIZE/K. LivingEntityRenderer then translates (0,-1.501,0) in the scaled space,
