@@ -1,3 +1,12 @@
+## Port de hahueuh, bloque 3: Morningstar (26-dic-2026)
+Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
+- 20 de daño, velocidad 1.0, durabilidad 500, se repara con lingotes de hierro, admite los encantamientos de maza.
+- Clic izquierdo: recoge y lanza la bola (cadena de 5 bloques; pega más cerca de la mano). Agachado: giro, de 10 a 35 según el impulso, y la cadena hace 3; un segundo clic encola otra vuelta. Un bloque corta el golpe. Los mobs que la llevan la lanzan.
+- No rompe ni modifica bloques. Al morir se descarta el golpe en curso.
+- Nuevo: `weapon/flail/`, `client/weapon/{FlailClient,Boxes}`, `tools/generar_morningstar.py`, prueba `FlailSim`.
+- Sonidos, cadena y bola originales. Los dos íconos del objeto son de hahueuh.
+- Sin probar en el juego.
+
 ## Port de hahueuh, bloque 2: Guiltywhip (26-dic-2026)
 Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
 - Látigo: 10 de daño, velocidad 2.0, durabilidad 400, se repara con cuero. Clic izquierdo azota en barrido (agachado: en línea recta), 30 % de daño junto a la mano y 100 % en la punta. Clic derecho engancha: atrae entidades u objetos, o te impulsa hacia un bloque (sin daño de caída). Los mobs que lo llevan también lo usan.
