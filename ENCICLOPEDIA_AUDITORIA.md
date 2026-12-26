@@ -47,3 +47,10 @@ Rama `feature/enciclopedia` (desde `main` cbf892a). Nada de esto está implement
 - Descubrimiento por vista (`EncyclopediaDiscovery`): cada segundo se revisan las criaturas del mod cercanas; si el jugador las ve (línea de visión) dentro del radio de la ficha, se desbloquea. La silueta de sombra no se descubre sola (solo por comando).
 - Rueda del mouse: desplaza el texto largo de una pestaña.
 - Verificación: compila en CI; `EncyclopediaSim` 175 comprobaciones (cada criatura tiene ficha, cada modelo es una entidad existente, textos de largo razonable). NO visto en el juego: el dibujo 3D, la rotación y los textos largos en ventanas chicas están sin ver.
+
+## 7. Estado del Bloque 3 (hecho)
+- Objetos: 10 fichas (Cuña, Guiltywhip, Colgante, Cristal de Protección, 3 Evangelios, 3 documentos del Culto) con 5 pestañas (Resumen, Función, Obtención, Variantes, Datos). Datos del código: atributos del látigo, rarezas, probabilidades de aparición en cofres del Culto (35/75/90 % documentos; evangelios por nivel), regla del colgante para entrar al Jardín. El crédito de hahueuh/NoiiLive del látigo aparece en su ficha.
+- Fabricación: las 2 recetas reales, leídas del propio JSON del mod (`data/mzcheckpoint/recipe`), así que la pantalla no puede mostrar una receta que no exista. Animación: los ingredientes aparecen uno a uno, se encogen hacia el centro mientras corre una luz, y el resultado aparece con destello (en bucle). Pestañas: Receta, Materiales, Resultado. No se craftea desde el libro.
+- Objetos en pantalla: el ítem real (con su modelo propio) grande, con flotación suave. No es un modelo 3D girable: los objetos del mod son ítems planos.
+- Descubrimiento: cada segundo se revisa el inventario; al tener por primera vez un objeto del mod se registra su ficha y la de su receta (si la tiene).
+- Verificación: compila en CI; `EncyclopediaSim` 282 comprobaciones (toda entrada de Objetos/Fabricación tiene ficha, el ítem existe, nombres de pestañas). NO visto en el juego (iconos escalados, animación de receta, textos largos).
