@@ -97,6 +97,9 @@ public final class DirectorClient implements ClientModInitializer {
                     ctx.getSource().sendFeedback(Component.literal("Demo de cámara (" + Math.round(s.total()) + " s). Controles bloqueados; salta o agáchate 3 veces seguidas (o mantén) para cortarla."));
                     return 1;
                 }))
+                .then(ClientCommandManager.literal("jardin")
+                    .then(ClientCommandManager.literal("motor").executes(ctx -> { GardenEntryEngine.setEnabled(true); ctx.getSource().sendFeedback(Component.literal("Entrada al Jardín: cámara del motor (prueba). Se usa la próxima vez que entres.")); return 1; }))
+                    .then(ClientCommandManager.literal("clasico").executes(ctx -> { GardenEntryEngine.setEnabled(false); ctx.getSource().sendFeedback(Component.literal("Entrada al Jardín: cámara clásica.")); return 1; })))
                 .then(ClientCommandManager.literal("stop").executes(ctx -> {
                     stop();
                     ctx.getSource().sendFeedback(Component.literal(active() ? "Devolviendo la cámara..." : "No hay ninguna escena en curso."));
