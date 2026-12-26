@@ -1,3 +1,20 @@
+## Port de hahueuh, bloque 2: Guiltywhip (26-dic-2026)
+Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
+- Látigo: 10 de daño, velocidad 2.0, durabilidad 400, se repara con cuero. Clic izquierdo azota en barrido (agachado: en línea recta), 30 % de daño junto a la mano y 100 % en la punta. Clic derecho engancha: atrae entidades u objetos, o te impulsa hacia un bloque (sin daño de caída). Los mobs que lo llevan también lo usan.
+- El gancho no arrastra a Echidna, la Ballena Blanca ni la figura de sombra (etiqueta `whip_immune`). No rompe ni modifica bloques.
+- Nuevo: `weapon/whip/`, `client/weapon/WhipClient`, `tools/generar_latigo.py`, prueba `WhipRopeSim`.
+- Sonidos y textura de la cuerda originales. Los dos íconos del objeto son de hahueuh.
+- Al morir se descarta el gancho en curso (mismo enganche del bloque 1).
+- Sin probar en el juego.
+
+## Port de hahueuh, bloque 1: persistencia y base de habilidades (26-dic-2026)
+Rama `feature/hahueuh` desde `feature/worldgen-regiones` (c8ac60a); respaldo en `backup/pre-hahueuh-c8ac60a`. Este bloque no contiene código ni recursos de hahueuh.
+- Nuevo: `PlayerStateRegistry`, `power/{PowerState,AbilityBook,PowerPackets,PowerService}`, `client/power/PowerClient` (teclas R/G/V, barras y ranuras), comando de administrador `/zeropower`, prueba `PowerSim`.
+- Enganche en Return by Death: `Rewind.PLAYER_STATE` con `capturePlayer`/`restorePlayer`; dos líneas nuevas en `ZeroCheckpoint`. La restauración existente no cambia.
+- Al morir vuelven maná, Od y enfriamientos; las habilidades obtenidas, las ranuras y los máximos no retroceden.
+- Todavía no hay habilidades registradas: las teclas no hacen nada.
+- Sin probar en el juego.
+
 ## Rediseño de las cinemáticas del Jardín (12-dic-2026)
 Entrada "El pecho se hunde" y salida "El precio saldado", desde cero (propuestas aprobadas por el usuario). Detalle en CINEMATICA.md.
 - Nuevo: `cinematic/{GardenEntryTimeline,GardenExitTimeline,ViewMath}`, `client/cinematic/GardenFx`, sonidos `cine.breath/chord/tone`.

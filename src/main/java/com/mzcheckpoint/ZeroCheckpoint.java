@@ -259,6 +259,7 @@ public class ZeroCheckpoint implements ModInitializer {
         for (MobEffectInstance e : p.getActiveEffects()) effects.add(new MobEffectInstance(e));
 
         Rewind.WorldSnap world = Rewind.capture(level, p.getX(), p.getY(), p.getZ());
+        Rewind.capturePlayer(world, p);
         Checkpoint cp = new Checkpoint(level.dimension(), p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot(),
                 items, p.experienceLevel, p.experienceProgress, p.totalExperience,
                 p.getHealth(), p.getFoodData().getFoodLevel(), p.getFoodData().getSaturationLevel(), effects, world);
@@ -335,6 +336,7 @@ public class ZeroCheckpoint implements ModInitializer {
                 );
 
                 applyPlayer(p, cp);
+                Rewind.restorePlayer(cp.world(), p);
                 Rewind.restoreTimeAndWeather(server, cp.world());
 
                 Job job = new Job(id, cp);

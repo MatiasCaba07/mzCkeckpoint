@@ -12,6 +12,8 @@
   "entrypoints": {
     "main": [
       "com.mzcheckpoint.ZeroCheckpoint",
+      "com.mzcheckpoint.power.PowerService",
+      "com.mzcheckpoint.weapon.whip.WhipService",
       "com.mzcheckpoint.cinematic.RbdService",
       "com.mzcheckpoint.map.RezeroMap",
       "com.mzcheckpoint.map.TombDoor",
@@ -53,6 +55,8 @@
     ],
     "client": [
       "com.mzcheckpoint.client.RestoreDoneClient",
+      "com.mzcheckpoint.client.power.PowerClient",
+      "com.mzcheckpoint.client.weapon.WhipClient",
       "com.mzcheckpoint.client.MemoryFrameRecorder",
       "com.mzcheckpoint.client.cinematic.CinematicClient",
       "com.mzcheckpoint.client.sanctuary.SanctuaryClient",

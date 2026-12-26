@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "mzcheckpoint:echidna",
+    "mzcheckpoint:leviathan",
+    "mzcheckpoint:leviathan_part",
+    "mzcheckpoint:whale_ray",
+    "mzcheckpoint:shadow_figure"
+  ]
+}
