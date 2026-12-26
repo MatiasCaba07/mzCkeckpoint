@@ -18,7 +18,9 @@
                    "SceneFovMixin",
                    "DirectorCameraMixin",
                    "DirectorFovMixin",
-                   "DirectorHandMixin"
+                   "DirectorHandMixin",
+                   "GardenVideoCameraMixin",
+                   "GardenVideoCaptureMixin"
                ],
     "injectors":  {
                       "defaultRequire":  1

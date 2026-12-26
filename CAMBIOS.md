@@ -1021,3 +1021,6 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - `worldgen/MountainSlope` (puro): desde las columnas del borde que quedan más de 12 bloques sobre el suelo base baja una ladera irregular (pendiente 0,75, hasta 96 bloques). Solo sube terreno; la huella de las construcciones no cambia.
 - `RegionTerrain.mountainSide` la aplica después de la rampa. `RegionLayout` guarda `.slope`: las regiones ya generadas no se alteran.
 - Probado: `MountainSlopeSim` (datos del templo, terreno plano) y compilación en CI. Sin probar en el juego. El preset "RezeroMap (prototipo)" no cambia.
+
+## Video del Jardín (prototipo, 23-dic-2026)
+- `/zerovideo`: 48 fotogramas filmados en el Jardín real y reproducidos a 24 FPS. No toca la entrada actual. Detalle en VIDEO_JARDIN.md.
