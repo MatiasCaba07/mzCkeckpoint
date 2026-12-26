@@ -52,7 +52,8 @@
       "com.mzcheckpoint.leviathan.WhaleScenes",
       "com.mzcheckpoint.lifaus.LifausBlocks",
       "com.mzcheckpoint.lifaus.LifausService",
-      "com.mzcheckpoint.garden.GardenPendant"
+      "com.mzcheckpoint.garden.GardenPendant",
+      "com.mzcheckpoint.CreativeTab"
     ],
     "client": [
       "com.mzcheckpoint.client.RestoreDoneClient",
