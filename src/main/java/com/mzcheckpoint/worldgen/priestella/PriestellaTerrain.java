@@ -6,7 +6,7 @@ import com.mzcheckpoint.worldgen.priestella.PriestellaPlan.Zone;
 /**
  * Terreno analitico del prototipo (sin clases de Minecraft): cuenca, terrazas, cauces y lago, columna por columna.
  * Cada columna depende solo de sus coordenadas y de la altura natural de esa misma columna, asi que no hay costuras entre chunks.
- * Fuera de la franja: un dique de DIKE columnas que contiene el agua y una rampa hasta el terreno natural.
+ * Fuera del circulo de la ciudad (radio del lago): un dique de DIKE columnas que contiene el agua y una rampa hasta el terreno natural.
  */
 public final class PriestellaTerrain {
     private PriestellaTerrain() {}
@@ -45,25 +45,23 @@ public final class PriestellaTerrain {
         public int highest() { return Math.max(water, spill); }
     }
 
-    private static final int MIN_X = -64, MAX_X = 63, MIN_Z = 0, MAX_Z = PriestellaPlan.BRIDGE_END - 1;
     private static final Column UNTOUCHED = new Column(Kind.NATURAL, NONE, NONE, Cover.NINGUNA);
 
-    /** Distancia a la franja (0 dentro). */
+    /** Distancia a la ciudad con su lago (0 dentro). */
     public static double distance(int x, int z) {
-        return Math.hypot(Math.max(0, Math.max(MIN_X - x, x - MAX_X)), Math.max(0, Math.max(MIN_Z - z, z - MAX_Z)));
+        double r = PriestellaPlan.radius(x, z);
+        return r < PriestellaPlan.LAKE_RADIUS ? 0 : r - PriestellaPlan.LAKE_RADIUS + 0.001;
     }
 
-    /** natural: altura del suelo natural de la columna; solo cuenta fuera de la franja. */
+    /** natural: altura del suelo natural de la columna; solo cuenta fuera de la ciudad. */
     public static Column column(int x, int z, int natural) {
         double d = distance(x, z);
         if (d == 0) return city(x, z);
         if (d > REACH) return UNTOUCHED;
-        Column edge = city(Math.max(MIN_X, Math.min(MAX_X, x)), Math.max(MIN_Z, Math.min(MAX_Z, z)));
-        int dike = Math.max(DIKE_TOP, edge.top());
-        if (d <= DIKE) return new Column(Kind.DIQUE, dike, NONE, Cover.DIQUE);
+        if (d <= DIKE) return new Column(Kind.DIQUE, DIKE_TOP, NONE, Cover.DIQUE);
         double t = (d - DIKE) / (REACH - DIKE);
         t = t * t * (3 - 2 * t);
-        return new Column(Kind.RAMPA, (int) Math.round(dike + (natural - dike) * t), NONE, Cover.PASTO);
+        return new Column(Kind.RAMPA, (int) Math.round(DIKE_TOP + (natural - DIKE_TOP) * t), NONE, Cover.PASTO);
     }
 
     private static Column city(int x, int z) {
@@ -79,7 +77,10 @@ public final class PriestellaTerrain {
         return switch (surface) {
             case SUELO -> solid(zone.floor, Cover.TERRAZA);
             case CANAL_ANULAR -> water(zone.water);
-            case CAUCE_RADIAL -> radial(zone, x, z);
+            case CAUCE_RADIAL -> {
+                PriestellaFrame frame = PriestellaFrame.of(x, z);
+                yield radial(zone, PriestellaPlan.radius(x, z), frame.u(x, z), frame.v(x, z));
+            }
             // en el cruce con un canal anular el paseo se corta para que la barca pueda seguir el canal
             case PASEO_CENTRAL -> zone.canal() ? water(zone.water) : solid(zone.water + 1, Cover.PASEO);
             case MURALLA -> {
@@ -96,14 +97,13 @@ public final class PriestellaTerrain {
      * Cascada en cada escalon de una via radial: el primer bloque del anillo es el labio (corriente de nivel 1 sobre piedra) y el ultimo del canal
      * recibe la caida. Es el estado en que el agua vainilla se queda quieta: el labio toca una sola fuente, asi que no se vuelve fuente.
      */
-    private static Column radial(Zone zone, int x, int z) {
-        double r = PriestellaPlan.radius(x, z);
-        // cauce este de la via sur: ahi hay esclusa (PriestellaLocks); la compuerta la pone PriestellaBuild
-        if (z >= 0 && x >= PriestellaLocks.X0 && x <= PriestellaLocks.X1) {
+    private static Column radial(Zone zone, double r, int u, int v) {
+        // un cauce de cada via lleva esclusa (PriestellaLocks, en el marco local); la compuerta la pone PriestellaBuild
+        if (u >= PriestellaLocks.X0 && u <= PriestellaLocks.X1) {
             for (PriestellaLocks.Lock l : PriestellaLocks.LOCKS) {
-                if (z == l.r0()) return solid(l.bed(), Cover.FONDO);
-                if (z > l.r0() && z < l.upperGate()) return new Column(Kind.CIUDAD, l.bed(), l.high(), Cover.FONDO);
-                if (z == l.r0() - 1) return water(zone.water);
+                if (v == l.r0()) return solid(l.bed(), Cover.FONDO);
+                if (v > l.r0() && v < l.upperGate()) return new Column(Kind.CIUDAD, l.bed(), l.high(), Cover.FONDO);
+                if (v == l.r0() - 1) return water(zone.water);
             }
         }
         if (zone.ring() && r < zone.r0 + 1) return new Column(Kind.CIUDAD, zone.water - 1, NONE, Cover.FONDO, zone.water, LIP);

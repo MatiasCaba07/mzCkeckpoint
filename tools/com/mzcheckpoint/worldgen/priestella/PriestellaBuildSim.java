@@ -74,6 +74,26 @@ public final class PriestellaBuildSim {
         check(solid(37, 105, 373), "castillo");
         check(solid(36, 63, 925) && !solid(20, 63, 990 - 1), "isla");
         walkable();
+        // las cuatro puertas y sus puentes: mismos materiales girados, y las escaleras giradas con ellos
+        for (PriestellaFrame f : PriestellaFrame.values()) {
+            for (int u = -23; u <= 22; u++)
+                for (int v = 796; v < 816; v++) {
+                    var a = PriestellaBuild.column(u, v);
+                    var b = PriestellaBuild.column(f.x(u, v), f.z(u, v));
+                    check(a.size() == b.size(), "puerta " + f + " " + u + "," + v);
+                    for (int i = 0; i < Math.min(a.size(), b.size()); i++)
+                        check(b.get(i).material() == a.get(i).material() && b.get(i).facing() == f.turn(a.get(i).facing()), "puerta girada " + f + " " + u + "," + v);
+                }
+            for (int v : new int[] {900, 1200, 1499}) check(at(f.x(0, v), v == 1499 ? 63 : 65, f.z(0, v)) == Material.PUENTE, "puente " + f + " v=" + v);
+        }
+        // hay casas en los cuatro distritos
+        for (int[] s : new int[][] {{1, 1}, {-1, 1}, {-1, -1}, {1, -1}}) {
+            int houses = 0;
+            for (int i = 100; i < 560; i += 3)
+                for (int j = 100; j < 560; j += 3)
+                    if (at(s[0] * i, PriestellaPlan.zoneAt(s[0] * i, s[1] * j).floor + 2, s[1] * j) != null) houses++;
+            check(houses > 1000, "distrito vacio " + s[0] + "," + s[1] + ": " + houses);
+        }
         // cada casa tiene tejado y ventanas
         var materials = new HashSet<Material>();
         for (int x = -64; x < 64; x++) for (int z = 0; z < 800; z++) for (Span s : PriestellaBuild.column(x, z)) materials.add(s.material());

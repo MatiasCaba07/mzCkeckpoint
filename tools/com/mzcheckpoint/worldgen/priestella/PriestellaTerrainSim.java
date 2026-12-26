@@ -58,10 +58,27 @@ public final class PriestellaTerrainSim {
                 if (c.kind() == Kind.CIUDAD && c.water() == none && c.top() < sea)
                     for (int[] s : side) check(PriestellaTerrain.column(x + s[0], z + s[1], natural).kind() != Kind.NATURAL, "borde sin dique " + x + "," + z);
                 if (c.kind() == Kind.RAMPA) check(c.top() >= Math.min(natural, 63), "rampa bajo el mar " + x + "," + z);
-                check((c.kind() == Kind.NATURAL) == (PriestellaTerrain.distance(x, z) > 48 || PriestellaPlan.radius(x, z) >= 1500), "alcance " + x + "," + z);
+                check((c.kind() == Kind.NATURAL) == (PriestellaTerrain.distance(x, z) > 48), "alcance " + x + "," + z);
             }
             // la rampa termina junto al terreno natural
-            check(Math.abs(PriestellaTerrain.column(-64 - 48, 400, natural).top() - natural) <= 0, "fin de rampa " + natural);
+            check(Math.abs(PriestellaTerrain.column(0, 1500 + 47, natural).top() - natural) <= 1, "fin de rampa " + natural);
+        }
+        // las otras tres vias son la sur girada
+        for (PriestellaFrame f : PriestellaFrame.values())
+            for (int u = -60; u < 60; u++)
+                for (int v = 70; v < 1040; v++) {
+                    Column a = PriestellaTerrain.column(u, v, 70), b = PriestellaTerrain.column(f.x(u, v), f.z(u, v), 70);
+                    check(a.equals(b), "via " + f + " distinta en " + u + "," + v);
+                }
+        // orilla del lago, en diagonal y sobre los ejes: el agua queda contenida
+        for (int k = 0; k < 16; k++) {
+            double a = k * Math.PI / 8 + 0.01 * k;
+            int cx = (int) (1500 * Math.cos(a)), cz = (int) (1500 * Math.sin(a));
+            for (int x = cx - 12; x <= cx + 12; x++)
+                for (int z = cz - 12; z <= cz + 12; z++) {
+                    Column c = PriestellaTerrain.column(x, z, 30);
+                    if (c.highest() != none) for (int y = c.top() + 1; y <= c.highest(); y++) if (at(x, y, z, 30) >= 0) still(x, y, z, 30);
+                }
         }
         // cotas sobre el terreno seco, fuera de canales y vias
         int[][] floors = {{110, 49}, {240, 53}, {400, 57}, {560, 61}, {720, 65}, {808, 65}};

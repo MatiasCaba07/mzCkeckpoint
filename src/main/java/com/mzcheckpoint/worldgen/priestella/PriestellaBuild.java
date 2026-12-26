@@ -3,6 +3,7 @@ package com.mzcheckpoint.worldgen.priestella;
 import com.mzcheckpoint.worldgen.priestella.PriestellaPlan.Parcel;
 import com.mzcheckpoint.worldgen.priestella.PriestellaPlan.Zone;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -10,7 +11,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Lo que se levanta en la franja sobre el terreno de PriestellaTerrain (sin clases de Minecraft), como tramos verticales por columna.
+ * Lo que se levanta en la ciudad sobre el terreno de PriestellaTerrain (sin clases de Minecraft), como tramos verticales por columna.
  * Aspecto tomado de las capturas del anime aportadas por el usuario: tejados de teja a cuatro aguas, fachadas de colores, isla jardin central,
  * puentes y muralla blancos. Las medidas son criterio propio.
  */
@@ -45,8 +46,8 @@ public final class PriestellaBuild {
 
     private static Map<Long, List<Parcel>> index() {
         Map<Long, List<Parcel>> rows = new HashMap<>();
-        for (Parcel p : PriestellaPlan.parcels())
-            if (fits(p)) rows.computeIfAbsent(key(p.zone(), p.row()), k -> new ArrayList<>()).add(p);
+        for (Parcel p : PriestellaPlan.parcels()) rows.computeIfAbsent(key(p.zone(), p.row()), k -> new ArrayList<>()).add(p);
+        rows.values().forEach(row -> row.sort(Comparator.comparingDouble(Parcel::a0)));
         return rows;
     }
 
@@ -61,7 +62,18 @@ public final class PriestellaBuild {
     static final Lot PALACE_SQUARE = new Lot(-58, -18, 129, 146);
 
     /** Islas boscosas del lago: x, z, radio. */
-    static final int[][] ISLANDS = {{-40, 880, 15}, {36, 925, 19}, {-32, 962, 13}};
+    static final int[][] ISLANDS = islands();
+
+    private static int[][] islands() {
+        List<int[]> out = new ArrayList<>(List.of(new int[] {-40, 880, 15}, new int[] {36, 925, 19}, new int[] {-32, 962, 13}));
+        for (int i = 0; i < 40; i++) {
+            double a = (i + 0.5) * Math.PI / 20;
+            int far = 920 + Math.floorMod(PriestellaPlan.hash(i, 7, 0, 0), 500), size = 12 + Math.floorMod(PriestellaPlan.hash(i, 8, 0, 0), 20);
+            int x = (int) Math.round(far * Math.cos(a)), z = (int) Math.round(far * Math.sin(a));
+            if (Math.min(Math.abs(x), Math.abs(z)) > size + 40) out.add(new int[] {x, z, size});   // lejos de los puentes
+        }
+        return out.toArray(int[][]::new);
+    }
 
     /** Huella de la Compañia Muse (aqui y no en PriestellaInteriors para que las dos clases puedan cargarse en cualquier orden). */
     static final Lot MUSE_LOT = new Lot(-56, -18, radialBridge(Zone.ANILLO_3) + 8, radialBridge(Zone.ANILLO_3) + 38);
@@ -81,23 +93,27 @@ public final class PriestellaBuild {
 
     private static long key(Zone zone, int row) { return zone.ordinal() * 100L + row; }
 
-    static boolean fits(Parcel p) {
-        for (double r : new double[] {p.r0(), p.r1()})
-            for (double a : new double[] {p.a0(), p.a1()}) {
-                double x = r * Math.cos(a), z = r * Math.sin(a);
-                if (x < -64 || x > 63 || z < 0) return false;
-            }
-        return true;
-    }
-
     public static Parcel parcelAt(int x, int z) {
         Zone zone = PriestellaPlan.zoneAt(x, z);
         if (!zone.ring() && zone != Zone.CENTRO) return null;
-        double r = PriestellaPlan.radius(x, z);
-        for (int row = 0; row < PriestellaPlan.rows(zone); row++)
-            for (Parcel p : ROWS.getOrDefault(key(zone, row), List.of()))
-                if (r >= p.r0() && r < p.r1() && p.contains(x, z)) return p;
+        double r = PriestellaPlan.radius(x, z), a = angle(x, z);
+        for (int row = 0; row < PriestellaPlan.rows(zone); row++) {
+            List<Parcel> list = ROWS.getOrDefault(key(zone, row), List.of());
+            int low = 0, high = list.size() - 1, found = -1;   // ultima parcela con a0 <= a
+            while (low <= high) {
+                int mid = (low + high) >>> 1;
+                if (list.get(mid).a0() <= a) { found = mid; low = mid + 1; } else high = mid - 1;
+            }
+            if (found < 0) continue;
+            Parcel p = list.get(found);
+            if (r >= p.r0() && r < p.r1() && a < p.a1()) return p;
+        }
         return null;
+    }
+
+    private static double angle(int x, int z) {
+        double a = Math.atan2(z + 0.5, x + 0.5);
+        return a < 0 ? a + 2 * Math.PI : a;
     }
 
     public static int floors(Parcel p) {
@@ -120,33 +136,38 @@ public final class PriestellaBuild {
 
     public static List<Span> column(int x, int z) {
         if (PriestellaTerrain.distance(x, z) != 0) return List.of();
-        List<Span> inside = PriestellaInteriors.column(x, z);
+        PriestellaFrame frame = PriestellaFrame.of(x, z);
+        int u = frame.u(x, z), v = frame.v(x, z);
+        List<Span> inside = PriestellaInteriors.gate(u, v);
+        if (inside != null) return frame == PriestellaFrame.SUR ? inside
+            : inside.stream().map(s -> new Span(s.y0(), s.y1(), s.material(), frame.turn(s.facing()))).toList();
+        inside = PriestellaInteriors.company(x, z);
         if (inside != null) return inside;
         List<Span> out = new ArrayList<>(4);
         Zone zone = PriestellaPlan.zoneAt(x, z);
         // compuerta baja cerrada al generar; la alta queda abierta y la camara llena
-        if (x >= PriestellaLocks.X0 && x <= PriestellaLocks.X1)
+        if (u >= PriestellaLocks.X0 && u <= PriestellaLocks.X1)
             for (PriestellaLocks.Lock l : PriestellaLocks.LOCKS)
-                if (z == l.r0()) return List.of(new Span(l.bed() + 1, l.high() + 1, Material.COMPUERTA));
+                if (v == l.r0()) return List.of(new Span(l.bed() + 1, l.high() + 1, Material.COMPUERTA));
         double r = PriestellaPlan.radius(x, z);
-        if (r >= Zone.ANILLO_4.r1 - 4 && r < Zone.MURALLA.r1 + 4 && fortification(x, z, r, out)) return out;
+        if (r >= Zone.ANILLO_4.r1 - 4 && r < Zone.MURALLA.r1 + 4 && fortification(u, v, r, out)) return out;
         switch (zone) {
             case CENTRO -> {
                 if (r < PriestellaPlan.GARDEN) garden(x, z, r, out);
-                else if (r < PriestellaPlan.MOAT) canalBridge(x, z, r, PriestellaPlan.GARDEN, PriestellaPlan.MOAT, zone.floor, 0, 2, out);
-                else land(x, z, zone, r, out);
+                else if (r < PriestellaPlan.MOAT) canalBridge(u, r, PriestellaPlan.GARDEN, PriestellaPlan.MOAT, zone.floor, 0, 2, out);
+                else land(x, z, u, v, zone, r, out);
             }
-            case ANILLO_1, ANILLO_2, ANILLO_3, ANILLO_4 -> land(x, z, zone, r, out);
+            case ANILLO_1, ANILLO_2, ANILLO_3, ANILLO_4 -> land(x, z, u, v, zone, r, out);
             // sube 4 bloques, del suelo interior al exterior
-            case CANAL_1, CANAL_2, CANAL_3, CANAL_4 -> canalBridge(x, z, r, zone.r0, zone.r1, zone.water + 3, 4, 0, out);
-            case MUELLES, LAGO -> lake(x, z, out);
+            case CANAL_1, CANAL_2, CANAL_3, CANAL_4 -> canalBridge(u, r, zone.r0, zone.r1, zone.water + 3, 4, 0, out);
+            case MUELLES, LAGO -> lake(x, z, u, v, r, out);
             default -> {}
         }
         return out;
     }
 
-    private static void canalBridge(int x, int z, double r, int r0, int r1, int start, int rise, int arch, List<Span> out) {
-        int off = Math.abs(Math.abs(x) - CANAL_BRIDGE_X);
+    private static void canalBridge(int u, double r, int r0, int r1, int start, int rise, int arch, List<Span> out) {
+        int off = Math.abs(Math.abs(u) - CANAL_BRIDGE_X);
         if (off > 2) return;
         double t = (r - r0) / (r1 - r0);
         int y = start + (int) Math.round(rise * t + arch * Math.sin(Math.PI * t));
@@ -155,31 +176,31 @@ public final class PriestellaBuild {
     }
 
     /** Suelo firme de un anillo o del centro: via radial (puente), calle junto a ella y parcelas. */
-    private static void land(int x, int z, Zone zone, double r, List<Span> out) {
+    private static void land(int x, int z, int u, int v, Zone zone, double r, List<Span> out) {
         double axis = PriestellaPlan.axisDistance(x, z);
-        int bridge = radialBridge(zone), off = Math.abs(z - bridge), floor = zone.floor;
+        int bridge = radialBridge(zone), off = Math.abs(v - bridge), floor = zone.floor;
         if (axis < PriestellaPlan.RADIAL_HALF) {
             if (off <= 2) {
                 out.add(new Span(floor + 1, floor + 1, Material.PUENTE));
                 if (axis >= 9) out.add(new Span(floor, floor, Material.PUENTE));   // arranque del arco
                 if (off == 2) out.add(new Span(floor + 2, floor + 2, Material.BARANDA));
-            } else if (zone.ring() && axis < 1 && x >= 0 && z % 16 == 8 && off > 4) {   // farolas del paseo central
+            } else if (zone.ring() && axis < 1 && u >= 0 && v % 16 == 8 && off > 4) {   // farolas del paseo central
                 out.add(new Span(zone.water + 2, zone.water + 4, Material.POSTE));
                 out.add(new Span(zone.water + 5, zone.water + 5, Material.FAROL));
             }
             return;
         }
         if (axis < 16) {   // muelle junto a la via: postes rojos, seto y arboles
-            int along = Math.floorMod(Math.max(Math.abs(x), z), 16);
+            int along = Math.floorMod(v, 16);
             if (off <= 3) return;
             if (axis < 12 && along % 6 == 0) out.add(new Span(floor + 1, floor + 2, Material.POSTE_ROJO));
             else if (axis >= 12 && axis < 13 && along >= 3 && along < 9) out.add(new Span(floor + 1, floor + 1, Material.SETO));
-            tree(Math.abs(Math.abs(x + 0.5) - 14), along - 12, floor, out);
+            tree(Math.abs(Math.abs(u + 0.5) - 14), along - 12, floor, out);
             return;
         }
         double inner = zone == Zone.CENTRO ? PriestellaPlan.MOAT : zone.r0;
         double edge = Math.min(r - inner, zone == Zone.CENTRO ? 100 : zone.r1 - r);
-        if (edge < 1 && Math.abs(Math.abs(x) - CANAL_BRIDGE_X) > 3 && Math.floorMod(x, 6) == 0)
+        if (edge < 1 && Math.abs(Math.abs(u) - CANAL_BRIDGE_X) > 3 && Math.floorMod(u, 6) == 0)
             out.add(new Span(floor + 1, floor + 2, Material.POSTE_ROJO));
         if (PALACE.has(x, z)) { palace(x, z, floor, out); return; }
         if (PALACE_SQUARE.has(x, z)) { out.add(new Span(floor, floor, Material.CAMINO)); return; }
@@ -209,7 +230,7 @@ public final class PriestellaBuild {
     }
 
     private static void house(int x, int z, Parcel p, int floor, double r, List<Span> out) {
-        double a = Math.atan2(z + 0.5, x + 0.5);
+        double a = angle(x, z);
         double front = r - p.r0(), back = p.r1() - r, left = (a - p.a0()) * r, right = (p.a1() - a) * r;
         double dr = Math.min(front, back), da = Math.min(left, right), d = Math.min(dr, da);
         boolean facesStreet = dr <= da;
@@ -362,43 +383,45 @@ public final class PriestellaBuild {
             tree(x - tx, z - tz, floor, out);
     }
 
-    /** Muralla blanca con casetas; la puerta esta en PriestellaInteriors. */
-    private static boolean fortification(int x, int z, double r, List<Span> out) {
-        double off = Math.abs(x + 0.5);
+    /** Muralla blanca con casetas; las puertas estan en PriestellaInteriors. arc: avance a lo largo de la muralla. */
+    private static boolean fortification(int u, int v, double r, List<Span> out) {
+        double off = Math.abs(u + 0.5);
+        int arc = (int) Math.floor(Math.atan2(v + 0.5, u + 0.5) * (Zone.MURALLA.r0 + 8));
         boolean wall = r >= Zone.MURALLA.r0 && r < Zone.MURALLA.r1;
-        boolean caseta = off >= 40 && off < 52 && r >= 797 && r < 819;
+        boolean caseta = r >= 797 && r < 819 && (off >= 40 && off < 52 || off >= 80 && Math.floorMod(arc, 157) < 12);
         if (!wall && !caseta) return false;
         int top = caseta ? CASETA_TOP : WALL_TOP;
         int base = PriestellaPlan.LAKE_Y - 9;
         if (r < Zone.MURALLA.r0) base = Zone.ANILLO_4.floor + 1;
         boolean face = r >= Zone.MURALLA.r1 - 1.5 || (caseta && r >= 817.5);
-        if (face && Math.floorMod(x, 8) == 0) out.add(new Span(base, top, Material.BANDA));   // pilastra
+        if (face && Math.floorMod(arc, 8) == 0) out.add(new Span(base, top, Material.BANDA));   // pilastra
         else {
             out.add(new Span(base, WALL_TOP - 6, Material.MURALLA));
             out.add(new Span(WALL_TOP - 5, WALL_TOP - 5, Material.BANDA));
             out.add(new Span(WALL_TOP - 4, top, Material.MURALLA));
         }
         boolean edge = r < Zone.MURALLA.r0 + 1 || r >= Zone.MURALLA.r1 - 1 || caseta;   // almenas, dejando libre el adarve
-        if (edge && Math.floorMod(x, 4) < 2) out.add(new Span(top + 1, top + 1, Material.MURALLA));
+        if (edge && Math.floorMod(arc, 4) < 2) out.add(new Span(top + 1, top + 1, Material.MURALLA));
         return true;
     }
 
-    /** Puente blanco de arcos sobre el lago y muelles al pie de la muralla. */
-    private static void lake(int x, int z, List<Span> out) {
+    /** Puentes blancos de arcos hasta la orilla, muelles al pie de la muralla e islas. */
+    private static void lake(int x, int z, int u, int v, double r, List<Span> out) {
         int start = Zone.MUELLES.r0, bed = PriestellaTerrain.LAKE_BED;
-        if (z < start) return;
+        if (r < start) return;
+        double off = Math.abs(u + 0.5);
         island(x, z, out);
-        double off = Math.abs(x + 0.5);
         // junto a la puerta solo sigue el paseo central, para que las barcas puedan salir por los cauces
-        boolean narrow = z < start + 8;
+        boolean narrow = v < start + 8;
         if (off < (narrow ? PriestellaPlan.WALK_HALF : PriestellaPlan.BRIDGE_HALF)) {
-            int y = Math.min(DECK, DOCK + (z - start) / 4), m = Math.floorMod(z - start, 16);
+            int y = Math.min(DECK, DOCK + Math.min(v - start, PriestellaPlan.BRIDGE_END - 1 - v) / 4), m = Math.floorMod(v - start, 16);
             out.add(new Span(y, y, Material.PUENTE));
             if (!narrow && off > PriestellaPlan.BRIDGE_HALF - 1) out.add(new Span(y + 1, y + 1, Material.BARANDA));
-            if (z >= start + 16 && (m < 4 || m > 13)) out.add(new Span(y - 1, y - 1, Material.PUENTE));
-            if (off < 4 && z >= start + 16 && m < 2) out.add(new Span(bed + 1, y - 2, Material.PUENTE));
+            if (v >= start + 16 && (m < 4 || m > 13)) out.add(new Span(y - 1, y - 1, Material.PUENTE));
+            if (off < 4 && v >= start + 16 && m < 2) out.add(new Span(bed + 1, y - 2, Material.PUENTE));
         } else if (off > PriestellaPlan.RADIAL_HALF + 2) {
-            boolean quay = z < start + 4, jetty = z < start + 15 && Math.floorMod(x, 16) < 3;
+            int arc = (int) Math.floor(Math.atan2(v + 0.5, u + 0.5) * start);
+            boolean quay = r < start + 4, jetty = r < start + 15 && Math.floorMod(arc, 16) < 3;
             if (quay || jetty) out.add(new Span(bed + 1, DOCK, Material.MUELLE));
         }
     }

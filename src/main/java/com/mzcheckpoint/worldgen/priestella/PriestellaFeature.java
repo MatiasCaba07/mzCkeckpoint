@@ -1,5 +1,6 @@
 package com.mzcheckpoint.worldgen.priestella;
 
+import java.util.concurrent.atomic.LongAdder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -21,6 +22,14 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
     public PriestellaFeature() { super(NoneFeatureConfiguration.CODEC); }
 
+    /** Tiempo por chunk, solo con -Dmzcheckpoint.diag=true (mediciones de P8). */
+    private static final boolean DIAG = Boolean.getBoolean("mzcheckpoint.diag");
+    private static final LongAdder NANOS = new LongAdder(), CHUNKS = new LongAdder();
+
+    /** Tiempo por chunk, solo con -Dmzcheckpoint.diag=true (mediciones de P8). */
+    private static final boolean DIAG = Boolean.getBoolean("mzcheckpoint.diag");
+    private static final LongAdder NANOS = new LongAdder(), CHUNKS = new LongAdder();
+
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
@@ -30,11 +39,19 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
         ChunkPos chunk = new ChunkPos(context.origin());
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         boolean placed = false;
+        long start = DIAG ? System.nanoTime() : 0;
+        long start = DIAG ? System.nanoTime() : 0;
         for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++)
             for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) placed |= column(level, pos, x, z);
         // la vegetacion de este chunk puede haber llegado a los vecinos ya terminados
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
             if (dx != 0 || dz != 0) trim(level, pos, new ChunkPos(chunk.x + dx, chunk.z + dz));
+        if (DIAG && placed) {
+            NANOS.add(System.nanoTime() - start);
+            CHUNKS.increment();
+            System.out.println("[mzcheckpoint] priestella chunk " + chunk.x + "," + chunk.z + " total " + CHUNKS.sum() + " media "
+                + NANOS.sum() / CHUNKS.sum() / 1_000 + " us");
+        }
         return placed;
     }
 

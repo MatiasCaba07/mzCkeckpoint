@@ -17,7 +17,7 @@ import java.util.Map;
 public final class PriestellaInteriors {
     private PriestellaInteriors() {}
 
-    /** Puerta: dos bastiones con escalera y la torre sobre el arco. */
+    /** Las cuatro puertas (marco local): dos bastiones con escalera y la torre sobre el arco. */
     public static final Lot GATE = new Lot(-23, 22, 796, 815);
     /** Compañia Muse, en el tercer anillo, del lado del 2.º distrito. */
     public static final Lot MUSE = PriestellaBuild.MUSE_LOT;
@@ -28,10 +28,17 @@ public final class PriestellaInteriors {
 
     private record Cell(Material material, Facing facing) {}
 
-    private static final Map<Long, List<Span>> COLUMNS = build();
+    private static final Map<Long, List<Span>> GATE_COLUMNS = new HashMap<>(), MUSE_COLUMNS = new HashMap<>();
+    static {
+        gate().into(GATE_COLUMNS);
+        company().into(MUSE_COLUMNS);
+    }
 
-    /** Tramos de la columna, o null si no pertenece a ninguno de los dos edificios. */
-    static List<Span> column(int x, int z) { return COLUMNS.get(key(x, z)); }
+    /** Tramos de la puerta en el marco local de cualquiera de las cuatro vias, o null. */
+    static List<Span> gate(int u, int v) { return GATE_COLUMNS.get(key(u, v)); }
+
+    /** Tramos de la Compañia Muse en coordenadas del mundo, o null. */
+    static List<Span> company(int x, int z) { return MUSE_COLUMNS.get(key(x, z)); }
 
     private static long key(int x, int z) { return ((long) x << 32) | (z & 0xffffffffL); }
 
@@ -87,13 +94,6 @@ public final class PriestellaInteriors {
                 out.put(k, List.copyOf(spans));
             });
         }
-    }
-
-    private static Map<Long, List<Span>> build() {
-        Map<Long, List<Span>> out = new HashMap<>();
-        gate().into(out);
-        company().into(out);
-        return out;
     }
 
     /** Se dibuja la mitad este (x >= 0) y se refleja. */
