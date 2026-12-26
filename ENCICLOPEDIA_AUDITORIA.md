@@ -40,3 +40,10 @@ Rama `feature/enciclopedia` (desde `main` cbf892a). Nada de esto está implement
 - Sonidos: por ahora los de vanilla (pasar página). Los propios, en un bloque posterior.
 - NO incluido aún: modelos 3D, fichas con texto, texturas propias, animación del personaje al abrir.
 - Verificación: compila en CI; `EncyclopediaSim` (86 comprobaciones: ids únicos y que cada entrada exista en lang/items/recetas/regiones). NO visto en el juego.
+
+## 6. Estado del Bloque 2 (hecho)
+- Fichas del Bestiario (`EncyclopediaSheets`): 9 criaturas con 5 pestañas (Resumen, Conducta, Hábitat, Habilidades, Datos). Todos los números salen del código: atributos de cada entidad, reglas de aparición de `MabeastEntities`, constantes de `MabeastRules`. Ninguna tiene tabla de botín propia, y la ficha lo dice.
+- Modelo 3D: el renderizador real de cada entidad, dibujado dentro de la pantalla (`EntityRenderDispatcher#extractEntity` + `GuiGraphics#submitEntityRenderState`, firmas comprobadas con `javap` en CI). Gira solo despacio y con los botones ◀ ▶. Si una entidad no se deja dibujar, la pantalla dice «Modelo 3D no disponible» y deja el motivo en el log (`[ZeroCheckpoint] Enciclopedia: ...`). La Ballena Blanca y la Silueta de sombra son los casos dudosos: la silueta no tiene modelo a propósito.
+- Descubrimiento por vista (`EncyclopediaDiscovery`): cada segundo se revisan las criaturas del mod cercanas; si el jugador las ve (línea de visión) dentro del radio de la ficha, se desbloquea. La silueta de sombra no se descubre sola (solo por comando).
+- Rueda del mouse: desplaza el texto largo de una pestaña.
+- Verificación: compila en CI; `EncyclopediaSim` 175 comprobaciones (cada criatura tiene ficha, cada modelo es una entidad existente, textos de largo razonable). NO visto en el juego: el dibujo 3D, la rotación y los textos largos en ventanas chicas están sin ver.
