@@ -15,6 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class DirectorHandMixin {
     @Inject(method = "renderHandsWithItems", at = @At("HEAD"), cancellable = true, require = 0)
     private void mzcheckpoint$directorHideHand(CallbackInfo ci) {
-        if (DirectorClient.active()) ci.cancel();
+        if (DirectorClient.handHidden()) ci.cancel();
     }
 }

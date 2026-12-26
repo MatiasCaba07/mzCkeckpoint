@@ -29,6 +29,7 @@ public final class SceneClient implements ClientModInitializer {
     private static final double[] prevCam = new double[3], prevLook = new double[3], out = new double[6];
     private static int shotIdx = -1;
     private static boolean havePrev;
+    private static float frozenYaw, frozenPitch;
     private static net.minecraft.client.CameraType savedCam;      // first-person hand/weapon is drawn only in first person: scenes switch to third person and hand the setting back
 
     private static float fovMul = 1F, rollDeg = 0F;
@@ -56,6 +57,14 @@ public final class SceneClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(SceneCamPayload.TYPE, (p, ctx) -> ctx.client().execute(() -> start(ctx.client(), p.script())));
         ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> end());
+        ClientTickEvents.START_CLIENT_TICK.register(mc -> {          // the player watches: controls released and view frozen (cinematic engine services); jump / sneak 3 times skips to the hand-back
+            if (script == null || age < 0 || mc.player == null) return;
+            try {
+                if (com.mzcheckpoint.client.direct.DirectorClient.pollSkip(mc)) skip();
+                net.minecraft.client.KeyMapping.releaseAll();
+                mc.player.setYRot(frozenYaw); mc.player.setXRot(frozenPitch);
+            } catch (Throwable t) { System.err.println("[ZeroCheckpoint] bloqueo de controles de la escena: " + t); }
+        });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (script == null) return;
             if (mc.level == null || mc.player == null || ++age > total) { end(); return; }
@@ -71,10 +80,22 @@ public final class SceneClient implements ClientModInitializer {
         if (s == null || s.shots.isEmpty() || mc.player == null) { end(); return; }
         script = s; total = s.total(); age = 0; shotIdx = -1; havePrev = false; whale = null;
         var e = mc.player.getEyePosition(); wx = e.x; wy = e.y; wz = e.z;
+        frozenYaw = mc.player.getYRot(); frozenPitch = mc.player.getXRot();
+        com.mzcheckpoint.client.direct.DirectorClient.hold("whale_scene", true, true);
         try { if (savedCam == null) { savedCam = mc.options.getCameraType(); mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); } } catch (Throwable ignored) { savedCam = null; }
     }
 
+    /** Skip gesture: jumps to the final hand-back shot (so the camera still slides back to the player) or ends the scene when the script has none. */
+    private static void skip() {
+        if (script == null || script.shots.isEmpty()) return;
+        Shot last = script.shots.get(script.shots.size() - 1);
+        int from = total - Math.min(last.dur, total);
+        if (last.toPlayer && age < from) age = from; else if (!last.toPlayer) end();
+        com.mzcheckpoint.client.direct.DirectorClient.resetSkip();
+    }
+
     private static void end() {
+        com.mzcheckpoint.client.direct.DirectorClient.release("whale_scene");
         try { if (savedCam != null) { Minecraft.getInstance().options.setCameraType(savedCam); } } catch (Throwable ignored) { }
         savedCam = null;
         fovMul = 1F; rollDeg = 0F; script = null; age = -1; whale = null; havePrev = false; shotIdx = -1; }

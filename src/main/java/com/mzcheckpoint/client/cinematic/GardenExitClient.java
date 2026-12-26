@@ -62,8 +62,7 @@ public final class GardenExitClient implements ClientModInitializer {
             arrived = false; ready = 0;
             sClink = sTone = sBloom = sDrip = sGasp = sBreath = sHum = sBreath1 = sGasp2 = sChord = false;
             clock = 0; phaseStart = 0; lastNs = System.nanoTime();
-            savedHide = mc.options.hideGui;
-            mc.options.hideGui = true;
+            com.mzcheckpoint.client.direct.DirectorClient.hold("garden_exit", true, false);        // HUD hidden by the cinematic engine (no hideGui)
             phase = Phase.SEATED;
         } else if (phase != Phase.IDLE) {
             homeYaw = p.yaw(); homePitch = p.pitch(); arrived = true;
@@ -73,7 +72,7 @@ public final class GardenExitClient implements ClientModInitializer {
     static void release(Minecraft mc, int ack) {
         if (phase == Phase.IDLE) return;
         phase = Phase.IDLE;
-        mc.options.hideGui = savedHide;
+        com.mzcheckpoint.client.direct.DirectorClient.release("garden_exit");
         if (ack >= 0) GardenIntroClient.ack(ack);
     }
 

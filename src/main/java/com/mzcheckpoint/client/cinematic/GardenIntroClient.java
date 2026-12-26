@@ -101,9 +101,9 @@ public final class GardenIntroClient implements ClientModInitializer {
         lastNs = System.nanoTime();
         clock = 0; phaseStart = 0;
         try {
-            savedCamera = mc.options.getCameraType(); savedHide = mc.options.hideGui; cameraTaken = true;
+            savedCamera = mc.options.getCameraType(); cameraTaken = true;
             mc.options.setCameraType(CameraType.FIRST_PERSON);
-            mc.options.hideGui = true;
+            com.mzcheckpoint.client.direct.DirectorClient.hold("garden_intro", true, false);        // HUD hidden by the cinematic engine (no hideGui); the pendant in the hand stays visible
         } catch (Throwable t) { System.err.println("[ZeroCheckpoint] camara: " + t); }
         phase = Phase.SCENE;
         holdPendant(mc);
@@ -132,13 +132,13 @@ public final class GardenIntroClient implements ClientModInitializer {
     private static void release(Minecraft mc, int ackAction) {
         if (phase == Phase.IDLE && !cameraTaken) return;
         phase = Phase.IDLE;
+        com.mzcheckpoint.client.direct.DirectorClient.release("garden_intro");
         releaseHand(mc);
         if (mc != null) {
             try { mc.options.keyShift.setDown(false); } catch (Throwable ignored) { }
             if (cameraTaken) {
                 try {
                     mc.options.setCameraType(savedCamera != null ? savedCamera : CameraType.FIRST_PERSON);
-                    mc.options.hideGui = savedHide;
                 } catch (Throwable t) { System.err.println("[ZeroCheckpoint] restaurar camara: " + t); }
             }
         }

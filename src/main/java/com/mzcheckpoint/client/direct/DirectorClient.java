@@ -55,6 +55,25 @@ public final class DirectorClient implements ClientModInitializer {
     public static float partial;
 
     public static boolean active() { return playing || handing; }
+
+    // ---- services for the OTHER cinematic clients (Garden, whale scenes): the same HUD / hand hiding and the same skip gesture as the engine's own scenes
+    private static final java.util.Set<String> hudOwners = new java.util.HashSet<>(), handOwners = new java.util.HashSet<>();
+    private static int xPresses, xSince = SKIP_WINDOW_TICKS;
+
+    /** Hides the vanilla HUD (and chat messages) and, if {@code hand}, the first-person hand while {@code owner} holds. Never touches {@code hideGui}. Idempotent per owner. */
+    public static void hold(String owner, boolean hud, boolean hand) { if (hud) hudOwners.add(owner); if (hand) handOwners.add(owner); resetSkip(); }
+    /** Gives back everything {@code owner} was holding. Safe to call when it holds nothing. */
+    public static void release(String owner) { hudOwners.remove(owner); handOwners.remove(owner); }
+    public static boolean hudHidden() { return active() || !hudOwners.isEmpty(); }
+    public static boolean handHidden() { return active() || !handOwners.isEmpty(); }
+    public static void resetSkip() { xPresses = 0; xSince = SKIP_WINDOW_TICKS; }
+    /** Call once per tick BEFORE KeyMapping.releaseAll(): true when jump / sneak was pressed 3 times within 1.5 s (or held), i.e. the player asks to skip. */
+    public static boolean pollSkip(Minecraft mc) {
+        boolean wants = mc.options.keyJump.isDown() || mc.options.keyShift.isDown();
+        if (++xSince > SKIP_WINDOW_TICKS) xPresses = 0;
+        if (wants) { xPresses++; xSince = 0; }
+        return xPresses >= SKIP_PRESSES;
+    }
     /** True while the real player model must be drawn (the camera is not at his eyes). */
     public static boolean wantsDetached() { return active(); }
     /** Vertical FOV in degrees, or NaN when the engine does not control it. */
@@ -64,8 +83,9 @@ public final class DirectorClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientTickEvents.START_CLIENT_TICK.register(DirectorClient::lockInput);
         ClientTickEvents.END_CLIENT_TICK.register(DirectorClient::tick);
-        for (Identifier id : HIDDEN_HUD) HudElementRegistry.replaceElement(id, orig -> (HudElement) (g, d) -> { if (!active()) orig.render(g, d); });
-        ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> clear());
+        for (Identifier id : HIDDEN_HUD) HudElementRegistry.replaceElement(id, orig -> (HudElement) (g, d) -> { if (!hudHidden()) orig.render(g, d); });
+        HudElementRegistry.replaceElement(VanillaHudElements.CHAT, orig -> (HudElement) (g, d) -> { if (hudOwners.isEmpty()) orig.render(g, d); });   // chat messages hidden only for the other cinematics' holds
+        ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> { clear(); hudOwners.clear(); handOwners.clear(); });
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, LAYER, DirectorClient::renderOverlay);
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
             dispatcher.register(ClientCommandManager.literal("zerocine")
