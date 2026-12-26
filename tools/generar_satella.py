@@ -16,16 +16,24 @@ FRONT_ROT = None
 
 # nombre: (padre, (x0,x1,y0,y1,z0,z1) absolutos en unidades, pivote absoluto)
 SPEC = [
-    ("head",     "",     (-4.25, 4.25, 0.0, 8.5, -5.5, 3.5), (0, 8.5, 0)),
+    ("head",     "",     (-5.0, 5.0, 4.0, 8.5, -5.5, 3.5), (0, 8.5, 0)),
+    ("hood_2",   "head", (-3.75, 3.75, 2.0, 4.0, -5.5, 3.0), (0, 8.5, 0)),
+    ("hood_1",   "head", (-3.0, 3.0, 0.0, 2.0, -4.5, 1.5), (0, 8.5, 0)),
     ("strand_r", "",     (-3.5, -2.0, 7.0, 15.5, -4.1, -2.6), (-2.75, 7.0, -3.35)),
     ("strand_l", "",     (1.5, 3.0, 7.0, 15.5, -4.1, -2.6),  (2.25, 7.0, -3.35)),
     ("shelf",    "",     (-5.5, 5.5, 8.5, 10.5, -3.5, 3.5),  (0, 9.5, 0)),
-    ("body",     "",     (-3.5, 3.5, 10.5, 17.0, -2.5, 2.5), (0, 10.5, 0)),
-    ("skirt_1",  "",     (-4.5, 4.5, 17.0, 26.0, -3.0, 3.0), (0, 17.0, 0)),
-    ("skirt_2",  "skirt_1", (-6.0, 6.0, 26.0, 35.0, -4.0, 4.0), (0, 26.0, 0)),
-    ("arm_r",    "",     (-6.5, -3.5, 10.5, 21.5, -3.5, 2.5), (-5.0, 10.5, 0)),
-    ("arm_l",    "",     (3.5, 6.5, 10.5, 21.5, -3.5, 2.5),  (5.0, 10.5, 0)),
+    ("body",     "",     (-3.5, 3.5, 10.5, 20.5, -2.5, 2.5), (0, 10.5, 0)),
+    ("skirt_1",  "",     (-5.0, 5.0, 20.5, 26.0, -3.0, 3.0), (0, 20.5, 0)),
+    ("skirt_2",  "",     (-5.5, 5.5, 26.0, 31.0, -3.75, 3.25), (0, 26.0, 0)),
+    ("skirt_3",  "",     (-6.0, 6.0, 31.0, 35.0, -4.5, 3.5), (0, 31.0, 0)),
 ]
+# mangas: tramos de 1 unidad que se abren en escalera (borde exterior) y mano palida; una pieza por tramo, todas con el pivote del hombro
+SLEEVE = [(10.5, 13.0, 5.5), (13.0, 14.0, 4.0), (14.0, 15.0, 4.5), (15.0, 16.0, 5.0), (16.0, 17.0, 5.5), (17.0, 18.0, 6.0), (18.0, 19.25, 6.5)]
+for i, (ya, yb, out) in enumerate(SLEEVE):
+    SPEC.append((f"arm_r_{i}", "", (-out, -3.5, ya, yb, -2.5, 2.5), (-5.0, 10.5, 0)))
+    SPEC.append((f"arm_l_{i}", "", (3.5, out, ya, yb, -2.5, 2.5), (5.0, 10.5, 0)))
+SPEC.append(("hand_r", "", (-5.5, -3.5, 19.25, 20.5, -1.75, 1.25), (-5.0, 10.5, 0)))
+SPEC.append(("hand_l", "", (3.5, 5.5, 19.25, 20.5, -1.75, 1.25), (5.0, 10.5, 0)))
 HEAD_SPLIT = 35 + 835 * 3.5 / 8.5     # linea (en el primer plano) entre capucha alta y baja
 CLOSE_TOP = (935, 31.7, 1101.7, HEAD_SPLIT / 3 + 20 - 0)     # x0,y0,x1,y1 (px hoja)
 CLOSE_TOP = (935.0, 35 / 3 + 20, 1101.7, HEAD_SPLIT / 3 + 20)
@@ -77,7 +85,8 @@ for n in names:
          "left": (x0 + d + w, y0 + d, d, h), "back": (x0 + 2 * d + w, y0 + d, w, h)}
     strand = n.startswith("strand")
     imgs = {}
-    if n == "head": imgs["front"] = sample((898.0, 31.7, 1130.0, 310.0), w, h)     # primer plano de la hoja
+    if n in ("head", "hood_1", "hood_2"):                                          # primer plano de la hoja: 23,2 px/u en x, 26,9 px/u en y
+        a = absb[n]; imgs["front"] = sample((1014 + a[0] * 23.2, 31.7 + a[2] * 26.9, 1014 + a[1] * 23.2, 31.7 + a[3] * 26.9), w, h)
     else: imgs["front"] = sample(view_box("front", n), w, h)
     imgs["back"] = sample(view_box("back", n), w, h) if not strand else imgs["front"][:, ::-1]
     imgs["left"] = sample(view_box("side", n), d, h)
