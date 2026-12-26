@@ -18,6 +18,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import net.minecraft.network.chat.Component;
@@ -102,14 +103,18 @@ public final class EncyclopediaScreen extends Screen {
             }
             case ENTRY -> {
                 hit(px + 10, py + 10, 60, 16, () -> { view = View.CATEGORY; viewAt = now(); changeAt = now(); changeDir = -1; click(0.9F); rebuild(); });
-                int tx = textX(); int tw = textW() / EncyclopediaSheets.TABS.size();
-                for (int i = 0; i < EncyclopediaSheets.TABS.size(); i++) { final int ti = i; hit(tx + i * tw, py + 48, tw, 14, () -> { tab = ti; scroll = 0; changeAt = now(); click(1.2F); }); }
-                hit(modelX(), py + ph - 26, 28, 14, () -> { yawOff -= 35F; click(1.4F); });
-                hit(modelX() + modelW() - 28, py + ph - 26, 28, 14, () -> { yawOff += 35F; click(1.4F); });
+                int tx = textX(); int tw = textW() / tabNames().size();
+                for (int i = 0; i < tabNames().size(); i++) { final int ti = i; hit(tx + i * tw, py + 48, tw, 14, () -> { tab = ti; scroll = 0; changeAt = now(); click(1.2F); }); }
+                if (isBestiary()) {
+                    hit(modelX(), py + ph - 26, 28, 14, () -> { yawOff -= 35F; click(1.4F); });
+                    hit(modelX() + modelW() - 28, py + ph - 26, 28, 14, () -> { yawOff += 35F; click(1.4F); });
+                }
             }
         }
     }
 
+    private List<String> tabNames() { var sh = entry == null ? null : EncyclopediaSheets.of(entry.id()); return sh == null ? EncyclopediaSheets.TABS : sh.tabNames(); }
+    private boolean isBestiary() { return entry != null && entry.category() == Category.BESTIARY; }
     private int modelX() { return px + 12; }
     private int modelW() { return pw * 38 / 100; }
     private int textX() { return modelX() + modelW() + 10; }
@@ -120,11 +125,11 @@ public final class EncyclopediaScreen extends Screen {
         var sh = EncyclopediaSheets.of(en.id());
         try {
             Minecraft mc = Minecraft.getInstance();
-            if (sh != null && sh.model() != null && mc.level != null) {
+            if (en.category() == Category.BESTIARY && sh != null && sh.model() != null && mc.level != null) {
                 var type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath("mzcheckpoint", sh.model()));
                 Entity e = type == null ? null : type.create(mc.level, EntitySpawnReason.LOAD);
                 if (e instanceof LivingEntity le) model = le; else modelFailed = true;
-            } else modelFailed = true;
+            } else if (en.category() == Category.BESTIARY) modelFailed = true;
         } catch (Throwable t) { modelFailed = true; System.out.println("[ZeroCheckpoint] Enciclopedia: modelo 3D no disponible (" + en.id() + "): " + t); }
         rebuild();
     }
@@ -236,36 +241,85 @@ public final class EncyclopediaScreen extends Screen {
         }
     }
 
+    private static ItemStack stackOf(String id) {
+        try { var it = BuiltInRegistries.ITEM.getValue(Identifier.parse(id.contains(":") ? id : "mzcheckpoint:" + id)); return it == null ? ItemStack.EMPTY : new ItemStack(it); } catch (RuntimeException e) { return ItemStack.EMPTY; }
+    }
+    /** Draws an item icon centred at (cx, cy), scaled (the item renders through the normal GUI item path, so custom item models are used). */
+    private void drawItem(GuiGraphics g, ItemStack st, int cx, int cy, float scale, float a) {
+        if (st.isEmpty() || scale <= 0.05F) return;
+        g.pose().pushMatrix(); g.pose().translate(cx, cy); g.pose().scale(scale, scale); g.renderItem(st, -8, -8); g.pose().popMatrix();
+    }
+
+    /** Animated recipe: the real ingredients appear one by one in the grid, shrink towards the centre while a light runs down, and the result pops out (loops). */
+    private void recipeBox(GuiGraphics g, int bx, int by, int bw, int bh, long t, float ta) {
+        var r = EncyclopediaRecipes.load(entry.id().substring(entry.id().indexOf('/') + 1));
+        if (r == null) { textC(g, "Receta no disponible", bx + bw / 2, by + bh / 2 - 4, 0x6B7894, ta); return; }
+        final int SLOT = 20, gx = bx + (bw - SLOT * 3) / 2, gy = by + 8;
+        int n = 0; for (String row : r.pattern()) for (char c : row.toCharArray()) if (c != ' ') n++;
+        long cyc = (t - viewAt) % (n * 240L + 4200L); int shown = (int) Math.min(n, cyc / 240L); long after = cyc - n * 240L;
+        float merge = after < 900 ? 0F : Math.min(1F, (after - 900) / 700F), pop = after < 1600 ? 0F : Math.min(1F, (after - 1600) / 380F);
+        int k = 0;
+        for (int row = 0; row < 3; row++) for (int col = 0; col < 3; col++) {
+            int sx = gx + col * SLOT, sy = gy + row * SLOT; frame(g, sx, sy, SLOT, SLOT, 0x0C142A, 0x2F4170, ta);
+            char c = row < r.pattern().length && col < r.pattern()[row].length() ? r.pattern()[row].charAt(col) : ' ';
+            if (c == ' ') continue;
+            if (k++ >= shown) continue;
+            float u = Math.min(1F, (cyc - (k - 1) * 240L) / 200F);
+            float sc = (0.5F + 0.5F * u) * (1F - 0.45F * merge);
+            int icx = sx + SLOT / 2 + (int) ((gx + SLOT * 3 / 2 - (sx + SLOT / 2)) * merge * 0.35F), icy = sy + SLOT / 2 + (int) ((gy + SLOT * 3 / 2 - (sy + SLOT / 2)) * merge * 0.35F);
+            drawItem(g, stackOf(r.key().getOrDefault(c, "minecraft:air")), icx, icy, sc, 1F);
+        }
+        int ax = bx + bw / 2, ay = gy + SLOT * 3 + 6;
+        g.fill(ax - 1, ay, ax + 1, ay + 14, col(0x4A5F8C, ta));
+        if (merge > 0F) g.fill(ax - 1, ay, ax + 1, ay + (int) (14 * merge), col(0xFFD866, ta));
+        g.fill(ax - 4, ay + 14, ax + 4, ay + 15, col(0x4A5F8C, ta)); g.fill(ax - 2, ay + 15, ax + 2, ay + 16, col(0x4A5F8C, ta));
+        int rx = ax, ry = ay + 34;
+        frame(g, rx - 14, ry - 14, 28, 28, 0x14264A, pop > 0F ? 0xE9D08A : 0x2F4170, ta);
+        if (pop > 0F) {
+            float ps = pop < 0.7F ? pop / 0.7F * 1.35F : 1.35F - (pop - 0.7F) / 0.3F * 0.35F;
+            drawItem(g, stackOf(r.result()), rx, ry, 1.5F * ps, 1F);
+            if (r.count() > 1) text(g, "x" + r.count(), rx + 8, ry + 8, 0xFFE9A8, ta);
+            for (int i = 0; i < 8; i++) { double an = i * Math.PI / 4 + (t - t0) / 900.0, rad = 10 + 10 * pop; g.fill(rx + (int) (Math.cos(an) * rad), ry + (int) (Math.sin(an) * rad), rx + (int) (Math.cos(an) * rad) + 1, ry + (int) (Math.sin(an) * rad) + 1, col(0xFFD866, 0.7F * (1F - pop * 0.5F) * ta)); }
+        }
+    }
+
     private void entry(GuiGraphics g, int x, int y, int w, int h, int mx, int my, long t) {
         float ta = ease((t - viewAt) / (float) EncyclopediaConfig.pageMs);
         var sh = EncyclopediaSheets.of(entry.id()); if (sh == null) return;
         boolean back = mx >= px + 10 && mx < px + 70 && my >= py + 10 && my < py + 26;
         text(g, "‹ Volver", px + 12, py + 14, back ? 0xFFE9A8 : 0xB8C4DE, ta);
-        textC(g, entry.name(), x + w / 2, y + 14, 0xE9D08A, ta); textC(g, "Bestiario", x + w / 2, y + 27, 0x8FA3C8, ta * 0.9F);
+        textC(g, entry.name(), x + w / 2, y + 14, 0xE9D08A, ta); textC(g, entry.category().title, x + w / 2, y + 27, 0x8FA3C8, ta * 0.9F);
         g.fill(x + 12, y + 42, x + w - 12, y + 43, col(0xB89A44, ta * 0.5F));
         // 3D model box
         int bx = modelX(), by = py + 48, bw = modelW(), bh = ph - 48 - 32;
         frame(g, bx, by, bw, bh, 0x070C1C, 0x2F4170, ta);
         g.fill(bx + 1, by + bh - 14, bx + bw - 1, by + bh - 1, col(0x1A2B52, 0.5F * ta));                                // floor glow
-        if (model != null && !modelFailed) {
-            try {
-                float yaw = 200F + (t - t0) * 0.02F + yawOff;
-                model.yBodyRot = yaw; model.yBodyRotO = yaw; model.setYRot(yaw); model.yRotO = yaw; model.yHeadRot = yaw; model.yHeadRotO = yaw; model.tickCount = (int) ((t - t0) / 50);
-                float hh = Math.max(model.getBbHeight(), model.getBbWidth() * 0.75F);
-                float scale = (bh - 10) * 0.8F / Math.max(0.3F, hh);
-                var rs = Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(model, 1.0F);
-                rs.shadowPieces.clear(); rs.outlineColor = 0;
-                g.submitEntityRenderState(rs, scale, new Vector3f(0F, model.getBbHeight() / 2F + 0.0625F, 0F), new Quaternionf().rotateZ((float) Math.PI), null, bx + 1, by + 1, bx + bw - 1, by + bh - 1);
-            } catch (Throwable e) { modelFailed = true; System.out.println("[ZeroCheckpoint] Enciclopedia: fallo al dibujar el modelo 3D de " + entry.id() + ": " + e); }
-        }
-        if (model == null || modelFailed) { textC(g, "Modelo 3D no disponible", bx + bw / 2, by + bh / 2 - 4, 0x6B7894, ta); }
-        else { text(g, "◀", bx + 10, py + ph - 23, 0xE9D08A, ta); text(g, "▶", bx + bw - 18, py + ph - 23, 0xE9D08A, ta); textC(g, "Girar", bx + bw / 2, py + ph - 23, 0x6B7894, ta); }
+        if (isBestiary()) {
+            if (model != null && !modelFailed) {
+                try {
+                    float yaw = 200F + (t - t0) * 0.02F + yawOff;
+                    model.yBodyRot = yaw; model.yBodyRotO = yaw; model.setYRot(yaw); model.yRotO = yaw; model.yHeadRot = yaw; model.yHeadRotO = yaw; model.tickCount = (int) ((t - t0) / 50);
+                    float hh = Math.max(model.getBbHeight(), model.getBbWidth() * 0.75F);
+                    float scale = (bh - 10) * 0.8F / Math.max(0.3F, hh);
+                    var rs = Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(model, 1.0F);
+                    rs.shadowPieces.clear(); rs.outlineColor = 0;
+                    g.submitEntityRenderState(rs, scale, new Vector3f(0F, model.getBbHeight() / 2F + 0.0625F, 0F), new Quaternionf().rotateZ((float) Math.PI), null, bx + 1, by + 1, bx + bw - 1, by + bh - 1);
+                } catch (Throwable e) { modelFailed = true; System.out.println("[ZeroCheckpoint] Enciclopedia: fallo al dibujar el modelo 3D de " + entry.id() + ": " + e); }
+            }
+            if (model == null || modelFailed) { textC(g, "Modelo 3D no disponible", bx + bw / 2, by + bh / 2 - 4, 0x6B7894, ta); }
+            else { text(g, "◀", bx + 10, py + ph - 23, 0xE9D08A, ta); text(g, "▶", bx + bw - 18, py + ph - 23, 0xE9D08A, ta); textC(g, "Girar", bx + bw / 2, py + ph - 23, 0x6B7894, ta); }
+        } else if (entry.category() == Category.ITEMS) {
+            float bob = (float) Math.sin((t - t0) / 420.0) * 3F;
+            g.fill(bx + bw / 2 - 26, by + bh / 2 + 34, bx + bw / 2 + 26, by + bh / 2 + 36, col(0x7DB4FF, 0.25F * ta));
+            drawItem(g, stackOf(sh.model()), bx + bw / 2, by + bh / 2 - 4 + (int) bob, Math.min(bw, bh) / 18F, 1F);
+            textC(g, entry.name(), bx + bw / 2, by + bh - 14, 0x8FA3C8, ta);
+        } else if (entry.category() == Category.CRAFTING) recipeBox(g, bx, by, bw, bh, t, ta);
         // tabs
-        int tx = textX(), tw = textW() / EncyclopediaSheets.TABS.size();
-        for (int i = 0; i < EncyclopediaSheets.TABS.size(); i++) {
+        int tx = textX(), tw = textW() / tabNames().size();
+        for (int i = 0; i < tabNames().size(); i++) {
             boolean on = i == tab, hov = mx >= tx + i * tw && mx < tx + (i + 1) * tw && my >= py + 48 && my < py + 62;
             frame(g, tx + i * tw, py + 48, tw, 14, on ? 0x1B3566 : 0x0C142A, on ? 0xE9D08A : (hov ? 0x7DB4FF : 0x2F4170), ta);
-            String n = EncyclopediaSheets.TABS.get(i); if (font.width(n) > tw - 2) n = n.substring(0, Math.max(1, n.length() - 3)) + ".";
+            String n = tabNames().get(i); if (font.width(n) > tw - 2) n = n.substring(0, Math.max(1, n.length() - 3)) + ".";
             textC(g, n, tx + i * tw + tw / 2, py + 52, on ? 0xFFE9A8 : 0xAEBBD6, ta);
         }
         // text with scroll (mouse wheel)

@@ -31,12 +31,12 @@ public final class EncyclopediaCatalog {
             {"cultist_champion", "Campeón de Seis Brazos del Culto de la Bruja"} }) l.add(new Entry("bestiary/" + e[0], Category.BESTIARY, e[1]));
         // items (non decorative): ids of registered items
         for (String[] e : new String[][] {
-            {"whale_wedge", "Cuña de Resonancia de Flugel"}, {"guiltywhip", "Guiltywhip"}, {"garden_pendant", "Colgante de cristal"}, {"protection_crystal", "Cristal de protección"},
-            {"witch_gospel_1", "Evangelio de la Ceniza"}, {"witch_gospel_2", "Evangelio de los Caminos"}, {"cult_orders", "Orden de marcha"}, {"cult_ledger", "Registro de depósito"},
+            {"whale_wedge", "Cuña de Resonancia de Flugel"}, {"guiltywhip", "Guiltywhip"}, {"garden_pendant", "Colgante de cristal"}, {"protection_crystal", "Cristal de Protección"},
+            {"witch_gospel_1", "Evangelio de la Ceniza"}, {"witch_gospel_2", "Evangelio de los Caminos"}, {"witch_gospel_3", "Evangelio de los Que Velan"}, {"cult_orders", "Orden de marcha"}, {"cult_ledger", "Registro de depósito"},
             {"cult_map", "Plano tosco"} }) l.add(new Entry("item/" + e[0], Category.ITEMS, e[1]));
         // crafting: the two real recipes in data/mzcheckpoint/recipe
         l.add(new Entry("recipe/garden_pendant", Category.CRAFTING, "Colgante de cristal"));
-        l.add(new Entry("recipe/protection_crystal", Category.CRAFTING, "Cristal de protección"));
+        l.add(new Entry("recipe/protection_crystal", Category.CRAFTING, "Cristal de Protección"));
         // places: groups of regions.json
         for (String[] e : new String[][] {
             {"sanctuary", "Santuario"}, {"great_tree", "Gran Árbol"}, {"petelgeuse_temple", "Templo de Petelgeuse"}, {"royal_capital", "Capital Real"},

@@ -13,10 +13,15 @@ public final class EncyclopediaSheets {
 
     public static final List<String> TABS = List.of("Resumen", "Conducta", "Hábitat", "Habilidades", "Datos");
     /** {@code radius}: distance at which a player discovers it by seeing it (0 = not discovered by sight). */
-    public record Sheet(String model, int radius, String[] tabs) { }
+    public static final List<String> ITEM_TABS = List.of("Resumen", "Función", "Obtención", "Variantes", "Datos");
+    public static final List<String> RECIPE_TABS = List.of("Receta", "Materiales", "Resultado");
+    /** {@code model}: bestiary = entity type id; items and recipes = item registry id to draw (for recipes, the result). */
+    public record Sheet(String model, int radius, List<String> tabNames, String[] tabs) { }
 
     private static final Map<String, Sheet> S = new LinkedHashMap<>();
-    private static void put(String id, String model, int radius, String resumen, String conducta, String habitat, String habilidades, String datos) { S.put(id, new Sheet(model, radius, new String[] {resumen, conducta, habitat, habilidades, datos})); }
+    private static void put(String id, String model, int radius, String resumen, String conducta, String habitat, String habilidades, String datos) { S.put(id, new Sheet(model, radius, TABS, new String[] {resumen, conducta, habitat, habilidades, datos})); }
+    private static void putItem(String id, String item, String a, String b, String c, String d, String e) { S.put("item/" + id, new Sheet(item, 0, ITEM_TABS, new String[] {a, b, c, d, e})); }
+    private static void putRecipe(String id, String result, String a, String b, String c) { S.put("recipe/" + id, new Sheet(result, 0, RECIPE_TABS, new String[] {a, b, c})); }
 
     static {
         put("bestiary/wolgarm", "wolgarm", 32,
@@ -79,6 +84,75 @@ public final class EncyclopediaSheets {
             "Aparece cerca de quien lleva olor de la Bruja.",
             "Cruzar corriendo tu campo de visión (a unos 38 bloques), quedarse muy lejos mirándote, o aparecer a unos 22 bloques fuera de tu vista y desaparecer cuando la miras.",
             "Vida 1. No tiene modelo 3D en esta pantalla porque solo existe para su dueño.");
+
+        putItem("whale_wedge", "whale_wedge",
+            "Cuña de Resonancia de Flugel: reliquia de cristal azul con runas y marco de plata envejecida. Solo se puede llevar de a una por pila.",
+            "Se coloca en las raíces del Gran Árbol durante el final de la Ballena Blanca: son 4 puntos de raíz y la cuña se usa en cada uno. Cuando estás a 10 bloques de una raíz que la necesita, la reliquia se enciende.",
+            "No se fabrica. La entrega el combate contra la Ballena Blanca a cada participante, cuando el núcleo de la ballena se rompe.",
+            "Dos estados: normal y activa (runas encendidas y brillo), que se muestra al acercarte a una raíz pendiente.",
+            "Rareza: épica. Al colocarla se retiran todas las cuñas entregadas.");
+        putItem("guiltywhip", "guiltywhip",
+            "Látigo de cuero. Su comportamiento está adaptado de hahueuh 2.6.3, de NoiiLive, usado con permiso del autor; el código está escrito para este mod.",
+            "Azota con daño que depende del tramo de la cuerda que golpea, y lanza un gancho que arrastra a las criaturas agarrables. No arrastra a los jefes ni a los personajes de escena (Echidna, la Ballena Blanca y sus partes, el rayo y la silueta de sombra).",
+            "No tiene receta: está en la pestaña de Combate del inventario creativo.",
+            "Algunas criaturas también pueden llevarlo y usarlo contra ti.",
+            "Rareza: poco común · Daño de ataque 10 · Velocidad de ataque 2,0 · Durabilidad 400 · Se repara con cuero · Encantabilidad 14.");
+        putItem("garden_pendant", "garden_pendant",
+            "Colgante de cristal azul sobre un cordón negro.",
+            "Llevarlo (en cualquier lugar del inventario, en la mano o en la armadura) es obligatorio para entrar al Jardín. No se consume. En la cinemática de entrada se enciende justo antes de que el jugador se desplome.",
+            "Se fabrica con una receta de mesa de crafteo (ver Fabricación).",
+            "Sin variantes.",
+            "Se fabrica de a uno. Aparece en la pestaña de Herramientas del inventario creativo.");
+        putItem("protection_crystal", "protection_crystal",
+            "Cristal que, colocado en las esquinas y puntos de un rectángulo (4, 8, 16 o 32), cierra una barrera contra las Mabeasts.",
+            "Un perímetro activo protege el área: se enciende (luz, partículas y sonido) y avisa por mensaje a los jugadores cercanos. Los aldeanos dentro no reciben daño de los tres Mabeasts (Wolgarm, Rata de Alas Negras y Wagpig).",
+            "Se fabrica con una receta de mesa de crafteo: cada receta da 2 (ver Fabricación).",
+            "Estado inactivo y activo: el cristal solo se enciende cuando el perímetro está completo.",
+            "El perímetro se guarda en el mundo y se revisa solo cuando su zona está cargada.");
+        putItem("witch_gospel_1", "witch_gospel_1",
+            "Evangelio de la Ceniza: volumen I de los textos sagrados del Culto de la Bruja.",
+            "Clic derecho para leerlo en una pantalla propia, con portada gruesa. El texto lo decide el servidor e incluye una página con una pista dinámica.",
+            "Se encuentra en los cofres de los sitios del Culto, desde el nivel 1.",
+            "Los tres evangelios son los volúmenes I, II y III.",
+            "Rareza: rara · No se apila.");
+        putItem("witch_gospel_2", "witch_gospel_2",
+            "Evangelio de los Caminos: volumen II de los textos sagrados del Culto de la Bruja.",
+            "Clic derecho para leerlo en una pantalla propia, con portada gruesa. El texto lo decide el servidor e incluye una página con una pista dinámica.",
+            "Se encuentra en los cofres de los sitios del Culto, desde el nivel 2.",
+            "Los tres evangelios son los volúmenes I, II y III.",
+            "Rareza: rara · No se apila.");
+        putItem("witch_gospel_3", "witch_gospel_3",
+            "Evangelio de los Que Velan: volumen III de los textos sagrados del Culto de la Bruja.",
+            "Clic derecho para leerlo en una pantalla propia, con portada gruesa. El texto lo decide el servidor e incluye una página con una pista dinámica.",
+            "Se encuentra en los cofres de los sitios del Culto de nivel 3, el más profundo.",
+            "Los tres evangelios son los volúmenes I, II y III.",
+            "Rareza: rara · No se apila.");
+        putItem("cult_orders", "cult_orders",
+            "Orden de marcha: un documento del Culto de la Bruja.",
+            "Clic derecho para leerlo. Es una hoja simple, sin la portada gruesa de los evangelios.",
+            "Aparece en los cofres de los sitios del Culto: uno de los tres documentos al azar (35 % de probabilidad en nivel 1, 75 % en nivel 2 y 90 % en nivel 3).",
+            "Los documentos son tres: Orden de marcha, Registro de depósito y Plano tosco.",
+            "Rareza: poco común · No se apila.");
+        putItem("cult_ledger", "cult_ledger",
+            "Registro de depósito: un documento del Culto de la Bruja.",
+            "Clic derecho para leerlo. Es una hoja simple, sin la portada gruesa de los evangelios.",
+            "Aparece en los cofres de los sitios del Culto: uno de los tres documentos al azar (35 % de probabilidad en nivel 1, 75 % en nivel 2 y 90 % en nivel 3).",
+            "Los documentos son tres: Orden de marcha, Registro de depósito y Plano tosco.",
+            "Rareza: poco común · No se apila.");
+        putItem("cult_map", "cult_map",
+            "Plano tosco: un documento del Culto de la Bruja.",
+            "Clic derecho para leerlo. Es una hoja simple, sin la portada gruesa de los evangelios.",
+            "Aparece en los cofres de los sitios del Culto: uno de los tres documentos al azar (35 % de probabilidad en nivel 1, 75 % en nivel 2 y 90 % en nivel 3).",
+            "Los documentos son tres: Orden de marcha, Registro de depósito y Plano tosco.",
+            "Rareza: poco común · No se apila.");
+        putRecipe("garden_pendant", "garden_pendant",
+            "Receta con forma en la mesa de crafteo de 3x3. Fila superior: hilo, lapislázuli, hilo. Fila del medio: hilo, vacío, hilo. Fila inferior: vacío, diamante, vacío.",
+            "4 hilos, 1 lapislázuli y 1 diamante. El hilo se consigue de arañas y telarañas; el lapislázuli y el diamante se minan bajo tierra.",
+            "1 Colgante de cristal, que permite entrar al Jardín.");
+        putRecipe("protection_crystal", "protection_crystal",
+            "Receta con forma en la mesa de crafteo de 3x3. Esquinas: fragmento de amatista. Bordes: lapislázuli. Centro: diamante.",
+            "4 fragmentos de amatista, 4 lapislázuli y 1 diamante. La amatista se saca de las geodas y también aparece en los cofres de los sitios del Culto de nivel 2 o más; el lapislázuli y el diamante se minan.",
+            "2 Cristales de protección por cada receta.");
     }
 
     public static Sheet of(String entryId) { return S.get(entryId); }
