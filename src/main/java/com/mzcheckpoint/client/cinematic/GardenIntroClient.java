@@ -98,12 +98,13 @@ public final class GardenIntroClient implements ClientModInitializer {
         feet = mc.player.position();
         arrived = sentFaded = sBreath = sTone = sChord = sWind = sBloom = sClink = sChair = sB2 = sB3 = sT2 = sImp = sFallWind = false;
         readyTicks = 0; beatIdx = 0; clipFrac = 1.0;
+        com.mzcheckpoint.client.direct.GardenEntryEngine.reset();
         lastNs = System.nanoTime();
         clock = 0; phaseStart = 0;
         try {
-            savedCamera = mc.options.getCameraType(); savedHide = mc.options.hideGui; cameraTaken = true;
+            savedCamera = mc.options.getCameraType(); cameraTaken = true;
             mc.options.setCameraType(CameraType.FIRST_PERSON);
-            mc.options.hideGui = true;
+            com.mzcheckpoint.client.direct.DirectorClient.hold("garden_intro", true, false);        // HUD hidden by the cinematic engine (no hideGui); the pendant in the hand stays visible
         } catch (Throwable t) { System.err.println("[ZeroCheckpoint] camara: " + t); }
         phase = Phase.SCENE;
         holdPendant(mc);
@@ -132,13 +133,13 @@ public final class GardenIntroClient implements ClientModInitializer {
     private static void release(Minecraft mc, int ackAction) {
         if (phase == Phase.IDLE && !cameraTaken) return;
         phase = Phase.IDLE;
+        com.mzcheckpoint.client.direct.DirectorClient.release("garden_intro");
         releaseHand(mc);
         if (mc != null) {
             try { mc.options.keyShift.setDown(false); } catch (Throwable ignored) { }
             if (cameraTaken) {
                 try {
                     mc.options.setCameraType(savedCamera != null ? savedCamera : CameraType.FIRST_PERSON);
-                    mc.options.hideGui = savedHide;
                 } catch (Throwable t) { System.err.println("[ZeroCheckpoint] restaurar camara: " + t); }
             }
         }
@@ -288,6 +289,15 @@ public final class GardenIntroClient implements ClientModInitializer {
             pos[2] = eye.z + Math.cos(yr) * push;
             rot[0] = finalYaw; rot[1] = finalPitch + GardenEntryTimeline.openPitch(u);
             return true;
+        }
+        if (com.mzcheckpoint.client.direct.GardenEntryEngine.enabled()) {          // cinematic-engine camera (opt-in, /zerocine jardin motor); same four shots, same framing
+            try {
+                double[] ep = new double[5];
+                com.mzcheckpoint.client.direct.GardenEntryEngine.sample(elapsed(), feet, frozenYaw, ep);
+                Vec3 at = clipped(mc, new Vec3(feet.x, feet.y + 1.2, feet.z), new Vec3(ep[0], ep[1], ep[2]));
+                pos[0] = at.x; pos[1] = at.y; pos[2] = at.z; rot[0] = (float) ep[3]; rot[1] = (float) ep[4];
+                return true;
+            } catch (Throwable t) { System.err.println("[ZeroCheckpoint] camara del Jardin con el motor, vuelve a la clasica: " + t); com.mzcheckpoint.client.direct.GardenEntryEngine.setEnabled(false); }
         }
         double[] cam = new double[3], tgt = new double[3];
         GardenEntryTimeline.shot(elapsed(), cam, tgt);

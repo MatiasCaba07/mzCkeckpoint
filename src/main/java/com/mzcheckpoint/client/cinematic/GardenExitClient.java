@@ -62,8 +62,7 @@ public final class GardenExitClient implements ClientModInitializer {
             arrived = false; ready = 0;
             sClink = sTone = sBloom = sDrip = sGasp = sBreath = sHum = sBreath1 = sGasp2 = sChord = false;
             clock = 0; phaseStart = 0; lastNs = System.nanoTime();
-            savedHide = mc.options.hideGui;
-            mc.options.hideGui = true;
+            com.mzcheckpoint.client.direct.DirectorClient.hold("garden_exit", true, false);        // HUD hidden by the cinematic engine (no hideGui)
             phase = Phase.SEATED;
         } else if (phase != Phase.IDLE) {
             homeYaw = p.yaw(); homePitch = p.pitch(); arrived = true;
@@ -73,7 +72,7 @@ public final class GardenExitClient implements ClientModInitializer {
     static void release(Minecraft mc, int ack) {
         if (phase == Phase.IDLE) return;
         phase = Phase.IDLE;
-        mc.options.hideGui = savedHide;
+        com.mzcheckpoint.client.direct.DirectorClient.release("garden_exit");
         if (ack >= 0) GardenIntroClient.ack(ack);
     }
 
@@ -145,29 +144,42 @@ public final class GardenExitClient implements ClientModInitializer {
         }
     }
 
-    // ------------------------------------------------------------------ camera (CameraCinematicMixin)
-    public static boolean cameraPose(Minecraft mc, float partial, double[] pos, float[] rot) {
-        if ((phase != Phase.SEATED && phase != Phase.WAKE) || mc.player == null) return false;
-        advance(mc);
-        float t = elapsed();
-        if (phase == Phase.SEATED && GardenExitTimeline.shotAt(t) == 1) {                // shot B: wide side view across the table, drifting slowly
+    /** Classic camera of the seated part (shots A, B and C), a pure function of the scene time: also the source the engine version samples. */
+    static void seated(float t, double[] pos, float[] rot) {
+        if (GardenExitTimeline.shotAt(t) == 1) {                // shot B: wide side view across the table, drifting slowly
             float k = GardenExitTimeline.drift(t);
             double mx = (EYE_X + ECH_X) / 2.0, mz = (EYE_Z + ECH_Z) / 2.0;
             pos[0] = mx - 0.9 + 1.8 * k; pos[1] = EYE_Y + 0.25 - 0.1 * k; pos[2] = mz - 4.6 + 0.5 * k;
             double ly = EYE_Y - 0.25;
             rot[0] = ViewMath.yawTo(pos[0], pos[2], mx, mz); rot[1] = ViewMath.pitchTo(pos[0], pos[1], pos[2], mx, ly, mz);
-            return true;
+            return;
         }
+        double push = GardenExitTimeline.dolly(t);
+        double faceY = TeaCeremony.ECH_Y + 1.35;
+        float yaw = ViewMath.yawTo(EYE_X, EYE_Z, ECH_X, ECH_Z), pitch = ViewMath.pitchTo(EYE_X, EYE_Y, EYE_Z, ECH_X, faceY, ECH_Z);
+        double yr = Math.toRadians(yaw);
+        pos[0] = EYE_X - Math.sin(yr) * push;
+        pos[1] = EYE_Y + GardenExitTimeline.bowDy(t);
+        pos[2] = EYE_Z + Math.cos(yr) * push;
+        rot[0] = yaw + GardenExitTimeline.swayYaw(t);
+        rot[1] = pitch + GardenExitTimeline.swayPitch(t) + GardenExitTimeline.bowPitch(t);
+    }
+
+    // ------------------------------------------------------------------ camera (CameraCinematicMixin)
+    public static boolean cameraPose(Minecraft mc, float partial, double[] pos, float[] rot) {
+        if ((phase != Phase.SEATED && phase != Phase.WAKE) || mc.player == null) return false;
+        advance(mc);
+        float t = elapsed();
         if (phase == Phase.SEATED) {
-            double push = GardenExitTimeline.dolly(t);
-            double faceY = TeaCeremony.ECH_Y + 1.35;
-            float yaw = ViewMath.yawTo(EYE_X, EYE_Z, ECH_X, ECH_Z), pitch = ViewMath.pitchTo(EYE_X, EYE_Y, EYE_Z, ECH_X, faceY, ECH_Z);
-            double yr = Math.toRadians(yaw);
-            pos[0] = EYE_X - Math.sin(yr) * push;
-            pos[1] = EYE_Y + GardenExitTimeline.bowDy(t);
-            pos[2] = EYE_Z + Math.cos(yr) * push;
-            rot[0] = yaw + GardenExitTimeline.swayYaw(t);
-            rot[1] = pitch + GardenExitTimeline.swayPitch(t) + GardenExitTimeline.bowPitch(t);
+            if (com.mzcheckpoint.client.direct.GardenExitEngine.enabled()) {                // cinematic-engine camera (opt-in, /zerocine jardin motor); same three shots, same framing
+                try {
+                    double[] ep = new double[5];
+                    com.mzcheckpoint.client.direct.GardenExitEngine.sample(t, GardenExitClient::seated, ep);
+                    pos[0] = ep[0]; pos[1] = ep[1]; pos[2] = ep[2]; rot[0] = (float) ep[3]; rot[1] = (float) ep[4];
+                    return true;
+                } catch (Throwable ex) { System.err.println("[ZeroCheckpoint] camara de salida del Jardin con el motor, vuelve a la clasica: " + ex); com.mzcheckpoint.client.direct.GardenExitEngine.setEnabled(false); }
+            }
+            seated(t, pos, rot);
             return true;
         }
         Vec3 feet = mc.player.getPosition(partial);

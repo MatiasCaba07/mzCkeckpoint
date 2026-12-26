@@ -15,7 +15,10 @@
                    "RecapRespawnMixin",
                    "CameraAccessor",
                    "CameraCinematicMixin",
-                   "SceneFovMixin"
+                   "SceneFovMixin",
+                   "DirectorCameraMixin",
+                   "DirectorFovMixin",
+                   "DirectorHandMixin"
                ],
     "injectors":  {
                       "defaultRequire":  1
