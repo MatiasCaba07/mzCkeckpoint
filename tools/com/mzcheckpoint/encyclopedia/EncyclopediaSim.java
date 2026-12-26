@@ -25,14 +25,15 @@ public final class EncyclopediaSim {
                 case BESTIARY -> check(lang.contains("\"entity.mzcheckpoint." + k + "\""), "entidad sin nombre en lang: " + k);
                 case ITEMS -> check(Files.exists(assets.resolve("items/" + k + ".json")), "item sin definicion: " + k);
                 case CRAFTING -> check(Files.exists(data.resolve("recipe/" + k + ".json")), "receta inexistente: " + k);
-                case PLACES -> check(k.equals("garden") || regions.contains("\"" + k + "\"") || Files.isDirectory(data.resolve("structure/" + k)), "lugar sin respaldo: " + k);
+                case PLACES -> check(k.equals("garden") || k.equals("lifaus") || k.equals("sanctuary") || regions.contains("\"" + k + "\"") || Files.isDirectory(data.resolve("structure/" + k)), "lugar sin respaldo: " + k);
                 default -> check(false, "categoria sin verificacion: " + e.category());
             }
         }
         for (EncyclopediaCatalog.Entry e : EncyclopediaCatalog.of(EncyclopediaCatalog.Category.BESTIARY)) check(EncyclopediaSheets.of(e.id()) != null, "criatura sin ficha: " + e.id());
-        for (EncyclopediaCatalog.Entry e : EncyclopediaCatalog.ALL) if (e.category() == EncyclopediaCatalog.Category.ITEMS || e.category() == EncyclopediaCatalog.Category.CRAFTING) check(EncyclopediaSheets.of(e.id()) != null, "entrada sin ficha: " + e.id());
+        for (EncyclopediaCatalog.Entry e : EncyclopediaCatalog.ALL) if (e.category() != EncyclopediaCatalog.Category.MAGIC && e.category() != EncyclopediaCatalog.Category.HISTORY) check(EncyclopediaSheets.of(e.id()) != null, "entrada sin ficha: " + e.id());
         for (var kv : EncyclopediaSheets.all().entrySet()) {
             String k0 = kv.getKey(); String m0 = kv.getValue().model();
+            if (k0.startsWith("place/") && m0 != null) check(m0.matches("[0-9]+x[0-9]+"), "tamano de lugar " + k0);
             if (k0.startsWith("item/") || k0.startsWith("recipe/")) check(m0 != null && Files.exists(assets.resolve("items/" + m0 + ".json")), "ficha de objeto sin item: " + k0);
             check(kv.getValue().tabNames().size() == kv.getValue().tabs().length, "nombres de pestana " + k0);
             check(EncyclopediaCatalog.find(kv.getKey()) != null, "ficha sin entrada: " + kv.getKey());

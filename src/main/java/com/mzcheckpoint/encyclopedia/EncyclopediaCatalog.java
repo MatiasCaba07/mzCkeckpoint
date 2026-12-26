@@ -39,8 +39,8 @@ public final class EncyclopediaCatalog {
         l.add(new Entry("recipe/protection_crystal", Category.CRAFTING, "Cristal de Protección"));
         // places: groups of regions.json
         for (String[] e : new String[][] {
-            {"sanctuary", "Santuario"}, {"great_tree", "Gran Árbol"}, {"petelgeuse_temple", "Templo de Petelgeuse"}, {"royal_capital", "Capital Real"},
-            {"territory_mathers", "Territorio de Mathers"}, {"augria_desert", "Desierto de Augria"}, {"garden", "Jardín de Echidna"} }) l.add(new Entry("place/" + e[0], Category.PLACES, e[1]));
+            {"sanctuary", "Santuario"}, {"garden", "Jardín de Echidna"}, {"lifaus", "Bruma de la Corona"}, {"great_tree", "Gran Árbol"}, {"petelgeuse_temple", "Templo de Petelgeuse"}, {"royal_capital", "Capital Real"},
+            {"territory_mathers", "Territorio de Mathers"}, {"augria_desert", "Desierto de Augria"} }) l.add(new Entry("place/" + e[0], Category.PLACES, e[1]));
         ALL = List.copyOf(l);
     }
 

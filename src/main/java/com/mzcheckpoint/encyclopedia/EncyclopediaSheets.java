@@ -14,6 +14,7 @@ public final class EncyclopediaSheets {
     public static final List<String> TABS = List.of("Resumen", "Conducta", "Hábitat", "Habilidades", "Datos");
     /** {@code radius}: distance at which a player discovers it by seeing it (0 = not discovered by sight). */
     public static final List<String> ITEM_TABS = List.of("Resumen", "Función", "Obtención", "Variantes", "Datos");
+    public static final List<String> PLACE_TABS = List.of("Resumen", "Dimensión", "Criaturas", "Recursos", "Exploración");
     public static final List<String> RECIPE_TABS = List.of("Receta", "Materiales", "Resultado");
     /** {@code model}: bestiary = entity type id; items and recipes = item registry id to draw (for recipes, the result). */
     public record Sheet(String model, int radius, List<String> tabNames, String[] tabs) { }
@@ -21,6 +22,8 @@ public final class EncyclopediaSheets {
     private static final Map<String, Sheet> S = new LinkedHashMap<>();
     private static void put(String id, String model, int radius, String resumen, String conducta, String habitat, String habilidades, String datos) { S.put(id, new Sheet(model, radius, TABS, new String[] {resumen, conducta, habitat, habilidades, datos})); }
     private static void putItem(String id, String item, String a, String b, String c, String d, String e) { S.put("item/" + id, new Sheet(item, 0, ITEM_TABS, new String[] {a, b, c, d, e})); }
+    /** {@code size}: footprint "WxD" in blocks for the plan drawing (null = no known footprint). */
+    private static void putPlace(String id, String size, String a, String b, String c, String d, String e) { S.put("place/" + id, new Sheet(size, 0, PLACE_TABS, new String[] {a, b, c, d, e})); }
     private static void putRecipe(String id, String result, String a, String b, String c) { S.put("recipe/" + id, new Sheet(result, 0, RECIPE_TABS, new String[] {a, b, c})); }
 
     static {
@@ -153,6 +156,56 @@ public final class EncyclopediaSheets {
             "Receta con forma en la mesa de crafteo de 3x3. Esquinas: fragmento de amatista. Bordes: lapislázuli. Centro: diamante.",
             "4 fragmentos de amatista, 4 lapislázuli y 1 diamante. La amatista se saca de las geodas y también aparece en los cofres de los sitios del Culto de nivel 2 o más; el lapislázuli y el diamante se minan.",
             "2 Cristales de protección por cada receta.");
+
+        final String MAPA = "En los mundos con el preset «RezeroMap» las regiones del mapa original se colocan según su diseño (en desarrollo); en un mundo normal no aparecen. Las coordenadas no se muestran: dependen del mundo.";
+        putPlace("sanctuary", "37x37",
+            "El Santuario: un templo escalonado de piedra cubierto de musgo, rodeado de un bosque oscuro. Su plano mide 37 x 37 bloques y se construye en el centro de la barrera, según la semilla del mundo.",
+            "Mundo principal (Overworld). Lo rodea un bosque de robles oscuros retorcidos, con raíces, podzol, musgo, helechos y ceniza flotando. En mundos RezeroMap se usa el Santuario del mapa original (409 x 62 x 271).",
+            "El Santuario no define criaturas propias.",
+            "En su sala de archivo hay un atril que abre el Registro de Memorias, con tus propias memorias. Al norte, la cámara del colgante se ilumina cuando entra alguien digno que lleva el Colgante de cristal.",
+            "Una barrera circular impide quedarse dentro a quien todavía no es digno: depende de lo que viviste, y las señales del bosque cambian según tu fase. Return by Death nunca deshace el Santuario ni el bosque.");
+        putPlace("garden", null,
+            "El Jardín de Echidna: una colina sobre el vacío, donde la Bruja de la Avaricia recibe a sus invitados.",
+            "Dimensión propia (mzcheckpoint:garden): un mundo plano sobre el vacío, con el bioma del vacío, por lo que no aparecen monstruos.",
+            "Echidna, sentada en su silla (ver Bestiario).",
+            "No tiene recursos. Nadie, salvo en creativo, puede romper ni colocar bloques, y no hay daño salvo el del vacío.",
+            "Se entra desde la cámara del colgante del Santuario: hay que ser digno y llevar el Colgante de cristal. Para salir: agáchate y haz clic derecho en una silla, o usa /zerogarden leave. Si caes de la colina, vuelves a ella.");
+        putPlace("lifaus", "400x400",
+            "La Bruma de la Corona: bioma exclusivo del encuentro con la Ballena Blanca. Hay un solo lugar así por mundo.",
+            "Mundo principal (Overworld). Es un área seca de unos 400 x 400 bloques, nivelada y pintada con este bioma (más un borde de 32 bloques). La niebla solo la ven los participantes del encuentro.",
+            "La Ballena Blanca (ver Bestiario).",
+            "No tiene recursos propios.",
+            "El lugar se decide una vez y se guarda con el mundo; se construye por chunks cuando hay un jugador cerca. Return by Death no lo deshace.");
+        putPlace("great_tree", "181x239",
+            "El Gran Árbol del mapa original de Re:Zero, exportado como estructura de 181 x 142 x 239 bloques.",
+            "Mundo principal (Overworld). " + MAPA,
+            "No tiene criaturas propias definidas. Su historia está ligada a la Ballena Blanca (ver Bestiario).",
+            "Conserva los cofres y objetos decorativos del mapa original; sus tablas de botín son las de vanilla.",
+            "Es una estructura de gran escala: conviene explorarla con calma y de día.");
+        putPlace("petelgeuse_temple", "144x126",
+            "El Templo de Petelgeuse, del mapa original: 144 x 95 x 126 bloques.",
+            "Mundo principal (Overworld). Es la región con generación natural más probada: aparece en el preset «RezeroMap (prototipo)».",
+            "No tiene criaturas propias definidas por el mod.",
+            "Conserva los cofres del mapa original; sus tablas de botín son las de vanilla.",
+            "Se encuentra explorando el mundo del preset. Las coordenadas no se muestran.");
+        putPlace("royal_capital", "1206x1151",
+            "La Capital Real, del mapa original: una ciudad enorme de 1206 x 231 x 1151 bloques.",
+            "Mundo principal (Overworld). " + MAPA,
+            "No tiene criaturas propias definidas por el mod.",
+            "Conserva los cofres, libros y objetos decorativos del mapa original; sus tablas de botín son las de vanilla.",
+            "Por su tamaño, es una zona para recorrer con tiempo y provisiones.");
+        putPlace("territory_mathers", "643x778",
+            "El Territorio de Mathers: la región base del mapa, de 499 x 119 x 778 bloques, junto con el Templo de Petelgeuse (el grupo mide 643 x 778 de huella).",
+            "Mundo principal (Overworld). " + MAPA,
+            "No tiene criaturas propias definidas por el mod.",
+            "Conserva los cofres del mapa original; sus tablas de botín son las de vanilla.",
+            "Las demás regiones del Overworld se colocan tomando este territorio como referencia.");
+        putPlace("augria_desert", "1550x1400",
+            "El Desierto de Augria: caminos, la Torre de hielo (301 x 285 x 211) y la capital (187 x 45 x 206), sobre una huella de 1550 x 1400 bloques.",
+            "Mundo principal (Overworld). " + MAPA,
+            "No tiene criaturas propias definidas por el mod.",
+            "Conserva los cofres del mapa original; sus tablas de botín son las de vanilla.",
+            "Los caminos del desierto unen sus estructuras: seguirlos es la forma más segura de llegar.");
     }
 
     public static Sheet of(String entryId) { return S.get(entryId); }

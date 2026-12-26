@@ -283,6 +283,22 @@ public final class EncyclopediaScreen extends Screen {
         }
     }
 
+    /** Place picture: a plan of the real footprint (proportional, from the exported structure sizes) with a scanning light. It is a size diagram, not a render of the place. */
+    private void placeBox(GuiGraphics g, int bx, int by, int bw, int bh, long t, float ta, String size) {
+        int cx = bx + bw / 2, cy = by + bh / 2 - 6;
+        if (size == null) {                                                                                           // own dimension: a lone hill over the void
+            for (int i = 0; i < 18; i++) { double ph0 = i * 2.17; int sx = bx + 6 + (int) ((Math.sin(ph0 * 5.3) * 0.5 + 0.5) * (bw - 12)), sy = by + 6 + (int) ((Math.cos(ph0 * 3.7) * 0.5 + 0.5) * (bh - 30)); g.fill(sx, sy, sx + 1, sy + 1, col(0x7DB4FF, (0.25F + 0.35F * (float) Math.sin((t - t0) / 700.0 + i)) * ta)); }
+            g.fill(cx - 22, cy + 6, cx + 22, cy + 12, col(0x2F4A2A, ta)); g.fill(cx - 14, cy, cx + 14, cy + 6, col(0x3E6A34, ta)); g.fill(cx - 6, cy - 5, cx + 6, cy, col(0x4C8240, ta));
+            textC(g, "Dimensión propia", cx, by + bh - 14, 0x8FA3C8, ta); return;
+        }
+        String[] p = size.split("x"); int wb = Integer.parseInt(p[0]), db = Integer.parseInt(p[1]);
+        float k = Math.min((bw - 24) / (float) wb, (bh - 40) / (float) db); int rw = Math.max(8, (int) (wb * k)), rh = Math.max(8, (int) (db * k)), rx = cx - rw / 2, ry = cy - rh / 2;
+        g.fill(rx, ry, rx + rw, ry + rh, col(0x0E1A36, ta)); frame(g, rx, ry, rw, rh, 0x0E1A36, 0xB89A44, ta);
+        for (int i = 1; i < 6; i++) { g.fill(rx + rw * i / 6, ry + 1, rx + rw * i / 6 + 1, ry + rh - 1, col(0x2F4170, 0.5F * ta)); g.fill(rx + 1, ry + rh * i / 6, rx + rw - 1, ry + rh * i / 6 + 1, col(0x2F4170, 0.5F * ta)); }
+        int sweep = (int) (((t - t0) % 3200L) / 3200F * rw); g.fill(rx + sweep, ry + 1, rx + Math.min(rw - 1, sweep + 3), ry + rh - 1, col(0x7DB4FF, 0.45F * ta));
+        textC(g, wb + " x " + db + " bloques", cx, by + bh - 14, 0x8FA3C8, ta);
+    }
+
     private void entry(GuiGraphics g, int x, int y, int w, int h, int mx, int my, long t) {
         float ta = ease((t - viewAt) / (float) EncyclopediaConfig.pageMs);
         var sh = EncyclopediaSheets.of(entry.id()); if (sh == null) return;
@@ -314,6 +330,7 @@ public final class EncyclopediaScreen extends Screen {
             drawItem(g, stackOf(sh.model()), bx + bw / 2, by + bh / 2 - 4 + (int) bob, Math.min(bw, bh) / 18F, 1F);
             textC(g, entry.name(), bx + bw / 2, by + bh - 14, 0x8FA3C8, ta);
         } else if (entry.category() == Category.CRAFTING) recipeBox(g, bx, by, bw, bh, t, ta);
+        else if (entry.category() == Category.PLACES) placeBox(g, bx, by, bw, bh, t, ta, sh.model());
         // tabs
         int tx = textX(), tw = textW() / tabNames().size();
         for (int i = 0; i < tabNames().size(); i++) {

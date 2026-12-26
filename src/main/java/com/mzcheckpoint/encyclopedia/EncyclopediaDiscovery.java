@@ -23,9 +23,25 @@ final class EncyclopediaDiscovery {
         }
     }
 
+    /** Places: the Garden by being in its dimension, the Misty Crown by standing in its biome, the Sanctuary by standing near its lectern hall. Map regions have no in-world detector yet (command only). */
+    private static void scanPlaces(ServerPlayer p) {
+        var st = Encyclopedia.state(p);
+        if (!st.has("place/garden") && p.level().dimension() == com.mzcheckpoint.garden.GardenService.DIM) Encyclopedia.discover(p, "place/garden");
+        if (!st.has("place/lifaus")) {
+            try { if (p.level().getBiome(p.blockPosition()).is(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, net.minecraft.resources.Identifier.fromNamespaceAndPath("mzcheckpoint", com.mzcheckpoint.lifaus.LifausTerrain.BIOME_ID)))) Encyclopedia.discover(p, "place/lifaus"); }
+            catch (RuntimeException e) { }
+        }
+        if (!st.has("place/sanctuary") && p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD) {
+            try {
+                var c = com.mzcheckpoint.structure.StructureService.lecternPos();
+                if (c != null) { double dx = p.getX() - c.getX(), dz = p.getZ() - c.getZ(); if (dx * dx + dz * dz < 40.0 * 40.0 && Math.abs(p.getY() - c.getY()) < 30) Encyclopedia.discover(p, "place/sanctuary"); }
+            } catch (RuntimeException e) { }
+        }
+    }
+
     private static void scan(ServerPlayer p) {
         if (!p.isAlive() || p.isSpectator()) return;
-        scanInventory(p);
+        scanInventory(p); scanPlaces(p);
         int max = 0; for (var sh : EncyclopediaSheets.all().values()) max = Math.max(max, sh.radius());
         for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(max), x -> x != p && x.isAlive())) {
             var key = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
