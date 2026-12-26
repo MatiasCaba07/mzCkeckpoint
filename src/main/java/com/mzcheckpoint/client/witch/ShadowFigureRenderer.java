@@ -43,6 +43,9 @@ final class ShadowFigureRenderer extends LivingEntityRenderer<ShadowFigure, Shad
         ps.translate(0.0F, -(SatellaLayout.FEET_Y / 16F - 1.501F), 0.0F);
     }
 
+    /** No name tag over the apparition (it showed the raw translation key when looked at). */
+    @Override protected boolean shouldShowName(ShadowFigure e, double distSq) { return false; }
+
     @Override public State createRenderState() { return new State(); }
     @Override public Identifier getTextureLocation(State s) { return TEX; }
 

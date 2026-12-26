@@ -93,7 +93,7 @@ public final class WitchClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(ScentPayload.TYPE, (p, ctx) -> ctx.client().execute(() -> {
             total = p.total(); fresh = p.fresh(); shielded = p.shielded(); known = true; sinceUpdate = 0;
         }));
-        ClientPlayNetworking.registerGlobalReceiver(com.mzcheckpoint.witch.PresencePayload.TYPE, (p, ctx) -> ctx.client().execute(() -> { handDur = p.ticks(); handAge = 0; }));
+        ClientPlayNetworking.registerGlobalReceiver(com.mzcheckpoint.witch.PresencePayload.TYPE, (p, ctx) -> ctx.client().execute(() -> { handDur = p.ticks(); handAge = 0; hintIfOff(ctx.client()); }));
         ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> reset());
         com.mzcheckpoint.witch.ShadowFigure.clientTick = ShadowFx::tick;
         ClientTickEvents.END_CLIENT_TICK.register(WitchClient::tick);
@@ -130,6 +130,14 @@ public final class WitchClient implements ClientModInitializer {
                 }))));
     }
 
+    private static boolean hinted;
+    /** One reminder per session when the visual shadow is off (intensity 0), because then neither the veil nor the hand are drawn. */
+    private static void hintIfOff(Minecraft mc) {
+        if (intensity > 0 || hinted || mc.player == null) return;
+        hinted = true;
+        mc.player.displayClientMessage(Component.literal("La sombra visual de la Bruja esta desactivada (0%). Usa /zerosombra 100 para verla."), true);
+    }
+
     private static void reset() { try { WitchAudio.reset(Minecraft.getInstance()); } catch (Throwable ignored) { } handDur = 0; handAge = 0; known = false; total = fresh = 0; shown = 0F; darkness = 0F; combat = 0; proxSmooth = 0F; proxTarget = 0F; }
 
     private static void tick(Minecraft mc) {
@@ -145,7 +153,7 @@ public final class WitchClient implements ClientModInitializer {
         darkness += (dark - darkness) * 0.01F;                 // eyes adjust slowly
         boolean hid = hidden(mc);
         boolean suppressed = !known || hid;
-        if (age % 5 == 0) proxTarget = ShadowFx.proximity(mc);          // an apparition of Satella nearby darkens the screen edges, even with no scent
+        if (age % 5 == 0) { proxTarget = ShadowFx.proximity(mc); if (proxTarget > 0.3F) hintIfOff(mc); }          // an apparition of Satella nearby darkens the screen edges, even with no scent
         proxSmooth += (proxTarget - proxSmooth) * 0.04F;
         float want = Math.max(ShadowVeil.target(total, fresh, darkness, intensity, suppressed), ShadowVeil.presence(proxSmooth, intensity, hid));
         shown = ShadowVeil.step(shown, Math.min(ShadowVeil.MAX_OPACITY, want));

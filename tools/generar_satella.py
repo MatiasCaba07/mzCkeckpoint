@@ -15,20 +15,20 @@ rng = np.random.default_rng(5)
 P = []
 def part(name, parent, mat, size, box, piv): P.append((name, parent, mat, size, box, piv))
 
-part("head", "", "head", (16, 24, 12), (-8, 0, -6.4), (0, 0, 0))
-widths = [24, 25, 25, 24, 25, 24, 23, 24, 22, 23, 21]
+part("head", "", "head", (11, 24, 9), (-5.5, 0, -4.9), (0, 0, 0))
+widths = [16, 17, 17, 16, 17, 16, 15, 16, 14, 15, 13]
 for i, wd in enumerate(widths):
-    part(f"body_{i}", "", "body", (wd, 4, 12), (-wd / 2, 0, -6), (0, 13 + 4 * i, 0))
-part("gem_r", "", "gem", (5, 5, 1), (-2.5, -2.5, -0.5), (-6.2, 31, -6.6))
-part("gem_l", "", "gem", (5, 5, 1), (-2.5, -2.5, -0.5), (6.2, 31, -6.6))
+    part(f"body_{i}", "", "body", (wd, 4, 9), (-wd / 2, 0, -4.5), (0, 13 + 4 * i, 0))
+part("gem_r", "", "gem", (5, 5, 1), (-2.5, -2.5, -0.5), (-4.8, 31, -4.7))
+part("gem_l", "", "gem", (5, 5, 1), (-2.5, -2.5, -0.5), (4.8, 31, -4.7))
 # tentaculos / manos de sombra: dos laterales y dos traseros, cada uno 3 segmentos + mano (se mueven en SatellaModel)
 for sd, sx in (("r", -1), ("l", 1)):
-    part(f"tent_{sd}0", "", "tent", (3, 9, 3), (-1.5, 0, -1.5), (sx * 12.9, 20, -1.0))
+    part(f"tent_{sd}0", "", "tent", (3, 9, 3), (-1.5, 0, -1.5), (sx * 9.0, 20, -0.5))
     part(f"tent_{sd}1", f"tent_{sd}0", "tent", (3, 9, 3), (-1.5, 0, -1.5), (0, 9, 0))
     part(f"tent_{sd}2", f"tent_{sd}1", "tent", (2, 8, 2), (-1, 0, -1), (0, 9, 0))
     part(f"hand_{sd}", f"tent_{sd}2", "hand", (4, 5, 2), (-2, 0, -1), (0, 8, 0))
 for sd, sx in (("br", -1), ("bl", 1)):
-    part(f"tent_{sd}0", "", "tent", (3, 10, 3), (-1.5, 0, -1.5), (sx * 7.0, 36, 6.6))
+    part(f"tent_{sd}0", "", "tent", (3, 10, 3), (-1.5, 0, -1.5), (sx * 4.6, 36, 4.7))
     part(f"tent_{sd}1", f"tent_{sd}0", "tent", (3, 10, 3), (-1.5, 0, -1.5), (0, 10, 0))
     part(f"tent_{sd}2", f"tent_{sd}1", "tent", (2, 9, 2), (-1, 0, -1), (0, 10, 0))
     part(f"hand_{sd}", f"tent_{sd}2", "hand", (4, 5, 2), (-2, 0, -1), (0, 9, 0))
@@ -59,6 +59,7 @@ def dark(rect, base):
 mask = json.load(open("tools/satella_mask.json"))      # 13 filas x 15 columnas, RGB medidos de la captura
 M = np.array(mask, float)
 lum = M.mean(-1)
+M = M[:, np.round(np.linspace(0, 14, 11)).astype(int)] if False else M
 M = np.where((lum > 75)[..., None], np.clip(M * np.array([1.12, 0.95, 1.3]), 0, 255), np.array([28, 24, 38.]) + (M - M.min()) * 0.0)   # claros: se aclaran (la captura esta en sombra); oscuros: negro violaceo
 
 for i, (name, parent, mat, _, _, _) in enumerate(P):
@@ -68,18 +69,18 @@ for i, (name, parent, mat, _, _, _) in enumerate(P):
         if mat == "head":
             c = dark(r, (30, 28, 56)); g = np.zeros((h, w, 3)) + np.array([22, 8, 44.])
             if f == "front":                                        # mascara en la parte baja de la cabeza (filas 10..22), centrada
-                c[10:23, 0:15] = M
-                g[10:23, 0:15] = np.array([24, 10, 50.])
+                c[10:23, 0:11] = M[:, np.round(np.linspace(0, 14, 11)).astype(int)]
+                g[10:23, 0:11] = np.array([24, 10, 50.])
         elif mat == "body":
             c = dark(r, (27, 24, 46)); g = np.zeros((h, w, 3)) + np.array([22, 8, 44.])
             if name == "body_4" and f == "front":                     # corazon que late: textura tenue + brillo violeta (el pulso lo anima el render)
                 heart = ["..XX.XX..", ".XXXXXXX.", ".XXXXXXX.", "..XXXXX.."]
                 for ry, hrow in enumerate(heart):
                     for rx, ch in enumerate(hrow):
-                        if ch == "X": c[ry, 7 + rx] = (84, 30, 150); g[ry, 7 + rx] = (190, 80, 255)
+                        if ch == "X": c[ry, 4 + rx] = (84, 30, 150); g[ry, 4 + rx] = (190, 80, 255)
             if name == "body_5" and f == "front":
                 for rx, ch in enumerate("...XXX..."):
-                    if ch == "X": c[0, 7 + rx] = (84, 30, 150); g[0, 7 + rx] = (190, 80, 255)
+                    if ch == "X": c[0, 4 + rx] = (84, 30, 150); g[0, 4 + rx] = (190, 80, 255)
         elif mat in ("tent", "hand"):
             yy, xx = np.mgrid[0:h, 0:w]
             t = (yy / max(1, h - 1))[..., None]
