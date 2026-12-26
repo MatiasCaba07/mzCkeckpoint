@@ -33,6 +33,8 @@
     "mzcheckpoint:protection_crystal",
     "mzcheckpoint:cult_sigil",
     "mzcheckpoint:chamber_rune",
-    "mzcheckpoint:chamber_floor"
+    "mzcheckpoint:chamber_floor",
+    "mzcheckpoint:glintstone_ore",
+    "mzcheckpoint:deepslate_glintstone_ore"
   ]
 }
