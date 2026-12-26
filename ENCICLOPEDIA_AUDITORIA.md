@@ -32,3 +32,11 @@ Rama `feature/enciclopedia` (desde `main` cbf892a). Nada de esto está implement
 - No voy a poder abrir el juego: lo visual y lo 3D lo ves vos; yo entrego compilado en CI + tests puros del catálogo y del guardado.
 - "Probar dentro de Minecraft", "clean build" local y el ZIP final no los puedo hacer aquí (el CLAUDE.md además dice que no hace falta ZIP).
 - Magia, historia y personajes del universo Re:Zero que no estén ya escritos en el mod no se inventan: quedan como entradas vacías no mostradas, o se escriben solo si me das el texto.
+
+## 5. Estado del Bloque 1 (hecho)
+- `encyclopedia/`: ítem `mzcheckpoint:encyclopedia` (solo por `/zeroenciclopedia dar`, admin), descubrimientos por jugador (attachment persistente, sobreviven a la muerte y NO los toca Return by Death), payload solo al jugador, comandos `dar`, `desbloquear <id>`, `desbloquear_todo`, `reiniciar`.
+- Catálogo (`EncyclopediaCatalog`): solo entradas con respaldo real (10 criaturas, 9 objetos, 2 recetas, 7 lugares). Magia e Historia: 0 entradas (la pantalla lo dice, no se inventa).
+- Pantalla `EncyclopediaScreen`: apertura animada (panel crece + fundido), portada, tarjetas de categoría que entran escalonadas, listas con cambio de página deslizado, entradas bloqueadas como "???", brillo dorado al desbloquear, motas discretas; tiempos en `EncyclopediaConfig`. Un clic salta la portada.
+- Sonidos: por ahora los de vanilla (pasar página). Los propios, en un bloque posterior.
+- NO incluido aún: modelos 3D, fichas con texto, texturas propias, animación del personaje al abrir.
+- Verificación: compila en CI; `EncyclopediaSim` (86 comprobaciones: ids únicos y que cada entrada exista en lang/items/recetas/regiones). NO visto en el juego.
