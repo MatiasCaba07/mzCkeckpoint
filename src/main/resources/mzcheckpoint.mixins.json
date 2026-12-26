@@ -17,7 +17,8 @@
                    "CameraCinematicMixin",
                    "SceneFovMixin",
                    "DirectorCameraMixin",
-                   "DirectorFovMixin"
+                   "DirectorFovMixin",
+                   "DirectorHandMixin"
                ],
     "injectors":  {
                       "defaultRequire":  1

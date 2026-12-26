@@ -13,8 +13,10 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -22,20 +24,28 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Client of the cinematic engine ({@code com.mzcheckpoint.direct}): plays a {@link Sequence} over the camera, keeps it out of walls / unloaded chunks, draws bars and
- * the transition overlay, and hands the camera back to the player with a smooth morph (never a pop). It never blocks the player's controls: jump or sneak (held
- * 0.4 s), taking damage, dying, leaving the level or disconnecting end it. The camera hooks are {@code DirectorCameraMixin} / {@code DirectorFovMixin}.
+ * the transition overlay, and hands the camera back to the player with a smooth morph (never a pop). While a scene plays, movement / look / click input is released every tick
+ * (same pattern as GardenIntroClient) and the vanilla HUD elements + first-person hand are hidden (never hideGui; chat and Screens are untouched). The player is never
+ * trapped: pressing jump or sneak 3 times in 1.5 s (or holding it), Esc, taking damage, dying, leaving the level, disconnecting or /zerocine stop end it. The camera hooks are {@code DirectorCameraMixin} / {@code DirectorFovMixin}.
  * This phase only ships the TEST demo ({@code /zerocine demo}); no existing cinematic uses it yet.
  * UNVERIFIED (1.21.11, only CI can tell): Level#hasChunk, BlockState#getCollisionShape, Minecraft#isPaused, Player#getViewYRot/getViewXRot/getEyePosition,
  * LocalPlayer#hurtTime, ClientCommandManager, HudElementRegistry.attachElementAfter. Not tested in game.
  */
 public final class DirectorClient implements ClientModInitializer {
     private static final Identifier LAYER = Identifier.fromNamespaceAndPath("mzcheckpoint", "director_overlay");
-    private static final float HANDBACK_S = 0.9f, SKIP_HOLD_S = 0.4f, MARGIN = 0.3f;
+    private static final float HANDBACK_S = 0.9f, MARGIN = 0.3f;
+    private static final int SKIP_PRESSES = 3, SKIP_WINDOW_TICKS = 30;
+    /** Vanilla HUD pieces hidden during a scene (explicit list; chat, subtitles, titles and our own layers stay). */
+    private static final Identifier[] HIDDEN_HUD = {
+        VanillaHudElements.CROSSHAIR, VanillaHudElements.HOTBAR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR,
+        VanillaHudElements.AIR_BAR, VanillaHudElements.MOUNT_HEALTH, VanillaHudElements.INFO_BAR, VanillaHudElements.EXPERIENCE_LEVEL,
+        VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.STATUS_EFFECTS, VanillaHudElements.BOSS_BAR, VanillaHudElements.SCOREBOARD };
 
     private static Sequence seq;
     private static final Sequence.Frame frame = new Sequence.Frame();
     private static final Pose cur = new Pose(), from = new Pose(), mine = new Pose();
-    private static float t, handT, held;
+    private static float t, handT, frozenYaw, frozenPitch;
+    private static int presses, sincePress;
     private static long lastNanos;
     private static boolean handing, playing;
     private static Object startLevel;
@@ -52,7 +62,9 @@ public final class DirectorClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ClientTickEvents.START_CLIENT_TICK.register(DirectorClient::lockInput);
         ClientTickEvents.END_CLIENT_TICK.register(DirectorClient::tick);
+        for (Identifier id : HIDDEN_HUD) HudElementRegistry.replaceElement(id, orig -> (HudElement) (g, d) -> { if (!active()) orig.render(g, d); });
         ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> clear());
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, LAYER, DirectorClient::renderOverlay);
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
@@ -62,7 +74,7 @@ public final class DirectorClient implements ClientModInitializer {
                     Sequence s = DirectorDemo.build(mc);
                     if (s == null) { ctx.getSource().sendFeedback(Component.literal("Demo de cámara: hace falta estar en un mundo.")); return 0; }
                     play(mc, s);
-                    ctx.getSource().sendFeedback(Component.literal("Demo de cámara (" + Math.round(s.total()) + " s). Salta o agáchate unos instantes para cortarla."));
+                    ctx.getSource().sendFeedback(Component.literal("Demo de cámara (" + Math.round(s.total()) + " s). Controles bloqueados; salta o agáchate 3 veces seguidas (o mantén) para cortarla."));
                     return 1;
                 }))
                 .then(ClientCommandManager.literal("stop").executes(ctx -> {
@@ -74,7 +86,8 @@ public final class DirectorClient implements ClientModInitializer {
 
     public static void play(Minecraft mc, Sequence s) {
         if (mc.level == null || mc.player == null) return;
-        seq = s; seq.reset(); t = 0; handT = 0; held = 0; handing = false; playing = true; startLevel = mc.level; lastNanos = System.nanoTime();
+        seq = s; seq.reset(); t = 0; handT = 0; presses = 0; sincePress = SKIP_WINDOW_TICKS;
+        frozenYaw = mc.player.getYRot(); frozenPitch = mc.player.getXRot(); handing = false; playing = true; startLevel = mc.level; lastNanos = System.nanoTime();
         cur.set(new Pose()); fov = Float.NaN;
     }
 
@@ -89,10 +102,21 @@ public final class DirectorClient implements ClientModInitializer {
         if (mc.player.isDeadOrDying()) { clear(); return; }
         if (playing) {
             if (mc.player.hurtTime > 0) { stop(); return; }
-            boolean wants = mc.options.keyJump.isDown() || mc.options.keyShift.isDown();
-            held = wants ? held + 0.05f : 0f;
-            if (t > 0.4f && held >= SKIP_HOLD_S) stop();
         }
+    }
+
+    /** Start of every tick while the scene plays: counts jump / sneak presses (3 in 1.5 s, or holding, skips), then releases all keys and freezes the view. */
+    private static void lockInput(Minecraft mc) {
+        if (!playing || mc.player == null) return;
+        try {
+            boolean wants = mc.options.keyJump.isDown() || mc.options.keyShift.isDown();
+            if (++sincePress > SKIP_WINDOW_TICKS) presses = 0;
+            if (wants) { presses++; sincePress = 0; }
+            KeyMapping.releaseAll();
+            mc.player.setYRot(frozenYaw);
+            mc.player.setXRot(frozenPitch);
+            if (t > 0.4f && presses >= SKIP_PRESSES) stop();
+        } catch (Throwable e) { System.err.println("[ZeroCheckpoint] motor cinematico, bloqueo de controles: " + e); }
     }
 
     /** Called every frame from Camera#setup. out: x, y, z. rot: yaw, pitch. Returns false when the camera is not ours. */
