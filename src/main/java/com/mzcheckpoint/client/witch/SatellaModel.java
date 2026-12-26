@@ -53,11 +53,8 @@ final class SatellaModel extends EntityModel<ShadowFigureRenderer.State> {
         ModelPart head = p.get("head");
         head.yRot = Mth.clamp(s.yRot, -40F, 40F) * Mth.DEG_TO_RAD * 0.5F;
         float sway = Mth.sin(age * 0.07F);
-        p.get("hair_r").xRot = 0.05F + sway * 0.04F; p.get("hair_l").xRot = 0.05F - sway * 0.04F;
-        p.get("hair_r").zRot = 0.05F; p.get("hair_l").zRot = -0.05F;
-        p.get("cape").xRot = 0.08F + (s.running ? 0.35F : 0F) + sway * 0.03F;      // the cape drifts behind her
-        p.get("arm_r").zRot = 0.10F + sway * 0.02F; p.get("arm_l").zRot = -0.10F - sway * 0.02F;
-        p.get("arm_r").xRot = -0.08F; p.get("arm_l").xRot = -0.08F;
-        p.get("skirt_1").xRot = s.running ? -0.08F : 0F;
+        p.get("strand_r").xRot = 0.03F + sway * 0.04F; p.get("strand_l").xRot = 0.03F - sway * 0.04F;   // the long locks sway
+        p.get("arm_r").zRot = 0.05F + sway * 0.02F; p.get("arm_l").zRot = -0.05F - sway * 0.02F;
+        p.get("skirt_1").xRot = s.running ? -0.06F : 0F;
     }
 }
