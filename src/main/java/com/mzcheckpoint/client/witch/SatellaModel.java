@@ -50,37 +50,20 @@ final class SatellaModel extends EntityModel<ShadowFigureRenderer.State> {
     @Override
     public void setupAnim(ShadowFigureRenderer.State s) {
         super.setupAnim(s);
-        float age = s.ageInTicks;
-        float run = s.running ? 1F : 0F;
-        float k = SatellaLayout.K;
-        root.y -= (1.6F + Mth.sin(age * 0.05F) * 0.5F) * k;       // floats a hand's breadth above the ground
+        float age = s.ageInTicks, k = SatellaLayout.K, run = s.running ? 1F : 0F;
+        root.y -= (1.2F + Mth.sin(age * 0.05F) * 0.5F) * k;            // floats a little above the ground
         ModelPart head = p.get("head");
-        head.yRot = Mth.clamp(s.yRot, -50F, 50F) * Mth.DEG_TO_RAD;
-        head.xRot = Mth.clamp(s.xRot, -30F, 30F) * Mth.DEG_TO_RAD + 0.08F;
-        head.zRot = 0.05F + Mth.sin(age * 0.03F) * 0.02F;
-        p.get("body").xRot = 0.12F * run;
-        p.get("shawl").xRot = 0.12F * run;
-        ModelPart gr = p.get("gem_r"), gl = p.get("gem_l");     // amber diamonds beside the chest, turning slowly
+        head.yRot = Mth.clamp(s.yRot, -50F, 50F) * Mth.DEG_TO_RAD * 0.6F;
+        head.zRot = Mth.sin(age * 0.03F) * 0.02F;
+        p.get("body").xRot = 0.06F * run + Mth.sin(age * 0.04F) * 0.01F;
+        p.get("low").xRot = 0.10F * run + Mth.sin(age * 0.05F) * 0.03F;
+        for (int i = 0; i < 6; i++) {                                   // ragged strands that sway slowly (and stream behind when she moves)
+            ModelPart st = p.get("strand_" + i);
+            st.xRot = Mth.sin(age * 0.09F + i * 0.9F) * 0.12F + run * 0.5F;
+            st.zRot = Mth.sin(age * 0.07F + i * 1.3F) * 0.1F;
+        }
+        ModelPart gr = p.get("gem_r"), gl = p.get("gem_l");              // amber diamonds on the chest: a diamond turned 45 degrees, floating a little
         gr.zRot = Mth.PI / 4F; gl.zRot = Mth.PI / 4F;
-        gr.y += Mth.sin(age * 0.06F) * 1.2F; gl.y += Mth.sin(age * 0.06F + 1.7F) * 1.2F;
-        gr.yRot = Mth.sin(age * 0.04F) * 0.4F; gl.yRot = -Mth.sin(age * 0.04F) * 0.4F;
-        String[] hair = {"hair_b1", "hair_b2", "hair_b3", "hair_b4"};
-        for (int i = 0; i < hair.length; i++) {              // each hair segment lags more; the hair streams behind when she moves
-            ModelPart h = p.get(hair[i]);
-            h.xRot = (i == 0 ? 0.08F : 0.04F) + Mth.sin(age * 0.07F - i * 0.7F) * 0.06F + run * (0.22F + 0.08F * i);
-            h.zRot = Mth.sin(age * 0.05F - i * 0.9F + 1.0F) * 0.05F;
-        }
-        ModelPart lr = p.get("hair_lock_r"), ll = p.get("hair_lock_l");
-        lr.xRot = Mth.sin(age * 0.06F) * 0.04F + run * 0.3F; lr.zRot = 0.04F + Mth.sin(age * 0.05F + 0.5F) * 0.03F;
-        ll.xRot = Mth.sin(age * 0.06F + 1.3F) * 0.04F + run * 0.3F; ll.zRot = -0.04F - Mth.sin(age * 0.05F + 2.0F) * 0.03F;
-        p.get("skirt_1").xRot = 0.04F * Mth.sin(age * 0.04F) + run * 0.1F;
-        for (int i = 0; i < 8; i++) {                         // ragged hem of shadow
-            ModelPart w = p.get("wisp_" + i);
-            float ang = i * Mth.PI / 4F;
-            w.xRot = Mth.sin(age * 0.09F + i * 0.8F) * 0.12F + 0.12F * Mth.cos(ang) + run * 0.45F;
-            w.zRot = Mth.sin(age * 0.08F + i * 1.1F) * 0.1F + 0.12F * Mth.sin(ang);
-        }
-        p.get("arm_r").zRot = 0.12F + Mth.sin(age * 0.035F) * 0.03F; p.get("arm_l").zRot = -0.12F - Mth.sin(age * 0.035F + 1.0F) * 0.03F;
-        p.get("arm_r").xRot = Mth.sin(age * 0.03F) * 0.05F + run * 0.2F; p.get("arm_l").xRot = Mth.sin(age * 0.03F + 2.0F) * 0.05F + run * 0.2F;
+        gr.y += Mth.sin(age * 0.06F) * 1.0F; gl.y += Mth.sin(age * 0.06F + 1.7F) * 1.0F;
     }
 }
