@@ -1,0 +1,34 @@
+# Enciclopedia de ZeroCheckpoint — auditoría y propuesta (sin implementar)
+
+Rama `feature/enciclopedia` (desde `main` cbf892a). Nada de esto está implementado todavía.
+
+## 1. Lo que existe hoy (medido en el código)
+- **Entidades registradas:** Ballena Blanca (`LeviathanEntity`, más partes y rayo internos que no van al libro), Wolgarm, Black Winged Rat, Wagpig, Echidna, ShadowFigure (Bruja), 7 culistas (común, adepto, líder, versiones femeninas de los tres, campeón). Las Mabeasts tienen spawns por bioma en `MabeastEntities` (bosques, taiga, bosque oscuro): son datos reales que el libro puede mostrar.
+- **Ítems:** 74 definiciones en `assets/mzcheckpoint/items/` (~49 registrados en código). Los que no son bloques decorativos: Cuña de Resonancia, Látigo (guiltywhip), Pendiente del Jardín, Cristal de Protección, 3 Evangelios, Libro mayor, Mapa y Órdenes del Culto, Pluma negra, placa de resonancia de Flugel. El resto son bloques (Santuario, Jardín, Ballena, ecosistema).
+- **Recetas:** solo 2 (`garden_pendant`, `protection_crystal`). La sección de crafteo será corta; no se inventan recetas.
+- **Lugares:** `regions.json` (8 grupos) y estructuras extraídas: Santuario, Gran Árbol, Templo de Petelgeuse, Capital Real, Territorio de Mathers, Desierto de Augria, regiones independientes. Más el Jardín, el Estómago de la Ballena y las zonas de Lifaus.
+- **Magia/poder:** `power/` (estado por jugador con `AttachmentType` de Fabric, persistente) y `AbilityBook`; `witch/` (presencia, olor, velo); `memory/` (MemoryBook con archivo por jugador).
+- **Pantallas:** solo 2 (`GospelScreen`, `SanctuaryScreen`, 393 líneas). No hay ninguna pantalla que dibuje una entidad en 3D en la GUI.
+- **Logros:** `whale_root` / `whale_fall`.
+- **Mod de referencia (Cinematic Interactions / Immersive Cinematics):** no está en el repo ni se proporcionó el JAR. No puedo estudiarlo; la propuesta no depende de él.
+
+## 2. Propuesta técnica
+- **Ítem "Enciclopedia"** (ítem propio, stack 1). Clic derecho abre `EncyclopediaScreen` (cliente). Cierre con Esc; apertura breve (≈0,6 s) interrumpible con cualquier tecla.
+- **Datos:** el catálogo de entradas va en JSON (`data/mzcheckpoint/encyclopedia/*.json`), generado/validado a partir del código y los recursos (stats de atributos, biomas de spawn, drops, recetas reales). Un test (`tools/`) comprueba que cada entrada apunte a una entidad/ítem/receta que exista y que no haya datos sin respaldo.
+- **Descubrimiento por jugador:** `AttachmentType` persistente (igual que `PowerState`), un conjunto de ids por jugador, sincronizado por un payload solo a ese jugador. Disparadores: acercarse/ver una criatura, recoger un ítem, entrar a una región, desbloquear una receta, hitos (ballena, Garden, Santuario). Entradas sin descubrir = silueta/ficha bloqueada sin texto.
+- **Modelos 3D:** se crea en el cliente una instancia de la entidad (`EntityType.create`) y se dibuja con las APIs de GUI de 1.21.11 (rotable con el mouse, animación idle). Es la parte de más riesgo: esa API no se puede compilar aquí (Maven 403), se verifica en CI y en tu juego. Si una criatura no se deja renderizar en GUI, se muestra su textura/imagen real, sin inventar.
+- **Animaciones:** interpolaciones con tiempos configurables (`EncyclopediaConfig`): apertura, fundido entre categorías, paso de página deslizado, aparición progresiva. Sonidos propios sintetizados (como los de la ballena). Sin copiar assets de otros mods.
+- **Arte:** texturas procedurales como las de la barra de vida (fondo oscuro, detalles dorados/plateados, azul luminoso).
+
+## 3. Bloques de entrega (cada uno compila en CI y se prueba antes del siguiente)
+1. Ítem + pantalla base + portada + categorías + animaciones de apertura/navegación + guardado de descubrimientos (sin contenido todavía).
+2. Bestiario con modelos 3D (Ballena, Mabeasts, Echidna, Bruja, culistas).
+3. Objetos y Fabricación (las 2 recetas reales).
+4. Lugares y Dimensiones.
+5. Magia y Autoridades (solo lo que existe en `power/` y `witch/`).
+6. Historia y Registros (a partir de textos ya presentes en el mod; sin spoilers).
+
+## 4. Límites honestos
+- No voy a poder abrir el juego: lo visual y lo 3D lo ves vos; yo entrego compilado en CI + tests puros del catálogo y del guardado.
+- "Probar dentro de Minecraft", "clean build" local y el ZIP final no los puedo hacer aquí (el CLAUDE.md además dice que no hace falta ZIP).
+- Magia, historia y personajes del universo Re:Zero que no estén ya escritos en el mod no se inventan: quedan como entradas vacías no mostradas, o se escriben solo si me das el texto.
