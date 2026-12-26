@@ -984,3 +984,4 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Núcleo puro nuevo `com.mzcheckpoint.direct` (Ease, Pose, Track, PosFn/Spline/Orbit, Spring3, Handheld, Shot, Sequence, CameraGuard) + `tools/com/mzcheckpoint/direct/DirectorSim.java` (89 comprobaciones).
 - Cliente `client/direct/DirectorClient` + demo `DirectorDemo` (`/zerocine demo|stop`), mixins `DirectorCameraMixin` y `DirectorFovMixin` (nuevos; solo dos líneas añadidas a `mzcheckpoint.mixins.json`, una a `fabric.mod.json`).
 - No se tocó ninguna cinemática existente, ni Return by Death, Santuario, Jardín, Culto de la Bruja ni Ballena Blanca. Sin probar en el juego.
+- (26-dic-2026) `MOTOR_CINEMATICO.md`: documentado cómo ocultar el HUD sin romper interfaces y las limitaciones de cámara distante, sonido y sincronización. Solo documentación; fase 1 aprobada para evaluación, migraciones NO autorizadas.

@@ -72,6 +72,21 @@ Barras de letterbox (0→11 %→0). Al final, la cámara vuelve a los ojos del j
 Qué mirar al probarla: suavidad del arranque y frenado de cada plano; que el *look-at* tenga peso (no clave de golpe); que los morphs no salten; que el flash
 quede natural; que la cámara no atraviese paredes; que al final no haya salto al volver.
 
+## 4b. Cómo ocultar el HUD durante una cinemática sin romper las interfaces (NO implementado: diseño para la fase siguiente)
+
+Regla: **no tocar `mc.options.hideGui`.** Es un ajuste global del jugador: si el juego se cierra o falla a mitad de escena queda guardado y oculto, también oculta
+nuestras propias capas (subtítulos, menú de Echidna, barras) y cualquier HUD de otros mods. Alternativas, de mejor a peor:
+1. **Reemplazo dinámico de elementos del HUD (recomendado).** Con la API de HUD de Fabric (`HudElementRegistry.replaceElement(id, original -> (g, d) -> { if (!DirectorClient.active()) original.render(g, d); })`)
+   para los elementos de vanilla que estorban: mira (crosshair), hotbar, vida/comida/aire/armadura, experiencia, efectos, nombre del objeto en mano, barras de jefe, scoreboard,
+   tooltip de item. No se guarda ningún estado: al terminar la escena, desconectarse o fallar, `active()` es falso y todo vuelve solo. El chat y las pantallas (inventario, pausa,
+   Esc) **no** se ven afectados, porque son `Screen`, no elementos de HUD. Nuestras capas (subtítulos, barras, overlay) siguen visibles porque no se reemplazan.
+2. **Mixin en `Gui#render` con `cancellable`** que salte solo los elementos de vanilla mientras `active()`. Funciona igual, pero es un mixin más sobre una clase muy usada por otros mods.
+3. `hideGui` con guardado/restauración: descartado salvo como último recurso (riesgos arriba).
+
+Condiciones de seguridad para cualquiera de las dos primeras: (a) la lista de elementos ocultos es explícita (no «todo menos X»); (b) si se abre un `Screen`, la escena sigue y la pantalla
+funciona con normalidad (el jugador nunca queda atrapado); (c) cada elemento se oculta solo si `DirectorClient.active()`; (d) `clear()` en desconexión, muerte y cambio de nivel ya existe.
+Pendiente de verificar en 1.21.11: nombre y firma exactos de `replaceElement` y los identificadores de `VanillaHudElements`.
+
 ## 5. Límites conocidos de esta fase
 
 - **No probado en el juego.** Solo hay pruebas puras (`DirectorSim`, 89 comprobaciones) y compilación en CI. APIs de 1.21.11 sin verificar: `Level#hasChunk`,
@@ -80,6 +95,25 @@ quede natural; que la cámara no atraviese paredes; que al final no haya salto a
 - Sin sonido ni eventos de servidor sincronizados todavía (la demo es solo cámara). La sincronización por ticks con el servidor sigue en los sistemas actuales.
 - Los dos mixins nuevos se añadieron a `mzcheckpoint.mixins.json` (archivo compartido): solo se agregaron dos líneas; los mixins existentes no se tocaron.
 - Sin cámara lejos del jugador (necesitaría el ancla de servidor).
+
+## 5b. Limitaciones actuales: cámara distante, sonido y sincronización
+
+**Cámara distante.** `CameraGuard` trata como pared todo chunk que el cliente no tiene cargado, así que la cámara nunca muestra terreno sin cargar, pero tampoco se aleja más allá de lo que el
+cliente ya tiene (distancia de renderizado) ni puede atravesar una pared. Además el servidor sigue calculando chunks y entidades alrededor del JUGADOR: una entidad lejos del jugador pero cerca
+de la cámara puede no estar actualizándose o no existir en el cliente. IC resuelve esto con un «centro virtual»: el cliente informa la posición de la cámara y el servidor la usa temporalmente
+en `ServerChunkCache#move` y en el seguimiento de entidades (y deja generar mobs cerca de ella). Para nosotros haría falta un mixin de servidor + un paquete de cliente→servidor + liberar por
+fin de escena, timeout, muerte, desconexión y cambio de dimensión. Es invasivo (toca la carga de chunks de todos los jugadores) y no está implementado ni autorizado.
+
+**Sonido.** La demo no reproduce sonidos. Hoy los clips de las cinemáticas los envía el servidor en la posición del jugador y Minecraft calcula atenuación y panorama desde la CÁMARA: con la
+cámara lejos o rotada, una voz «en el jugador» suena más baja o desde otro lado. IC lo corrige con un controlador del oyente (cámara o jugador) y compuertas de ambiente/música. Para nosotros:
+enviar los clips de escena con atenuación nula (`Attenuation.NONE`, como ya hacen los de interfaz) o por posición relativa a la cámara, y decidir qué ambiente se silencia. Sin hacer.
+
+**Sincronización.** El motor mide el tiempo en segundos reales por frame de render (pausado con el juego), igual que IC. Las cinemáticas actuales del mod van por ticks de servidor (gestos de
+Echidna, sonidos, props). Si el servidor va con lag o el cliente con pocos fps, ambos relojes se desfasan. Diseño propuesto: el servidor envía `inicio = gameTime` y el cliente usa
+`t = (gameTime + partialTick − inicio) / 20` como reloj de la escena (mismo reloj que los eventos); los eventos se disparan al cruzar su tiempo, en el cliente (partículas, sonidos locales) o en el servidor
+(gestos, props) con el mismo `t`. Sin hacer; la demo usa solo el reloj local.
+
+**Multijugador.** Las escenas son locales al cliente que las reproduce; los demás jugadores no ven nada raro. No hay votación de salto ni sincronización entre jugadores.
 
 ## 6. Próximos pasos (tras evaluar la demo)
 
