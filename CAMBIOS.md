@@ -1036,3 +1036,7 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 
 ## Pestaña de modo creativo
 - `CreativeTab.java`: pestaña "Zero Checkpoint" con todos los ítems y bloques del mod. Sin compilar ni probar.
+
+## Priestella en RezeroMap
+- Se genera en el preset `rezero_map`, con el centro a 13000-18000 bloques de 0,0 (`PriestellaSite`, guardado en `mzcheckpoint/priestella.properties`). `/rezero priestella` muestra dónde.
+- Allí conserva el bioma natural (sin agua turquesa propia). Sin compilar ni probar.

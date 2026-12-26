@@ -53,6 +53,7 @@ public final class RezeroCommand {
                 .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(DEST.keySet(), b))
                 .executes(ctx -> retry(ctx.getSource(), StringArgumentType.getString(ctx, "region")))));
             root.then(com.mzcheckpoint.worldgen.priestella.PriestellaSurvey.command());
+            root.then(com.mzcheckpoint.worldgen.priestella.PriestellaSite.command());
             dispatcher.register(root);
         });
     }

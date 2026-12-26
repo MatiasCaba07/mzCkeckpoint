@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-/** Escribe el terreno de PriestellaTerrain en el chunk que se esta decorando. Solo actua en mundos con el preset priestella_proto. */
+/** Escribe el terreno de PriestellaTerrain en el chunk que se esta decorando. Actua en el preset priestella_proto y, lejos del origen, en RezeroMap (ver PriestellaSite). */
 public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
     public PriestellaFeature() { super(NoneFeatureConfiguration.CODEC); }
 
@@ -33,17 +33,21 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
         var server = level.getLevel().getServer();
-        if (level.getLevel().dimension() != Level.OVERWORLD
-            || !(server.overworld().getChunkSource().getGenerator().getBiomeSource() instanceof PriestellaBiomeSource)) return false;
+        if (level.getLevel().dimension() != Level.OVERWORLD) return false;
+        PriestellaSite.Origin origin = PriestellaSite.origin(server);
+        if (origin == null) return false;
         ChunkPos chunk = new ChunkPos(context.origin());
+        // lejos de la ciudad no hay nada que hacer
+        if (Math.hypot(chunk.getMinBlockX() + 8 - origin.x(), chunk.getMinBlockZ() + 8 - origin.z())
+            > PriestellaPlan.LAKE_RADIUS + PriestellaTerrain.REACH + 64) return false;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         boolean placed = false;
         long start = DIAG ? System.nanoTime() : 0;
         for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++)
-            for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) placed |= column(level, pos, x, z);
+            for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) placed |= column(level, pos, origin, x, z);
         // la vegetacion de este chunk puede haber llegado a los vecinos ya terminados
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
-            if (dx != 0 || dz != 0) trim(level, pos, new ChunkPos(chunk.x + dx, chunk.z + dz));
+            if (dx != 0 || dz != 0) trim(level, pos, origin, new ChunkPos(chunk.x + dx, chunk.z + dz));
         if (DIAG && placed) {
             NANOS.add(System.nanoTime() - start);
             CHUNKS.increment();
@@ -53,15 +57,16 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
         return placed;
     }
 
-    private static boolean column(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z) {
-        if (PriestellaTerrain.distance(x, z) > PriestellaTerrain.REACH) return false;
+    private static boolean column(WorldGenLevel level, BlockPos.MutableBlockPos pos, PriestellaSite.Origin origin, int x, int z) {
+        int localX = x - origin.x(), localZ = z - origin.z();
+        if (PriestellaTerrain.distance(localX, localZ) > PriestellaTerrain.REACH) return false;
         int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
         int natural = surface;
         while (natural > level.getMinY() && !ground(level.getBlockState(pos.set(x, natural, z)))) natural--;
-        PriestellaTerrain.Column c = PriestellaTerrain.column(x, z, natural);
+        PriestellaTerrain.Column c = PriestellaTerrain.column(localX, localZ, natural);
         if (c.kind() == PriestellaTerrain.Kind.NATURAL) return false;
         terrain(level, pos, x, z, surface, natural, c);
-        for (PriestellaBuild.Span s : PriestellaBuild.column(x, z))
+        for (PriestellaBuild.Span s : PriestellaBuild.column(localX, localZ))
             for (int y = s.y0(); y <= s.y1(); y++) set(level, pos.set(x, y, z), block(s.material(), s.facing()));
         return true;
     }
@@ -205,13 +210,14 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     /** Quita solo arboles y hongos gigantes por encima de la franja y del dique. */
-    private static void trim(WorldGenLevel level, BlockPos.MutableBlockPos pos, ChunkPos chunk) {
+    private static void trim(WorldGenLevel level, BlockPos.MutableBlockPos pos, PriestellaSite.Origin origin, ChunkPos chunk) {
         for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++)
             for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) {
-                if (PriestellaTerrain.distance(x, z) > PriestellaTerrain.DIKE) continue;
-                PriestellaTerrain.Column c = PriestellaTerrain.column(x, z, 0);
+                int localX = x - origin.x(), localZ = z - origin.z();
+                if (PriestellaTerrain.distance(localX, localZ) > PriestellaTerrain.DIKE) continue;
+                PriestellaTerrain.Column c = PriestellaTerrain.column(localX, localZ, 0);
                 if (c.kind() == PriestellaTerrain.Kind.NATURAL) continue;
-                var built = PriestellaBuild.column(x, z);
+                var built = PriestellaBuild.column(localX, localZ);
                 for (int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); y > Math.max(c.top(), c.highest()); y--) {
                     int at = y;
                     if (built.stream().anyMatch(s -> at >= s.y0() && at <= s.y1())) continue;   // arboles y setos de la ciudad

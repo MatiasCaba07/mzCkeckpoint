@@ -47,16 +47,22 @@ final class PriestellaLockService {
         CYCLES.clear();
     }
 
+    /** Centro de la ciudad en el mundo abierto; se fija en cada tick antes de usarlo. */
+    private static PriestellaSite.Origin origin = new PriestellaSite.Origin(0, 0);
+
     static void tick(MinecraftServer server) {
         ServerLevel level = server.overworld();
-        if (!(level.getChunkSource().getGenerator().getBiomeSource() instanceof PriestellaBiomeSource)) return;
+        PriestellaSite.Origin site = PriestellaSite.origin(server);
+        if (site == null) return;
+        origin = site;
         for (ServerPlayer player : level.players()) {
             Entity boat = player.getVehicle();
             PriestellaLocks.Spot spot = null;
             PriestellaFrame frame = PriestellaFrame.SUR;
             if (boat instanceof AbstractBoat) {
-                frame = PriestellaFrame.at(boat.getX(), boat.getZ());
-                spot = PriestellaLocks.spot(frame.localU(boat.getX(), boat.getZ()), boat.getY(), frame.localV(boat.getX(), boat.getZ()));
+                double bx = boat.getX() - site.x(), bz = boat.getZ() - site.z();   // relativo al centro de la ciudad
+                frame = PriestellaFrame.at(bx, bz);
+                spot = PriestellaLocks.spot(frame.localU(bx, bz), boat.getY(), frame.localV(bx, bz));
                 if (spot != null) spot = new PriestellaLocks.Spot(frame.ordinal() * PriestellaLocks.LOCKS.size() + spot.lock(), spot.zone());
             }
             if (spot == null) {
@@ -126,12 +132,13 @@ final class PriestellaLockService {
     /** Bloque central del cauce de la esclusa a la altura y, en la fila v. */
     private static BlockPos at(PriestellaFrame frame, int y, int v) {
         int u = PriestellaLocks.X0 + 4;
-        return new BlockPos(frame.x(u, v), y, frame.z(u, v));
+        return new BlockPos(origin.x() + frame.x(u, v), y, origin.z() + frame.z(u, v));
     }
 
     private static AABB box(PriestellaFrame frame, PriestellaLocks.Lock lock, double v0, double v1) {
         double u0 = PriestellaLocks.X0, u1 = PriestellaLocks.X1 + 1;
-        return new AABB(frame.worldX(u0, v0), lock.bed(), frame.worldZ(u0, v0), frame.worldX(u1, v1), lock.high() + 3, frame.worldZ(u1, v1));
+        return new AABB(origin.x() + frame.worldX(u0, v0), lock.bed(), origin.z() + frame.worldZ(u0, v0),
+            origin.x() + frame.worldX(u1, v1), lock.high() + 3, origin.z() + frame.worldZ(u1, v1));
     }
 
     private static AABB chamber(PriestellaFrame frame, PriestellaLocks.Lock lock) { return box(frame, lock, lock.r0() + 1, lock.upperGate()); }
@@ -159,7 +166,7 @@ final class PriestellaLockService {
                     case WATER -> Blocks.WATER;
                     case AIR -> Blocks.AIR;
                 }).defaultBlockState();
-                BlockPos pos = new BlockPos(frame.x(c.x(), c.z()), c.y(), frame.z(c.x(), c.z()));
+                BlockPos pos = new BlockPos(origin.x() + frame.x(c.x(), c.z()), c.y(), origin.z() + frame.z(c.x(), c.z()));
                 if (level.getBlockState(pos) != state) level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         });

@@ -42,7 +42,10 @@ public final class NaturalWorldgen implements ModInitializer {
         MinecraftServer server = current;
         if (server == null || server.overworld() == null || !regionsActive(server)) return false;
         RegionLayout.ensure(server);   // structure starts run before any feature: the sites must already be decided
-        return RegionKeepOut.blocks(structureId, chunkX, chunkZ, RegionLayout.groups(), RegionLayout::placement);
+        if (RegionKeepOut.blocks(structureId, chunkX, chunkZ, RegionLayout.groups(), RegionLayout::placement)) return true;
+        // tampoco dentro de Priestella
+        return IntegrationConfig.get().keepOut() && structureId != null && !structureId.startsWith("mzcheckpoint:")
+            && com.mzcheckpoint.worldgen.priestella.PriestellaSite.covers(server, chunkX, chunkZ);
     }
 
     @Override
