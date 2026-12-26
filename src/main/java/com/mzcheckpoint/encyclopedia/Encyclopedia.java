@@ -68,6 +68,7 @@ public final class Encyclopedia implements ModInitializer {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MOD_ID, "encyclopedia"));
         BOOK = Registry.register(BuiltInRegistries.ITEM, key, new BookItem(new Item.Properties().setId(key).stacksTo(1).rarity(Rarity.EPIC)));
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(e -> e.accept(BOOK));
+        EncyclopediaDiscovery.init();
 
         SuggestionProvider<net.minecraft.commands.CommandSourceStack> ids = (c, b) -> SharedSuggestionProvider.suggest(EncyclopediaCatalog.ids(), b);
         CommandRegistrationCallback.EVENT.register((d, r, e) -> d.register(Commands.literal("zeroenciclopedia").requires(s -> Commands.hasPermission(Commands.LEVEL_ADMINS).test(s))

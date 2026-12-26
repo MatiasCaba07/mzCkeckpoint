@@ -29,6 +29,13 @@ public final class EncyclopediaSim {
                 default -> check(false, "categoria sin verificacion: " + e.category());
             }
         }
+        for (EncyclopediaCatalog.Entry e : EncyclopediaCatalog.of(EncyclopediaCatalog.Category.BESTIARY)) check(EncyclopediaSheets.of(e.id()) != null, "criatura sin ficha: " + e.id());
+        for (var kv : EncyclopediaSheets.all().entrySet()) {
+            check(EncyclopediaCatalog.find(kv.getKey()) != null, "ficha sin entrada: " + kv.getKey());
+            check(kv.getValue().tabs().length == EncyclopediaSheets.TABS.size(), "pestanas " + kv.getKey());
+            for (String t : kv.getValue().tabs()) check(t != null && t.length() > 10 && t.length() < 700, "texto de ficha fuera de rango " + kv.getKey());
+            String m = kv.getValue().model(); if (m != null) check(lang.contains("\"entity.mzcheckpoint." + m + "\""), "modelo sin entidad: " + m);
+        }
         check(EncyclopediaCatalog.find("bestiary/leviathan") != null && EncyclopediaCatalog.find("nope") == null, "find");
         System.out.println(bad == 0 ? "EncyclopediaSim: " + ok + " comprobaciones OK, 0 fallos" : "EncyclopediaSim: " + bad + " fallos");
         if (bad != 0) System.exit(1);

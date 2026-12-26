@@ -27,7 +27,7 @@ public final class EncyclopediaCatalog {
         // bestiary: entity types registered by the mod (names as in es_es.json)
         for (String[] e : new String[][] {
             {"leviathan", "Ballena Blanca"}, {"wolgarm", "Wolgarm"}, {"black_winged_rat", "Rata de Alas Negras"}, {"wagpig", "Wagpig"}, {"echidna", "Echidna"},
-            {"shadow_figure", "Satella"}, {"cultist", "Cultista de la Bruja"}, {"cultist_adept", "Adepto del Culto de la Bruja"}, {"cultist_leader", "Guía del Culto de la Bruja"},
+            {"shadow_figure", "Silueta de sombra"}, {"cultist", "Cultista de la Bruja"}, {"cultist_adept", "Adepto del Culto de la Bruja"}, {"cultist_leader", "Guía del Culto de la Bruja"},
             {"cultist_champion", "Campeón de Seis Brazos del Culto de la Bruja"} }) l.add(new Entry("bestiary/" + e[0], Category.BESTIARY, e[1]));
         // items (non decorative): ids of registered items
         for (String[] e : new String[][] {
