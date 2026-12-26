@@ -917,17 +917,16 @@ public final class WhaleFinale implements ModInitializer {
     private static List<ServerPlayer> insideMembers(ServerLevel sl, FinaleGeometry g) { List<ServerPlayer> r = new ArrayList<>(); for (ServerPlayer p : sl.players()) if (p.isAlive() && !p.isSpectator() && g.contains(p.getX(), p.getY(), p.getZ())) r.add(p); return r; }
     private static List<ServerPlayer> nearTree(ServerLevel sl) { List<ServerPlayer> r = new ArrayList<>(); for (ServerPlayer p : sl.players()) if (p.isAlive() && !p.isSpectator() && Math.hypot(p.getX() - axisX(), p.getZ() - axisZ()) < 60) r.add(p); return r; }
 
-    // wedge = amethyst shard + custom data; one copy per member at most, all purged on placement
+    // wedge = own item (WhaleBlocks.WEDGE) + custom data (older saves still hold amethyst shards with the data: isWedge accepts both); one copy per member at most, all purged on placement
     static ItemStack wedge() {
-        ItemStack s = new ItemStack(Items.AMETHYST_SHARD);
-        s.set(DataComponents.CUSTOM_NAME, Component.literal("Cuña de Resonancia de Flugel"));
+        ItemStack s = new ItemStack(WhaleBlocks.WEDGE);
         s.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath("mzcheckpoint", "whale_wedge"));     // own relic texture (assets/mzcheckpoint/items/whale_wedge.json)
         s.set(DataComponents.MAX_STACK_SIZE, 1);
         CompoundTag t = new CompoundTag(); t.putBoolean("mz_wedge", true);
         s.set(DataComponents.CUSTOM_DATA, CustomData.of(t));
         return s;
     }
-    static boolean isWedge(ItemStack s) { if (s == null || s.isEmpty()) return false; CustomData cd = s.get(DataComponents.CUSTOM_DATA); return cd != null && cd.copyTag().getBooleanOr("mz_wedge", false); }
+    static boolean isWedge(ItemStack s) { if (s == null || s.isEmpty()) return false; if (s.is(WhaleBlocks.WEDGE)) return true; CustomData cd = s.get(DataComponents.CUSTOM_DATA); return cd != null && cd.copyTag().getBooleanOr("mz_wedge", false); }
     private static boolean has(ServerPlayer p) { for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (isWedge(p.getInventory().getItem(i))) return true; return false; }
     /** The wedge "wakes up" (lit runes, glint) when its holder is within 10 blocks of a root that still needs it, and goes back to normal otherwise. */
     private static void refreshWedgeLook(ServerLevel sl) {

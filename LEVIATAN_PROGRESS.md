@@ -399,3 +399,4 @@ Verificado = compila en CI (compile-check) y/o prueba pura/humo en servidor sin 
 - Reto violeta "La caída de la Ballena Blanca" (`data/mzcheckpoint/advancement/whale_fall.json`, pestaña `whale_root.json`): se da en `WhaleFinale.grantChallenge` (en `finish`) a los miembros del combate presentes; una vez por jugador.
 - Escala por jugadores cercanos (≤96 bloques, máx. 6): daño a la ballena ÷ (1 + 0,6·(n−1)) (`EncounterDirector.hpScale`, misma barra y mismos umbrales); pausas y recuperación × `pace` = 0,75 / (1 + 0,2·(n−1)), mínimo 0,4. Con 1 jugador la pausa ya es 0,75 (más ataques que antes).
 - Estado: pruebas puras OK, CI al subir. NO visto en el juego.
+- La Cuña de Resonancia ahora es un ítem propio (`mzcheckpoint:whale_wedge`, registrado en `WhaleBlocks`, rareza épica, stack 1, nombre en lang). `isWedge` sigue aceptando las amatistas con `mz_wedge` de partidas viejas. No visto en el juego.

@@ -26,8 +26,12 @@ public final class WhaleBlocks implements ModInitializer {
     public static final Map<String, Block> ALL = new LinkedHashMap<>();
     public static Block FLESH, FLESH_LIT, FLOOR, BONE, VALVE, VALVE_OPEN, VALVE_BROKEN, CORE, CORE_OPEN, ACID;
 
+    public static Item WEDGE;
+
     @Override
     public void onInitialize() {
+        net.minecraft.resources.ResourceKey<Item> wk = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath("mzcheckpoint", "whale_wedge"));
+        WEDGE = Registry.register(BuiltInRegistries.ITEM, wk, new Item(new Item.Properties().setId(wk).stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));      // the Resonance Wedge: its own item (model assets/mzcheckpoint/items/whale_wedge.json)
         FLESH = reg("whale_flesh", 3, SoundType.HONEY_BLOCK);
         FLESH_LIT = reg("whale_flesh_lit", 12, SoundType.HONEY_BLOCK);
         FLOOR = reg("whale_floor", 5, SoundType.SLIME_BLOCK);
