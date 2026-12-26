@@ -39,6 +39,7 @@ final class PriestellaLockService {
     }
 
     private static final Map<UUID, Visit> VISITS = new HashMap<>();
+    /** Clave: via * 4 + escalon. */
     private static final Map<Integer, Cycle> CYCLES = new HashMap<>();
 
     static void forget() {
@@ -51,7 +52,13 @@ final class PriestellaLockService {
         if (!(level.getChunkSource().getGenerator().getBiomeSource() instanceof PriestellaBiomeSource)) return;
         for (ServerPlayer player : level.players()) {
             Entity boat = player.getVehicle();
-            PriestellaLocks.Spot spot = boat instanceof AbstractBoat ? PriestellaLocks.spot(boat.getX(), boat.getY(), boat.getZ()) : null;
+            PriestellaLocks.Spot spot = null;
+            PriestellaFrame frame = PriestellaFrame.SUR;
+            if (boat instanceof AbstractBoat) {
+                frame = PriestellaFrame.at(boat.getX(), boat.getZ());
+                spot = PriestellaLocks.spot(frame.localU(boat.getX(), boat.getZ()), boat.getY(), frame.localV(boat.getX(), boat.getZ()));
+                if (spot != null) spot = new PriestellaLocks.Spot(frame.ordinal() * PriestellaLocks.LOCKS.size() + spot.lock(), spot.zone());
+            }
             if (spot == null) {
                 VISITS.remove(player.getUUID());
                 continue;
@@ -62,16 +69,20 @@ final class PriestellaLockService {
                 visit.ticks = 0;
             }
             if (++visit.ticks != DWELL) continue;   // una sola vez por visita
-            PriestellaLocks.Lock lock = PriestellaLocks.LOCKS.get(spot.lock());
-            request(level, spot.lock(), lock, spot.zone());
+            request(level, spot.lock(), spot.zone());
         }
-        CYCLES.entrySet().removeIf(e -> step(level, PriestellaLocks.LOCKS.get(e.getKey()), e.getValue()));
+        CYCLES.entrySet().removeIf(e -> step(level, frame(e.getKey()), lock(e.getKey()), e.getValue()));
     }
 
-    private static void request(ServerLevel level, int index, PriestellaLocks.Lock lock, PriestellaLocks.Zone zone) {
+    private static PriestellaFrame frame(int key) { return PriestellaFrame.values()[key / PriestellaLocks.LOCKS.size()]; }
+    private static PriestellaLocks.Lock lock(int key) { return PriestellaLocks.LOCKS.get(key % PriestellaLocks.LOCKS.size()); }
+
+    private static void request(ServerLevel level, int index, PriestellaLocks.Zone zone) {
         if (CYCLES.containsKey(index)) return;
-        int current = waterLevel(level, lock);
-        boolean lowerOpen = !gate(level, lock.low(), lock.r0()), upperOpen = !gate(level, lock.high(), lock.upperGate());
+        PriestellaFrame frame = frame(index);
+        PriestellaLocks.Lock lock = lock(index);
+        int current = waterLevel(level, frame, lock);
+        boolean lowerOpen = !gate(level, frame, lock.low(), lock.r0()), upperOpen = !gate(level, frame, lock.high(), lock.upperGate());
         int target = switch (zone) {
             case BAJA -> lock.low();
             case ARRIBA -> lock.high();
@@ -85,53 +96,62 @@ final class PriestellaLockService {
     }
 
     /** Un paso del ciclo: cerrar, mover el agua un bloque, o abrir. Devuelve true al terminar. */
-    private static boolean step(ServerLevel level, PriestellaLocks.Lock lock, Cycle cycle) {
+    private static boolean step(ServerLevel level, PriestellaFrame frame, PriestellaLocks.Lock lock, Cycle cycle) {
         if (--cycle.wait > 0) return false;
         cycle.wait = STEP;
-        int current = waterLevel(level, lock);
-        boolean lowerOpen = !gate(level, lock.low(), lock.r0()), upperOpen = !gate(level, lock.high(), lock.upperGate());
+        int current = waterLevel(level, frame, lock);
+        boolean lowerOpen = !gate(level, frame, lock.low(), lock.r0()), upperOpen = !gate(level, frame, lock.high(), lock.upperGate());
         if (lowerOpen || upperOpen) {
             boolean arrived = current == cycle.target && (cycle.target == lock.low() ? lowerOpen : upperOpen);
             if (arrived) return true;
             // no se cierra una compuerta con una barca encima
-            if (boatOn(level, lock, lock.r0()) || boatOn(level, lock, lock.upperGate())) return false;
-            apply(level, PriestellaLocks.state(lock, current, false, false));
+            if (boatOn(level, frame, lock, lock.r0()) || boatOn(level, frame, lock, lock.upperGate())) return false;
+            apply(level, frame, PriestellaLocks.state(lock, current, false, false));
         } else if (current != cycle.target) {
             int next = current + Integer.signum(cycle.target - current);
             // al subir, las barcas suben antes que el agua para no quedar sumergidas; al bajar caen solas
             if (next > current)
-                for (AbstractBoat boat : level.getEntitiesOfClass(AbstractBoat.class, chamber(lock)))
+                for (AbstractBoat boat : level.getEntitiesOfClass(AbstractBoat.class, chamber(frame, lock)))
                     move(level, boat, new Vec3(boat.getX(), next + 1, boat.getZ()));
-            apply(level, PriestellaLocks.state(lock, next, false, false));
+            apply(level, frame, PriestellaLocks.state(lock, next, false, false));
         } else {
-            apply(level, PriestellaLocks.state(lock, current, current == lock.low(), current == lock.high()));
-            sound(level, new BlockPos(PriestellaLocks.X0 + 4, current, current == lock.low() ? lock.r0() : lock.upperGate()));
+            apply(level, frame, PriestellaLocks.state(lock, current, current == lock.low(), current == lock.high()));
+            sound(level, at(frame, current, current == lock.low() ? lock.r0() : lock.upperGate()));
             return true;
         }
-        sound(level, new BlockPos(PriestellaLocks.X0 + 4, current, lock.r0() + 5));
+        sound(level, at(frame, current, lock.r0() + 5));
         return false;
     }
 
-    private static AABB chamber(PriestellaLocks.Lock lock) {
-        return new AABB(PriestellaLocks.X0, lock.bed(), lock.r0() + 1, PriestellaLocks.X1 + 1, lock.high() + 3, lock.upperGate());
+    /** Bloque central del cauce de la esclusa a la altura y, en la fila v. */
+    private static BlockPos at(PriestellaFrame frame, int y, int v) {
+        int u = PriestellaLocks.X0 + 4;
+        return new BlockPos(frame.x(u, v), y, frame.z(u, v));
     }
 
-    private static boolean boatOn(ServerLevel level, PriestellaLocks.Lock lock, int z) {
-        return !level.getEntitiesOfClass(AbstractBoat.class, new AABB(PriestellaLocks.X0, lock.bed(), z, PriestellaLocks.X1 + 1, lock.high() + 3, z + 1)).isEmpty();
+    private static AABB box(PriestellaFrame frame, PriestellaLocks.Lock lock, double v0, double v1) {
+        double u0 = PriestellaLocks.X0, u1 = PriestellaLocks.X1 + 1;
+        return new AABB(frame.worldX(u0, v0), lock.bed(), frame.worldZ(u0, v0), frame.worldX(u1, v1), lock.high() + 3, frame.worldZ(u1, v1));
     }
 
-    private static int waterLevel(ServerLevel level, PriestellaLocks.Lock lock) {
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(PriestellaLocks.X0 + 4, lock.high(), lock.r0() + 5);
-        while (pos.getY() > lock.low() && !level.getBlockState(pos).is(Blocks.WATER)) pos.setY(pos.getY() - 1);
-        return pos.getY();
+    private static AABB chamber(PriestellaFrame frame, PriestellaLocks.Lock lock) { return box(frame, lock, lock.r0() + 1, lock.upperGate()); }
+
+    private static boolean boatOn(ServerLevel level, PriestellaFrame frame, PriestellaLocks.Lock lock, int v) {
+        return !level.getEntitiesOfClass(AbstractBoat.class, box(frame, lock, v, v + 1)).isEmpty();
     }
 
-    private static boolean gate(ServerLevel level, int y, int z) {
-        return level.getBlockState(new BlockPos(PriestellaLocks.X0 + 4, y, z)).is(Blocks.DARK_OAK_PLANKS);
+    private static int waterLevel(ServerLevel level, PriestellaFrame frame, PriestellaLocks.Lock lock) {
+        int y = lock.high();
+        while (y > lock.low() && !level.getBlockState(at(frame, y, lock.r0() + 5)).is(Blocks.WATER)) y--;
+        return y;
+    }
+
+    private static boolean gate(ServerLevel level, PriestellaFrame frame, int y, int v) {
+        return level.getBlockState(at(frame, y, v)).is(Blocks.DARK_OAK_PLANKS);
     }
 
     /** Sin avisar a los vecinos (el agua no debe fluir) y sin entrar en el diario de Volver por la Muerte. */
-    private static void apply(ServerLevel level, java.util.List<PriestellaLocks.Change> changes) {
+    private static void apply(ServerLevel level, PriestellaFrame frame, java.util.List<PriestellaLocks.Change> changes) {
         BlockJournal.unrecorded(() -> {
             for (PriestellaLocks.Change c : changes) {
                 BlockState state = (switch (c.cell()) {
@@ -139,7 +159,7 @@ final class PriestellaLockService {
                     case WATER -> Blocks.WATER;
                     case AIR -> Blocks.AIR;
                 }).defaultBlockState();
-                BlockPos pos = new BlockPos(c.x(), c.y(), c.z());
+                BlockPos pos = new BlockPos(frame.x(c.x(), c.z()), c.y(), frame.z(c.x(), c.z()));
                 if (level.getBlockState(pos) != state) level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         });
