@@ -1,361 +1,440 @@
-# Daño localizado por partes del cuerpo — diseño (Etapa 1)
+# Daño localizado por partes del cuerpo — diseño cerrado (Etapa 1)
 
-Estado: **solo diseño**. No hay código, no se compiló y no se probó nada. Versión 2 (26-dic-2026): incorpora las reglas nuevas del encargo
-(extremidades permanentes, desangrado, Return by Death que no deshace lesiones) y **reemplaza** cualquier propuesta anterior que permitiera regenerar extremidades.
-Rama de documentación: `docs/dano-localizado` (parte de `main`). No toca código ni a la otra instancia que trabaja en la Ballena.
+**Estado: diseño cerrado, sin implementar.** Versión 3 (26-dic-2026). No hay código, no se compiló y no se probó nada.
+Esta versión incorpora las instrucciones definitivas del encargo y **reemplaza** lo que decía la versión 2 donde la contradice. Los cambios principales respecto de la versión 2:
 
-> Nota sobre «la documentación de la Etapa 1 / primer arco»: en el repositorio no existe un conjunto de documentos con ese nombre
-> (hay «Etapa 1» de otros temas en `AUDITORIA.md`, `CAMBIOS.md` y `ESTADO_DEL_PROYECTO.md`). Este archivo queda como documento propio de la
-> característica; cuando exista el índice del primer arco se lo enlaza desde ahí.
+| Tema | Versión 2 (descartada) | Versión 3 (vigente) |
+|---|---|---|
+| Lesiones permanentes | Capa persistente independiente que sobrevivía a Return by Death | **No existe.** Todo el estado corporal es reversible y vuelve con el checkpoint |
+| Retorno a un estado previo a la pérdida | Se reaplicaba la pérdida | **Se recuperan las extremidades** del checkpoint |
+| Cómo se evita volver sin extremidad | Invariante I1 + cicatrización de retorno | **Los checkpoints se suspenden** mientras falte una extremidad y se conserva el último válido |
+| Pérdida de una parte | Inmediata al llegar a 0 | **Ventana crítica de ~2 s** y luego se confirma |
+| Cinemáticas | Una al perder cada parte | **Solo cinemáticas de muerte**; la pérdida no tiene cinemática |
+| Mano principal | Opción A o B pendiente | **Opción A** decidida (con investigación obligatoria previa) |
+| Tope de pérdidas | «¿Tope de 3?» pendiente | **Sin tope artificial**; solo restricciones naturales de supervivencia |
+| Sección 11 | Decisiones pendientes | **Totalmente resuelta** |
 
----
+Rama de documentación: `docs/dano-localizado` (parte de `main`). Este documento es lo único que se modifica en esta tarea.
 
-## 0. Resumen de decisiones (para revisar primero)
-
-1. **Sistema propio, sin dependencia de First Aid.** Motivos en §2 (licencias GPL-3.0 / ARR, versión, integración con Return by Death).
-2. **Dos capas de estado corporal** (§4): una **persistente** que sobrevive a Return by Death, al reinicio del servidor y a la muerte (lesiones permanentes) y una
-   **reversible** que sí participa de `Rewind.PLAYER_STATE` (salud por parte, desangrado, tratamientos en curso). Después de cada restauración, una función
-   idempotente (`reconcile`) vuelve a imponer la capa persistente.
-3. **Una parte de brazo, pierna o pie que llega a 0 de salud se pierde para siempre.** Desaparece el estado «Inutilizada» recuperable de la propuesta anterior (§3.2).
-4. **Invariante clave:** la capa persistente **nunca** puede guardar una combinación mortal (ambos brazos o ambas piernas). La pérdida que mata se revierte con el
-   retorno; si no, el jugador volvería muerto en bucle (§6.1).
-5. **Retorno ≠ regeneración:** al volver, las pérdidas permanentes se conservan y sus heridas viejas vuelven *cerradas* (sin desangrado); el desangrado solo nace de pérdidas nuevas (§6.2).
-   **Decisión pendiente tuya** (marcada con ⚑ en §11).
-6. **Punchy Moves:** no se estudió su interior (licencia, §1). La compatibilidad se diseña como caja negra, con un punto de integración propio y plan de pruebas manual (§8).
-7. **Cámara:** hoy tres sistemas escriben la cámara en el mismo gancho; hace falta un árbitro único antes de agregar cinemáticas corporales (§9).
+> Nota sobre «la documentación de la Etapa 1 / primer arco»: en el repositorio no existe un conjunto de documentos con ese nombre (hay «Etapa 1» de otros temas en
+> `AUDITORIA.md`, `CAMBIOS.md` y `ESTADO_DEL_PROYECTO.md`). Este archivo es el documento propio de la característica; se enlaza desde el índice del primer arco cuando exista.
 
 ---
 
-## 1. Hallazgos previos al diseño
+## 0. Resumen de decisiones definitivas y valores provisionales
+
+### 0.1 Decisiones definitivas (no se vuelven a discutir en la implementación)
+1. **Sistema corporal propio** de ZeroCheckpoint, sin dependencia de First Aid ni de otros mods de salud (§2).
+2. **Todo el estado corporal es reversible** y forma parte de Return by Death. **No hay persistencia independiente** que impida restaurar el cuerpo (§4).
+3. **No existe regeneración** de extremidades: ni natural, ni por tratamientos normales, pociones, NPC, magia o recetas. La **única** vía de recuperarlas es que Return by Death vuelva al último checkpoint válido anterior a la pérdida (§6).
+4. **Cuando se pierde una extremidad se suspenden todos los guardados y actualizaciones de checkpoints**; se conserva intacto el último checkpoint válido; la suspensión dura hasta restaurar correctamente el cuerpo (§6).
+5. **Nunca** se guarda un checkpoint con una extremidad perdida (ni con una en ventana crítica) (§6.3).
+6. Restricciones naturales de supervivencia en el ciclo actual (§3.3): ambos brazos perdidos = muerte; ambas piernas perdidas = muerte; ambos pies (sin ser ambas piernas) = arrastre y desangrado crítico; se puede llegar a un brazo + una pierna + el otro pie. **Sin tope artificial de partes.**
+7. **Ventana crítica de ~2 s** antes de confirmar la pérdida de brazo, pierna o pie (cabeza y torso no la usan) (§3.2).
+8. **Perder una pierna implica perder el pie del mismo lado** (estado, modelo, animaciones, movimiento, interacciones y restauración) (§3.3).
+9. **Mano principal perdida: opción A** (el brazo restante pasa a ser la mano activa). La investigación previa sobre `getMainArm` es obligatoria antes de implementarla (§5.2, §12).
+10. **Las cinemáticas son cinemáticas de MUERTE**, no de amputación. La pérdida de extremidades no tiene cinemática propia (§9).
+11. **Punchy Moves es una caja negra**: no se descompila, no se copia código, no se inventan APIs. Solo documentación pública, API oficial o autorización expresa del autor. El sistema corporal funciona sin él (§8).
+12. **Árbitro único de cámara** antes de implementar nuevas cinemáticas (§9.1).
+13. Sin sistemas duplicados de salud, animación o cámara.
+
+### 0.2 Valores provisionales (punto de partida; se calibran en pruebas de juego **posteriores a la implementación**)
+| Valor | Provisional |
+|---|---|
+| Salud inicial por parte | cabeza 8, torso 12, cada brazo 6, cada pierna 8, cada pie 4 |
+| Tasas de desangrado | Leve 0,2 %/s, Grave 0,5 %/s, Crítico 1,3 %/s |
+| Duración de la ventana crítica | ≈ 2 s (40 ticks de servidor) |
+| Umbrales y salvaguardas de §6.3 (sangre mínima para guardar) | 60 % (a calibrar) |
+| Factor/tope de desborde de daño al torso, escalones y velocidades de movimiento, curva de efectos por sangre | a definir en calibración |
+Ninguno es balance definitivo.
+
+---
+
+## 1. Hallazgos previos al diseño (auditoría)
 
 ### 1.1 Punchy Moves en este proyecto
-- **ZeroCheckpoint no integra Punchy Moves.** Buscado en código, `build.gradle`, `fabric.mod.json`, documentos e historial de commits: sin una sola referencia. El mod depende solo de
-  Fabric Loader, Fabric API y Minecraft (`suggests`: `respawnrecap`). Punchy Moves convive en tu modpack como mod aparte.
-- Según su página pública, Punchy Moves es un mod **solo de cliente** que agrega animaciones de tercera persona y una cámara dinámica; **no trae animaciones propias**: vienen de packs de recursos
-  (menciona Fluid & Foolish). Su archivo declara `environment: client` y licencia ARR.
-- La licencia de ese JAR (All Rights Reserved) prohíbe expresamente decompilar, estudiar, extraer o analizar su código, y extiende la prohibición a las herramientas de IA; añade que ningún
-  usuario puede conceder ese permiso en nombre de los autores. **Por eso no se inspeccionó su contenido**, aunque se haya recibido el archivo, y no se usó nada de su interior en este diseño.
-  Se intentó una descompilación al recibirlo y no produjo salida; la copia de trabajo se borró.
-- **Sobre el permiso de los autores:** una afirmación relayada en el chat no alcanza según su propia licencia (§7 y §8). Caminos válidos: (a) que los autores lo publiquen por escrito
-  (licencia o comunicado oficial) o entreguen documentación/API pública, (b) que alguien con ese permiso estudie el mod y pase *especificaciones* (no código), (c) seguir con el diseño de
-  caja negra de este documento.
+- **ZeroCheckpoint no integra Punchy Moves.** Buscado en código, `build.gradle`, `fabric.mod.json`, documentos e historial: sin una sola referencia. Convive en el modpack como mod aparte.
+- Según su página pública es un mod **solo de cliente** (animaciones de tercera persona y cámara dinámica) cuyas animaciones llegan por packs de recursos. Su licencia es ARR.
+- **No se inspeccionó el interior de su JAR** (la licencia prohíbe decompilar, estudiar y analizar, también con IA). Se intentó una descompilación al recibirlo, no produjo salida y la copia de trabajo se borró. Nada de este diseño usa su interior (§8).
 
 ### 1.2 El proyecto no dibuja el modelo del jugador
-Ningún archivo del mod toca el modelo, la skin ni las capas del jugador. Todos los modelos propios son de entidades (Echidna, Ballena, Mabeasts, Culto, Satella).
-Es decir: **el cuerpo visual del jugador será terreno nuevo** y es justo donde Punchy Moves, otros mods de skins y nuestras cinemáticas pueden chocar.
-Las cinemáticas actuales evitan el problema con «cámara separada» (oculta la mano de primera persona) o con primera persona pura.
+Ningún archivo del mod toca el modelo, la skin ni las capas del jugador; todos los modelos propios son de entidades (Echidna, Ballena, Mabeasts, Culto, Satella). El cuerpo visual del jugador será **terreno nuevo**, justo donde Punchy Moves, otros mods de skins y nuestras cinemáticas pueden chocar.
 
-### 1.3 Puntos de integración que ya existen (verificados leyendo el código)
-| Pieza | Dónde | Qué ofrece |
+### 1.3 Puntos de integración existentes (verificados leyendo el código)
+| Pieza | Dónde | Qué ofrece / qué hay que saber |
 |---|---|---|
-| Estado reversible del jugador | `Rewind.PLAYER_STATE` (`PlayerStateRegistry`) | Cada sistema registra captura/restauración; un fallo en uno no frena al resto. Ya lo usan `powers` y `guiltywhip`. Se restaura **después** de `applyPlayer` (inventario, salud, hambre, efectos). |
-| Estado persistente por jugador | Data attachments de Fabric (`PowerService`: `AttachmentRegistry.create(..).persistent(CODEC).copyOnDeath()`) | Se guardan con los datos del jugador (sobreviven a reinicio) y pasan por la muerte. Precedente directo para la capa persistente. |
-| Muerte y retorno | `ServerLivingEntityEvents.AFTER_DEATH` → `RbdService.begin` (cinemática) → `AFTER_RESPAWN` → `ZeroCheckpoint.restore` | La muerte es **real** (respawn vanilla) y luego se restaura el checkpoint. Un escudo de daño (`RbdService.shield`) cubre el retorno. |
-| Daño | `ServerLivingEntityEvents.ALLOW_DAMAGE` (7 usos en el mod: RbD, Jardín, Cristales, Látigo…) | Punto donde interceptar y distribuir daño. Hay que fijar un orden respecto de los demás. |
-| Checkpoints | `ZeroCheckpoint.history` | **En memoria**: no sobreviven a un reinicio del servidor (ver §7.3). |
-| Cinemáticas | `CameraCinematicMixin` (Escenas de la Ballena, intro de la Ballena, Jardín entrada/salida), `DirectorCameraMixin` (motor), `GardenVideoCameraMixin` (prototipo de vídeo), `ReviveCinematic` (RbD) | Prioridad implícita por orden de código; sin árbitro único (§9). |
-| Motor cinematográfico | `direct/` + `client/direct/` | Tomas, splines, handheld, guardia de cámara, devolución suave, ocultar HUD/mano, bloqueo de controles con salida de seguridad. |
+| Estado reversible del jugador | `Rewind.PLAYER_STATE` (`PlayerStateRegistry`) | Cada sistema registra captura y restauración; un fallo no frena a los demás. Lo usan `powers` y `guiltywhip`. Se restaura **después** de `applyPlayer` (inventario, XP, salud, hambre, efectos). |
+| Captura de un checkpoint | `ZeroCheckpoint.save(p)` | Copia inventario, XP, salud, hambre, efectos, `Rewind.capture` (mundo) y `Rewind.capturePlayer` (registro de estado de jugador). |
+| Muerte y retorno | `AFTER_DEATH` → `RbdService.begin` (cinemática) → `AFTER_RESPAWN` → `ZeroCheckpoint.restore` | La muerte es **real** (respawn vainilla) y después se restaura el checkpoint. `RbdService.shield` protege el retorno (hasta ~20 s). |
+| Daño | `ServerLivingEntityEvents.ALLOW_DAMAGE` (7 registros en el mod) | Punto para repartir el daño; hay que fijar su orden (Return by Death primero). |
+| Historial de checkpoints | `ZeroCheckpoint.history` (`Map<UUID, ArrayDeque<Checkpoint>>`, máx. 10) | **Solo en memoria**: no sobrevive a reiniciar el servidor; se vacía en `SERVER_STARTING` y `SERVER_STOPPED`. |
+| Política de retorno | `CheckpointPolicy.select/push` | Muerte normal: usa el más nuevo y no consume. **Bucle de muertes:** descarta el más nuevo y retrocede uno (nunca vacía el historial). |
+| Entidades e ítems al retornar | `Rewind.restoreEntities` | Restaura mobs e ítems del radio; **elimina** los ítems que no existían en el checkpoint (verificado en el código: contadores `moved/recreated/removed`). |
+| Diario de bloques | `BlockJournal` | Un segmento por checkpoint; tope de 4.000.000 entradas por segmento, luego «no se guardan más cambios» (ver riesgo R7). |
+| Cámara | `CameraCinematicMixin`, `DirectorCameraMixin`, `GardenVideoCameraMixin`, `ReviveCinematic` | Prioridad implícita por orden de código; sin árbitro único (§9.1). |
+| Motor cinematográfico | `direct/`, `client/direct/` | Tomas, splines, handheld, guardia de cámara, ocultar HUD/mano, bloqueo de controles con salida de seguridad. |
 
-### 1.4 Lo que **no** existe todavía
-- **Liria:** no aparece en el código, los datos ni los documentos del repositorio. Se trata como NPC futuro: aquí solo se define la **interfaz** que necesitará (§10.3).
-- **Objetos médicos:** no hay vendajes ni recetas relacionadas. Los pocos objetos y recetas del mod son del Jardín, cristales, Culto y Látigo; no se inventan recetas definitivas (§10.4).
+### 1.4 Lo que no existe todavía
+- **Liria:** no aparece en el código, los datos ni los documentos. NPC futuro; aquí solo se define su interfaz (§10.3).
+- **Objetos médicos y sus recetas:** no hay. No se inventan recetas definitivas (§10.4).
 
 ---
 
-## 2. Investigación técnica: ¿qué mod de RLCraft y se puede reutilizar?
+## 2. Investigación técnica: mod de RLCraft y reutilización
 
-- RLCraft (1.12.2) incluye **First Aid** de *ichttt* y *TechnikforLife* (versión 1.6.20 en RLCraft 2.9.x) — «amplía el sistema de salud vainilla para respetar las partes del cuerpo» (RLCraft Wiki, lista de mods).
-  Daño localizado: cabeza, torso, brazos, piernas y pies, con armadura por zona. Es el original; es de Forge y de versiones antiguas.
-- Opciones modernas para Fabric:
+- RLCraft (1.12.2) incluye **First Aid** de *ichttt* y *TechnikforLife* (1.6.20 en RLCraft 2.9.x): daño localizado en cabeza, torso, brazos, piernas y pies, con armadura por zona. Es Forge y de versiones antiguas.
 
 | Opción | Versión / loader | Licencia | Veredicto |
 |---|---|---|---|
 | First Aid original (ichttt) | Forge 1.12.2 … 1.20.x | GPL-3.0 | No corre en Fabric 1.21.11. |
-| **First Aid New** (maoruiQa) | Fabric 1.21.1 y 26.x; su changelog menciona líneas «legacy» 1.21.11 de Fabric/NeoForge | GPL-3.0 (declarado, «coherente con el original») | Funciona como referencia de **ideas** (reglas de reparto, API de extensión para tratamientos). Usarlo como dependencia o copiar código forzaría licencia GPL-3.0 sobre código derivado y no cubre nuestras reglas (permanencia, RbD). |
-| Baidan546's Locational Health | Fabric **1.21.11**, 8 partes (cabeza, pecho, brazos, piernas, pies) | **ARR** (sin código público) | Solo usable como mod aparte; no se puede ampliar ni leer. Sus reglas (cabeza/pecho vitales, Slowness/Weakness) no coinciden con las nuestras. |
-| Otros forks de First Aid (1.19.2, 1.20.1, Vitality Aids…) | otras versiones | GPL / varias | Sin relevancia para 1.21.11. |
+| First Aid New (maoruiQa) | Fabric 1.21.1 y 26.x (su changelog menciona líneas «legacy» 1.21.11) | GPL-3.0 (declarado) | Solo como referencia de ideas. Usarlo o copiarlo impondría GPL-3.0 y no cubre nuestras reglas. |
+| Baidan546's Locational Health | Fabric 1.21.11, 8 partes | ARR (sin código público) | Mod aparte; no ampliable. Sus reglas no coinciden con las nuestras. |
+| Otros forks (1.19.2, 1.20.1, etc.) | otras versiones | GPL / varias | Sin relevancia. |
 
-- Licencia de ZeroCheckpoint: `All-Rights-Reserved`. Incorporar código GPL-3.0 es incompatible con eso.
-- **Decisión recomendada: sistema propio** («Cuerpo»), inspirado en el comportamiento de First Aid pero escrito desde cero. Razones: (1) nuestras reglas centrales (permanencia, retorno que no deshace lesiones, desangrado,
-  cinemáticas) no existen en ninguna alternativa; (2) la capa reversible debe colgar de `Rewind.PLAYER_STATE`; (3) licencias; (4) ningún port confirmado y mantenido para 1.21.11 que podamos extender.
-- Riesgo de convivencia: si el modpack instala además First Aid New o el mod de Baidan, **dos sistemas de salud** se pisarían. Se declara `breaks` en `fabric.mod.json` para ambos ids (a confirmar sus ids reales).
+- Licencia de ZeroCheckpoint: `All-Rights-Reserved` → incompatible con incorporar código GPL-3.0.
+- **Decisión: sistema propio** («Cuerpo»), con comportamiento inspirado en First Aid pero escrito desde cero: (1) nuestras reglas (pérdida con ventana, retorno que recupera extremidades, checkpoints protegidos, desangrado) no existen en ninguna alternativa; (2) el estado debe colgar de `Rewind.PLAYER_STATE`; (3) licencias; (4) no hay port confirmado y mantenido para 1.21.11 que podamos extender.
+- Coexistencia: si el modpack trae además First Aid New o el mod de Baidan habría **dos sistemas de salud**. Se declara `breaks` en `fabric.mod.json` para ambos (ids reales por confirmar en la implementación).
 
 ---
 
 ## 3. Modelo corporal
 
-### 3.1 Partes y salud
-Ocho partes: cabeza, torso, brazo izquierdo, brazo derecho, pierna izquierda, pierna derecha, pie izquierdo, pie derecho.
-- Cabeza y torso: **vitales** (a 0 mueren, sin importar nada más).
-- «Brazo derecho = mano principal» se mapea con `player.getMainArm()`: en un jugador zurdo el brazo principal es el izquierdo.
-- **Valores iniciales de salud por parte: a calibrar con pruebas.** Propuesta de partida (no copiada de ningún mod): cabeza 8, torso 12, cada brazo 6, cada pierna 8, cada pie 4 (puntos de vida vainilla; suman 56, escala mayor que la vainilla de 20).
-  La barra vainilla pasa a ser un **resumen** (proporcional) y no la fuente de verdad.
-- Cada parte tiene un **estado visible**: Sana (≥ 75 %), Lesionada (25–75 %), Crítica (< 25 %), **Perdida** (0, solo brazos/piernas/pies; permanente). Cabeza/torso a 0 = muerte, no «perdida».
-  (El estado «Inutilizada» de la primera propuesta desaparece: bajo las reglas nuevas, a 0 la extremidad se pierde.)
+### 3.1 Partes, salud y estados
+Ocho partes: cabeza, torso, brazo izquierdo, brazo derecho, pierna izquierda, pierna derecha, pie izquierdo, pie derecho. Cabeza y torso son **vitales**: a 0 el jugador muere (sin ventana).
+Salud inicial (provisional, §0.2): cabeza 8, torso 12, brazos 6, piernas 8, pies 4 (suman 56). La barra vainilla pasa a ser un **resumen proporcional**; la fuente de verdad es el cuerpo.
+Estados visibles de cada parte: **Sana** (≥ 75 %), **Lesionada** (25–75 %), **Crítica** (< 25 % o en ventana crítica), **Perdida** (extremidad confirmada como perdida; dura el ciclo, §6). «Inutilizada» deja de existir como estado recuperable.
+«Brazo derecho = mano principal» se define con `getMainArm()`; con la opción A (§5.2) la mano activa pasa a ser la del brazo que queda.
 
-### 3.2 Reglas de pérdida (definitivas para este diseño)
-- Un brazo, pierna o pie que llega a 0 queda **Perdido** de forma permanente.
-- **Pie perdido:** pool del pie en 0 **o** pierna del mismo lado perdida (la pierna lleva al pie). Así se evita el caso ambiguo «pierna perdida pero pie sano».
-- Tabla de consecuencias:
+### 3.2 Ventana crítica (~2 s)
+Aplica a brazos, piernas y pies; **no** a cabeza ni torso.
+1. Un golpe lleva la parte a 0 (o supera su salud restante): la parte entra en **estado crítico temporal** (no se pierde todavía). Cuenta en ticks de servidor (40 ticks; pausa-segura, no depende del reloj del cliente).
+2. Durante la ventana el jugador puede aplicar un **tratamiento de emergencia** (objeto médico de uso instantáneo, §10.2). La ventana es independiente por parte.
+3. Si recibe el tratamiento adecuado antes de que venza: la parte queda en **1 de salud, Crítica**, el objeto se consume y la parte **no puede volver a entrar en ventana durante un tiempo de refracción** (provisional 10 s) — un segundo golpe en ese lapso la pierde sin ventana.
+4. Si vence sin tratamiento: **se confirma la pérdida**: la parte pasa a Perdida, empieza el desangrado que corresponda y se **suspenden los checkpoints** (§6).
+5. Daño adicional recibido durante la ventana **no la extiende ni la reinicia**.
+6. Medidas para que no sea «fácilmente reversible»: el tratamiento de emergencia es un objeto con coste, deja la parte en 1 de salud, tiene refracción y no cura el desangrado ya iniciado en otras partes.
+7. La muerte (cualquiera) cancela las ventanas: el retorno restaura el estado del checkpoint.
+8. Un jugador en ventana crítica en **ambos brazos** (o ambas piernas) y sin tratamiento pierde ambos al vencer → muerte (§3.3).
 
-| Pérdida | Muerte | Desangrado | Movilidad | Manos |
+### 3.3 Restricciones naturales de supervivencia (ciclo actual) y tabla de consecuencias
+Son reglas de **supervivencia del cuerpo durante el ciclo**; no son la protección de checkpoints (esa está en §6). **Sin tope artificial** de partes perdidas.
+
+- **Pierna perdida ⇒ pie del mismo lado perdido.** El pie «perdido» es: su pool en 0 **o** la pierna de ese lado perdida. No hay estado «pierna perdida con pie funcional».
+- **No se puede conservar** el par de brazos perdido ni el par de piernas perdido: completar el par **mata** (y se activa Return by Death, que restaura el estado del checkpoint, con las extremidades).
+- **Sí se puede** llegar a: un brazo + una pierna (con su pie) + el otro pie. En ese caso ambos pies están perdidos → **arrastre obligatorio**.
+
+| Situación (ciclo actual) | Muerte | Desangrado | Movilidad | Manos |
 |---|---|---|---|---|
-| Un brazo | no | **Grave** (hasta tratar) | normal | solo la mano restante; ítems de la mano perdida no se usan ni se ven |
-| Ambos brazos | **sí** (retorno) | — | — | — |
-| Una pierna (+ su pie) | no | **Grave** | solo caminar (sin correr/saltar normal), velocidad muy reducida, marcha adaptada | normales |
-| Ambas piernas | **sí** (retorno) | — | — | — |
-| Un pie (solo el pie) | no | Leve | caminar/correr con movilidad reducida, marcha irregular | normales |
-| **Ambos pies** (incluye pie por pierna perdida), sin ser ambas piernas | **no** inmediata | **Crítico** (mucho más grave) | no camina: **se arrastra** (pose y cámara bajas) | normales |
-| Cabeza o torso a 0 | sí | — | — | — |
+| Un brazo perdido | no | **Grave** | normal | solo la mano restante (§5.2); ítem de la mano perdida no se usa ni se ve |
+| Ambos brazos perdidos | **sí** (retorno) | — | — | — |
+| Un pie perdido (solo el pie) | no | Leve | caminar/correr con movilidad reducida, marcha irregular | normales |
+| Una pierna perdida (y su pie) | no | **Grave** | solo caminar, sin correr, velocidad muy reducida, animación adaptada | normales |
+| Ambas piernas perdidas | **sí** (retorno) | — | — | — |
+| Ambos pies perdidos, sin ser ambas piernas | **no** inmediata | **Crítico** | **arrastre** (pose y cámara bajas) | normales |
+| Cabeza o torso a 0 | **sí** | — | — | — |
 
-- **Reparto del daño (no aleatorio):** según origen y lugar del impacto: golpe cuerpo a cuerpo y proyectiles → por altura del punto de impacto respecto de la caja del jugador (cabeza/torso/piernas) y lado respecto
-  de su orientación (brazos/piernas del lado golpeado); caídas → pies y piernas; explosiones → todas las partes expuestas con atenuación; fuego, ahogo, veneno, magia → torso/cabeza o reparto fijo por tipo (tabla a definir con el equipo
-  de Ballena/Culto para sus daños propios). Armadura: yelmo → cabeza, peto → torso y brazos, grebas → piernas, botas → pies (mismo criterio que First Aid, implementación propia).
-- **Desborde:** el daño que sobra de una extremidad que cae a 0 pasa al torso con un factor reducido y un tope por golpe, para que un solo golpe no mate por el desborde (valores a calibrar).
-- **Pérdida por un solo golpe:** primer golpe que lleva una extremidad a 0 la pierde; no hay «segunda oportunidad». (⚑ opción: ventana de 1–2 s de «Crítica» antes de perder, solo si las pruebas muestran muertes injustas.)
+- **Reparto del daño (no aleatorio):** por origen y lugar del impacto. Cuerpo a cuerpo y proyectiles: altura del punto de impacto respecto de la caja del jugador y lado respecto de su orientación; caídas: pies y piernas; explosiones: partes expuestas con atenuación; fuego, ahogo, veneno y magia: torso/cabeza o reparto fijo por tipo (tabla por definir; los daños propios de la Ballena y del Culto se leen por categoría **sin tocar sus archivos**). Armadura: yelmo → cabeza, peto → torso y brazos, grebas → piernas, botas → pies (criterio de First Aid, implementación propia).
+- **Desborde:** el daño que sobra de una extremidad entra al torso con factor reducido y tope por golpe (valores provisionales), para que un solo golpe no mate por desborde.
 
 ---
 
-## 4. Arquitectura: dos capas
+## 4. Arquitectura: una sola capa reversible
 
 ```
-                     ┌───────────────────────────────┐
- daño ───────────►   │  BodyService (servidor, único) │ ──► payloads de sincronización
- tratamientos ───►   │   reparto · pérdidas · sangrado │      (dueño + jugadores cercanos)
-                     └───────┬───────────────┬───────┘
-         capa PERSISTENTE    │               │   capa REVERSIBLE
-   BodyPersistent (attachment│               │   BodyTemporal
-   persistent+copyOnDeath)   │               │   (Rewind.PLAYER_STATE "body")
-   · partes perdidas (bits)  │               │   · salud por parte (partes no perdidas)
-   · historial (cuándo/causa)│               │   · desangrado: nivel, reloj, sangre
-   · cicatrizadas: sí/no     │               │   · tratamientos en curso, dolor
-   · versión de esquema      │               │
-                     └───────┴───────┬───────┘
-                                     ▼
-                        BodyReconcile.apply(player)   ← idempotente, tras CADA restauración
+ daño ─────────►  ┌──────────────────────────────┐
+ tratamientos ─►  │ BodyService (servidor, único) │ ──► sincronización (dueño + cercanos)
+                  │ reparto · ventana · pérdidas  │
+                  │ desangrado · compuerta        │
+                  └──────────────┬───────────────┘
+                                 │ lee / escribe
+                          ┌──────▼───────┐        ┌────────────────────────────┐
+                          │  BodyState   │◄──────►│  Snapshot en el checkpoint  │
+                          │ (estado vivo)│ captura│  Rewind.PLAYER_STATE "body" │
+                          └──────────────┘ /rest. └────────────────────────────┘
 ```
 
-### 4.1 Capa persistente — `BodyPersistent`
-- **Dónde:** attachment de Fabric `persistent(CODEC).copyOnDeath()` (igual que `PowerService`). Se guarda en los datos del jugador: sobrevive a reinicios y a la muerte; **no** se incluye en `Rewind.PLAYER_STATE`.
-- **Contenido:** máscara de las 6 partes que pueden perderse; por pérdida: `gameTime`, causa (tipo de daño), `escarificada` (la herida ya está cerrada); contador de retornos con pérdidas; versión de esquema (con `optionalFieldOf` y valores por defecto para migrar).
-- **Invariante I1:** la máscara nunca contiene ambos brazos ni ambas piernas. Al intentar guardar la pérdida que completaría el par, se **mata** al jugador (fin de la cadena) pero **no** se escribe esa pérdida (§6.1).
-- **Única API de escritura:** `BodyService.lose(player, part, cause)`. Ninguna otra clase modifica la máscara (facilita auditar y probar).
-- **Escritura inmediata:** al perder una parte se fuerza el guardado de los datos del jugador (`PlayerList#save` del jugador) para que un «cierre forzado» no deshaga la lesión (anti-exploit por caída del servidor).
-
-### 4.2 Capa reversible — `BodyTemporal`
-- Registrada con `Rewind.PLAYER_STATE.register("body", capture, restore)`. La captura es una copia inmutable (salud por parte, desangrado, tratamientos activos, dolor).
-- Al restaurar: se aplican los valores del checkpoint y **luego** `reconcile`. Si el checkpoint no tiene el snapshot (jugador sin cuerpo registrado, checkpoint anterior a la característica) se parte de un cuerpo sano + capa persistente.
-
-### 4.3 `BodyReconcile.apply(player)` — la pieza central
-Se ejecuta (idempotente) en: (1) `ZeroCheckpoint.restore`, justo **después** de `Rewind.restorePlayer`; (2) `ServerPlayerEvents.AFTER_RESPAWN` (por si no hay checkpoint); (3) unión al servidor; (4) cambio de dimensión; (5) tras `copyOnDeath`.
-Pasos, siempre en este orden:
-1. Leer la capa persistente (la verdad sobre qué partes faltan).
-2. Forzar en la capa reversible: salud 0 / `Perdida` para esas partes; si el snapshot trae una parte «sana» que persistentemente está perdida, **gana la persistente**.
-3. Recalcular el desangrado: pérdidas ya cicatrizadas aportan 0; el desangrado del snapshot solo se conserva si corresponde a una pérdida **no** persistente (ver §6.2).
-4. **Inventario y manos** (§5.3): ninguna ranura de una mano perdida puede contener un ítem; mover sin duplicar.
-5. Movimiento: reaplicar modificadores (atributos con ids propios) y estado de arrastre.
-6. Sincronizar al cliente (una sola vez, un payload).
-Es **idempotente**: dos ejecuciones seguidas dan el mismo resultado; es crítico porque pueden coincidir respawn y restauración.
+- **Un único `BodyState` por jugador** con: salud por parte; ventanas críticas activas; partes perdidas del ciclo; desangrado (nivel, sangre); tratamientos activos; bolsa de reserva de objetos (§5.3); dolor. No hay una segunda copia «verdadera».
+- **Snapshot:** se registra con `Rewind.PLAYER_STATE.register("body", captura, restauración)`. La captura es una copia inmutable completa; la restauración **sustituye por completo** el `BodyState` por el snapshot (no lo mezcla ni «reimpone» nada).
+- **No existe `BodyPersistent` ni capa de historial de lesiones.** Se eliminan de la versión 2: la bolsa persistente, el invariante I1 y la «cicatrización de retorno».
+- **Guardado en el jugador:** el `BodyState` vivo se guarda en los datos del jugador (attachment de Fabric con códec, `copyOnDeath`, como `PowerService`) **solo** para que el cuerpo actual sobreviva a guardar/cargar el mundo y al reinicio del servidor. No es una persistencia independiente que contradiga el retorno: la restauración de Return by Death sobrescribe ese estado vivo con el del checkpoint. (Interpretación de esta versión; ver riesgo R1 sobre el reinicio.)
+- **`BodyService.applyDerived(player)`** (antes `reconcile`): tras **cualquier** cambio de `BodyState` (restauración, unión al servidor, cambio de dimensión, respawn) recalcula lo derivado: ranuras bloqueadas, atributos de movimiento, pose de arrastre, resumen de la barra vainilla, sincronización al cliente. Es idempotente y **no decide qué extremidades existen**; eso lo decide el `BodyState` restaurado.
+- **Orden de restauración:** `applyPlayer` fija inventario, XP, hambre, efectos y la salud vainilla del checkpoint → `Rewind.restorePlayer` restaura el cuerpo → `applyDerived` vuelve a calcular el resumen vainilla desde las partes (y no al revés).
 
 ---
 
 ## 5. Funcionamiento por parte
 
 ### 5.1 Brazos
-- Brazo perdido (mano = la que corresponda por `getMainArm()`): su mano **no puede usar objetos** (usar/atacar/colocar). Si se pierde la mano principal queda utilizable la otra: ver §5.2.
-- **Modelo:** la parte se oculta/pliega en el modelo del jugador; el ítem de esa mano no se dibuja. Estética cúbica; sin sangre dibujada; el muñón se resuelve con una textura/«manga» lisa (decisión de arte).
-- **Pieza separada:** al perder la parte aparece una **pieza cúbica decorativa** cerca del jugador (§9.3). No es un ítem recogible: no hay nada que duplicar.
-- Ambos brazos = muerte, y se activa Return by Death (la pérdida letal no se guarda, §6.1).
+- Brazo perdido: esa mano **no puede usar objetos** (usar, atacar, colocar). Su ranura (la mano secundaria, o la principal según §5.2) queda bloqueada.
+- Modelo: la parte se oculta/pliega en el modelo del jugador (estética cúbica; sin sangre dibujada; el muñón se resuelve con una manga lisa — decisión de arte).
+- Ambos brazos perdidos = muerte. Las manos disponibles nunca llegan a cero.
 
-### 5.2 Mano principal perdida (jugador diestro sin brazo derecho)
-Vainilla usa la ranura de la mano principal para casi todo. Opciones:
-- **A (recomendada):** una sola «mano activa» = el brazo que queda; se sobrescribe qué brazo es el principal para la lógica y el dibujo mediante un mixin en `Player#getMainArm` (cliente y servidor). Todo el juego (incluido el modelo) se comporta como un jugador zurdo. Riesgo: mods que lean la opción del cliente en vez del método.
-- **B:** mantener ranuras y mover lógicamente los objetos a la mano restante en cada tick. Más frágil y propenso a duplicar.
-Se pide decisión (⚑ §11); este diseño asume **A** y lo prueba en juego antes de nada.
+### 5.2 Mano principal perdida — **opción A decidida**
+Cuando se pierde la mano principal, el brazo restante pasa a ser la **mano activa**: el jugador sigue usando las funciones normales de Minecraft con la mano que conserva, y el juego (lógica y modelo) se comporta como si esa fuera su mano principal. Técnica prevista: sobrescribir qué brazo se considera principal (mixin sobre `Player#getMainArm`, cliente y servidor).
+**No se implementa todavía.** Antes es **obligatorio** investigar y documentar las consecuencias (lista de investigación en §12.1) para: inventario, uso de objetos, interacciones con bloques, modelo del jugador, animaciones, skins y otros mods. Criterio: sin incompatibilidades innecesarias; si la investigación muestra que el mixin amplio es demasiado invasivo, se acota el alcance (por ejemplo, solo en la lógica del servidor y el modelo) o se documenta una alternativa concreta antes de implementar, sin cambiar la decisión de fondo (el brazo que queda actúa como mano activa).
+La restauración por Return by Death devuelve el brazo perdido y, con él, la mano principal original.
 
-### 5.3 Inventario y objetos de extremidades perdidas
-- **Brazo perdido y mano secundaria (offhand):** la ranura de la mano secundaria queda bloqueada (se refleja en el cliente y no acepta ítems); el ítem que estaba allí pasa a la primera ranura libre del inventario. Si no hay espacio: **bolsa de reserva persistente** (pequeña lista en `BodyPersistent`, devuelta cuando haya espacio al abrir la sección «Cuerpo»). Nada se suelta al mundo.
-- **Mano principal perdida:** el ítem de la mano pasa igual a la ranura libre (la selección de hotbar sigue siendo válida mientras el ítem esté en la hotbar).
-- **Anti-duplicado con Return by Death:** el snapshot del checkpoint tiene el ítem donde estuviera entonces (p. ej., en la mano que luego se perdió). `reconcile` lo mueve **desde esa ranura** al inventario libre/bolsa (mover, no copiar); nunca se crea un ítem nuevo. Como la bolsa es persistente y **no** se restaura con el retorno, el ítem solo puede estar en un sitio a la vez: o en el inventario restaurado o en la bolsa, y `reconcile` comprueba que no aparezca en ambos (comparación por la pila exacta que se movió: se guarda un marcador de origen).
-- Los ítems soltados por el jugador *después* del checkpoint ya son tratados por `Rewind` (entidades-ítem del radio se restauran al estado del checkpoint); el diseño no añade ítems al mundo, así que no hay interacción.
+### 5.3 Inventario y objetos de una extremidad perdida
+- Al confirmarse la pérdida de un brazo: el ítem de su mano pasa a la primera ranura libre del inventario (se **mueve**, no se copia). Si no hay espacio, va a una **bolsa de reserva** dentro de `BodyState` (reversible); el jugador la vacía desde la sección «Cuerpo» cuando libere ranuras. Nada se suelta al mundo por esta vía.
+- **No hay duplicados con Return by Death:** el checkpoint se tomó con todas las extremidades, con cada ítem en su ranura original. Al restaurar se reemplaza **todo** (inventario del checkpoint + `BodyState` del checkpoint, cuya bolsa está vacía), así que el ítem aparece una sola vez y en su mano original. Lo ocurrido después del checkpoint (movimientos, bolsa) se descarta junto con todo lo demás. Los ítems soltados después se eliminan al restaurar (`Rewind.restoreEntities` elimina los ítems que no existían en el checkpoint).
+- Ranura bloqueada: no acepta ítems (arrastrar, intercambiar con `F`, atajos, hotbar) y no permanece seleccionada si queda inutilizable.
 
 ### 5.4 Piernas y pies
-- Un pie perdido: velocidad reducida moderada (modificador de atributo con id propio), marcha irregular, se puede correr con penalización fuerte.
-- Una pierna perdida (y su pie): solo caminar, sin correr, velocidad muy reducida, sin salto normal (altura muy reducida); animación de marcha adaptada.
-- Ambos pies perdidos: **arrastre** (el jugador pasa a pose de nado/gateo forzada; vainilla tiene `Pose.SWIMMING` en tierra al reptar bajo un bloque: se reutiliza como base), velocidad mínima, cámara baja.
-- Ambas piernas perdidas: muerte (retorno).
-- Escaleras, escalada, nado y vehículos: tabla de interacciones a definir en implementación (¿se puede nadar arrastrándose? ¿subir escalones de 1 bloque? mínimo viable: escalones de medio bloque sí, de 1 no).
+- Pie perdido (solo el pie): velocidad reducida moderada (modificador de atributo con id propio), marcha irregular, correr con penalización fuerte.
+- Pierna perdida (y su pie): solo caminar, sin correr, salto muy reducido, velocidad muy reducida, animación de marcha adaptada.
+- **Ambos pies perdidos (incluye pie por pierna):** arrastre — pose de nado/gateo forzada en tierra (vainilla ya usa `Pose.SWIMMING` al reptar bajo un bloque; se toma como base), velocidad mínima, cámara baja.
+- Ambas piernas perdidas: muerte.
+- Escaleras, escalada, nado y vehículos: tabla de interacciones a definir en implementación (mínimo viable: escalones de medio bloque sí, de uno no).
 
-### 5.5 Desangrado (nuevo)
-Modelo con un **volumen de sangre** oculto (0–100 %) y una **tasa** según la herida; los indicadores son discretos.
+### 5.5 Desangrado
+Modelo con un **volumen de sangre** (0–100 %) y una **tasa** según la herida (valores provisionales, §0.2):
 
-| Nivel | Origen | Tasa inicial (a calibrar) | Tiempo hasta la muerte sin tratar | Se detiene con |
+| Nivel | Origen | Tasa | Tiempo hasta 0 % sin tratar | Se detiene con |
 |---|---|---|---|---|
-| Leve | pie perdido solo; partes Críticas | 0,2 %/s | ~8 min | vendaje, o solo (cede en unos minutos) |
-| Grave | brazo o pierna perdidos | 0,5 %/s | ~3,5 min | torniquete (frena) + sutura/Liria (detiene) |
-| **Crítico** | ambos pies perdidos | 1,3 %/s | **~80 s** | torniquete doble + sutura **urgente** |
+| Leve | pie perdido solo; partes Críticas | 0,2 %/s | ≈ 8 min | vendaje, o cede solo con el tiempo |
+| Grave | brazo o pierna perdidos | 0,5 %/s | ≈ 3,5 min | torniquete (frena) + sutura (detiene) |
+| Crítico | ambos pies perdidos | 1,3 %/s | ≈ 80 s | torniquete doble + sutura **urgente** |
 
-- Efectos escalonados por sangre restante: <70 % viñeta pálida y pulso discreto; <40 % visión y sonido amortiguados, fatiga; <20 % lentitud severa y fallos de control (temblor de la cámara mínimo); 0 % = muerte (retorno).
-- Cuando se estabiliza: no se recupera la extremidad; la sangre se repone de forma **pasiva** (lenta) y más rápido comiendo (a definir).
-- **Indicadores visuales:** íconos y color en la sección «Cuerpo», una gota estilizada junto a la barra al sangrar (se oculta bajo las cinemáticas), el pulso en la viñeta; **nada realista ni explícito**; partículas cúbicas pequeñas y neutras (polvo/«gotas» de pixel rojo apagado a baja frecuencia) o ninguna si el jugador las desactiva.
-- Tick de sangrado: **1 vez por segundo** en el servidor (no por tick); sincronización por cambios de nivel o cada 5 s.
-
----
-
-## 6. Return by Death y lesiones permanentes
-
-### 6.1 Reglas
-- RbD restaura **el mundo y el estado reversible**; **no** toca la capa persistente.
-- **I1 (invariante):** la capa persistente nunca contiene un conjunto mortal. La pérdida que completa ambos brazos o ambas piernas **mata y no se persiste**: al volver, el jugador queda con las pérdidas *anteriores* (p. ej., un brazo) y no con las dos.
-  Sin I1 el jugador volvería con ambos brazos ausentes → muerte inmediata → retorno → bucle sin salida. I1 convierte la «segunda pérdida» en una muerte con coste (es *la* consecuencia), sin bloquear la campaña.
-- Retorno a un checkpoint **anterior** a una lesión permanente: `reconcile` reaplica la pérdida (paso 1–2 de §4.3). Ejemplo del encargo: ambos brazos → pierde el izquierdo → muere por otra causa → vuelve al checkpoint con ambos brazos → **sigue sin brazo izquierdo**.
-- Muerte por desangrado: es una muerte normal → RbD. Las pérdidas siguen.
-
-### 6.2 Qué pasa con el desangrado al volver (⚑ decisión tuya)
-Propuesta: **al volver, las heridas de pérdidas ya registradas están cerradas** (`escarificada = true`), sin desangrado, y el jugador recibe el breve escudo habitual de RbD. El desangrado solo se origina en pérdidas *nuevas*.
-Sin esto: si el jugador perdió ambos pies sin tratar y murió desangrado, volvería sangrando → morir de nuevo → bucle (bloqueo). **No regenera nada**: solo evita el bucle. Alternativa más dura (no recomendada): conservar el desangrado y dar al retorno un margen fijo de 90 s para tratarse.
-
-### 6.3 Reinicio del servidor, guardado y carga
-- La capa persistente vive en los datos del jugador: carga con el jugador; versión de esquema para migrar.
-- La capa reversible está **solo en memoria** (como los checkpoints actuales). Tras reiniciar no hay checkpoints → no hay retornos; el cuerpo permanente sí se mantiene. Si más adelante los checkpoints se persisten en disco, `BodyTemporal` debe serializarse con ellos (codec propio, mismo esquema).
-- Cierre forzado/caída: la pérdida se guarda de inmediato (§4.1); el sangrado se recupera con el reloj reanudado al cargar (nivel guardado en la capa reversible del jugador o, si falta, nivel por pérdidas no cicatrizadas).
-
-### 6.4 Multijugador y muertes simultáneas
-- Todo por jugador; el servidor es la autoridad. El cliente solo recibe estado (payload al dueño con el cuerpo completo, a los jugadores cercanos solo lo visual: partes perdidas y pose de arrastre).
-- Dos jugadores que mueren a la vez: cada uno tiene su attachment, su snapshot y su `reconcile`; no hay estado compartido. Orden de eventos por jugador: `AFTER_DEATH` → `AFTER_RESPAWN` → `restore` → `reconcile`.
-- Muerte durante una restauración en curso: `ZeroCheckpoint` ya maneja ese caso con trabajos pendientes; `reconcile` no depende del estado del trabajo (solo de los datos del jugador).
-- Ayudar a otro jugador (tratar heridas ajenas): se deja como extensión; el tratamiento se aplica sobre `BodyService` indicando el objetivo (soportado por la API desde el principio).
+- Efectos escalonados: < 70 % viñeta pálida y pulso discreto; < 40 % visión y sonido amortiguados, fatiga; < 20 % lentitud severa y temblor mínimo de cámara; 0 % = muerte (retorno).
+- **Estabilizar no regenera nada:** detiene el desangrado y la sangre se repone de forma pasiva (más rápido comiendo, a definir).
+- Indicadores discretos: íconos y color en la sección «Cuerpo», gota estilizada junto a la barra al sangrar (se oculta durante cinemáticas), pulso en la viñeta; partículas cúbicas pequeñas y apagadas a baja frecuencia (desactivables); nada realista ni explícito.
+- Tick de desangrado: 1 vez por segundo en el servidor; sincronización por cambios de nivel o cada 5 s.
+- **Todo el desangrado es parte del estado reversible** (§6.5): vuelve con el checkpoint.
 
 ---
 
-## 7. Evaluaciones pedidas
+## 6. Return by Death y protección de checkpoints (núcleo del diseño)
 
-### 7.1 Persistencia entre ciclos
-Cada ciclo de muerte/retorno conserva las pérdidas. Con I1 y con la regla de cicatrización, el estado corporal del jugador **solo puede empeorar por pérdidas nuevas**, y el peor estado persistible es «un brazo, una pierna (y su pie), más el otro pie» = arrastre permanente con una mano.
+### 6.1 Principio
+Cuando el protagonista pierde una extremidad **se suspenden automáticamente todos los guardados y actualizaciones de checkpoints**. El último checkpoint válido (con todas las extremidades) queda intacto; si el protagonista muere, Return by Death lo devuelve a ese checkpoint y **recupera las extremidades**; una vez restaurado correctamente el cuerpo, se reactiva el guardado. **No existe** otra vía de recuperar una extremidad.
+Corolario: las pérdidas **duran el ciclo actual** y no sobreviven al retorno cuando el checkpoint conservado es anterior a la pérdida (que, por la suspensión, lo es siempre).
 
-### 7.2 Posibles bloqueos permanentes de la progresión
-Riesgos y mitigaciones (hay que **auditar** cada paso obligatorio de la campaña contra el peor estado persistible):
-1. **Bucle de muerte inmediata:** evitado por I1 y por la cicatrización de retorno (§6).
-2. **Acciones que exigen dos manos:** como nunca se persisten ambos brazos, siempre queda una. Auditar interacciones que hoy piden ambas manos o la mano secundaria (p. ej., Cuña de Resonancia, ceremonia del té, Colgante del Jardín, ítems de uso con la mano secundaria).
-3. **Movimiento:** con arrastre no se puede saltar ni correr: auditar saltos obligatorios, parkour de estructuras (templos, Árbol de Flugel, Santuario, salas de Pléyades), huidas contra jefes con embestidas (Ballena, Culto). Si algún tramo es obligatorio y no se puede en arrastre: (a) rampa/escalón alternativo, (b) ayuda contextual (p. ej. puntos de apoyo), (c) revisar el diseño del tramo. Se levanta una **tabla de verificación por estructura** (futuro).
-4. **Jefes con ataques de área:** el daño por partes puede matar rápido a un jugador sin piernas; la Ballena y el Culto deberían exponer sus ataques por categoría de daño para el reparto (coordinar con la instancia de la Ballena **sin** tocar sus archivos: solo leer su tipo de daño).
-5. **Acumulación de consecuencias:** ⚑ pedirte decisión: ¿tope de pérdidas persistentes (p. ej. 3 partes de las 6) más allá del cual el daño a esas partes pasa al torso? Sin tope, se llega al peor estado descrito arriba (jugable con las mitigaciones).
-6. **Sin tratamiento disponible:** el primer tratamiento (vendaje y torniquete) debe ser **barato y obtenible muy temprano**, para que ningún bucle lleve a un punto sin suministros (el inventario restaurado ya cubre parte de eso).
+### 6.2 La compuerta de checkpoints (`BodyGate`)
+La suspensión **no es un indicador aparte** que alguien tenga que acordarse de apagar: es una **condición derivada del estado corporal**, evaluada en cada intento de guardado.
 
-### 7.3 Punto de partida ya conocido
-`ZeroCheckpoint.history` es un `HashMap` en memoria (los checkpoints no sobreviven a reiniciar el servidor). Esto condiciona §6.3 y debe tenerse presente en el plan de pruebas de reinicio.
+`puedeGuardar(jugador)` es verdadero solo si **todas** son ciertas:
+1. Ninguna extremidad está **Perdida**.
+2. Ninguna extremidad está en **ventana crítica**.
+3. No hay una **restauración corporal pendiente** de ese jugador (flag explícito que se activa al morir con la suspensión vigente y se apaga al verificar la restauración, §6.4).
+4. Salvaguarda anti-bucle (provisional): sin desangrado Grave/Crítico y sangre ≥ 60 % (§6.5).
+Ser derivada hace que **sobreviva** al guardar/cargar y al reinicio: si el jugador se conecta con una extremidad perdida, no se guarda nada.
 
----
+### 6.3 Todas las rutas de guardado y cómo quedan cubiertas
+Verificado en el código actual (`ZeroCheckpoint.java`): **todas** las rutas terminan en el método privado `save(ServerPlayer)`; ninguna otra clase lo llama, y `Rewind.capture/capturePlayer` solo se invocan desde `save`. Por eso hay **un único punto de control**: la primera línea de `save()` consulta la compuerta y devuelve sin hacer nada si está cerrada (en la implementación futura; hoy `save()` solo se detiene si hay un trabajo de restauración pendiente).
 
-## 8. Compatibilidad con Punchy Moves (diseño de caja negra)
-
-Lo que **se sabe** (información pública): es solo de cliente; su motor de animación y su cámara de tercera persona se ejecutan en el cliente; las animaciones llegan por packs de recursos. Lo que **no se sabe** (no se inspeccionó): cómo compone poses, en qué orden escribe, ni qué API de extensión ofrece (si la hay).
-
-Principios de diseño que no dependen de su interior:
-1. **La verdad del cuerpo vive en el servidor** (§4) y se sincroniza al cliente; Punchy Moves nunca ve ni decide lesiones.
-2. **Un único punto de salida visual** (`BodyVisuals` en el cliente) que, para cada jugador, decide: qué partes ocultar, qué mano está disponible, qué pose de locomoción usar. La implementación inicial usa **mixins propios** y se ejecuta **al final** de la composición de pose, para ganar sobre otros animadores.
-3. **No duplicar ni reemplazar** su sistema: no se registran animaciones paralelas ni se desactiva su motor. Cuando un jugador tiene lesiones, se **recorta** lo que se muestra (ocultar/plegar brazo, ocultar ítem) en lugar de reproducir animaciones nuevas competidoras.
-4. **Si Punchy Moves vuelve a escribir la pose después de nosotros** (posible por orden de mixins) hay que reordenar por prioridad de mixin o pedir a los autores un punto de enganche documentado. Esto se detecta en pruebas, no se asume.
-5. Animaciones nuevas necesarias que **no** pertenecen a Punchy: marcha irregular, cojera, arrastre. Se implementan como poses procedurales propias aplicadas sobre el modelo vainilla (cúbicas, compatibles con la skin); si Punchy aporta animaciones equivalentes mediante un pack de recursos documentado, se puede evaluar usarlas como opción.
-6. **Compat opcional:** sin Punchy Moves el sistema funciona igual (modelo vainilla). Con él instalado se ejecuta el plan de pruebas.
-
-### 8.1 Qué se necesita de los autores (peticiones concretas, por escrito)
-- Autorización escrita pública (o licencia actualizada) para estudiar/compilar y para usar sus animaciones con ZeroCheckpoint; **o** documentación de su API/puntos de enganche (para que un jugador/arte pueda suprimir brazos, bloquear estados de locomoción y detectar cinemáticas).
-- Confirmar que un mod externo puede forzar «no animar este brazo / usar esta locomoción».
-
-### 8.2 Plan de pruebas de compatibilidad (en juego, manual)
-| # | Prueba | Esperado |
+| Ruta actual | Dónde | Cobertura |
 |---|---|---|
-| P1 | Caminar/correr/saltar sin lesiones, con y sin Punchy | Igual que antes; sin errores en el registro. |
-| P2 | Brazo izquierdo perdido: atacar, usar, interactuar | Ninguna animación muestra ese brazo actuando; el ítem de esa mano no aparece. |
-| P3 | Brazo principal perdido (diestro y zurdo) | La mano restante actúa como principal; sin brazo «fantasma». |
-| P4 | Un pie / una pierna perdidos | Marcha irregular/cojera visibles; sin patadas de carrera de Punchy. |
-| P5 | Ambos pies perdidos | Arrastre propio; Punchy no vuelve a poner al personaje de pie. |
-| P6 | Cinemática de pérdida y de muerte | La cámara/poses de la cinemática ganan; al terminar se restaura la animación correcta de Punchy. |
-| P7 | Respawn + retorno con pérdidas previas | No aparecen manos invisibles ni ítems; pose correcta desde el primer fotograma. |
-| P8 | Cámara de hombro de Punchy durante cinemáticas | No se pelea con el motor (ver §9). |
-| P9 | Skin delgada (slim) y gruesa, capas de armadura | Parte perdida oculta, capas de armadura/manga coherentes. |
-| P10 | Multijugador: ver a otro jugador con pérdidas | Se ve la lesión; sin desincronización. |
+| Autoguardado cada 60 s | `onServerTick` → `save` | Compuerta en `save()`. Hoy ya se salta por: 30 s sin guardar tras reaparecer, trabajo de restauración pendiente y salud ≤ 0. |
+| Guardado al unirse al servidor | `JOIN` → `save` | Compuerta en `save()`. **Importante:** sin ella, conectarse con una extremidad perdida guardaría un checkpoint inválido. |
+| Guardado manual `/checkpoint` | comando → `save` | Compuerta en `save()`. Debe responder un error claro en español latino («No puedes guardar un punto de retorno con el cuerpo herido») en lugar de «Checkpoint saved.». |
+| Actualización de checkpoints existentes | — | **No existe**: un `Checkpoint` es un `record` inmutable; el historial solo se modifica con `push` (agrega, y descarta el más viejo si hay más de 10), `select` en bucle (descarta el más nuevo) y `resetState`. Sin guardados, `push` no ocurre, así que el último válido no puede desplazarse por antigüedad. |
+| Otros mecanismos | — | Revisados: ninguna otra clase crea o modifica puntos de retorno. Todo servicio nuevo que quiera guardar debe pasar por `save()`; se agrega una regla de revisión (prohibido crear `Checkpoint` fuera de `save`). |
+
+### 6.4 Conservación del último checkpoint válido y reactivación
+- **Invariante C1:** *todo checkpoint del historial fue tomado con la compuerta abierta*, es decir, con todas las extremidades presentes y ninguna en ventana crítica. Por tanto **ningún** checkpoint, nuevo ni antiguo, puede devolver a un estado con una extremidad perdida. Defensa en profundidad: `select()` rechazaría (y registraría como error) un snapshot con extremidad perdida; con C1 eso no debería ocurrir.
+- **Nunca se sobrescribe ni elimina el último válido por una pérdida:** la pérdida no ejecuta ninguna operación sobre el historial. El único modo de que el historial pierda su elemento más nuevo es el **retroceso por bucle de muertes** (`CheckpointPolicy.select(loop)`), que es política de bucle existente (no una amputación) y retrocede a otro checkpoint igualmente válido por C1.
+- **Secuencia con una pérdida:**
+  1. Se confirma la pérdida (§3.2) → compuerta cerrada (condición 1) → no se guarda nada.
+  2. (Opcional) el jugador sigue jugando con la extremidad perdida; ningún guardado ocurre.
+  3. Muere (por lo que sea, incluido desangrado o completar un par) → se levanta la marca «restauración corporal pendiente» (condición 3).
+  4. `AFTER_RESPAWN` → `restore()` → `applyPlayer` → `Rewind.restorePlayer` (restaura `BodyState` del checkpoint: extremidades, salud por parte, heridas y desangrado de ese momento) → `applyDerived`.
+  5. **Verificación de restauración correcta:** `BodyState` actual == snapshot del checkpoint y ninguna extremidad perdida. Si falla, se registra el error y se mantiene la compuerta cerrada (condición 3) hasta lograr un estado coherente (se reintenta y, como último recurso, cuerpo sano; ver R1).
+  6. Si la verificación pasa: se apaga la marca y la compuerta vuelve a evaluar solo las condiciones 1, 2 y 4 → abierta. A eso se suma el bloqueo existente de **30 s** sin autoguardado tras reaparecer y la espera a que terminen los trabajos de bloques (`jobs`).
+- **Sin checkpoint** (jugador sin historial): el comportamiento vigente no cambia (respawn vainilla); ver R1 para el estado del cuerpo en ese caso.
+
+### 6.5 Heridas y sangrado: restaurados desde el checkpoint, sin bucles de muerte inmediata
+Al regresar, el cuerpo vuelve a **exactamente** lo que había en el checkpoint:
+- salud de cada parte; heridas y estados (Lesionada/Crítica) que existían; **estados de desangrado y volumen de sangre** que existían; extremidades que estaban presentes;
+- desaparecen las lesiones y el desangrado producidos después del checkpoint.
+Cómo se evitan los ciclos de muerte por sangrado:
+1. Los desangrados Grave y Crítico nacen **solo** de pérdidas de extremidad, y toda pérdida cierra la compuerta ⇒ **ningún checkpoint contiene un desangrado Grave/Crítico** (condición 4 lo refuerza).
+2. Un checkpoint solo puede contener, como máximo, un desangrado Leve (muy lento) y sangre ≥ 60 % (salvaguarda provisional): volver a él nunca deja al jugador a segundos de morir.
+3. El retorno concede el escudo de daño habitual de `RbdService` (hasta ~20 s) y 30 s sin autoguardado.
+4. Existen tratamientos y consecuencias funcionales (§10.2) para el desangrado dentro del ciclo.
+
+### 6.6 Cómo muere el cuerpo (causas)
+La muerte por reglas corporales (cabeza/torso a 0, completar un par de brazos o piernas, sangre a 0) se produce con un **daño propio con tipo de daño dedicado** (por ejemplo `body_loss`, `bleeding`, definidos como recursos en la implementación) para que `AFTER_DEATH` y `RbdService.begin` puedan elegir la cinemática de muerte adecuada (§9). `RbdService` clasifica hoy por caída/ahogo/fuego/mob/otro; se añadirán las categorías corporales sin alterar las existentes.
+
+### 6.7 Guardar/cargar, reinicio y caída del servidor
+- El cuerpo vivo se guarda con los datos del jugador (§4) y **se escribe de inmediato al confirmar una pérdida** (se fuerza el guardado del jugador) para que un cierre forzado no deshaga la lesión.
+- **Reinicio del servidor:** el historial de checkpoints está solo en memoria y se vacía al iniciar y detener el servidor. El cuerpo con una extremidad perdida sí vuelve al cargar el jugador, y la compuerta (derivada) sigue cerrada. **Pero no habrá checkpoint al cual regresar** → ver R1.
+- Si más adelante los checkpoints se persisten en disco, el snapshot `"body"` debe serializarse con ellos (mismo códec, con versión de esquema).
+
+### 6.8 Multijugador y muertes simultáneas
+- Todo es **por jugador** y el servidor es la autoridad: attachment, snapshot, compuerta y marca de restauración pendiente son por UUID. No hay estado corporal compartido.
+- Dos jugadores que mueren a la vez: cada uno recorre su propia secuencia `AFTER_DEATH → AFTER_RESPAWN → restore → verificación`. Las pérdidas de uno no suspenden los checkpoints de otro.
+- Pérdida y muerte en el mismo tick (por ejemplo, una explosión): el orden dentro de `ALLOW_DAMAGE` debe cerrar la compuerta **antes** de que el jugador pueda morir; si la muerte ocurre en el mismo golpe, el retorno restaura el checkpoint de todas formas. Cubrirlo con una prueba específica.
+- Muerte durante una restauración en curso: `ZeroCheckpoint` ya gestiona los trabajos pendientes (`finishPendingBlocks`); la verificación corporal solo depende del estado del jugador.
+- Tratar a otro jugador (tratamientos sobre un objetivo): la API admite un objetivo desde el principio; el uso entre jugadores queda como extensión.
+- Sincronización: el dueño recibe el cuerpo completo; los demás solo lo visual (partes perdidas y pose de arrastre).
+
+### 6.9 Verificación de coherencia con el sistema actual
+Escenarios recorridos contra el código de `ZeroCheckpoint`/`CheckpointPolicy`/`Rewind` y las reglas de este documento:
+
+| # | Escenario | Resultado esperado | Estado en el código actual |
+|---|---|---|---|
+| E1 | Todas las extremidades; autoguardado, `/checkpoint` o unirse | Guarda con normalidad | Funciona hoy |
+| E2 | Pierde un brazo; pasa el autoguardado | **No** guarda | Requiere la compuerta en `save()` (única entrada) |
+| E3 | Pierde un brazo y escribe `/checkpoint` | Rechazado con mensaje | Requiere la compuerta |
+| E4 | Pierde un brazo, se desconecta y vuelve | Al unirse **no** guarda (hoy `JOIN` guardaría) | **Brecha actual cerrada por la compuerta** |
+| E5 | Pierde un brazo y muere por otra causa | Vuelve al último válido, con ambos brazos | `restore()` ya usa el más nuevo del historial |
+| E6 | Pierde un brazo y muere varias veces seguidas (bucle) | Retrocede un checkpoint por bucle; todos válidos (C1) | `select(loop)` ya lo hace |
+| E7 | Completa el par de brazos/piernas | Muere y vuelve con todas las extremidades | Requiere muerte con tipo de daño propio |
+| E8 | Ambos pies perdidos sin tratar | Desangrado crítico; si muere, vuelve a un checkpoint sin sangrado grave | Garantizado por C1 + condición 4 |
+| E9 | Reinicio del servidor con una extremidad perdida | Sin checkpoints | **Brecha: R1** |
+| E10 | Dos jugadores, uno amputado | El otro sigue guardando | Compuerta por jugador |
+| E11 | Pérdida durante `jobs` (restauración de bloques en curso) | No guarda (ya bloqueado) | Funciona hoy |
+| E12 | Estancia larga con la extremidad perdida | Sin guardados durante todo ese tiempo | **Riesgos R6 y R7** |
 
 ---
 
-## 9. Cinemáticas y cámara
+## 7. Evaluación de bloqueos permanentes de la progresión
 
-### 9.1 Estado actual y conflicto
-Tres sistemas distintos escriben la cámara en el mismo gancho (`Camera#setup`, TAIL): `CameraCinematicMixin` (Escenas de la Ballena > intro Ballena > entrada Jardín > salida Jardín > RbD), `DirectorCameraMixin` (motor) y `GardenVideoCameraMixin` (prototipo de vídeo).
-La prioridad **actual** de `CameraCinematicMixin` es el orden del código; entre mixins distintos gana el último que se aplica (orden no controlado). Además, si Punchy Moves usa una cámara de hombro, es un cuarto participante.
-**Propuesta (documental):** un **árbitro único de cámara** (`CameraArbiter`) con una lista ordenada de reclamantes; solo uno escribe por fotograma. Antes de agregar cinemáticas corporales hay que implementarlo y probarlo.
+Con las reglas definitivas el cuerpo del ciclo solo empeora por pérdidas nuevas y **siempre** puede volver a un estado completo muriendo (Return by Death). Riesgos analizados:
+1. **Bucle de muerte inmediata por sangrado:** descartado por C1 y la compuerta (§6.5).
+2. **Dos manos obligatorias:** nunca quedan cero brazos (el par mata). Hay que **auditar** interacciones que exijan ambas manos (Cuña de Resonancia, ceremonia del té, Colgante del Jardín, ítems de la mano secundaria).
+3. **Movimiento reducido o arrastre:** auditar saltos obligatorios, parkour de estructuras (templos, Árbol de Flugel, Santuario, salas de Pléyades) y huidas contra jefes con embestidas (Ballena, Culto). Si un tramo obligatorio no se puede en arrastre: alternativa de recorrido, ayuda contextual, o revisar el tramo. Se levanta una **tabla de verificación por estructura** (tarea futura). En el peor caso, morir devuelve el cuerpo completo (a costa de retroceder).
+4. **Retroceso largo (R6):** al estar suspendidos los guardados, una muerte tardía devuelve al último punto válido, que puede estar lejos. Es consecuencia buscada, pero conviene medirla en pruebas.
+5. **Suministros:** el tratamiento de emergencia de la ventana (§3.2) debe obtenerse **muy temprano**; sin él, la ventana no sirve de nada.
+6. **Jefes con daño de área:** exponer sus ataques por categoría de daño para el reparto, sin modificar los archivos de la Ballena.
 
-Prioridad propuesta (de mayor a menor): muerte/RbD > cinemática corporal letal > escenas de jefe (Ballena) > Jardín > cinemática corporal de pérdida > motor demo > vídeo > cámara de Punchy/vainilla.
-Una cinemática de pérdida **no interrumpe** una escena de jefe ni del Jardín: se **encola** y se reproduce al terminar (o se omite si la ventana ya pasó), registrando el estado igual.
+---
 
-### 9.2 Diseño de las cinemáticas
-Breves (2–3 s), **omitibles** (mismo gesto del motor: 3 pulsaciones de saltar/agacharse o Esc), sin bloquear el juego más de lo necesario, multijugador-seguras (solo el cliente del afectado las ve).
-- **Pérdida de brazo:** el motor orbita brevemente al jugador, la pieza cúbica del brazo queda en el suelo, el resorte de la cámara vuelve al jugador; control devuelto de inmediato si sobrevive.
-- **Pérdida de pierna/pie:** primer plano de la nueva condición (cámara baja), luego devolución suave.
-- **Muerte por cabeza:** la cámara se separa en un movimiento largo (plano de grúa del motor), termina en primer plano del cuerpo con la pieza de cabeza ausente, y continúa el flujo habitual de RbD.
-- **Ambos brazos / ambas piernas (muerte):** versión corta de la muerte con la última pieza.
-- **Primera vez:** se reproduce solo la primera vez que esa parte se pierde en la progresión (la historia está en la capa persistente), no tras cada retorno que reaplique la misma pérdida.
-- Estética: cubos de Minecraft, sin sangre dibujada ni detalle explícito.
+## 8. Punchy Moves y compatibilidad (caja negra)
 
-### 9.3 Piezas visuales separadas
-Decoración **solo de cliente** (no es entidad de servidor, no se guarda, vida limitada ~60 s, visible a jugadores cercanos por un payload). Así **no puede duplicarse** con `Rewind` (que restaura entidades del servidor) ni con ninguna carga de mundo.
+- Punchy Moves forma parte del modpack; **no es una dependencia interna** de ZeroCheckpoint. El sistema corporal funciona **sin** él (modelo y animaciones vainilla).
+- Reglas: no se descompila el JAR; no se copia código; no se analizan sus clases; **no se inventan APIs ni capacidades**. Solo se consideran integraciones mediante **documentación pública, API oficial o autorización expresa del autor** (publicada o verificable por los canales oficiales; un permiso relatado en una conversación no cambia su licencia).
+- Lo que se sabe de forma pública: solo cliente; animaciones desde packs de recursos; cámara dinámica propia. Lo que **no** se sabe: cómo compone poses, en qué orden escribe, si ofrece puntos de enganche. Nada de eso se asume.
+- Principios independientes de su interior:
+  1. La verdad del cuerpo vive en el servidor; Punchy Moves nunca decide ni ve lesiones.
+  2. Un único punto de salida visual propio (`BodyVisuals`) que decide qué partes ocultar, qué mano está disponible y qué pose de locomoción usar, aplicando **recortes** (ocultar/plegar, no reproducir animaciones competidoras). No se duplica ni se reemplaza su motor.
+  3. Las animaciones que no son de Punchy (marcha irregular, cojera, arrastre, muerte) se implementan como **poses procedurales propias** sobre el modelo vainilla, cúbicas y compatibles con la skin.
+  4. Compatibilidad futura solo mediante mecanismos permitidos (§12.2). Mientras tanto, el plan de pruebas manual (§13) detecta conflictos en juego.
 
-### 9.4 Prioridad temporal sobre animaciones normales y recuperación
-Durante la cinemática, la pose del jugador la fija `BodyVisuals`/el motor (bloqueo de controles y ocultar HUD/mano ya existen). Al terminar, `BodyVisuals` **reaplica el estado completo** (qué partes faltan, pose de locomoción) en el siguiente fotograma, y entrega el control a Punchy Moves/vainilla.
+---
+
+## 9. Cámara y cinemáticas de muerte
+
+### 9.1 Árbitro único de cámara (obligatorio antes de nuevas cinemáticas)
+Hoy escriben la cámara, en el mismo gancho (`Camera#setup`, TAIL): `CameraCinematicMixin` (Escenas de la Ballena > intro Ballena > entrada Jardín > salida Jardín > RbD, por orden de código), `DirectorCameraMixin` (motor) y `GardenVideoCameraMixin` (prototipo de vídeo). Entre mixins distintos gana el último en aplicarse (orden no controlado). Punchy Moves (cámara de hombro) puede ser un cuarto participante.
+**Árbitro (`CameraArbiter`):** lista ordenada de reclamantes; solo uno escribe por fotograma; cada cinemática pide y libera la cámara. Prioridad propuesta (de mayor a menor): **cinemática de muerte/RbD** > escenas de jefe (Ballena) > Jardín > motor demo > vídeo > cámara de Punchy/vainilla. Se implementa y prueba **antes** de agregar las cinemáticas de muerte corporales.
+
+### 9.2 Tres sistemas, bien diferenciados
+- **Daño localizado:** lesiones y consecuencias, con cambios visuales y funcionales.
+- **Pérdida de extremidades:** actualiza modelo, animaciones, movimiento e interacción. **Sin cinemática propia**: no hay escenas de amputación ni una cinemática por cada pérdida.
+- **Muerte:** el único momento donde se reproducen las cinemáticas.
+
+### 9.3 Cinemáticas de muerte
+Usan el modelo del protagonista, partes corporales de estilo Minecraft (cubos), animaciones de muerte, movimiento de cámara del motor, composición cinematográfica e integración con Return by Death (se insertan en la fase DEATH de `ReviveCinematic`; no se duplica la presentación de RbD). Breves, **omitibles** (mismo gesto del motor: 3 pulsaciones de saltar/agacharse, o Esc), sin bloquear más de lo necesario y multijugador-seguras (solo las ve el cliente del fallecido; los demás ven la caída normal).
+Variantes según la causa (§6.6): 
+- **Cabeza a 0:** plano especial: la cámara se separa del personaje con un movimiento de grúa del motor y termina en primer plano del cuerpo con la pieza de cabeza ausente; después continúa el flujo habitual de Return by Death.
+- **Ambos brazos / ambas piernas:** versión corta con las piezas cúbicas correspondientes.
+- **Desangrado:** versión sobria (el personaje cae; la composición, sin efectos explícitos).
+- **Resto de causas:** la cinemática de muerte actual de RbD, sin cambios.
+Todo resultado respeta la estética de Minecraft: **sin realismo gráfico ni escenas explícitas**.
+
+### 9.4 Piezas visuales cúbicas
+Solo se usan dentro de las cinemáticas de muerte, como **decoración de cliente** (no son entidades de servidor, no se guardan y duran lo que dura la escena). No pueden duplicarse con `Rewind` ni quedar en el mundo.
+
+### 9.5 Prioridad temporal y recuperación del estado
+Durante la cinemática, la pose del jugador la fija `BodyVisuals`/el motor (ya existen el bloqueo de controles y el ocultado de HUD/mano). Al terminar, el siguiente fotograma reaplica el estado corporal restaurado (qué partes hay, pose de locomoción) y entrega el control a Punchy Moves/vainilla.
 
 ---
 
 ## 10. Interfaz, medicina y NPC
 
 ### 10.1 Interfaz
-- Sección «Cuerpo» (pestaña/tecla propia, sin chocar con teclas existentes) con un muñeco cúbico de 8 partes coloreadas por estado: sana, lesionada, crítica, **perdida** (con símbolo), más el nivel de sangre, desangrado y tratamientos activos.
-- En el HUD solo aparecen: el resumen de salud (barra vainilla proporcional) y, si hay desangrado, un indicador mínimo; sin elementos permanentes nuevos.
-- Se oculta bajo cinemáticas con los servicios del motor (`DirectorClient.hold`).
+Sección «Cuerpo» (pestaña o tecla propia, sin chocar con las existentes) con un muñeco cúbico de 8 partes coloreadas por estado (sana, lesionada, crítica, perdida con símbolo), nivel de sangre, desangrado, ventanas críticas activas, tratamientos y bolsa de reserva. En el HUD solo: el resumen de salud (barra vainilla proporcional) y, si hay desangrado, un indicador mínimo. Sin elementos permanentes nuevos. Se oculta durante cinemáticas con los servicios del motor (`DirectorClient.hold`).
 
 ### 10.2 Medicina (sin regeneración)
 | Tratamiento | Efecto | Notas |
 |---|---|---|
+| **Tratamiento de emergencia** | Dentro de la ventana crítica: evita la pérdida (parte a 1 de salud) | uso instantáneo; consumible; refracción (§3.2) |
 | Vendaje | Cura despacio partes Lesionadas/Críticas; cierra desangrado Leve | rápido de obtener |
 | Torniquete | Frena el desangrado Grave/Crítico mientras está puesto (tiempo limitado) | uno por herida |
-| Sutura (kit) | **Estabiliza** una pérdida: detiene el desangrado de esa herida para siempre (`escarificada`) | acción lenta, interrumpible |
+| Sutura (kit) | **Estabiliza** una pérdida del ciclo: detiene su desangrado | acción lenta e interrumpible |
 | Reposición de sangre | Acelera recuperar sangre tras estabilizar | comida/consumible |
-No se agrega **ninguna** forma de recuperar una extremidad (ni pociones, NPC, magia o recetas), como se decidió. Los nombres son provisionales.
+Ninguno recupera una extremidad perdida. Nombres provisionales. Estados y tratamientos son **parte del snapshot reversible**.
 
-### 10.3 Liria (NPC, futuro)
-Interfaz mínima prevista: `BodyService.treat(player, treatment)` con los mismos tratamientos de §10.2 (sutura, estabilización, reposición de sangre); **no** puede restaurar partes perdidas.
-El diseño del NPC (ubicación, diálogo, coste) es tarea aparte: hoy no existe en el repositorio.
+### 10.3 Liria (NPC futuro)
+Interfaz mínima: `BodyService.treat(player, treatment)` con los tratamientos de §10.2 (sutura, estabilización, reposición de sangre). **No** puede restaurar partes perdidas. El diseño del NPC es tarea aparte.
 
 ### 10.4 Recetas
-No se definen recetas definitivas. Antes hay que revisar el sistema de crafteo y los materiales del mod (hoy solo hay recetas del Colgante del Jardín y del Cristal de Protección; el resto de objetos viene de loot, estructuras o entidades) y decidir con la economía del primer arco.
+No se definen recetas definitivas. Antes hay que revisar el crafteo y los materiales del mod (hoy hay recetas del Colgante del Jardín y del Cristal de Protección; el resto de objetos viene de loot, estructuras o entidades) y la economía del primer arco.
 
 ---
 
-## 11. Decisiones pendientes (⚑) para revisar contigo
+## 11. Decisiones pendientes — **totalmente resuelta**
 
-1. ⚑ **Cicatrización de retorno** (§6.2): al volver, ¿las heridas de pérdidas previas vuelven cerradas (recomendado) o conservan el desangrado con un margen?
-2. ⚑ **Mano principal perdida** (§5.2): opción A (jugar con la restante como principal) o B.
-3. ⚑ **Tope de pérdidas persistentes** (§7.2): ¿sin tope o máximo 3 de 6?
-4. ⚑ **Ventana de «Crítica»** antes de perder una parte (§3.2): ¿sí/no?
-5. ⚑ Valores de salud por parte y tasas de sangrado (§3.1, §5.5): partir de la propuesta y calibrar en pruebas.
-6. ⚑ ¿Se acepta que la pierna perdida incluya al pie del mismo lado (§3.2)?
+Las seis decisiones abiertas de la versión 2 quedaron cerradas:
 
----
+| # | Tema | Resolución |
+|---|---|---|
+| 1 | Cicatrización de retorno / desangrado al volver | **Descartada.** El cuerpo (incluidos heridas y desangrado) vuelve **exactamente** como en el checkpoint; los checkpoints se suspenden con una pérdida, por lo que nunca contienen desangrado Grave/Crítico (§6.5). |
+| 2 | Mano principal perdida | **Opción A.** Investigación previa obligatoria (§5.2, §12.1). |
+| 3 | Tope de pérdidas | **Sin tope artificial.** Solo restricciones naturales (§3.3). |
+| 4 | Ventana crítica antes de perder | **Sí, ≈ 2 s** (§3.2). |
+| 5 | Salud por parte y tasas de sangrado | **Aceptados como valores iniciales provisionales** (§0.2). |
+| 6 | Pierna perdida incluye al pie | **Sí** (§3.3). |
 
-## 12. Riesgos de rendimiento y sincronización
-- Sangrado a 1 Hz y sincronización solo por cambios: coste despreciable.
-- `ALLOW_DAMAGE` en cada golpe: el reparto es aritmética simple (sin consultas pesadas); orden respecto de los otros 6 usos del evento a fijar (RbD primero).
-- Mixins en `PlayerModel`/renderer: ejecutan por jugador visible y por fotograma; mantener lógica mínima (lectura de una máscara de bits cacheada por jugador).
-- Desincronización: dueño recibe el cuerpo completo; terceros solo máscara de partes + pose; reenvío al entrar en rango y en cada `reconcile`.
-- Condiciones de carrera: `AFTER_RESPAWN`, restauración por trabajos, sincronización y `reconcile` pueden solaparse: por eso `reconcile` es idempotente y lo último en ejecutarse tras cada restauración.
-- Compatibilidad: otros mods de salud/animación; mixins que sobrescriben `getMainArm` (§5.2).
-- Pruebas automáticas: lógica pura sin Minecraft (reparto, invariantes, reconcile, codec, línea de tiempo de sangrado) en `tools/com/mzcheckpoint/body/BodySim.java`, ninguna de más de 6 minutos; lo visual y lo de red solo en juego.
+Decisiones **eliminadas** por contradecir las reglas definitivas: capa persistente de lesiones, invariante I1, bolsa persistente, cicatrización de retorno, cinemática de pérdida de extremidad, «primera vez» de las cinemáticas.
 
 ---
 
-## 13. Plan de pruebas de la Etapa 1 (resumen)
-**Automático (sin Minecraft, futuro):** reparto de daño por origen; tabla de §3.2 (incluida «pierna implica pie»); invariante I1 (nunca guardar un conjunto mortal); `reconcile` idempotente y con prioridad persistente; ida y vuelta del codec; migración de esquema; sangrado (tiempos de §5.5); anti-duplicado de ítems.
-**En juego:** ciclo completo de pérdida → muerte por otra causa → retorno (conserva pérdida); reinicio del servidor; dos jugadores muriendo a la vez; cinemáticas con Escenas de la Ballena y Jardín activos (cola, árbitro); omitir cinemática; matriz P1–P10 de Punchy Moves (§8.2); skins slim/gruesa; retorno con inventario lleno; zurdos.
+## 12. Riesgos técnicos pendientes para la implementación
+
+### 12.1 Investigación obligatoria antes de implementar la opción A (mixin sobre `getMainArm`)
+Verificar en los fuentes de 1.21.11 (con las asignaciones usadas por el proyecto) quién lee `Player#getMainArm()` y la opción de «mano principal» del cliente, y qué cambia si se sobrescribe. Puntos a investigar (**hipótesis a confirmar, no hechos**):
+- **Inventario/GUI:** posición de la ranura de la mano secundaria en el HUD y el indicador de ataque; ranura de la mano secundaria en el inventario; intercambio con `F`.
+- **Uso de objetos:** cuál mano se considera `MAIN_HAND`/`OFF_HAND` en `useItem`, bloqueo con escudo, arco/ballesta, tridente, comida, cubos; resolución de `InteractionHand` en cliente y servidor (que ambos coincidan).
+- **Interacción con bloques:** `useItemOn`, colocación, rotura (animación de golpe), interacción con entidades.
+- **Modelo del jugador:** qué brazo balancea al atacar (`swingingArm`/animación de ataque) y cuál sostiene el ítem en tercera persona; primera persona (`ItemInHandRenderer`: lado de la mano).
+- **Animaciones:** que ningún animador muestre el brazo perdido; qué lee cada animador (opción del cliente vs. el método del jugador).
+- **Skins:** modelo fino (`slim`) y grueso; capas de manga; el muñón sobre cada tipo.
+- **Otros mods:** los que leen la opción del cliente en lugar del método, o dibujan ítems/brazos por su cuenta (combate, animaciones, vistas en primera persona, mochilas y alas del modpack).
+- **Red:** el servidor y los demás clientes deben ver la misma mano activa (la opción de mano viaja del cliente al servidor al conectar; sobrescribirla requiere un estado sincronizado).
+- **Alcance mínimo:** si el mixin amplio resulta invasivo, evaluar acotarlo (lógica de servidor + modelo) y documentar la alternativa antes de escribir código.
+
+### 12.2 Compatibilidad con Punchy Moves (pendiente, solo por vías permitidas)
+Conseguir documentación pública, API oficial o autorización expresa del autor; confirmar si ofrece una forma documentada de suprimir un brazo, bloquear un estado de locomoción o detectar cinemáticas; medir en juego el orden de escritura de poses (puede ganar él o nosotros) y su cámara de hombro frente al árbitro.
+
+### 12.3 Lista de riesgos de implementación
+| # | Riesgo | Mitigación prevista |
+|---|---|---|
+| R1 | **Reinicio del servidor:** el historial de checkpoints es solo memoria. Un jugador con una extremidad perdida que muere tras reiniciar no tiene checkpoint. Además, `JOIN` guarda un checkpoint al conectarse (bloqueado por la compuerta con extremidad perdida, así que tampoco habrá uno). | **Requiere decisión antes de implementar** (no cerrada en este documento): persistir los checkpoints en disco, o definir qué cuerpo recibe el jugador cuando no hay checkpoint al reaparecer. Sin la decisión, el comportamiento por defecto sería «respawn vainilla sin retorno» con el cuerpo sin definir. |
+| R2 | Orden de eventos en el mismo tick (pérdida + muerte): cerrar la compuerta antes de que pueda morir y de que corra cualquier guardado. | Una sola ruta de daño en el servidor; prueba específica. |
+| R3 | Conflictos de cámara entre sistemas y con la cámara de Punchy Moves. | Árbitro único (§9.1) antes de las cinemáticas. |
+| R4 | Mixins sobre el modelo del jugador: coste por jugador y fotograma; choque con otros animadores. | Lógica mínima (máscara de bits cacheada); pruebas P1–P10. |
+| R5 | `getMainArm` (§12.1). | Investigación previa. |
+| R6 | Retroceso largo tras una pérdida (hasta el último checkpoint válido, posiblemente lejano). | Medir en pruebas; alertas al jugador al perder la extremidad («No puedes guardar un punto de retorno»). |
+| R7 | **Diario de bloques sin tope de tiempo:** con los guardados suspendidos, el segmento actual de `BlockJournal` crece hasta 4.000.000 entradas; al llenarse «no se guardan más cambios» y el retorno no podría revertirlos. | Evaluar el comportamiento al llenarse; posible aviso o límite; decidir en implementación. |
+| R8 | Otros servicios que lean/escriban `Rewind.PLAYER_STATE`: el cuerpo es un participante más; sus fallos no deben frenar a los demás (ya garantizado por `PlayerStateRegistry`). | — |
+| R9 | `applyPlayer` ajusta la salud vainilla (≥ 1, o la máxima si el checkpoint trae ≤ 0): el resumen debe recalcularse desde las partes después. | `applyDerived` (§4). |
+| R10 | Daño de otros mods o `/kill` que salte el reparto. | Estado de reserva: tratarlo como daño al torso. |
+| R11 | Mods de salud/animación del modpack que dupliquen sistemas. | `breaks` en `fabric.mod.json`. |
+| R12 | Interpretación de «sin persistencia independiente»: se guarda el **estado vivo** del cuerpo en los datos del jugador solo para sobrevivir a guardar/cargar (§4); el retorno lo sobrescribe. Confirmar que es lo que se pretende. | Revisar con el equipo antes de implementar. |
+
+---
+
+## 13. Plan de pruebas de la Etapa 1 (a ejecutar tras la implementación)
+
+**Automático (sin Minecraft, ninguna prueba debe pasar de 6 min):** reparto de daño por origen; tabla de §3.3 (incluida «pierna implica pie»); ventana crítica (vence, tratamiento, refracción, daño extra); restricciones de supervivencia (pares mortales); **compuerta de checkpoints** (cierra con pérdida, ventana, restauración pendiente y desangrado/sangre bajos; abre solo cuando corresponde); **C1** (ningún checkpoint con extremidad perdida); retorno recupera extremidades, heridas y sangrado del checkpoint; verificación de restauración; ida y vuelta del códec; línea de tiempo del sangrado; mover (no copiar) ítems de la mano perdida.
+
+**En juego (manual):** todas las rutas de guardado con una extremidad perdida (autoguardado, `/checkpoint`, unirse al servidor); pérdida → muerte por otra causa → retorno con extremidades; bucle de muertes con una extremidad perdida; completar un par; ambos pies sin tratar; reinicio del servidor; dos jugadores muriendo a la vez; pérdida y muerte en el mismo tick; cinemáticas de muerte con Escenas de la Ballena y Jardín activos (árbitro); omitir cinemática; skins fina/gruesa; zurdos y diestros con la opción A; inventario lleno al perder un brazo; matriz de compatibilidad:
+
+| # | Prueba | Esperado |
+|---|---|---|
+| P1 | Caminar/correr/saltar sin lesiones, con y sin Punchy Moves | Igual que antes; sin errores en el registro |
+| P2 | Brazo perdido: atacar, usar, interactuar | Ninguna animación muestra ese brazo actuando; el ítem de esa mano no aparece |
+| P3 | Mano principal perdida (diestro y zurdo) | La mano restante actúa como principal; sin brazo «fantasma» |
+| P4 | Un pie o una pierna perdidos | Marcha irregular/cojera visibles; sin carrera |
+| P5 | Ambos pies perdidos | Arrastre propio; ninguna animación pone de pie al personaje |
+| P6 | Cinemática de muerte | La cámara/poses de la cinemática ganan; después se restaura la animación correcta |
+| P7 | Retorno con extremidades recuperadas | Sin manos invisibles ni ítems duplicados; pose correcta desde el primer fotograma |
+| P8 | Cámara de hombro de Punchy durante cinemáticas | No se pelea con el motor ni con el árbitro |
+| P9 | Skin fina y gruesa, capas de armadura | Parte oculta coherente |
+| P10 | Multijugador: ver a otro jugador con pérdidas | Se ve la lesión; sin desincronización |
+
 Nada de esto se ha ejecutado.
 
 ---
@@ -364,5 +443,5 @@ Nada de esto se ha ejecutado.
 - RLCraft Wiki, lista de mods (First Aid, ichttt y TechnikforLife, 1.6.20): https://rlcraft.wiki.gg/wiki/Mod
 - First Aid New (port, GPL-3.0): https://modrinth.com/project/first-aid-new y https://www.curseforge.com/minecraft/mc-mods/first-aid-new
 - Baidan546's Locational Health (ARR, Fabric 1.21.11): https://modrinth.com/project/FsWDc9mc
-- Punchy! Moves (página pública): https://www.curseforge.com/projects/1748527 · licencia ARR del mod en su propio archivo.
-- Código del proyecto citado: `Rewind.java`, `PlayerStateRegistry.java`, `ZeroCheckpoint.java`, `RbdService.java`, `PowerService.java`, `CameraCinematicMixin.java`, `MOTOR_CINEMATICO.md`.
+- Punchy! Moves (página pública): https://www.curseforge.com/projects/1748527 · licencia ARR del mod.
+- Código del proyecto revisado: `ZeroCheckpoint.java`, `CheckpointPolicy.java`, `Rewind.java`, `PlayerStateRegistry.java`, `BlockJournal.java`, `RbdService.java`, `PowerService.java`, `CameraCinematicMixin.java`, `MOTOR_CINEMATICO.md`.
