@@ -26,10 +26,6 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
     private static final boolean DIAG = Boolean.getBoolean("mzcheckpoint.diag");
     private static final LongAdder NANOS = new LongAdder(), CHUNKS = new LongAdder();
 
-    /** Tiempo por chunk, solo con -Dmzcheckpoint.diag=true (mediciones de P8). */
-    private static final boolean DIAG = Boolean.getBoolean("mzcheckpoint.diag");
-    private static final LongAdder NANOS = new LongAdder(), CHUNKS = new LongAdder();
-
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
@@ -39,7 +35,6 @@ public final class PriestellaFeature extends Feature<NoneFeatureConfiguration> {
         ChunkPos chunk = new ChunkPos(context.origin());
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         boolean placed = false;
-        long start = DIAG ? System.nanoTime() : 0;
         long start = DIAG ? System.nanoTime() : 0;
         for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++)
             for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) placed |= column(level, pos, x, z);
