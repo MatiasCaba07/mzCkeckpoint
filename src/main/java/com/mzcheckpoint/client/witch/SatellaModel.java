@@ -15,7 +15,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 /**
- * Satella (the Witch of Envy) as an apparition (M2): a replica of the reference model the user supplied (tall dark slab, pale mask, two orange diamonds); not canon.
+ * Satella (the Witch of Envy) as an apparition (M2): hooded witch with silver-lavender hair, violet eyes and gold brooches, after the reference sheet the user supplied; an adaptation, not canon.
  */
 final class SatellaModel extends EntityModel<ShadowFigureRenderer.State> {
     static final ModelLayerLocation LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath("mzcheckpoint", "satella"), "main");
@@ -52,24 +52,12 @@ final class SatellaModel extends EntityModel<ShadowFigureRenderer.State> {
         root.y -= (1.5F + Mth.sin(age * 0.05F) * 0.6F) * k;            // floats a little above the ground
         ModelPart head = p.get("head");
         head.yRot = Mth.clamp(s.yRot, -40F, 40F) * Mth.DEG_TO_RAD * 0.5F;
-        float run = s.running ? 1F : 0F;
-        // shadow tentacles ending in hands: slow, delayed waves; each segment curls a little more, and they stream behind when she moves
-        String[] tents = {"r", "l", "br", "bl"};
-        for (int t = 0; t < tents.length; t++) {
-            boolean side = t < 2, left = tents[t].endsWith("l");
-            float sgn = left ? 1F : -1F, ph = t * 1.7F;
-            float outward = side ? 0.55F : 0.95F;                              // angle away from the body
-            for (int seg = 0; seg < 3; seg++) {
-                ModelPart m = p.get("tent_" + tents[t] + seg);
-                m.zRot = sgn * (seg == 0 ? outward : 0.18F) * -1F + Mth.sin(age * 0.045F - seg * 0.8F + ph) * 0.16F;
-                m.xRot = (side ? 0F : 0.35F) + Mth.sin(age * 0.06F - seg * 0.9F + ph * 1.3F) * 0.18F + run * (0.35F + 0.15F * seg);
-            }
-            ModelPart h = p.get("hand_" + tents[t]);
-            h.xRot = 0.2F + Mth.sin(age * 0.08F + ph) * 0.25F;
-            h.zRot = sgn * -0.1F + Mth.sin(age * 0.07F + ph) * 0.12F;
-        }
-        ModelPart gr = p.get("gem_r"), gl = p.get("gem_l");              // orange diamonds: a square turned 45 degrees, bobbing slowly
-        gr.zRot = Mth.PI / 4F; gl.zRot = Mth.PI / 4F;
-        gr.y += Mth.sin(age * 0.06F) * 0.8F; gl.y += Mth.sin(age * 0.06F + 1.7F) * 0.8F;
+        float sway = Mth.sin(age * 0.07F);
+        p.get("hair_r").xRot = 0.05F + sway * 0.04F; p.get("hair_l").xRot = 0.05F - sway * 0.04F;
+        p.get("hair_r").zRot = 0.05F; p.get("hair_l").zRot = -0.05F;
+        p.get("cape").xRot = 0.08F + (s.running ? 0.35F : 0F) + sway * 0.03F;      // the cape drifts behind her
+        p.get("arm_r").zRot = 0.10F + sway * 0.02F; p.get("arm_l").zRot = -0.10F - sway * 0.02F;
+        p.get("arm_r").xRot = -0.08F; p.get("arm_l").xRot = -0.08F;
+        p.get("skirt_1").xRot = s.running ? -0.08F : 0F;
     }
 }

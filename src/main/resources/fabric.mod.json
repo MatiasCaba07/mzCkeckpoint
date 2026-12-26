@@ -14,6 +14,11 @@
       "com.mzcheckpoint.ZeroCheckpoint",
       "com.mzcheckpoint.power.PowerService",
       "com.mzcheckpoint.weapon.whip.WhipService",
+      "com.mzcheckpoint.weapon.flail.FlailService",
+      "com.mzcheckpoint.arsenal.Arsenal",
+      "com.mzcheckpoint.arsenal.DragonSword",
+      "com.mzcheckpoint.sloth.SlothService",
+      "com.mzcheckpoint.sin.Sins",
       "com.mzcheckpoint.cinematic.RbdService",
       "com.mzcheckpoint.map.RezeroMap",
       "com.mzcheckpoint.map.TombDoor",
@@ -53,6 +58,7 @@
       "com.mzcheckpoint.lifaus.LifausBlocks",
       "com.mzcheckpoint.lifaus.LifausService",
       "com.mzcheckpoint.garden.GardenPendant",
+      "com.mzcheckpoint.CreativeTab",
       "com.mzcheckpoint.encyclopedia.Encyclopedia"
     ],
     "client": [
@@ -60,6 +66,8 @@
       "com.mzcheckpoint.client.encyclopedia.EncyclopediaClient",
       "com.mzcheckpoint.client.power.PowerClient",
       "com.mzcheckpoint.client.weapon.WhipClient",
+      "com.mzcheckpoint.client.weapon.FlailClient",
+      "com.mzcheckpoint.client.sloth.SlothClient",
       "com.mzcheckpoint.client.MemoryFrameRecorder",
       "com.mzcheckpoint.client.cinematic.CinematicClient",
       "com.mzcheckpoint.client.sanctuary.SanctuaryClient",

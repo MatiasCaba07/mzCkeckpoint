@@ -14,8 +14,8 @@ import net.minecraft.world.phys.AABB;
 final class ShadowFx {
     private ShadowFx() {}
 
-    private static final DustParticleOptions SHADOW = new DustParticleOptions(0x140A24, 1.9F);
-    private static final DustParticleOptions SMOKE = new DustParticleOptions(0x070310, 2.6F);
+    private static final DustParticleOptions SHADOW = new DustParticleOptions(0x140A24, 0.9F);
+    private static final DustParticleOptions SMOKE = new DustParticleOptions(0x070310, 1.2F);
     private static final DustParticleOptions SPARK = new DustParticleOptions(0x8A4BFF, 0.55F);
 
     /** Called every client tick for each ShadowFigure entity. */
@@ -25,10 +25,10 @@ final class ShadowFx {
         var r = e.getRandom();
         double x = e.getX(), y = e.getY(), z = e.getZ();
         int t = e.tickCount;
-        if (t % 2 == 0) {                                       // shadow rising from her body
+        if (t % 4 == 0) {                                       // shadow rising from her body
             e.level().addParticle(SHADOW, x + (r.nextDouble() - 0.5) * 1.3, y + 0.3 + r.nextDouble() * 3.2, z + (r.nextDouble() - 0.5) * 1.0, (r.nextDouble() - 0.5) * 0.01, 0.012 + r.nextDouble() * 0.014, (r.nextDouble() - 0.5) * 0.01);
         }
-        if (t % 3 == 0) {                                       // black smoke crawling out along the ground
+        if (t % 6 == 0) {                                       // black smoke crawling out along the ground
             double ang = r.nextDouble() * Math.PI * 2;
             e.level().addParticle(SMOKE, x + Math.cos(ang) * 0.6, y + 0.12, z + Math.sin(ang) * 0.6, Math.cos(ang) * 0.025, 0.002, Math.sin(ang) * 0.025);
         }

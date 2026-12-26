@@ -1730,5 +1730,11 @@
     ]
   },
   "weapon.whip_crack": {"subtitle": "subtitles.mzcheckpoint.whip_crack", "sounds": ["mzcheckpoint:weapon/whip_crack"]},
-  "weapon.whip_grab": {"subtitle": "subtitles.mzcheckpoint.whip_grab", "sounds": ["mzcheckpoint:weapon/whip_grab"]}
+  "weapon.whip_grab": {"subtitle": "subtitles.mzcheckpoint.whip_grab", "sounds": ["mzcheckpoint:weapon/whip_grab"]},
+  "weapon.flail_swoosh": {"subtitle": "subtitles.mzcheckpoint.flail_swoosh", "sounds": ["mzcheckpoint:weapon/flail_swoosh"]},
+  "weapon.flail_spin": {"subtitle": "subtitles.mzcheckpoint.flail_spin", "sounds": ["mzcheckpoint:weapon/flail_spin"]},
+  "weapon.flail_throw": {"subtitle": "subtitles.mzcheckpoint.flail_throw", "sounds": ["mzcheckpoint:weapon/flail_throw"]},
+  "weapon.flail_hit": {"subtitle": "subtitles.mzcheckpoint.flail_hit", "sounds": ["mzcheckpoint:weapon/flail_hit"]},
+  "weapon.flail_head_rattle": {"subtitle": "subtitles.mzcheckpoint.flail_head_rattle", "sounds": ["mzcheckpoint:weapon/flail_head_rattle"]},
+  "weapon.flail_chain_rattle": {"subtitle": "subtitles.mzcheckpoint.flail_chain_rattle", "sounds": ["mzcheckpoint:weapon/flail_chain_rattle"]}
 }

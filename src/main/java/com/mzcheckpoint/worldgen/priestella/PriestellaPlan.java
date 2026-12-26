@@ -21,7 +21,7 @@ public final class PriestellaPlan {
     /** Via radial: paseo central de 4 y dos cauces de 9 (22 en total). */
     public static final int WALK_HALF = 2, RADIAL_HALF = 11;
     /** Puente del lago: ancho dentro del rango 10-14 del diseno. */
-    public static final int BRIDGE_HALF = 6, BRIDGE_END = 990;
+    public static final int BRIDGE_HALF = 6, BRIDGE_END = LAKE_RADIUS;
 
     public enum Zone {
         CENTRO(0, 162, 49, 46), CANAL_1(162, 174, NONE, 46),
@@ -73,9 +73,6 @@ public final class PriestellaPlan {
         boolean east = x >= 0, south = z >= 0;
         return south ? (east ? 1 : 2) : (east ? 4 : 3);
     }
-
-    /** Franja del prototipo: x en [-64, 64), sobre el eje sur, hasta el final del puente. */
-    public static boolean inPrototype(int x, int z) { return x >= -64 && x < 64 && z >= 0 && z < BRIDGE_END; }
 
     // ---- parcelas ----
 

@@ -60,12 +60,7 @@ public final class PriestellaPlanSim {
         int bridge = 0;
         for (int x = -40; x < 40; x++) if (PriestellaPlan.surfaceAt(x, 900) == Surface.PUENTE) bridge++;
         check(bridge >= 10 && bridge <= 14, "puente " + bridge);
-        check(PriestellaPlan.surfaceAt(0, 1000) == Surface.LAGO && PriestellaPlan.surfaceAt(0, 1500) == Surface.EXTERIOR, "final del lago");
-
-        var chunks = new HashSet<Long>();
-        for (int x = -100; x < 100; x++) for (int z = 0; z < 1100; z++)
-            if (PriestellaPlan.inPrototype(x, z)) chunks.add(((long) (x >> 4) << 32) ^ (z >> 4));
-        check(chunks.size() == 496, "chunks de la franja " + chunks.size());
+        check(PriestellaPlan.surfaceAt(0, 1000) == Surface.PUENTE && PriestellaPlan.surfaceAt(0, 1500) == Surface.EXTERIOR, "el puente llega a la orilla");
 
         // parcelas
         List<Parcel> parcels = PriestellaPlan.parcels();

@@ -1,0 +1,65 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "on_true": {
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": [
+            "gui",
+            "ground",
+            "fixed"
+          ],
+          "model": {
+            "type": "minecraft:model",
+            "model": "mzcheckpoint:item/dragon_sword_reid_drawn"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:condition",
+        "property": "minecraft:using_item",
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "mzcheckpoint:item/dragon_sword_reid_drawn_blocking_hand"
+        },
+        "on_false": {
+          "type": "minecraft:model",
+          "model": "mzcheckpoint:item/dragon_sword_reid_drawn_hand"
+        }
+      }
+    },
+    "on_false": {
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": [
+            "gui",
+            "ground",
+            "fixed"
+          ],
+          "model": {
+            "type": "minecraft:model",
+            "model": "mzcheckpoint:item/dragon_sword_reid_sheathed"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:condition",
+        "property": "minecraft:using_item",
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "mzcheckpoint:item/dragon_sword_reid_sheathed_blocking_hand"
+        },
+        "on_false": {
+          "type": "minecraft:model",
+          "model": "mzcheckpoint:item/dragon_sword_reid_sheathed_hand"
+        }
+      }
+    }
+  }
+}

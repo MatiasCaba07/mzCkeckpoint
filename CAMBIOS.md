@@ -1,3 +1,12 @@
+## Port de hahueuh, bloque 3: Morningstar (26-dic-2026)
+Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
+- 20 de daño, velocidad 1.0, durabilidad 500, se repara con lingotes de hierro, admite los encantamientos de maza.
+- Clic izquierdo: recoge y lanza la bola (cadena de 5 bloques; pega más cerca de la mano). Agachado: giro, de 10 a 35 según el impulso, y la cadena hace 3; un segundo clic encola otra vuelta. Un bloque corta el golpe. Los mobs que la llevan la lanzan.
+- No rompe ni modifica bloques. Al morir se descarta el golpe en curso.
+- Nuevo: `weapon/flail/`, `client/weapon/{FlailClient,Boxes}`, `tools/generar_morningstar.py`, prueba `FlailSim`.
+- Sonidos, cadena y bola originales. Los dos íconos del objeto son de hahueuh.
+- Sin probar en el juego.
+
 ## Port de hahueuh, bloque 2: Guiltywhip (26-dic-2026)
 Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
 - Látigo: 10 de daño, velocidad 2.0, durabilidad 400, se repara con cuero. Clic izquierdo azota en barrido (agachado: en línea recta), 30 % de daño junto a la mano y 100 % en la punta. Clic derecho engancha: atrae entidades u objetos, o te impulsa hacia un bloque (sin daño de caída). Los mobs que lo llevan también lo usan.
@@ -1032,3 +1041,17 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Prueba pura nueva: `RegionKeepOutSim`.
 - **Niebla de Lifaus con Sodium:** Sodium dibuja el terreno con su propia copia de la niebla. `LifausFogPlugin` ahora la reemplaza al entrar a `SodiumWorldRenderer.setupTerrain` (Sodium 0.8.15; sin dependencia de compilación). Probado fuera del juego contra su `FogParameters`; falta verlo en el juego.
 - **Configuración:** `config/mzcheckpoint-mundo.properties` (se crea solo): protección y margen, mods sin bloqueo, distancias de ubicación y biomas extra o quitados por construcción. Las regiones son únicas, así que no hay "frecuencia". La intensidad de la niebla no es configurable (es parte del combate).
+- (2026-12-26, 13.a version, en main) Satella: eliminados por completo los tentaculos y manos de sombra (pedido del usuario); la mascara pasa a ser una pieza propia (`mask`, caja de 11x13x1 delante de la cabeza) porque en el juego la cara frontal de la cabeza se veia como un rectangulo oscuro uniforme (los rombos, que son piezas propias, si se veian bien); particulas de sombra mas pequeñas y menos frecuentes (parecian pixeles rotos). Sin validar en juego.
+
+## Pestaña de modo creativo
+- `CreativeTab.java`: pestaña "Zero Checkpoint" con todos los ítems y bloques del mod. Sin compilar ni probar.
+
+## Priestella en RezeroMap
+- Se genera en el preset `rezero_map`, con el centro a 13000-18000 bloques de 0,0 (`PriestellaSite`, guardado en `mzcheckpoint/priestella.properties`). `/rezero priestella` muestra dónde.
+- Allí conserva el bioma natural (sin agua turquesa propia). Sin compilar ni probar.
+
+## Satella v14 — modelo nuevo segun la hoja de referencia (M2)
+- `tools/generar_satella.py` reescrito: bruja con capucha (ribetes violeta), cabello plateado-lavanda con flequillo y dos mechones largos, ojos violeta, broches dorados en el cuello, tunica larga acampanada, mangas de campana con manos palidas, capa trasera. ~2,2 bloques (hitbox 0,9×2,4). Sin mascara, rombos, tentaculos ni manos de sombra. ADAPTACION de diseño (no canon oficial).
+- **Causa probable de que no se viera la textura base:** `satella_glow.png` era opaca en todo el modelo y la capa `eyes` la dibujaba encima. Ahora el brillo usa alfa (solo ribetes/ojos). No verificado en el juego.
+- `SatellaModel.setupAnim`: balanceo de cabello/capa/mangas. Latido y particulas se mantienen. Compilacion: pendiente de CI.
+- (26-dic-2026) Diseno (solo documentacion, sin codigo): `DANO_LOCALIZADO_ETAPA1.md`, sistema de dano localizado por partes del cuerpo v2 (extremidades permanentes, desangrado, Return by Death sin deshacer lesiones permanentes, dos capas de estado, compatibilidad con Punchy Moves como caja negra y arbitro de camara). El JAR de Punchy Moves no se inspecciono (licencia ARR); el proyecto no lo integra hoy. Sin compilar ni probar.

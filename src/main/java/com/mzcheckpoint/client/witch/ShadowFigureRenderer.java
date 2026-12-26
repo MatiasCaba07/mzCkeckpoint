@@ -28,7 +28,7 @@ final class ShadowFigureRenderer extends LivingEntityRenderer<ShadowFigure, Shad
         addLayer(new Glow(this));
     }
 
-    /** Extra height factor: Satella is tall (3.6 blocks, measured from the reference). */
+    /** Extra height factor: Satella is tall (~2.2 blocks, per the reference sheet). */
     static final float SIZE = 1.0F;
 
     /**
@@ -66,7 +66,7 @@ final class ShadowFigureRenderer extends LivingEntityRenderer<ShadowFigure, Shad
         @Override
         public void submit(PoseStack ps, SubmitNodeCollector c, int light, State s, float yRot, float xRot) {
             if (s.isInvisible) return;
-            // the dress of shadows pulses with her heartbeat (lub-dub once per second, smooth, glow 0.6..1.0), never a flash
+            // the glow texture has ALPHA (only trims/eyes are opaque), so it never covers the base pass; the dress of shadows pulses with her heartbeat (lub-dub once per second, smooth, glow 0.6..1.0), never a flash
             float k = com.mzcheckpoint.witch.Heartbeat.glow(s.ageInTicks);
             c.order(1).submitModel(getParentModel(), s, ps, RenderTypes.eyes(GLOW), 0xF000F0, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(1.0F, k, k, k), null, s.outlineColor, null);
         }

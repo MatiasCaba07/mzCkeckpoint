@@ -71,3 +71,4 @@
 28. Omen howl audible: `/zeroevento fire omen_howl`; watcher: `/zeroevento fire watcher` (rata + aullido de respuesta ~15-27 s despues).
 29. Niebla/mano: si no se ven, ejecutar `/zerosombra debug` tras `/zerowitch scent 900` y pasar la linea.
 30. Sonido de presencia en oleadas (no constante) y sonidos de ataque/golpe/carrera de mabestias.
+31. Satella v14 (modelo nuevo): ¿se ve la textura completa (capucha, cabello, rostro, broches dorados)? ¿Brillo violeta solo en ribetes/ojos? ¿Proporcion y altura correctas? Recordar `/zerosombra 100`.
