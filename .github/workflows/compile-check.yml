@@ -2,7 +2,7 @@ name: compile-check
 
 on:
   push:
-    branches: [ 'feature/worldgen-regiones' ]
+    branches: [ 'feature/worldgen-regiones', 'feature/enciclopedia' ]
   workflow_dispatch:
 
 permissions:
