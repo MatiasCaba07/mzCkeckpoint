@@ -105,5 +105,12 @@
   "power.mzcheckpoint.resource.od": "Od",
   "item.mzcheckpoint.guiltywhip": "Guiltywhip",
   "subtitles.mzcheckpoint.whip_crack": "Chasquea un látigo",
-  "subtitles.mzcheckpoint.whip_grab": "Un látigo se engancha"
+  "subtitles.mzcheckpoint.whip_grab": "Un látigo se engancha",
+  "item.mzcheckpoint.morningstar": "Morningstar",
+  "subtitles.mzcheckpoint.flail_swoosh": "Se blande una maza",
+  "subtitles.mzcheckpoint.flail_spin": "Una maza gira",
+  "subtitles.mzcheckpoint.flail_throw": "Se lanza una maza",
+  "subtitles.mzcheckpoint.flail_hit": "Una maza golpea",
+  "subtitles.mzcheckpoint.flail_head_rattle": "Resuena el hierro",
+  "subtitles.mzcheckpoint.flail_chain_rattle": "Tintinea una cadena"
 }
