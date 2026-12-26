@@ -54,3 +54,10 @@ Rama `feature/enciclopedia` (desde `main` cbf892a). Nada de esto está implement
 - Objetos en pantalla: el ítem real (con su modelo propio) grande, con flotación suave. No es un modelo 3D girable: los objetos del mod son ítems planos.
 - Descubrimiento: cada segundo se revisa el inventario; al tener por primera vez un objeto del mod se registra su ficha y la de su receta (si la tiene).
 - Verificación: compila en CI; `EncyclopediaSim` 282 comprobaciones (toda entrada de Objetos/Fabricación tiene ficha, el ítem existe, nombres de pestañas). NO visto en el juego (iconos escalados, animación de receta, textos largos).
+
+## 8. Estado del Bloque 4 (hecho)
+- Lugares: 8 fichas (Santuario, Jardín de Echidna, Bruma de la Corona, Gran Árbol, Templo de Petelgeuse, Capital Real, Territorio de Mathers, Desierto de Augria) con 5 pestañas (Resumen, Dimensión, Criaturas, Recursos, Exploración). Datos: tamaños del manifiesto de estructuras, reglas de `StructureService`, `BarrierService`, `ForestService`, `GardenService` y `LifausService`. Sin coordenadas (dependen del mundo). Las regiones del mapa dicen que solo se colocan en el preset «RezeroMap» (en desarrollo).
+- Imagen: un plano proporcional de la huella real (con luz que barre y cuadrícula) y, para el Jardín, una colina sobre el vacío. Es un esquema de tamaño, NO un render del lugar.
+- Descubrimiento por visita: Jardín (estar en su dimensión), Bruma de la Corona (estar en su bioma), Santuario (a menos de 40 bloques del atril). Las regiones del mapa (Gran Árbol, Templo, Capital, Mathers, Augria) todavía no tienen detector: solo por comando.
+- Verificación: compila en CI; `EncyclopediaSim` 366 comprobaciones. NO visto en el juego.
+- Criaturas por lugar: solo donde el código las define (Jardín: Echidna; Bruma: Ballena Blanca). En el resto se dice que no hay criaturas propias definidas.
