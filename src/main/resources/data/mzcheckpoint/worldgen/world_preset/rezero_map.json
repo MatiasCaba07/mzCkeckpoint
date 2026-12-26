@@ -6,11 +6,8 @@
         "type": "minecraft:noise",
         "settings": "minecraft:overworld",
         "biome_source": {
-          "type": "mzcheckpoint:overworld_regions",
-          "source": {
-            "type": "minecraft:multi_noise",
-            "preset": "minecraft:overworld"
-          }
+          "type": "minecraft:multi_noise",
+          "preset": "mzcheckpoint:overworld_regions"
         }
       }
     },

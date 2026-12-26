@@ -36,6 +36,33 @@ public final class LifausFogPatch {
         return 1;
     }
 
+    public static final String SODIUM_PARAMS = "net/caffeinemc/mods/sodium/client/util/FogParameters";
+
+    /**
+     * Sodium draws terrain with its own copy of the fog, taken before the vanilla buffer is written. Every {@code setupTerrain} of its world renderer
+     * receives that copy: replace it at the start of the method. Matched by name and by the parameter type, so Sodium is not a build dependency.
+     * @return how many methods matched; edited only when it is exactly 1 (and only once).
+     */
+    public static int installSodium(ClassNode cn) {
+        String param = "L" + SODIUM_PARAMS + ";";
+        MethodNode m = null; int n = 0;
+        for (MethodNode mn : cn.methods) if (mn.name.equals("setupTerrain") && mn.desc.contains(param) && mn.instructions.size() > 0) { m = mn; n++; }
+        if (n != 1) return n;
+        if (hasHookCall(m)) return 1;
+        int slot = (m.access & Opcodes.ACC_STATIC) != 0 ? 0 : 1;
+        for (org.objectweb.asm.Type t : org.objectweb.asm.Type.getArgumentTypes(m.desc)) {
+            if (t.getDescriptor().equals(param)) break;
+            slot += t.getSize();
+        }
+        InsnList il = new InsnList();
+        il.add(new VarInsnNode(Opcodes.ALOAD, slot));
+        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOK, "sodium", "(Ljava/lang/Object;)Ljava/lang/Object;", false));
+        il.add(new org.objectweb.asm.tree.TypeInsnNode(Opcodes.CHECKCAST, SODIUM_PARAMS));
+        il.add(new VarInsnNode(Opcodes.ASTORE, slot));
+        m.instructions.insert(il);
+        return 1;
+    }
+
     private static boolean hasHookCall(MethodNode m) {
         for (AbstractInsnNode a = m.instructions.getFirst(); a != null; a = a.getNext())
             if (a instanceof MethodInsnNode mi && mi.owner.equals(HOOK)) return true;

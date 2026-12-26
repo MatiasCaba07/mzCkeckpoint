@@ -5,7 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "com.mzcheckpoint.mixin.lifaus.LifausFogPlugin",
   "client": [
-    "LifausFogMarkerMixin"
+    "LifausFogMarkerMixin",
+    "LifausSodiumFogMarkerMixin"
   ],
   "injectors": {
     "defaultRequire": 0

@@ -18,6 +18,7 @@
       "com.mzcheckpoint.map.RezeroMap",
       "com.mzcheckpoint.map.TombDoor",
       "com.mzcheckpoint.worldgen.NaturalWorldgen",
+      "com.mzcheckpoint.worldgen.priestella.PriestellaWorldgen",
       "com.mzcheckpoint.map.SanctuaryDoor",
       "com.mzcheckpoint.map.MapTreeFall",
       "com.mzcheckpoint.leviathan.WhaleFinale",

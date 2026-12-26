@@ -18,6 +18,28 @@ public final class LifausFogHook {
         }
     }
 
+    /**
+     * Same mist for Sodium's {@code FogParameters} record (red, green, blue, alpha, environmental start/end, render start/end, cull distance).
+     * No "breathing" here (phase 0): Sodium rebuilds its visible chunk list every time the cull distance changes. Zero density = same object.
+     */
+    public static Object sodium(Object params) {
+        try {
+            LifausFogState.hookSeen = true;
+            double d = LifausFogState.density;
+            if (d <= 0.001 || params == null) return params;
+            float[] v = new float[8];
+            var parts = params.getClass().getRecordComponents();
+            for (int i = 0; i < 8; i++) v[i] = (Float) parts[i].getAccessor().invoke(params);
+            Vector4f c = new Vector4f(v[0], v[1], v[2], v[3]);
+            color(c);
+            var ctor = params.getClass().getConstructor(float.class, float.class, float.class, float.class, float.class, float.class, float.class, float.class);
+            return ctor.newInstance(c.x, c.y, c.z, c.w, LifausFog.apply(0, v[4], d, 0), LifausFog.apply(1, v[5], d, 0),
+                LifausFog.apply(2, v[6], d, 0), LifausFog.apply(3, v[7], d, 0));
+        } catch (Throwable t) {
+            return params;
+        }
+    }
+
     /** Tints the fog colour towards a grey-white mist in proportion to the density (nothing at density 0). */
     public static void color(Vector4f c) {
         try {

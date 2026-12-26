@@ -15,7 +15,7 @@ public final class BattleKeepOut {
 
     public static boolean blocks(String structureId, int x, int z) {
         int[] a = axis();
-        if (a == null || structureId == null || !structureId.startsWith("minecraft:")) return false;
+        if (a == null || structureId == null || structureId.startsWith("mzcheckpoint:")) return false;
         long dx = x - a[0], dz = z - a[1];
         return dx * dx + dz * dz <= (long) RADIUS * RADIUS;
     }

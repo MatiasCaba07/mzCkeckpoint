@@ -1024,3 +1024,11 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 
 ## Video del Jardín (prototipo, 23-dic-2026)
 - `/zerovideo`: 48 fotogramas filmados en el Jardín real y reproducidos a 24 FPS. No toca la entrada actual. Detalle en VIDEO_JARDIN.md.
+
+# Integración con el modpack, primera parte (2026-12-25) — SIN compilar contra Minecraft ni probar en el juego
+- **Biomas de Biomes We've Gone:** TerraBlender solo actúa sobre `MultiNoiseBiomeSource`; con la fuente propia, el Overworld de "RezeroMap (regiones)" quedaba sin biomas de BWG (confirmado en el `latest.log`). El preset ahora usa `minecraft:multi_noise` con la lista `mzcheckpoint:overworld_regions` como marca. **Solo mundos nuevos**; los existentes conservan su fuente anterior. El preset del templo (`rezero_proto`) no se tocó.
+- `RegionRules`: biomas de BWG permitidos por región (decisión de diseño, no canon).
+- **Estructuras ajenas:** las de superficie (vanilla y mods) no nacen sobre las regiones ni a menos de 128 bloques (`RegionKeepOut`). Las subterráneas siguen igual. El radio del Gran Árbol (`BattleKeepOut`) ahora también vale para otros mods. Solo afecta chunks sin generar, también en mundos existentes con preset de regiones.
+- Prueba pura nueva: `RegionKeepOutSim`.
+- **Niebla de Lifaus con Sodium:** Sodium dibuja el terreno con su propia copia de la niebla. `LifausFogPlugin` ahora la reemplaza al entrar a `SodiumWorldRenderer.setupTerrain` (Sodium 0.8.15; sin dependencia de compilación). Probado fuera del juego contra su `FogParameters`; falta verlo en el juego.
+- **Configuración:** `config/mzcheckpoint-mundo.properties` (se crea solo): protección y margen, mods sin bloqueo, distancias de ubicación y biomas extra o quitados por construcción. Las regiones son únicas, así que no hay "frecuencia". La intensidad de la niebla no es configurable (es parte del combate).

@@ -19,7 +19,8 @@ import java.util.TreeSet;
  */
 public final class RegionPlanner {
     private RegionPlanner() {}
-    public static final int MIN_DIST = 1500, MAX_DIST = 10000, SEPARATION = 256, STEP = 64, ATTEMPTS = 6000, SEA = 63;
+    public static int MIN_DIST = 1500, MAX_DIST = 10000, SEPARATION = 256;   // set from IntegrationConfig at launch
+    public static final int STEP = 64, ATTEMPTS = 6000, SEA = 63;
 
     public interface Probe {
         /** Biome id without namespace at a block column. */
@@ -34,6 +35,11 @@ public final class RegionPlanner {
 
     /** Staged search: stage 0 is the original ring (candidates identical to the first version); each next stage widens the ring and adds new candidates (never a repeated origin). */
     public static final int[] STAGE_MAX = {MAX_DIST, 15000, 25000, 40000}, STAGE_ATTEMPTS = {ATTEMPTS, 12000, 20000, 30000};
+    static void distances(int min, int max, int separation) {
+        MIN_DIST = min; MAX_DIST = max; SEPARATION = separation;
+        STAGE_MAX[0] = max;
+        STAGE_MAX[1] = Math.max(15000, max);
+    }
     /** Manual retry round r: ring up to min(RETRY_CAP, RETRY_BASE + r*RETRY_STEP), RETRY_ATTEMPTS new candidates. */
     public static final int RETRY_BASE = 40000, RETRY_STEP = 20000, RETRY_CAP = 120000, RETRY_ATTEMPTS = 60000;
     static final long EXT_BUDGET_MS = 90_000, RETRY_BUDGET_MS = 180_000;
@@ -149,7 +155,7 @@ public final class RegionPlanner {
     record Segment(String id, int pieces, List<String> causes, int allowedPct, int forbiddenPct, int p10, int med, int p90, Map<String, Integer> biomes) {}
 
     static List<Segment> roadReport(RegionData.Structure s, int ox, int oz, int level, Probe probe) {
-        RegionRules.Rule rule = RegionRules.RULES.get(s.id());
+        RegionRules.Rule rule = RegionRules.rule(s.id());
         Map<String, List<RegionData.Piece>> segments = new TreeMap<>();
         for (RegionData.Piece p : s.pieces()) segments.computeIfAbsent(p.segment(), k -> new ArrayList<>()).add(p);
         List<Segment> out = new ArrayList<>();
@@ -290,7 +296,7 @@ public final class RegionPlanner {
 
     /** why[0] receives the first failed condition: bioma, costa, relieve or bajo_el_agua. */
     static Integer fit(RegionData.Structure s, int ox, int oz, Probe probe, String[] why) {
-        RegionRules.Rule rule = RegionRules.RULES.get(s.id());
+        RegionRules.Rule rule = RegionRules.rule(s.id());
         if (rule == null) throw new IllegalStateException("sin regla de bioma para " + s.id());
         int x0 = ox + s.rx(), z0 = oz + s.rz();
         int nx = Math.max(2, s.sx() / STEP + 1), nz = Math.max(2, s.sz() / STEP + 1);
@@ -333,7 +339,7 @@ public final class RegionPlanner {
             for (int i = 0; i < size; i++) {
                 RegionData.Structure s = core.get(i);
                 int x0 = o[0] + s.rx(), z0 = o[1] + s.rz();
-                if (biomeOk(s, RegionRules.RULES.get(s.id()), x0, z0, Math.max(2, s.sx() / STEP + 1), Math.max(2, s.sz() / STEP + 1), probe)) {
+                if (biomeOk(s, RegionRules.rule(s.id()), x0, z0, Math.max(2, s.sx() / STEP + 1), Math.max(2, s.sz() / STEP + 1), probe)) {
                     biome[i]++;
                     ok[i] = fit(s, o[0], o[1], probe) != null;
                 }

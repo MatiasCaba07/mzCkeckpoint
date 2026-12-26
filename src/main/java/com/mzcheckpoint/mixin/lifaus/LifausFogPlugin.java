@@ -28,6 +28,11 @@ public final class LifausFogPlugin implements IMixinConfigPlugin {
     @Override
     public void preApply(String targetClassName, ClassNode cn, String mixinClassName, IMixinInfo mixinInfo) {
         try {
+            if (mixinClassName.endsWith("LifausSodiumFogMarkerMixin")) {
+                int n = LifausFogPatch.installSodium(cn);
+                System.out.println("[mzcheckpoint] lifaus: " + (n == 1 ? "niebla para Sodium instalada" : "niebla para Sodium NO instalada (metodos encontrados: " + n + ")"));
+                return;
+            }
             int found = LifausFogPatch.install(cn);
             System.out.println("[mzcheckpoint] lifaus: " + (found == 1 ? "gancho de niebla instalado en " + targetClassName
                 : "gancho de niebla NO instalado (metodos con la firma esperada: " + found + "); la niebla real queda desactivada"));
