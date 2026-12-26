@@ -299,6 +299,22 @@ public final class EncyclopediaScreen extends Screen {
         textC(g, wb + " x " + db + " bloques", cx, by + bh - 14, 0x8FA3C8, ta);
     }
 
+    /** Own emblem of a magic/history entry ("rrggbb:n"): a rune ring with n points, an inner star turning the other way, a pulsing core and rising sparks. Colour and point count differ per entry. */
+    private void emblemBox(GuiGraphics g, int bx, int by, int bw, int bh, long t, float ta, String spec) {
+        int rgb = 0x9CC6FF, n = 5; try { String[] p = spec.split(":"); rgb = Integer.parseInt(p[0], 16); n = Integer.parseInt(p[1]); } catch (RuntimeException e) { }
+        int cx = bx + bw / 2, cy = by + bh / 2 - 6; float R = Math.min(bw, bh) * 0.36F; double tt = (t - t0) / 1000.0;
+        for (int i = 0; i < 72; i++) { double a = i * Math.PI / 36 + tt * 0.25; boolean mark = i % 6 == 0; int r = (int) (R + (mark ? 3 : 0)); int x = cx + (int) (Math.cos(a) * r), y = cy + (int) (Math.sin(a) * r); g.fill(x, y, x + (mark ? 2 : 1), y + (mark ? 2 : 1), col(rgb, (mark ? 0.95F : 0.5F) * ta)); }
+        for (int i = 0; i < 48; i++) { double a = i * Math.PI / 24; int x = cx + (int) (Math.cos(a) * R * 0.62), y = cy + (int) (Math.sin(a) * R * 0.62); g.fill(x, y, x + 1, y + 1, col(0xB89A44, 0.55F * ta)); }
+        for (int k = 0; k < n; k++) {                                                                                  // star: each point joined to the next-but-one
+            double a0 = -tt * 0.5 + k * 2 * Math.PI / n - Math.PI / 2, a1 = -tt * 0.5 + ((k + 2) % n) * 2 * Math.PI / n - Math.PI / 2;
+            for (int s2 = 0; s2 <= 14; s2++) { double u = s2 / 14.0; int x = cx + (int) ((Math.cos(a0) * (1 - u) + Math.cos(a1) * u) * R * 0.6), y = cy + (int) ((Math.sin(a0) * (1 - u) + Math.sin(a1) * u) * R * 0.6); g.fill(x, y, x + 1, y + 1, col(rgb, 0.8F * ta)); }
+        }
+        float pulse = 0.5F + 0.5F * (float) Math.sin(tt * 2.2); int cr = 2 + (int) (pulse * 2);
+        g.fill(cx - cr, cy - cr, cx + cr + 1, cy + cr + 1, col(rgb, (0.55F + 0.45F * pulse) * ta)); g.fill(cx - 1, cy - 1, cx + 2, cy + 2, col(0xFFFFFF, 0.9F * ta));
+        for (int i = 0; i < 10; i++) { double ph0 = i * 1.37, u = (tt * 0.18 + ph0) % 1.0; int x = cx + (int) (Math.sin(ph0 * 7 + tt * 0.4) * R * 0.9), y = cy + (int) (R - u * R * 2.1); g.fill(x, y, x + 1, y + 1, col(rgb, 0.7F * (float) Math.sin(u * Math.PI) * ta)); }
+        textC(g, entry.name(), bx + bw / 2, by + bh - 14, 0x8FA3C8, ta);
+    }
+
     private void entry(GuiGraphics g, int x, int y, int w, int h, int mx, int my, long t) {
         float ta = ease((t - viewAt) / (float) EncyclopediaConfig.pageMs);
         var sh = EncyclopediaSheets.of(entry.id()); if (sh == null) return;
@@ -331,6 +347,7 @@ public final class EncyclopediaScreen extends Screen {
             textC(g, entry.name(), bx + bw / 2, by + bh - 14, 0x8FA3C8, ta);
         } else if (entry.category() == Category.CRAFTING) recipeBox(g, bx, by, bw, bh, t, ta);
         else if (entry.category() == Category.PLACES) placeBox(g, bx, by, bw, bh, t, ta, sh.model());
+        else emblemBox(g, bx, by, bw, bh, t, ta, sh.model());
         // tabs
         int tx = textX(), tw = textW() / tabNames().size();
         for (int i = 0; i < tabNames().size(); i++) {

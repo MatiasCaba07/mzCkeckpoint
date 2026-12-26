@@ -105,6 +105,9 @@ public final class CurseService {
 
     public static void casterSeen(Wolgarm w) { if (server != null) book.casterSeen(w.getUUID(), now()); }
 
+    /** Read-only: does this player carry at least one curse still bound to a living caster? (used by the Encyclopedia) */
+    public static boolean isCursed(UUID player) { if (server == null) return false; for (CurseBook.Curse c : book.all()) if (c.player.equals(player) && c.bound()) return true; return false; }
+
     public static boolean isCaster(UUID wolgarm) { return server != null && book.isCaster(wolgarm); }
 
     // ------------------------------------------------------------------ the drain

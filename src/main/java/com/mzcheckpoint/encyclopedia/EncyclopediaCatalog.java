@@ -33,7 +33,7 @@ public final class EncyclopediaCatalog {
         for (String[] e : new String[][] {
             {"whale_wedge", "Cuña de Resonancia de Flugel"}, {"guiltywhip", "Guiltywhip"}, {"garden_pendant", "Colgante de cristal"}, {"protection_crystal", "Cristal de Protección"},
             {"witch_gospel_1", "Evangelio de la Ceniza"}, {"witch_gospel_2", "Evangelio de los Caminos"}, {"witch_gospel_3", "Evangelio de los Que Velan"}, {"cult_orders", "Orden de marcha"}, {"cult_ledger", "Registro de depósito"},
-            {"cult_map", "Plano tosco"} }) l.add(new Entry("item/" + e[0], Category.ITEMS, e[1]));
+            {"cult_map", "Plano tosco"}, {"sages_box", "Caja del Sabio"} }) l.add(new Entry("item/" + e[0], Category.ITEMS, e[1]));
         // crafting: the two real recipes in data/mzcheckpoint/recipe
         l.add(new Entry("recipe/garden_pendant", Category.CRAFTING, "Colgante de cristal"));
         l.add(new Entry("recipe/protection_crystal", Category.CRAFTING, "Cristal de Protección"));
@@ -41,6 +41,11 @@ public final class EncyclopediaCatalog {
         for (String[] e : new String[][] {
             {"sanctuary", "Santuario"}, {"garden", "Jardín de Echidna"}, {"lifaus", "Bruma de la Corona"}, {"great_tree", "Gran Árbol"}, {"petelgeuse_temple", "Templo de Petelgeuse"}, {"royal_capital", "Capital Real"},
             {"territory_mathers", "Territorio de Mathers"}, {"augria_desert", "Desierto de Augria"} }) l.add(new Entry("place/" + e[0], Category.PLACES, e[1]));
+        // magic and authorities / history and records: systems that exist in the code
+        for (String[] e : new String[][] {
+            {"return_by_death", "Retorno por Muerte"}, {"scent", "Olor de la Bruja"}, {"witch_factors", "Factores de Bruja"}, {"sloth", "Autoridad de la Pereza"},
+            {"powers", "Habilidades y ranuras"}, {"wolgarm_curse", "Maldición del Wolgarm"} }) l.add(new Entry("magic/" + e[0], Category.MAGIC, e[1]));
+        for (String[] e : new String[][] { {"memories", "Registro de Memorias"}, {"cult", "Culto de la Bruja"}, {"witch_envy", "La Bruja de la Envidia"} }) l.add(new Entry("history/" + e[0], Category.HISTORY, e[1]));
         ALL = List.copyOf(l);
     }
 

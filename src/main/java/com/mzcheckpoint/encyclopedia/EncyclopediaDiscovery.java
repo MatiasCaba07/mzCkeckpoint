@@ -39,9 +39,31 @@ final class EncyclopediaDiscovery {
         }
     }
 
+    /** Magic and records: each one is registered when the player has actually met the system (a death, scent, a curse, an ability, a memory, or its items). */
+    private static void scanSystems(ServerPlayer p) {
+        var st = Encyclopedia.state(p);
+        try {
+            var book = com.mzcheckpoint.memory.MemoryService.bookOf(p.getUUID());
+            if (book != null) {
+                if (book.deaths() > 0) Encyclopedia.discover(p, "magic/return_by_death");
+                int sc = book.scent();
+                if (sc >= 150) Encyclopedia.discover(p, "magic/scent");
+                if (sc >= 400) Encyclopedia.discover(p, "history/witch_envy");
+                if (!book.memories().isEmpty() || book.deaths() > 0) Encyclopedia.discover(p, "history/memories");
+            }
+        } catch (RuntimeException e) { }
+        try {
+            if (com.mzcheckpoint.sloth.SlothService.isSloth(p)) { Encyclopedia.discover(p, "magic/sloth"); Encyclopedia.discover(p, "magic/powers"); Encyclopedia.discover(p, "magic/witch_factors"); }
+            if (com.mzcheckpoint.mabeast.CurseService.isCursed(p.getUUID())) Encyclopedia.discover(p, "magic/wolgarm_curse");
+        } catch (RuntimeException e) { }
+        if (st.has("item/sages_box")) Encyclopedia.discover(p, "magic/witch_factors");
+        if (st.has("item/witch_gospel_1") || st.has("item/witch_gospel_2") || st.has("item/witch_gospel_3") || st.has("item/cult_orders") || st.has("item/cult_ledger") || st.has("item/cult_map") || st.has("bestiary/cultist")
+            || st.has("bestiary/cultist_adept") || st.has("bestiary/cultist_leader") || st.has("bestiary/cultist_champion")) Encyclopedia.discover(p, "history/cult");
+    }
+
     private static void scan(ServerPlayer p) {
         if (!p.isAlive() || p.isSpectator()) return;
-        scanInventory(p); scanPlaces(p);
+        scanInventory(p); scanPlaces(p); scanSystems(p);
         int max = 0; for (var sh : EncyclopediaSheets.all().values()) max = Math.max(max, sh.radius());
         for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(max), x -> x != p && x.isAlive())) {
             var key = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
