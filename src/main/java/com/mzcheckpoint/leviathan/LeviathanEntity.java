@@ -214,7 +214,8 @@ public final class LeviathanEntity extends Mob {
         }
         if (combat != null) {                                              // stage 4: single health pool, server side
             if (combat.untouchable() || WhaleFinale.untouchable(this)) return false;
-            real *= combat.responseMultiplier();                                              // the response window after an attack: the whale is slow and exposed
+            real *= combat.responseMultiplier();
+            real /= EncounterDirector.hpScale(level, this);                                    // more fighters -> the whale lasts longer (same thresholds)                                              // the response window after an attack: the whale is slow and exposed
             real = Math.min(real, getMaxHealth() * EncounterDirector.MAX_HIT_FRACTION);        // no single hit takes more than 6% of the bar
             float floor = getMaxHealth() * (stage == 4 ? EncounterDirector.PHASE_1_FLOOR : stage == 5 ? EncounterDirector.PHASE_2_FLOOR : EncounterDirector.PHASE_3_FLOOR);   // stage 6 (wounded) stops at 20%: from there only the core of the interior lowers it
             real = Math.min(real, getHealth() - floor);                                        // phase 1 ends exactly at 60%, phase 2 at 30% (and it stays there after)

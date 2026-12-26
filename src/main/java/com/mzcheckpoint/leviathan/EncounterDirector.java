@@ -270,7 +270,7 @@ public final class EncounterDirector {
     private void recovery(ServerLevel sl, ServerPlayer p) {
         w.releaseMouth();
         cur.logic().recovery(this, p);
-        if (age >= cur.def().recoveryLen(aggr())) endAttack(sl);
+        if (age >= Math.max(8, (int) (cur.def().recoveryLen(aggr()) * pace(sl)))) endAttack(sl);
     }
 
     /** Default recovery: it climbs away slowly (the counter-attack window). */
@@ -289,7 +289,7 @@ public final class EncounterDirector {
         }
         minNear = Double.MAX_VALUE; landedHit = false;
         cur = null; hit.clear(); w.releaseMouth();
-        timer = orig2() ? 200 + w.getRandom().nextInt(120) : (!w.isClone() && w.stage() >= 6) ? 60 + w.getRandom().nextInt(50) : w.isClone() ? 90 + w.getRandom().nextInt(70) : 70 + w.getRandom().nextInt(60);
+        timer = Math.max(20, (int) ((orig2() ? 200 + w.getRandom().nextInt(120) : (!w.isClone() && w.stage() >= 6) ? 60 + w.getRandom().nextInt(50) : w.isClone() ? 90 + w.getRandom().nextInt(70) : 70 + w.getRandom().nextInt(60)) * pace(sl)));
         go(State.FLYING);
         saveState(sl);
     }
@@ -416,6 +416,17 @@ public final class EncounterDirector {
     }
 
     // ------------------------------------------------------------------------------------------ helpers
+
+    /** Fighters near the whale (alive, not spectators, within 96 blocks): scales the fight to the group. */
+    static int fighters(ServerLevel sl, LeviathanEntity w) {
+        int n = 0; for (ServerPlayer p : sl.players()) if (p.isAlive() && !p.isSpectator() && p.distanceToSqr(w) < 96.0 * 96.0) n++;
+        return Math.max(1, Math.min(6, n));
+    }
+    /** Damage divisor: each extra fighter adds 60% of the whale's life (same bar, same phase thresholds). 1 player = 1.0. */
+    public static float hpScale(ServerLevel sl, LeviathanEntity w) { return 1.0F + 0.6F * (fighters(sl, w) - 1); }
+    /** Rhythm multiplier for the pauses between attacks and the recovery: 0.75 alone (more attacks than before), shorter with each extra fighter, never below 0.4. */
+    float pace(ServerLevel sl) { return (float) Math.max(0.4, 0.75 / (1.0 + 0.2 * (fighters(sl, w) - 1))); }
+
     private ServerPlayer nearestTarget(ServerLevel sl) {
         ServerPlayer best = null; double bd = 96.0 * 96.0;
         for (ServerPlayer p : sl.players()) { if (!p.isAlive() || p.isSpectator()) continue; double d = p.distanceToSqr(w); if (d < bd) { bd = d; best = p; } }

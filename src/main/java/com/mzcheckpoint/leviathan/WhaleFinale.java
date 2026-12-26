@@ -742,10 +742,23 @@ public final class WhaleFinale implements ModInitializer {
         if (over) finish(sl, w);
     }
 
+
+    /** Challenge "La caída de la Ballena Blanca" for every fighter present when the tree falls (once per player: award() ignores an already granted criterion). */
+    private static void grantChallenge(ServerLevel sl, LeviathanEntity w) {
+        try {
+            var holder = sl.getServer().getAdvancements().get(net.minecraft.resources.Identifier.fromNamespaceAndPath("mzcheckpoint", "whale_fall"));
+            if (holder == null) { System.out.println("[mzcheckpoint] reto whale_fall no encontrado"); return; }
+            java.util.LinkedHashSet<ServerPlayer> who = new java.util.LinkedHashSet<>(members(sl, w));
+            for (ServerPlayer p : sl.players()) if (st.members().contains(p.getUUID())) who.add(p);
+            for (ServerPlayer p : who) p.getAdvancements().award(holder, "whale_fall");
+        } catch (RuntimeException e) { System.out.println("[mzcheckpoint] no se pudo dar el reto: " + e); }
+    }
+
     private static void finish(ServerLevel sl, LeviathanEntity w) {
         if (!st.advance(Step.DONE)) return;
         impactDone = false;
         if (w != null && !w.isRemoved()) w.finaleKill(sl);                        // the combat entity dies as before; the permanent corpse is the BLOCK replica (map.FinaleReplica), built when the tree's collapse ends
+        grantChallenge(sl, w);
         purgeWedges(sl);
         LifausService.endEncounter();
         WhaleAftermath.run(sl.getServer());                                       // rain + special mist off, once, persistent

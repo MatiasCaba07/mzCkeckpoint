@@ -1,0 +1,11 @@
+{
+  "display": {
+    "icon": { "id": "minecraft:amethyst_shard" },
+    "title": "ZeroCheckpoint",
+    "description": "Retos de la Ballena Blanca.",
+    "background": "minecraft:gui/advancements/backgrounds/adventure",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": { "auto": { "trigger": "minecraft:tick" } }
+}

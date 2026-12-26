@@ -1,0 +1,13 @@
+{
+  "parent": "mzcheckpoint:whale_root",
+  "display": {
+    "icon": { "id": "minecraft:amethyst_shard" },
+    "title": "La caída de la Ballena Blanca",
+    "description": "El Gran Árbol cayó sobre la Ballena Blanca. Quedó solo el tocón.",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": { "whale_fall": { "trigger": "minecraft:impossible" } }
+}

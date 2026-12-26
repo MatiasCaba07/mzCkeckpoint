@@ -394,3 +394,8 @@ Verificado = compila en CI (compile-check) y/o prueba pura/humo en servidor sin 
 - Carrera antes de la explosión del árbol: `OVERLOAD_LEN = 300` (15 s), `SAFE_R = 80`.
 - Cinemática de caída: los 3 primeros planos van con destello blanco y temblor (explosión), sin ver la muerte de la ballena ni el árbol reconstruyéndose.
 - Estado: sims puras OK (Fight 89, Scene 598483, Frame 4698; Finale con el fallo heredado de great_tree.bin). NO visto en el juego.
+
+## Ronda 2026-12-26 (escala y reto)
+- Reto violeta "La caída de la Ballena Blanca" (`data/mzcheckpoint/advancement/whale_fall.json`, pestaña `whale_root.json`): se da en `WhaleFinale.grantChallenge` (en `finish`) a los miembros del combate presentes; una vez por jugador.
+- Escala por jugadores cercanos (≤96 bloques, máx. 6): daño a la ballena ÷ (1 + 0,6·(n−1)) (`EncounterDirector.hpScale`, misma barra y mismos umbrales); pausas y recuperación × `pace` = 0,75 / (1 + 0,2·(n−1)), mínimo 0,4. Con 1 jugador la pausa ya es 0,75 (más ataques que antes).
+- Estado: pruebas puras OK, CI al subir. NO visto en el juego.
