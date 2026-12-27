@@ -109,6 +109,8 @@ public final class TombDoor implements ModInitializer {
         for (ServerPlayer p : ow.players()) {
             if (!p.level().dimension().equals(Level.OVERWORLD)) continue;
             boolean near = Math.abs(p.getX() - MapSanctuary.TOMB_X) < 48 && Math.abs(p.getZ() - (MapSanctuary.TOMB_Z0 + 0.5)) < 48;
+            if (granted.contains(p.getUUID()) && !p.isSpectator() && p.getX() < MapSanctuary.TOMB_X - 1.0 && p.getZ() > MapSanctuary.TOMB_Z0 - 4 && p.getZ() < MapSanctuary.TOMB_Z1 + 5
+                && p.getY() >= MapSanctuary.FLOOR_Y - 1 && p.getY() < MapSanctuary.TOMB_Y1 + 4) com.mzcheckpoint.encyclopedia.Encyclopedia.giveBookOnce(p);   // inside the room that opens after the Garden: the Encyclopedia, once
             boolean free = granted.contains(p.getUUID()) || p.isSpectator();            // creative players follow the same rule as everybody (they can still break the seal by hand)
             if (!near || free) { if (shownSealed.contains(p.getUUID()) && (free || near)) show(p, false); continue; }
             show(p, true);                                                       // refreshed: chunk resends would otherwise show the open doorway

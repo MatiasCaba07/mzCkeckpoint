@@ -76,3 +76,6 @@ Panel más grande (hasta 540x320), progreso global arriba a la derecha, tarjetas
 
 ## 11. Fondo "Las manos de Satella" (2026-12-27)
 Textura propia `textures/gui/encyclopedia_bg.png` (1200x720), generada por `tools/gen_enciclopedia_bg.py` (manos de sombra de diseño propio, reflejos violetas, humo, centro despejado; sin rostro, logos ni texto). No se copió ninguna imagen de referencia. En pantalla se mueve lento y "respira". Compila en CI; no visto en el juego.
+
+## 12. Obtención (2026-12-27)
+Además del comando, el libro se entrega UNA vez por jugador al entrar a la sala que se abre tras salir del Jardín (mundo RezeroMap; `TombDoor` -> `Encyclopedia.giveBookOnce`, marca persistente interna "_libro_entregado"). No se inventaron coordenadas: se usa el vano de la puerta de la tumba (`MapSanctuary.TOMB_*`) y unos bloques hacia el oeste. Si lo perdés, solo por comando. Compila en CI; no probado en el juego.
