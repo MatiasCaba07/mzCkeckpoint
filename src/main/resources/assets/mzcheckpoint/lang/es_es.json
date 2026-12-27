@@ -327,5 +327,9 @@
   "stat.mzcheckpoint.reflexes": "Reflejos",
   "stat.mzcheckpoint.magic": "Magia",
   "stat.mzcheckpoint.combat": "Combate",
-  "power.mzcheckpoint.ability.sloth.finger_grant": "Conceder dedos"
+  "power.mzcheckpoint.ability.sloth.finger_grant": "Conceder dedos",
+  "item.mzcheckpoint.wisdom_copy": "Copia del Libro de la Sabiduría",
+  "key.mzcheckpoint.menu": "Libro de la Vida",
+  "key.mzcheckpoint.hud": "Mostrar u ocultar habilidades",
+  "key.category.mzcheckpoint.menus": "ZeroCheckpoint: menús"
 }

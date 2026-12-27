@@ -75,6 +75,7 @@ public class SpiritService implements ModInitializer {
             p.setAttached(PACTS, list);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> SUMMONED.clear());
+        com.mzcheckpoint.menu.Menus.register("spirits", (p, tab) -> menu(p), (p, action, inputs) -> act(p, action));
         command();
     }
 
@@ -172,6 +173,51 @@ public class SpiritService implements ModInitializer {
             spawn(p, new Contract("lesser", element(p), 0), 3600);
         say(p, "temporary");
         return true;
+    }
+
+    private static com.mzcheckpoint.menu.MenuPackets.Page menu(ServerPlayer p) {
+        List<com.mzcheckpoint.menu.MenuPackets.Row> rows = new ArrayList<>();
+        rows.add(com.mzcheckpoint.menu.Menus.row("Invocados: " + summoned(p).size(),
+                com.mzcheckpoint.menu.Menus.btn("Todos", "all"), com.mzcheckpoint.menu.Menus.btn("Retirar", "dismiss")));
+        List<String> list = pacts(p);
+        for (int i = 0; i < list.size(); i++) {
+            Contract c = Contract.parse(list.get(i));
+            rows.add(com.mzcheckpoint.menu.Menus.row(name(c).copy().append(" · práctica " + c.practice()),
+                    com.mzcheckpoint.menu.Menus.btn("Invocar", "one:" + i), com.mzcheckpoint.menu.Menus.btn("Romper", "break:" + i)));
+        }
+        if (list.isEmpty()) rows.add(com.mzcheckpoint.menu.Menus.row("No tienes pactos. Usa la habilidad de Comunión."));
+        return new com.mzcheckpoint.menu.MenuPackets.Page("spirits", Component.literal("Espíritus"), List.of(), 0, rows, List.of());
+    }
+
+    private static void act(ServerPlayer p, String action) {
+        if (!PowerService.has(p, SUMMON)) return;
+        if (action.equals("dismiss")) { dismiss(p); return; }
+        List<String> list = new ArrayList<>(pacts(p));
+        if (action.equals("all")) {
+            dismiss(p);
+            for (String s : list) spawn(p, Contract.parse(s), -1);
+            return;
+        }
+        String[] a = action.split(":");
+        int i = a.length == 2 ? Integer.parseInt(a[1]) : -1;
+        if (i < 0 || i >= list.size()) return;
+        Contract c = Contract.parse(list.get(i));
+        if (a[0].equals("one")) {
+            if (summoned(p).stream().noneMatch(e -> e.contract().equals(c))) spawn(p, c, -1);
+        } else if (a[0].equals("break")) {
+            dismiss(p);
+            list.remove(i);
+            p.setAttached(PACTS, list);
+            if (c.named()) {
+                var overworld = p.level().getServer().overworld();
+                Map<String, String> m = overworld.getAttached(NAMED);
+                if (m != null) {
+                    m = new HashMap<>(m);
+                    m.remove(c.kind(), p.getStringUUID());
+                    overworld.setAttached(NAMED, m);
+                }
+            }
+        }
     }
 
     /** Orders every summoned spirit to attack what is looked at. */

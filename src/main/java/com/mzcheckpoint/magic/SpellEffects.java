@@ -497,6 +497,22 @@ public class SpellEffects implements ModInitializer {
         return true;
     }
 
+    /** To exact coordinates. Refuses protected places, solid destinations and what the mana cannot reach. */
+    static boolean travel(ServerPlayer p, Vec3 to) {
+        ServerLevel level = (ServerLevel) p.level();
+        if (com.mzcheckpoint.map.MapZones.contains((int) Math.floor(to.x), (int) Math.floor(to.z), 0)
+                || com.mzcheckpoint.map.MapZones.contains(p.getBlockX(), p.getBlockZ(), 0)) return false;
+        if (to.y < level.getMinY() || to.y > level.getMaxY() || to.distanceTo(p.position()) > 1000) return false;
+        level.getChunk(BlockPos.containing(to));
+        AABB box = p.getBoundingBox().move(to.subtract(p.position()));
+        if (!level.noCollision(p, box) || !MagicService.pay(p, (int) (to.distanceTo(p.position()) * 5))) return false;
+        particles(level, ParticleTypes.PORTAL, p.position().add(0, 1, 0), 40, 0.5);
+        p.teleportTo(to.x, to.y, to.z);
+        p.resetFallDistance();
+        particles(level, ParticleTypes.PORTAL, to.add(0, 1, 0), 40, 0.5);
+        return true;
+    }
+
     /** E.M.M. (nothing hurts the caster) and E.M.T. (no magic around), kept up with 50 mana a second. */
     private static boolean ward(ServerPlayer p, Spell spell, ParticleOptions particle, double spread) {
         add(p, spell, age -> {

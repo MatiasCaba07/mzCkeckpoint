@@ -32,7 +32,7 @@ public final class EncyclopediaGuides {
             "Cada habilidad tiene su tiempo de espera. Si la acción no se pudo realizar, la espera no empieza.",
             "Las dan las autoridades, la magia, los espíritus y algunas protecciones divinas.",
             "Return by Death hace retroceder esperas y recursos, pero no qué habilidades tienes.",
-            "/zeropower info muestra las tuyas.");
+            "Pulsa K para abrir el Libro de la Vida y elegir habilidades sin comandos. H oculta la lista.");
         EncyclopediaSheets.putMagic("guide_powers", "4AD2E0:3",
             "Autoridades, magia, espíritus y varias protecciones se usan como habilidades. Las teclas R, G y V usan las 3 ranuras. Para elegir qué va en cada una: /zeropower ranura <1-3> <id>.",
             "Al recibir una habilidad nueva se coloca sola en la primera ranura libre. Con /zeropower info ves todo lo que tienes y sus identificadores.",

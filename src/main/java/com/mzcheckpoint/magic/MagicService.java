@@ -68,6 +68,12 @@ public class MagicService implements ModInitializer {
             SpellEffects.reset(p);
         });
         ServerTickEvents.END_SERVER_TICK.register(MagicService::tick);
+        com.mzcheckpoint.menu.Menus.register("teleport", (p, tab) -> new com.mzcheckpoint.menu.MenuPackets.Page("teleport",
+                Component.literal("Teletransporte"), java.util.List.of(), 0, java.util.List.of(
+                com.mzcheckpoint.menu.Menus.row("Estás en " + p.blockPosition().toShortString()),
+                com.mzcheckpoint.menu.Menus.row("Escribe X, Y y Z. Cuesta 5 de maná por bloque.",
+                        com.mzcheckpoint.menu.Menus.btn("Viajar", "travel"))),
+                java.util.List.of("X", "Y", "Z")), MagicService::teleportMenu);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> CASTS.clear());
         command();
     }
@@ -89,6 +95,38 @@ public class MagicService implements ModInitializer {
             for (int i = 0; i < PowerState.SLOTS; i++)
                 if (s.slot(i).isEmpty()) { s.assign(i, spell.id()); break; }
             say(p, "learnt", ChatFormatting.LIGHT_PURPLE, Component.translatable("power.mzcheckpoint.ability." + spell.id()));
+        }
+        PowerService.sync(p);
+    }
+
+    public static int strain(ServerPlayer p) { return p.getAttachedOrElse(STRAIN, 0); }
+
+    /** A spell written down beforehand: no chant and no mana, the price was paid when it was stored. */
+    public static boolean castStored(ServerPlayer p, Spell spell) {
+        return !SpellEffects.silenced(p) && SpellEffects.cast(p, spell);
+    }
+
+    /** Teleportation menu: exact coordinates, 5 mana per block, same cooldown and gate strain as the spell. */
+    private static void teleportMenu(ServerPlayer p, String action, java.util.List<String> inputs) {
+        if (!action.equals("travel") || inputs.size() < 3 || !PowerService.has(p, Spell.TELEPORTATION.id())) return;
+        PowerState s = PowerService.state(p);
+        int strain = strain(p);
+        if (s.cooldown(Spell.TELEPORTATION.id()) > 0 || strain >= 100 || SpellEffects.silenced(p)) {
+            say(p, "failed", ChatFormatting.RED);
+            return;
+        }
+        net.minecraft.world.phys.Vec3 to;
+        try {
+            to = new net.minecraft.world.phys.Vec3(Integer.parseInt(inputs.get(0).trim()) + 0.5,
+                    Integer.parseInt(inputs.get(1).trim()), Integer.parseInt(inputs.get(2).trim()) + 0.5);
+        } catch (NumberFormatException e) {
+            say(p, "no_target", ChatFormatting.RED);
+            return;
+        }
+        if (!SpellEffects.travel(p, to)) { say(p, "no_target", ChatFormatting.RED); return; }
+        if (!p.isCreative()) {
+            s.setCooldown(Spell.TELEPORTATION.id(), Spell.TELEPORTATION.cooldown * 20);
+            p.setAttached(STRAIN, Math.min(100, strain + 2));
         }
         PowerService.sync(p);
     }

@@ -327,5 +327,9 @@
   "stat.mzcheckpoint.reflexes": "Reflexes",
   "stat.mzcheckpoint.magic": "Magic",
   "stat.mzcheckpoint.combat": "Combat",
-  "power.mzcheckpoint.ability.sloth.finger_grant": "Finger Grant"
+  "power.mzcheckpoint.ability.sloth.finger_grant": "Finger Grant",
+  "item.mzcheckpoint.wisdom_copy": "Book of Wisdom Copy",
+  "key.mzcheckpoint.menu": "Book of Life",
+  "key.mzcheckpoint.hud": "Toggle ability HUD",
+  "key.category.mzcheckpoint.menus": "ZeroCheckpoint: menus"
 }

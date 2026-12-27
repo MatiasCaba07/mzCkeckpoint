@@ -75,6 +75,16 @@ public class Stats implements ModInitializer {
         p.setAttached(XP, list);
     }
 
+    /** One line per attribute, for the menu. */
+    public static List<Component> summary(ServerPlayer p) {
+        List<Integer> xp = xp(p);
+        List<Component> lines = new ArrayList<>();
+        for (int i = 0; i < NAMES.length; i++)
+            lines.add(Component.translatable("stat.mzcheckpoint." + NAMES[i])
+                    .append(": " + xp.get(i) / PER_LEVEL + " / " + MAX_LEVEL));
+        return lines;
+    }
+
     /** Mana spent casting trains magic. */
     public static void spentMana(ServerPlayer p, int mana) {
         if (p.getRandom().nextInt(100) < mana * 8 % 100) gain(p, MAGIC, mana * 8 / 100 + 1);

@@ -27,6 +27,7 @@ public class CorLeonis implements ModInitializer {
     static final int NONE = 0, BASE = 1, SECOND = 2;
     private static final int MAX_ALLIES = 100;
     private static AttachmentType<List<String>> ALLIES;
+    private static AttachmentType<Boolean> NO_FRIENDLY_FIRE;
     private static final Map<UUID, Integer> MODE = new HashMap<>();
     private static boolean redirecting;
 
@@ -55,9 +56,53 @@ public class CorLeonis implements ModInitializer {
             }
             return false;
         });
+        NO_FRIENDLY_FIRE = AttachmentRegistry.create(Identifier.fromNamespaceAndPath("mzcheckpoint", "cor_no_friendly_fire"),
+                b -> b.persistent(Codec.BOOL).copyOnDeath());
+        // with friendly fire off, the king and the marked cannot hurt each other
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(
+                source.getEntity() instanceof LivingEntity attacker && attacker != entity
+                        && (bound(attacker, entity) || bound(entity, attacker))));
+        com.mzcheckpoint.menu.Menus.register("allies", (p, tab) -> menu(p), (p, action, inputs) -> act(p, action));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> MODE.remove(entity.getUUID()));
         ServerTickEvents.END_SERVER_TICK.register(CorLeonis::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> MODE.clear());
+    }
+
+    private static boolean bound(LivingEntity king, LivingEntity other) {
+        return king instanceof ServerPlayer p && p.getAttachedOrElse(NO_FRIENDLY_FIRE, false)
+                && ids(p).contains(other.getUUID().toString());
+    }
+
+    private static com.mzcheckpoint.menu.MenuPackets.Page menu(ServerPlayer p) {
+        if (!com.mzcheckpoint.power.PowerService.has(p, GreedService.MARK)) return null;
+        List<com.mzcheckpoint.menu.MenuPackets.Row> rows = new ArrayList<>();
+        int mode = MODE.getOrDefault(p.getUUID(), NONE);
+        rows.add(com.mzcheckpoint.menu.Menus.row("Modo: " + (mode == BASE ? "Cambio de base" : mode == SECOND ? "Segundo cambio" : "ninguno"),
+                com.mzcheckpoint.menu.Menus.btn("Base", "base"), com.mzcheckpoint.menu.Menus.btn("Segundo", "second")));
+        rows.add(com.mzcheckpoint.menu.Menus.row("Ataques entre aliados: " + (p.getAttachedOrElse(NO_FRIENDLY_FIRE, false) ? "no" : "sí"),
+                com.mzcheckpoint.menu.Menus.btn("Cambiar", "friendly")));
+        for (String id : ids(p)) {
+            Component line = ((ServerLevel) p.level()).getEntity(UUID.fromString(id)) instanceof LivingEntity e
+                    ? e.getDisplayName().copy().append(" " + Math.round(e.getHealth()) + "/" + Math.round(e.getMaxHealth()))
+                    : Component.literal("(lejos)");
+            rows.add(com.mzcheckpoint.menu.Menus.row(line, com.mzcheckpoint.menu.Menus.btn("Quitar", "remove:" + id)));
+        }
+        if (ids(p).isEmpty()) rows.add(com.mzcheckpoint.menu.Menus.row("Marca aliados con la habilidad «Marcar aliado»."));
+        return new com.mzcheckpoint.menu.MenuPackets.Page("allies", Component.literal("Aliados de Cor Leonis"), List.of(), 0, rows, List.of());
+    }
+
+    private static void act(ServerPlayer p, String action) {
+        if (!com.mzcheckpoint.power.PowerService.has(p, GreedService.MARK)) return;
+        String ability = action.equals("base") ? GreedService.BASE_SHIFT : action.equals("second") ? GreedService.SECOND_SHIFT : null;
+        if (ability != null) {
+            var s = com.mzcheckpoint.power.PowerService.state(p);
+            if (s.has(ability) && s.cooldown(ability) == 0) shift(p, action.equals("base") ? BASE : SECOND);
+        } else if (action.equals("friendly")) {
+            p.setAttached(NO_FRIENDLY_FIRE, !p.getAttachedOrElse(NO_FRIENDLY_FIRE, false));
+        } else if (action.startsWith("remove:")) {
+            List<String> list = new ArrayList<>(ids(p));
+            if (list.remove(action.substring(7))) setIds(p, list);
+        }
     }
 
     private static void hurt(LivingEntity who, float amount) {

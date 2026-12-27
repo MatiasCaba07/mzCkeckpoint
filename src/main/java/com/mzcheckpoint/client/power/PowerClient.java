@@ -27,6 +27,7 @@ public final class PowerClient implements ClientModInitializer {
     private static final List<PowerPackets.Slot> slots = new ArrayList<>();
     private static final List<PowerPackets.Resource> resources = new ArrayList<>();
     private static int ticksSinceSync;
+    public static boolean hidden;
 
     @Override
     public void onInitializeClient() {
@@ -60,7 +61,7 @@ public final class PowerClient implements ClientModInitializer {
 
     private static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui) return;
+        if (mc.player == null || mc.options.hideGui || hidden) return;
         int x = 6;
         int y = g.guiHeight() - 16;
         for (PowerPackets.Resource r : resources) {
