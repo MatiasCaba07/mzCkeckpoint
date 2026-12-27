@@ -7,19 +7,22 @@ from scipy.ndimage import gaussian_filter, shift as nshift
 W,H,SS=1200,720,2
 random.seed(7); rng=np.random.default_rng(7)
 
-def hand_mask(base, ang, arm=300, pal=78, fl=1.0, curl=1.0, spread=1.0, wsc=1.0, seedv=0):
+def hand_mask(base, ang, arm=300, sc=1.3, pal=78, fl=1.0, curl=1.0, spread=1.0, wsc=1.0, seedv=0):
     """Mask (float 0..1, H x W) of an elongated, elegant hand: forearm tapering to the wrist, long palm, 4 long fingers + thumb. Local x = pointing direction."""
     im=Image.new("L",(W*SS,H*SS),0); d=ImageDraw.Draw(im)
     ca,sa=math.cos(math.radians(ang)),math.sin(math.radians(ang))
-    def P(x,y): return ((base[0]+x*ca-y*sa)*SS,(base[1]+x*sa+y*ca)*SS)
+    def P(x,y): x*=sc; y*=sc; return ((base[0]+x*ca-y*sa)*SS,(base[1]+x*sa+y*ca)*SS)
+    off=[0.0]
     def stamp(x,y,r,v=255):
-        px,py=P(x,y); r*=SS*wsc; d.ellipse((px-r,py-r,px+r,py+r),fill=v)
+        y+=off[0]
+        px,py=P(x,y); r*=SS*wsc*sc; d.ellipse((px-r,py-r,px+r,py+r),fill=v)
     # forearm: fade from faint (offscreen end) to solid at the wrist
     n=int(arm/2.0)
     for i in range(n+1):
-        u=i/n; x=u*arm; w=36-16*u; stamp(x,6*math.sin(u*2.4+seedv)*(1-u),w,int(140+115*u))
+        u=i/n; x=u*arm; w=36-16*u; stamp(x,44*math.sin(u*3.2+seedv)*(1-0.7*u)+18*u*math.cos(seedv),w,int(150+105*u))
+    off[0]=44*math.sin(3.2+seedv)*0.3+18*math.cos(seedv)
     # palm
-    ax=arm
+    ax=arm; ayw=44*math.sin(3.2+seedv)*0.3+18*math.cos(seedv)
     for i in range(int(pal/2)+1):
         u=i/(pal/2); x=ax+u*pal; w=24+9*math.sin(u*math.pi*0.9)
         stamp(x,0,w)
@@ -64,12 +67,13 @@ img+=smoke[...,None]*np.array([0.20,0.07,0.34],np.float32)*0.55
 dark=np.clip(0.5+0.4*fbm(45,4,3),0,1)*edge
 img*=(1-0.35*dark[...,None])
 
+fbm_h=0.5+0.5*fbm(30,3,9)
 # hands: (base, angle, arm, kwargs)
-hands=[((-60,-30),36,300,dict(curl=1.0)),((W+60,-30),144,300,dict(curl=1.1,seedv=2)),
-       ((-70,400),-6,330,dict(curl=0.9,seedv=1)),((W+70,330),186,330,dict(curl=1.0,seedv=3)),
-       ((60,H+60),-52,300,dict(curl=1.1,seedv=4)),((W-60,H+60),-128,300,dict(curl=0.9,seedv=5))]
-ghosts=[((-50,150),14,260,dict(curl=1.2,wsc=1.1)),((W+50,560),-196+360,260,dict(curl=1.2,wsc=1.1)),
-        ((330,-70),70,240,dict(curl=1.2)),((W-380,H+70),-110,240,dict(curl=1.2))]
+hands=[((-60,-70),30,205,dict(curl=1.0)),((W+60,-70),150,205,dict(curl=1.1,seedv=2)),
+       ((-70,420),2,215,dict(curl=0.9,seedv=1)),((W+70,300),182,215,dict(curl=1.0,seedv=3)),
+       ((20,H+90),-60,205,dict(curl=1.1,seedv=4)),((W-20,H+90),-120,205,dict(curl=0.9,seedv=5))]
+ghosts=[((-50,150),14,190,dict(curl=1.2,wsc=1.1)),((W+50,560),-196+360,190,dict(curl=1.2,wsc=1.1)),
+        ((330,-70),70,180,dict(curl=1.2)),((W-380,H+70),-110,180,dict(curl=1.2))]
 def light_dir(b):
     v=np.array([cx-b[0],cy-b[1]],np.float32); return v/np.linalg.norm(v)
 # ghost hands first: blurred, faint, violet-tinted (partially hidden by darkness)
@@ -80,12 +84,14 @@ for b,a,arm,kw in ghosts:
 for b,a,arm,kw in hands:
     m=hand_mask(b,a,arm,**kw)
     glow=gaussian_filter(m,26); img+=glow[...,None]*np.array([0.22,0.08,0.38],np.float32)*0.55      # violet light behind the hand
-    img=img*(1-m[...,None])+m[...,None]*np.array([0.012,0.006,0.03],np.float32)                   # solid black shadow
+    img=img*(1-m[...,None])+m[...,None]*(np.array([0.075,0.022,0.15],np.float32)+0.05*np.clip(fbm_h,0,1)[...,None]*np.array([1,0.4,1.4],np.float32))     # solid violet-black shadow
     d=light_dir(b); sh=nshift(gaussian_filter(m,1.2),(d[1]*-5,d[0]*-5),order=1)                   # edge facing the centre = rim light
     rim=np.clip(gaussian_filter(m,1.0)-sh,0,1)**0.8
     rim2=np.clip(gaussian_filter(m,1.0)-nshift(gaussian_filter(m,1.2),(d[1]*-2,d[0]*-2),order=1),0,1)
-    outl=np.clip(gaussian_filter(m,1.0)-gaussian_filter(m,3.0)*1.0,0,1)**0.9
-    img+=outl[...,None]*np.array([0.20,0.08,0.34],np.float32)*1.1
+    from scipy.ndimage import grey_erosion
+    outl=np.clip(gaussian_filter(m-grey_erosion(m,size=(5,5)),0.9)*2.2,0,1)
+    img+=outl[...,None]*np.array([0.42,0.14,0.72],np.float32)*0.5
+    img+=gaussian_filter(outl,5)[...,None]*np.array([0.26,0.08,0.48],np.float32)*0.22
     img+=rim[...,None]*np.array([0.42,0.20,0.66],np.float32)*0.95
     img+=rim2[...,None]*np.array([0.62,0.50,0.88],np.float32)*0.5                              # discreet lavender glints
     # wrist dissolves into smoke: fog over the first part of the arm (near the border)
