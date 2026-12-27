@@ -1,3 +1,7 @@
+## Restos flotando alrededor de las construcciones (27-dic-2026): SIN COMPILAR NI PROBAR
+- Nuevo `worldgen/FloatingSweep`: en chunks recién generados junto a regiones, Priestella, cueva o Valdoria quita copas y troncos cortados (también de mods de biomas) y grupos sueltos de hasta 40 bloques.
+- No toca cofres, bloques del mod ni hojas persistentes. Los chunks ya generados no cambian.
+
 ## Port de hahueuh, bloque 10: lo que había quedado simplificado (27-dic-2026) — SIN COMPILAR
 - Sonidos en magia, Pereza y Codicia: los de hahueuh, salvo los de origen ajeno, reemplazados por sintetizados propios (`tools/generar_sonidos_port.py`).
 - Seis atributos entrenables (`/zerostats`); las protecciones prestan niveles; Entrenamiento e Instrucción doblan el progreso.
