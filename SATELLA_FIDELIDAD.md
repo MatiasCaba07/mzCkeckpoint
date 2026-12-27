@@ -19,3 +19,6 @@ la textura se DIBUJA por codigo (ya no se copian pixeles de la imagen): cara con
 - El humo violeta y las particulas del fondo no se modelan.
 - Altura 42 unidades (2,6 bloques) para conservar las proporciones de la imagen; no coincide con la hitbox actual del mod.
 - No esta integrado al mod ni validado en Blockbench/Minecraft.
+
+## v3 (3D real)
+- Capucha con volumen: techo en picos, paredes laterales con forro violeta hacia la cara, pared trasera y la cara hundida dentro. Capa con panel trasero que se abre hacia atras, alas que se abren hacia adelante (escalera en x y z), hombreras escalonadas sobre los brazos, vestido con volado en tres escalones. 196 cubos, 8 texels por unidad.

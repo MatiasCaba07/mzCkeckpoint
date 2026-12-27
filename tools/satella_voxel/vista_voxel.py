@@ -29,7 +29,7 @@ def render(rot, W=864, H=1152, cx=431.0, persp=0.0):
                 ins = (l1 >= 0) & (l2 >= 0) & (l3 >= 0)
                 if not ins.any(): continue
                 uu = [uvq[i] for i in tri]; u = l1 * uu[0][0] + l2 * uu[1][0] + l3 * uu[2][0]; v = l1 * uu[0][1] + l2 * uu[1][1] + l3 * uu[2][1]
-                z = l1 * az + l2 * bz + l3 * cz; ui = np.clip(u.astype(int), 0, 1023); vi = np.clip(v.astype(int), 0, 1023); px = T[vi, ui]
+                z = l1 * az + l2 * bz + l3 * cz; ui = np.clip(u.astype(int), 0, 2047); vi = np.clip(v.astype(int), 0, 2047); px = T[vi, ui]
                 sub = zb[ya:yb, xa:xb]; ok = ins & (z > sub) & (px[..., 3] > 128); sub[ok] = z[ok]; img[ya:yb, xa:xb][ok] = px[..., :3][ok]
     return Image.fromarray(img)
 views = {"frente": 0, "lateral": -90, "trasera": 180, "tres_cuartos": 35}
