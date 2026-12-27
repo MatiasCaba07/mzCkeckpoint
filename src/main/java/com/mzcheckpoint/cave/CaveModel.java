@@ -14,12 +14,14 @@ public final class CaveModel {
 
     /** Caja local que contiene todo, con la roca que envuelve. */
     public static final int MIN_X = -16, MAX_X = 108, MIN_Z = -16, MAX_Z = 236;
+    /** Lo mismo con la ampliacion (CaveExpansion). */
+    public static final int WIDE_MIN_X = -40, WIDE_MAX_X = 148;
     /** Grosor de roca alrededor del hueco: tapa cuevas, agua y lava naturales. */
     public static final int SHELL = 3;
 
     public record Room(String name, double x, double z, double rx, double rz, int floor, int height) {}
-    private record Node(double x, double z, double y) {}
-    private record Tunnel(double radius, int height, Node[] path) {}
+    record Node(double x, double z, double y) {}
+    record Tunnel(double radius, int height, Node[] path) {}
 
     public static final Room MEETING = new Room("reunion", 60, 70, 11, 9, -22, 8),
         REST = new Room("descanso", 84, 62, 7, 6, -22, 5), STORE = new Room("deposito", 36, 84, 7, 6, -22, 5),
@@ -35,7 +37,7 @@ public final class CaveModel {
         tunnel(2.8, 5, 60, 70, -22, 58, 88, -25, 60, 106, -30),
         tunnel(3.0, 6, 60, 118, -30, 70, 138, -36, 56, 150, -43, 66, 164, -52, 66, 172, -52)};
 
-    private static Tunnel tunnel(double radius, int height, double... v) {
+    static Tunnel tunnel(double radius, int height, double... v) {
         Node[] n = new Node[v.length / 3];
         for (int i = 0; i < n.length; i++) n[i] = new Node(v[i * 3], v[i * 3 + 1], v[i * 3 + 2]);
         return new Tunnel(radius, height, n);
@@ -68,10 +70,17 @@ public final class CaveModel {
     }
 
     /** Huecos de la columna, unidos. inflate = 0 es el aire; inflate = SHELL, la envoltura de roca. */
-    public static List<Gap> gaps(int x, int z, int inflate) {
+    public static List<Gap> gaps(int x, int z, int inflate, boolean wide) {
         List<Gap> out = new ArrayList<>(3);
         for (int i = 0; i < ROOMS.length; i++) room(ROOMS[i], i, x, z, inflate, out);
         for (int i = 0; i < TUNNELS.length; i++) tunnel(TUNNELS[i], i, x, z, inflate, out);
+        if (wide) {
+            for (int i = 0; i < CaveExpansion.ROOMS.length; i++) room(CaveExpansion.ROOMS[i], 20 + i, x, z, inflate, out);
+            for (int i = 0; i < CaveExpansion.TUNNELS.length; i++) tunnel(CaveExpansion.TUNNELS[i], 20 + i, x, z, inflate, out);
+            for (int[] b : CaveExpansion.BOXES)
+                if (x >= b[0] - inflate && x <= b[2] + inflate && z >= b[1] - inflate && z <= b[3] + inflate)
+                    out.add(new Gap(b[4] + 1 - inflate, b[4] + b[5] + inflate));
+        }
         if (out.size() < 2) return out;
         out.sort((a, b) -> Integer.compare(a.y0, b.y0));
         List<Gap> merged = new ArrayList<>(out.size());
@@ -96,7 +105,13 @@ public final class CaveModel {
         if (d >= 1) return;
         int height = Math.max(3, (int) Math.round(r.height * Math.sqrt(1 - d * d * d)));
         height += (int) Math.round(noise(x, z, 4, 200 + id) * 3) - 1;
-        int floor = r.floor + (d > 0.82 && inflate == 0 && noise(x, z, 3, 300 + id) > 0.62 ? 1 : 0);
+        boolean rift = r == CaveExpansion.RIFT, lake = r == CaveExpansion.LAKE;
+        if (rift) height = d > 0.9 ? r.height - 6 : r.height;   // grieta de paredes altas
+        int floor = r.floor + (!lake && d > 0.82 && inflate == 0 && noise(x, z, 3, 300 + id) > 0.62 ? 1 : 0);
+        if (r == CaveExpansion.SANCTUARY && inflate == 0) {   // estrado de tres escalones bajo el altar
+            double a = Math.hypot(x - r.x, z - r.z);
+            if (a < 7) floor = r.floor + (a < 2.5 ? 3 : a < 4.5 ? 2 : 1);
+        }
         if (r == ARENA && inflate == 0) {
             double cx = x - r.x, cz = z - r.z;
             for (double[] l : LEDGES) {
@@ -141,10 +156,14 @@ public final class CaveModel {
     // ---- decoracion ---------------------------------------------------------------------------------------
 
     public enum Prop { VELAS, VELAS_ROJAS, BARRIL, COFRE, CAJON, ATRIL, MESA_TRABAJO, CALDERO, ALQUIMIA, LIBRERO, ALFOMBRA_ROJA, CAMASTRO,
-        PAJA, ESTANDARTE, FAROL_COLGANTE, CADENA, HUESO, TELARANA, ASIENTO, CONTRAFUERTE }
+        PAJA, ESTANDARTE, FAROL_COLGANTE, CADENA, HUESO, TELARANA, ASIENTO, CONTRAFUERTE,
+        MURO, REJA, PUERTA, CAMA, CAMA_CABECERA, MESA, SILLA, ARCA, ESTANTE, ESTANTE_CERRADO, COLUMNA, ALTAR, CANDELABRO, HOGAR, FAROL,
+        ESTALAGMITA, CADENAS }
 
     /** Cosa puesta en una columna, "up" bloques sobre el suelo (1 = apoyada). */
-    public record Item(int x, int z, int up, Prop prop) {}
+    public record Item(int x, int z, int up, Prop prop, int dir) {
+        public Item(int x, int z, int up, Prop prop) { this(x, z, up, prop, 0); }
+    }
 
     public static final List<Item> ITEMS = build();
     /** Luz indirecta invisible de la arena y la camara: {x, z, altura sobre el suelo, nivel}. */
@@ -209,8 +228,8 @@ public final class CaveModel {
     }
 
     /** Suelo (relativo) de la columna: el del hueco mas bajo; Integer.MIN_VALUE si no hay hueco. */
-    public static int floor(int x, int z) {
-        List<Gap> g = gaps(x, z, 0);
+    public static int floor(int x, int z, boolean wide) {
+        List<Gap> g = gaps(x, z, 0, wide);
         return g.isEmpty() ? Integer.MIN_VALUE : g.get(0).y0 - 1;
     }
 

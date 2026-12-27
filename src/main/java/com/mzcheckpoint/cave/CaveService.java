@@ -58,7 +58,7 @@ public final class CaveService implements ModInitializer {
             if (item.prop() == CaveModel.Prop.COFRE && !level.hasChunkAt(site.at(item.x(), 0, item.z()))) return;
         for (CaveModel.Item item : CaveModel.ITEMS) {
             if (item.prop() != CaveModel.Prop.COFRE) continue;
-            int floor = CaveModel.floor(item.x(), item.z());
+            int floor = CaveModel.floor(item.x(), item.z(), site.wide());
             if (floor != Integer.MIN_VALUE) CultService.stockChest(level, site.at(item.x(), floor + item.up(), item.z()), 3);
         }
         for (int i = 0; i < POSTS.length; i++)
@@ -68,7 +68,7 @@ public final class CaveService implements ModInitializer {
 
     /** Donde se para alguien en esa columna. */
     private static BlockPos post(CaveSite.Site site, int lx, int lz) {
-        int floor = CaveModel.floor(lx, lz);
+        int floor = CaveModel.floor(lx, lz, site.wide());
         return site.at(lx, (floor == Integer.MIN_VALUE ? -22 : floor) + 1, lz);
     }
 
@@ -85,6 +85,14 @@ public final class CaveService implements ModInitializer {
             line(ctx.getSource(), "Cámara de Petelgeuse", post(s, 60, 115));
             line(ctx.getSource(), "Acceso a la arena", post(s, 66, 170));
             line(ctx.getSource(), "Arena (lugar reservado para el jefe)", post(s, 66, 196));
+            if (s.wide()) {
+                line(ctx.getSource(), "Prisión", post(s, -18, 80));
+                line(ctx.getSource(), "Santuario del Culto", post(s, 110, 118));
+                line(ctx.getSource(), "Biblioteca", post(s, 114, 66));
+                line(ctx.getSource(), "Galería de puentes (puente alto)", s.at(3, -15, 103));
+                line(ctx.getSource(), "Lago subterráneo", post(s, 12, 162));
+                line(ctx.getSource(), "Cámara secreta", post(s, 134, 153));
+            }
             return 1;
         });
     }

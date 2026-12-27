@@ -1,3 +1,9 @@
+## Cueva de Petelgeuse: ampliación arquitectónica (26-dic-2026): SIN COMPILAR NI PROBAR
+- Nuevo `cave/CaveExpansion`: prisión, santuario, biblioteca, lago, galería de puentes, cámara secreta, cuartos de apoyo y túneles.
+- Modificados `CaveModel`, `CaveFeature`, `CaveSite`, `CaveService`. `/rezero cueva` lista los sectores nuevos.
+- Solo para cuevas nuevas (`version=2`); las guardadas quedan igual. La arena y los cultistas no cambian.
+- Respaldo: `backup/pre-ampliacion-cueva-1e78e1c`. Detalle en `CUEVA_PETELGEUSE.md`.
+
 ## Arco 1, Etapa 2, bloque 1 (26-dic-2026): SIN COMPILAR NI PROBAR
 - Motor de diálogos común (`dialogue/`): la ceremonia del té usa `ScriptRunner`; `Conversation` para los vecinos (todavía sin NPC); el menú lleva su comando de respuesta.
 - Return by Death con 2 o más jugadores: no revierte el mundo ni el inventario (`docs/arco1/RETURN_BY_DEATH_MODOS.md`). Mixin nuevo `SharedDeathDropsMixin`.
