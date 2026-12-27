@@ -8,6 +8,7 @@ import com.mzcheckpoint.magic.Spell;
 import com.mzcheckpoint.map.RezeroMap;
 import com.mzcheckpoint.power.PowerService;
 import com.mzcheckpoint.power.PowerState;
+import com.mzcheckpoint.spirit.SpiritService;
 import java.util.*;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -92,6 +93,7 @@ public class Protections implements ModInitializer {
         ProtectionActives.give(player, s, p);
         if (p == Protection.SWORD_SAINT && !player.getInventory().contains(new ItemStack(DragonSword.REID)))
             player.getInventory().add(new ItemStack(DragonSword.REID));
+        if (p == Protection.GATHERING_SPIRITS) SpiritService.awaken(player);
         if (p == Protection.SORCERY)
             for (Spell spell : Spell.values()) MagicService.learn(player, spell);
         player.sendSystemMessage(Component.translatable("message.mzcheckpoint.protection.granted",

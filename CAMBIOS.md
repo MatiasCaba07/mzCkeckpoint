@@ -1,5 +1,12 @@
+## Port de hahueuh, bloque 9: espíritus (27-dic-2026) — SIN COMPILAR
+Adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor. La geometría y texturas de Puck y Beatrice son de hahueuh; el resto del código es propio.
+- Comunión (54/25/10/1 %), hasta 6 contratos, invocar, contrato temporal y artes; seis atributos; los espíritus suben de rango a los 15, 40 y 80 golpes.
+- Se despiertan con Atraer espíritus o `/zeroespiritu despertar`. Puck y Beatrice: uno por mundo, solo con `/zeroespiritu contrato <nombre>`; Beatrice enseña Cruce de puertas, E.M.M. y E.M.T.
+- Simplificado: los espíritus menores son solo partículas; sin nombres propios, niveles finos, gestión por pantallas, anclas, conversación ni espíritus de mobs.
+
 ## Port de hahueuh, bloque 8: protecciones divinas (27-dic-2026) — SIN COMPILAR
 Las 54 protecciones de hahueuh 2.6.3 (NoiiLive) sin Fénix, adaptadas con código propio.
+- Créditos del port: hahueuh es de NoiiLive; Re:Zero es de Tappei Nagatsuki.
 - Sorteo al entrar por primera vez (25 %), rarezas 15/5/3/1, únicas por mundo. `/zerobendicion otorgar|quitar|azar`.
 - El Santo de la Espada entrega a Reid; Hechicería enseña los 16 hechizos; afinidad Yin abarata la magia.
 - Simplificadas: el mod no tiene los atributos entrenables del original, así que esos bonos son daño y dureza vanilla; Entrenamiento e Instrucción dan experiencia; Niebla quita ceguera y oscuridad; Razonamiento de la sal muestra el valor de la comida; Interrogar lee las protecciones; Arena solo ayuda en nieve polvo. Sin protecciones para mobs. Las afinidades de fuego, agua, tierra, viento y yang y Atraer espíritus dependen de los espíritus.
