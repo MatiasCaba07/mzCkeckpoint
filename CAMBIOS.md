@@ -1166,3 +1166,6 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Torre de guardia: la escalera se apoyaba en ventanas de panel en 3 tramos; se corrió un bloque.
 - Casas: la chimenea quedaba pegada a la escalera; se separó un bloque.
 - Priestella: sin cambios; una simulación de casas, refugios, Torres del Tiempo y Ayuntamiento no encontró el bloqueo (2 casas de 6.181 sin subida).
+
+## Sonidos originales de hahueuh (repositorio privado)
+- Los 14 efectos sintetizados se reemplazaron por los archivos originales del mod. Varios son audio de Re:Zero hecho por terceros: no publicar el repositorio ni el JAR con ellos. Se quitó `tools/generar_sonidos_port.py`.
