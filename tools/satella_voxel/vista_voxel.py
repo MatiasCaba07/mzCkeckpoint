@@ -17,7 +17,7 @@ def render(rot, W=864, H=1152, cx=431.0, persp=0.0):
                  "west": ((0, 1, 0), (0, 1, 1), (0, 0, 1), (0, 0, 0)), "up": ((1, 1, 1), (0, 1, 1), (0, 1, 0), (1, 1, 0)), "down": ((1, 0, 0), (0, 0, 0), (0, 0, 1), (1, 0, 1))}
         for fn, quad in faces.items():
             u0, v0, u1, v1 = c["faces"][fn]["uv"]; uvq = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
-            if fn != "north": uvq = [((u0 + u1) / 2, (v0 + v1) / 2)] * 4
+            if fn in ("up", "down"): uvq = [((u0 + u1) / 2, (v0 + v1) / 2)] * 4
             pts = [V[q] for q in quad]
             for tri in ((0, 1, 2), (0, 2, 3)):
                 (ax, ay, az), (bx, by, bz), (cx_, cy, cz) = [pts[i] for i in tri]; d = (by - cy) * (ax - cx_) + (cx_ - bx) * (ay - cy)
