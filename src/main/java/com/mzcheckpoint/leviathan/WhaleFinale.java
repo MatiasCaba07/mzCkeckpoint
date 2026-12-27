@@ -538,23 +538,32 @@ public final class WhaleFinale implements ModInitializer {
 
     /** The rustic rafts rest on the floor and rise with the acid (one block per whole block of acid); players standing on them are carried up so they never get buried. */
     private static void liftStones(ServerLevel sl, FinaleGeometry g, java.util.List<ServerPlayer> ps, int lift) {
-        if (lift == stoneLift) return;
-        final int old = stoneLift, dy = lift - old; stoneLift = lift;
+        final int old = stoneLift, dy = lift - old;
         java.util.HashSet<Long> cols = new java.util.HashSet<>(); for (int[] c : g.stones()) cols.add(((long) c[0] << 32) ^ (c[2] & 0xffffffffL));
-        for (ServerPlayer p : ps) {
-            if (dy <= 0 || p.isSpectator()) continue;
-            long key = ((long) Math.floor(p.getX()) << 32) ^ (((int) Math.floor(p.getZ())) & 0xffffffffL);
-            double rel = p.getY() - (g.floorTop() + 1 + old);
-            if (cols.contains(key) && rel > 0.5 && rel < 3.0) { tp(p, sl, p.getX(), p.getY() + dy, p.getZ()); }
+        if (dy != 0) {                                                            // blocks first, so the new top already exists when the players are moved onto it
+            stoneLift = lift;
+            BlockJournal.unrecorded(() -> {
+                for (int[] c : g.stones()) {
+                    BlockPos from = new BlockPos(c[0], c[1] - 1 + old, c[2]), to = new BlockPos(c[0], c[1] - 1 + lift, c[2]);
+                    Block kind = STONE_KINDS[g.stoneKind(c[0], c[2])];
+                    if (sl.getBlockState(to).isAir()) sl.setBlock(to, kind.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    if (from.getY() != to.getY() && sl.getBlockState(from).is(kind)) sl.setBlock(from, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            });
         }
-        BlockJournal.unrecorded(() -> {
-            for (int[] c : g.stones()) {
-                BlockPos from = new BlockPos(c[0], c[1] - 1 + old, c[2]), to = new BlockPos(c[0], c[1] - 1 + lift, c[2]);
-                Block kind = STONE_KINDS[g.stoneKind(c[0], c[2])];
-                if (sl.getBlockState(from).is(kind)) sl.setBlock(from, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                if (sl.getBlockState(to).isAir()) sl.setBlock(to, kind.defaultBlockState(), Block.UPDATE_CLIENTS);
-            }
-        });
+        final double top = g.floorTop() + 2.0 + lift;                              // walking surface of the rafts
+        for (ServerPlayer p : ps) {
+            if (p.isSpectator()) continue;
+            var bb = p.getBoundingBox();                                           // any part of the hitbox over a raft counts (standing on the edge too)
+            boolean over = false;
+            for (int x = (int) Math.floor(bb.minX); x <= (int) Math.floor(bb.maxX) && !over; x++)
+                for (int z = (int) Math.floor(bb.minZ); z <= (int) Math.floor(bb.maxZ); z++)
+                    if (cols.contains(((long) x << 32) ^ (z & 0xffffffffL))) { over = true; break; }
+            if (!over) continue;
+            double rel = p.getY() - top;                                           // 0 = standing on top
+            if (rel < -1.6 || rel > 0.9) continue;                                 // not on it (jumping high or in the acid below): leave alone
+            if (rel < -0.02) { tp(p, sl, p.getX(), top, p.getZ()); p.setDeltaMovement(p.getDeltaMovement().x, 0, p.getDeltaMovement().z); p.setOnGround(true); }       // sunk into the block: back on top
+        }
     }
 
     private static void finishCore(ServerLevel sl, LeviathanEntity w) {

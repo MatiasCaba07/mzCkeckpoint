@@ -33,6 +33,9 @@ public final class RezeroCommand {
         DEST.put("snow_forest", new String[] {"snow_forest", "sanctuary_snow_forest"});
     }
 
+    /** Destinations of /rezero tp: the regions plus Priestella (its own city, not a region group). */
+    private static java.util.List<String> tpNames() { java.util.List<String> l = new java.util.ArrayList<>(DEST.keySet()); l.add("priestella"); return l; }
+
     private static boolean allowed(CommandSourceStack s) {
         return (s.getServer() != null && s.getServer().isSingleplayer()) || Commands.hasPermission(Commands.LEVEL_ADMINS).test(s);
     }
@@ -47,12 +50,15 @@ public final class RezeroCommand {
             root.then(Commands.literal("tp")
                 .then(Commands.literal("help").executes(ctx -> help(ctx.getSource())))
                 .then(Commands.argument("region", StringArgumentType.word())
-                    .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(DEST.keySet(), b))
+                    .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(tpNames(), b))
                     .executes(ctx -> tp(ctx.getSource(), StringArgumentType.getString(ctx, "region")))));
             root.then(Commands.literal("retry").then(Commands.argument("region", StringArgumentType.word())
                 .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(DEST.keySet(), b))
                 .executes(ctx -> retry(ctx.getSource(), StringArgumentType.getString(ctx, "region")))));
             root.then(com.mzcheckpoint.worldgen.priestella.PriestellaSurvey.command());
+            root.then(com.mzcheckpoint.worldgen.priestella.PriestellaSite.command());
+            root.then(com.mzcheckpoint.cave.CaveService.command());
+            root.then(com.mzcheckpoint.valdoria.ValdoriaService.command());
             dispatcher.register(root);
         });
     }
@@ -76,7 +82,7 @@ public final class RezeroCommand {
     }
 
     private static int help(CommandSourceStack s) {
-        s.sendSuccess(() -> Component.literal("Destinos: " + String.join(", ", DEST.keySet()) + ". Usa /rezero tp <destino>, /rezero list, /rezero info <destino>, /rezero retry <destino> (busca sitio otra vez si una region quedo sin ubicar)."), false);
+        s.sendSuccess(() -> Component.literal("Destinos: " + String.join(", ", tpNames()) + ". Usa /rezero tp <destino>, /rezero list, /rezero info <destino>, /rezero retry <destino> (busca sitio otra vez si una region quedo sin ubicar)."), false);
         return 1;
     }
 
@@ -93,7 +99,9 @@ public final class RezeroCommand {
             String where = p == null ? "-" : "x=" + p.x() + " z=" + p.z();
             s.sendSuccess(() -> Component.literal(e.getKey() + " [" + dim(d[0]) + "] " + where + " :: " + state(d[0])), false);
         }
-        return DEST.size();
+        var po = com.mzcheckpoint.worldgen.priestella.PriestellaSite.origin(s.getServer());
+        s.sendSuccess(() -> Component.literal("priestella [overworld] " + (po == null ? "- :: sin Priestella en este mundo" : "x=" + po.x() + " z=" + po.z() + " :: ciudad propia")), false);
+        return DEST.size() + 1;
     }
 
     private static int info(CommandSourceStack s, String name) {
@@ -116,7 +124,27 @@ public final class RezeroCommand {
 
     private static String dim(String group) { return group.equals("snow_forest") ? "nether (techo)" : "overworld"; }
 
+    /** Priestella: the city centre (plaza) from PriestellaSite; works in RezeroMap worlds (far from the origin) and in the Priestella preset (0,0). */
+    private static int tpPriestella(CommandSourceStack s) {
+        var o = com.mzcheckpoint.worldgen.priestella.PriestellaSite.origin(s.getServer());
+        if (o == null) { s.sendFailure(Component.literal("Este mundo no tiene Priestella (usa el preset RezeroMap o el de Priestella).")); return 0; }
+        ServerPlayer player;
+        try { player = s.getPlayerOrException(); } catch (Exception e) { s.sendFailure(Component.literal("Solo jugadores.")); return 0; }
+        ServerLevel level = s.getServer().overworld();
+        int x = o.x() + 3, z = o.z() + 40;                                   // same point /rezero priestella suggests
+        for (int cx = (x >> 4) - 2; cx <= (x >> 4) + 2; cx++) for (int cz = (z >> 4) - 2; cz <= (z >> 4) + 2; cz++) level.getChunk(cx, cz, ChunkStatus.FULL, true);
+        int y = safeY(level, x, z, false);
+        if (y < 0) { s.sendFailure(Component.literal("No se encontro un suelo seguro en " + x + "," + z + ".")); return 0; }
+        player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        player.hurtMarked = true;
+        player.teleportTo(level, x + 0.5, y, z + 0.5, Set.of(), player.getYRot(), player.getXRot(), true);
+        int fy = y;
+        s.sendSuccess(() -> Component.literal("Teletransportado a Priestella (overworld) x=" + x + " y=" + fy + " z=" + z + "; centro de la ciudad en x=" + o.x() + " z=" + o.z() + "."), true);
+        return 1;
+    }
+
     private static int tp(CommandSourceStack s, String name) {
+        if (name.equals("priestella")) return tpPriestella(s);
         String[] d = DEST.get(name);
         if (d == null) { s.sendFailure(Component.literal("Destino desconocido o reservado: " + name + ". Usa /rezero tp help.")); return 0; }
         if (!ready(s)) return 0;

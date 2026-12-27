@@ -35,7 +35,7 @@
 28. **Multijugador** (2+): cámara propia, una sola ballena; uno se desconecta en plena escena: nada se bloquea; entrar tarde: estado correcto; morir en escena: se libera el bloqueo; Return by Death sigue igual.
 29. `/zeroescenas saltar` y `global on`: sin cámara/título/bloqueo, mismas fases/vida/progreso.
 30. Sonidos: volumen y distancia (attenuation_distance en sounds.json), carácter de los rugidos; regenerar si no convencen.
-31. Cámara sin atravesar bloques en los planos cercanos (válvulas, base del árbol, interior); sin mareo (giros/velocidades).
+31. Satella v15 (proyectada desde la hoja de referencia): ¿rostro, cabello, capucha, broches y ribetes se ven como la hoja? ¿Altura y proporcion? Recordar `/zerosombra 100`.
 32. TPS durante escenas (partículas de pistas, sombras) y que los chunks forzados se liberen al terminar.
 
 
@@ -71,3 +71,4 @@
 28. Omen howl audible: `/zeroevento fire omen_howl`; watcher: `/zeroevento fire watcher` (rata + aullido de respuesta ~15-27 s despues).
 29. Niebla/mano: si no se ven, ejecutar `/zerosombra debug` tras `/zerowitch scent 900` y pasar la linea.
 30. Sonido de presencia en oleadas (no constante) y sonidos de ataque/golpe/carrera de mabestias.
+31. Satella v15 (proyectada desde la hoja de referencia): ¿rostro, cabello, capucha, broches y ribetes se ven como la hoja? ¿Altura y proporcion? Recordar `/zerosombra 100`.

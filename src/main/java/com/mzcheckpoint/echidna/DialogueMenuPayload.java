@@ -13,7 +13,12 @@ import net.minecraft.resources.Identifier;
  * {@code (ax, ay, az)} is where the labels hang (her head); the client picks the side facing the player. The client answers with the command
  * {@code /zerotea pick <id>} (the same one the chat buttons run), so the server logic is unchanged.
  */
-public record DialogueMenuPayload(String prompt, List<Entry> options, double ax, double ay, double az) implements CustomPacketPayload {
+public record DialogueMenuPayload(String prompt, List<Entry> options, double ax, double ay, double az, String command) implements CustomPacketPayload {
+    /** Echidna's menu: the answer command is {@code /zerotea pick <id>}. */
+    public DialogueMenuPayload(String prompt, List<Entry> options, double ax, double ay, double az) {
+        this(prompt, options, ax, ay, az, "zerotea pick");
+    }
+
     /** {@code seen}: the player already talked about this topic (shown dimmed). */
     public record Entry(String id, String label, boolean seen) {}
 
@@ -25,13 +30,14 @@ public record DialogueMenuPayload(String prompt, List<Entry> options, double ax,
             buf.writeVarInt(p.options().size());
             for (Entry e : p.options()) { buf.writeUtf(e.id(), 32); buf.writeUtf(e.label(), 120); buf.writeBoolean(e.seen()); }
             buf.writeDouble(p.ax()); buf.writeDouble(p.ay()); buf.writeDouble(p.az());
+            buf.writeUtf(p.command(), 64);
         },
         buf -> {
             String prompt = buf.readUtf(200);
             int n = Math.min(16, buf.readVarInt());
             List<Entry> l = new ArrayList<>();
             for (int i = 0; i < n; i++) l.add(new Entry(buf.readUtf(32), buf.readUtf(120), buf.readBoolean()));
-            return new DialogueMenuPayload(prompt, l, buf.readDouble(), buf.readDouble(), buf.readDouble());
+            return new DialogueMenuPayload(prompt, l, buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readUtf(64));
         });
 
     public static DialogueMenuPayload close() { return new DialogueMenuPayload("", List.of(), 0, 0, 0); }

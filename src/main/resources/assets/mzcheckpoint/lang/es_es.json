@@ -1,4 +1,6 @@
 {
+  "item.mzcheckpoint.encyclopedia": "Enciclopedia de ZeroCheckpoint",
+  "itemGroup.mzcheckpoint": "Zero Checkpoint",
   "item.mzcheckpoint.whale_wedge": "Cuña de Resonancia de Flugel",
   "entity.mzcheckpoint.shadow_figure": "Satella",
   "generator.mzcheckpoint.rezero_proto": "RezeroMap (prototipo)",
@@ -89,7 +91,7 @@
   "block.mzcheckpoint.flugel_resonance_plate": "Placa de resonancia de Flugel",
   "biome.mzcheckpoint.bruma_de_la_corona": "Bruma de la Corona",
   "generator.mzcheckpoint.rezero_map": "RezeroMap (regiones)",
-  "generator.mzcheckpoint.priestella_proto": "Priestella (prototipo)",
+  "generator.mzcheckpoint.priestella_proto": "Priestella",
   "biome.mzcheckpoint.priestella": "Priestella",
   "block.mzcheckpoint.whale_flesh": "Carne de Ballena",
   "block.mzcheckpoint.whale_flesh_lit": "Carne de Ballena luminosa",

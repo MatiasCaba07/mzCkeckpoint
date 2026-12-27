@@ -4,6 +4,31 @@
 - Mobs con poder (aldeanos, brujas, illagers y Culto): magia (5 %), protecciones (15 %), manos invisibles (campeón y algunos líderes) y Corazón de León (1 %).
 - Finger Grant (Manos invisibles presta golpe y agarre).
 - Sigue sin portar: Fénix y Domain (chocan con Return by Death), envejecimiento, miasma y maná del ambiente, pantallas de gestión y del libro, alcance con la rueda, espíritus de mobs, y los modelos y animaciones de hechizos.
+## Valdoria y el Gran Bosque (27-dic-2026): SIN COMPILAR NI PROBAR
+- Nuevo paquete `valdoria/`, comando `/rezero valdoria` y punto de aparición en los árboles gigantes para mundos nuevos. Detalle en `VALDORIA.md`.
+- Modificados `NaturalWorldgen` (aldeas fuera de Valdoria), `RezeroCommand` y `fabric.mod.json`.
+
+## Cueva de Petelgeuse pegada a Mathers (27-dic-2026): SIN COMPILAR NI PROBAR
+- La búsqueda va en anillos desde Mathers y toma el primer sitio válido (antes: al azar entre 200 y 600 bloques). Separación mínima: 96 bloques.
+- Solo afecta a cuevas que todavía no se eligieron.
+
+## Cueva de Petelgeuse también en el mundo normal (27-dic-2026): SIN COMPILAR NI PROBAR
+- Antes solo se generaba en mundos de regiones. Ahora también en cualquier mundo normal, a partir de 200 bloques del centro, y solo en chunks nunca generados.
+- El prototipo del templo sigue sin cueva. Las cuevas ya guardadas no se mueven.
+
+## Cueva de Petelgeuse: ampliación arquitectónica (26-dic-2026): SIN COMPILAR NI PROBAR
+- Nuevo `cave/CaveExpansion`: prisión, santuario, biblioteca, lago, galería de puentes, cámara secreta, cuartos de apoyo y túneles.
+- Modificados `CaveModel`, `CaveFeature`, `CaveSite`, `CaveService`. `/rezero cueva` lista los sectores nuevos.
+- Solo para cuevas nuevas (`version=2`); las guardadas quedan igual. La arena y los cultistas no cambian.
+- Respaldo: `backup/pre-ampliacion-cueva-1e78e1c`. Detalle en `CUEVA_PETELGEUSE.md`.
+
+## Arco 1, Etapa 2, bloque 1 (26-dic-2026): SIN COMPILAR NI PROBAR
+- Motor de diálogos común (`dialogue/`): la ceremonia del té usa `ScriptRunner`; `Conversation` para los vecinos (todavía sin NPC); el menú lleva su comando de respuesta.
+- Return by Death con 2 o más jugadores: no revierte el mundo ni el inventario (`docs/arco1/RETURN_BY_DEATH_MODOS.md`). Mixin nuevo `SharedDeathDropsMixin`.
+- `CheckpointLock` para bloquear checkpoints en el ataque y el jefe (todavía sin uso).
+
+## Arco 1: documentos de diseño, Etapa 1 (26-dic-2026)
+- Solo documentación: `AUDITORIA_ARCO_1.md` y `docs/arco1/`. No se modificó código ni recursos; nada compilado ni probado.
 
 ## Port de hahueuh, bloque 9: espíritus (27-dic-2026) — SIN COMPILAR
 Adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor. La geometría y texturas de Puck y Beatrice son de hahueuh; el resto del código es propio.
@@ -51,6 +76,7 @@ Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el c
 - Nuevo: `weapon/flail/`, `client/weapon/{FlailClient,Boxes}`, `tools/generar_morningstar.py`, prueba `FlailSim`.
 - Sonidos, cadena y bola originales. Los dos íconos del objeto son de hahueuh.
 - Sin probar en el juego.
+
 
 ## Port de hahueuh, bloque 2: Guiltywhip (26-dic-2026)
 Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
@@ -1087,3 +1113,33 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - **Niebla de Lifaus con Sodium:** Sodium dibuja el terreno con su propia copia de la niebla. `LifausFogPlugin` ahora la reemplaza al entrar a `SodiumWorldRenderer.setupTerrain` (Sodium 0.8.15; sin dependencia de compilación). Probado fuera del juego contra su `FogParameters`; falta verlo en el juego.
 - **Configuración:** `config/mzcheckpoint-mundo.properties` (se crea solo): protección y margen, mods sin bloqueo, distancias de ubicación y biomas extra o quitados por construcción. Las regiones son únicas, así que no hay "frecuencia". La intensidad de la niebla no es configurable (es parte del combate).
 - (2026-12-26, 13.a version, en main) Satella: eliminados por completo los tentaculos y manos de sombra (pedido del usuario); la mascara pasa a ser una pieza propia (`mask`, caja de 11x13x1 delante de la cabeza) porque en el juego la cara frontal de la cabeza se veia como un rectangulo oscuro uniforme (los rombos, que son piezas propias, si se veian bien); particulas de sombra mas pequeñas y menos frecuentes (parecian pixeles rotos). Sin validar en juego.
+
+## Pestaña de modo creativo
+- `CreativeTab.java`: pestaña "Zero Checkpoint" con todos los ítems y bloques del mod. Sin compilar ni probar.
+
+## Priestella en RezeroMap
+- Se genera en el preset `rezero_map`, con el centro a 13000-18000 bloques de 0,0 (`PriestellaSite`, guardado en `mzcheckpoint/priestella.properties`). `/rezero priestella` muestra dónde.
+- Allí conserva el bioma natural (sin agua turquesa propia). Sin compilar ni probar.
+
+## Satella v14 — modelo nuevo segun la hoja de referencia (M2)
+- `tools/generar_satella.py` reescrito: bruja con capucha (ribetes violeta), cabello plateado-lavanda con flequillo y dos mechones largos, ojos violeta, broches dorados en el cuello, tunica larga acampanada, mangas de campana con manos palidas, capa trasera. ~2,2 bloques (hitbox 0,9×2,4). Sin mascara, rombos, tentaculos ni manos de sombra. ADAPTACION de diseño (no canon oficial).
+- **Causa probable de que no se viera la textura base:** `satella_glow.png` era opaca en todo el modelo y la capa `eyes` la dibujaba encima. Ahora el brillo usa alfa (solo ribetes/ojos). No verificado en el juego.
+- `SatellaModel.setupAnim`: balanceo de cabello/capa/mangas. Latido y particulas se mantienen. Compilacion: pendiente de CI.
+- (26-dic-2026) Diseno (solo documentacion, sin codigo): `DANO_LOCALIZADO_ETAPA1.md`, sistema de dano localizado por partes del cuerpo v2 (extremidades permanentes, desangrado, Return by Death sin deshacer lesiones permanentes, dos capas de estado, compatibilidad con Punchy Moves como caja negra y arbitro de camara). El JAR de Punchy Moves no se inspecciono (licencia ARR); el proyecto no lo integra hoy. Sin compilar ni probar.
+
+## Satella v15 — textura y modelo proyectados desde la hoja de referencia (M2)
+- Pedido del usuario: debe ser exactamente como la hoja. `tools/generar_satella.py` ahora **muestrea** cada cara de cada caja desde las vistas de la hoja (`tools/satella_referencia.png`: frente, espalda, perfil, primer plano del rostro), asi la textura reproduce el diseño (capucha, cabello lavanda con flequillo, ojos violeta, broches dorados, ribetes violeta, manos palidas). El panel "Textura" de la hoja es una ilustracion, no un UV utilizable; por eso se proyecta desde las vistas.
+- Geometria: cabeza/capucha, dos mechones largos, hombrera ancha, torso, falda en dos tramos acampanados, mangas largas; 35 unidades de alto (~2,2 bloques). Atlas 512×512 (K=4). Brillo (glow) con alfa solo en ribetes/ojos violeta.
+- Limites: las cajas no reproducen la silueta trapezoidal ni la capucha ahusada de la hoja exactamente. Sin validar en el juego; compilacion pendiente de CI.
+
+## Satella v16 — silueta por tramos (M2)
+- Pedido: identica a la hoja, sin la restriccion de cajas unicas. La capucha, la falda y las mangas se parten en tramos (cajas apiladas) cuyo ancho/profundidad sigue la silueta medida en frente y perfil de la hoja (capucha ahusada, falda que se abre, mangas en escalera con la mano palida). El rostro y la capucha se muestrean del primer plano; el resto, de frente/espalda/perfil. 24 piezas, atlas 512×512. Sin validar en el juego; compilacion pendiente de CI.
+
+## RezeroMap como mundo por defecto
+- `data/minecraft/worldgen/world_preset/normal.json` reemplaza el preset "Predeterminado" con las regiones de RezeroMap (incluida Priestella). Solo afecta a mundos nuevos. Sin compilar ni probar.
+
+## Cueva del Culto (Petelgeuse)
+- Nueva cueva en mundos de regiones. Ver `CUEVA_PETELGEUSE.md`. Sin compilar ni probar.
+
+## Puertas del Santuario (2026-12-27)
+`TombDoor`: el modo creativo ya no abre ni salta la puerta de la tumba (solo "granted" o espectador). `SanctuaryDoor`: ya no ignora a jugadores creativos y se cierra mientras el lugar iluminado está activado y haya un portador del colgante dentro. Causa probable: pruebas en creativo (no confirmado). Compila en CI; no probado en el juego.

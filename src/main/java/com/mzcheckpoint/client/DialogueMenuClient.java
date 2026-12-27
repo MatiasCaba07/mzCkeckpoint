@@ -89,10 +89,10 @@ public final class DialogueMenuClient implements ClientModInitializer {
         boolean clicked = false;
         while (mc.options.keyUse.consumeClick()) clicked = true;      // eaten while the menu is open
         if (clicked && sel >= 0 && openTicks > 6) {
-            String id = menu.options().get(sel).id();
+            String id = menu.options().get(sel).id(), command = menu.command();
             sound(mc, "ui.dialogue_pick", VOL_PICK);
             clear();
-            try { mc.player.connection.sendCommand("zerotea pick " + id); }
+            try { mc.player.connection.sendCommand(command + " " + id); }
             catch (Throwable t) { System.err.println("[ZeroCheckpoint] menu de dialogo: " + t); }
         }
     }

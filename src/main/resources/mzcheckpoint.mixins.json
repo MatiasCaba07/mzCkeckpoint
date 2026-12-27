@@ -6,7 +6,8 @@
                    "WorldMixin",
                    "AttackTickerMixin",
                    "StructureKeepOutMixin",
-                   "MultiNoiseParametersAccessor"
+                   "MultiNoiseParametersAccessor",
+                   "SharedDeathDropsMixin"
                ],
     "client":  [
                    "GameRendererMemoryMixin",
