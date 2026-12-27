@@ -45,6 +45,7 @@ public final class EncyclopediaCatalog {
         for (String[] e : new String[][] {
             {"return_by_death", "Retorno por Muerte"}, {"scent", "Olor de la Bruja"}, {"witch_factors", "Factores de Bruja"}, {"sloth", "Autoridad de la Pereza"},
             {"powers", "Habilidades y ranuras"}, {"wolgarm_curse", "Maldición del Wolgarm"} }) l.add(new Entry("magic/" + e[0], Category.MAGIC, e[1]));
+        for (String[] e : EncyclopediaGuides.ENTRIES) l.add(new Entry("magic/" + e[0], Category.MAGIC, e[1]));
         for (String[] e : new String[][] { {"memories", "Registro de Memorias"}, {"cult", "Culto de la Bruja"}, {"witch_envy", "La Bruja de la Envidia"} }) l.add(new Entry("history/" + e[0], Category.HISTORY, e[1]));
         ALL = List.copyOf(l);
     }

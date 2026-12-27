@@ -27,7 +27,7 @@ public final class EncyclopediaSheets {
     /** {@code size}: footprint "WxD" in blocks for the plan drawing (null = no known footprint). */
     private static void putPlace(String id, String size, String a, String b, String c, String d, String e) { S.put("place/" + id, new Sheet(size, 0, PLACE_TABS, new String[] {a, b, c, d, e})); }
     /** {@code emblem}: "rrggbb:n" = colour and number of points of the entry's own animated emblem. */
-    private static void putMagic(String id, String emblem, String a, String b, String c, String d, String e) { S.put("magic/" + id, new Sheet(emblem, 0, MAGIC_TABS, new String[] {a, b, c, d, e})); }
+    static void putMagic(String id, String emblem, String a, String b, String c, String d, String e) { S.put("magic/" + id, new Sheet(emblem, 0, MAGIC_TABS, new String[] {a, b, c, d, e})); }
     private static void putHistory(String id, String emblem, String a, String b, String c, String d) { S.put("history/" + id, new Sheet(emblem, 0, HISTORY_TABS, new String[] {a, b, c, d})); }
     private static void putRecipe(String id, String result, String a, String b, String c) { S.put("recipe/" + id, new Sheet(result, 0, RECIPE_TABS, new String[] {a, b, c})); }
 
@@ -243,12 +243,6 @@ public final class EncyclopediaSheets {
             "Se obtiene absorbiendo el Factor de Bruja de la Pereza, o con el comando de administrador.",
             "Alcance máximo de 16 bloques (8 para Sekhmet) y mínimo de 3. Al obtenerla se asigna una variante: Providencia (1 mano, 55 %), Manos Invisibles (40 %) o Sekhmet (2 manos, 5 %). Una compatibilidad de 0 a 100, al azar, indica cuánto te acepta: si es menor a 100 sufres Hambre; menor a 50, náuseas; menor a 25, ceguera; y daño cada 5, 3 o 1 segundos si es menor a 90, 75 o 50.",
             "La compatibilidad sube 1 cada 30 segundos que viajas sin caminar, como pasajero.");
-        putMagic("powers", "4AD2E0:3",
-            "Sistema de habilidades: cada habilidad que obtienes se coloca en una de tus 3 ranuras.",
-            "Cada habilidad tiene su tiempo de espera. Si la acción no se pudo realizar (sin objetivo, sin recurso), no empieza la espera. Los recursos tienen un máximo y un valor actual.",
-            "Hoy la única fuente de habilidades es la autoridad de la Pereza.",
-            "Return by Death hace retroceder los tiempos de espera y los recursos actuales, pero no qué habilidades tienes, ni tus ranuras ni los máximos.",
-            "3 ranuras por jugador. Se guardan con el mundo.");
         putMagic("wolgarm_curse", "D04A4A:5",
             "La maldición del Wolgarm: su mordisco maldice por contacto, y más tarde el Wolgarm se alimenta de tu maná a través de ella.",
             "La maldición se activa 10 minutos de juego después del mordisco (en el canon pasa medio día: es una adaptación). Cuando está activa, cada 10 segundos recibes Debilidad y Hambre.",
@@ -271,6 +265,7 @@ public final class EncyclopediaSheets {
             "La silueta de sombra existe solo para el jugador que carga el olor: cruza tu campo de visión, te observa desde lejos o aparece fuera de tu vista y desaparece cuando la miras. Nunca ataca.",
             "Su influencia se nota en el olor y la silueta; no hay otros registros sobre ella en el mod.",
             "En el Jardín de Echidna su influencia no existe: el reino está protegido.");
+        EncyclopediaGuides.register();       // al final: actualiza los textos de Pereza y factores
     }
 
     public static Sheet of(String entryId) { return S.get(entryId); }

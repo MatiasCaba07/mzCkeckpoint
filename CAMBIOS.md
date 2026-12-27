@@ -1143,3 +1143,8 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 
 ## Puertas del Santuario (2026-12-27)
 `TombDoor`: el modo creativo ya no abre ni salta la puerta de la tumba (solo "granted" o espectador). `SanctuaryDoor`: ya no ignora a jugadores creativos y se cierra mientras el lugar iluminado está activado y haya un portador del colgante dentro. Causa probable: pruebas en creativo (no confirmado). Compila en CI; no probado en el juego.
+
+## Manual de poderes en la Enciclopedia y ropa de Subaru (sin compilar ni probar en el juego)
+- Categoría Magia: capítulos sobre ranuras y comandos, las tres formas de la Codicia, Pereza, factores, maná y puerta, Od, hechizos, espíritus, protecciones divinas y atributos. Se pueden leer desde el principio (`EncyclopediaGuides`).
+- Se actualizaron las fichas antiguas de «factores» y «habilidades».
+- Ropa de Subaru: la textura de 64x64 era para un modelo propio del mod original y se veía estirada. Se recompuso al formato de armadura 64x32 (`tools/convertir_ropa_subaru.py`). La capucha no se dibuja (la armadura de pecho no cubre la cabeza).
