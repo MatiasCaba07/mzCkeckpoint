@@ -101,10 +101,14 @@ public class Sins implements ModInitializer {
         SAGES_BOX = Registry.register(BuiltInRegistries.ITEM, bk, new SagesBoxItem(new Item.Properties().setId(bk).stacksTo(1).rarity(Rarity.UNCOMMON)));
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(e -> e.accept(SAGES_BOX));
 
-        // the Cult's six-armed champion carries Sloth's factor while nobody bears it
+        // the Cult's six-armed champion carries Sloth's factor while nobody bears it, and Greed's once somebody does
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-            if (entity instanceof Cultist.Champion && entity.level() instanceof ServerLevel level && holder(level.getServer(), "sloth") == null)
-                release(level, entity.position().add(0, 1, 0), "sloth");
+            if (!(entity instanceof Cultist.Champion) || !(entity.level() instanceof ServerLevel level)) return;
+            for (String sin : SINS.keySet())
+                if (holder(level.getServer(), sin) == null) {
+                    release(level, entity.position().add(0, 1, 0), sin);
+                    break;
+                }
         });
         registerCommand();
     }

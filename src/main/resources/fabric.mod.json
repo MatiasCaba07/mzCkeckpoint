@@ -19,6 +19,16 @@
       "com.mzcheckpoint.arsenal.DragonSword",
       "com.mzcheckpoint.sloth.SlothService",
       "com.mzcheckpoint.sin.Sins",
+      "com.mzcheckpoint.greed.LionsHeart",
+      "com.mzcheckpoint.greed.CorLeonis",
+      "com.mzcheckpoint.greed.Echidna",
+      "com.mzcheckpoint.greed.GreedService",
+      "com.mzcheckpoint.magic.MagicService",
+      "com.mzcheckpoint.magic.SpellEffects",
+      "com.mzcheckpoint.protection.ProtectionActives",
+      "com.mzcheckpoint.protection.Protections",
+      "com.mzcheckpoint.protection.ProtectionPassives",
+      "com.mzcheckpoint.spirit.SpiritService",
       "com.mzcheckpoint.cinematic.RbdService",
       "com.mzcheckpoint.map.RezeroMap",
       "com.mzcheckpoint.map.TombDoor",
@@ -70,6 +80,7 @@
       "com.mzcheckpoint.client.weapon.WhipClient",
       "com.mzcheckpoint.client.weapon.FlailClient",
       "com.mzcheckpoint.client.sloth.SlothClient",
+      "com.mzcheckpoint.client.spirit.SpiritClient",
       "com.mzcheckpoint.client.MemoryFrameRecorder",
       "com.mzcheckpoint.client.cinematic.CinematicClient",
       "com.mzcheckpoint.client.sanctuary.SanctuaryClient",
@@ -104,6 +115,9 @@
   },
   "mixins": [
     "mzcheckpoint.mixins.json",
-    {"config": "mzcheckpoint.lifaus.mixins.json", "environment": "client"}
+    {
+      "config": "mzcheckpoint.lifaus.mixins.json",
+      "environment": "client"
+    }
   ]
 }

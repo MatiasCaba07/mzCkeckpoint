@@ -152,6 +152,8 @@ public class SlothService implements ModInitializer {
 
     public static void setDestruction(MinecraftServer server, boolean value) { server.overworld().setAttached(DESTRUCTION, value); }
 
+    public static boolean destruction(MinecraftServer server) { return Boolean.TRUE.equals(server.overworld().getAttached(DESTRUCTION)); }
+
     private static boolean toggle(ServerPlayer p) {
         if (SESSIONS.containsKey(p.getUUID())) {
             stop(p, true);

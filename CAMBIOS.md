@@ -24,6 +24,44 @@
 ## Arco 1: documentos de diseño, Etapa 1 (26-dic-2026)
 - Solo documentación: `AUDITORIA_ARCO_1.md` y `docs/arco1/`. No se modificó código ni recursos; nada compilado ni probado.
 
+## Port de hahueuh, bloque 9: espíritus (27-dic-2026) — SIN COMPILAR
+Adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor. La geometría y texturas de Puck y Beatrice son de hahueuh; el resto del código es propio.
+- Comunión (54/25/10/1 %), hasta 6 contratos, invocar, contrato temporal y artes; seis atributos; los espíritus suben de rango a los 15, 40 y 80 golpes.
+- Se despiertan con Atraer espíritus o `/zeroespiritu despertar`. Puck y Beatrice: uno por mundo, solo con `/zeroespiritu contrato <nombre>`; Beatrice enseña Cruce de puertas, E.M.M. y E.M.T.
+- Simplificado: los espíritus menores son solo partículas; sin nombres propios, niveles finos, gestión por pantallas, anclas, conversación ni espíritus de mobs.
+
+## Port de hahueuh, bloque 8: protecciones divinas (27-dic-2026) — SIN COMPILAR
+Las 54 protecciones de hahueuh 2.6.3 (NoiiLive) sin Fénix, adaptadas con código propio.
+- Créditos del port: hahueuh es de NoiiLive; Re:Zero es de Tappei Nagatsuki.
+- Sorteo al entrar por primera vez (25 %), rarezas 15/5/3/1, únicas por mundo. `/zerobendicion otorgar|quitar|azar`.
+- El Santo de la Espada entrega a Reid; Hechicería enseña los 16 hechizos; afinidad Yin abarata la magia.
+- Simplificadas: el mod no tiene los atributos entrenables del original, así que esos bonos son daño y dureza vanilla; Entrenamiento e Instrucción dan experiencia; Niebla quita ceguera y oscuridad; Razonamiento de la sal muestra el valor de la comida; Interrogar lee las protecciones; Arena solo ayuda en nieve polvo. Sin protecciones para mobs. Las afinidades de fuego, agua, tierra, viento y yang y Atraer espíritus dependen de los espíritus.
+
+## Port de hahueuh, bloque 7: magia (27-dic-2026) — SIN COMPILAR
+Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
+- Maná (se regenera; más rápido agachado y quieto), Od (agachado, cubre el maná que falta), desgaste de la puerta, tiempo de conjuro e interrupción por daño.
+- 16 hechizos Yin. 1 de cada 4 jugadores nace con Shamak, Minya y Murak; los demás niveles se aprenden a los 15, 40 y 80 conjuros. `/zeromagia aprender <hechizo|todos>`, `/zeromagia sanar`.
+- Cruce de puertas usa una dimensión nueva y vacía (`mzcheckpoint:pocket`) con una sala por jugador.
+- Los agujeros negros y cráteres solo rompen bloques con `/zerosin destruccion true`, nunca en zonas protegidas.
+- Simplificado respecto al original: efectos con partículas y efectos vanilla (sin entidades ni sonidos propios), Al Shamak retiene 15 s en vez de guardar a la criatura, sin magia de mobs, sin miasma ni maná del ambiente.
+
+## Port de hahueuh, bloque 6: Codicia (26-dic-2026, rama `feature/hahueuh-completo`)
+Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
+- Tres formas (30/65/5): Corazón de León (Corazón, Pequeño Rey, Fase material, Congelar objetos), Cor Leonis (marcar aliado, Cambio de base, Segundo cambio) y Echidna (Memorias del Mundo, Sobrecarga mental, Visiones). `/zerocodicia <forma>` o `/zerosin otorgar greed`. El libro no crea otra Echidna ni toca el Jardín.
+- El campeón del Culto suelta el factor de Pereza si nadie lo tiene; si ya lo tiene alguien, el de Codicia (decisión propia).
+- Return by Death restaura corazones implantados y aliados y apaga lo que esté activo.
+- Simplificado: sin aumento de compatibilidad ni uso por mobs; Congelar objetos usa el objeto real en vuelo; las visiones se muestran con partículas (solo para quien lee); sin pantalla de vinculación del libro ni copias.
+- Prueba `GreedRulesSim`. Sin probar en el juego.
+
+## Port de hahueuh, bloque 5: Pereza (26-dic-2026)
+- Manos invisibles en sus tres variantes (55/40/5), golpe y agarre rápidos, Factor de Bruja (un pecado por jugador) y Caja del Sabio. `/zerosin`.
+- Sekhmet solo rompe plantas salvo `/zerosin destruccion true`; nunca toca zonas protegidas ni bloques con datos.
+- Sin portar: cambio de alcance con la rueda, Finger Grant, uso de las manos por Petelgeuse o el Culto. Prueba `SlothRulesSim`. Sin probar en el juego.
+
+## Port de hahueuh, bloque 4: armas y equipamiento (26-dic-2026)
+- Espada del dragón Reid (requiere la protección del Santo de la Espada), kukri, hojas blanca y negra, garrote con pinchos, chándal, glintstone y sus menas (solo chunks nuevos), sal y doble empuñadura.
+- Sin probar en el juego.
+
 ## Port de hahueuh, bloque 3: Morningstar (26-dic-2026)
 Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
 - 20 de daño, velocidad 1.0, durabilidad 500, se repara con lingotes de hierro, admite los encantamientos de maza.
