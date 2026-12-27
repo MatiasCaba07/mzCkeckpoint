@@ -1152,3 +1152,10 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Categoría Magia: capítulos sobre ranuras y comandos, las tres formas de la Codicia, Pereza, factores, maná y puerta, Od, hechizos, espíritus, protecciones divinas y atributos. Se pueden leer desde el principio (`EncyclopediaGuides`).
 - Se actualizaron las fichas antiguas de «factores» y «habilidades».
 - Ropa de Subaru: la textura de 64x64 era para un modelo propio del mod original y se veía estirada. Se recompuso al formato de armadura 64x32 (`tools/convertir_ropa_subaru.py`). La capucha no se dibuja (la armadura de pecho no cubre la cabeza).
+
+## Escaleras tapadas en Valdoria (sin compilar ni probar en el juego)
+- Posada: las paredes de las habitaciones tapaban la escalera de mano; no se llegaba a los dos pisos altos.
+- Posada: la cocina ya no encajona el acceso a la escalera en la planta baja.
+- Torre de guardia: la escalera se apoyaba en ventanas de panel en 3 tramos; se corrió un bloque.
+- Casas: la chimenea quedaba pegada a la escalera; se separó un bloque.
+- Priestella: sin cambios; una simulación de casas, refugios, Torres del Tiempo y Ayuntamiento no encontró el bloqueo (2 casas de 6.181 sin subida).
