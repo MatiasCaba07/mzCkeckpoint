@@ -85,6 +85,7 @@
       "com.mzcheckpoint.client.encyclopedia.EncyclopediaClient",
       "com.mzcheckpoint.client.power.PowerClient",
       "com.mzcheckpoint.client.menu.MenuClient",
+      "com.mzcheckpoint.client.magic.FxClient",
       "com.mzcheckpoint.client.weapon.WhipClient",
       "com.mzcheckpoint.client.weapon.FlailClient",
       "com.mzcheckpoint.client.sloth.SlothClient",

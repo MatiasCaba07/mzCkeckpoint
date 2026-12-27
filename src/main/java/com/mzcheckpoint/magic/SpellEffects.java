@@ -185,6 +185,7 @@ public class SpellEffects implements ModInitializer {
 
     private static void free(Held h) {
         LivingEntity t = h.target;
+        if (!h.banished && t.level() instanceof ServerLevel l) Fx.send(l, Fx.SEAL, t.position(), t.getId(), 0, 0);
         if (t instanceof Mob m) m.setNoAi(h.noAi);
         t.setInvisible(h.invisible);
         t.setSilent(h.silent);
@@ -312,6 +313,7 @@ public class SpellEffects implements ModInitializer {
     private static boolean blackHole(ServerPlayer p, Spell spell, double range, double pull, double horizon, float damage) {
         ServerLevel level = (ServerLevel) p.level();
         Vec3 at = lookPoint(p, range).add(0, 1, 0);
+        Fx.send(level, Fx.HOLE, at, -1, horizon, 120);
         add(p, spell, age -> {
             particles(level, ParticleTypes.SQUID_INK, at, 40, horizon / 3);
             particles(level, ParticleTypes.PORTAL, at, 30, pull / 4);
@@ -342,6 +344,7 @@ public class SpellEffects implements ModInitializer {
         LivingEntity t = target(p, 24);
         if (t == null) return false;
         ServerLevel level = (ServerLevel) p.level();
+        Fx.send(level, Fx.SPIKES, p.getEyePosition(), t.getId(), 1.2, 13);
         add(p, spell, age -> {
             if (!t.isAlive()) return false;
             particles(level, ParticleTypes.END_ROD, p.getEyePosition().lerp(t.getEyePosition(), Math.min(1, age / 13.0)), 6, 0.15);
@@ -368,6 +371,7 @@ public class SpellEffects implements ModInitializer {
             int n = age / 4;
             particles(level, ParticleTypes.END_ROD, t.position().add(0, 1, 0), 10, 0.8);
             if (n < 15) {
+                Fx.send(level, Fx.SPIKES, p.getEyePosition(), t.getId(), 0.9, 4);
                 hurt(p, level, t, 4);
                 return true;
             }
@@ -384,6 +388,7 @@ public class SpellEffects implements ModInitializer {
         if (t == null) return false;
         ServerLevel level = (ServerLevel) p.level();
         Vec3 at = t.position();
+        Fx.send(level, Fx.RING, at.add(0, t.getBbHeight() / 2, 0), -1, 2.2 + t.getBbWidth(), 60);
         add(p, spell, age -> {
             if (!t.isAlive()) return false;
             for (int i = 0; i < 16; i++) {
@@ -473,6 +478,7 @@ public class SpellEffects implements ModInitializer {
         LivingEntity t = target(p, 24);
         if (t == null || HELD.containsKey(t.getUUID())) return false;
         HELD.put(t.getUUID(), new Held(t, false, 1200));
+        Fx.send((ServerLevel) p.level(), Fx.SEAL, t.position(), t.getId(), Math.max(0.8, t.getBbWidth()), 1200);
         if (t instanceof Mob m) { m.setTarget(null); m.setNoAi(true); }
         return true;
     }
@@ -518,6 +524,7 @@ public class SpellEffects implements ModInitializer {
         add(p, spell, age -> {
             if (!p.isAlive()) return false;
             if (age % 5 == 0) particles((ServerLevel) p.level(), particle, p.position().add(0, 1, 0), 12, spread);
+            if (age % 20 == 0) Fx.send((ServerLevel) p.level(), Fx.WARD, p.position(), p.getId(), 0.9, 22);
             return age % 20 != 0 || age == 0 || MagicService.pay(p, 50);
         });
         return true;

@@ -1169,3 +1169,10 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 
 ## Sonidos originales de hahueuh (repositorio privado)
 - Los 14 efectos sintetizados se reemplazaron por los archivos originales del mod. Varios son audio de Re:Zero hecho por terceros: no publicar el repositorio ni el JAR con ellos. Se quitó `tools/generar_sonidos_port.py`.
+
+## Menús, Libro de la Sabiduría y efectos (sin compilar ni probar en el juego)
+- **Libro de la Vida** (tecla K): habilidades y ranuras, atributos, magia y protecciones. H oculta la lista de habilidades.
+- **Paneles:** aliados de Cor Leonis (quitar, modos y ataques entre aliados), espíritus (invocar o romper pactos), teletransporte por coordenadas (no sale ni entra en zonas protegidas; máximo 1000 bloques y el maná que alcance).
+- **Libro de la Sabiduría:** copias ligadas (peligro, vida, información), hechizos guardados de un solo uso y encantado eficiente.
+- **Efectos:** estacas de Minya y El Minya, anillo de Ul Minya, agujeros negros, E.M.M./E.M.T. y sello de Ol Shamak, con las texturas originales.
+- No se portaron: Subaru NPC, razas, edad, miasma, Domain, Phoenix ni el Return by Death de hahueuh.

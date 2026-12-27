@@ -67,6 +67,7 @@ public class MagicService implements ModInitializer {
             p.setAttached(STRAIN, (Integer) snap);
             SpellEffects.reset(p);
         });
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(Fx.TYPE, Fx.CODEC);
         ServerTickEvents.END_SERVER_TICK.register(MagicService::tick);
         com.mzcheckpoint.menu.Menus.register("teleport", (p, tab) -> new com.mzcheckpoint.menu.MenuPackets.Page("teleport",
                 Component.literal("Teletransporte"), java.util.List.of(), 0, java.util.List.of(
