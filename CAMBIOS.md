@@ -1072,3 +1072,6 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 
 ## Satella v16 — silueta por tramos (M2)
 - Pedido: identica a la hoja, sin la restriccion de cajas unicas. La capucha, la falda y las mangas se parten en tramos (cajas apiladas) cuyo ancho/profundidad sigue la silueta medida en frente y perfil de la hoja (capucha ahusada, falda que se abre, mangas en escalera con la mano palida). El rostro y la capucha se muestrean del primer plano; el resto, de frente/espalda/perfil. 24 piezas, atlas 512×512. Sin validar en el juego; compilacion pendiente de CI.
+
+## RezeroMap como mundo por defecto
+- `data/minecraft/worldgen/world_preset/normal.json` reemplaza el preset "Predeterminado" con las regiones de RezeroMap (incluida Priestella). Solo afecta a mundos nuevos. Sin compilar ni probar.
