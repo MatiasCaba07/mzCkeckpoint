@@ -1,3 +1,11 @@
+## Arco 1, Etapa 2, bloque 1 (26-dic-2026): SIN COMPILAR NI PROBAR
+- Motor de diálogos común (`dialogue/`): la ceremonia del té usa `ScriptRunner`; `Conversation` para los vecinos (todavía sin NPC); el menú lleva su comando de respuesta.
+- Return by Death con 2 o más jugadores: no revierte el mundo ni el inventario (`docs/arco1/RETURN_BY_DEATH_MODOS.md`). Mixin nuevo `SharedDeathDropsMixin`.
+- `CheckpointLock` para bloquear checkpoints en el ataque y el jefe (todavía sin uso).
+
+## Arco 1: documentos de diseño, Etapa 1 (26-dic-2026)
+- Solo documentación: `AUDITORIA_ARCO_1.md` y `docs/arco1/`. No se modificó código ni recursos; nada compilado ni probado.
+
 ## Port de hahueuh, bloque 3: Morningstar (26-dic-2026)
 Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
 - 20 de daño, velocidad 1.0, durabilidad 500, se repara con lingotes de hierro, admite los encantamientos de maza.
@@ -6,6 +14,7 @@ Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el c
 - Nuevo: `weapon/flail/`, `client/weapon/{FlailClient,Boxes}`, `tools/generar_morningstar.py`, prueba `FlailSim`.
 - Sonidos, cadena y bola originales. Los dos íconos del objeto son de hahueuh.
 - Sin probar en el juego.
+
 
 ## Port de hahueuh, bloque 2: Guiltywhip (26-dic-2026)
 Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.

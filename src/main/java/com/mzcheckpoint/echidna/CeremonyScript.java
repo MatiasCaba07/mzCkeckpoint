@@ -1,9 +1,9 @@
 package com.mzcheckpoint.echidna;
 
-import java.util.ArrayDeque;
 import java.util.List;
 import java.util.function.Supplier;
 
+import com.mzcheckpoint.dialogue.ScriptRunner;
 import com.mzcheckpoint.echidna.EchidnaDialogue.Beat;
 import com.mzcheckpoint.echidna.EchidnaDialogue.Ctx;
 import com.mzcheckpoint.echidna.EchidnaDialogue.Node;
@@ -35,12 +35,10 @@ public final class CeremonyScript {
 
     private final Supplier<Ctx> ctx;
     private final Out out;
-    private final ArrayDeque<Beat> queue = new ArrayDeque<>();
+    private final ScriptRunner<Beat, Opt> runner = new ScriptRunner<>(Beat::hold, Opt::next);
     private Phase phase = Phase.IDLE;
-    private String after = "menu";
-    private int hold, waited, idle, nudges;
+    private int waited, idle, nudges;
     private boolean poured, wasSeated, reminded, wake;
-    private List<Opt> offered = List.of();
 
     public CeremonyScript(Supplier<Ctx> ctx, Out out) { this.ctx = ctx; this.out = out; }
 
@@ -49,23 +47,13 @@ public final class CeremonyScript {
     /** True once the player asked to wake up: the host starts the exit cinematic when {@code finished} arrives. */
     public boolean wakeRequested() { return wake; }
     /** The label of an option of the open menu (what the player "says"), or null when it is not on offer. */
-    public String labelOf(String next) {
-        if (phase != Phase.MENU) return null;
-        for (Opt o : offered) if (o.next().equals(next)) return o.label();
-        return null;
-    }
+    public String labelOf(String next) { Opt o = onOffer(next); return o == null ? null : o.label(); }
     /** Clip name of the player's line for that option (null when none / not on offer). */
-    public String voiceOf(String next) {
-        if (phase != Phase.MENU) return null;
-        for (Opt o : offered) if (o.next().equals(next)) return o.voice();
-        return null;
-    }
+    public String voiceOf(String next) { Opt o = onOffer(next); return o == null ? null : o.voice(); }
     /** What the player's character says when picking that option (richer than the button label), or null when it is not on offer. */
-    public String sayOf(String next) {
-        if (phase != Phase.MENU) return null;
-        for (Opt o : offered) if (o.next().equals(next)) return o.say();
-        return null;
-    }
+    public String sayOf(String next) { Opt o = onOffer(next); return o == null ? null : o.say(); }
+
+    private Opt onOffer(String next) { return phase == Phase.MENU ? runner.find(next) : null; }
 
     public void start() {
         poured = false; wasSeated = false; reminded = false; wake = false; nudges = 0; idle = 0;
@@ -73,12 +61,12 @@ public final class CeremonyScript {
     }
 
     private void play(String id) {
-        if (id.equals("menu_again")) { Ctx c = ctx.get(); offered = EchidnaDialogue.options(c); phase = Phase.MENU; idle = 0; out.menu(EchidnaDialogue.menuPrompt(c), offered); return; }
+        if (id.equals("menu_again")) { openMenu(); return; }
         Node n = EchidnaDialogue.node(id, ctx.get());
         if (n == null) { phase = Phase.DONE; out.finished(false); return; }
         out.nodeStarted(id);
-        queue.clear(); queue.addAll(n.beats());
-        after = n.after(); hold = 0; phase = Phase.PLAY;
+        runner.load(n.beats(), n.after());
+        phase = Phase.PLAY;
         if (id.equals("pour")) poured = true;
     }
 
@@ -89,16 +77,7 @@ public final class CeremonyScript {
         wasSeated = seated;
         if (stoodUp && poured && phase != Phase.PLAY) { play("dismount_note"); return; }
         switch (phase) {
-            case PLAY -> {
-                if (hold > 0) {
-                    hold--;
-                    if (queue.isEmpty() && hold <= MENU_EARLY && after.equals("menu")) hold = 0;   // the menu appears while her last words fade: no dead air
-                    else return;
-                }
-                Beat b = queue.poll();
-                if (b != null) { out.beat(b); hold = b.hold(); return; }
-                resolveAfter(seated);
-            }
+            case PLAY -> { if (runner.step(out::beat, MENU_EARLY)) resolveAfter(seated); }   // the menu appears while her last words fade: no dead air
             case WAIT_SEAT -> {
                 if (seated) play(poured ? "menu_again" : "pour");
                 else if (++waited >= REMIND_TICKS && !reminded) { reminded = true; waited = 0; play("invite"); }
@@ -112,11 +91,11 @@ public final class CeremonyScript {
     }
 
     private void resolveAfter(boolean seated) {
+        String after = runner.after();
         switch (after) {
             case "menu" -> {
                 if (poured && !seated) { play("dismount_note"); return; }
-                Ctx c = ctx.get(); offered = EchidnaDialogue.options(c); phase = Phase.MENU; idle = 0;
-                out.menu(EchidnaDialogue.menuPrompt(c), offered);
+                openMenu();
             }
             case "wait_seat" -> { phase = Phase.WAIT_SEAT; waited = 0; if (seated) play(poured ? "menu_again" : "pour"); }
             case "end_done" -> { phase = Phase.DONE; out.finished(true); }
@@ -126,14 +105,22 @@ public final class CeremonyScript {
         }
     }
 
+    private void openMenu() {
+        Ctx c = ctx.get();
+        runner.offer(EchidnaDialogue.options(c));
+        phase = Phase.MENU; idle = 0;
+        out.menu(EchidnaDialogue.menuPrompt(c), runner.offered());
+    }
+
     /** The player picked an option of the current menu. @return false if it was not on offer (or no menu is open). */
     public boolean choose(String next) { return choose(next, 0); }
 
     /** Same, and her answer waits {@code pauseTicks} (the player's own line is being said first). */
     public boolean choose(String next, int pauseTicks) {
-        if (phase != Phase.MENU) return false;
-        for (Opt o : offered) if (o.next().equals(next)) { play(next); hold = Math.max(hold, pauseTicks); return true; }
-        return false;
+        if (onOffer(next) == null) return false;
+        play(next);
+        runner.pause(pauseTicks);
+        return true;
     }
 
 }

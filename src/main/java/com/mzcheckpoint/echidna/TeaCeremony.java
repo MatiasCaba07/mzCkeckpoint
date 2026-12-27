@@ -5,6 +5,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mzcheckpoint.dialogue.DialogueNet;
 import com.mzcheckpoint.echidna.EchidnaDialogue.Beat;
 import com.mzcheckpoint.echidna.EchidnaDialogue.Ctx;
 import com.mzcheckpoint.echidna.EchidnaDialogue.Opt;
@@ -89,24 +90,11 @@ public final class TeaCeremony implements ModInitializer {
             })))));
     }
 
-    /** True when the client has the mod's floating menu (otherwise the chat buttons are used). */
-    static boolean hasMenuUi(ServerPlayer p) { try { return ServerPlayNetworking.canSend(p, DialogueMenuPayload.TYPE); } catch (Throwable t) { return false; } }
-
-    static void closeMenu(ServerPlayer p) {
-        try { if (p != null && hasMenuUi(p)) ServerPlayNetworking.send(p, DialogueMenuPayload.close()); }
-        catch (Throwable t) { System.out.println("[mzcheckpoint] menu de dialogo: " + t); }
-    }
-
-    /** A subtitle line for this player (clients without the mod simply do not get it: the chat has the same text). */
-    static void subtitle(ServerPlayer p, int who, String speaker, String text, int ticks) {
-        try { if (hasSubtitles(p)) ServerPlayNetworking.send(p, new SubtitlePayload(who, speaker, text, ticks)); }
-        catch (Throwable t) { System.out.println("[mzcheckpoint] subtitulo: " + t); }
-    }
-
-    /** True when the client shows subtitles; then the dialogue is NOT repeated in the chat (without the mod on the client the chat is the fallback). */
-    static boolean hasSubtitles(ServerPlayer p) {
-        try { return ServerPlayNetworking.canSend(p, SubtitlePayload.TYPE); } catch (Throwable t) { return false; }
-    }
+    // shared with every conversation: see DialogueNet
+    static boolean hasMenuUi(ServerPlayer p) { return DialogueNet.hasMenuUi(p); }
+    static void closeMenu(ServerPlayer p) { DialogueNet.closeMenu(p); }
+    static void subtitle(ServerPlayer p, int who, String speaker, String text, int ticks) { DialogueNet.subtitle(p, who, speaker, text, ticks); }
+    static boolean hasSubtitles(ServerPlayer p) { return DialogueNet.hasSubtitles(p); }
 
     // ------------------------------------------------------------------ entry points
     /** Called when the player arrives at the table (GardenService via EchidnaPrep.onArrive) or talks to her. */

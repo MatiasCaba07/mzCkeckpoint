@@ -36,7 +36,7 @@ public final class SubtitleClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(SubtitlePayload.TYPE, (p, ctx) -> ctx.client().execute(() -> {
-            Component who = Component.literal(p.speaker() + ": ").withStyle(p.who() == 0 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.AQUA);
+            Component who = Component.literal(p.speaker() + ": ").withStyle(p.who() == 0 ? ChatFormatting.LIGHT_PURPLE : p.who() == 1 ? ChatFormatting.AQUA : ChatFormatting.GOLD);
             line = who.copy().append(Component.literal(p.text()).withStyle(ChatFormatting.WHITE));
             total = left = Math.max(20, Math.min(400, p.ticks()));
         }));
