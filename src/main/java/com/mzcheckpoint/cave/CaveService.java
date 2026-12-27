@@ -77,7 +77,7 @@ public final class CaveService implements ModInitializer {
         return Commands.literal("cueva").executes(ctx -> {
             CaveSite.Site s = CaveSite.get(ctx.getSource().getServer());
             if (s == null) {
-                ctx.getSource().sendSuccess(() -> Component.literal("Este mundo no tiene la cueva de Petelgeuse (sin sitio adecuado o no es un mundo de regiones)."), false);
+                ctx.getSource().sendSuccess(() -> Component.literal("Este mundo no tiene la cueva de Petelgeuse (no se encontró un sitio adecuado)."), false);
                 return 0;
             }
             line(ctx.getSource(), "Entrada", s.at(0, 1, -14));
