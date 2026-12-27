@@ -45,7 +45,7 @@ public final class EncyclopediaSim {
         for (String own : new String[] {"encyclopedia"}) {                                                          // the book item itself: definition, model, texture and name
             check(Files.exists(assets.resolve("items/" + own + ".json")), "item sin definicion: " + own);
             check(Files.exists(assets.resolve("models/item/" + own + ".json")), "item sin modelo: " + own);
-            check(Files.exists(assets.resolve("textures/item/" + own + ".png")), "item sin textura: " + own);
+            check(Files.exists(assets.resolve("textures/item/" + own + "_book.png")), "item sin textura: " + own);
             check(lang.contains("\"item.mzcheckpoint." + own + "\""), "item sin nombre: " + own);
         }
         check(EncyclopediaCatalog.find("bestiary/leviathan") != null && EncyclopediaCatalog.find("nope") == null, "find");
