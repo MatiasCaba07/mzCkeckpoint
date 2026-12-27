@@ -58,6 +58,7 @@ public final class RezeroCommand {
             root.then(com.mzcheckpoint.worldgen.priestella.PriestellaSurvey.command());
             root.then(com.mzcheckpoint.worldgen.priestella.PriestellaSite.command());
             root.then(com.mzcheckpoint.cave.CaveService.command());
+            root.then(com.mzcheckpoint.valdoria.ValdoriaService.command());
             dispatcher.register(root);
         });
     }

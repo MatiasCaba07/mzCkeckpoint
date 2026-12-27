@@ -1,3 +1,7 @@
+## Valdoria y el Gran Bosque (27-dic-2026): SIN COMPILAR NI PROBAR
+- Nuevo paquete `valdoria/`, comando `/rezero valdoria` y punto de aparición en los árboles gigantes para mundos nuevos. Detalle en `VALDORIA.md`.
+- Modificados `NaturalWorldgen` (aldeas fuera de Valdoria), `RezeroCommand` y `fabric.mod.json`.
+
 ## Cueva de Petelgeuse pegada a Mathers (27-dic-2026): SIN COMPILAR NI PROBAR
 - La búsqueda va en anillos desde Mathers y toma el primer sitio válido (antes: al azar entre 200 y 600 bloques). Separación mínima: 96 bloques.
 - Solo afecta a cuevas que todavía no se eligieron.

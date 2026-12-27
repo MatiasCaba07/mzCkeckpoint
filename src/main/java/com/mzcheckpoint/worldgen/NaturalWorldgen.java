@@ -44,6 +44,9 @@ public final class NaturalWorldgen implements ModInitializer {
         // ni sobre la cueva de Petelgeuse (tambien en mundos sin regiones)
         var cave = com.mzcheckpoint.cave.CaveSite.get(server);
         if (cave != null && cave.contains((chunkX << 4) + 8, (chunkZ << 4) + 8)) return true;
+        // ni dentro de Valdoria y su bosque
+        var valdoria = com.mzcheckpoint.valdoria.ValdoriaSite.get(server);
+        if (valdoria != null && valdoria.contains((chunkX << 4) + 8, (chunkZ << 4) + 8, 32)) return true;
         if (!regionsActive(server)) return false;
         RegionLayout.ensure(server);   // structure starts run before any feature: the sites must already be decided
         if (RegionKeepOut.blocks(structureId, chunkX, chunkZ, RegionLayout.groups(), RegionLayout::placement)) return true;

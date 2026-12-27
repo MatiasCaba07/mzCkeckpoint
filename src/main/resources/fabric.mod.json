@@ -60,6 +60,7 @@
       "com.mzcheckpoint.garden.GardenPendant",
       "com.mzcheckpoint.CreativeTab",
       "com.mzcheckpoint.cave.CaveService",
+      "com.mzcheckpoint.valdoria.ValdoriaService",
       "com.mzcheckpoint.encyclopedia.Encyclopedia"
     ],
     "client": [
