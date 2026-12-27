@@ -43,6 +43,9 @@ public final class NaturalWorldgen implements ModInitializer {
         if (server == null || server.overworld() == null || !regionsActive(server)) return false;
         RegionLayout.ensure(server);   // structure starts run before any feature: the sites must already be decided
         if (RegionKeepOut.blocks(structureId, chunkX, chunkZ, RegionLayout.groups(), RegionLayout::placement)) return true;
+        // ni sobre la cueva de Petelgeuse
+        var cave = com.mzcheckpoint.cave.CaveSite.get(server);
+        if (cave != null && cave.contains((chunkX << 4) + 8, (chunkZ << 4) + 8)) return true;
         // tampoco dentro de Priestella
         return IntegrationConfig.get().keepOut() && structureId != null && !structureId.startsWith("mzcheckpoint:")
             && com.mzcheckpoint.worldgen.priestella.PriestellaSite.covers(server, chunkX, chunkZ);

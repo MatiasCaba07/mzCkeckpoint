@@ -1075,3 +1075,6 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 
 ## RezeroMap como mundo por defecto
 - `data/minecraft/worldgen/world_preset/normal.json` reemplaza el preset "Predeterminado" con las regiones de RezeroMap (incluida Priestella). Solo afecta a mundos nuevos. Sin compilar ni probar.
+
+## Cueva del Culto (Petelgeuse)
+- Nueva cueva en mundos de regiones. Ver `CUEVA_PETELGEUSE.md`. Sin compilar ni probar.

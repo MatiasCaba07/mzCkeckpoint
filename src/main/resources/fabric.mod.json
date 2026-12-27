@@ -59,6 +59,7 @@
       "com.mzcheckpoint.lifaus.LifausService",
       "com.mzcheckpoint.garden.GardenPendant",
       "com.mzcheckpoint.CreativeTab",
+      "com.mzcheckpoint.cave.CaveService",
       "com.mzcheckpoint.encyclopedia.Encyclopedia"
     ],
     "client": [
