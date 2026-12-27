@@ -19,6 +19,10 @@
       "com.mzcheckpoint.arsenal.DragonSword",
       "com.mzcheckpoint.sloth.SlothService",
       "com.mzcheckpoint.sin.Sins",
+      "com.mzcheckpoint.greed.LionsHeart",
+      "com.mzcheckpoint.greed.CorLeonis",
+      "com.mzcheckpoint.greed.Echidna",
+      "com.mzcheckpoint.greed.GreedService",
       "com.mzcheckpoint.cinematic.RbdService",
       "com.mzcheckpoint.map.RezeroMap",
       "com.mzcheckpoint.map.TombDoor",
@@ -99,6 +103,9 @@
   },
   "mixins": [
     "mzcheckpoint.mixins.json",
-    {"config": "mzcheckpoint.lifaus.mixins.json", "environment": "client"}
+    {
+      "config": "mzcheckpoint.lifaus.mixins.json",
+      "environment": "client"
+    }
   ]
 }

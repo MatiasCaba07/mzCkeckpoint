@@ -1,3 +1,20 @@
+## Port de hahueuh, bloque 6: Codicia (26-dic-2026, rama `feature/hahueuh-completo`)
+Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
+- Tres formas (30/65/5): Corazón de León (Corazón, Pequeño Rey, Fase material, Congelar objetos), Cor Leonis (marcar aliado, Cambio de base, Segundo cambio) y Echidna (Memorias del Mundo, Sobrecarga mental, Visiones). `/zerocodicia <forma>` o `/zerosin otorgar greed`. El libro no crea otra Echidna ni toca el Jardín.
+- El campeón del Culto suelta el factor de Pereza si nadie lo tiene; si ya lo tiene alguien, el de Codicia (decisión propia).
+- Return by Death restaura corazones implantados y aliados y apaga lo que esté activo.
+- Simplificado: sin aumento de compatibilidad ni uso por mobs; Congelar objetos usa el objeto real en vuelo; las visiones se muestran con partículas (solo para quien lee); sin pantalla de vinculación del libro ni copias.
+- Prueba `GreedRulesSim`. Sin probar en el juego.
+
+## Port de hahueuh, bloque 5: Pereza (26-dic-2026)
+- Manos invisibles en sus tres variantes (55/40/5), golpe y agarre rápidos, Factor de Bruja (un pecado por jugador) y Caja del Sabio. `/zerosin`.
+- Sekhmet solo rompe plantas salvo `/zerosin destruccion true`; nunca toca zonas protegidas ni bloques con datos.
+- Sin portar: cambio de alcance con la rueda, Finger Grant, uso de las manos por Petelgeuse o el Culto. Prueba `SlothRulesSim`. Sin probar en el juego.
+
+## Port de hahueuh, bloque 4: armas y equipamiento (26-dic-2026)
+- Espada del dragón Reid (requiere la protección del Santo de la Espada), kukri, hojas blanca y negra, garrote con pinchos, chándal, glintstone y sus menas (solo chunks nuevos), sal y doble empuñadura.
+- Sin probar en el juego.
+
 ## Port de hahueuh, bloque 3: Morningstar (26-dic-2026)
 Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
 - 20 de daño, velocidad 1.0, durabilidad 500, se repara con lingotes de hierro, admite los encantamientos de maza.
