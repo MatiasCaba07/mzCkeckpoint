@@ -3,7 +3,7 @@
 **Sin compilar ni probar.** Inspirada en la cueva del episodio 15; túneles, sector del Culto y arena son ampliaciones propias.
 
 ## Dónde
-En el mundo normal de Minecraft y en RezeroMap (no en el prototipo del templo). Bosque o taiga con la entrada a 68 o más de altura: en regiones, a 200-600 bloques del territorio de Mathers; en otros mundos, desde 200 bloques del centro (0, 0). Si cerca no hay terreno sin generar, busca más lejos. `/rezero cueva` muestra las coordenadas.
+En el mundo normal de Minecraft y en RezeroMap (no en el prototipo del templo). Bosque o taiga con la entrada a 68 o más de altura: en regiones, en el lugar válido más cercano al territorio de Mathers (ningún punto de la cueva a menos de 96 bloques, para que sus laderas no la tapen); en otros mundos, desde 200 bloques del centro (0, 0). Si cerca no hay terreno sin generar, busca más lejos. `/rezero cueva` muestra las coordenadas.
 
 ## Sectores (profundidad bajo la entrada)
 | Sector | Medidas | Profundidad |
