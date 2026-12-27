@@ -88,6 +88,7 @@ public class SlothService implements ModInitializer {
         });
 
         PowerService.ABILITIES.register(HAND, 0, SlothService::toggle);
+        PowerService.ABILITIES.register("sloth.finger_grant", 600, SlothService::fingerGrant);
         PowerService.ABILITIES.register(STRIKE, 100, p -> quick(p, ATTACK, 14));
         PowerService.ABILITIES.register(GRASP, 100, p -> quick(p, GRAB, 30));
 
@@ -105,6 +106,31 @@ public class SlothService implements ModInitializer {
             if (source.getEntity() instanceof net.minecraft.world.entity.TamableAnimal pet && pet.getOwner() instanceof ServerPlayer owner)
                 attune(owner, 5);
         });
+    }
+
+    /** Unseen Hands only: lends the strike and the grasp to another player, or takes them back. */
+    private static boolean fingerGrant(ServerPlayer p) {
+        if (variant(p) != SlothRules.UNSEEN_HANDS) return false;
+        Vec3 eye = p.getEyePosition(), end = eye.add(p.getLookAngle().scale(6));
+        for (ServerPlayer other : ((ServerLevel) p.level()).players()) {
+            if (other == p || other.getBoundingBox().inflate(0.3).clip(eye, end).isEmpty()) continue;
+            PowerState s = PowerService.state(other);
+            if (PowerService.has(other, HAND)) return false;          // they bear Sloth themselves
+            if (PowerService.has(other, STRIKE)) {
+                s.revoke(STRIKE);
+                s.revoke(GRASP);
+            } else {
+                for (String id : new String[]{STRIKE, GRASP}) {
+                    s.grant(id);
+                    for (int i = 0; i < PowerState.SLOTS; i++)
+                        if (s.slot(i).isEmpty()) { s.assign(i, id); break; }
+                }
+            }
+            PowerService.sync(other);
+            com.mzcheckpoint.port.PortSounds.play(other, "unseen_hand_use");
+            return true;
+        }
+        return false;
     }
 
     public static boolean isSloth(ServerPlayer p) {
@@ -128,7 +154,7 @@ public class SlothService implements ModInitializer {
     public static void grant(ServerPlayer p) {
         PowerState s = PowerService.state(p);
         int slot = 0;
-        for (String id : new String[]{HAND, STRIKE, GRASP}) {
+        for (String id : new String[]{HAND, STRIKE, GRASP, "sloth.finger_grant"}) {
             if (s.grant(id)) {
                 while (slot < PowerState.SLOTS && !s.slot(slot).isEmpty()) slot++;
                 if (slot < PowerState.SLOTS) s.assign(slot, id);
@@ -160,6 +186,7 @@ public class SlothService implements ModInitializer {
             return true;
         }
         SESSIONS.put(p.getUUID(), new Session());
+        com.mzcheckpoint.port.PortSounds.play(p, "unseen_hand_summon");
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.2F, 0.6F);
         return true;
     }

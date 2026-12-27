@@ -318,5 +318,12 @@
   "spirit.mzcheckpoint.element.yang": "yang",
   "entity.mzcheckpoint.puck": "Puck",
   "entity.mzcheckpoint.beatrice": "Beatrice",
-  "entity.mzcheckpoint.spirit": "Spirit"
+  "entity.mzcheckpoint.spirit": "Spirit",
+  "stat.mzcheckpoint.tenacity": "Tenacity",
+  "stat.mzcheckpoint.fortitude": "Fortitude",
+  "stat.mzcheckpoint.strength": "Strength",
+  "stat.mzcheckpoint.reflexes": "Reflexes",
+  "stat.mzcheckpoint.magic": "Magic",
+  "stat.mzcheckpoint.combat": "Combat",
+  "power.mzcheckpoint.ability.sloth.finger_grant": "Finger Grant"
 }

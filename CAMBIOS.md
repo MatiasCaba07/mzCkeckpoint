@@ -1,3 +1,10 @@
+## Port de hahueuh, bloque 10: lo que había quedado simplificado (27-dic-2026) — SIN COMPILAR
+- Sonidos en magia, Pereza y Codicia: los de hahueuh, salvo los de origen ajeno, reemplazados por sintetizados propios (`tools/generar_sonidos_port.py`).
+- Seis atributos entrenables (`/zerostats`); las protecciones prestan niveles; Entrenamiento e Instrucción doblan el progreso.
+- Mobs con poder (aldeanos, brujas, illagers y Culto): magia (5 %), protecciones (15 %), manos invisibles (campeón y algunos líderes) y Corazón de León (1 %).
+- Finger Grant (Manos invisibles presta golpe y agarre).
+- Sigue sin portar: Fénix y Domain (chocan con Return by Death), envejecimiento, miasma y maná del ambiente, pantallas de gestión y del libro, alcance con la rueda, espíritus de mobs, y los modelos y animaciones de hechizos.
+
 ## Port de hahueuh, bloque 9: espíritus (27-dic-2026) — SIN COMPILAR
 Adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor. La geometría y texturas de Puck y Beatrice son de hahueuh; el resto del código es propio.
 - Comunión (54/25/10/1 %), hasta 6 contratos, invocar, contrato temporal y artes; seis atributos; los espíritus suben de rango a los 15, 40 y 80 golpes.

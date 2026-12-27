@@ -12,6 +12,7 @@
   "entrypoints": {
     "main": [
       "com.mzcheckpoint.ZeroCheckpoint",
+      "com.mzcheckpoint.port.PortSounds",
       "com.mzcheckpoint.power.PowerService",
       "com.mzcheckpoint.weapon.whip.WhipService",
       "com.mzcheckpoint.weapon.flail.FlailService",
@@ -29,6 +30,7 @@
       "com.mzcheckpoint.protection.Protections",
       "com.mzcheckpoint.protection.ProtectionPassives",
       "com.mzcheckpoint.spirit.SpiritService",
+      "com.mzcheckpoint.stats.Stats",
       "com.mzcheckpoint.cinematic.RbdService",
       "com.mzcheckpoint.map.RezeroMap",
       "com.mzcheckpoint.map.TombDoor",
@@ -61,6 +63,7 @@
       "com.mzcheckpoint.crystal.CrystalService",
       "com.mzcheckpoint.cult.CultItems",
       "com.mzcheckpoint.cult.CultEntities",
+      "com.mzcheckpoint.mobpowers.MobPowers",
       "com.mzcheckpoint.cult.CultService",
       "com.mzcheckpoint.leviathan.LeviathanEntities",
       "com.mzcheckpoint.leviathan.LeviathanService",

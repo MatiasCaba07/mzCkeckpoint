@@ -84,6 +84,7 @@ public class Echidna implements ModInitializer {
         if (target == null) { say(p, "no_target"); return false; }
         if (target instanceof ServerPlayer other && (GreedService.isEchidna(other) || !p.canHarmPlayer(other))) return false;
         madness(target, 300);
+        com.mzcheckpoint.port.PortSounds.play(p, "mental_overload");
         if (target instanceof Mob mob) mob.setTarget(null);
         say(p, "overload", target.getDisplayName());
         p.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.PLAYERS, 1.0F, 0.6F);
@@ -102,6 +103,7 @@ public class Echidna implements ModInitializer {
         if (!set.remove(p.getUUID())) {
             if (!holding(p)) { say(p, "needs_book"); return false; }
             set.add(p.getUUID());
+            com.mzcheckpoint.port.PortSounds.play(p, danger ? "vision_of_danger" : "vision_of_life");
             say(p, danger ? "danger_on" : "life_on");
         } else say(p, "vision_off");
         return true;

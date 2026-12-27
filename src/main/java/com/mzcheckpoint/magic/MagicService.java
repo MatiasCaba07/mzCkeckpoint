@@ -154,6 +154,7 @@ public class MagicService implements ModInitializer {
                         say(p, "no_mana", ChatFormatting.RED);
                     } else {
                         c.left -= step;
+                        com.mzcheckpoint.stats.Stats.spentMana(p, step);
                         ((ServerLevel) p.level()).sendParticles(ParticleTypes.WITCH, p.getX(), p.getY() + 1, p.getZ(), 2, 0.4, 0.6, 0.4, 0);
                         if (c.left <= 0) {
                             CASTS.remove(p.getUUID());

@@ -165,7 +165,7 @@ public class ProtectionPassives implements ModInitializer {
     }
 
     /** Stat levels of the original: 25 levels are about 2.5 points of attack. */
-    private static int levels(ServerPlayer p, ServerLevel level) {
+    public static int levels(ServerPlayer p, ServerLevel level) {
         long time = level.getDayTime() % 24000;
         boolean day = time < 12500, rain = level.isRaining();
         int n = 0;
@@ -192,10 +192,6 @@ public class ProtectionPassives implements ModInitializer {
             if (now % 6000 == 0) { Memory m = memory(p); m.shares = Math.min(5, m.shares + 1); }
             move(p, level);
             if (now % 10 != 0) continue;
-
-            int n = levels(p, level);
-            modify(p, Attributes.ATTACK_DAMAGE, STRENGTH, n * 0.1, AttributeModifier.Operation.ADD_VALUE);
-            modify(p, Attributes.ARMOR_TOUGHNESS, TOUGH, n * 0.08, AttributeModifier.Operation.ADD_VALUE);
 
             if (Protections.has(p, DETOXIFICATION)) { remove(p, MobEffects.POISON); remove(p, MobEffects.WITHER); remove(p, MobEffects.HUNGER); remove(p, MobEffects.NAUSEA); }
             if (Protections.has(p, FOG)) { remove(p, MobEffects.BLINDNESS); remove(p, MobEffects.DARKNESS); }

@@ -107,7 +107,7 @@ public class LionsHeart implements ModInitializer {
         for (MobEffectInstance e : p.getActiveEffects()) a.effects.add(new MobEffectInstance(e));
         p.removeAllEffects();
         ACTIVE.put(p.getUUID(), a);
-        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.6F);
+        com.mzcheckpoint.port.PortSounds.play(p, "lionsheart_activate");
         say(p, "heart_on", ChatFormatting.GOLD);
         return true;
     }
@@ -119,8 +119,8 @@ public class LionsHeart implements ModInitializer {
         AttributeInstance attack = p.getAttribute(Attributes.ATTACK_DAMAGE);
         if (attack != null) attack.removeModifier(PHASE);
         for (MobEffectInstance e : a.effects) p.addEffect(new MobEffectInstance(e));
+        com.mzcheckpoint.port.PortSounds.play(p, "lionsheart_deactivate");
         if (cooldown) GreedService.cooldown(p, GreedService.HEART, 200);
-        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.0F, 1.6F);
         say(p, "heart_off", ChatFormatting.GOLD);
     }
 
@@ -260,7 +260,7 @@ public class LionsHeart implements ModInitializer {
             FLIGHTS.add(new Flight(level, item, p.getUUID(), look.scale(2), 16));      // 32 blocks
             say(p, "thrown", ChatFormatting.GOLD);
         }
-        level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.5F, 0.6F);
+        com.mzcheckpoint.port.PortSounds.play(p, target != null ? "material_freeze_solid" : "material_freeze_air");
         return true;
     }
 

@@ -1729,12 +1729,182 @@
       }
     ]
   },
-  "weapon.whip_crack": {"subtitle": "subtitles.mzcheckpoint.whip_crack", "sounds": ["mzcheckpoint:weapon/whip_crack"]},
-  "weapon.whip_grab": {"subtitle": "subtitles.mzcheckpoint.whip_grab", "sounds": ["mzcheckpoint:weapon/whip_grab"]},
-  "weapon.flail_swoosh": {"subtitle": "subtitles.mzcheckpoint.flail_swoosh", "sounds": ["mzcheckpoint:weapon/flail_swoosh"]},
-  "weapon.flail_spin": {"subtitle": "subtitles.mzcheckpoint.flail_spin", "sounds": ["mzcheckpoint:weapon/flail_spin"]},
-  "weapon.flail_throw": {"subtitle": "subtitles.mzcheckpoint.flail_throw", "sounds": ["mzcheckpoint:weapon/flail_throw"]},
-  "weapon.flail_hit": {"subtitle": "subtitles.mzcheckpoint.flail_hit", "sounds": ["mzcheckpoint:weapon/flail_hit"]},
-  "weapon.flail_head_rattle": {"subtitle": "subtitles.mzcheckpoint.flail_head_rattle", "sounds": ["mzcheckpoint:weapon/flail_head_rattle"]},
-  "weapon.flail_chain_rattle": {"subtitle": "subtitles.mzcheckpoint.flail_chain_rattle", "sounds": ["mzcheckpoint:weapon/flail_chain_rattle"]}
+  "weapon.whip_crack": {
+    "subtitle": "subtitles.mzcheckpoint.whip_crack",
+    "sounds": [
+      "mzcheckpoint:weapon/whip_crack"
+    ]
+  },
+  "weapon.whip_grab": {
+    "subtitle": "subtitles.mzcheckpoint.whip_grab",
+    "sounds": [
+      "mzcheckpoint:weapon/whip_grab"
+    ]
+  },
+  "weapon.flail_swoosh": {
+    "subtitle": "subtitles.mzcheckpoint.flail_swoosh",
+    "sounds": [
+      "mzcheckpoint:weapon/flail_swoosh"
+    ]
+  },
+  "weapon.flail_spin": {
+    "subtitle": "subtitles.mzcheckpoint.flail_spin",
+    "sounds": [
+      "mzcheckpoint:weapon/flail_spin"
+    ]
+  },
+  "weapon.flail_throw": {
+    "subtitle": "subtitles.mzcheckpoint.flail_throw",
+    "sounds": [
+      "mzcheckpoint:weapon/flail_throw"
+    ]
+  },
+  "weapon.flail_hit": {
+    "subtitle": "subtitles.mzcheckpoint.flail_hit",
+    "sounds": [
+      "mzcheckpoint:weapon/flail_hit"
+    ]
+  },
+  "weapon.flail_head_rattle": {
+    "subtitle": "subtitles.mzcheckpoint.flail_head_rattle",
+    "sounds": [
+      "mzcheckpoint:weapon/flail_head_rattle"
+    ]
+  },
+  "weapon.flail_chain_rattle": {
+    "subtitle": "subtitles.mzcheckpoint.flail_chain_rattle",
+    "sounds": [
+      "mzcheckpoint:weapon/flail_chain_rattle"
+    ]
+  },
+  "port.lionsheart_activate": {
+    "sounds": [
+      "mzcheckpoint:port/lionsheart_activate"
+    ]
+  },
+  "port.lionsheart_deactivate": {
+    "sounds": [
+      "mzcheckpoint:port/lionsheart_deactivate"
+    ]
+  },
+  "port.minya_summon": {
+    "sounds": [
+      "mzcheckpoint:port/minya_summon"
+    ]
+  },
+  "port.minya_shoot": {
+    "sounds": [
+      "mzcheckpoint:port/minya_shoot"
+    ]
+  },
+  "port.minya_explode": {
+    "sounds": [
+      "mzcheckpoint:port/minya_explode"
+    ]
+  },
+  "port.unseen_hand_summon": {
+    "sounds": [
+      "mzcheckpoint:port/unseen_hand_summon"
+    ]
+  },
+  "port.unseen_hand_use": {
+    "sounds": [
+      "mzcheckpoint:port/unseen_hand_use"
+    ]
+  },
+  "port.invisible_providence_summon": {
+    "sounds": [
+      "mzcheckpoint:port/invisible_providence_summon"
+    ]
+  },
+  "port.invisible_providence_use": {
+    "sounds": [
+      "mzcheckpoint:port/invisible_providence_use"
+    ]
+  },
+  "port.sekhmet_summon": {
+    "sounds": [
+      "mzcheckpoint:port/sekhmet_summon"
+    ]
+  },
+  "port.sekhmet_use": {
+    "sounds": [
+      "mzcheckpoint:port/sekhmet_use"
+    ]
+  },
+  "port.material_freeze_air": {
+    "sounds": [
+      "mzcheckpoint:port/material_freeze_air"
+    ]
+  },
+  "port.material_freeze_solid": {
+    "sounds": [
+      "mzcheckpoint:port/material_freeze_solid"
+    ]
+  },
+  "port.vision_of_danger": {
+    "sounds": [
+      "mzcheckpoint:port/vision_of_danger"
+    ]
+  },
+  "port.vision_of_life": {
+    "sounds": [
+      "mzcheckpoint:port/vision_of_life"
+    ]
+  },
+  "port.mental_overload": {
+    "sounds": [
+      "mzcheckpoint:port/mental_overload"
+    ]
+  },
+  "port.memories_toggle_off": {
+    "sounds": [
+      "mzcheckpoint:port/memories_toggle_off"
+    ]
+  },
+  "port.shamak_use": {
+    "sounds": [
+      "mzcheckpoint:port/shamak_use"
+    ]
+  },
+  "port.el_shamak_use": {
+    "sounds": [
+      "mzcheckpoint:port/el_shamak_use"
+    ]
+  },
+  "port.blackhole_summon": {
+    "sounds": [
+      "mzcheckpoint:port/blackhole_summon"
+    ]
+  },
+  "port.blackhole_explode": {
+    "sounds": [
+      "mzcheckpoint:port/blackhole_explode"
+    ]
+  },
+  "port.al_shamak_use": {
+    "sounds": [
+      "mzcheckpoint:port/al_shamak_use"
+    ]
+  },
+  "port.al_shamak_release": {
+    "sounds": [
+      "mzcheckpoint:port/al_shamak_release"
+    ]
+  },
+  "port.emm_activate": {
+    "sounds": [
+      "mzcheckpoint:port/emm_activate"
+    ]
+  },
+  "port.door_crossing_open": {
+    "sounds": [
+      "mzcheckpoint:port/door_crossing_open"
+    ]
+  },
+  "port.door_crossing_exit": {
+    "sounds": [
+      "mzcheckpoint:port/door_crossing_exit"
+    ]
+  }
 }

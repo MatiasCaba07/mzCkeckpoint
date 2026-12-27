@@ -318,5 +318,12 @@
   "spirit.mzcheckpoint.element.yang": "yang",
   "entity.mzcheckpoint.puck": "Puck",
   "entity.mzcheckpoint.beatrice": "Beatrice",
-  "entity.mzcheckpoint.spirit": "Espíritu"
+  "entity.mzcheckpoint.spirit": "Espíritu",
+  "stat.mzcheckpoint.tenacity": "Tenacidad",
+  "stat.mzcheckpoint.fortitude": "Fortaleza",
+  "stat.mzcheckpoint.strength": "Fuerza",
+  "stat.mzcheckpoint.reflexes": "Reflejos",
+  "stat.mzcheckpoint.magic": "Magia",
+  "stat.mzcheckpoint.combat": "Combate",
+  "power.mzcheckpoint.ability.sloth.finger_grant": "Conceder dedos"
 }

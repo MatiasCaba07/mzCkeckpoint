@@ -256,7 +256,18 @@ public class SpellEffects implements ModInitializer {
     /** @return false when there was nothing to cast on (no cooldown starts) */
     static boolean cast(ServerPlayer p, Spell spell) {
         ServerLevel level = (ServerLevel) p.level();
-        level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 1.0F, 1.0F);
+        com.mzcheckpoint.port.PortSounds.play(p, switch (spell) {
+            case SHAMAK -> "shamak_use";
+            case EL_SHAMAK, OL_SHAMAK -> "el_shamak_use";
+            case UL_SHAMAK, AL_KARUM -> "blackhole_summon";
+            case AL_SHAMAK -> "al_shamak_use";
+            case MINYA -> "minya_summon";
+            case EL_MINYA -> "minya_shoot";
+            case UL_MINYA -> "minya_explode";
+            case EMM, EMT -> "emm_activate";
+            case DOOR_CROSSING -> "door_crossing_open";
+            case MURAK, VITA, EL_VITA, TELEPORTATION -> "material_freeze_air";
+        });
         return switch (spell) {
             case SHAMAK -> fog(p, spell, 16, 200, false);
             case EL_SHAMAK -> fog(p, spell, 10, 160, true);
@@ -528,6 +539,7 @@ public class SpellEffects implements ModInitializer {
 
     /** Through the door again: back where the traveller came from (or the world spawn after a restart). */
     private static void leave(ServerPlayer p) {
+        com.mzcheckpoint.port.PortSounds.play(p, "door_crossing_exit");
         MinecraftServer server = p.level().getServer();
         Origin o = ORIGINS.remove(p.getUUID());
         ServerLevel to = o == null ? null : server.getLevel(o.dim());
