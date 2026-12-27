@@ -1,3 +1,9 @@
+## Port de hahueuh, bloque 8: protecciones divinas (27-dic-2026) — SIN COMPILAR
+Las 54 protecciones de hahueuh 2.6.3 (NoiiLive) sin Fénix, adaptadas con código propio.
+- Sorteo al entrar por primera vez (25 %), rarezas 15/5/3/1, únicas por mundo. `/zerobendicion otorgar|quitar|azar`.
+- El Santo de la Espada entrega a Reid; Hechicería enseña los 16 hechizos; afinidad Yin abarata la magia.
+- Simplificadas: el mod no tiene los atributos entrenables del original, así que esos bonos son daño y dureza vanilla; Entrenamiento e Instrucción dan experiencia; Niebla quita ceguera y oscuridad; Razonamiento de la sal muestra el valor de la comida; Interrogar lee las protecciones; Arena solo ayuda en nieve polvo. Sin protecciones para mobs. Las afinidades de fuego, agua, tierra, viento y yang y Atraer espíritus dependen de los espíritus.
+
 ## Port de hahueuh, bloque 7: magia (27-dic-2026) — SIN COMPILAR
 Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
 - Maná (se regenera; más rápido agachado y quieto), Od (agachado, cubre el maná que falta), desgaste de la puerta, tiempo de conjuro e interrupción por daño.

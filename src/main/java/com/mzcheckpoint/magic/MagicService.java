@@ -148,7 +148,8 @@ public class MagicService implements ModInitializer {
                     say(p, "interrupted", ChatFormatting.RED);
                 } else {
                     int step = Math.min(c.spell.perTick, c.left);
-                    if (!pay(p, step)) {
+                    int cost = PowerService.has(p, "protection.affinity_yin") ? Math.max(1, step * 3 / 4) : step;
+                    if (!pay(p, cost)) {
                         CASTS.remove(p.getUUID());
                         say(p, "no_mana", ChatFormatting.RED);
                     } else {
