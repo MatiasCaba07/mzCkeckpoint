@@ -42,6 +42,12 @@ public final class EncyclopediaSim {
             for (String t : kv.getValue().tabs()) check(t != null && t.length() > 10 && t.length() < 700, "texto de ficha fuera de rango " + kv.getKey());
             String m = kv.getValue().model(); if (m != null && k0.startsWith("bestiary/")) check(lang.contains("\"entity.mzcheckpoint." + m + "\""), "modelo sin entidad: " + m);
         }
+        for (String own : new String[] {"encyclopedia"}) {                                                          // the book item itself: definition, model, texture and name
+            check(Files.exists(assets.resolve("items/" + own + ".json")), "item sin definicion: " + own);
+            check(Files.exists(assets.resolve("models/item/" + own + ".json")), "item sin modelo: " + own);
+            check(Files.exists(assets.resolve("textures/item/" + own + ".png")), "item sin textura: " + own);
+            check(lang.contains("\"item.mzcheckpoint." + own + "\""), "item sin nombre: " + own);
+        }
         check(EncyclopediaCatalog.find("bestiary/leviathan") != null && EncyclopediaCatalog.find("nope") == null, "find");
         System.out.println(bad == 0 ? "EncyclopediaSim: " + ok + " comprobaciones OK, 0 fallos" : "EncyclopediaSim: " + bad + " fallos");
         if (bad != 0) System.exit(1);
