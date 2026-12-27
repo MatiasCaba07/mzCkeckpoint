@@ -19,6 +19,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.client.renderer.RenderPipelines;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import net.minecraft.network.chat.Component;
@@ -36,6 +37,8 @@ public final class EncyclopediaScreen extends Screen {
     private Category cat; private int page, selected = -1;
     private final long t0 = System.currentTimeMillis(); private long viewAt = t0, changeAt = -100000; private int changeDir = 1;
     private static final int[] ACCENT = {0xC0504D, 0xE9D08A, 0x7DB4FF, 0x6CC070, 0xB68CFF, 0xE08A5A};
+    private static final Identifier BG = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/gui/encyclopedia_bg.png");
+    private boolean bgFailed;
     private int px, py, pw, ph;
     private Entry entry; private int tab, scroll; private float yawOff; private LivingEntity model; private boolean modelFailed;
 
@@ -167,7 +170,7 @@ public final class EncyclopediaScreen extends Screen {
         frame(g, x, y, w, h, 0x0A1020, 0xB89A44, open);
         g.fill(x + 2, y + 2, x + w - 2, y + 3, col(0x2E5C9A, 0.6F * open)); g.fill(x + 2, y + h - 3, x + w - 2, y + h - 2, col(0x2E5C9A, 0.6F * open));
         for (int i = 0; i < h - 6; i += 2) g.fill(x + 2, y + 3 + i, x + w - 2, y + 4 + i, col(0x16264A, 0.10F * open * (1F - i / (float) h)));
-        for (int i = 8; i < w - 8; i += 16) for (int j = 10; j < h - 8; j += 16) g.fill(x + i, y + j, x + i + 1, y + j + 1, col(0x2E5C9A, 0.22F * open));
+        bg(g, x, y, w, h, now(), open);
         corners(g, x, y, w, h, open);
         if (EncyclopediaConfig.particles) motes(g, x, y, w, h, t, open);
         if (open < 0.85F) return;                                                                                        // content only once the book is (almost) open
@@ -190,6 +193,15 @@ public final class EncyclopediaScreen extends Screen {
             case CATEGORY -> category(g, x, y, w, h, mx, my, t, cf);
             case ENTRY -> entry(g, x, y, w, h, mx, my, t);
         }
+    }
+
+    /** Background: the shadow hands of the Witch (generated texture, see tools/gen_enciclopedia_bg.py). It sways slowly and breathes; the centre is dark and clear so the text stays readable. */
+    private void bg(GuiGraphics g, int x, int y, int w, int h, long t, float a) {
+        try {
+            double tt = (t - t0) / 1000.0; int u = 50 + (int) Math.round(Math.sin(tt * 0.45) * 38), v = 30 + (int) Math.round(Math.cos(tt * 0.33) * 24);
+            float breathe = 0.82F + 0.18F * (float) Math.sin(tt * 0.9);
+            g.blit(RenderPipelines.GUI_TEXTURED, BG, x + 1, y + 1, (float) u, (float) v, w - 2, h - 2, 1100, 660, 1200, 720, col(0xFFFFFF, a * breathe));
+        } catch (Throwable e) { if (!bgFailed) { bgFailed = true; System.out.println("[ZeroCheckpoint] Enciclopedia: fondo no disponible: " + e); } }
     }
 
     private void motes(GuiGraphics g, int x, int y, int w, int h, long t, float a) {
