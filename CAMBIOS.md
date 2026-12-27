@@ -1,3 +1,10 @@
+## Arco 1: inicio de campaña y llegada a Valdoria (27-dic-2026): SIN COMPILAR NI PROBAR
+- Nuevo paquete `campaign/`: procedencia del mundo (`origen.properties`), una campaña por mundo, despertar y llegada a Valdoria por jugador (`arco1.properties`).
+- Comandos `/zeroarco start`, `recuperar`, `migrar [confirmar]` e `info`.
+- `RbdProbe` lee Return by Death por reflexión (provisional). Sin cambios en `valdoria/` ni en Return by Death. Modificados `RezeroCommand` (`allowed` público) y `fabric.mod.json`.
+- Detalle en `docs/arco1/INICIO_CAMPANA.md`.
+- `FloatingSweep` desactivado (sin registro en `fabric.mod.json`): podía borrar construcciones. La clase se conserva.
+
 ## Restos flotando alrededor de las construcciones (27-dic-2026): SIN COMPILAR NI PROBAR
 - Nuevo `worldgen/FloatingSweep`: en chunks recién generados junto a regiones, Priestella, cueva o Valdoria quita copas y troncos cortados (también de mods de biomas) y pedazos sueltos de hasta 8.000 bloques.
 - No toca cofres, bloques del mod ni hojas persistentes. Los chunks ya generados no cambian.

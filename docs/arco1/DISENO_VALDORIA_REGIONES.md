@@ -1,5 +1,7 @@
 # Valdoria e integración con las regiones
 
+> **Desactualizado (27-dic-2026).** Valdoria se construyó por código con sitio propio (`VALDORIA.md`), no como grupo de `regions.tsv`. La integración con la campaña está en `INICIO_CAMPANA.md`. Lo que sigue es el diseño original.
+
 ## 1. Cómo funciona hoy el generador (leído en `worldgen/`)
 
 - **Activación:** `NaturalWorldgen.regionsActive` solo es verdadero con la fuente de biomas de `mzcheckpoint:overworld_regions`, es decir, el preset **`mzcheckpoint:rezero_map`, «RezeroMap (regiones)»** (o mundos antiguos con `RezeroRegionsBiomeSource`). En un mundo normal no se genera ninguna región.

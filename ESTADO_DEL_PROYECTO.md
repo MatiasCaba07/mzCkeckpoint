@@ -1,3 +1,8 @@
+## Arco 1: inicio de campaña (27-dic-2026): SIN COMPILAR NI PROBAR, PENDIENTE DE REVISIÓN
+- Ya existían: Valdoria, Gran Bosque, aparición en los árboles gigantes (`VALDORIA.md`).
+- Escrito: origen del mundo, migración, estado de campaña, llegada al pueblo y `/zeroarco` (`docs/arco1/INICIO_CAMPANA.md`). Reemplaza lo que la entrada de abajo da como pendiente en «estado de campaña e inicio, región Valdoria».
+- Falta: NPC, diálogos, misiones, confianza, atril, objetos nuevos, sectores de cristales, ataque, jefe y cinemáticas.
+
 ## Arco 1, Etapa 2 (26-dic-2026): EN CURSO, SIN COMPILAR NI PROBAR
 - Hecho: motor de diálogos común, modo multijugador de Return by Death, bloqueo de checkpoints.
 - Falta: estado de campaña e inicio, región Valdoria, NPC y misiones, atril, objetos nuevos, enciclopedia, ataque, jefe y cinemáticas.

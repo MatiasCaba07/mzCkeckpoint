@@ -1,6 +1,6 @@
 # Valdoria y el Gran Bosque
 
-**Sin compilar ni probar en el juego.** Solo el entorno: sin NPC, diálogos, misiones, enemigos ni eventos.
+**Sin compilar ni probar en el juego.** El entorno no tiene NPC, diálogos, misiones, enemigos ni eventos. El inicio de campaña y la llegada al pueblo están en `docs/arco1/INICIO_CAMPANA.md`.
 
 ## Dónde
 En mundos normales y de regiones (no en el prototipo del templo): el sitio válido más cercano al centro, desde 600 bloques, en bosque, taiga o pradera. En un **mundo nuevo** el punto de aparición queda en el claro de los árboles gigantes. `/rezero valdoria` muestra las coordenadas; también quedan en `mzcheckpoint/valdoria.properties`.
