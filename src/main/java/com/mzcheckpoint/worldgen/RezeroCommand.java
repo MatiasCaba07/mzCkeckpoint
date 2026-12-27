@@ -57,6 +57,7 @@ public final class RezeroCommand {
                 .executes(ctx -> retry(ctx.getSource(), StringArgumentType.getString(ctx, "region")))));
             root.then(com.mzcheckpoint.worldgen.priestella.PriestellaSurvey.command());
             root.then(com.mzcheckpoint.worldgen.priestella.PriestellaSite.command());
+            root.then(com.mzcheckpoint.cave.CaveService.command());
             dispatcher.register(root);
         });
     }

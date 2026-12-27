@@ -1,3 +1,10 @@
+## Arco 1, Etapa 2 (26-dic-2026): EN CURSO, SIN COMPILAR NI PROBAR
+- Hecho: motor de diálogos común, modo multijugador de Return by Death, bloqueo de checkpoints.
+- Falta: estado de campaña e inicio, región Valdoria, NPC y misiones, atril, objetos nuevos, enciclopedia, ataque, jefe y cinemáticas.
+
+## Arco 1 (26-dic-2026): DISEÑO, SIN IMPLEMENTAR
+- Documentos en `docs/arco1/`. Decisiones por aprobar en `docs/arco1/APROBACIONES_PENDIENTES.md`.
+
 ## Cinemáticas de la Ballena Blanca (2026-12-08): implementadas, SIN COMPILAR NI PROBAR EN MINECRAFT
 - Escenas 1–11 conectadas (ver INFORME_CINEMATICAS.md): sistema de cámara por planos (cliente+servidor), ensamblado del modelo en tiempo real, 18 sonidos originales, título, omitir/probar con `/zeroescenas`. Lógica de cámara probada (SceneSim 455 211 ok); FinaleSim 178, MapSim 35, verificar_proyecto 561.
 - Pendiente: compilar en tu PC y revisar todo en juego (PENDIENTES ítems 21–32).

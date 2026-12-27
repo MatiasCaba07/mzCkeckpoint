@@ -121,6 +121,11 @@ public final class CurseBook {
     }
 
     /** Drops broken curses older than {@code keep} ticks (nothing can bring them back after that long). */
+    /** Removes only that player's curses applied after {@code at}; older ones and their casters are left as they are. */
+    public void forgetSince(UUID player, long at) {
+        if (curses.removeIf(c -> c.player.equals(player) && c.appliedAt > at)) dirty = true;
+    }
+
     public void prune(long now, long keep) {
         if (curses.removeIf(c -> !c.bound() && now - c.brokenAt > keep)) dirty = true;
     }
