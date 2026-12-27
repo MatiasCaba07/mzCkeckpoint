@@ -33,11 +33,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * Barrido de restos flotando alrededor de las construcciones generadas (regiones, Priestella, cueva y Valdoria). Actua una sola vez y
  * solo en chunks RECIEN GENERADOS (ahi no puede haber nada del jugador), cuando sus 8 vecinos estan cargados. Quita:
  *  - copas, troncos cortados y frutos de arboles (tambien de mods de biomas) sin tronco apoyado en nada;
- *  - grupitos sueltos en el aire de hasta 40 bloques, sean del tipo que sean.
+ *  - pedazos sueltos en el aire de hasta 8000 bloques (tambien trozos de montana cortados), sean del tipo que sean.
  * No toca cofres ni otros bloques con datos, bloques del mod ni hojas puestas a mano (persistentes).
  */
 public final class FloatingSweep implements ModInitializer {
-    private static final int MARGIN = 48, TREE_LIMIT = 4000, CLUMP_LIMIT = 40, DEPTH = 160, PER_TICK = 2;
+    private static final int MARGIN = 48, TREE_LIMIT = 4000, CLUMP_LIMIT = 8000, DEPTH = 160, PER_TICK = 2;
 
     private record Pending(ServerLevel level, ChunkPos chunk) {}
     private static final Set<Pending> QUEUE = new LinkedHashSet<>();
