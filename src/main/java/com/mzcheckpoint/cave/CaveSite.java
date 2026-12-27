@@ -20,7 +20,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.LevelResource;
 
 /**
- * Donde esta la cueva en cada mundo de regiones: en un bosque a 200-600 bloques del territorio de Mathers. Se elige una vez
+ * Donde esta la cueva: en un bosque a 200-600 bloques del territorio de Mathers (mundos de regiones) o desde 200 bloques del
+ * centro del mundo (cualquier otro mundo, incluido el normal de Minecraft). Se elige una vez
  * (semilla y terreno), solo sobre chunks nunca generados, y se guarda en mzcheckpoint/cueva_petelgeuse.properties.
  * Si no hay sitio adecuado queda registrado y no se genera nada.
  */
@@ -49,7 +50,8 @@ public final class CaveSite {
 
     /** null si este mundo no tiene cueva. Se llama desde los hilos de generacion. */
     public static synchronized Site get(MinecraftServer server) {
-        if (!NaturalWorldgen.regionsActive(server)) return null;
+        // el prototipo del templo es la prueba de regresion y no lleva cueva
+        if (!NaturalWorldgen.regionsActive(server) && NaturalWorldgen.active(server)) return null;
         Path file = file(server);
         if (file.equals(loaded)) return site;
         try {
@@ -107,18 +109,27 @@ public final class CaveSite {
     }
 
     private static Site choose(MinecraftServer server) throws IOException {
-        RegionLayout.ensure(server);
-        var mathers = RegionLayout.placement(GROUP);
-        RegionData.Group group = RegionLayout.groups().stream().filter(g -> g.name().equals(GROUP)).findFirst().orElse(null);
-        if (mathers == null || group == null) return null;
+        // sin regiones (o sin Mathers colocado) el anillo rodea el centro del mundo
+        int ax = 0, az = 0, aw = 0, ad = 0;
+        if (NaturalWorldgen.regionsActive(server)) {
+            RegionLayout.ensure(server);
+            var mathers = RegionLayout.placement(GROUP);
+            RegionData.Group group = RegionLayout.groups().stream().filter(g -> g.name().equals(GROUP)).findFirst().orElse(null);
+            if (mathers != null && group != null) {
+                ax = mathers.x();
+                az = mathers.z();
+                aw = group.w();
+                ad = group.d();
+            }
+        }
         ServerLevel level = server.overworld();
         Path regions = server.getWorldPath(LevelResource.ROOT).resolve("region");
         Random random = new Random(level.getSeed() ^ 0x43756576614CL);
         for (int i = 0; i < CANDIDATES; i++) {
-            // un punto en el anillo que rodea la huella de Mathers
-            int gap = 200 + random.nextInt(401), side = random.nextInt(4);
-            int x = side == 0 ? mathers.x() - gap : side == 1 ? mathers.x() + group.w() + gap : mathers.x() + random.nextInt(group.w() + 1);
-            int z = side == 2 ? mathers.z() - gap : side == 3 ? mathers.z() + group.d() + gap : mathers.z() + random.nextInt(group.d() + 1);
+            // un punto en el anillo; si cerca no hay lugar libre (mundos ya recorridos), el anillo se va abriendo
+            int gap = 200 + random.nextInt(401 + i * 2), side = random.nextInt(4), spread = aw == 0 ? gap : 0;
+            int x = side == 0 ? ax - gap : side == 1 ? ax + aw + gap : ax - spread + random.nextInt(aw + 2 * spread + 1);
+            int z = side == 2 ? az - gap : side == 3 ? az + ad + gap : az - spread + random.nextInt(ad + 2 * spread + 1);
             if (!forest(level, x, z)) continue;
             int y = height(level, x, z);
             if (y < 68 || y > 150) continue;   // terreno alto y lejos del agua

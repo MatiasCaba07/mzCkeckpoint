@@ -1,3 +1,7 @@
+## Cueva de Petelgeuse también en el mundo normal (27-dic-2026): SIN COMPILAR NI PROBAR
+- Antes solo se generaba en mundos de regiones. Ahora también en cualquier mundo normal, a partir de 200 bloques del centro, y solo en chunks nunca generados.
+- El prototipo del templo sigue sin cueva. Las cuevas ya guardadas no se mueven.
+
 ## Cueva de Petelgeuse: ampliación arquitectónica (26-dic-2026): SIN COMPILAR NI PROBAR
 - Nuevo `cave/CaveExpansion`: prisión, santuario, biblioteca, lago, galería de puentes, cámara secreta, cuartos de apoyo y túneles.
 - Modificados `CaveModel`, `CaveFeature`, `CaveSite`, `CaveService`. `/rezero cueva` lista los sectores nuevos.
