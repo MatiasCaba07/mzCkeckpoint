@@ -7,6 +7,7 @@ from scipy.ndimage import gaussian_filter, shift as nshift
 W,H,SS=1200,720,2
 random.seed(7); rng=np.random.default_rng(7)
 
+AMP=85
 def hand_mask(base, ang, arm=300, sc=1.3, pal=78, fl=1.0, curl=1.0, spread=1.0, wsc=1.0, seedv=0):
     """Mask (float 0..1, H x W) of an elongated, elegant hand: forearm tapering to the wrist, long palm, 4 long fingers + thumb. Local x = pointing direction."""
     im=Image.new("L",(W*SS,H*SS),0); d=ImageDraw.Draw(im)
@@ -19,28 +20,28 @@ def hand_mask(base, ang, arm=300, sc=1.3, pal=78, fl=1.0, curl=1.0, spread=1.0, 
     # forearm: fade from faint (offscreen end) to solid at the wrist
     n=int(arm/2.0)
     for i in range(n+1):
-        u=i/n; x=u*arm; w=36-16*u; stamp(x,44*math.sin(u*3.2+seedv)*(1-0.7*u)+18*u*math.cos(seedv),w,int(150+105*u))
-    off[0]=44*math.sin(3.2+seedv)*0.3+18*math.cos(seedv)
+        u=i/n; x=u*arm; w=36-16*u; stamp(x,AMP*math.sin(u*4.6+seedv)*(1-0.55*u)+18*u*math.cos(seedv),w,int(150+105*u))
+    off[0]=AMP*math.sin(4.6+seedv)*0.45+18*math.cos(seedv)
     # palm
-    ax=arm; ayw=44*math.sin(3.2+seedv)*0.3+18*math.cos(seedv)
+    ax=arm; ayw=0
     for i in range(int(pal/2)+1):
         u=i/(pal/2); x=ax+u*pal; w=24+9*math.sin(u*math.pi*0.9)
         stamp(x,0,w)
     # fingers (index..pinky) : long, slim, slight curl toward the palm side (positive y)
-    base_x=ax+pal-4; ys=[-27,-10,8,25]; lens=[120,134,126,100]
+    base_x=ax+pal-4; ys=[-27,-10,8,25]; lens=[150,168,158,124]
     for k,(y0,L) in enumerate(zip(ys,lens)):
         a=(k-1.5)*6*spread  # fan
         x,y=base_x,y0; seg=[0.46,0.32,0.22]; r0=10.0-0.8*k
         for s,fr in enumerate(seg):
-            segL=L*fr*fl; a+= (4+5*s)*curl
+            segL=L*fr*fl; a+= (2+7*s)*curl*(1 if k%2==0 else 0.5)
             steps=max(2,int(segL/1.6))
             for j in range(steps):
-                t=j/steps; r=r0*(1-0.5*((s+t)/3))+0.8
+                t=j/steps; r=r0*(1-0.78*((s+t)/3))+0.9
                 x+=math.cos(math.radians(a))*segL/steps; y+=math.sin(math.radians(a))*segL/steps
                 stamp(x,y,r)
     # thumb: from palm side, shorter, angled outward
     x,y=ax+pal*0.38,-24; a=-62
-    for s,(segL,r0) in enumerate([(48,11.0),(44,8.4)]):
+    for s,(segL,r0) in enumerate([(58,11.0),(54,8.0)]):
         a+=(8+6*s)*curl
         for j in range(int(segL/1.6)):
             x+=math.cos(math.radians(a))*1.6; y+=math.sin(math.radians(a))*1.6; stamp(x,y,r0*(1-0.3*j/(segL/1.6))+0.6)
