@@ -35,6 +35,7 @@ public final class EncyclopediaScreen extends Screen {
     private View view = View.COVER;
     private Category cat; private int page, selected = -1;
     private final long t0 = System.currentTimeMillis(); private long viewAt = t0, changeAt = -100000; private int changeDir = 1;
+    private static final int[] ACCENT = {0xC0504D, 0xE9D08A, 0x7DB4FF, 0x6CC070, 0xB68CFF, 0xE08A5A};
     private int px, py, pw, ph;
     private Entry entry; private int tab, scroll; private float yawOff; private LivingEntity model; private boolean modelFailed;
 
@@ -64,12 +65,16 @@ public final class EncyclopediaScreen extends Screen {
             g.fill(x + w - 4 - i, y + h - 4, x + w - 3 - i, y + h - 3, col(gold, a)); g.fill(x + w - 4, y + h - 4 - i, x + w - 3, y + h - 3 - i, col(gold, a));
         }
     }
+    private void bar(GuiGraphics g, int x, int y, int w, int h, float f, float a) {                                    // progress bar
+        g.fill(x, y, x + w, y + h, col(0x070C1C, a)); g.fill(x, y, x + w, y + 1, col(0x2F4170, a)); g.fill(x, y + h - 1, x + w, y + h, col(0x2F4170, a));
+        int fw = (int) ((w - 2) * Math.max(0F, Math.min(1F, f))); if (fw > 0) { g.fill(x + 1, y + 1, x + 1 + fw, y + h - 1, col(0xD8B24A, a)); g.fill(x + 1, y + 1, x + 1 + fw, y + 2, col(0xFFE9A8, a * 0.7F)); }
+    }
     private void lock(GuiGraphics g, int x, int y, float a) { g.fill(x, y + 4, x + 7, y + 9, col(0x7A8499, a)); g.fill(x + 1, y + 1, x + 2, y + 4, col(0x7A8499, a)); g.fill(x + 5, y + 1, x + 6, y + 4, col(0x7A8499, a)); g.fill(x + 1, y, x + 6, y + 1, col(0x7A8499, a)); }
 
     // ------------------------------------------------------------------ layout and widgets
     @Override
     protected void init() {
-        pw = Math.min(width - 24, 380); ph = Math.min(height - 24, 232); px = (width - pw) / 2; py = (height - ph) / 2;
+        pw = Math.min(width - 16, 540); ph = Math.min(height - 16, 320); px = (width - pw) / 2; py = (height - ph) / 2;
         rebuild();
     }
 
@@ -82,10 +87,10 @@ public final class EncyclopediaScreen extends Screen {
     private int cardH() { return (ph - 64 - 10) / 2; }
     private int cardX(int i) { return px + 12 + (i % 3) * (cardW() + 8); }
     private int cardY(int i) { return py + 54 + (i / 3) * (cardH() + 10); }
-    private int perPage() { return Math.max(3, (ph - 80) / 22); }
+    private int perPage() { return Math.max(3, (ph - 84) / 26); }
     private List<Entry> entries() { return cat == null ? List.of() : EncyclopediaCatalog.of(cat); }
-    private int rowY(int r) { return py + 52 + r * 22; }
-    private int listW() { return Math.max(110, pw * 45 / 100); }
+    private int rowY(int r) { return py + 52 + r * 26; }
+    private int listW() { return Math.max(120, pw * 38 / 100); }
 
     private void rebuild() {
         clearWidgets();
@@ -95,7 +100,7 @@ public final class EncyclopediaScreen extends Screen {
             case CATEGORY -> {
                 hit(px + 10, py + 10, 60, 16, () -> go(View.HOME, null));
                 List<Entry> es = entries(); int pp = perPage(), from = page * pp;
-                for (int r = 0; r < pp && from + r < es.size(); r++) { final int idx = from + r; hit(px + 12, rowY(r), listW(), 20, () -> {
+                for (int r = 0; r < pp && from + r < es.size(); r++) { final int idx = from + r; hit(px + 12, rowY(r), listW(), 23, () -> {
                     Entry en = es.get(idx); selected = idx; changeAt = now(); changeDir = 1; click(1.3F);
                     if (EncyclopediaClient.FOUND.contains(en.id()) && EncyclopediaSheets.of(en.id()) != null) openEntry(en); }); }
                 if (page > 0) hit(px + 12, py + ph - 24, 40, 14, () -> turn(-1));
@@ -157,6 +162,10 @@ public final class EncyclopediaScreen extends Screen {
         if (EncyclopediaConfig.particles) motes(g, x, y, w, h, t, open);
         if (open < 0.85F) return;                                                                                        // content only once the book is (almost) open
         float cf = Math.min(1F, (open - 0.85F) / 0.15F);
+        if (view != View.COVER) {
+            int tot = 0, got = 0; for (Category c : Category.values()) { tot += EncyclopediaCatalog.of(c).size(); got += found(c); }
+            String pr = got + " / " + tot; text(g, pr, x + w - 14 - font.width(pr), y + 12, 0xC9D4EA, cf); bar(g, x + w - 14 - 70, y + 24, 70, 5, tot == 0 ? 0F : got / (float) tot, cf);
+        }
         switch (view) {
             case COVER -> {
                 float a = cf; int cx = x + w / 2, cy = y + h / 2;
@@ -194,9 +203,11 @@ public final class EncyclopediaScreen extends Screen {
             int total = EncyclopediaCatalog.of(cs[i]).size(), got = found(cs[i]);
             frame(g, cx0, cy0, cw, ch, hov ? 0x14264A : 0x0E1730, hov ? 0xE9D08A : 0x4A5F8C, u);
             if (hov) { g.fill(cx0 + 1, cy0 + 1, cx0 + cw - 1, cy0 + 3, col(0x7DB4FF, 0.55F * u)); }
-            textC(g, cs[i].title, cx0 + cw / 2, cy0 + ch / 2 - 10, hov ? 0xFFE9A8 : 0xE9D08A, u);
-            textC(g, cs[i].subtitle, cx0 + cw / 2, cy0 + ch / 2, 0x8FA3C8, u * 0.9F);
-            textC(g, total == 0 ? "Sin registros todavía" : got + " / " + total, cx0 + cw / 2, cy0 + ch / 2 + 11, total == 0 ? 0x6B7894 : (got == total ? 0x9FE08A : 0xC9D4EA), u * 0.9F);
+            textC(g, cs[i].title, cx0 + cw / 2, cy0 + ch / 2 - 14, hov ? 0xFFE9A8 : 0xE9D08A, u);
+            textC(g, cs[i].subtitle, cx0 + cw / 2, cy0 + ch / 2 - 3, 0x8FA3C8, u * 0.9F);
+            g.fill(cx0 + 1, cy0 + 1, cx0 + cw - 1, cy0 + 2, col(ACCENT[i % ACCENT.length], u * 0.9F));
+            if (total > 0) bar(g, cx0 + 12, cy0 + ch - 14, cw - 24, 5, got / (float) total, u);
+            textC(g, total == 0 ? "Sin registros todavía" : got + " / " + total, cx0 + cw / 2, cy0 + ch / 2 + 9, total == 0 ? 0x6B7894 : (got == total ? 0x9FE08A : 0xC9D4EA), u * 0.9F);
         }
     }
 
@@ -209,29 +220,44 @@ public final class EncyclopediaScreen extends Screen {
         List<Entry> es = entries();
         if (es.isEmpty()) { textC(g, "Todavía no hay entradas reales en esta sección.", x + w / 2, y + h / 2 - 4, 0x8FA3C8, ta); textC(g, "Se completará cuando existan datos verificados en el mod.", x + w / 2, y + h / 2 + 8, 0x6B7894, ta); return; }
         float slide = ease((t - changeAt) / (float) EncyclopediaConfig.pageMs); int off = (int) ((1F - slide) * 26 * changeDir); float la = Math.min(ta, slide);
-        int pp = perPage(), from = page * pp;
+        int pp = perPage(), from = page * pp; int hoverIdx = -1;
         for (int r = 0; r < pp && from + r < es.size(); r++) {
             Entry e = es.get(from + r); boolean got = EncyclopediaClient.FOUND.contains(e.id()), sel = selected == from + r;
-            int rx = px + 12 + off, ry = rowY(r); boolean hov = mx >= px + 12 && mx < px + 12 + listW() && my >= ry && my < ry + 20;
+            int rx = px + 12 + off, ry = rowY(r); boolean hov = mx >= px + 12 && mx < px + 12 + listW() && my >= ry && my < ry + 23;
             float glow = e.id().equals(EncyclopediaClient.lastUnlocked) ? Math.max(0F, 1F - (t - EncyclopediaClient.lastUnlockedAt) / (float) EncyclopediaConfig.unlockGlowMs) : 0F;
-            frame(g, rx, ry, listW(), 20, sel ? 0x1B3566 : (hov ? 0x14264A : 0x0C142A), sel ? 0xE9D08A : (got ? 0x4A5F8C : 0x2A3350), la);
-            if (glow > 0F) g.fill(rx + 1, ry + 1, rx + listW() - 1, ry + 19, col(0xFFD866, 0.35F * glow * la));
-            if (got) text(g, e.name(), rx + 8, ry + 6, sel ? 0xFFE9A8 : 0xE9D08A, la);
-            else { lock(g, rx + 7, ry + 5, la * 0.9F); text(g, "???", rx + 20, ry + 6, 0x6B7894, la); }
+            frame(g, rx, ry, listW(), 23, sel ? 0x1B3566 : (hov ? 0x14264A : 0x0C142A), sel ? 0xE9D08A : (got ? 0x4A5F8C : 0x2A3350), la);
+            if (glow > 0F) g.fill(rx + 1, ry + 1, rx + listW() - 1, ry + 22, col(0xFFD866, 0.35F * glow * la));
+            if (hov) hoverIdx = from + r;
+            g.fill(rx + 1, ry + 1, rx + 3, ry + 22, col(got ? 0xE9D08A : 0x2A3350, la * (sel || hov ? 1F : 0.7F)));
+            if (got) text(g, e.name(), rx + 9, ry + 7, sel ? 0xFFE9A8 : 0xE9D08A, la);
+            else { lock(g, rx + 9, ry + 7, la * 0.9F); text(g, "???", rx + 22, ry + 7, 0x6B7894, la); }
         }
-        // detail
+        // detail: hovered or selected entry (preview of the real sheet), or the section summary
         int dx = px + 12 + listW() + 10, dw = x + w - 12 - dx, dy = py + 52, dh = ph - 80;
         frame(g, dx, dy, dw, dh, 0x0A1226, 0x2F4170, ta);
-        if (selected >= 0 && selected < es.size()) {
-            Entry e = es.get(selected); boolean got = EncyclopediaClient.FOUND.contains(e.id()); float da = ease((t - changeAt) / (float) EncyclopediaConfig.pageMs);
+        int show = hoverIdx >= 0 ? hoverIdx : selected; float da = ease((t - changeAt) / (float) EncyclopediaConfig.pageMs);
+        if (show >= 0 && show < es.size()) {
+            Entry e = es.get(show); boolean got = EncyclopediaClient.FOUND.contains(e.id()); var sh = EncyclopediaSheets.of(e.id());
             if (got) {
-                text(g, e.name(), dx + 8, dy + 8, 0xE9D08A, da); g.fill(dx + 8, dy + 20, dx + dw - 8, dy + 21, col(0xB89A44, da * 0.5F));
-                int ly = dy + 28; for (String l : wrap("Entrada descubierta. La ficha completa (descripción, datos y modelo) se agrega en un bloque posterior de la enciclopedia.", dw - 16)) { text(g, l, dx + 8, ly, 0xAEBBD6, da); ly += 10; }
+                text(g, e.name(), dx + 10, dy + 9, 0xE9D08A, ta); g.fill(dx + 10, dy + 22, dx + dw - 10, dy + 23, col(0xB89A44, ta * 0.5F));
+                if (sh != null) {
+                    int ly = dy + 30, maxL = Math.max(1, (dh - 54) / 10);
+                    List<String> ls = wrap(sh.tabs()[0], dw - 20);
+                    for (int i = 0; i < Math.min(maxL, ls.size()); i++) { text(g, i == maxL - 1 && ls.size() > maxL ? ls.get(i) + "…" : ls.get(i), dx + 10, ly, 0xAEBBD6, ta); ly += 10; }
+                    textC(g, "Clic para abrir la ficha completa", dx + dw / 2, dy + dh - 14, 0x7DB4FF, ta * (0.6F + 0.4F * (float) Math.sin((t - t0) / 300.0)));
+                } else text(g, "Entrada descubierta (sin ficha todavía).", dx + 10, dy + 30, 0xAEBBD6, ta);
             } else {
-                lock(g, dx + 8, dy + 8, da); text(g, "Sin descubrir", dx + 20, dy + 8, 0x7A8499, da);
-                int ly = dy + 28; for (String l : wrap("Aún no conoces esta entrada. Se desbloquea al encontrarla en el mundo.", dw - 16)) { text(g, l, dx + 8, ly, 0x6B7894, da); ly += 10; }
+                lock(g, dx + 10, dy + 9, ta); text(g, "Sin descubrir", dx + 22, dy + 9, 0x7A8499, ta);
+                int ly = dy + 30; for (String l : wrap("Aún no conoces esta entrada. Se desbloquea al encontrarla en el mundo.", dw - 20)) { text(g, l, dx + 10, ly, 0x6B7894, ta); ly += 10; }
             }
-        } else textC(g, "Elige una entrada", dx + dw / 2, dy + dh / 2 - 4, 0x6B7894, ta * 0.9F);
+        } else {
+            int got = found(cat), tot = es.size();
+            text(g, cat.title, dx + 10, dy + 9, 0xE9D08A, ta); g.fill(dx + 10, dy + 22, dx + dw - 10, dy + 23, col(0xB89A44, ta * 0.5F));
+            text(g, cat.subtitle, dx + 10, dy + 30, 0x8FA3C8, ta);
+            text(g, "Descubiertas: " + got + " de " + tot, dx + 10, dy + 46, 0xC9D4EA, ta);
+            bar(g, dx + 10, dy + 60, dw - 20, 5, tot == 0 ? 0F : got / (float) tot, ta);
+            int ly = dy + 76; for (String l : wrap("Pasa el cursor sobre una entrada para ver un adelanto; haz clic para abrir su ficha.", dw - 20)) { text(g, l, dx + 10, ly, 0x6B7894, ta); ly += 10; }
+        }
         // paging
         int pages = (es.size() + pp - 1) / pp;
         if (pages > 1) {

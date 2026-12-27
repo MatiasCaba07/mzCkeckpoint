@@ -70,3 +70,6 @@ Rama `feature/enciclopedia` (desde `main` cbf892a). Nada de esto está implement
 - Descubrimiento: se registran cuando el jugador conoce el sistema (primera muerte, olor ≥150 u ≥400, habilidades de la Pereza, maldición activa, primera memoria, objetos/criaturas del Culto).
 - Cambio mínimo y de solo lectura en un sistema existente: `CurseService.isCursed(UUID)`.
 - Verificación: compila en CI; `EncyclopediaSim` 483 comprobaciones. NO visto en el juego.
+
+## 10. Rediseño de la interfaz (2026-12-27)
+Panel más grande (hasta 540x320), progreso global arriba a la derecha, tarjetas con barra de progreso y acento por sección, filas más altas y adelanto de la ficha real al pasar el cursor (primera pestaña). Sin datos nuevos: todo sale de las fichas existentes. Compila en CI; no visto en el juego.
