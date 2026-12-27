@@ -110,6 +110,8 @@ public final class EncyclopediaScreen extends Screen {
                 hit(px + 10, py + 10, 60, 16, () -> { view = View.CATEGORY; viewAt = now(); changeAt = now(); changeDir = -1; click(0.9F); rebuild(); });
                 int tx = textX(); int tw = textW() / tabNames().size();
                 for (int i = 0; i < tabNames().size(); i++) { final int ti = i; hit(tx + i * tw, py + 48, tw, 14, () -> { tab = ti; scroll = 0; changeAt = now(); click(1.2F); }); }
+                if (neighbour(-1) != null) hit(textX(), py + ph - 24, 70, 14, () -> openEntry(neighbour(-1)));
+                if (neighbour(1) != null) hit(textX() + textW() - 70, py + ph - 24, 70, 14, () -> openEntry(neighbour(1)));
                 if (isBestiary()) {
                     hit(modelX(), py + ph - 26, 28, 14, () -> { yawOff -= 35F; click(1.4F); });
                     hit(modelX() + modelW() - 28, py + ph - 26, 28, 14, () -> { yawOff += 35F; click(1.4F); });
@@ -124,6 +126,13 @@ public final class EncyclopediaScreen extends Screen {
     private int modelW() { return pw * 38 / 100; }
     private int textX() { return modelX() + modelW() + 10; }
     private int textW() { return px + pw - 12 - textX(); }
+
+    /** Previous/next discovered entry (with a sheet) of the same category, or null. */
+    private Entry neighbour(int d) {
+        if (entry == null) return null; List<Entry> es = EncyclopediaCatalog.of(entry.category()); int i = es.indexOf(entry);
+        for (int j = i + d; j >= 0 && j < es.size(); j += d) { Entry e = es.get(j); if (EncyclopediaClient.FOUND.contains(e.id()) && EncyclopediaSheets.of(e.id()) != null) return e; }
+        return null;
+    }
 
     private void openEntry(Entry en) {
         entry = en; tab = 0; scroll = 0; yawOff = 0F; model = null; modelFailed = false; view = View.ENTRY; viewAt = now(); changeAt = now();
@@ -158,6 +167,7 @@ public final class EncyclopediaScreen extends Screen {
         frame(g, x, y, w, h, 0x0A1020, 0xB89A44, open);
         g.fill(x + 2, y + 2, x + w - 2, y + 3, col(0x2E5C9A, 0.6F * open)); g.fill(x + 2, y + h - 3, x + w - 2, y + h - 2, col(0x2E5C9A, 0.6F * open));
         for (int i = 0; i < h - 6; i += 2) g.fill(x + 2, y + 3 + i, x + w - 2, y + 4 + i, col(0x16264A, 0.10F * open * (1F - i / (float) h)));
+        for (int i = 8; i < w - 8; i += 16) for (int j = 10; j < h - 8; j += 16) g.fill(x + i, y + j, x + i + 1, y + j + 1, col(0x2E5C9A, 0.22F * open));
         corners(g, x, y, w, h, open);
         if (EncyclopediaConfig.particles) motes(g, x, y, w, h, t, open);
         if (open < 0.85F) return;                                                                                        // content only once the book is (almost) open
@@ -383,11 +393,15 @@ public final class EncyclopediaScreen extends Screen {
             textC(g, n, tx + i * tw + tw / 2, py + 52, on ? 0xFFE9A8 : 0xAEBBD6, ta);
         }
         // text with scroll (mouse wheel)
-        int ty = py + 68, th = ph - 68 - 12, maxLines = Math.max(1, th / 10);
+        int ty = py + 68, th = ph - 68 - 30, maxLines = Math.max(1, th / 10);
         List<String> ls = wrap(sh.tabs()[tab], textW() - 4);
         scroll = Math.max(0, Math.min(Math.max(0, ls.size() - maxLines), scroll));
         float fa = Math.min(ta, ease((t - changeAt) / (float) EncyclopediaConfig.pageMs));
         for (int i = 0; i < maxLines && scroll + i < ls.size(); i++) text(g, ls.get(scroll + i), tx + 2, ty + i * 10, 0xC9D4EA, fa);
+        Entry pv = neighbour(-1), nx = neighbour(1);
+        g.fill(tx, py + ph - 27, tx + textW(), py + ph - 26, col(0x2F4170, 0.7F * ta));
+        if (pv != null) { boolean hv = mx >= tx && mx < tx + 70 && my >= py + ph - 24 && my < py + ph - 10; text(g, "‹ Anterior", tx + 2, py + ph - 21, hv ? 0xFFE9A8 : 0xB8C4DE, ta); }
+        if (nx != null) { boolean hv = mx >= tx + textW() - 70 && mx < tx + textW() && my >= py + ph - 24 && my < py + ph - 10; String sg = "Siguiente ›"; text(g, sg, tx + textW() - 2 - font.width(sg), py + ph - 21, hv ? 0xFFE9A8 : 0xB8C4DE, ta); }
         if (ls.size() > maxLines) { textC(g, scroll > 0 ? "▲" : " ", tx + textW() - 6, ty, 0xE9D08A, ta); text(g, scroll + maxLines < ls.size() ? "▼" : " ", tx + textW() - 10, ty + th - 8, 0xE9D08A, ta); }
     }
 
