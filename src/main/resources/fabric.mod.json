@@ -23,6 +23,8 @@
       "com.mzcheckpoint.greed.CorLeonis",
       "com.mzcheckpoint.greed.Echidna",
       "com.mzcheckpoint.greed.GreedService",
+      "com.mzcheckpoint.magic.MagicService",
+      "com.mzcheckpoint.magic.SpellEffects",
       "com.mzcheckpoint.cinematic.RbdService",
       "com.mzcheckpoint.map.RezeroMap",
       "com.mzcheckpoint.map.TombDoor",

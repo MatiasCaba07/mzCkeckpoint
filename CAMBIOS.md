@@ -1,3 +1,11 @@
+## Port de hahueuh, bloque 7: magia (27-dic-2026) — SIN COMPILAR
+Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
+- Maná (se regenera; más rápido agachado y quieto), Od (agachado, cubre el maná que falta), desgaste de la puerta, tiempo de conjuro e interrupción por daño.
+- 16 hechizos Yin. 1 de cada 4 jugadores nace con Shamak, Minya y Murak; los demás niveles se aprenden a los 15, 40 y 80 conjuros. `/zeromagia aprender <hechizo|todos>`, `/zeromagia sanar`.
+- Cruce de puertas usa una dimensión nueva y vacía (`mzcheckpoint:pocket`) con una sala por jugador.
+- Los agujeros negros y cráteres solo rompen bloques con `/zerosin destruccion true`, nunca en zonas protegidas.
+- Simplificado respecto al original: efectos con partículas y efectos vanilla (sin entidades ni sonidos propios), Al Shamak retiene 15 s en vez de guardar a la criatura, sin magia de mobs, sin miasma ni maná del ambiente.
+
 ## Port de hahueuh, bloque 6: Codicia (26-dic-2026, rama `feature/hahueuh-completo`)
 Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
 - Tres formas (30/65/5): Corazón de León (Corazón, Pequeño Rey, Fase material, Congelar objetos), Cor Leonis (marcar aliado, Cambio de base, Segundo cambio) y Echidna (Memorias del Mundo, Sobrecarga mental, Visiones). `/zerocodicia <forma>` o `/zerosin otorgar greed`. El libro no crea otra Echidna ni toca el Jardín.
