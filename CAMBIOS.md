@@ -1084,3 +1084,6 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 
 ## Cueva del Culto (Petelgeuse)
 - Nueva cueva en mundos de regiones. Ver `CUEVA_PETELGEUSE.md`. Sin compilar ni probar.
+
+## Puertas del Santuario (2026-12-27)
+`TombDoor`: el modo creativo ya no abre ni salta la puerta de la tumba (solo "granted" o espectador). `SanctuaryDoor`: ya no ignora a jugadores creativos y se cierra mientras el lugar iluminado está activado y haya un portador del colgante dentro. Causa probable: pruebas en creativo (no confirmado). Compila en CI; no probado en el juego.
