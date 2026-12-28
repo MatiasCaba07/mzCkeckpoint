@@ -74,7 +74,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
     private static final Set<UUID> SEEN_INTRO = new HashSet<>();
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    private final ServerBossEvent bar = new ServerBossEvent(Component.literal("Petelgeuse Romanée-Conti"), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_4);
+    private final ServerBossEvent bar = new ServerBossEvent(Component.literal("Petelgeuse Romanée-Conti"), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_12);
     private final HandEntity[] hands = new HandEntity[HANDS];
     private final List<Pending> pending = new ArrayList<>();
 
