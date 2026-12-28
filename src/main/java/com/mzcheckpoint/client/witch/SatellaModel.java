@@ -7,6 +7,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -15,7 +16,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 /**
- * Satella (the Witch of Envy) as an apparition (M2): hooded witch with silver-lavender hair, violet eyes and gold brooches, after the reference sheet the user supplied; an adaptation, not canon.
+ * Satella (the Witch of Envy) as an apparition (M2). Model and texture come from the Satella of the mod "Hah! Ueuh~" by NoiiLive (see CREDITOS_MOD_AMIGO.md);
+ * the geometry lives in the generated SatellaLayout. Animation: head follows the look direction, the arms swing like in that mod, plus a slow float and breathing sway.
  */
 final class SatellaModel extends EntityModel<ShadowFigureRenderer.State> {
     static final ModelLayerLocation LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath("mzcheckpoint", "satella"), "main");
@@ -39,8 +41,9 @@ final class SatellaModel extends EntityModel<ShadowFigureRenderer.State> {
         Map<String, PartDefinition> defs = new HashMap<>();
         defs.put("", mesh.getRoot());
         for (SatellaLayout.Part q : SatellaLayout.PARTS) {              // parents come before their children
-            CubeListBuilder cl = CubeListBuilder.create().texOffs(q.u(), q.v()).addBox(q.x(), q.y(), q.z(), q.w(), q.h(), q.d());
-            defs.put(q.name(), defs.get(q.parent()).addOrReplaceChild(q.name(), cl, PartPose.offset(q.px(), q.py(), q.pz())));
+            CubeListBuilder cl = CubeListBuilder.create();
+            for (SatellaLayout.Cube c : q.cubes()) cl.texOffs(c.u(), c.v()).mirror(c.mirror()).addBox(c.x(), c.y(), c.z(), c.w(), c.h(), c.d(), new CubeDeformation(c.g()));
+            defs.put(q.name(), defs.get(q.parent()).addOrReplaceChild(q.name(), cl, PartPose.offsetAndRotation(q.px(), q.py(), q.pz(), q.rx(), q.ry(), q.rz())));
         }
         return LayerDefinition.create(mesh, SatellaLayout.TEX, SatellaLayout.TEX);
     }
@@ -48,17 +51,16 @@ final class SatellaModel extends EntityModel<ShadowFigureRenderer.State> {
     @Override
     public void setupAnim(ShadowFigureRenderer.State s) {
         super.setupAnim(s);
-        float age = s.ageInTicks, k = SatellaLayout.K;
-        root.y -= (1.5F + Mth.sin(age * 0.05F) * 0.6F) * k;            // floats a little above the ground
-        ModelPart head = p.get("head");
-        head.yRot = Mth.clamp(s.yRot, -40F, 40F) * Mth.DEG_TO_RAD * 0.5F;
+        float age = s.ageInTicks;
+        root.y -= (1.5F + Mth.sin(age * 0.05F) * 0.6F) * SatellaLayout.K;            // floats a little above the ground
+        p.get("head").yRot = Mth.clamp(s.yRot, -40F, 40F) * Mth.DEG_TO_RAD * 0.5F;
+        p.get("head").xRot = Mth.clamp(s.xRot, -25F, 25F) * Mth.DEG_TO_RAD * 0.5F;
         float sway = Mth.sin(age * 0.07F);
-        p.get("strand_r").xRot = 0.03F + sway * 0.04F; p.get("strand_l").xRot = 0.03F - sway * 0.04F;   // the long locks sway
-        for (Map.Entry<String, ModelPart> e : p.entrySet()) {
-            String n = e.getKey();
-            if (n.startsWith("arm_r_") || n.equals("hand_r")) e.getValue().zRot = 0.04F + sway * 0.02F;
-            else if (n.startsWith("arm_l_") || n.equals("hand_l")) e.getValue().zRot = -0.04F - sway * 0.02F;
-            else if (n.startsWith("skirt_")) e.getValue().xRot = s.running ? -0.05F : 0F;
-        }
+        // arms: same swing formula as the original model (right arm in counter-phase), at full amplitude while crossing and a faint sway otherwise
+        float amp = s.running ? 1.0F : 0.04F, ph = s.running ? age * 0.6662F : age * 0.07F;
+        p.get("right_arm").xRot = Mth.cos(ph + Mth.PI) * amp;
+        p.get("left_arm").xRot = Mth.cos(ph) * amp;
+        p.get("right_arm").zRot = 0.03F + sway * 0.02F;
+        p.get("left_arm").zRot = -0.03F - sway * 0.02F;
     }
 }

@@ -49,7 +49,11 @@ while y < 350:
     add(f"capucha_der_{int(y)}", "capucha", (l, HX0, y, y1), (-4.4, zb), inner="west"); add(f"capucha_izq_{int(y)}", "capucha", (HX1, r + 1, y, y1), (-4.4, zb), inner="east")
     add(f"capucha_trasera_{int(y)}", "capucha", (HX0, HX1, y, y1), (3.6, zb)); y = y1
 # --- capelo y torso
-l, r = ext(350, 385); add("capelo", "torso", (l, r + 1, 350, 385), (-3.4, 3.4))
+for sd, m in SIDES:                                      # picos de la capucha a los lados de la mandibula (referencia 4)
+    for k, (xa, xb, ya, yb) in enumerate(((304, 320, 326, 346), (290, 304, 318, 336), (278, 290, 312, 324))):
+        a, b2 = m(xa, xb); add(f"capucha_pico_{sd}_{k}", "capucha", (a, b2, ya, yb), (-5.4, -4.5), role="capelo")
+l, r = ext(350, 385); add("capelo_der", "torso", (l, 361, 350, 385), (-3.4, 3.4), role="capelo"); add("capelo_izq", "torso", (501, r + 1, 350, 385), (-3.4, 3.4), role="capelo")
+add("capelo_espalda", "torso", (361, 501, 350, 385), (2.4, 3.4), role="capelo")
 add("torso", "torso", (308, 556, 345, 612), (-2.4, 2.4))
 # --- brazos: brazo, antebrazo, mano; hombreras escalonadas cuelgan del brazo
 for sd, m in SIDES:
@@ -89,7 +93,7 @@ for sd, cxl in (("der", 357), ("izq", 500)):
     x0, x1 = (298, 416) if sd == "der" else (445, 556)
     add(f"bota_{sd}", f"pie_{sd}", (x0, x1, 1012, BOT + 1), (-2.8, 2.4), role="bota")
 # --- mechones de cabello: columnas de cubos que se afinan hacia la punta; cada mechon es un hueso (cadena) para animar el balanceo
-STR = [("1", "cabeza", (315, 327, 250, 500), (-4.9, -4.3)), ("2", "cabeza", (327, 339, 255, 525), (-4.9, -4.3)), ("3", "cabeza", (339, 349, 262, 470), (-4.9, -4.3)),
+STR = [("1", "cabeza", (317, 327, 250, 500), (-4.9, -4.3)), ("2", "cabeza", (329, 339, 255, 525), (-4.9, -4.3)), ("3", "cabeza", (341, 349, 262, 470), (-4.9, -4.3)),
        ("4", "2", (306, 320, 530, 715), (-3.7, -3.1)), ("5", "4", (232, 247, 705, 790), (-3.7, -3.1)), ("6", "4", (250, 262, 715, 812), (-3.7, -3.1)), ("7", "4", (268, 288, 755, 800), (-3.7, -3.1))]
 for sd, m in SIDES:
     for nm, par, (x0, x1, y0, y1), z in STR:
@@ -97,7 +101,7 @@ for sd, m in SIDES:
         bone(bn_, "cabeza" if par == "cabeza" else f"mechon_{par}_{sd}", xc, y0, z[0])
         n = max(1, round((y1 - y0) / 34))
         for i in range(n):
-            ya, yb = y0 + i * (y1 - y0) / n, y0 + (i + 1) * (y1 - y0) / n; w = (b2 - a) * (1.0 - 0.25 * (i / n) ** 2) + (4 if nm in ('1', '2', '3') else 0); w = max(w, 9.0)
+            ya, yb = y0 + i * (y1 - y0) / n, y0 + (i + 1) * (y1 - y0) / n; w = (b2 - a) * (1.0 - 0.25 * (i / n) ** 2) ; w = max(w, 8.0)
             add(f"{bn_}_{i}", bn_, (xc - w / 2, xc + w / 2, ya, yb), z, role="mechon")
 
 # ======================= ARTE PROCEDURAL (coordenadas X,Y en el espacio de la imagen de referencia, medidas a mano) =======================
@@ -106,7 +110,7 @@ def bn(X, Y, s=11.0, seed=0):
     h = (int(X // s) * 73856093) ^ (int(Y // s) * 19349663) ^ (seed * 83492791); h = (h ^ (h >> 13)) * 1274126177 & 0xFFFFFFFF; return (h & 0xFFFF) / 65535.0
 C = lambda r, g, b: np.array([r, g, b], float)
 BLACK, BLACK2, BLACK3 = C(37, 35, 43), C(30, 28, 36), C(50, 47, 58); SKIN, SKIN_S = C(238, 205, 178), C(220, 184, 158)
-LAV, LAV_L, LAV_D = C(214, 206, 232), C(234, 230, 246), C(158, 148, 190); LACE, LACE_D = C(110, 100, 134), C(66, 58, 80)
+LAV, LAV_L, LAV_D = C(196, 196, 214), C(230, 230, 242), C(148, 146, 172); LACE, LACE_D = C(110, 100, 134), C(66, 58, 80)
 MESH, MESH_D = C(86, 66, 68), C(100, 78, 76); PLEAT, HEM = C(68, 60, 82), C(96, 84, 118)
 def blk(X, Y, base, amp=9, s=11.0, seed=0): return base + (bn(X, Y, s, seed) - .5) * amp * 2
 def inpoly(x, y, poly):
@@ -118,123 +122,117 @@ def inpoly(x, y, poly):
 def seg_dist(x, y, a, b):
     ax, ay = a; bx, by = b; dx, dy = bx - ax, by - ay; t = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return math.hypot(x - ax - t * dx, y - ay - t * dy)
 
-def bangs_edge(X):                                  # borde inferior del flequillo (medido): x -> y
-    if X < 347: return 247
-    if X < 395: return 219
-    if X < 418: return 232 + (X - 395) * .6
-    if X < 445: return 247
-    if X < 472: return 261
-    return 276
+SKIN2, SKIN2_S, SKIN2_D = C(224, 218, 228), C(188, 180, 200), C(150, 142, 168)
+BODICE, BODICE_S = C(228, 224, 218), C(186, 180, 178)
+GOLD, GOLD_D, GOLD_L = C(214, 172, 62), C(160, 118, 38), C(246, 214, 112)
+VIOLET, SILVER = C(126, 64, 228), C(206, 206, 220)
+def edge_glow(X, Y):                                   # contorno violeta del velo (EDT de la silueta de referencia 2)
+    return EDT[min(1151, max(0, int(Y))), min(863, max(0, int(X)))] < 7 and Y < 930
+def tri(t): return abs((t % 2.0) - 1.0)                 # onda triangular 0..1
+
 def art_head(X, Y):
-    if Y < bangs_edge(X): return blk(X, Y, BLACK, 4, 22, 1)
-    c = SKIN - (SKIN - SKIN_S) * max(0, 1 - (Y - bangs_edge(X)) / 26.0) * .8                      # sombra bajo el flequillo
-    # ojo (izquierda de la imagen)
-    if 347 <= X <= 400 and 219 <= Y <= 272:
-        if Y < 232: return C(70, 36, 108)                                                          # pestañas
-        if 358 <= X <= 388 and 232 <= Y <= 268:                                                    # iris
-            t = (Y - 232) / 36.0
-            col = C(96, 36, 150) * (1 - t) + C(176, 84, 238) * t
-            if t > .75: col = C(206, 140, 250)
-            if 367 <= X <= 375 and 237 <= Y <= 245: col = C(255, 244, 255)                         # brillo
-            return col
-        if (347 <= X < 358 or 388 < X <= 400) and 238 <= Y <= 262: return C(206, 206, 216)       # blanco del ojo
-        if Y < 238: return C(60, 34, 92)
-    if abs(X - 431) < 30 and True:                                                                 # sonrisa: arco suave
-        t = (X - 403) / 57.0
-        if 0 <= t <= 1 and abs(Y - (306 + 10 * math.sin(math.pi * t))) < 2.4: return C(176, 130, 120)
+    """Cara tapada por el velo: solo se ven labios y menton (referencias 3 y 4)."""
+    dx = X - 431; ytop = 262
+    if Y < ytop: return blk(X, Y, BLACK, 4, 22, 1)
+    t = (Y - ytop) / (345 - ytop); hw = 72 - 44 * t ** 1.15
+    if abs(dx) > hw:
+        if Y > ytop + 22 and abs(dx) < 86: return LAV * (0.82 + 0.18 * (int(X // 4) % 2)) * (0.92 + 0.08 * bn(X, Y, 5, 7))      # cabello plateado pegado a la cara
+        return blk(X, Y, BLACK2, 4, 22, 1)
+    c = SKIN2 * (1 - 0.10 * abs(dx) / hw)
+    sh = max(0.0, 1 - (Y - ytop) / 20.0); c = c * (1 - 0.30 * sh) + SKIN2_D * 0.30 * sh           # sombra del velo sobre la cara
+    if Y > 334: c = c * 0.90
+    lx = dx / 17.0; ly = (Y - 304) / 6.5
+    if lx * lx + ly * ly <= 1.0: c = C(204, 146, 156) if Y > 303 else C(192, 134, 146)             # labios
+    if abs(Y - 303) < 1.3 and abs(dx) < 17: c = C(96, 66, 82)                                       # linea de la boca
+    if abs(Y - 316) < 1.0 and abs(dx) < 7: c = SKIN2_S
     return c
 def hood_color(X, Y):
+    if edge_glow(X, Y): return VIOLET * (0.85 + 0.15 * bn(X, Y, 7, 40))
     c = blk(X, Y, BLACK, 4, 22, 2) * (0.93 + 0.07 * math.sin(X * .18))
-    if 292 <= X <= 332 and 290 <= Y <= 350 or 545 <= X <= 580 and 300 <= Y <= 350: c = blk(X, Y, C(62, 22, 104), 14, 11, 4)   # forro violeta
+    return c
+def rose(X, Y, cx, cy, r=15):
+    d = math.hypot(X - cx, Y - cy)
+    if d > r: return None
+    ang = math.atan2(Y - cy, X - cx); sp = (d / r * 3.2 + ang / (2 * math.pi)) % 1.0
+    c = GOLD if sp < .55 else GOLD_D
+    if d < 3.5: c = GOLD_D
+    if (X - cx) < -r * .3 and (Y - cy) < -r * .3 and d > r * .45: c = GOLD_L
     return c
 def art_torso(X, Y):
     dx = X - 431
-    base = blk(X, Y, BLACK2, 4, 11, 5)
-    if Y < 346: return SKIN
-    if abs(dx) > 50 and Y < 372 + (abs(dx) - 50) * 0.75: return blk(X, Y, BLACK, 4, 22, 10)       # capelo sobre los hombros
-    if Y < 540 and abs(dx) <= 100: base = SKIN if Y < 452 else base
-    # collar de encaje
-    if 349 <= Y <= 372 and abs(dx) <= 74:
-        lace = ((int(X // 5.5) + int(Y // 5.5)) % 2 == 0); edge = Y > 366 - 6 * abs(math.sin(dx / 11.0))
-        if edge or Y < 362: return LACE_D if lace else BLACK2
-    # tirantes en X hacia la gema
-    for a, b in (((372, 372), (412, 396)), ((490, 372), (450, 396)), ((466, 402), (508, 432)), ((396, 402), (354, 432))):
-        if seg_dist(X, Y, a, b) < 6.5: return BLACK2
-    # gema
-    gx, gy = 431, 396
-    if abs(X - gx) / 19.0 + abs(Y - gy) / 26.0 <= 1.0:
-        if abs(X - gx) < 3 and 380 <= Y <= 414: return C(210, 205, 220)
-        if abs(X - gx) / 14.0 + abs(Y - gy) / 20.0 <= 1.0: return C(76, 70, 92) if X < gx else C(56, 50, 70)
+    if Y < 349: return SKIN2_S                                                                      # cuello
+    if abs(dx) > 108 and Y < 372 + (abs(dx) - 108) * 0.9 + 8: return blk(X, Y, BLACK, 4, 22, 10)      # capelo sobre los hombros
+    if abs(dx) > 108: return blk(X, Y, BLACK2, 4, 11, 5)
+    # collar de picos (borde superior en zigzag), negro
+    ytop = 349 + 24 * (1 - tri(dx / 10.0))
+    if Y < 384 and abs(dx) <= 72:
+        if abs(dx) / 8.0 + abs(Y - 366) / 14.0 <= 1.0 and Y >= ytop: return GOLD_L if dx < 0 else GOLD       # rombo dorado del collar
+        if Y >= ytop: return blk(X, Y, BLACK2, 3, 11, 5)
+        return SKIN2_S
+    # rombo dorado bajo el collar
+    if abs(dx) / 14.0 + abs(Y - 412) / 20.0 <= 1.0:
+        if abs(dx) / 7.0 + abs(Y - 412) / 10.0 <= 1.0: return GOLD_L if dx < 0 else GOLD
         return BLACK2
-    # malla en forma de abanico
-    fan = [(358, 440), (400, 412), (431, 430), (462, 412), (504, 440), (507, 456), (470, 460), (431, 480), (392, 460), (356, 456)]
-    if inpoly(X, Y, fan):
-        if Y > 452 - 0 and abs((Y - 452) - 28 * (1 - abs(dx) / 78.0)) < 6.5 and (int(X // 5.5) + int(Y // 5.5)) % 2 == 0: return LACE       # borde de encaje festoneado
-        fold = abs(math.sin((dx + 3 * math.sin(Y / 17.0)) / 11.0)) < .1
-        return MESH_D if fold else MESH
-    # borde de encaje bajo la malla
-    if 452 <= Y <= 490 and abs(dx) <= 80 and abs((Y - 456) - 30 * (1 - abs(dx) / 84.0)) < 7.5:
-        return LACE if (int(X // 5.5) + int(Y // 5.5)) % 2 == 0 else LACE_D
-    if Y >= 452 and abs(dx) <= 86 and Y < 520: return blk(X, Y, BLACK2, 4, 11, 5)
-    if Y >= 520: return blk(X, Y, BLACK2 * (0.85 if 520 <= Y <= 548 else 1.0), 4, 11, 6)
-    return base
+    # cadena de flores doradas (colgante)
+    for k in range(-3, 4):
+        cx = 431 + k * 10.5; cy = 442 + 0.017 * (k * 10.5) ** 2
+        r = rose(X, Y, cx, cy, 5.2)
+        if r is not None: return r
+    # rombos pequeños negros con centro dorado
+    for sx in (-1, 1):
+        px = 431 + sx * 30
+        if abs(X - px) / 8.0 + abs(Y - 412) / 11.0 <= 1.0: return GOLD if abs(X - px) / 4.0 + abs(Y - 412) / 5.5 <= 1.0 else BLACK2
+    # correas negras: V desde el rombo + X cruzada
+    for a, b in (((431, 432), (352, 566)), ((431, 432), (510, 566)), ((366, 462), (484, 566)), ((496, 462), (378, 566))):
+        if seg_dist(X, Y, a, b) < 3.0: return C(52, 46, 58)
+    # rosas amarillas en el borde inferior del corpiño
+    if Y >= 562:
+        for i in range(-4, 5):
+            cx = 431 + i * 29.0; cy = 590 + (5 if i % 2 else -3)
+            r = rose(X, Y, cx, cy, 14)
+            if r is not None: return r * 0.88
+        if Y > 600: return blk(X, Y, BLACK2, 4, 11, 6)
+    # corpiño claro con pliegues verticales suaves
+    c = BODICE * (0.94 + 0.06 * math.sin(dx / 6.0)) if abs(dx) < 100 else BODICE_S
+    return c * (0.93 + 0.07 * bn(X, Y, 11, 50))
 def art_arm(X, Y):
     Xm = X if X < 431 else 862 - X
-    stair = 397 + (302 - Xm) * 0.72; stair = 11 * round(stair / 11.0)                                  # escalon del capelo sobre el hombro
-    if Y < stair or Y < 392: return blk(X, Y, BLACK, 7, 11, 10)
-    if Y < 455: return SKIN_S if (Y < stair + 14) else SKIN
-    if 455 <= Y <= 490:                                                                              # brazalete de encaje
-        return LACE_D * .8 if (int(Xm // 5.5) + int(Y // 5.5)) % 2 == 0 else BLACK2
-    if Y < 506: return SKIN
-    if 506 <= Y <= 528:                                                                              # tres festones
-        arc = 12.0 * abs(math.sin((Xm - 220) / 29.0 * math.pi / 1.0)) ** .5
-        return (LACE if (int(Xm // 5.5) + int(Y // 5.5)) % 2 == 0 else BLACK2) if (Y - 506) < 8 + 6 * (1 - abs(math.sin((Xm - 220) / 29.0 * math.pi))) else BLACK2
-    if Y < 690:                                                                                      # manga negra con encaje inferior
-        if 612 <= Y <= 650 and (abs(Xm - 237) < 3.5 or abs(Xm - 272) < 3.5): return LACE_D * 1.15
-        if 650 <= Y <= 690:
-            wave = 8 * abs(math.sin((Xm - 222) / 33.0 * math.pi)); d = Y - (655 + wave)
-            if -6 <= d <= 8: return LACE if (int(Xm // 5.5) + int(Y // 5.5)) % 2 == 0 else LACE_D
-        return blk(X, Y, BLACK2, 4, 11, 7)
-    return SKIN if Y < 702 else SKIN_S
-def art_dress(X, Y):
-    dx = X - 431; c = blk(X, Y, BLACK2, 5, 11, 8)
-    if Y < 705:                                                                                       # cintura: pliegues en V
-        for s in (-1, 1):
-            if seg_dist(X, Y, (431 + s * 70, 618), (431, 738)) < 3.2: return PLEAT * .8
+    if Y >= 690:                                                                                     # mano con guante oscuro y dedos
+        c = C(78, 72, 88)
+        if int(Xm // 6) % 3 == 0 and Y > 700: c = C(56, 50, 64)
         return c
-    for k in (28, 72, 118, 164, 208):
-        if abs(abs(dx) - k * (1 + (Y - 705) / 900.0)) < 3.4 and Y < 985: return PLEAT
-    if 985 <= Y: return HEM if Y > 1003 else blk(X, Y, BLACK3, 5, 11, 9)
+    if 650 <= Y < 690:
+        wave = 8 * abs(math.sin((Xm - 222) / 33.0 * math.pi)); d = Y - (655 + wave)
+        if -6 <= d <= 8: return LACE if (int(Xm // 5.5) + int(Y // 5.5)) % 2 == 0 else LACE_D     # encaje del puño
+    c = blk(X, Y, BLACK2, 4, 11, 7) * (0.94 + 0.06 * math.sin(Xm * .35))                            # manga negra con pliegues
+    if 506 <= Y <= 522 and abs(((Xm - 220) % 29.0) - 14.5) < 7 + (Y - 506) * .3: c = LACE_D
+    return c
+def art_dress(X, Y):
+    dx = X - 431
+    c = blk(X, Y, BLACK2, 3, 11, 8) * (0.90 + 0.10 * (int(X // 7) % 2))                              # tela acanalada
+    for s in (-1, 1):                                                                                  # cintas plateadas diagonales
+        if Y > 618 and seg_dist(X, Y, (431 + s * 96, 618), (431 + s * 160, 1000)) < 2.8: return SILVER
+    if Y < 705: return c
+    if 985 <= Y: return HEM * .8 if Y > 1003 else blk(X, Y, BLACK3, 5, 11, 9)
     if Y > 945 and (Y // 22) % 2 == 0: return c * 1.12
     return c
-def art_capelo(X, Y): return blk(X, Y, BLACK, 4, 22, 10)
+def art_capelo(X, Y):
+    if edge_glow(X, Y) and Y < 460: return VIOLET * (0.85 + 0.15 * bn(X, Y, 7, 41))
+    return blk(X, Y, BLACK, 4, 22, 10)
 def art_cape(X, Y):
-    if EDT[min(1151, max(0, int(Y))), min(863, max(0, int(X)))] < 20 and 450 < Y < 960: return blk(X, Y, BLACK, 4, 22, 15)      # borde exterior negro de las alas
+    if edge_glow(X, Y) and 380 < Y: return VIOLET * (0.85 + 0.15 * bn(X, Y, 7, 42))                 # borde violeta del velo
+    if EDT[min(1151, max(0, int(Y))), min(863, max(0, int(X)))] < 22 and 450 < Y < 960: return blk(X, Y, C(30, 18, 52), 4, 22, 15)
     t = max(0.0, min(1.0, (Y - 700) / 330.0)) ** 1.3; base = BLACK * (1 - t) + C(42, 14, 74) * t
     return blk(X, Y, base, 4, 22, 11) * (0.93 + 0.07 * math.sin(X * .21))
 def art_boot(X, Y):
     c = blk(X, Y, C(28, 26, 32), 4, 11, 12)
     if 1020 <= Y <= 1034 and (300 <= X <= 410 or 450 <= X <= 550): c = C(46, 44, 52)
     return c
-def art_strand_old(X, Y):
-    """alfa y color de los mechones lavanda: tres hebras por lado + hebras largas; forma por rectangulos con punta escalonada."""
-    pieces = []
-    for s in (0, 1):
-        m = (lambda x0, x1: (x0, x1)) if s == 0 else (lambda x0, x1: (862 - x1, 862 - x0))
-        for (x0, x1, y0, y1, tone) in ((315, 327, 250, 500, 0), (327, 339, 255, 525, 1), (339, 349, 262, 470, 2), (306, 320, 530, 715, 3), (232, 247, 705, 790, 1), (250, 262, 715, 812, 0), (268, 288, 755, 800, 2)):
-            a, b = m(x0, x1); pieces.append((a, b, y0, y1, tone))
-    for a, b, y0, y1, tone in pieces:
-        w = b - a; tip = y1 - 14 * ((X - a) / w if w else 0)                                      # punta en diagonal
-        if a <= X <= b and y0 <= Y <= tip:
-            return (LAV_L, LAV, LAV_D, LAV_D * .9)[tone] * (0.94 + 0.06 * bn(X, Y, 7, 3)), True
-    return None, False
-
-
 def art_mechon(X, Y):
     s = int(X // 5.5) % 3; base = (LAV_L, LAV, LAV_D)[s] if bn(X, Y, 11, 21) > .35 else LAV
     return base * (0.93 + 0.07 * bn(X, Y, 5.5, 22))
-def art_cuello(X, Y): return SKIN_S
-def art_pierna(X, Y): return SKIN if Y > 990 else blk(X, Y, BLACK2, 3, 11, 30)
+def art_cuello(X, Y): return SKIN2_S
+def art_pierna(X, Y): return SKIN2 if Y > 990 else blk(X, Y, BLACK2, 3, 11, 30)
 
 # ---- pintado de cada caja ----
 ATL = 2048; atlas = np.zeros((ATL, ATL, 4), np.uint8)
@@ -320,6 +318,20 @@ out = {"meta": {"format_version": "4.10", "model_format": "free", "box_uv": Fals
        "textures": [{"path": "", "name": "Satella.png", "folder": "", "namespace": "", "id": "0", "width": ATL, "height": ATL, "uv_width": ATL, "uv_height": ATL, "particle": False, "render_mode": "default",
                      "render_sides": "auto", "frame_time": 1, "frame_order_type": "loop", "frame_order": "", "frame_interpolate": False, "visible": True, "internal": True, "saved": True,
                      "uuid": str(uuid.uuid4()), "source": "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()}]}
+sys.path.insert(0, "tools/satella_rig"); import animaciones as AN
+anims = []
+for nm, fn, T, loop, N in AN.ANIMS:
+    times = [T * i / N for i in range(N + (0 if loop == "loop" else 1))]; trk = {}
+    for tm in times:
+        for bn_, ch in fn(tm).items():
+            if bn_ not in gid: continue
+            for chn, v in ch.items(): trk.setdefault((bn_, chn), []).append((tm, v))
+    animators = {}
+    for (bn_, chn), kfs in trk.items():
+        a_ = animators.setdefault(gid[bn_], {"name": bn_, "type": "bone", "keyframes": []})
+        for tm, v in kfs: a_["keyframes"].append({"channel": chn, "data_points": [{"x": str(round(v[0], 3)), "y": str(round(v[1], 3)), "z": str(round(v[2], 3))}], "uuid": str(uuid.uuid4()), "time": round(tm, 4), "color": -1, "interpolation": "catmullrom"})
+    anims.append({"uuid": str(uuid.uuid4()), "name": nm, "loop": loop, "override": False, "length": T, "snapping": 24, "selected": False, "anim_time_update": "", "blend_weight": "", "start_delay": "", "loop_delay": "", "animators": animators})
+out["animations"] = anims
 json.dump(out, open("Satella.bbmodel", "w"))
 prev = {"cubes": [], "bones": {n: {"parent": bb["parent"], "pivot": piv_u(bb["piv"])} for n, bb in bones.items()}, "tex": "Satella.png"}
 for b, e in zip(boxes, elements): prev["cubes"].append({"name": e["name"], "bone": b["bone"], "from": e["from"], "to": e["to"], "faces": e["faces"]})

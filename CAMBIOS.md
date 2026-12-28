@@ -1191,3 +1191,11 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - La Caja del Sabio se quitó porque solo servía para los Factores de Bruja (decisión mía).
 - Enciclopedia: se quitaron hojas/entradas de esas mecánicas y las guías.
 - Los mundos viejos conservan datos huérfanos de estos sistemas; se ignoran.
+
+## Satella: modelo del mod del amigo (28-12-2026)
+- A pedido del usuario se descarta la Satella propia (cubos/voxel) y se usa el modelo y la textura de la Satella de "Hah! Ueuh~" (NoiiLive). Ver CREDITOS_MOD_AMIGO.md (licencia All Rights Reserved: falta permiso para distribuir).
+- `SatellaLayout.java` (generado por `tools/mod_amigo/generar_satella_layout.py`) ahora guarda partes con varias cajas, pose con rotacion, inflado y espejo; `SatellaModel.java` reescrito para ese formato; `satella.png` (128x128) y `satella_glow.png` (solo las joyas del pecho) reemplazados. El renderizador no cambia salvo un comentario.
+- Animacion: cabeza sigue la mirada; brazos con la formula del mod original (completa al cruzar, leve sway en reposo); flotacion lenta.
+- NO compilado ni probado en Minecraft (sin Gradle por pedido; el layout si se compilo suelto con javac). `tools/exportar_bbmodel.py` y `tools/generar_satella.py` quedan obsoletos para este modelo.
+- Extraccion de Rem, Ram, Emilia, Reinhard, Subaru, armaduras, sonidos e items a `extraido_mod_amigo/` (sin registrar como entidades/items).
+- Respaldo previo en /home/claude/respaldo_satella_20261227_2155. Trabajo sin commit ni push.

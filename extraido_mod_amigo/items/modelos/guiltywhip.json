@@ -1,0 +1,7 @@
+{
+  "parent": "hah_ueuh:custom/guiltywhip",
+  "textures": {
+    "0": "hah_ueuh:block/guiltywhip",
+    "particle": "hah_ueuh:item/guiltywhip"
+  }
+}

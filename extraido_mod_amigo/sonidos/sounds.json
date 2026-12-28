@@ -1,0 +1,27 @@
+{
+  "hah": {
+    "sounds": [
+      {
+        "name": "hah_ueuh:hahh",
+        "stream": false
+      }
+    ]
+  },
+  "ueuh": {
+    "sounds": [
+      {
+        "name": "hah_ueuh:ueuh",
+        "stream": false
+      }
+    ]
+  },
+  "satella_love": {
+    "subtitle": "subtitles.satella_love",
+    "sounds": [
+      {
+        "name": "hah_ueuh:aishiteru",
+        "stream": false
+      }
+    ]
+  }
+}
