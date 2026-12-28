@@ -208,7 +208,7 @@ public class SlothService implements ModInitializer {
             PowerService.state(p).setCooldown(HAND, 200);
             PowerService.sync(p);
         }
-        send(p, new SlothPackets.Hands(p.getId(), false, 0, 0, false, false));
+        send(p, new SlothPackets.Hands(p.getId(), false, 0, 0, false, false, false));
     }
 
     /** Only those who bear Sloth see the hands. */
@@ -300,7 +300,7 @@ public class SlothService implements ModInitializer {
             }
         }
         if (p.tickCount % 2 == 0 || s.quick != 0)
-            send(p, new SlothPackets.Hands(p.getId(), true, variant, (float) s.distance, attack, anchored));
+            send(p, new SlothPackets.Hands(p.getId(), true, variant, (float) s.distance, attack, anchored, (buttons & GRAB) != 0));
     }
 
     /** Keeps hand {@code i} closed on something, dragging it along. */

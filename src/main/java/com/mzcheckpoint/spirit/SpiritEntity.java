@@ -76,6 +76,7 @@ public class SpiritEntity extends PathfinderMob {
             strike(p, foe);
             cooldown = 60 - contract.rank() * 8;
         }
+        setShiftKeyDown(p.isShiftKeyDown());          // Beatrice sits while her partner crouches
         LivingEntity look = foe != null && foe.isAlive() ? foe : p;
         Vec3 d = look.getEyePosition().subtract(getEyePosition());
         setYRot((float) (Math.toDegrees(Math.atan2(d.z, d.x)) - 90));

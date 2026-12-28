@@ -1176,3 +1176,9 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - **Libro de la Sabiduría:** copias ligadas (peligro, vida, información), hechizos guardados de un solo uso y encantado eficiente.
 - **Efectos:** estacas de Minya y El Minya, anillo de Ul Minya, agujeros negros, E.M.M./E.M.T. y sello de Ol Shamak, con las texturas originales.
 - No se portaron: Subaru NPC, razas, edad, miasma, Domain, Phoenix ni el Return by Death de hahueuh.
+
+## Animaciones originales de hahueuh (sin compilar ni probar en el juego)
+- Keyframes copiados tal cual (`client/anim`): Puck (4), Beatrice (2), manos invisibles (reposo, puño, agarre), agujero negro y sello.
+- Las manos usan el modelo, el tentáculo y la textura originales; el agujero negro, el sello, el anillo y las estacas, sus modelos (`EffectModels`). Ul Minya suma la columna de luz al cerrarse.
+- Beatrice se sienta cuando su compañero se agacha. El paquete de las manos ahora indica si están agarrando.
+- Diferencias con el original: la trayectoria de las manos es la de este mod, sin el borde violeta; E.M.M./E.M.T. es un cilindro, no su capa sobre el cuerpo.

@@ -18,12 +18,12 @@ public final class SlothPackets {
     }
 
     /** Server to whoever can see them: state of one player's hands. */
-    public record Hands(int owner, boolean active, int variant, float distance, boolean flailing, boolean anchored) implements CustomPacketPayload {
+    public record Hands(int owner, boolean active, int variant, float distance, boolean flailing, boolean anchored, boolean grabbing) implements CustomPacketPayload {
         public static final Type<Hands> TYPE = new Type<>(Identifier.fromNamespaceAndPath("mzcheckpoint", "sloth_hands"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Hands> CODEC = StreamCodec.of(
                 (b, p) -> { b.writeVarInt(p.owner); b.writeBoolean(p.active); b.writeVarInt(p.variant); b.writeFloat(p.distance);
-                    b.writeBoolean(p.flailing); b.writeBoolean(p.anchored); },
-                b -> new Hands(b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readFloat(), b.readBoolean(), b.readBoolean()));
+                    b.writeBoolean(p.flailing); b.writeBoolean(p.anchored); b.writeBoolean(p.grabbing); },
+                b -> new Hands(b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readFloat(), b.readBoolean(), b.readBoolean(), b.readBoolean()));
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 }

@@ -9,14 +9,34 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import com.mzcheckpoint.client.anim.PuckAnimations;
+import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.resources.Identifier;
 
 /** Puck's model: geometry from hahueuh 2.6.3 by NoiiLive, used with the author's permission. */
-public final class PuckModel extends EntityModel<LivingEntityRenderState> {
+public final class PuckModel extends EntityModel<SpiritRenderState> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath("mzcheckpoint", "puck"), "main");
 
-    public PuckModel(ModelPart root) { super(root); }
+    private final KeyframeAnimation idleFly, flying, idleWalk, walking;
+    private final ModelPart head;
+
+    public PuckModel(ModelPart root) {
+        super(root);
+        head = root.getChild("head");
+        idleFly = PuckAnimations.idle_fly.bake(root);
+        flying = PuckAnimations.flying.bake(root);
+        idleWalk = PuckAnimations.idle_walk.bake(root);
+        walking = PuckAnimations.walking.bake(root);
+    }
+
+    @Override
+    public void setupAnim(SpiritRenderState s) {
+        super.setupAnim(s);
+        head.yRot = s.yRot * (float) (Math.PI / 180);
+        head.xRot = s.xRot * (float) (Math.PI / 180);
+        KeyframeAnimation now = s.grounded ? (s.moving ? walking : idleWalk) : (s.moving ? flying : idleFly);
+        now.apply(s.running, s.ageInTicks);
+    }
 
    public static LayerDefinition createBodyLayer() {
       MeshDefinition meshdefinition = new MeshDefinition();

@@ -2,6 +2,9 @@ package com.mzcheckpoint.client.magic;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mzcheckpoint.client.anim.BlackHoleAnimations;
+import com.mzcheckpoint.client.anim.EffectModels;
+import com.mzcheckpoint.client.anim.YinSealAnimations;
 import com.mzcheckpoint.magic.Fx;
 import java.util.*;
 import net.fabricmc.api.ClientModInitializer;
@@ -11,6 +14,10 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.animation.KeyframeAnimation;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.world.entity.AnimationState;
+import org.joml.Quaternionf;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -19,7 +26,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** Crystal stakes, the binding ring, black holes, E.M.M./E.M.T. and the seal, with the original textures. */
 public final class FxClient implements ClientModInitializer {
-    private static final Identifier SPIKE = texture("minya_spike"), HOLE = texture("blackhole"), WARD = texture("emm_active");
+    private static final Identifier SPIKE = texture("minya_spike"), HOLE = texture("blackhole"), WARD = texture("emm_active"),
+            RING = texture("minya_ring"), BEAM = Identifier.withDefaultNamespace("textures/entity/beacon_beam.png");
     private static final int BRIGHT = 0xF000F0;
 
     private static Identifier texture(String name) {
@@ -33,6 +41,20 @@ public final class FxClient implements ClientModInitializer {
     }
 
     private static final List<Live> LIVE = new ArrayList<>();
+    private static ModelPart holeModel, sealModel, ringModel, spikeModel;
+    private static KeyframeAnimation holeAnimation, sealAnimation;
+    private static final AnimationState RUNNING = new AnimationState();
+
+    private static void bake() {
+        if (holeModel != null) return;
+        holeModel = EffectModels.blackHole();
+        sealModel = EffectModels.seal();
+        ringModel = EffectModels.ring();
+        spikeModel = EffectModels.spike();
+        holeAnimation = BlackHoleAnimations.IDLE.bake(holeModel);
+        sealAnimation = YinSealAnimations.IDLE.bake(sealModel);
+        RUNNING.start(0);
+    }
 
     @Override
     public void onInitializeClient() {
@@ -54,6 +76,8 @@ public final class FxClient implements ClientModInitializer {
     private static void render(WorldRenderContext context) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || LIVE.isEmpty()) return;
+        bake();
+        PoseStack matrices = context.matrices();
         float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Vec3 camera = context.worldState().cameraRenderState.pos;
         PoseStack.Pose pose = context.matrices().last();
@@ -63,8 +87,13 @@ public final class FxClient implements ClientModInitializer {
             Entity e = fx.entity() < 0 ? null : mc.level.getEntity(fx.entity());
             if (fx.entity() >= 0 && e == null) continue;
             Vec3 at = e == null ? new Vec3(fx.x(), fx.y(), fx.z()) : e.getPosition(partial).add(0, e.getBbHeight() / 2, 0);
-            VertexConsumer out = context.consumers().getBuffer(RenderTypes.entityTranslucent(
-                    fx.kind() == Fx.HOLE ? HOLE : fx.kind() == Fx.WARD ? WARD : SPIKE));
+            Identifier skin = switch (fx.kind()) {
+                case Fx.HOLE, Fx.SEAL -> HOLE;
+                case Fx.WARD -> WARD;
+                case Fx.RING -> RING;
+                default -> SPIKE;
+            };
+            VertexConsumer out = context.consumers().getBuffer(RenderTypes.entityTranslucent(skin));
             Vec3 c = at.subtract(camera);
             switch (fx.kind()) {
                 case Fx.SPIKES -> {
@@ -75,28 +104,44 @@ public final class FxClient implements ClientModInitializer {
                     Vec3 side = dir.cross(new Vec3(0, 1, 0)).normalize();
                     for (int i = -1; i <= 1; i++) {
                         Vec3 p = from.lerp(c, t).add(side.scale(i * 0.6 * (1 - t))).add(0, i == 0 ? 0.3 * (1 - t) : 0, 0);
-                        spike(out, pose, p, dir, fx.size(), time * 0.4);
+                        spike(matrices, out, p, dir, 0.8F, time * 0.4);
                     }
                 }
                 case Fx.RING -> {
+                    float formed = (float) Math.min(1, time / 10);
+                    float size = fx.size() * 2 * formed;
+                    model(matrices, out, ringModel, c, size, 1.5);
                     double radius = fx.size() * Math.max(0.35, 1 - time / 90.0);
-                    for (int i = 0; i < 10; i++) {
-                        double a = i * Math.PI / 5 + time * 0.12;
-                        Vec3 out1 = new Vec3(Math.cos(a), 0, Math.sin(a));
-                        spike(out, pose, c.add(out1.scale(radius)), out1.scale(-1), 0.9F, time * 0.2);
+                    for (int i = 0; i < 8; i++) {
+                        double a = i * Math.PI / 4 + time * 0.12;
+                        Vec3 outward = new Vec3(Math.cos(a), 0, Math.sin(a));
+                        spike(matrices, out, c.add(outward.scale(radius)), outward.scale(-1), 0.8F, time * 0.2);
+                    }
+                    if (time > fx.duration() - 15) {       // the closing pillar of light
+                        VertexConsumer beam = context.consumers().getBuffer(RenderTypes.entityTranslucent(BEAM));
+                        PoseStack.Pose pose = matrices.last();
+                        Vec3 up = new Vec3(0, 64, 0);
+                        float v = (float) (time * 0.1) % 1;
+                        for (Vec3 w : new Vec3[] {new Vec3(0.5, 0, 0), new Vec3(0, 0, 0.5)})
+                            quad(beam, pose, c.subtract(w), c.add(w), c.add(w).add(up), c.subtract(w).add(up), 0, v, 1, v + 32);
                     }
                 }
                 case Fx.HOLE -> {
                     float grow = (float) (Math.min(1, time / 10) * Math.min(1, (fx.duration() - time) / 10));
-                    double r = fx.size() * 0.45 * grow;
-                    cube(out, pose, c, r, time * 0.08);
-                    disc(out, pose, c, r * 3, -time * 0.15, 48 / 256F, 0, 96 / 256F, 48 / 256F);
+                    holeModel.getAllParts().forEach(ModelPart::resetPose);
+                    holeAnimation.apply(RUNNING, (float) time);
+                    model(matrices, out, holeModel, c, fx.size() * 0.5F * grow, 1.0);
                 }
-                case Fx.WARD, Fx.SEAL -> {
-                    boolean seal = fx.kind() == Fx.SEAL;
-                    double r = fx.size(), height = seal ? 1.2 : 1.1;
+                case Fx.SEAL -> {
+                    sealModel.getAllParts().forEach(ModelPart::resetPose);
+                    sealAnimation.apply(RUNNING, (float) time);
+                    model(matrices, out, sealModel, c, fx.size() * 1.3F * (float) Math.min(1, time / 10), 1.0);
+                }
+                case Fx.WARD -> {
+                    PoseStack.Pose pose = matrices.last();
+                    double r = fx.size(), height = 1.1;
                     for (int i = 0; i < 8; i++) {
-                        double a0 = i * Math.PI / 4 + time * (seal ? -0.05 : 0.05), a1 = a0 + Math.PI / 4;
+                        double a0 = i * Math.PI / 4 + time * 0.05, a1 = a0 + Math.PI / 4;
                         Vec3 p0 = c.add(Math.cos(a0) * r, -height, Math.sin(a0) * r), p1 = c.add(Math.cos(a1) * r, -height, Math.sin(a1) * r);
                         Vec3 up = new Vec3(0, height * 2, 0);
                         float u = (float) (time * 0.01) % 1;
@@ -108,31 +153,26 @@ public final class FxClient implements ClientModInitializer {
         }
     }
 
-    /** Two crossed planes pointing along {@code dir}. */
-    private static void spike(VertexConsumer out, PoseStack.Pose pose, Vec3 at, Vec3 dir, float size, double roll) {
-        Vec3 side = dir.cross(Math.abs(dir.y) > 0.99 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
-        Vec3 up = side.cross(dir).normalize();
-        Vec3 s = side.scale(Math.cos(roll)).add(up.scale(Math.sin(roll))), t = s.cross(dir).normalize();
-        Vec3 back = at.subtract(dir.scale(size * 0.45)), tip = at.add(dir.scale(size * 0.45));
-        for (Vec3 w : new Vec3[] {s.scale(size * 0.16), t.scale(size * 0.16)})
-            quad(out, pose, back.subtract(w), back.add(w), tip.add(w), tip.subtract(w), 10 / 32F, 11 / 32F, 15 / 32F, 0);
+    /** A model of the original mod, upright and centred on {@code at}; {@code pivot} is its height in blocks. */
+    private static void model(PoseStack matrices, VertexConsumer out, ModelPart part, Vec3 at, float scale, double pivot) {
+        if (scale <= 0.001F) return;
+        matrices.pushPose();
+        matrices.translate(at.x, at.y, at.z);
+        matrices.scale(-scale, -scale, scale);
+        matrices.translate(0, -pivot, 0);
+        part.render(matrices, out, BRIGHT, OverlayTexture.NO_OVERLAY);
+        matrices.popPose();
     }
 
-    private static void cube(VertexConsumer out, PoseStack.Pose pose, Vec3 c, double r, double spin) {
-        Vec3 x = new Vec3(Math.cos(spin) * r, 0, Math.sin(spin) * r), z = new Vec3(-x.z, 0, x.x), y = new Vec3(0, r, 0);
-        float u0 = 16 / 256F, v0 = 64 / 256F, u1 = 32 / 256F, v1 = 80 / 256F;
-        Vec3[] n = {x, z, x.scale(-1), z.scale(-1)};
-        for (int i = 0; i < 4; i++) {
-            Vec3 face = c.add(n[i]), w = n[(i + 1) % 4];
-            quad(out, pose, face.subtract(w).subtract(y), face.add(w).subtract(y), face.add(w).add(y), face.subtract(w).add(y), u0, v1, u1, v0);
-        }
-        quad(out, pose, c.add(y).subtract(x).subtract(z), c.add(y).add(x).subtract(z), c.add(y).add(x).add(z), c.add(y).subtract(x).add(z), u0, v0, u1, v1);
-        quad(out, pose, c.subtract(y).subtract(x).add(z), c.subtract(y).add(x).add(z), c.subtract(y).add(x).subtract(z), c.subtract(y).subtract(x).subtract(z), u0, v0, u1, v1);
-    }
-
-    private static void disc(VertexConsumer out, PoseStack.Pose pose, Vec3 c, double r, double spin, float u0, float v0, float u1, float v1) {
-        Vec3 x = new Vec3(Math.cos(spin) * r, 0, Math.sin(spin) * r), z = new Vec3(-x.z, 0, x.x);
-        quad(out, pose, c.subtract(x).subtract(z), c.add(x).subtract(z), c.add(x).add(z), c.subtract(x).add(z), u0, v0, u1, v1);
+    private static void spike(PoseStack matrices, VertexConsumer out, Vec3 at, Vec3 dir, float scale, double roll) {
+        matrices.pushPose();
+        matrices.translate(at.x, at.y, at.z);
+        matrices.mulPose(new Quaternionf().rotationTo(0, 1, 0, (float) dir.x, (float) dir.y, (float) dir.z));
+        matrices.mulPose(new Quaternionf().rotateY((float) roll));
+        matrices.scale(scale, scale, scale);
+        matrices.translate(0, -1.15F, 0);
+        spikeModel.render(matrices, out, BRIGHT, OverlayTexture.NO_OVERLAY);
+        matrices.popPose();
     }
 
     private static void quad(VertexConsumer out, PoseStack.Pose pose, Vec3 a, Vec3 b, Vec3 c, Vec3 d, float u0, float v0, float u1, float v1) {

@@ -2,7 +2,8 @@ package com.mzcheckpoint.client.sloth;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mzcheckpoint.client.weapon.Boxes;
+import com.mzcheckpoint.client.anim.EffectModels;
+import com.mzcheckpoint.client.anim.UnseenHandAnimations;
 import com.mzcheckpoint.sin.Sins;
 import com.mzcheckpoint.sloth.SlothPackets;
 import com.mzcheckpoint.sloth.SlothRules;
@@ -18,6 +19,12 @@ import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.animation.KeyframeAnimation;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.entity.AnimationState;
+import org.joml.Matrix3f;
+import org.joml.Quaternionf;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -29,12 +36,12 @@ import net.minecraft.world.phys.Vec3;
 
 /** Draws the unseen hands the server says this player can see, and sends the buttons while one's own are out. */
 public class SlothClient implements ClientModInitializer {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/sloth_hand.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/fx/unseen_hand.png");
 
     private static final class State {
         SlothPackets.Hands hands;
         double distance, previous;
-        int age, sinceUpdate;
+        int age, sinceUpdate, mode, modeAge;
     }
 
     private static final Map<Integer, State> ACTIVE = new HashMap<>();
@@ -56,6 +63,8 @@ public class SlothClient implements ClientModInitializer {
             ACTIVE.values().removeIf(s -> ++s.sinceUpdate > 20);
             for (State s : ACTIVE.values()) {
                 s.age++;
+                int mode = s.hands.flailing() ? 1 : s.hands.grabbing() ? 2 : 0;
+                if (mode != s.mode) { s.mode = mode; s.modeAge = 0; } else s.modeAge++;
                 s.previous = s.distance;
                 s.distance += (s.hands.distance() - s.distance) * 0.5;
             }
@@ -70,13 +79,27 @@ public class SlothClient implements ClientModInitializer {
         WorldRenderEvents.AFTER_ENTITIES.register(SlothClient::render);
     }
 
+    private static ModelPart hand, tendril;
+    private static KeyframeAnimation[] poses;
+    private static final AnimationState RUNNING = new AnimationState();
+
+    private static void bake() {
+        if (hand != null) return;
+        hand = EffectModels.hand();
+        tendril = EffectModels.tendril();
+        poses = new KeyframeAnimation[] {UnseenHandAnimations.idle.bake(hand), UnseenHandAnimations.fist.bake(hand),
+                UnseenHandAnimations.grip.bake(hand)};
+        RUNNING.start(0);
+    }
+
     private static void render(WorldRenderContext context) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || ACTIVE.isEmpty()) return;
+        bake();
         float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Vec3 camera = context.worldState().cameraRenderState.pos;
         VertexConsumer buffer = context.consumers().getBuffer(RenderTypes.entityTranslucent(TEXTURE));
-        PoseStack.Pose pose = context.matrices().last();
+        PoseStack matrices = context.matrices();
         for (Map.Entry<Integer, State> entry : ACTIVE.entrySet()) {
             Entity e = mc.level.getEntity(entry.getKey());
             if (!(e instanceof LivingEntity owner)) continue;
@@ -86,44 +109,55 @@ public class SlothClient implements ClientModInitializer {
             double distance = s.previous + (s.distance - s.previous) * partial;
             V anchor = SlothRules.anchor(WhipWorld.v(owner.getPosition(partial)), owner.getBbHeight(), owner.yBodyRot);
             double yaw = owner.getViewYRot(partial), pitch = owner.getViewXRot(partial), seconds = (s.age + partial) / 20.0;
-            float thick = variant == SlothRules.SEKHMET ? (float) (0.06 * SlothRules.sekhmetSize(id)) : 0.09F;
+            float scale = variant == SlothRules.SEKHMET ? (float) SlothRules.sekhmetSize(id) * 0.7F : 1.0F;
             int count = SlothRules.handCount(id, variant);
+            // the hands close and open with the original keyframes
+            hand.getAllParts().forEach(ModelPart::resetPose);
+            poses[s.mode].apply(RUNNING, s.modeAge + partial);
             for (int i = 0; i < count; i++) {
                 Vec3 from = WhipWorld.vec(anchor);
                 Vec3 tip;
-                if (s.hands.anchored()) {          // planted on the ground around the body
+                if (s.hands.anchored()) {          // planted on the ground around the body, stepping
                     double a = Math.PI * 2 * i / count;
-                    tip = owner.getPosition(partial).add(Math.cos(a) * 2, -3 + Math.sin(seconds * 5 + i) * 0.2, Math.sin(a) * 2);
+                    double step = seconds + (double) i / count;
+                    double lift = Math.max(0, Math.sin(step * Math.PI * 2)) * 0.8;
+                    tip = owner.getPosition(partial).add(Math.cos(a) * 2, -3 + lift, Math.sin(a) * 2);
                 } else {
                     tip = WhipWorld.vec(SlothRules.tip(id, variant, i, anchor, yaw, pitch, distance, s.hands.flailing(), seconds));
                 }
                 Vec3 control = from.lerp(tip, 0.45).add(0, 0.8 + SlothRules.rnd(id, i, 6), 0);
                 int light = LevelRenderer.getLightColor(mc.level, BlockPos.containing(tip));
-                Vec3 last = from;
-                for (int n = 1; n <= 10; n++) {
-                    double t = n / 10.0;
+                double wiggle = s.hands.flailing() ? 0.45 : 0.08;
+                int segments = (int) Math.max(1, Math.min(200, Math.round(from.distanceTo(tip) * 1.15 / (0.375 * scale))));
+                Vec3 base = from;
+                for (int n = 1; n <= segments; n++) {
+                    double t = (double) n / segments;
                     Vec3 p = from.lerp(control, t).lerp(control.lerp(tip, t), t)
-                            .add(0, Math.sin(seconds * 3 + n * 0.8 + i) * 0.06 * Math.sin(Math.PI * t), 0);
-                    float w = thick * (1.0F - 0.3F * (float) t);
-                    Boxes.draw(buffer, pose, last.subtract(camera), p.subtract(camera), w, w, light, 0);
-                    last = p;
+                            .add(Math.sin(t * 3.2 + seconds * 9 + i) * wiggle * t, Math.sin(t * 4.4 + seconds * 9 + i + 2.1) * wiggle * t, 0);
+                    Vec3 chord = p.subtract(base);
+                    double length = chord.length();
+                    if (length < 1.0E-4) continue;
+                    Vec3 dir = chord.scale(1 / length);
+                    Vec3 origin = base.add(dir.scale(length / 6)).subtract(camera);
+                    boolean end = n == segments;
+                    matrices.pushPose();
+                    matrices.translate(origin.x, origin.y, origin.z);
+                    matrices.mulPose(orientation(dir));
+                    matrices.scale(-scale, -scale, end ? scale : (float) (length / 0.375));
+                    (end ? hand : tendril).render(matrices, buffer, light, OverlayTexture.NO_OVERLAY);
+                    matrices.popPose();
+                    base = p;
                 }
-                hand(buffer, pose, last.subtract(camera), tip.subtract(control).normalize(), thick * 1.9F, light);
             }
         }
     }
 
-    /** Palm and four bent fingers pointing along {@code dir}. */
-    private static void hand(VertexConsumer out, PoseStack.Pose pose, Vec3 at, Vec3 dir, float size, int light) {
-        Vec3 side = dir.cross(Math.abs(dir.y) > 0.99 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
-        Vec3 up = side.cross(dir).normalize();
-        Vec3 palm = at.add(dir.scale(size * 1.4));
-        Boxes.draw(out, pose, at, palm, size, size * 0.45F, light, 0.5F);
-        for (int f = 0; f < 4; f++) {
-            Vec3 base = palm.add(side.scale(size * (f - 1.5) * 0.6));
-            Vec3 mid = base.add(dir.scale(size * 1.1)).add(side.scale(size * (f - 1.5) * 0.15));
-            Boxes.draw(out, pose, base, mid, size * 0.2F, size * 0.2F, light, 0.5F);
-            Boxes.draw(out, pose, mid, mid.add(dir.scale(size * 0.7)).add(up.scale(-size * 0.5)), size * 0.15F, size * 0.15F, light, 0.5F);
-        }
+    /** Model -Z along {@code forward}. */
+    private static Quaternionf orientation(Vec3 forward) {
+        Vec3 ref = Math.abs(forward.y) > 0.99 ? new Vec3(0, 0, 1) : new Vec3(0, 1, 0);
+        Vec3 r = forward.cross(ref).normalize();
+        Vec3 u = r.cross(forward);
+        return new Quaternionf().setFromNormalized(new Matrix3f((float) r.x, (float) r.y, (float) r.z,
+                (float) u.x, (float) u.y, (float) u.z, (float) -forward.x, (float) -forward.y, (float) -forward.z));
     }
 }
