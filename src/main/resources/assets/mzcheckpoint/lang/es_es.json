@@ -332,5 +332,20 @@
   "entity.mzcheckpoint.npc_liria": "Liria, la herbolaria",
   "entity.mzcheckpoint.npc_daren": "Daren, el herrero",
   "entity.mzcheckpoint.npc_serah": "Serah, la guardia",
-  "entity.mzcheckpoint.npc_maelis": "Maelis, la bibliotecaria"
+  "entity.mzcheckpoint.npc_maelis": "Maelis, la bibliotecaria",
+  "entity.mzcheckpoint.npc_benita": "Benita, la vendedora",
+  "entity.mzcheckpoint.npc_rufo": "Rufo, el almacenero",
+  "entity.mzcheckpoint.npc_tadeo": "Tadeo, el agricultor",
+  "entity.mzcheckpoint.npc_marga": "Marga, la agricultora",
+  "entity.mzcheckpoint.npc_petra": "Petra, la ganadera",
+  "entity.mzcheckpoint.npc_elvira": "Elvira, la tejedora",
+  "entity.mzcheckpoint.npc_bruno": "Bruno, el carpintero",
+  "entity.mzcheckpoint.npc_iker": "Iker, el recadero",
+  "entity.mzcheckpoint.npc_anselmo": "Anselmo, el anciano",
+  "entity.mzcheckpoint.npc_nilo": "Nilo",
+  "entity.mzcheckpoint.npc_ada": "Ada",
+  "entity.mzcheckpoint.npc_hugo": "Hugo, el guardia",
+  "entity.mzcheckpoint.npc_nadia": "Nadia, la guardia",
+  "entity.mzcheckpoint.npc_ciro": "Ciro, el mercader ambulante",
+  "entity.mzcheckpoint.npc_lena": "Lena, la peregrina"
 }

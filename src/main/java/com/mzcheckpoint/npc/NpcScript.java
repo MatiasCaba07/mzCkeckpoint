@@ -14,7 +14,7 @@ public interface NpcScript {
      */
     record Context(NpcProgress progress, Set<String> remembered, boolean night, boolean armed, boolean villageDiscovered,
                    boolean returned, boolean alarm, int helped, int known, int carried, int ingots, long day,
-                   List<VillageLog.Entry> events) {}
+                   List<VillageLog.Known> events) {}
 
     /** Algo que se puede encargar: cuántos lingotes de hierro cuesta y qué se recibe al día siguiente. */
     record Order(String id, String label, int ingots, String item) {}

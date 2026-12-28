@@ -1,9 +1,11 @@
 package com.mzcheckpoint.npc;
 
+import com.mzcheckpoint.mabeast.Wagpig;
 import com.mzcheckpoint.valdoria.ValdoriaSite;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -50,6 +52,11 @@ public final class NpcEntity extends PathfinderMob {
     public String previousAnimation = "", currentAnimation = "";
     public int previousTicks, blendTicks = 100;
     public float turnAmount, turnAmountO;
+    /** Hasta qué tick del juego se refugia, y hasta cuál se junta después a comentar. Los maneja quien oye la alarma. */
+    private long alarmUntil, gatherUntil;
+    /** Vecino al que va a buscar, o con el que está charlando (TownLife). */
+    UUID seeking, partner;
+    long seekUntil, partnerUntil, nextChat;
     private final Map<UUID, Long> greeted = new HashMap<>(), warned = new HashMap<>();
 
     public NpcEntity(EntityType<? extends PathfinderMob> type, Level level, String npcId) {
@@ -61,8 +68,19 @@ public final class NpcEntity extends PathfinderMob {
         getNavigation().getNodeEvaluator().setCanOpenDoors(true);
     }
 
-    public static AttributeSupplier.Builder attributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.FOLLOW_RANGE, 48.0);
+    public static AttributeSupplier.Builder attributes(float size) {
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.FOLLOW_RANGE, 48.0)
+            .add(Attributes.SCALE, size);
+    }
+
+    boolean alarmed() { return level().getGameTime() < alarmUntil; }
+
+    void hearAlarm() {
+        long now = level().getGameTime();
+        alarmUntil = now + 600;
+        gatherUntil = alarmUntil + 1200;
+        partnerUntil = 0;
+        seekUntil = 0;
     }
 
     public String npcId() { return npcId; }
@@ -108,8 +126,9 @@ public final class NpcEntity extends PathfinderMob {
         goalSelector.addGoal(1, new OpenDoorGoal(this, true));
         goalSelector.addGoal(1, new TalkGoal());
         goalSelector.addGoal(2, new ThreatGoal());
-        goalSelector.addGoal(3, new RoutineGoal());
-        goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        goalSelector.addGoal(3, new ChatGoal());
+        goalSelector.addGoal(4, new RoutineGoal());
+        goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
     }
 
     @Override
@@ -139,6 +158,15 @@ public final class NpcEntity extends PathfinderMob {
     /** Reacciona al jugador que se acerca: con sorpresa la primera vez en un rato, o con recelo si trae un arma. */
     private void notice(ServerLevel level) {
         NpcService.welcome(this);
+        NpcProfile profile = profile();
+        // quien no vigila, si ve algo peligroso cerca, grita y corre
+        if (profile != null && profile.refuge() != null && !alarmed())
+            for (Mob m : level.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(10.0), NpcEntity::dangerous))
+                if (hasLineOfSight(m)) {
+                    NpcService.alarm(this);
+                    NpcService.sighted(this, m);
+                    return;
+                }
         Player near = level.getNearestPlayer(this, 4.5);
         if (near == null || near.isSpectator() || !hasLineOfSight(near)) return;
         boolean armed = NpcService.armed(near);
@@ -150,6 +178,25 @@ public final class NpcEntity extends PathfinderMob {
         getLookControl().setLookAt(near, 40.0F, 30.0F);
         setExpression(armed ? "worried" : "happy");
         gesture(armed ? "armed" : "react", armed ? 52 : 36);
+    }
+
+    private static boolean dangerous(Mob m) {
+        return m.isAlive() && (m instanceof Enemy || m instanceof Wagpig && m.getTarget() != null);
+    }
+
+    /** Charlando con otro vecino: se quedan frente a frente. */
+    private final class ChatGoal extends Goal {
+        ChatGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override public boolean canUse() { return partner != null && level().getGameTime() < partnerUntil && talkers.isEmpty(); }
+        @Override public boolean requiresUpdateEveryTick() { return true; }
+        @Override public void start() { getNavigation().stop(); }
+        @Override public void stop() { partner = null; }
+
+        @Override
+        public void tick() {
+            Entity other = level() instanceof ServerLevel level ? level.getEntity(partner) : null;
+            if (other != null) face(other);
+        }
     }
 
     /** Conversando: se queda quieto y mira a quien tenga más cerca. */
@@ -199,7 +246,7 @@ public final class NpcEntity extends PathfinderMob {
 
         private Mob find(ServerLevel level, int radius) {
             Mob best = null;
-            for (Mob m : level.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(radius), m -> m instanceof Enemy && m.isAlive()))
+            for (Mob m : level.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(radius), NpcEntity::dangerous))
                 if (hasLineOfSight(m) && (best == null || distanceToSqr(m) < distanceToSqr(best))) best = m;
             return best;
         }
@@ -238,6 +285,21 @@ public final class NpcEntity extends PathfinderMob {
         private String task = "";
 
         RoutineGoal() { setFlags(EnumSet.of(Flag.MOVE)); }
+        /** true mientras va al encuentro de alguien; la rutina espera. */
+        private boolean seek(ServerLevel level) {
+            if (seeking == null || level.getGameTime() >= seekUntil) return false;
+            Entity target = level.getEntity(seeking);
+            if (target == null || !target.isAlive() || distanceToSqr(target) <= 6.0) {
+                seeking = null;
+                return false;
+            }
+            if (--repath <= 0 || getNavigation().isDone()) {
+                repath = 30;
+                getNavigation().moveTo(target, profile().pace());
+            }
+            return true;
+        }
+
         @Override public boolean canUse() { return talkers.isEmpty() && level() instanceof ServerLevel; }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void stop() { getNavigation().stop(); }
@@ -249,8 +311,15 @@ public final class NpcEntity extends PathfinderMob {
             NpcProfile profile = profile();
             if (site == null || profile == null) return;
             NpcProfile.Spot spot;
-            boolean hiding = profile.refuge() != null && NpcService.alarmed(level);
+            boolean hiding = profile.refuge() != null && alarmed();
             if (hiding) spot = profile.refuge();
+            // terminada su visita, el viajero toma el camino de salida
+            else if (profile.visit() != null && !profile.visit().present(level.getDayTime())) spot = profile.visit().road();
+            else if (seek(level)) return;
+            else if (profile.child() && TownLife.recentThreat(level, profile.id())) spot = profile.refuge();
+            else if (level.getGameTime() < gatherUntil && profile.vigilance() == 0 && Math.floorMod(level.getDayTime(), 24000L) < 13000)
+                // pasado el peligro, se juntan en la plaza a comentarlo
+                spot = gathering(profile);
             else {
                 NpcProfile.Stop stop = profile.stopAt(level.getDayTime());
                 if (stop.from() != from) {
@@ -292,6 +361,13 @@ public final class NpcEntity extends PathfinderMob {
                 stuck = 0;
             }
         }
+    }
+
+    private static NpcProfile.Spot gathering(NpcProfile profile) {
+        double angle = Math.floorMod(profile.id().hashCode(), 360) * Math.PI / 180.0;
+        int x = (int) Math.round(Math.cos(angle) * 5.0), z = (int) Math.round(Math.sin(angle) * 5.0);
+        float yaw = (float) (Math.atan2(-z, -x) * 180.0 / Math.PI) - 90.0F;
+        return new NpcProfile.Spot(x, 1, z, yaw, List.of(new NpcProfile.Act("gesture", 44), new NpcProfile.Act("nod", 18)));
     }
 
     @Override public boolean isPushable() { return false; }

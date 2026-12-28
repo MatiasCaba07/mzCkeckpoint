@@ -116,7 +116,9 @@ public abstract class TownScript implements NpcScript {
     private Conversation.Node news(Context c) {
         List<Conversation.Line> out = new ArrayList<>();
         for (int i = c.events().size() - 1; i >= 0 && out.size() < 3; i--) {
-            String told = tell(c.events().get(i), c.day());
+            VillageLog.Known known = c.events().get(i);
+            // lo que vio lo cuenta a su manera; lo que le contaron, diciendo quién
+            String told = known.from().isEmpty() ? tell(known.entry(), c.day()) : VillageLog.hearsay(known, c.day());
             if (told != null) out.add(Conversation.Line.npc(told));
         }
         if (out.isEmpty()) out.add(Conversation.Line.npc(quiet()));

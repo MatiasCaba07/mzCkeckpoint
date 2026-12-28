@@ -4,6 +4,7 @@ import com.mzcheckpoint.npc.NpcProfile.Act;
 import com.mzcheckpoint.npc.NpcProfile.Spot;
 import com.mzcheckpoint.npc.NpcProfile.Stop;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Los vecinos de Valdoria. Los puestos salen de las construcciones de valdoria/Village (Y 1 = sobre el piso). Cada uno
@@ -73,7 +74,11 @@ public final class NpcProfiles {
         from(14600, LIBRARY_HOME, at(31, -41, 0.0F, WRITE))),
         LIBRARY_HOME, 0, 0.45, new MaelisScript());
 
-    public static final List<NpcProfile> ALL = List.of(ALDEN, LIRIA, DAREN, SERAH, MAELIS);
+    /** Los cinco de la historia: tienen encargos y voz propia. */
+    public static final List<NpcProfile> MAIN = List.of(ALDEN, LIRIA, DAREN, SERAH, MAELIS);
+
+    /** Todo el que vive o pasa por Valdoria. Los ids son estables: el Arco 3 podrá decidir qué pasa con cada uno. */
+    public static final List<NpcProfile> ALL = Stream.concat(MAIN.stream(), Residents.ALL.stream()).toList();
 
     public static NpcProfile byId(String id) {
         for (NpcProfile p : ALL) if (p.id().equals(id)) return p;
