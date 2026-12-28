@@ -119,11 +119,11 @@ public final class FxClient implements ClientModInitializer {
                     }
                     if (time > fx.duration() - 15) {       // the closing pillar of light
                         VertexConsumer beam = context.consumers().getBuffer(RenderTypes.entityTranslucent(BEAM));
-                        PoseStack.Pose pose = matrices.last();
+                        PoseStack.Pose fxPose = matrices.last();
                         Vec3 up = new Vec3(0, 64, 0);
                         float v = (float) (time * 0.1) % 1;
                         for (Vec3 w : new Vec3[] {new Vec3(0.5, 0, 0), new Vec3(0, 0, 0.5)})
-                            quad(beam, pose, c.subtract(w), c.add(w), c.add(w).add(up), c.subtract(w).add(up), 0, v, 1, v + 32);
+                            quad(beam, fxPose, c.subtract(w), c.add(w), c.add(w).add(up), c.subtract(w).add(up), 0, v, 1, v + 32);
                     }
                 }
                 case Fx.HOLE -> {
@@ -138,14 +138,14 @@ public final class FxClient implements ClientModInitializer {
                     model(matrices, out, sealModel, c, fx.size() * 1.3F * (float) Math.min(1, time / 10), 1.0);
                 }
                 case Fx.WARD -> {
-                    PoseStack.Pose pose = matrices.last();
+                    PoseStack.Pose fxPose = matrices.last();
                     double r = fx.size(), height = 1.1;
                     for (int i = 0; i < 8; i++) {
                         double a0 = i * Math.PI / 4 + time * 0.05, a1 = a0 + Math.PI / 4;
                         Vec3 p0 = c.add(Math.cos(a0) * r, -height, Math.sin(a0) * r), p1 = c.add(Math.cos(a1) * r, -height, Math.sin(a1) * r);
                         Vec3 up = new Vec3(0, height * 2, 0);
                         float u = (float) (time * 0.01) % 1;
-                        quad(out, pose, p0, p1, p1.add(up), p0.add(up), u, 0, u + 0.25F, 1);
+                        quad(out, fxPose, p0, p1, p1.add(up), p0.add(up), u, 0, u + 0.25F, 1);
                     }
                 }
                 default -> { }
