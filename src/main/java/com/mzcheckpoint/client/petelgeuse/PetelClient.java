@@ -23,8 +23,16 @@ public final class PetelClient implements ClientModInitializer {
     }
 
     /** Coordenadas relativas al jefe: adelante, a su derecha, arriba. */
-    private record Frame(PetelCinePayload p) {
+    private record Frame(PetelCinePayload p, double k) {
+        Frame(PetelCinePayload p) { this(p, 1); }
+
+        /** Encuadres para la forma aracnida: la misma toma, mas lejos y mas alta. */
+        Frame spider() { return new Frame(p, 1.9); }
+
         double[] at(double fwd, double right, double up) {
+            fwd *= k;
+            right *= k;
+            up *= k;
             double yaw = Math.toRadians(p.yaw());
             return new double[] {p.x() - Math.sin(yaw) * fwd - Math.cos(yaw) * right, p.y() + up, p.z() + Math.cos(yaw) * fwd - Math.sin(yaw) * right};
         }
@@ -58,11 +66,11 @@ public final class PetelClient implements ClientModInitializer {
     /** 7.5 s: el jefe caido; las manos se deshacen y la camara se aleja sin mostrar una muerte. */
     private static Sequence ending(Frame f) {
         return Sequence.begin()
-            .shot(shot(f, 2.6f, v(8, -3, 2.8), v(7, -1.5, 2.2), 1.2, 68, 62, 0.25, 10))
+            .shot(shot(f.spider(), 2.6f, v(8, -3, 2.8), v(7, -1.5, 2.2), 1.2, 68, 62, 0.25, 10))
             .cut()
-            .shot(shot(f, 2.6f, v(2.6, 0.9, 0.7), v(2.0, 0.5, 0.8), 0.8, 52, 44, 0.20, 11))
+            .shot(shot(f.spider(), 2.6f, v(2.6, 0.9, 0.7), v(2.0, 0.5, 0.8), 0.8, 52, 44, 0.20, 11))
             .cut()
-            .shot(shot(f, 2.3f, v(3, -0.4, 1.0), v(9.5, -0.4, 3.0), 0.8, 55, 72, 0.12, 12))
+            .shot(shot(f.spider(), 2.3f, v(3, -0.4, 1.0), v(9.5, -0.4, 3.0), 0.8, 55, 72, 0.12, 12))
             .bars(Track.constant(0.11f))
             .build();
     }
@@ -76,9 +84,9 @@ public final class PetelClient implements ClientModInitializer {
             .cut()
             .shot(shot(f, 3.0f, v(6, -1.5, 0.3), v(2.8, -0.4, 0.5), 1.0, 75, 48, 1.00, 7))
             .flash(0.9f, 0x6A22B8, 1.0f)                                                      // oculta el cambio de modelo
-            .shot(shot(f, 2.6f, v(7.5, 3, 3.5), v(7, 1.5, 2.2), 1.4, 70, 65, 0.50, 8))
+            .shot(shot(f.spider(), 2.6f, v(7.5, 3, 3.5), v(7, 1.5, 2.2), 1.4, 70, 65, 0.50, 8))
             .morph(0.8f, Ease.SMOOTHER)
-            .shot(shot(f, 2.65f, v(5, -0.8, 0.4), v(9, -0.5, 1.0), 2.0, 60, 82, 0.90, 9))
+            .shot(shot(f.spider(), 2.65f, v(5, -0.8, 0.4), v(9, -0.5, 1.0), 2.0, 60, 82, 0.90, 9))
             .bars(Track.constant(0.11f))
             .build();
     }

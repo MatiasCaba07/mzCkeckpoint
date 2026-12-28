@@ -14,6 +14,10 @@ Golpearlas durante la preparación o la recuperación las interrumpe 3,5 s (máx
 Diseño tomado de la imagen de referencia: palma plana, 4 dedos rectos de 3 falanges, pulgar corto a 45°, brazo cuadrado de 8 tramos sobre un arco, morado casi negro con borde violeta (cubo invertido + `entitySolid`).
 Dos modelos (`invisible_hand` e `invisible_hand_izq`, espejado). La matemática de `HandRenderer` está repetida en `tools/petelgeuse/preview.py` (`composicion`): cambiar las dos juntas.
 
+## Forma arácnida
+Seis patas y dos brazos delanteros con el mismo diseño que las Manos Invisibles (palma, dedos articulados, borde violeta). Mide unos 10 bloques de ancho y 6 de alto; caja de golpe 4,5×4,2.
+Las 7 manos voladoras siguen atacando aparte.
+
 ## Return by Death
 Al empezar se crea un checkpoint y se bloquean los nuevos. Al restaurar, o si no queda nadie 10 s, el combate vuelve al inicio.
 A 1 de vida queda derribado y hay un final de 7,5 s: no muere ni entrega recompensas. El desenlace definitivo sigue sin decidirse.

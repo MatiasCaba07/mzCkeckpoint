@@ -145,13 +145,14 @@ public final class HandEntity extends Entity implements GeoEntity {
     /** Punto de la espalda de Petelgeuse del que salen los brazos. */
     private Vec3 anchor() {
         double yaw = owner.yBodyRot * Mth.DEG_TO_RAD;
-        return owner.position().add(Math.sin(yaw) * 0.2, owner.isSpider() ? 1.4 : 1.1, -Math.cos(yaw) * 0.2);
+        double back = owner.isSpider() ? 0.8 : 0.2;
+        return owner.position().add(Math.sin(yaw) * back, owner.isSpider() ? 3.2 : 1.1, -Math.cos(yaw) * back);
     }
 
     private Vec3 slot() {
         double yaw = owner.yBodyRot * Mth.DEG_TO_RAD;
         Vec3 back = new Vec3(Math.sin(yaw), 0, -Math.cos(yaw)), right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
-        double age = owner.tickCount * 0.055 + index * 1.7, size = owner.isSpider() ? 1.35 : 1.0, wild = owner.frenzied() ? 3.0 : 1.0;
+        double age = owner.tickCount * 0.055 + index * 1.7, size = owner.isSpider() ? 1.7 : 1.0, wild = owner.frenzied() ? 3.0 : 1.0;
         Vec3 anchor = anchor();
         Vec3 at = anchor.add(right.scale(-FAN[index][0] * size + Math.sin(age * 1.3 * wild) * 0.12 * wild))
             .add(0, FAN[index][1] * size + Math.sin(age * wild) * 0.15 * wild, 0)

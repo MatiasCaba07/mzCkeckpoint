@@ -40,7 +40,7 @@ def skin():
     box(56, 16, 60, 20, (66, 10, 26), 2); box(60, 16, 64, 20, PELO, 4); box(56, 20, 60, 24, (238, 238, 232), 2); box(60, 20, 64, 24, (34, 14, 22), 2); box(56, 24, 60, 28, PIEL, 2)
     return im
 
-MAT = {"limb": (0, 0), "cloak": (16, 0), "collar": (32, 0), "skin": (48, 0), "hair": (0, 16), "face": (16, 16), "hand": (32, 16), "claw": (48, 16), "jaw": (32, 32)}
+MAT = {"limb": (0, 0), "cloak": (16, 0), "collar": (32, 0), "skin": (48, 0), "hair": (0, 16), "face": (16, 16), "hand": (32, 16), "claw": (48, 16), "jaw": (32, 32), "hdark": (0, 32), "halt": (16, 32), "hedge": (48, 32)}
 def atlas():
     im = Image.new("RGBA", (64, 48)); d = ImageDraw.Draw(im)
     def tile(n, c, j): x, y = MAT[n]; noise(d, (x, y, x + 16, y + 16), c, j); return x, y
@@ -60,8 +60,9 @@ def atlas():
     x, y = tile("hand", (30, 8, 46), 6)
     for i in range(16): d.point((x + i, y), (140, 52, 220, 255)); d.point((x, y + i), (140, 52, 220, 255))
     tile("claw", (112, 38, 180), 14)
+    tile("hdark", HRGB["dark"], 2); tile("halt", HRGB["alt"], 2); tile("hedge", HRGB["edge"], 2)
     x, y = tile("jaw", (70, 8, 24), 4)
-    for i in range(0, 16, 3): d.rectangle([x + i, y, x + i + 1, y + 2], fill=(236, 232, 214, 255)); d.rectangle([x + i + 1, y + 13, x + i + 2, y + 15], fill=(236, 232, 214, 255))
+    for i in range(0, 15, 3): d.rectangle([x + i, y, x + i + 1, y + 2], fill=(236, 232, 214, 255)); d.rectangle([x + i + 1, y + 13, x + i + 2, y + 15], fill=(236, 232, 214, 255))
     return im
 
 # Manos Invisibles: atlas propio 64x16 (cuerpo, cuerpo claro, borde violeta, pliegue)
@@ -79,7 +80,7 @@ def expand(c):
     t = c.get("hull", 0)
     if t:   # ends = tapas del borde en (z minimo, z maximo); en las articulaciones se omiten para que no asomen lineas
         (x, y, z), (w, h, d) = c["origin"], c["size"]; n, so = c["ends"]
-        uv = {f: v for f, v in hmat("edge").items() if not (f == "north" and not n) and not (f == "south" and not so)}
+        uv = {f: v for f, v in (c.get("edge") or hmat("edge")).items() if not (f == "north" and not n) and not (f == "south" and not so)}
         yield dict(origin=[x + w + t, y - t, z - (t if n else 0)], size=[-(w + 2 * t), h + 2 * t, d + (t if n else 0) + (t if so else 0)], uv=uv, inflate=0, hull=0)
 
 # ---------------------------------------------------------------- geometria (convencion Bedrock: mira a -Z)
@@ -101,8 +102,8 @@ class Model:
     def __init__(s, name, tw, th): s.name, s.tw, s.th, s.bones = name, tw, th, []
     def bone(s, name, parent, pivot, rot=None):
         s.bones.append(dict(name=name, parent=parent, pivot=list(pivot), rot=list(rot) if rot else None, cubes=[])); return name
-    def cube(s, bone, origin, size, uv, inflate=0, hull=0, ends=(True, True)):
-        next(b for b in s.bones if b["name"] == bone)["cubes"].append(dict(origin=list(origin), size=list(size), uv=uv, inflate=inflate, hull=hull, ends=ends))
+    def cube(s, bone, origin, size, uv, inflate=0, hull=0, ends=(True, True), edge=None):
+        next(b for b in s.bones if b["name"] == bone)["cubes"].append(dict(origin=list(origin), size=list(size), uv=uv, inflate=inflate, hull=hull, ends=ends, edge=edge))
 
 def human():
     m = Model("petelgeuse", 64, 64); B, C = m.bone, m.cube
@@ -138,21 +139,89 @@ def spider():
     for x, h in ((-4.5, 6), (3.5, 7), (-3, 2), (-.5, 3), (2, 2)): C("head", (x, 41 - h, -10.6), (1.2, h, 1), mat("hair"))
     C("head", (0, 44, -6), (1, 3, 1), mat("hair"))
     B("jaw", "head", (0, 37, -10.1)); C("jaw", (-2.4, 35.6, -10.15), (4.8, 1.4, .1), mat("jaw"))
-    # cuatro patas largas: femur sube (codo por encima de la cabeza), tibia cae al suelo
-    for n, sx, z, yaw in (("leg_fr", -1, -4, 1), ("leg_fl", 1, -4, -1), ("leg_br", -1, 6, -1), ("leg_bl", 1, 6, 1)):
-        hip = (6 * sx, 20, z); knee = (hip[0] + 24 * sx, 20, z); foot = (knee[0] + 33 * sx, 20, z)
-        B(n, "body", hip, (0, -35 * yaw, 0)); B(n + "_up", n, hip, (0, 0, -52 * sx)); B(n + "_low", n + "_up", knee, (0, 0, 134 * sx)); B(n + "_tip", n + "_low", foot, (0, 0, -14 * sx))
-        def seg(b, x0, x1, t, mm="limb"): C(b, (min(x0, x1), 20 - t / 2, z - t / 2), (abs(x1 - x0), t, t), mat(mm))
-        seg(n + "_up", hip[0], knee[0], 6); seg(n + "_low", knee[0], foot[0], 4.6)
-        for k in (-2, 0, 2): C(n + "_tip", (foot[0] + (0 if sx > 0 else -7), 19, z + k - .6), (7, 1.6, 1.2), mat("claw"))
-    for side, sx in (("right", -1), ("left", 1)):     # brazos delanteros con manos
+    # Las extremidades SON las Manos Invisibles: brazo cuadrado por tramos con borde violeta y una mano apoyada en el extremo
+    def limb(b, x, y0, y1, z, t):      # tramo vertical
+        n = max(1, round((y1 - y0) / 8)); ln = (y1 - y0) / n
+        for i in range(n):
+            m.cube(b, (x - t / 2, y0 + i * ln, z - t / 2), (t, ln, t), mat("halt" if i % 2 else "hdark"), 0, .5, (False, False), mat("hedge"))
+    def bar(b, x0, x1, z, t):          # tramo horizontal
+        n = max(1, round(abs(x1 - x0) / 8)); ln = (x1 - x0) / n
+        for i in range(n):
+            m.cube(b, (min(x0 + i * ln, x0 + (i + 1) * ln), 20 - t / 2, z - t / 2), (abs(ln), t, t), mat("halt" if i % 2 else "hdark"), 0, .5, (False, False), mat("hedge"))
+    for n, sx, z, yaw in LEG_DEF:
+        hip = (6 * sx, 20, z); knee = (hip[0] + 24 * sx, 20, z); foot = (knee[0] + 35 * sx, 20, z)
+        B(n, "body", hip, (0, -42 * yaw, 0)); B(n + "_up", n, hip, (0, 0, -52 * sx)); B(n + "_low", n + "_up", knee, (0, 0, 134 * sx)); B(n + "_tip", n + "_low", foot, (0, 0, -82 * sx))
+        bar(n + "_up", hip[0], knee[0], z, 4.6); bar(n + "_low", knee[0], foot[0], z, 4.0)
+        graft(m, n, n + "_tip", foot, "flat", sx)        # -82 = contrarresta las articulaciones: la palma queda plana en el suelo
+    for side, sx in (("right", -1), ("left", 1)):     # brazos delanteros: la misma mano, colgando
         sh = (8 * sx, 29, -4); el = (8 * sx, 17, -4); wr = (8 * sx, 5, -4)
         B(side + "_arm", "chest", sh, (-20, 0, -28 * sx)); B(side + "_forearm", side + "_arm", el, (-55, 0, 20 * sx)); B(side + "_hand", side + "_forearm", wr, (40, 0, 0))
-        C(side + "_arm", (sh[0] - 2, 17, -6), (4, 12, 4), mat("limb")); C(side + "_forearm", (sh[0] - 1.5, 5, -5.5), (3, 12, 3), mat("limb"))
-        C(side + "_hand", (sh[0] - 2.5, 2, -6), (5, 3, 3), mat("hand"))
-        for k in range(4): C(side + "_hand", (sh[0] - 2.5 + k * 1.35, -3, -5.5), (1, 5, 1.2), mat("claw"))
+        limb(side + "_arm", sh[0], 17, 29, -4, 3.8); limb(side + "_forearm", sh[0], 5, 17, -4, 3.4)
+        graft(m, side, side + "_hand", wr, "hang", sx)
     return m
 
+LEG_DEF = (("leg_fr", -1, -4, 1), ("leg_fl", 1, -4, -1), ("leg_mr", -1, 1, 0), ("leg_ml", 1, 1, 0), ("leg_br", -1, 6, -1), ("leg_bl", 1, 6, 1))
+GRAFT_K = 1.15
+
+def graft(m, prefix, parent, at, mode, sx):
+    """Copia palma, dedos y pulgar de hand() sobre un hueso de la arana. flat = apoyada con los dedos hacia fuera; hang = colgando."""
+    src = hand()
+    if (mode == "flat") == (sx > 0): src = mirror(src, {})[0]     # pulgares hacia delante
+    def point(p):
+        x, y, z = (p[0]) * GRAFT_K, (p[1] - 8) * GRAFT_K, (p[2] - 3) * GRAFT_K   # relativo a la muneca
+        v = (-z * sx, y, x * sx) if mode == "flat" else (x, z, y)
+        return tuple(at[i] + v[i] for i in range(3))
+    names = {}
+    for b in src.bones:
+        if not (b["name"] == "palm" or b["name"].startswith(("finger", "thumb"))): continue
+        name = names[b["name"]] = f"{prefix}_{b['name']}"
+        rot = b["rot"]
+        if rot and mode == "hang": rot = [0, 0, rot[1]]
+        m.bone(name, names.get(b["parent"], parent), point(b["pivot"]), rot)
+        for c in b["cubes"]:
+            (x, y, z), (w, h, d) = c["origin"], c["size"]
+            p0, p1 = point((x, y, z)), point((x + w, y + h, z + d))
+            o = [min(p0[i], p1[i]) for i in range(3)]; sz = [abs(p1[i] - p0[i]) for i in range(3)]
+            crease = c["uv"]["north"][0][0] == HMAT["crease"]
+            m.cube(name, o, sz, mat("halt" if crease else "hdark"), 0, .55 if c["hull"] else 0, (True, True), mat("hedge"))
+
+def curl_grafted(anims):
+    """Los dedos de las extremidades se abren y agarran siguiendo la marcha."""
+    def add(n, bone, ks):
+        anims[n][2][bone] = R(*ks)
+    for n, (L, loop, bones) in list(anims.items()):
+        walking = n in ("walk", "charge", "climb")
+        for k, (leg, sx, _, _) in enumerate(LEG_DEF):
+            sgn = sx
+            for i in range(1, 5):
+                for j in (1, 2, 3):
+                    if walking:
+                        ph = (0 if leg in TRIPOD else math.pi) + math.pi / 2 + j * .3
+                        ks = [(t, (0, 0, sgn * max(0, v[0]) + sgn * 6)) for t, v in wave(L, (26, 0, 0), ph, 12)]
+                    elif n in ("idle", "net", "command"):
+                        ks = [(t, (0, 0, sgn * v[0])) for t, v in wave(L, (7, 0, 0), k + i * .9 + j * .4, 12, (8, 0, 0))]
+                    elif n == "reveal": ks = [(0, (0, 0, 70 * sgn)), (1.4, (0, 0, 70 * sgn)), (2.6, (0, 0, -20 * sgn)), (3.6, (0, 0, 40 * sgn)), (5, (0, 0, 8 * sgn))]
+                    elif n == "leap": ks = [(0, (0, 0, 8 * sgn)), (.7, (0, 0, 55 * sgn)), (1.2, (0, 0, -16 * sgn)), (1.6, (0, 0, 8 * sgn))]
+                    elif n == "down": ks = [(0, (0, 0, 8 * sgn)), (3, (0, 0, 30 * sgn))]
+                    else: continue
+                    add(n, f"{leg}_finger{i}_{j}", ks)
+        for side in ("right", "left"):
+            for i in range(1, 5):
+                for j in (1, 2, 3):
+                    ks = [(t, (-v[0], 0, 0)) for t, v in wave(L, (16, 0, 0), i * .9 + j * .5, 12, (16, 0, 0))]
+                    if loop is True: add(n, f"{side}_finger{i}_{j}", ks)
+    return anims
+
+def scaled(m, anims, k):
+    """Agranda un modelo entero (geometria y desplazamientos animados); las UV no cambian."""
+    for b in m.bones:
+        b["pivot"] = [v * k for v in b["pivot"]]
+        for c in b["cubes"]:
+            c["origin"] = [v * k for v in c["origin"]]; c["size"] = [v * k for v in c["size"]]; c["inflate"] *= k; c["hull"] *= k
+    an = {n: (L, loop, {bn: {c: ([(t, tuple(x * k for x in v)) for t, v in ks] if c == "position" else ks) for c, ks in ch.items()} for bn, ch in bones.items()}) for n, (L, loop, bones) in anims.items()}
+    return m, an
+
+SPIDER_SCALE = 2
 # Proporciones tomadas de la referencia (px de modelo): palma plana casi cuadrada, cuatro dedos rectos y parejos,
 # pulgar corto y grueso a 45 grados, brazo cuadrado de grosor constante hecho de 8 tramos.
 ARM_SEGMENTS, ARM_W, ARM_Z0, EDGE = 8, 3.2, 3.0, 0.45
@@ -302,17 +371,18 @@ def human_anims():
     a["down"] = (1, "hold", {"torso": R((0, Z), (1, (40, 0, 8))), "head": R((0, Z), (1, (34, 0, 16))), "mouth": S((0, (1, 1, 1)), (1, (.8, .5, 1))), "right_brow": R((0, Z), (1, (0, 0, 14))), "left_brow": R((0, Z), (1, (0, 0, -14))), "right_pupil": P((0, Z), (1, (0, -.4, 0))), "left_pupil": P((0, Z), (1, (0, -.4, 0)))})
     return a
 
-LEGS = ("leg_fr", "leg_fl", "leg_br", "leg_bl")
+LEGS = ("leg_fr", "leg_fl", "leg_br", "leg_bl", "leg_mr", "leg_ml")
+TRIPOD = ("leg_fr", "leg_ml", "leg_br")
 def spider_anims():
     a = {}
     def add(n, L, loop, b): a[n] = (L, loop, b)
-    sx = dict(leg_fr=1, leg_fl=-1, leg_br=1, leg_bl=-1)
+    sx = dict(leg_fr=1, leg_fl=-1, leg_br=1, leg_bl=-1, leg_mr=1, leg_ml=-1)
     def legs(f): return {k: v for n in LEGS for k, v in f(n, sx[n]).items()}
     add("idle", 3, True, {"body": P(*wave(3, (0, 1.4, 0), 0, 12)), "abdomen": R(*wave(3, (4, 3, 0), 1, 12)), "head": R((0, Z), (.8, (6, 22, 30)), (.9, (-8, -20, -26)), (2, (0, -10, -12)), (3, Z)),
         "right_arm": R(*wave(3, (8, 0, 5), 0, 12)), "left_arm": R(*wave(3, (8, 0, 5), 2.5, 12)), **legs(lambda n, s: {n + "_up": R(*wave(3, (0, 0, 3 * s), LEGS.index(n), 12))})})
     def gait(n, L, sw, lift, lean):
         def f(nm, s):
-            ph = 0 if nm in ("leg_fr", "leg_bl") else math.pi
+            ph = 0 if nm in TRIPOD else math.pi
             return {nm: R(*wave(L, (0, sw * s, 0), ph, 12)), nm + "_up": R(*[(t, (0, 0, s * max(0, v[0]))) for t, v in wave(L, (lift, 0, 0), ph + math.pi / 2, 12)])}
         add(n, L, True, {"body": RP(wave(L, (3, 0, 4), 0, 12, (lean, 0, 0)), wave(L, (0, 1.5, 0), 0, 12)), "head": R(*wave(L, (8, 10, 14), 1, 12, (-lean, 0, 0))),
                          "right_arm": R(*wave(L, (30, 0, 0), 0, 12)), "left_arm": R(*wave(L, (30, 0, 0), math.pi, 12)), **legs(f)})
@@ -320,8 +390,8 @@ def spider_anims():
     add("reveal", 5, False, {"body": RP([(0, (38, 0, 0)), (1.4, (38, 0, 0)), (2.4, (-24, 0, 0)), (3.2, (-30, 0, 0)), (4.2, (8, 0, 0)), (5, Z)], [(0, (0, -15, 0)), (1.2, (0, -15, 0)), (2.4, (0, 8, 0)), (3.4, (0, 6, 0)), (4.2, (0, -3, 0)), (5, Z)]),
         "head": R((0, (60, 0, 0)), (1.6, (55, 0, 0)), (1.7, (20, 0, 60)), (2.4, (-30, 0, 0)), (2.8, (-34, 30, 40)), (3.2, (-34, -30, -40)), (3.6, (-30, 15, 20)), (5, Z)),
         "right_arm": R((0, (30, 0, -20)), (1.4, (30, 0, -20)), (2.4, (-120, 0, 60)), (3.4, (-130, 0, 70)), (4.2, (10, 0, 0)), (5, Z)), "left_arm": R((0, (30, 0, 20)), (1.4, (30, 0, 20)), (2.4, (-120, 0, -60)), (3.4, (-130, 0, -70)), (4.2, (10, 0, 0)), (5, Z)),
-        **legs(lambda n, s: {n + "_up": R((0, (0, 0, -55 * s)), (.6 + LEGS.index(n) * .25, (0, 0, -55 * s)), (1.3 + LEGS.index(n) * .25, (0, 0, 22 * s)), (2.6, (0, 0, 8 * s)), (5, Z)),
-                             n + "_low": R((0, (0, 0, 80 * s)), (.6 + LEGS.index(n) * .25, (0, 0, 80 * s)), (1.6 + LEGS.index(n) * .25, (0, 0, -16 * s)), (5, Z))})})
+        **legs(lambda n, s: {n + "_up": R((0, (0, 0, -55 * s)), (.6 + (LEGS.index(n) % 3) * .25, (0, 0, -55 * s)), (1.3 + (LEGS.index(n) % 3) * .25, (0, 0, 22 * s)), (2.6, (0, 0, 8 * s)), (5, Z)),
+                             n + "_low": R((0, (0, 0, 80 * s)), (.6 + (LEGS.index(n) % 3) * .25, (0, 0, 80 * s)), (1.6 + (LEGS.index(n) % 3) * .25, (0, 0, -16 * s)), (5, Z))})})
     add("charge_windup", 1, False, {"body": RP([(0, Z), (.8, (-18, 0, 0)), (1, (14, 0, 0))], [(0, Z), (.8, (0, -5, 5)), (1, (0, -2, -4))]), "head": R((0, Z), (.8, (20, 0, 34)), (1, (-14, 0, 0))),
         "right_arm": R((0, Z), (.8, (45, 0, 30)), (1, (-80, 0, 10))), "left_arm": R((0, Z), (.8, (45, 0, -30)), (1, (-80, 0, -10)))})
     add("leap", 1.6, False, {"body": RP([(0, Z), (.4, (20, 0, 0)), (.7, (-34, 0, 0)), (1.2, (30, 0, 0)), (1.6, Z)], [(0, Z), (.4, (0, -9, 0)), (.8, (0, 8, 0)), (1.3, (0, -5, 0)), (1.6, Z)]),
@@ -402,7 +472,7 @@ def write_geo(m):
         if b["rot"]: j["rotation"] = b["rot"]
         if b["cubes"]: j["cubes"] = [dict({"origin": [num(v) for v in c["origin"]], "size": [num(v) for v in c["size"]], "uv": {f: {"uv": u, "uv_size": s} for f, (u, s) in c["uv"].items()}}, **({"inflate": c["inflate"]} if c["inflate"] else {})) for k in b["cubes"] for c in expand(k)]
         bones.append(j)
-    dump(f"{A}/geckolib/models/entity/{m.name}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry." + m.name, "texture_width": m.tw, "texture_height": m.th, "visible_bounds_width": 12, "visible_bounds_height": 8, "visible_bounds_offset": [0, 2, 0]}, "bones": bones}]})
+    dump(f"{A}/geckolib/models/entity/{m.name}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry." + m.name, "texture_width": m.tw, "texture_height": m.th, "visible_bounds_width": 24, "visible_bounds_height": 14, "visible_bounds_offset": [0, 2, 0]}, "bones": bones}]})
 
 def dump(p, j):
     os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(j, open(p, "w"), separators=(",", ":"))
@@ -447,7 +517,8 @@ def build():
     s, at = skin(), atlas()
     h, sp, hd, ha = human(), spider(), hand(), hand_atlas()
     an = hand_anims(hd); hi, ani = mirror(hd, an)
-    return [(h, human_anims(), s), (sp, spider_anims(), at), (hd, an, ha), (hi, ani, ha)]
+    sp, spa = scaled(sp, curl_grafted(spider_anims()), SPIDER_SCALE)
+    return [(h, human_anims(), s), (sp, spa, at), (hd, an, ha), (hi, ani, ha)]
 
 if __name__ == "__main__":
     for m, an, tex in build():

@@ -1,6 +1,7 @@
 package com.mzcheckpoint.client.petelgeuse;
 
 import com.mzcheckpoint.petelgeuse.Petelgeuse;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
@@ -14,6 +15,12 @@ public final class PetelRenderer<R extends LivingEntityRenderState & GeoRenderSt
     public PetelRenderer(EntityRendererProvider.Context context) {
         super(context, new Model());
         shadowRadius = 0.6f;
+    }
+
+    /** La forma aracnida es mucho mas ancha que su caja de golpe: no se recorta por ella. */
+    @Override
+    public boolean shouldRender(Petelgeuse boss, Frustum frustum, double x, double y, double z) {
+        return boss.distanceToSqr(x, y, z) < 128 * 128;
     }
 
     private static final class Model extends GeoModel<Petelgeuse> {

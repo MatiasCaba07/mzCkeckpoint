@@ -131,7 +131,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
 
     @Override
     protected EntityDimensions getDefaultDimensions(Pose pose) {
-        return entityData.get(PHASE) == 4 ? EntityDimensions.scalable(2.6f, 2.4f) : super.getDefaultDimensions(pose);
+        return entityData.get(PHASE) == 4 ? EntityDimensions.scalable(4.5f, 4.2f) : super.getDefaultDimensions(pose);
     }
 
     /** Jugadores que participan: vivos, en supervivencia/aventura y dentro de la arena. */
@@ -257,7 +257,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
         double speed = phase() == 1 ? 0.85 : phase() == 2 ? 1.25 : phase() == 3 ? 1.05 : 1.4;
         if (phase() == 2 && stateTicks % 50 == 0) {                          // cambios de direccion repentinos
             getNavigation().moveTo(center.getX() + random.nextInt(21) - 10, center.getY(), center.getZ() + random.nextInt(21) - 10, speed);
-        } else if (d > (isSpider() ? 6 : 12)) {
+        } else if (d > (isSpider() ? 8 : 12)) {
             if (stateTicks % 10 == 0) getNavigation().moveTo(target, speed);
         } else if (d < 5 && !isSpider()) {
             getNavigation().stop();
@@ -284,7 +284,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
                 if (cycle > 25) { dash = flat; faceVector(flat); level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 0.2, getZ(), 4, 0.8, 0.1, 0.8, 0.02); }
                 else if (cycle > 3) {
                     setDeltaMovement(dash.x * 0.75, getDeltaMovement().y, dash.z * 0.75);
-                    areaDamage(level, fighters, 2.0, 10f, 1.4, dashHit);
+                    areaDamage(level, fighters, isSpider() ? 3.8 : 2.0, 10f, 1.4, dashHit);
                     if (horizontalCollision) specialTicks -= cycle - 3;       // choca con la roca y se detiene
                 } else if (cycle == 3) dashHit.clear();
             }
@@ -315,7 +315,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
     private void land(ServerLevel level, List<ServerPlayer> fighters) {
         level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 0.3, getZ(), 60, 2.5, 0.1, 2.5, 0.1);
         sound(PetelSounds.SLAM, 2.5f, 0.6f);
-        areaDamage(level, fighters, 3.2, 11f, 1.2, new HashSet<>());
+        areaDamage(level, fighters, isSpider() ? 5.5 : 3.2, 11f, 1.2, new HashSet<>());
         triggerAnim("action", "hurt");
     }
 
@@ -336,8 +336,8 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
         for (int i = 0; i < 8; i++, a += Math.PI / 4) {
             Vec3 from = position().add(0, 1.5, 0), dir = new Vec3(Math.cos(a), 0, Math.sin(a));
             HitResult hit = level().clip(new ClipContext(from, from.add(dir.scale(28)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-            if (hit.getType() == HitResult.Type.MISS || hit.getLocation().distanceTo(from) < 6) continue;
-            Vec3 foot = hit.getLocation().subtract(dir.scale(2.0));
+            if (hit.getType() == HitResult.Type.MISS || hit.getLocation().distanceTo(from) < 8) continue;
+            Vec3 foot = hit.getLocation().subtract(dir.scale(3.5));
             Vec3 top = foot.add(0, 6, 0);
             if (level().clip(new ClipContext(foot, top, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS) return top;
         }
@@ -355,6 +355,8 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
         if (stateTicks == SWAP_TICK) {
             entityData.set(PHASE, 4);
             refreshDimensions();
+            getAttribute(Attributes.STEP_HEIGHT).setBaseValue(2.0);         // patas largas: pasa escalones de la cueva
+            if (center != null && !level.noCollision(this)) setPos(center.getX() + 0.5, center.getY(), center.getZ() + 0.5);   // no cabe junto a la pared
             level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 1.5, getZ(), 160, 1.8, 1.4, 1.8, 0.15);
             sound(PetelSounds.ROAR, 3f, 0.85f);
         }
@@ -440,6 +442,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
         setNoGravity(false);
         for (int i = 0; i < HANDS; i++) { if (hands[i] != null) hands[i].discard(); hands[i] = null; }
         entityData.set(PHASE, 1);
+        getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1.1);
         refreshDimensions();
         setState(DORMANT);
         setHealth(getMaxHealth());
@@ -560,6 +563,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
         ending = false;
         if (state == DOWNED) { entityData.set(PHASE, phase); entityData.set(STATE, DOWNED); return; }
         entityData.set(PHASE, 1);
+        getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1.1);
         entityData.set(STATE, DORMANT);
         setHealth(getMaxHealth());
         rearm = 200;

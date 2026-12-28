@@ -121,7 +121,7 @@ def composicion(path, anim="idle", t=0.0, ref=None, view=0):
         r = Image.open(ref).convert("RGB").resize(size); both = Image.new("RGB", (size[0] * 2, size[1])); both.paste(r, (0, 0)); both.paste(img, (size[0], 0)); img = both.resize((size[0], size[1] // 2))
     img.save(path)
 
-VIEW = {"petelgeuse": dict(scale=6, cy=18), "petelgeuse_spider": dict(scale=2.4, cy=24, yaw=18), "invisible_hand": dict(scale=11, cy=8, yaw=0, pitch=90)}
+VIEW = {"petelgeuse": dict(scale=6, cy=18), "petelgeuse_spider": dict(scale=1.45, cy=42, yaw=22, pitch=16), "invisible_hand": dict(scale=11, cy=8, yaw=0, pitch=90)}
 
 def sheet(name, picks, path, cols=6):
     m, an, tex = next(x for x in gen.build() if x[0].name == name)
