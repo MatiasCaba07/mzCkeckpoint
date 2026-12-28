@@ -1212,3 +1212,10 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Animacion: la del mod original (cabeza sigue la mirada, brazos y piernas oscilan al caminar). Nombres agregados a `en_us.json` y `es_es.json`; entrypoints agregados a `fabric.mod.json` (solo adiciones).
 - Sin compilar ni probar en Minecraft; las APIs usadas son las mismas que en MabeastModel/CultModel/EchidnaRenderer.
 - Se eliminaron de `extraido_mod_amigo/` los sonidos `hahh` y `ueuh` (pedido del usuario).
+
+## Armaduras de Rem/Ram, Emilia y Reinhard (portadas de "Hah! Ueuh~")
+- Ítems nuevos (pestaña Combate): `maid_headband/dress/leggings/shoes` (doncella, la usan Rem y Ram), `emilia_rose/top/boots`, `reinhard_coat/pants/shoes`. Subaru no se toca (ya existe `subaru_tracksuit`).
+- Son armaduras normales (se equipan, protegen, se desgastan). Valores de protección PROPIOS, no los del mod original (no se pudieron recuperar): doncella y Emilia tipo hierro, Reinhard tipo diamante.
+- Capa vanilla invisible (`equipment/outfit_invisible.json`); el modelo 3D original se dibuja con `client/outfit/OutfitLayer` sobre cualquier humanoide. Archivos nuevos: `outfit/OutfitItems`, `client/outfit/{OutfitModel,OutfitLayer,OutfitClient,OutfitLayouts}`, generador `tools/mod_amigo/generar_outfits.py`.
+- Aditivo en `fabric.mod.json` (2 entrypoints) y en tags `head/chest/leg/foot_armor`.
+- SIN VERIFICAR en el juego (ni compilación hasta correr `compile-check`). APIs de render supuestas: `LivingEntityFeatureRendererRegistrationCallback`, `RenderTypes.entityCutoutNoCull`, campos `*Equipment` del estado.
