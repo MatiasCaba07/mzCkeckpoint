@@ -1,3 +1,10 @@
+## Los cinco vecinos de Valdoria (28-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/` y `client/npc/`: Alden, Liria, Daren, Serah y Maelis, cada uno con guion (`TownScript` pone las reglas comunes), rutina con varios puestos, encargo y reacciones (arma, golpe, alarma, Return by Death). `npc.properties`, comandos `/zeronpc pick` y `donde`.
+- Modelos, texturas y animaciones en formato Bedrock (`assets/mzcheckpoint/npc/`), generados por `tools/npc/generar_npcs.py`; `tools/npc/vista.py` los dibuja fuera del juego. No pasaron por Blockbench. Estilo como el de Echidna: proporciones de skin de Minecraft, pixel art plano y ropa en capas.
+- `FloatingSweep` reescrito y registrado: solo hojas vanilla no persistentes y totalmente aisladas, en chunks recién generados, en columnas donde el generador pudo recortar árboles o hasta 64 bloques fuera de las construcciones. El Santuario completo, Priestella, Valdoria y la cueva quedan fuera. Reemplaza el barrido anterior descrito más abajo.
+- `ArcService`/`ArcFiles`: algunos métodos ahora son públicos para los NPCs.
+- **Pueblo vivo (crónica, `VillageLog`):** se anota solo lo que de verdad pasa (llegada del jugador, encargos cumplidos, amenazas vistas, flores nuevas en el jardín, pedidos entregados) y cada vecino lo cuenta a su manera en el tema de novedades. Alden saluda a quien entra en la posada, Daren fabrica pedidos (lista al día siguiente), Serah da la alarma, Liria detecta flores nuevas y Maelis lo registra. En un jugador, Return by Death borra lo anotado después del punto de control. La campaña puede sumar hechos con `NpcService.record`. Sin compilar ni probar.
+
 ## Arco 1: inicio de campaña y llegada a Valdoria (27-dic-2026): SIN COMPILAR NI PROBAR
 - Nuevo paquete `campaign/`: procedencia del mundo (`origen.properties`), una campaña por mundo, despertar y llegada a Valdoria por jugador (`arco1.properties`).
 - Comandos `/zeroarco start`, `recuperar`, `migrar [confirmar]` e `info`.

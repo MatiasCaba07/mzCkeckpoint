@@ -327,5 +327,10 @@
   "stat.mzcheckpoint.reflexes": "Reflexes",
   "stat.mzcheckpoint.magic": "Magic",
   "stat.mzcheckpoint.combat": "Combat",
-  "power.mzcheckpoint.ability.sloth.finger_grant": "Finger Grant"
+  "power.mzcheckpoint.ability.sloth.finger_grant": "Finger Grant",
+  "entity.mzcheckpoint.npc_alden": "Alden the innkeeper",
+  "entity.mzcheckpoint.npc_liria": "Liria the herbalist",
+  "entity.mzcheckpoint.npc_daren": "Daren the blacksmith",
+  "entity.mzcheckpoint.npc_serah": "Serah the guard",
+  "entity.mzcheckpoint.npc_maelis": "Maelis the librarian"
 }

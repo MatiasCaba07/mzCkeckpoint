@@ -1,0 +1,527 @@
+package com.mzcheckpoint.npc;
+
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mzcheckpoint.Rewind;
+import com.mzcheckpoint.campaign.ArcService;
+import com.mzcheckpoint.dialogue.Conversation;
+import com.mzcheckpoint.dialogue.DialogueNet;
+import com.mzcheckpoint.echidna.DialogueMenuPayload;
+import com.mzcheckpoint.valdoria.ValdoriaSite;
+import com.mzcheckpoint.worldgen.RezeroCommand;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+
+/**
+ * Los vecinos en el servidor: registro, aparición única en Valdoria, conversaciones (una por jugador), misiones y su regreso
+ * con Return by Death. Solo existen en mundos con la campaña iniciada. No modifica bloques.
+ */
+public final class NpcService implements ModInitializer {
+    public static final Map<String, EntityType<NpcEntity>> TYPES = new LinkedHashMap<>();
+
+    private static final double REACH = 6.0;
+    /** Recuerdo que marca un Return by Death todavía no comentado por ese vecino. */
+    private static final String RETURNED = "volvio";
+    /** Hasta qué tick del juego dura la alarma del pueblo. */
+    private static long alarmUntil;
+    /** Último día en que cada jugador fue recibido en un local. */
+    private static final Map<UUID, Long> welcomed = new HashMap<>();
+
+    private static final class Session {
+        UUID entity;
+        NpcProfile profile;
+        Conversation talk;
+        boolean done;
+    }
+
+    private static final Map<UUID, Session> sessions = new HashMap<>();
+    private static final Map<String, Integer> missing = new HashMap<>();
+    private static int ticks;
+
+    @Override
+    public void onInitialize() {
+        for (NpcProfile profile : NpcProfiles.ALL) {
+            String id = profile.id();
+            ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("mzcheckpoint", "npc_" + id));
+            EntityType<NpcEntity> type = Registry.register(BuiltInRegistries.ENTITY_TYPE, key,
+                EntityType.Builder.<NpcEntity>of((t, level) -> new NpcEntity(t, level, id), MobCategory.MISC)
+                    .sized(0.65F, 1.9F).clientTrackingRange(10).build(key));
+            FabricDefaultAttributeRegistry.register(type, NpcEntity.attributes());
+            TYPES.put(id, type);
+        }
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> reset());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> reset());
+        ServerTickEvents.END_SERVER_TICK.register(NpcService::tick);
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> close(server, handler.getPlayer().getUUID()));
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (entity instanceof ServerPlayer p) close(p.level().getServer(), p.getUUID());
+        });
+        UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+            if (hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer p) || p.isSpectator()) return InteractionResult.PASS;
+            return objective(p, hit.getBlockPos()) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        });
+        // la confianza y las misiones retroceden con Return by Death; los recuerdos no
+        Rewind.PLAYER_STATE.register("npc", NpcService::snapshot, NpcService::restore);
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+            dispatcher.register(Commands.literal("zeronpc")
+                .then(Commands.literal("pick").then(Commands.argument("id", StringArgumentType.word()).executes(ctx -> {
+                    pick(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "id"));
+                    return 1;
+                })))
+                .then(Commands.literal("donde").requires(RezeroCommand::allowed).executes(ctx -> {
+                    MinecraftServer server = ctx.getSource().getServer();
+                    ValdoriaSite.Site site = ValdoriaSite.get(server);
+                    for (NpcProfile profile : NpcProfiles.ALL) {
+                        String text = profile.name() + " (" + profile.role() + "): ";
+                        if (site == null) text += "sin Valdoria";
+                        else {
+                            NpcProfile.Spot s = profile.stopAt(server.overworld().getDayTime()).spots().get(0);
+                            text += "su puesto ahora es " + (site.x() + s.x()) + " " + (site.y() + s.y()) + " " + (site.z() + s.z());
+                        }
+                        String line = text;
+                        ctx.getSource().sendSuccess(() -> Component.literal(line), false);
+                    }
+                    return 1;
+                }))));
+    }
+
+    private static void reset() {
+        sessions.clear();
+        missing.clear();
+        welcomed.clear();
+        ticks = 0;
+        alarmUntil = 0;
+        NpcStore.forget();
+    }
+
+    // ------------------------------------------------------------------ aparición
+
+    private static void tick(MinecraftServer server) {
+        tickSessions(server);
+        if (ticks % 1200 == 600) surveyGarden(server);
+        if (++ticks % 100 != 0 || !ArcService.campaignStarted(server)) return;
+        NpcData data = NpcStore.get(server);
+        ValdoriaSite.Site site = ValdoriaSite.get(server);
+        if (data == null || site == null) return;
+        ServerLevel level = server.overworld();
+        for (NpcProfile profile : NpcProfiles.ALL) {
+            NpcProfile.Spot stop = profile.stopAt(level.getDayTime()).spots().get(0);
+            BlockPos at = new BlockPos(site.x() + stop.x(), site.y() + stop.y(), site.z() + stop.z());
+            UUID known = data.entities.get(profile.id());
+            Entity found = known == null ? null : level.getEntity(known);
+            if (!level.hasChunk(at.getX() >> 4, at.getZ() >> 4) || found != null && found.isAlive()) {
+                missing.remove(profile.id());
+                continue;
+            }
+            // las entidades se cargan después que el chunk: esperar antes de darlo por perdido
+            if (missing.merge(profile.id(), 1, Integer::sum) < 3) continue;
+            NpcEntity npc = new NpcEntity(TYPES.get(profile.id()), level, profile.id());
+            npc.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+            npc.setYRot(stop.yaw());
+            npc.setCustomName(Component.literal(profile.name()));
+            UUID id = npc.getUUID();
+            if (NpcStore.update(server, d -> d.entities.put(profile.id(), id))) level.addFreshEntity(npc);
+            missing.remove(profile.id());
+        }
+    }
+
+    /** Una entidad que no es la registrada para su personaje sobra (copia vieja). */
+    static boolean stale(NpcEntity npc) {
+        MinecraftServer server = npc.level().getServer();
+        NpcData data = server == null ? null : NpcStore.get(server);
+        return data != null && !npc.getUUID().equals(data.entities.get(npc.npcId()));
+    }
+
+    // ------------------------------------------------------------------ conversación
+
+    static void talk(ServerPlayer p, NpcEntity npc) {
+        MinecraftServer server = p.level().getServer();
+        NpcProfile profile = npc.profile();
+        if (p.isSpectator() || profile == null || sessions.containsKey(p.getUUID())) return;
+        if (NpcStore.get(server) == null) {
+            p.displayClientMessage(Component.literal("npc.properties está dañado: los vecinos no pueden conversar."), false);
+            return;
+        }
+        Session s = new Session();
+        s.entity = npc.getUUID();
+        s.profile = profile;
+        Conversation.Content content = profile.script().content(() -> context(p, profile));
+        s.talk = new Conversation(content, new Conversation.Out() {
+            @Override public void line(Conversation.Line line) { say(p, npc, profile, line); }
+
+            @Override
+            public void menu(String prompt, List<Conversation.Choice> choices) { menuFor(p, npc, profile, prompt, choices); }
+
+            @Override public void nodeStarted(String node) { enter(p, npc, profile, node); }
+
+            @Override public void finished() { s.done = true; }
+        });
+        sessions.put(p.getUUID(), s);
+        // llegar es un hecho: se anota la primera vez que alguien habla con un vecino
+        NpcData known = NpcStore.get(server).copy();
+        if (NpcProfiles.ALL.stream().noneMatch(n -> known.progress(n.id(), p.getUUID()).met))
+            record(server, VillageLog.Type.ARRIVAL, p.getScoreboardName());
+        npc.talkers.add(p.getUUID());
+        s.talk.start();
+    }
+
+    private static NpcScript.Context context(ServerPlayer p, NpcProfile profile) {
+        MinecraftServer server = p.level().getServer();
+        NpcData data = NpcStore.get(server).copy();
+        long time = Math.floorMod(server.overworld().getDayTime(), 24000L);
+        int helped = 0, known = 0;
+        for (NpcProfile other : NpcProfiles.ALL) {
+            if (other == profile) continue;
+            NpcProgress progress = data.progress(other.id(), p.getUUID());
+            if (progress.quest == NpcProgress.Quest.DONE) helped++;
+            if (progress.met) known++;
+        }
+        Set<String> memories = data.memories(profile.id(), p.getUUID());
+        return new NpcScript.Context(data.progress(profile.id(), p.getUUID()), memories, time >= 13000, armed(p),
+            ArcService.discovered(server, p.getUUID()), memories.contains(RETURNED), alarmed(server.overworld()), helped, known, coal(p),
+            count(p, Items.IRON_INGOT), day(server), data.log.entries());
+    }
+
+    private static int count(ServerPlayer p, Item item) {
+        int n = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack s = p.getInventory().getItem(i);
+            if (s.is(item)) n += s.getCount();
+        }
+        return n;
+    }
+
+    private static void take(ServerPlayer p, Item item, int count) {
+        for (int i = 0; i < p.getInventory().getContainerSize() && count > 0; i++) {
+            ItemStack s = p.getInventory().getItem(i);
+            if (!s.is(item)) continue;
+            int used = Math.min(count, s.getCount());
+            s.shrink(used);
+            count -= used;
+        }
+    }
+
+    // ------------------------------------------------------------------ crónica del pueblo
+
+    private static long day(MinecraftServer server) { return server.overworld().getDayTime() / 24000L; }
+
+    /** Anota un hecho que acaba de ocurrir. Los sistemas de la campaña pueden usarlo para que el pueblo lo comente. */
+    public static void record(MinecraftServer server, VillageLog.Type type, String data) {
+        NpcData current = NpcStore.get(server);
+        long day = day(server);
+        if (current == null || !current.copy().log.add(day, type, data)) return;
+        NpcStore.update(server, d -> d.log.add(day, type, data));
+    }
+
+    static void sighted(NpcEntity npc, Entity threat) {
+        MinecraftServer server = npc.level().getServer();
+        if (server == null) return;
+        record(server, VillageLog.Type.THREAT, switch (BuiltInRegistries.ENTITY_TYPE.getKey(threat.getType()).getPath()) {
+            case "zombie", "husk", "drowned", "zombie_villager" -> "un muerto andante";
+            case "skeleton", "stray", "bogged" -> "un esqueleto";
+            case "spider", "cave_spider" -> "una araña grande";
+            case "creeper" -> "un creeper";
+            case "witch" -> "una bruja";
+            case "pillager", "vindicator", "evoker" -> "un saqueador";
+            case "enderman" -> "un enderman";
+            default -> "una criatura hostil";
+        });
+    }
+
+    /** Las flores del jardín de Liria, tal como están ahora en el mundo (no se cambia ningún bloque). */
+    private static void surveyGarden(MinecraftServer server) {
+        if (!ArcService.campaignStarted(server)) return;
+        NpcData data = NpcStore.get(server);
+        ValdoriaSite.Site site = ValdoriaSite.get(server);
+        if (data == null || site == null) return;
+        ServerLevel level = server.overworld();
+        BlockPos from = new BlockPos(site.x() - 51, site.y() + 1, site.z() - 55), to = from.offset(10, 0, 15);
+        if (!level.hasChunkAt(from) || !level.hasChunkAt(to) || !level.hasChunkAt(new BlockPos(from.getX(), from.getY(), to.getZ()))
+            || !level.hasChunkAt(new BlockPos(to.getX(), from.getY(), from.getZ()))) return;
+        Set<String> present = new LinkedHashSet<>();
+        for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
+            String name = flower(BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).getPath());
+            if (name != null) present.add(name);
+        }
+        long day = day(server);
+        if (data.copy().log.survey(day, present)) NpcStore.update(server, d -> d.log.survey(day, present));
+    }
+
+    private static String flower(String block) {
+        return switch (block) {
+            case "dandelion" -> "un diente de león";
+            case "poppy" -> "una amapola";
+            case "blue_orchid" -> "una orquídea azul";
+            case "allium" -> "un allium";
+            case "azure_bluet" -> "una houstonia";
+            case "red_tulip", "orange_tulip", "white_tulip", "pink_tulip" -> "un tulipán";
+            case "oxeye_daisy" -> "una margarita";
+            case "cornflower" -> "un aciano";
+            case "lily_of_the_valley" -> "un lirio de los valles";
+            case "wither_rose" -> "una rosa marchita";
+            case "torchflower" -> "una flor antorcha";
+            case "sunflower" -> "un girasol";
+            case "lilac" -> "una lila";
+            case "rose_bush" -> "un rosal";
+            case "peony" -> "una peonía";
+            case "pink_petals" -> "pétalos rosados";
+            case "wildflowers" -> "flores silvestres";
+            default -> null;
+        };
+    }
+
+    /** El posadero recibe, una vez al día, a quien entra en la posada. */
+    static void welcome(NpcEntity npc) {
+        NpcProfile profile = npc.profile();
+        if (profile == null || profile.script().welcome() == null || !(npc.level() instanceof ServerLevel level) || alarmed(level)) return;
+        ValdoriaSite.Site site = ValdoriaSite.get(level.getServer());
+        if (site == null) return;
+        long today = day(level.getServer());
+        for (ServerPlayer p : level.players()) {
+            // interior de la posada (valdoria/Village#inn)
+            int x = p.getBlockX() - site.x(), y = p.getBlockY() - site.y(), z = p.getBlockZ() - site.z();
+            if (p.isSpectator() || x < 18 || x > 35 || z < -20 || z > -8 || y < 1 || y > 3 || p.distanceToSqr(npc) > 14 * 14) continue;
+            Long last = welcomed.put(p.getUUID(), today);
+            if (last != null && last == today) continue;
+            npc.setExpression("happy");
+            npc.gesture("serve", 60);
+            say(p, npc, profile, Conversation.Line.npc(profile.script().welcome()));
+        }
+    }
+
+    static boolean armed(Player p) {
+        ItemStack held = p.getMainHandItem();
+        return held.is(ItemTags.SWORDS) || held.is(ItemTags.AXES);
+    }
+
+    private static int coal(ServerPlayer p) {
+        int n = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack s = p.getInventory().getItem(i);
+            if (s.is(ItemTags.COALS)) n += s.getCount();
+        }
+        return n;
+    }
+
+    private static void takeCoal(ServerPlayer p, int count) {
+        for (int i = 0; i < p.getInventory().getContainerSize() && count > 0; i++) {
+            ItemStack s = p.getInventory().getItem(i);
+            if (!s.is(ItemTags.COALS)) continue;
+            int take = Math.min(count, s.getCount());
+            s.shrink(take);
+            count -= take;
+        }
+    }
+
+    // ------------------------------------------------------------------ alarma
+
+    static boolean alarmed(ServerLevel level) { return level.getGameTime() < alarmUntil; }
+
+    static void keepAlarm(NpcEntity npc) { alarmUntil = npc.level().getGameTime() + 600; }
+
+    /** Empieza (o alarga) la alarma; si es nueva, quien la da avisa a los jugadores cercanos. */
+    static void alarm(NpcEntity npc) {
+        NpcProfile profile = npc.profile();
+        boolean fresh = !(npc.level() instanceof ServerLevel level && alarmed(level));
+        keepAlarm(npc);
+        if (!fresh || profile == null || profile.script().warning() == null || !(npc.level() instanceof ServerLevel level)) return;
+        for (ServerPlayer p : level.players())
+            if (p.distanceToSqr(npc) < 24 * 24) say(p, npc, profile, Conversation.Line.npc(profile.script().warning()));
+    }
+
+    private static void enter(ServerPlayer p, NpcEntity npc, NpcProfile profile, String node) {
+        NpcScript.Mood mood = profile.script().mood(node);
+        npc.setExpression(mood.expression());
+        npc.gesture(mood.gesture().isEmpty() ? "talk" : mood.gesture(), mood.gesture().isEmpty() ? 48 : 56);
+        int coalNeeded = profile.script().coalNeeded();
+        boolean delivery = node.equals("thanks") && coalNeeded > 0;
+        if (delivery && coal(p) < coalNeeded) return;
+        NpcScript.Order ordered = profile.script().orders().stream().filter(o -> node.equals("order_" + o.id())).findFirst().orElse(null);
+        if (ordered != null && count(p, Items.IRON_INGOT) < ordered.ingots()) return;
+        long today = day(p.level().getServer());
+        NpcProgress before = NpcStore.get(p.level().getServer()).copy().progress(profile.id(), p.getUUID());
+        NpcScript.Reward[] reward = new NpcScript.Reward[1];
+        boolean saved = NpcStore.update(p.level().getServer(), d -> {
+            NpcProgress progress = d.progress(profile.id(), p.getUUID());
+            reward[0] = profile.script().enter(node, progress);
+            if (ordered != null) progress.orderDay = today;
+            if (profile.script().memorable(node)) d.memories(profile.id(), p.getUUID()).add(node);
+            if (node.equals("back")) d.memories(profile.id(), p.getUUID()).remove(RETURNED);
+        });
+        if (!saved) return;
+        if (ordered != null && before.order.isEmpty()) take(p, Items.IRON_INGOT, ordered.ingots());
+        if (node.equals("thanks") && reward[0] != null)
+            record(p.level().getServer(), VillageLog.Type.QUEST, profile.id() + "|" + p.getScoreboardName());
+        if (node.equals("collect") && reward[0] != null)
+            record(p.level().getServer(), VillageLog.Type.ORDER, switch (before.order) {
+                case "tijeras" -> "unas tijeras";
+                case "cubo" -> "un cubo";
+                default -> "una espada";
+            });
+        if (reward[0] == null) return;
+        if (delivery) takeCoal(p, coalNeeded);
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(reward[0].item())), reward[0].count());
+        if (!p.getInventory().add(stack)) p.drop(stack, false);
+    }
+
+    private static void say(ServerPlayer p, NpcEntity npc, NpcProfile profile, Conversation.Line line) {
+        String text = line.action() ? "(" + line.text() + ")" : line.text();
+        String speaker = line.byPlayer() ? p.getName().getString() : profile.name();
+        if (DialogueNet.hasSubtitles(p)) DialogueNet.subtitle(p, line.byPlayer() ? 1 : 2, speaker, text, line.hold());
+        else p.sendSystemMessage(Component.literal(speaker + ": " + text));
+        if (!line.action() && npc.animation().isEmpty()) npc.gesture("talk", Math.min(60, line.hold()));
+    }
+
+    private static void menuFor(ServerPlayer p, NpcEntity npc, NpcProfile profile, String prompt, List<Conversation.Choice> choices) {
+        Set<String> seen = NpcStore.get(p.level().getServer()).copy().memories(profile.id(), p.getUUID());
+        if (DialogueNet.hasMenuUi(p)) {
+            List<DialogueMenuPayload.Entry> entries = new ArrayList<>();
+            for (Conversation.Choice c : choices) entries.add(new DialogueMenuPayload.Entry(c.next(), c.label(), seen.contains(c.next())));
+            net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p,
+                new DialogueMenuPayload(prompt, entries, npc.getX(), npc.getEyeY(), npc.getZ(), "zeronpc pick"));
+        } else {
+            for (Conversation.Choice c : choices) p.sendSystemMessage(Component.literal(c.label() + "  →  /zeronpc pick " + c.next()));
+        }
+    }
+
+    private static void pick(ServerPlayer p, String id) {
+        Session s = sessions.get(p.getUUID());
+        if (s == null) return;
+        Conversation.Choice c = s.talk.choose(id);
+        if (c == null) return;
+        DialogueNet.closeMenu(p);
+        DialogueNet.subtitle(p, 1, p.getName().getString(), c.say(), 40);
+    }
+
+    private static void tickSessions(MinecraftServer server) {
+        for (Iterator<Map.Entry<UUID, Session>> it = sessions.entrySet().iterator(); it.hasNext();) {
+            var e = it.next();
+            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+            Session s = e.getValue();
+            Entity npc = server.overworld().getEntity(s.entity);
+            boolean near = p != null && p.isAlive() && npc != null && p.level() == npc.level() && p.distanceToSqr(npc) <= REACH * REACH;
+            if (near && !s.done) s.talk.tick();
+            if (near && !s.done) continue;
+            it.remove();
+            release(server, e.getKey(), s);
+        }
+    }
+
+    private static void close(MinecraftServer server, UUID player) {
+        Session s = server == null ? null : sessions.remove(player);
+        if (s != null) release(server, player, s);
+    }
+
+    private static void release(MinecraftServer server, UUID player, Session s) {
+        DialogueNet.closeMenu(server.getPlayerList().getPlayer(player));
+        if (server.overworld().getEntity(s.entity) instanceof NpcEntity npc) {
+            npc.talkers.remove(player);
+            if (npc.talkers.isEmpty()) npc.setExpression("neutral");
+        }
+    }
+
+    // ------------------------------------------------------------------ consecuencias
+
+    static void struck(ServerPlayer p, NpcEntity npc) {
+        NpcProfile profile = npc.profile();
+        MinecraftServer server = p.level().getServer();
+        NpcData data = profile == null ? null : NpcStore.get(server);
+        if (data == null) return;
+        npc.gesture("hit", 28);
+        npc.setExpression(profile.id().equals("serah") || profile.id().equals("daren") ? "angry" : "worried");
+        long day = server.overworld().getDayTime() / 24000L;
+        if (data.copy().progress(profile.id(), p.getUUID()).hitDay == day) return;
+        NpcStore.update(server, d -> {
+            NpcProgress progress = d.progress(profile.id(), p.getUUID());
+            progress.hitDay = day;
+            progress.trust(-1);
+        });
+        say(p, npc, profile, Conversation.Line.npc(profile.script().struck()));
+    }
+
+    private static boolean objective(ServerPlayer p, BlockPos pos) {
+        MinecraftServer server = p.level().getServer();
+        if (p.level().dimension() != Level.OVERWORLD || !ArcService.campaignStarted(server)) return false;
+        NpcData data = NpcStore.get(server);
+        ValdoriaSite.Site site = ValdoriaSite.get(server);
+        if (data == null || site == null) return false;
+        for (NpcProfile profile : NpcProfiles.ALL) {
+            for (int[] o : profile.script().objectives()) {
+                // la mesa es el poste y la tabla que lleva encima
+                int x = site.x() + o[0], y = site.y() + o[1], z = site.z() + o[2];
+                if (pos.getX() != x || pos.getZ() != z || pos.getY() != y && pos.getY() != y + 1) continue;
+                NpcProgress progress = data.copy().progress(profile.id(), p.getUUID());
+                String key = o[0] + "_" + o[1] + "_" + o[2];
+                if (progress.quest != NpcProgress.Quest.ACTIVE || progress.objectives.contains(key)) return false;
+                if (!NpcStore.update(server, d -> d.progress(profile.id(), p.getUUID()).objectives.add(key))) return false;
+                p.displayClientMessage(Component.literal(profile.script().objectiveMessage(progress.objectives.size() + 1)), true);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------------ Return by Death
+
+    private record Snapshot(Map<String, NpcProgress> progress, int logSeq) {}
+
+    private static Snapshot snapshot(ServerPlayer p) {
+        NpcData data = NpcStore.get(p.level().getServer());
+        if (data == null) return null;
+        NpcData copy = data.copy();
+        Map<String, NpcProgress> out = new HashMap<>();
+        for (String id : TYPES.keySet()) out.put(id, copy.progress(id, p.getUUID()));
+        return new Snapshot(out, copy.log.lastSeq());
+    }
+
+    private static void restore(ServerPlayer p, Snapshot snapshot) {
+        if (snapshot == null) return; // npc.properties estaba bloqueado al guardar el punto de control
+        MinecraftServer server = p.level().getServer();
+        close(server, p.getUUID());
+        NpcStore.update(server, d -> {
+            // con el mundo compartido lo ocurrido sigue ocurrido; solo en solitario se deshace
+            if (server.isSingleplayer()) d.log.rewind(snapshot.logSeq());
+            snapshot.progress().forEach((id, progress) -> {
+                // el vecino no recuerda lo deshecho, pero notará que algo no encaja
+                if (d.progress(id, p.getUUID()).met) d.memories(id, p.getUUID()).add(RETURNED);
+                d.progress(id, p.getUUID(), progress.copy());
+            });
+        });
+    }
+}

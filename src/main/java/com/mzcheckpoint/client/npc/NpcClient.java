@@ -1,0 +1,13 @@
+package com.mzcheckpoint.client.npc;
+
+import com.mzcheckpoint.npc.NpcService;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+
+/** Lado cliente de los vecinos: un renderizador por cada personaje registrado. */
+public final class NpcClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        NpcService.TYPES.forEach((id, type) -> EntityRendererRegistry.register(type, context -> new NpcRenderer(context, id)));
+    }
+}

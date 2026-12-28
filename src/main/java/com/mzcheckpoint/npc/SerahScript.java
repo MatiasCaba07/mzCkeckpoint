@@ -1,0 +1,78 @@
+package com.mzcheckpoint.npc;
+
+import java.util.List;
+
+/** Serah, la guardia: trata de usted, habla como si diera un parte y no baja la guardia. Encargo: revisar los faroles. */
+public final class SerahScript extends TownScript {
+    public SerahScript() {
+        // los faroles de los cuatro cruces (valdoria/Village#outskirts)
+        super("La guardia", "Serah", List.of(new int[] {-69, 1, 6}, new int[] {6, 1, -68}, new int[] {70, 1, -13},
+            new int[] {13, 1, 68}), 0, new Reward("minecraft:shield", 1));
+
+        node("first", "neutral", "react", "Alto. Nombre y procedencia.", "*Espera. No tienes respuesta que darle.", "Anotado: desconocido. Se queda a la vista.");
+        node("first_known", "neutral", "nod", "Me informaron de su llegada.", "Serah, guardia de Valdoria.");
+        label("first_lost", "No sé cómo llegué.");
+        node("first_lost", "worried", "nod", "Eso es un parte honesto. Lo prefiero a una buena mentira.", "Soy Serah. Duerma en la posada.");
+        label("first_here", "Vengo en paz.");
+        node("first_here", "neutral", "nod", "Todos dicen eso. Algunos lo cumplen.", "Serah, guardia.");
+        label("first_rude", "¿Y tú quién eres?");
+        node("first_rude", "angry", "point", "La que decide si cruza esa plaza.", "Serah. Modere el tono.");
+        label("again", "Ya me diste el alto, Serah.");
+        node("again", "angry", "armed", "*La lanza baja apenas un dedo, apuntando hacia ti.", "No he registrado ese encuentro. Y yo registro todo.",
+            "Lo tendré presente.");
+
+        node("back", "worried", "look", "Un momento.", "Tengo la sensación de haber hecho ya esta ronda.", "Usted me mira como si supiera algo. No se aleje.");
+        node("alarm", "angry", "point", "¡Bajo techo, ahora! Las preguntas después.");
+        node("armed", "neutral", "armed", "Arma a la vista dentro del pueblo. Envaine.");
+        node("ready", "happy", "nod", "Viene de los cruces. ¿Informe?");
+        node("after", "happy", "nod", "Anoche se vio cada camino desde la torre.", "Buen trabajo. No lo digo seguido.");
+        node("village", "neutral", "nod", "Los vecinos hablan bien de usted. Sigo atenta, pero menos.");
+        node("night", "neutral", "look", "Turno de noche. Si oye la campana, no salga a mirar.");
+        node("friend", "happy", "wave", "Sin novedad. Me alegra verlo entero.");
+        node("day1", "neutral", "nod", "Sin novedad.");
+        node("day2", "neutral", "look", "Camine por lo iluminado.");
+        node("day3", "neutral", "nod", "Lo vi llegar desde la torre. Veo casi todo.");
+
+        label("news", "¿Algún parte?");
+        label("place", "¿Qué vigilas?");
+        node("place", "neutral", "point", "Cuatro caminos, un bosque y cincuenta personas que dejan la puerta abierta.");
+        label("people", "¿Algún vecino problemático?");
+        node("people", "neutral", "gesture", "Alden sirve después del toque de queda. Daren forja de noche.",
+            "Maelis lee con una vela junto a las cortinas. Liria sale sola al bosque.", "Los cinco faltamos a alguna norma. Yo, a la de dormir.");
+        label("self", "¿No descansas nunca?");
+        node("self", "worried", "shift", "Descansé una vez. Faltaron dos ovejas y un chico.", "Al chico lo encontré. Desde entonces descanso de pie.");
+        label("rumor", "¿Cuál es el estado del pueblo?");
+        node("rumor0", "neutral", "look", "Tranquilo. Demasiado, del lado del bosque.");
+        node("rumor1", "worried", "point", "Rastros nuevos al oeste, pasando el campamento abandonado. No vaya solo.");
+        node("rumor2", "angry", "point", "Algo grande está midiendo nuestras luces.", "Necesito que cada vecino sepa adónde correr. Usted incluido.");
+        label("help", "¿Puedo colaborar con la guardia?");
+        node("help", "neutral", "point", "Revise los faroles de los cuatro cruces: oeste, norte, este y sur.", "Clic derecho en cada poste. Si alguno falla, quiero saberlo.");
+        label("remind", "¿Cuál era la orden?");
+        node("remind", "neutral", "point", "Cuatro faroles, uno en cada cruce de salida.");
+        label("thanks", "Los faroles están en orden.");
+        node("thanks", "happy", "nod", "Recibido. Tome, era de repuesto.", "Espero que no le haga falta.");
+        label("bye", "Sigue con tu ronda.");
+        node("bye", "neutral", "nod", "Circule.");
+    }
+
+    @Override
+    protected String tell(VillageLog.Entry e, long today) {
+        String when = when(e.day(), today);
+        return switch (e.type()) {
+            case THREAT -> when + ": avisté " + e.data() + " cerca del pueblo. Alarma dada.";
+            case ARRIVAL -> when + ": ingresó " + e.data() + ". Registrado.";
+            default -> null;
+        };
+    }
+
+    @Override protected String quiet() { return "Sin avistamientos que informar."; }
+
+    @Override
+    public String objectiveMessage(int done) {
+        return done >= objectives().size() ? "Faroles revisados. Informa a Serah." : "Farol en orden (" + done + "/" + objectives().size() + ")";
+    }
+
+    @Override public String struck() { return "Agresión a la guardia. Queda registrado."; }
+
+    @Override public String warning() { return "¡Amenaza cerca! ¡Todos bajo techo!"; }
+}

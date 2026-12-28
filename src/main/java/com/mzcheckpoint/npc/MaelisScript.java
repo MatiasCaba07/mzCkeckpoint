@@ -1,0 +1,81 @@
+package com.mzcheckpoint.npc;
+
+import java.util.List;
+
+/** Maelis, la bibliotecaria: culta, curiosa, corrige y pregunta, todo le recuerda un libro. Encargo: revisar el catálogo. */
+public final class MaelisScript extends TownScript {
+    public MaelisScript() {
+        // tres estantes de la planta baja (valdoria/Village#library)
+        super("La bibliotecaria", "Maelis", List.of(new int[] {25, 1, -40}, new int[] {34, 1, -40}, new int[] {31, 1, -45}), 0,
+            new Reward("minecraft:writable_book", 1));
+
+        node("first", "neutral", "react", "Oh. Un ejemplar sin catalogar.", "Perdón: una persona. Paso demasiado tiempo aquí.");
+        node("first_known", "happy", "gesture", "¡Tú! El rumor con piernas.", "Soy Maelis. Tengo unas catorce preguntas.");
+        label("first_lost", "No recuerdo de dónde vengo.");
+        node("first_lost", "happy", "gesture", "Qué terrible. Y qué interesante, si me permites.", "Soy Maelis. Lo investigaremos con método.");
+        label("first_here", "¿Tienen mapas?");
+        node("first_here", "happy", "point", "Tenemos tres, y dos se contradicen.", "Soy Maelis. Alguien que pide mapas me cae bien.");
+        label("first_rude", "No vine a charlar.");
+        node("first_rude", "neutral", "nod", "Excelente, es una biblioteca.", "Maelis. Por si la necesidad de charlar te sorprende.");
+        label("again", "Ya me preguntaste eso, Maelis.");
+        node("again", "worried", "react", "*Maelis deja la pluma sin mirar dónde cae.", "Fascinante. Yo anoto a cada visitante y tu nombre no figura.",
+            "O falla mi registro, o falla algo mucho más grande.");
+
+        node("back", "worried", "write", "Hay una página con mi letra que no recuerdo haber escrito.", "No. Está en blanco. Pero yo esperaba verla llena.",
+            "¿A ti te pasa algo parecido?");
+        node("alarm", "worried", "armed", "La campana. Cierra la puerta, por favor, y aléjate de las velas.");
+        node("armed", "worried", "armed", "Entre libros, los filos se guardan. Es la regla más antigua que acabo de inventar.");
+        node("ready", "happy", "nod", "Tienes polvo de estante en los dedos. Buena señal.");
+        node("after", "happy", "give", "El catálogo cuadra por primera vez en once años.", "Estoy considerando enmarcarlo.");
+        node("village", "happy", "gesture", "He empezado una crónica de tu estadía.", "Hasta ahora eres un personaje bastante servicial.");
+        node("night", "neutral", "read", "De noche los libros crujen. Es la madera. Casi siempre.");
+        node("friend", "happy", "wave", "Te aparté un volumen. Trata de un viajero; pensé en ti.");
+        node("day1", "happy", "nod", "Bienvenido. Habla bajo, o al menos con buena gramática.");
+        node("day2", "neutral", "write", "Un momento, termino la frase. ...Ya.");
+        node("day3", "happy", "gesture", "¿Sabías que «Valdoria» tiene tres etimologías posibles? Dos son mías.");
+
+        label("news", "¿Qué escribiste en la crónica?");
+        label("place", "¿Qué se guarda aquí?");
+        node("place", "neutral", "point", "Registros de cosechas, cartas, crónicas y mucha poesía mala.", "La poesía mala está arriba, por dignidad.");
+        label("people", "¿Qué dicen tus registros de los vecinos?");
+        node("people", "happy", "gesture", "Daren devuelve los libros tarde y con hollín.", "Alden pide recetarios. Serah, tratados de asedio, lo cual me inquieta.",
+            "Liria ilustra los márgenes con hojas. Se lo perdono.");
+        label("self", "¿Qué estás investigando?");
+        node("self", "neutral", "read", "Los huecos. Años enteros que las crónicas saltan.", "Quien escribe calla cuando tiene miedo. Quiero saber de qué.");
+        label("rumor", "¿Encontraste algo en los libros?");
+        node("rumor0", "neutral", "read", "Unas ruinas al oeste, anteriores a la primera crónica. Nadie las describe.");
+        node("rumor1", "worried", "gesture", "Un acta antigua habla de un lobo que no cabía entre dos casas.", "La archivaron como exageración. Yo ya no estoy segura.");
+        node("rumor2", "worried", "point", "Las ausencias de las crónicas se repiten cada tantas décadas.", "Si el patrón es correcto, este año toca una. No me gusta tener razón.");
+        label("help", "¿Puedo ayudar con la biblioteca?");
+        node("help", "happy", "shelve", "Encantada. Revisa tres estantes de la planta baja contra mi catálogo.",
+            "El del muro oeste, el interior del este y el del fondo. Clic derecho.");
+        label("remind", "¿Qué estantes eran?");
+        node("remind", "neutral", "point", "Muro oeste, estante interior del este y muro del fondo. Planta baja.");
+        label("thanks", "Los estantes están revisados.");
+        node("thanks", "happy", "give", "Impecable. Toma un libro en blanco.", "Escribe lo que recuerdes. Sobre todo lo que nadie más recuerde.");
+        label("bye", "Hasta luego.");
+        node("bye", "happy", "wave", "Que la memoria te acompañe. Y cierra despacio.");
+    }
+
+    @Override
+    public String objectiveMessage(int done) {
+        return done >= objectives().size() ? "Catálogo revisado. Avísale a Maelis." : "Estante revisado (" + done + "/" + objectives().size() + ")";
+    }
+
+    @Override
+    protected String tell(VillageLog.Entry e, long today) {
+        String entry = "Anotación del día " + (e.day() + 1) + ": ";
+        return switch (e.type()) {
+            case ARRIVAL -> entry + e.data() + " llegó a Valdoria.";
+            case THREAT -> entry + "la guardia avistó " + e.data() + ".";
+            case PLANT -> entry + "la herbolaria registró " + e.data() + " en su jardín.";
+            case ORDER -> entry + "salió de la herrería " + e.data() + ".";
+            case QUEST -> entry + e.data().substring(e.data().indexOf('|') + 1) + " cumplió un encargo de "
+                + capital(e.data().substring(0, e.data().indexOf('|'))) + ".";
+        };
+    }
+
+    @Override protected String quiet() { return "Todavía no hay nada que anotar. No escribo lo que no ha pasado."; }
+
+    @Override public String struck() { return "¡Violencia en una biblioteca! Voy a documentarlo con todo detalle."; }
+}

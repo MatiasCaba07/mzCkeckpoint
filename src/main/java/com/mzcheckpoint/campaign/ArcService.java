@@ -252,6 +252,16 @@ public final class ArcService implements ModInitializer {
         }
     }
 
+    // ------------------------------------------------------------------ consultas de otros sistemas (hilo del servidor)
+
+    public static boolean campaignStarted(MinecraftServer server) {
+        return refusal(server) == null && campaign.status() == ArcFiles.Status.OK;
+    }
+
+    public static boolean discovered(MinecraftServer server, UUID player) {
+        return campaignStarted(server) && campaign.value().discovered(player);
+    }
+
     // ------------------------------------------------------------------ comandos
 
     /** Inicia o consulta. Nunca mueve al jugador. */

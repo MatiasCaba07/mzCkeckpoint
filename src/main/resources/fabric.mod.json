@@ -75,11 +75,13 @@
       "com.mzcheckpoint.cave.CaveService",
       "com.mzcheckpoint.valdoria.ValdoriaService",
       "com.mzcheckpoint.campaign.ArcService",
+      "com.mzcheckpoint.npc.NpcService",
       "com.mzcheckpoint.worldgen.FloatingSweep",
       "com.mzcheckpoint.encyclopedia.Encyclopedia"
     ],
     "client": [
       "com.mzcheckpoint.client.RestoreDoneClient",
+      "com.mzcheckpoint.client.npc.NpcClient",
       "com.mzcheckpoint.client.encyclopedia.EncyclopediaClient",
       "com.mzcheckpoint.client.power.PowerClient",
       "com.mzcheckpoint.client.weapon.WhipClient",

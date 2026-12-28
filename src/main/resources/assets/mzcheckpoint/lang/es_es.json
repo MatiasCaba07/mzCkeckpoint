@@ -327,5 +327,10 @@
   "stat.mzcheckpoint.reflexes": "Reflejos",
   "stat.mzcheckpoint.magic": "Magia",
   "stat.mzcheckpoint.combat": "Combate",
-  "power.mzcheckpoint.ability.sloth.finger_grant": "Conceder dedos"
+  "power.mzcheckpoint.ability.sloth.finger_grant": "Conceder dedos",
+  "entity.mzcheckpoint.npc_alden": "Alden, el posadero",
+  "entity.mzcheckpoint.npc_liria": "Liria, la herbolaria",
+  "entity.mzcheckpoint.npc_daren": "Daren, el herrero",
+  "entity.mzcheckpoint.npc_serah": "Serah, la guardia",
+  "entity.mzcheckpoint.npc_maelis": "Maelis, la bibliotecaria"
 }
