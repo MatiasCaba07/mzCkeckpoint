@@ -26,6 +26,7 @@
       "com.mzcheckpoint.map.MapTreeFall",
       "com.mzcheckpoint.leviathan.WhaleFinale",
       "com.mzcheckpoint.memory.MemoryService",
+      "com.mzcheckpoint.soul.SoulService",
       "com.mzcheckpoint.witch.WitchService",
       "com.mzcheckpoint.divergence.DivergenceService",
       "com.mzcheckpoint.sanctuary.SanctuaryService",

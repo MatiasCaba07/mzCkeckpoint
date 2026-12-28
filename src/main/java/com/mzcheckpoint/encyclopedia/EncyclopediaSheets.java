@@ -231,6 +231,37 @@ public final class EncyclopediaSheets {
             "Una maldición por Wolgarm y por jugador, hasta 8. Matar al Wolgarm que la lanzó rompe su maldición. Return by Death vuelve a antes del mordisco: una maldición lanzada después del punto de control deja de existir.",
             "Se activa a las 12.000 ticks del mordisco.");
 
+        putMagic("soul", "BFD8FF:6",
+            "El alma es lo que cada ser es, más allá de su cuerpo. No todas son iguales.",
+            "Un alma puede estar entera, perturbada o forzada según lo que le pase. Las heridas del cuerpo y las del alma no son la misma cosa.",
+            "Se entiende al vivirlo, y conversando con quien sepa mirar.",
+            "No hay forma de medirla a simple vista.",
+            "Anotaciones incompletas.");
+        putMagic("od", "7FE0C0:5",
+            "El Od es el componente espiritual propio de cada ser. No es el maná del mundo ni un recurso común.",
+            "Puede estar sereno, revuelto o ser drenado, por ejemplo por la maldición de un Wolgarm.",
+            "Cada ser nace con el suyo.",
+            "Gastar el Od es gastarse a uno mismo.",
+            "Anotaciones incompletas.");
+        putMagic("od_lagna", "E8F0FF:9",
+            "Od Lagna es aquello a lo que vuelven las almas y por lo que fluye el mundo. No es un lugar al que se pueda caminar.",
+            "Recibe las almas de quienes mueren y sostiene la relación entre los seres vivos y el mundo.",
+            "Solo se sabe de él por lo que se presencia y por lo que otros explican.",
+            "Se desconoce casi todo. Nadie puede afirmar que lo controla.",
+            "Anotaciones incompletas.");
+        putMagic("gate", "5CC8FF:4",
+            "La Puerta es el mecanismo de cada individuo para manejar maná. El maná es la energía de la magia; la Puerta no es el Od.",
+            "Algunas cosas la fuerzan: una maldición que drena o la cercanía prolongada de un Factor de Bruja.",
+            "Cada persona tiene la suya, con capacidades distintas.",
+            "Forzada, conviene no exigirle nada.",
+            "Anotaciones incompletas.");
+        putMagic("witch_factor", "C04AD0:7",
+            "Un Factor de Bruja es un elemento extraordinario ligado a una Autoridad. No es maná ni Od.",
+            "Su cercanía altera el alma: una persona común sufre interferencias. No todas las almas reaccionan igual.",
+            "No se conoce una forma de tomarlo por voluntad propia.",
+            "Cada Autoridad tiene sus propias reglas.",
+            "Los documentos del Culto lo mencionan.");
+
         putHistory("memories", "E9D08A:6",
             "Registro de Memorias: tu libro personal de lo que recuerdas entre ciclos. Cada jugador tiene el suyo.",
             "Guarda ciclos (los 100 más recientes en detalle; los viejos siguen sumando en los totales), recuerdos únicos por tipo y clave (hasta 1000), eventos de cada ciclo y decisiones. Los tipos de recuerdo son lugar, criatura, muerte, evento, decisión y objeto.",

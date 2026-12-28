@@ -1227,3 +1227,11 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Escombros temporales, piedras que caen, Dedos, música por fase y carteles (`Stage.java`).
 - Cinemática nueva de posesión, final más largo y jugadores ocultos durante las cinemáticas.
 - Derrumbe con huecos nuevos (se restaura al reiniciar), parpadeo de luces, rocas arrojadas, araña en paredes y manos desde las paredes en la fase III.
+
+## Od Lagna y almas, primera base (28-12-2026) — sin compilar ni probar
+- Paquete nuevo `soul/`: naturaleza de cada alma por tipo de entidad, perfil persistente por jugador (marcas de regresos, residuo de Factor, observaciones), registro de Od Lagna por mundo (`mzcheckpoint/soul/od_lagna.txt`) y `SoulService` como única puerta para otros sistemas (`natureOf`, `isExceptional`, `reading`, `disturb`, `observe`).
+- Protagonista: el primer jugador que entra al mundo (`/zeroalma protagonista` lo cambia). Ningún texto revela su identidad.
+- Return by Death no se modificó: el residuo se registra en `Rewind.PLAYER_STATE` (retrocede con el punto de control), las marcas del alma no, y lo que Od Lagna recibió después del punto de control se deshace.
+- Factor de Bruja: el Campeón del Culto perturba el alma; no se transfiere ni se absorbe.
+- Echidna: tema nuevo «¿Qué ves en mi alma?» (texto y subtítulos, sin voz). Enciclopedia: 5 fichas que se desbloquean por observación. Leer un documento del Culto cuenta como observación.
+- No hay sistema de magia, maná ni Autoridades (se eliminó antes): la Puerta solo se describe.

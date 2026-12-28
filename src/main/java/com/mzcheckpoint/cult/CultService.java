@@ -473,6 +473,7 @@ public final class CultService implements ModInitializer {
             String clue = instance.clueFor(p, k, b);
             List<String> pages = GospelText.pages(k, scent, clue);
             ServerPlayNetworking.send(p, new GospelPayload(k.itemId, GospelText.title(k), String.join("\u0001", pages)));
+            com.mzcheckpoint.soul.SoulService.observe(p, com.mzcheckpoint.soul.SoulObservation.DOCUMENT);
             if (b != null && b.addFlag("cult_read_" + k.itemId))
                 b.learn(MemoryType.EVENT, "cult_read_" + k.itemId, "Leíste: " + GospelText.title(k), "minecraft:overworld", 0, 0, 0, false);
         });

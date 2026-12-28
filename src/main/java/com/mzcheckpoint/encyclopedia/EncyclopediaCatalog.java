@@ -44,7 +44,8 @@ public final class EncyclopediaCatalog {
         // magic and authorities / history and records: systems that exist in the code
         for (String[] e : new String[][] {
             {"return_by_death", "Retorno por Muerte"}, {"scent", "Olor de la Bruja"},
-            {"wolgarm_curse", "Maldición del Wolgarm"} }) l.add(new Entry("magic/" + e[0], Category.MAGIC, e[1]));
+            {"wolgarm_curse", "Maldición del Wolgarm"},
+            {"soul", "El alma"}, {"od", "El Od"}, {"od_lagna", "Od Lagna"}, {"gate", "La Puerta y el maná"}, {"witch_factor", "Factores de Bruja"} }) l.add(new Entry("magic/" + e[0], Category.MAGIC, e[1]));
         for (String[] e : new String[][] { {"memories", "Registro de Memorias"}, {"cult", "Culto de la Bruja"}, {"witch_envy", "La Bruja de la Envidia"} }) l.add(new Entry("history/" + e[0], Category.HISTORY, e[1]));
         ALL = List.copyOf(l);
     }

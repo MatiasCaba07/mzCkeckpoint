@@ -15,6 +15,9 @@ import com.mzcheckpoint.garden.GardenService;
 import com.mzcheckpoint.memory.MemoryBook;
 import com.mzcheckpoint.memory.MemoryService;
 import com.mzcheckpoint.memory.MemoryType;
+import com.mzcheckpoint.soul.SoulObservation;
+import com.mzcheckpoint.soul.SoulReading;
+import com.mzcheckpoint.soul.SoulService;
 import com.mzcheckpoint.witch.WitchModel;
 
 import net.fabricmc.api.ModInitializer;
@@ -177,9 +180,22 @@ public final class TeaCeremony implements ModInitializer {
         int tea = 0;
         for (String f : b.flags()) if (f.startsWith("echidna_tea_")) tea++;
         int topics = 0;
-        for (String t : new String[] {"who", "why", "scent", "death", "trials"}) if (b.hasFlag("echidna_topic_" + t)) topics |= EchidnaDialogue.topicBit(t);
+        for (String t : new String[] {"who", "why", "scent", "death", "trials", "soul"}) if (b.hasFlag("echidna_topic_" + t)) topics |= EchidnaDialogue.topicBit(t);
         var prev = b.previousDeath();
-        return new Ctx(b.deaths(), WitchModel.levelOf(b.scent()), prev == null ? "" : prev.cause, tea, b.hasFlag("echidna_intro"), topics, stage, b.divergences());
+        return new Ctx(b.deaths(), WitchModel.levelOf(b.scent()), prev == null ? "" : prev.cause, tea, b.hasFlag("echidna_intro"), topics, stage, b.divergences(), soulOf(id));
+    }
+
+    private static SoulReading soulOf(UUID id) {
+        ServerPlayer p = active == null ? null : active.server.getPlayerList().getPlayer(id);
+        return p == null ? SoulReading.NONE : SoulService.reading(p);
+    }
+
+    /** Echidna has just looked at this soul: remember how far she got (read before the node's lines are built next time). */
+    private static void lookedAtSoul(ServerPlayer p, MemoryBook b) {
+        SoulObservation[] steps = {SoulObservation.ECHIDNA_OD, SoulObservation.ECHIDNA_LAGNA, SoulObservation.ECHIDNA_GATE};
+        for (int i = 0; i < steps.length; i++) {
+            if (b.addFlag("echidna_soul_" + (i + 1))) { SoulService.observe(p, steps[i]); return; }
+        }
     }
 
     // ------------------------------------------------------------------ session
@@ -296,6 +312,7 @@ public final class TeaCeremony implements ModInitializer {
             }
             if (nodeId.equals("intro")) b.addFlag("echidna_intro");
             if (EchidnaDialogue.topicBit(nodeId) != 0) b.addFlag("echidna_topic_" + nodeId);
+            if (nodeId.equals("soul")) lookedAtSoul(p, b);
         }
 
         @Override
