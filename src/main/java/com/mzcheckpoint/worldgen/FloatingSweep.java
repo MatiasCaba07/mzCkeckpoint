@@ -1,21 +1,22 @@
 package com.mzcheckpoint.worldgen;
 
+import com.mzcheckpoint.BlockJournal;
 import com.mzcheckpoint.cave.CaveSite;
+import com.mzcheckpoint.ecosystem.EcoProtection;
 import com.mzcheckpoint.valdoria.ValdoriaSite;
 import com.mzcheckpoint.worldgen.priestella.PriestellaSite;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Iterator;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -25,150 +26,165 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * Barrido de restos flotando alrededor de las construcciones generadas (regiones, Priestella, cueva y Valdoria). Actua una sola vez y
- * solo en chunks RECIEN GENERADOS (ahi no puede haber nada del jugador), cuando sus 8 vecinos estan cargados. Quita:
- *  - copas, troncos cortados y frutos de arboles (tambien de mods de biomas) sin tronco apoyado en nada;
- *  - pedazos sueltos en el aire de hasta 8000 bloques (tambien trozos de montana cortados), sean del tipo que sean.
- * No toca cofres ni otros bloques con datos, bloques del mod ni hojas puestas a mano (persistentes).
+ * Limpieza de copas sueltas que deja el recorte de árboles en las regiones generadas. Ante la duda, conserva.
+ *
+ * Solo borra grupos de hojas vanilla no persistentes cuyos 26 vecinos son aire u hojas del mismo grupo (sin tronco, nido,
+ * enredadera, nieve ni ningún otro bloque tocándolos). Nunca borra troncos ni otros bloques.
+ * Solo en columnas donde {@link RegionFilter} puede haber recortado árboles, o fuera de las construcciones y hasta
+ * {@code RING} bloques de una región: así no toca las estructuras ni sus decoraciones. El Santuario, Priestella, Valdoria,
+ * la cueva y las zonas protegidas quedan fuera. Solo en chunks recién generados y sin tiempo habitado; no carga chunks ni
+ * lee vecinos: lo que toca el borde del chunk se conserva.
  */
 public final class FloatingSweep implements ModInitializer {
-    private static final int MARGIN = 48, TREE_LIMIT = 4000, CLUMP_LIMIT = 8000, DEPTH = 160, PER_TICK = 2;
+    /** Ancho del anillo alrededor de cada región donde puede haber árboles recortados. */
+    private static final int RING = 64;
+    private static final int DEPTH = 96, LIMIT = 256, PER_TICK = 4, WAIT = 100;
 
-    private record Pending(ServerLevel level, ChunkPos chunk) {}
-    private static final Set<Pending> QUEUE = new LinkedHashSet<>();
+    /** Chunk recién generado y ticks que lleva esperando a estar disponible. */
+    private static final Map<ChunkPos, Integer> QUEUE = new LinkedHashMap<>();
 
     @Override
     public void onInitialize() {
         ServerChunkEvents.CHUNK_GENERATE.register((level, chunk) -> {
-            if ((level.dimension() == Level.OVERWORLD || level.dimension() == Level.NETHER) && near(level, chunk.getPos()))
-                QUEUE.add(new Pending(level, chunk.getPos()));
+            if (level.dimension() == Level.OVERWORLD) QUEUE.put(chunk.getPos(), 0);
         });
         ServerTickEvents.END_SERVER_TICK.register(FloatingSweep::tick);
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> QUEUE.clear());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> QUEUE.clear());
     }
 
-    private static boolean near(ServerLevel level, ChunkPos chunk) {
-        MinecraftServer server = level.getServer();
-        boolean nether = level.dimension() == Level.NETHER;
-        int x = chunk.getMinBlockX() + 8, z = chunk.getMinBlockZ() + 8;
-        if (NaturalWorldgen.regionsActive(server)) {
+    private static void tick(MinecraftServer server) {
+        if (QUEUE.isEmpty()) return;
+        ServerLevel level = server.overworld();
+        int done = 0;
+        // copia: consultar el mundo podría generar chunks y modificar la cola
+        for (ChunkPos pos : new ArrayList<>(QUEUE.keySet())) {
+            if (done >= PER_TICK) break;
+            LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
+            if (chunk == null) {
+                if (QUEUE.merge(pos, 1, Integer::sum) > WAIT) QUEUE.remove(pos);
+                continue;
+            }
+            QUEUE.remove(pos);
+            if (!allowed(server, chunk)) continue;
+            done++;
+            // no es parte del ciclo: Return by Death no debe devolver los restos
+            BlockJournal.unrecorded(() -> sweep(level, chunk));
+        }
+    }
+
+    /** true solo si se pudo comprobar que el chunk está en un anillo de región y no toca nada protegido. */
+    private static boolean allowed(MinecraftServer server, LevelChunk chunk) {
+        try {
+            if (chunk.getInhabitedTime() > 0) return false;
+            if (chunk.getAllReferences().values().stream().anyMatch(set -> !set.isEmpty())) return false;
+            if (!NaturalWorldgen.regionsActive(server)) return false;
+            ChunkPos pos = chunk.getPos();
+            int minX = pos.getMinBlockX(), minZ = pos.getMinBlockZ(), x = minX + 8, z = minZ + 8;
+
             RegionLayout.ensure(server);
+            boolean ring = false;
             for (RegionData.Group g : RegionLayout.groups()) {
                 RegionPlanner.Placement pl = RegionLayout.placement(g.name());
-                if (pl != null && g.nether() == nether && x >= pl.x() - MARGIN && x <= pl.x() + g.w() + MARGIN
-                    && z >= pl.z() - MARGIN && z <= pl.z() + g.d() + MARGIN) return true;
+                if (pl == null || g.nether()) continue;
+                // el Santuario completo queda fuera, con sus árboles
+                if (g.name().equals("sanctuary") && touches(minX, minZ, pl, g, 16)) return false;
+                ring |= touches(minX, minZ, pl, g, RING);
             }
-        }
-        if (nether) return false;
-        if (PriestellaSite.covers(server, chunk.x, chunk.z)) return true;
-        var cave = CaveSite.get(server);
-        if (cave != null && cave.contains(x, z)) return true;
-        var valdoria = ValdoriaSite.get(server);
-        return valdoria != null && valdoria.contains(x, z, MARGIN);
-    }
+            if (!ring) return false;
 
-    private static void tick(MinecraftServer server) {
-        int done = 0;
-        Iterator<Pending> it = QUEUE.iterator();
-        while (it.hasNext() && done < PER_TICK) {
-            Pending p = it.next();
-            if (!surrounded(p)) continue;
-            it.remove();
-            // son cambios del mundo, no del ciclo: Return by Death no debe devolver los restos
-            com.mzcheckpoint.BlockJournal.unrecorded(() -> sweep(p.level(), p.chunk()));
-            done++;
+            if (PriestellaSite.covers(server, pos.x, pos.z)) return false;
+            CaveSite.Site cave = CaveSite.get(server);
+            if (cave != null)
+                for (int dx = -32; dx <= 48; dx += 16)
+                    for (int dz = -32; dz <= 48; dz += 16)
+                        if (cave.contains(minX + dx, minZ + dz)) return false;
+            ValdoriaSite.Site valdoria = ValdoriaSite.get(server);
+            if (valdoria != null && valdoria.contains(x, z, 32)) return false;
+            return !EcoProtection.isProtected("minecraft:overworld", x, z, 32);
+        } catch (RuntimeException e) {
+            System.err.println("[mzcheckpoint] limpieza omitida en " + chunk.getPos() + ": " + e);
+            return false;
         }
     }
 
-    private static boolean surrounded(Pending p) {
-        for (int dx = -1; dx <= 1; dx++)
-            for (int dz = -1; dz <= 1; dz++)
-                if (!p.level().hasChunk(p.chunk().x + dx, p.chunk().z + dz)) return false;
-        return true;
+    private static boolean touches(int minX, int minZ, RegionPlanner.Placement pl, RegionData.Group g, int margin) {
+        return minX + 15 >= pl.x() - margin && minX <= pl.x() + g.w() + margin
+            && minZ + 15 >= pl.z() - margin && minZ <= pl.z() + g.d() + margin;
     }
 
-    private static void sweep(ServerLevel level, ChunkPos chunk) {
-        pass(level, chunk, true);    // arboles y frutos sin sosten
-        pass(level, chunk, false);   // grupitos sueltos de cualquier bloque
-    }
-
-    private static void pass(ServerLevel level, ChunkPos chunk, boolean trees) {
-        Set<Long> seen = new HashSet<>(), held = new HashSet<>();
+    private static void sweep(ServerLevel level, LevelChunk chunk) {
+        ChunkPos at = chunk.getPos();
+        Set<BlockPos> seen = new HashSet<>();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++)
-            for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) {
-                int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-                for (int y = top; y > Math.max(level.getMinY() + 5, top - DEPTH); y--) {
-                    BlockState s = level.getBlockState(pos.set(x, y, z));
-                    if (trees ? !tree(s) : empty(s) || !level.getBlockState(pos.set(x, y - 1, z)).isAir()) continue;
-                    BlockPos start = new BlockPos(x, y, z);
-                    if (seen.contains(start.asLong())) continue;
-                    component(level, start, trees, seen, held);
+        for (int lx = 0; lx < 16; lx++)
+            for (int lz = 0; lz < 16; lz++) {
+                int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, lx, lz);
+                for (int y = top; y > Math.max(level.getMinY() + 1, top - DEPTH); y--) {
+                    pos.set(at.getMinBlockX() + lx, y, at.getMinBlockZ() + lz);
+                    if (looseLeaf(chunk.getBlockState(pos)) && !seen.contains(pos)) component(level, chunk, pos.immutable(), seen);
                 }
             }
     }
 
-    private static void component(ServerLevel level, BlockPos start, boolean trees, Set<Long> seen, Set<Long> held) {
-        int limit = trees ? TREE_LIMIT : CLUMP_LIMIT;
+    private static void component(ServerLevel level, LevelChunk chunk, BlockPos start, Set<BlockPos> seen) {
+        ChunkPos at = chunk.getPos();
         List<BlockPos> group = new ArrayList<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         queue.add(start);
-        seen.add(start.asLong());
-        boolean supported = false;
-        while (!queue.isEmpty() && !supported) {
-            BlockPos at = queue.poll();
-            group.add(at);
-            BlockState s = level.getBlockState(at);
-            if (group.size() > limit || kept(s) || trees && s.is(BlockTags.LOGS) && touchesSolid(level, at)) supported = true;
-            for (int dx = -1; dx <= 1 && !supported; dx++)
+        seen.add(start);
+        boolean keep = false;
+        while (!queue.isEmpty()) {
+            BlockPos p = queue.poll();
+            group.add(p);
+            int lx = p.getX() - at.getMinBlockX(), lz = p.getZ() - at.getMinBlockZ();
+            // en el borde no se puede saber qué hay al otro lado sin leer el chunk vecino
+            if (lx == 0 || lx == 15 || lz == 0 || lz == 15) keep = true;
+            for (int dx = -1; dx <= 1; dx++)
                 for (int dy = -1; dy <= 1; dy++)
                     for (int dz = -1; dz <= 1; dz++) {
-                        BlockPos n = at.offset(dx, dy, dz);
-                        if (n.equals(at)) continue;
-                        if (!level.hasChunk(n.getX() >> 4, n.getZ() >> 4)) { supported = true; continue; }
-                        BlockState ns = level.getBlockState(n);
-                        if (trees ? !tree(ns) : empty(ns)) continue;
-                        if (held.contains(n.asLong())) supported = true;
-                        else if (seen.add(n.asLong())) queue.add(n);
+                        BlockPos n = p.offset(dx, dy, dz);
+                        if (n.getX() >> 4 != at.x || n.getZ() >> 4 != at.z) continue;
+                        BlockState s = chunk.getBlockState(n);
+                        if (s.isAir()) continue;
+                        if (!looseLeaf(s)) keep = true;
+                        else if (seen.add(n)) queue.add(n);
                     }
         }
-        if (supported) {
-            for (BlockPos p : group) held.add(p.asLong());
-            for (BlockPos p : queue) held.add(p.asLong());
-            return;
-        }
+        // el grupo se recorre entero aunque se conserve, para no volver a evaluarlo por partes
+        if (keep || group.size() > LIMIT) return;
+        for (BlockPos p : group) if (!cuttable(p.getX(), p.getZ())) return;
         for (BlockPos p : group) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 
-    private static boolean empty(BlockState s) { return s.isAir() || s.getBlock() instanceof LiquidBlock; }
-
-    /** Partes de arbol: troncos, hojas, nidos, cacao y, de otros mods, lo que por su nombre es follaje o fruta. */
-    private static boolean tree(BlockState s) {
-        if (s.isAir()) return false;
-        if (s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.is(Blocks.BEE_NEST) || s.is(Blocks.COCOA)) return true;
-        var id = BuiltInRegistries.BLOCK.getKey(s.getBlock());
-        if (id.getNamespace().equals("minecraft") || id.getNamespace().equals("mzcheckpoint")) return false;
-        String n = id.getPath();
-        return n.contains("leaves") || n.contains("apple") || n.contains("fruit") || n.contains("branch") || n.contains("blossom");
-    }
-
-    private static boolean kept(BlockState s) {
-        return s.hasBlockEntity() && !s.is(Blocks.BEE_NEST) || BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace().equals("mzcheckpoint")
-            || s.is(Blocks.BARRIER) || s.is(Blocks.LIGHT) || s.is(Blocks.END_PORTAL) || s.is(Blocks.NETHER_PORTAL)
-            || s.hasProperty(LeavesBlock.PERSISTENT) && s.getValue(LeavesBlock.PERSISTENT);
-    }
-
-    /** Si alguna cara toca un bloque firme que no sea del arbol (suelo, pared). */
-    private static boolean touchesSolid(ServerLevel level, BlockPos at) {
-        for (Direction d : Direction.values()) {
-            BlockState n = level.getBlockState(at.relative(d));
-            if (!empty(n) && !tree(n) && n.blocksMotion()) return true;
+    /** false si en la columna hay parte de una construcción: ahí las hojas pueden ser decoración. */
+    private static boolean cuttable(int x, int z) {
+        try {
+            for (RegionData.Group g : RegionLayout.groups()) {
+                RegionPlanner.Placement pl = RegionLayout.placement(g.name());
+                if (pl == null || g.nether()) continue;
+                for (RegionData.Structure s : g.structures()) {
+                    int rx = x - pl.x() - s.rx(), rz = z - pl.z() - s.rz();
+                    if (rx < 0 || rz < 0 || rx >= s.sx() || rz >= s.sz()) continue;
+                    int depth = RegionTerrain.depth(s.id(), rx, rz);
+                    if (depth == 0) continue;
+                    // los caminos se colocan sin recorte: ahí no hay restos que limpiar
+                    if (s.id().equals("augria_roads") || depth > RegionFilter.TREES || !RegionTerrain.treesFree(s.id(), rx, rz)) return false;
+                }
+            }
+            return true;
+        } catch (RuntimeException e) {
+            return false;
         }
-        return false;
+    }
+
+    private static boolean looseLeaf(BlockState s) {
+        return s.is(BlockTags.LEAVES) && s.hasProperty(LeavesBlock.PERSISTENT) && !s.getValue(LeavesBlock.PERSISTENT)
+            && BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace().equals("minecraft");
     }
 }
