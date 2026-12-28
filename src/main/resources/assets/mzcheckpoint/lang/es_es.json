@@ -136,5 +136,7 @@
   "message.mzcheckpoint.sword_can_draw": "La Espada del Dragón reconoce a tu rival",
   "message.mzcheckpoint.sword_resheath": "La Espada del Dragón vuelve a su vaina",
   "entity.mzcheckpoint.puck": "Puck",
-  "entity.mzcheckpoint.beatrice": "Beatrice"
+  "entity.mzcheckpoint.beatrice": "Beatrice",
+  "entity.mzcheckpoint.petelgeuse": "Petelgeuse Romanée-Conti",
+  "entity.mzcheckpoint.invisible_hand": "Mano Invisible"
 }

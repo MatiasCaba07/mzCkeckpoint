@@ -1,0 +1,73 @@
+package com.mzcheckpoint.client.petelgeuse;
+
+import com.mzcheckpoint.client.direct.DirectorClient;
+import com.mzcheckpoint.direct.Ease;
+import com.mzcheckpoint.direct.Handheld;
+import com.mzcheckpoint.direct.Sequence;
+import com.mzcheckpoint.direct.Shot;
+import com.mzcheckpoint.direct.Track;
+import com.mzcheckpoint.petelgeuse.PetelCinePayload;
+import com.mzcheckpoint.petelgeuse.PetelEntities;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+
+/** Renderizadores GeckoLib y las dos cinematicas, sobre el motor de camara existente (DirectorClient). */
+public final class PetelClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        EntityRendererRegistry.register(PetelEntities.BOSS, context -> new PetelRenderer<>(context));
+        EntityRendererRegistry.register(PetelEntities.HAND, context -> new HandRenderer<>(context));
+        ClientPlayNetworking.registerGlobalReceiver(PetelCinePayload.TYPE, (p, ctx) -> ctx.client().execute(() ->
+            DirectorClient.play(ctx.client(), p.kind() == 0 ? intro(new Frame(p)) : transform(new Frame(p)))));
+    }
+
+    /** Coordenadas relativas al jefe: adelante, a su derecha, arriba. */
+    private record Frame(PetelCinePayload p) {
+        double[] at(double fwd, double right, double up) {
+            double yaw = Math.toRadians(p.yaw());
+            return new double[] {p.x() - Math.sin(yaw) * fwd - Math.cos(yaw) * right, p.y() + up, p.z() + Math.cos(yaw) * fwd - Math.sin(yaw) * right};
+        }
+    }
+
+    private static Shot shot(Frame f, float seconds, double[] from, double[] to, double lookUp, float fov0, float fov1, double shake, long seed) {
+        double[] a = f.at(from[0], from[1], from[2]), b = f.at(to[0], to[1], to[2]), look = f.at(0, 0, lookUp);
+        return Shot.on(seconds, (u, out) -> { for (int i = 0; i < 3; i++) out[i] = a[i] + (b[i] - a[i]) * u; })
+            .ease(Ease.SMOOTHER)
+            .aimAt(out -> { out[0] = look[0]; out[1] = look[1]; out[2] = look[2]; }, 0, 0, 0, 8.0, 1.0)
+            .fov(Track.scalar().key(0, fov0).key(seconds, fov1))
+            .handheld(new Handheld(shake, 0.9, seed, 0, 1));
+    }
+
+    private static double[] v(double fwd, double right, double up) { return new double[] {fwd, right, up}; }
+
+    /** 11 s, sincronizada con la animacion "intro" (220 ticks). */
+    private static Sequence intro(Frame f) {
+        return Sequence.begin()
+            .shot(shot(f, 3.0f, v(9, 3, 0.4), v(5.5, 1.5, 0.6), 0.7, 70, 58, 0.15, 1))     // encorvado en la oscuridad
+            .cut()
+            .shot(shot(f, 2.2f, v(2.4, -0.8, 1.1), v(1.9, -0.3, 1.6), 1.55, 52, 45, 0.30, 2)) // la cabeza se quiebra
+            .morph(0.8f, Ease.SMOOTHER)
+            .shot(shot(f, 2.8f, v(3.2, -3.2, 1.0), v(3.6, 2.6, 1.4), 1.4, 60, 60, 0.20, 3))   // reverencia, orbita
+            .morph(0.8f, Ease.SMOOTHER)
+            .shot(shot(f, 3.0f, v(5, 0.8, 0.5), v(8.5, 0, 2.2), 2.0, 62, 80, 0.45, 4))        // las manos se despliegan
+            .bars(Track.constant(0.11f))
+            .build();
+    }
+
+    /** 14.25 s: "transform" hasta el tick 180 (9 s, destello) y "reveal" de la forma aracnida. */
+    private static Sequence transform(Frame f) {
+        return Sequence.begin()
+            .shot(shot(f, 2.6f, v(3.2, 1.2, 1.2), v(2.4, 0.6, 1.5), 1.3, 60, 50, 0.35, 5))
+            .morph(0.8f, Ease.SMOOTHER)
+            .shot(shot(f, 3.4f, v(4.5, 4.5, 2.6), v(4.5, -4.5, 1.2), 1.1, 65, 65, 0.50, 6))
+            .cut()
+            .shot(shot(f, 3.0f, v(6, -1.5, 0.3), v(2.8, -0.4, 0.5), 1.0, 75, 48, 1.00, 7))
+            .flash(0.9f, 0x6A22B8, 1.0f)                                                      // oculta el cambio de modelo
+            .shot(shot(f, 2.6f, v(7.5, 3, 3.5), v(7, 1.5, 2.2), 1.4, 70, 65, 0.50, 8))
+            .morph(0.8f, Ease.SMOOTHER)
+            .shot(shot(f, 2.65f, v(5, -0.8, 0.4), v(9, -0.5, 1.0), 2.0, 60, 82, 0.90, 9))
+            .bars(Track.constant(0.11f))
+            .build();
+    }
+}

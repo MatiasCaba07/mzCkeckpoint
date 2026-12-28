@@ -136,5 +136,7 @@
   "message.mzcheckpoint.sword_can_draw": "The Dragon Sword acknowledges your opponent",
   "message.mzcheckpoint.sword_resheath": "The Dragon Sword returns to its sheath",
   "entity.mzcheckpoint.puck": "Puck",
-  "entity.mzcheckpoint.beatrice": "Beatrice"
+  "entity.mzcheckpoint.beatrice": "Beatrice",
+  "entity.mzcheckpoint.petelgeuse": "Petelgeuse Romanée-Conti",
+  "entity.mzcheckpoint.invisible_hand": "Mano Invisible"
 }

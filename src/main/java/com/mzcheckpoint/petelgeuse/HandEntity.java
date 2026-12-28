@@ -1,0 +1,313 @@
+package com.mzcheckpoint.petelgeuse;
+
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
+/** Una Mano Invisible. La controla el servidor (Petelgeuse); no se guarda nunca, asi que no puede quedar huerfana tras recargar. */
+public final class HandEntity extends Entity implements GeoEntity {
+    private static final EntityDataAccessor<Integer> ANIM = SynchedEntityData.defineId(HandEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> SEQ = SynchedEntityData.defineId(HandEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> REACH = SynchedEntityData.defineId(HandEntity.class, EntityDataSerializers.FLOAT);
+    private static final int INTERRUPT_TICKS = 70, IMMUNE_TICKS = 260;
+
+    private enum State { REST, WINDUP, ACTIVE, RECOVER, INTERRUPTED }
+
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final InterpolationHandler interpolation = new InterpolationHandler(this);
+    private int clientSeq = -1;
+
+    private Petelgeuse owner;
+    private int index;
+    private State state = State.REST;
+    private int t, immune;
+    private Move move;
+    private UUID targetId;
+    private Vec3 from = Vec3.ZERO, start = Vec3.ZERO, end = Vec3.ZERO;
+    private final Set<UUID> hit = new HashSet<>();
+    private UUID held;
+
+    public HandEntity(EntityType<?> type, Level level) {
+        super(type, level);
+        noPhysics = true;
+        setNoGravity(true);
+    }
+
+    void bind(Petelgeuse boss, int slot) {
+        owner = boss;
+        index = slot;
+        play(HandAnim.APPEAR);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder b) {
+        b.define(ANIM, 0);
+        b.define(SEQ, 0);
+        b.define(REACH, 2f);
+    }
+
+    void play(HandAnim a) {
+        entityData.set(ANIM, a.ordinal());
+        entityData.set(SEQ, entityData.get(SEQ) + 1);
+    }
+
+    public float reach() { return entityData.get(REACH); }
+    public boolean isBusy() { return state != State.REST; }
+
+    /** Acepta una orden solo si esta libre (una mano interrumpida no responde: el jefe usa las otras). */
+    boolean order(Move m, ServerPlayer target) {
+        if (state != State.REST && state != State.RECOVER) return false;
+        move = m;
+        targetId = target.getUUID();
+        state = State.WINDUP;
+        t = 0;
+        from = position();
+        hit.clear();
+        aim(target);
+        play(m.kind().wind);
+        return true;
+    }
+
+    /** Corta cualquier orden (cambio de fase, fin del combate). */
+    void cancel() {
+        state = State.REST;
+        t = 0;
+        held = null;
+        move = null;
+    }
+
+    /** Calcula salida y llegada del golpe. Se fija unos ticks antes de golpear: ahi nace la ventana de esquiva. */
+    private void aim(ServerPlayer p) {
+        Vec3 flat = new Vec3(p.getX() - owner.getX(), 0, p.getZ() - owner.getZ());
+        Vec3 dir = flat.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : flat.normalize();
+        Vec3 side = dir.yRot(move.angle() * Mth.DEG_TO_RAD);
+        Vec3 feet = p.position();
+        Vec3 chest = feet.add(0, 0.7, 0);
+        switch (move.kind()) {
+            case SWEEP, CROSS -> { start = chest.add(side.scale(5)); end = chest.subtract(side.scale(4)); }
+            case SLAM, CRUSH -> { Vec3 at = feet.add(dir.yRot(move.angle() * Mth.DEG_TO_RAD).scale(move.spread())); start = at.add(0, 5.5, 0); end = at.add(0, -0.1, 0); }
+            case THRUST, PUSH, GRAB -> { start = chest.subtract(side.scale(5)).add(0, 0.8, 0); end = chest.add(side.scale(1.2)); }
+            case AMBUSH -> { start = feet.subtract(side.scale(3.5)).add(0, -0.4, 0); end = chest.add(0, 0.4, 0); }
+            case CHASE -> { start = chest.subtract(side.scale(6)).add(0, 1.5, 0); end = chest; }
+            case ENCIRCLE -> { start = feet.add(side.scale(move.spread())).add(0, 0.6, 0); end = start; }
+        }
+        start = clip(p.position().add(0, 1, 0), start);
+    }
+
+    /** Ningun golpe atraviesa paredes: el punto se recorta contra los bloques. */
+    private Vec3 clip(Vec3 a, Vec3 b) {
+        HitResult r = level().clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        return r.getType() == HitResult.Type.MISS ? b : r.getLocation().add(a.subtract(b).normalize().scale(0.4));
+    }
+
+    private Vec3 slot() {
+        double yaw = owner.yBodyRot * Mth.DEG_TO_RAD;
+        Vec3 back = new Vec3(Math.sin(yaw), 0, -Math.cos(yaw)), right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
+        double fan = (index - 3) / 3.0 * 1.45, age = owner.tickCount * 0.055 + index * 1.7;
+        double radius = owner.isSpider() ? 5.0 : 3.6;
+        double wild = owner.frenzied() ? 3.0 : 1.0;
+        Vec3 base = owner.position().add(0, owner.isSpider() ? 2.2 : 1.3, 0);
+        return base.add(right.scale(Math.sin(fan) * radius + Math.sin(age * 1.3 * wild) * 0.3 * wild))
+            .add(0, Math.cos(fan) * 2.4 + Math.sin(age * wild) * 0.35 * wild, 0)
+            .add(back.scale(1.1 + Math.cos(age * 0.7 * wild) * 0.3 * wild));
+    }
+
+    @Override
+    public InterpolationHandler getInterpolation() { return interpolation; }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide()) {
+            if (interpolation.hasActiveInterpolation()) interpolation.interpolate();
+            return;
+        }
+        if (owner == null || owner.isRemoved() || owner.hand(index) != this) {
+            discard();
+            return;
+        }
+        if (immune > 0) immune--;
+        ServerPlayer target = targetId == null ? null : ((ServerLevel) level()).getServer().getPlayerList().getPlayer(targetId);
+        if (target != null && (!target.isAlive() || target.level() != level())) target = null;
+        if (target == null && (state == State.WINDUP || state == State.ACTIVE)) cancel();
+        Vec3 pos = position();
+        t++;
+        switch (state) {
+            case REST -> {
+                pos = pos.lerp(slot(), 0.25);
+                if (t % 90 == 45 + index * 6) play(HandAnim.values()[new int[] {1, 2, 3, 9, 10, 11}[random.nextInt(6)]]);
+                if (t % 90 == 80 + index) play(index % 2 == 0 ? HandAnim.IDLE : HandAnim.IDLE_ALT);
+                if (owner.frenzied() && entityData.get(ANIM) != HandAnim.FRENZY.ordinal()) play(HandAnim.FRENZY);
+            }
+            case WINDUP -> {
+                if (t < move.windup() - 7) aim(target);
+                float u = Math.min(1f, t / (float) Math.max(1, move.windup() - 4));
+                pos = from.lerp(start, u * u * (3 - 2 * u));
+                if (t % 3 == 0) telegraph();
+                if (t >= move.windup()) {
+                    state = State.ACTIVE;
+                    t = 0;
+                    play(move.kind().act);
+                    sound(move.kind() == Move.Kind.GRAB ? SoundEvents.EVOKER_FANGS_ATTACK : SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 0.55f);
+                }
+            }
+            case ACTIVE -> {
+                if (move.kind() == Move.Kind.CHASE) {
+                    Vec3 to = target.position().add(0, 0.9, 0).subtract(pos);
+                    pos = clip(pos, pos.add(to.normalize().scale(Math.min(0.26, to.length()))));
+                } else if (move.kind() == Move.Kind.ENCIRCLE) {
+                    pos = start.add(0, Math.sin((t + index * 5) * 0.2) * 0.3, 0);
+                } else if (held == null) {
+                    float u = Math.min(1f, t / (float) move.active());
+                    pos = clip(pos, start.lerp(end, u));
+                }
+                strike(pos);
+                if (held != null) hold(pos);
+                if (t >= move.active() + (held != null ? 28 : 0)) {
+                    if (move.kind() == Move.Kind.SLAM || move.kind() == Move.Kind.CRUSH) impact(pos);
+                    boolean grabbed = held != null;
+                    held = null;
+                    state = State.RECOVER;
+                    t = 0;
+                    play(grabbed ? HandAnim.RELEASE : HandAnim.RETREAT);
+                }
+            }
+            case RECOVER -> {
+                pos = pos.lerp(slot(), 0.07);
+                if (t >= move.recover()) { state = State.REST; t = 0; play(HandAnim.IDLE); }
+            }
+            case INTERRUPTED -> {
+                pos = pos.add(0, t < 20 ? -0.06 : 0, 0);
+                if (t == INTERRUPT_TICKS - 24) play(HandAnim.RECOVER);
+                if (t >= INTERRUPT_TICKS) { state = State.REST; t = 0; play(HandAnim.IDLE); }
+            }
+        }
+        setPos(pos.x, pos.y, pos.z);
+        // el brazo apunta siempre a la espalda de Petelgeuse
+        Vec3 anchor = owner.position().add(0, owner.isSpider() ? 1.4 : 1.1, 0);
+        Vec3 d = pos.add(0, 0.5, 0).subtract(anchor);
+        setYRot((float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f);
+        setXRot((float) -(Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG));
+        entityData.set(REACH, (float) Mth.clamp(d.length() - 0.5, 0.6, 24));
+    }
+
+    private void telegraph() {
+        ServerLevel level = (ServerLevel) level();
+        boolean down = move.kind() == Move.Kind.SLAM || move.kind() == Move.Kind.CRUSH;
+        for (int i = 0; i <= 5; i++) {
+            Vec3 q = down ? end.add(Math.cos(i * 1.25) * 1.3, 0.2, Math.sin(i * 1.25) * 1.3) : start.lerp(end, i / 5.0);
+            level.sendParticles(ParticleTypes.WITCH, q.x, q.y + (down ? 0 : 0.4), q.z, 1, 0.05, 0.05, 0.05, 0);
+        }
+    }
+
+    private void strike(Vec3 pos) {
+        double r = move.kind() == Move.Kind.CRUSH ? 1.9 : move.kind() == Move.Kind.SLAM ? 1.4 : 0.9;
+        Vec3 c = pos.add(0, 0.5, 0);
+        for (ServerPlayer p : owner.fighters()) {
+            if (hit.contains(p.getUUID()) || !p.getBoundingBox().inflate(r - 0.3).contains(c) || !p.hasLineOfSight(this)) continue;
+            hit.add(p.getUUID());
+            if (!p.hurtServer((ServerLevel) level(), level().damageSources().mobAttack(owner), move.damage())) continue;
+            Vec3 k = end.subtract(start);
+            k = new Vec3(k.x, 0, k.z).lengthSqr() < 0.01 ? p.position().subtract(owner.position()) : new Vec3(k.x, 0, k.z);
+            double force = move.kind() == Move.Kind.PUSH ? 1.5 : move.kind() == Move.Kind.GRAB ? 0 : 0.6;
+            Vec3 push = k.normalize().scale(force);
+            p.push(push.x, move.kind() == Move.Kind.AMBUSH ? 0.6 : 0.25, push.z);
+            p.hurtMarked = true;
+            if (move.kind() == Move.Kind.GRAB) { held = p.getUUID(); t = move.active(); play(HandAnim.HOLD); }
+        }
+    }
+
+    /** Agarre breve: tira del jugador hacia la mano sin teletransportarlo (la colision sigue mandando). */
+    private void hold(Vec3 pos) {
+        for (ServerPlayer p : owner.fighters()) {
+            if (!p.getUUID().equals(held)) continue;
+            Vec3 pull = pos.add(0, 0.2, 0).subtract(p.position()).scale(0.35);
+            p.setDeltaMovement(pull.x, pull.y + 0.08, pull.z);
+            p.fallDistance = 0;
+            p.hurtMarked = true;
+        }
+    }
+
+    private void impact(Vec3 pos) {
+        ((ServerLevel) level()).sendParticles(ParticleTypes.SQUID_INK, pos.x, pos.y + 0.3, pos.z, 24, 0.8, 0.1, 0.8, 0.05);
+        sound(SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, 1.2f, 0.5f);
+    }
+
+    private void sound(net.minecraft.sounds.SoundEvent e, float volume, float pitch) {
+        level().playSound(null, getX(), getY(), getZ(), e, SoundSource.HOSTILE, volume, pitch);
+    }
+
+    @Override public boolean isPickable() { return !isRemoved(); }
+    @Override public boolean isPushable() { return false; }
+    @Override public boolean shouldBeSaved() { return false; }
+    @Override public boolean shouldRenderAtSqrDistance(double distance) { return distance < 128 * 128; }
+
+    /** Golpear una mano durante la preparacion o la recuperacion la interrumpe; nunca la destruye. */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!(source.getEntity() instanceof ServerPlayer) || owner == null) return false;
+        boolean window = immune == 0 && (state == State.WINDUP || state == State.RECOVER) && owner.interruptedHands() < 2;
+        if (window) {
+            state = State.INTERRUPTED;
+            t = 0;
+            immune = IMMUNE_TICKS;
+            held = null;
+            play(HandAnim.INTERRUPTED);
+            sound(SoundEvents.AMETHYST_CLUSTER_BREAK, 1.6f, 0.6f);
+            level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 0.5, getZ(), 20, 0.4, 0.4, 0.4, 0.2);
+            owner.onHandInterrupted();
+        } else if (state != State.INTERRUPTED) {
+            play(HandAnim.HIT);
+            sound(SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 0.7f, 0.5f);
+        }
+        return window;
+    }
+
+    boolean interrupted() { return state == State.INTERRUPTED; }
+
+    @Override protected void readAdditionalSaveData(ValueInput in) { }
+    @Override protected void addAdditionalSaveData(ValueOutput out) { }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<HandEntity>("hand", 4, test -> {
+            HandEntity h = test.animatable();
+            HandAnim a = HandAnim.values()[Math.floorMod(h.entityData.get(ANIM), HandAnim.values().length)];
+            int seq = h.entityData.get(SEQ);
+            if (seq != h.clientSeq) {
+                h.clientSeq = seq;
+                test.controller().reset();
+            }
+            test.setControllerSpeed(a.loop ? 0.85f + (h.getId() % 7) * 0.06f : 1f);
+            return test.setAndContinue(a.loop ? RawAnimation.begin().thenLoop(a.id) : RawAnimation.begin().thenPlayAndHold(a.id));
+        }));
+    }
+
+    @Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
+}

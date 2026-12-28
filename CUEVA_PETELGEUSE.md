@@ -38,4 +38,4 @@ Sectores propios, agregados a la cueva sin cambiar su ubicación, lo ya construi
 - Cultistas (1 guía, 1 adepto, 4 comunes) y botín de 4 cofres: una sola vez, al acercarse un jugador.
 
 ## Pendiente
-Compilar y probar; Petelgeuse como personaje y jefe; cinemática; límites de combate y fases; ficha de enciclopedia; ajustar fidelidad con capturas del episodio.
+Compilar y probar (jefe y cinemáticas: ver PETELGEUSE.md); ficha de enciclopedia; ajustar fidelidad con capturas del episodio.

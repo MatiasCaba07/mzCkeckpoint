@@ -61,6 +61,7 @@
       "com.mzcheckpoint.cave.CaveService",
       "com.mzcheckpoint.valdoria.ValdoriaService",
       "com.mzcheckpoint.campaign.ArcService",
+      "com.mzcheckpoint.petelgeuse.PetelEntities",
       "com.mzcheckpoint.encyclopedia.Encyclopedia"
     ],
     "client": [
@@ -90,14 +91,16 @@
       "com.mzcheckpoint.client.leviathan.WhaleParticlesClient",
       "com.mzcheckpoint.client.leviathan.LeviathanRideClient",
       "com.mzcheckpoint.client.witch.WitchClient",
-      "com.mzcheckpoint.client.video.GardenVideoClient"
+      "com.mzcheckpoint.client.video.GardenVideoClient",
+      "com.mzcheckpoint.client.petelgeuse.PetelClient"
     ]
   },
   "depends": {
     "fabricloader": ">=0.17.3",
     "minecraft": "1.21.11",
     "java": ">=21",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "geckolib": ">=5.4.4"
   },
   "suggests": {
     "respawnrecap": "*"
