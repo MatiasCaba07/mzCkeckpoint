@@ -75,6 +75,7 @@
       "com.mzcheckpoint.cave.CaveService",
       "com.mzcheckpoint.valdoria.ValdoriaService",
       "com.mzcheckpoint.campaign.ArcService",
+      "com.mzcheckpoint.campaign.Prologue",
       "com.mzcheckpoint.npc.NpcService",
       "com.mzcheckpoint.worldgen.FloatingSweep",
       "com.mzcheckpoint.encyclopedia.Encyclopedia"

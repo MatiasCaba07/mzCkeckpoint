@@ -1,3 +1,9 @@
+## Prólogo: la primera muerte (28-dic-2026): SIN COMPILAR NI PROBAR
+- `campaign/Prologue`: tras despertar, al alejarse 45–90 bloques (o a los 2 minutos, si sigue cerca), tres Wolgarm rodean al jugador en una escena de 15 s (cámara por planos de `SceneCamPayload`, aullidos, latidos) y muere. Sin sangre ni detalles.
+- Antes de la escena el punto de regreso se fija en el despertar (`ZeroCheckpoint.anchor`) y se bloquean los checkpoints hasta la muerte. Al volver, cuatro pensamientos; no se explica nada más.
+- Una vez por jugador (`mzcheckpoint/prologo.properties`). No ocurre en creativo, espectador, pacífico, extremo ni si ya llegó a Valdoria. `/zeroprologo repetir` (operador) permite volver a verlo.
+- Pendiente: música propia y la cinemática «Despertar» del comienzo.
+
 ## Habitantes de Valdoria (28-dic-2026): SIN COMPILAR NI PROBAR
 - **15 habitantes** (nombres y voces propuestos): Benita, Rufo, Tadeo, Marga, Petra, Elvira, Bruno, Iker, Anselmo, Nilo, Ada (niñez), Hugo y Nadia (guardia), Ciro y Lena (viajeros, vienen cada 3 días). Misma entidad y sistema de diálogo que los cinco; datos en `npc/Residents.java`, voces en `ResidentScript`, modelos con `tools/npc/generar_habitantes.py`.
 - **Conocimiento propio:** la crónica guarda quién presenció cada hecho y quién se lo contó. Cada vecino (también los cinco) habla solo de lo que sabe. Las noticias pasan al charlar (`TownLife`).
