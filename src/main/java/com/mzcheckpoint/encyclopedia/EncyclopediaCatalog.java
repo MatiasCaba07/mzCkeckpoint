@@ -45,8 +45,11 @@ public final class EncyclopediaCatalog {
         for (String[] e : new String[][] {
             {"return_by_death", "Retorno por Muerte"}, {"scent", "Olor de la Bruja"},
             {"wolgarm_curse", "Maldición del Wolgarm"},
-            {"soul", "El alma"}, {"od", "El Od"}, {"od_lagna", "Od Lagna"}, {"gate", "La Puerta y el maná"}, {"witch_factor", "Factores de Bruja"} }) l.add(new Entry("magic/" + e[0], Category.MAGIC, e[1]));
-        for (String[] e : new String[][] { {"memories", "Registro de Memorias"}, {"cult", "Culto de la Bruja"}, {"witch_envy", "La Bruja de la Envidia"} }) l.add(new Entry("history/" + e[0], Category.HISTORY, e[1]));
+            {"soul", "El alma"}, {"od", "El Od"}, {"od_lagna", "Od Lagna"}, {"gate", "La Puerta y el maná"}, {"witch_factor", "Factores de Bruja"},
+            {"soul_marks", "Marcas del alma"}, {"lesser_spirits", "Espíritus menores"} }) l.add(new Entry("magic/" + e[0], Category.MAGIC, e[1]));
+        for (String[] e : new String[][] { {"memories", "Registro de Memorias"}, {"cult", "Culto de la Bruja"}, {"witch_envy", "La Bruja de la Envidia"},
+            {"soul_departures", "Las partidas"}, {"od_lagna_gaps", "Lo que no queda anotado"},
+            {"echidna_notes_1", "Notas de Echidna: observación"}, {"echidna_notes_2", "Notas de Echidna: hipótesis"}, {"echidna_notes_3", "Notas de Echidna: contradicción"} }) l.add(new Entry("history/" + e[0], Category.HISTORY, e[1]));
         ALL = List.copyOf(l);
     }
 

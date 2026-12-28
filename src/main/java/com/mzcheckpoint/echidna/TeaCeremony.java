@@ -190,12 +190,21 @@ public final class TeaCeremony implements ModInitializer {
         return p == null ? SoulReading.NONE : SoulService.reading(p);
     }
 
-    /** Echidna has just looked at this soul: remember how far she got (read before the node's lines are built next time). */
+    /**
+     * Echidna has just looked at this soul (the lines were already built): move the investigation one step when there was something new,
+     * once per tea, and remember how much evidence she had seen.
+     */
     private static void lookedAtSoul(ServerPlayer p, MemoryBook b) {
+        SoulReading r = SoulService.reading(p);
+        if (!r.canAdvance()) return;
+        int teas = 0;
+        for (String f : b.flags()) if (f.startsWith("echidna_tea_")) teas++;
+        b.addFlag("echidna_soul_tea_" + teas);
+        b.addFlag("echidna_soul_ev_" + r.evidence());
+        if (r.stage() >= 3) return;
         SoulObservation[] steps = {SoulObservation.ECHIDNA_OD, SoulObservation.ECHIDNA_LAGNA, SoulObservation.ECHIDNA_GATE};
-        for (int i = 0; i < steps.length; i++) {
-            if (b.addFlag("echidna_soul_" + (i + 1))) { SoulService.observe(p, steps[i]); return; }
-        }
+        b.addFlag("echidna_soul_" + (r.stage() + 1));
+        SoulService.observe(p, steps[r.stage()]);
     }
 
     // ------------------------------------------------------------------ session
@@ -313,6 +322,8 @@ public final class TeaCeremony implements ModInitializer {
             if (nodeId.equals("intro")) b.addFlag("echidna_intro");
             if (EchidnaDialogue.topicBit(nodeId) != 0) b.addFlag("echidna_topic_" + nodeId);
             if (nodeId.equals("soul")) lookedAtSoul(p, b);
+            if (nodeId.equals("soul_want")) b.addFlag("echidna_soul_choice_1");
+            if (nodeId.equals("soul_unwant")) b.addFlag("echidna_soul_choice_2");
         }
 
         @Override

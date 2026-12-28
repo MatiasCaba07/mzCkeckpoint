@@ -109,6 +109,9 @@ public final class CurseService {
     public static boolean isCursed(UUID player) { if (server == null) return false; for (CurseBook.Curse c : book.all()) if (c.player.equals(player) && c.bound()) return true; return false; }
 
     /** Shared-world Return by Death: this player's curses laid after that moment never happened. */
+    /** True once one of the player's curses has activated (before that the victim does not feel anything). For the soul system. */
+    public static boolean isCurseActive(UUID player) { return server != null && !book.activeFor(player, now()).isEmpty(); }
+
     public static void forgetSince(UUID player, long gameTime) { if (server != null) book.forgetSince(player, gameTime); }
 
     public static boolean isCaster(UUID wolgarm) { return server != null && book.isCaster(wolgarm); }

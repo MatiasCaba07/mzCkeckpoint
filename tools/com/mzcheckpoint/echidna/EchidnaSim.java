@@ -100,7 +100,8 @@ public class EchidnaSim {
         // every node is reachable from the two greetings
         Set<String> seen = new HashSet<>(); Deque<String> q = new ArrayDeque<>(List.of("greet_first", "greet_return", "closing", "leave_early"));   // the last two are legacy nodes, no longer offered
         Ctx rich = new Ctx(5, 2, "x", 2, true, 31, 2, 3, new com.mzcheckpoint.soul.SoulReading(2, true, 1, com.mzcheckpoint.soul.SoulModel.Integrity.INTACT,
-                com.mzcheckpoint.soul.SoulModel.OdState.SERENE, com.mzcheckpoint.soul.SoulModel.Gate.CALM, false, false, 0)), fresh = new Ctx(0, 0, "", 0, false, 0, 0, 0);
+                com.mzcheckpoint.soul.SoulModel.OdState.SERENE, com.mzcheckpoint.soul.SoulModel.Gate.CALM, false, false, Set.of(), 2, 0, true, false, 0)),
+            fresh = new Ctx(0, 0, "", 0, false, 0, 0, 0);
         while (!q.isEmpty()) {
             String id = q.poll(); if (!seen.add(id)) continue;
             for (Ctx c : List.of(rich, fresh)) {

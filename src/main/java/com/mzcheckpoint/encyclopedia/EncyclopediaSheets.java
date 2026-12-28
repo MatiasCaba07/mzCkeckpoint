@@ -262,6 +262,45 @@ public final class EncyclopediaSheets {
             "Cada Autoridad tiene sus propias reglas.",
             "Los documentos del Culto lo mencionan.");
 
+        putMagic("soul_marks", "F0C0FF:8",
+            "Algunas experiencias dejan una marca en el alma que no se borra. Ni siquiera volviendo atrás.",
+            "Una marca cambia lo que percibes: un peligro que ya te alcanzó, una atadura que ya cortaste o un poder que ya te rozó se sienten antes o desde más lejos.",
+            "Se ganan viviendo ciertas cosas, a veces muriendo por ellas.",
+            "No todas las almas conservan las mismas.",
+            "Anotaciones incompletas.");
+        putMagic("lesser_spirits", "A0FFC8:8",
+            "Pequeñas luces que a veces se juntan de noche en los bosques.",
+            "Parecen curiosas con las personas. No todas las personas reciben la misma respuesta.",
+            "Se ven de noche, a cielo abierto y entre árboles.",
+            "No hacen daño ni responden a órdenes.",
+            "Anotaciones incompletas.");
+
+        putHistory("soul_departures", "D8E8FF:7",
+            "Cuando muere alguien, su alma vuelve a Od Lagna. A veces queda un rastro en el lugar.",
+            "Los rastros pueden sentirse al pasar. Algunos se ven turbios, como si algo hubiera enturbiado lo que se recibió.",
+            "El registro pertenece al mundo: si el mundo retrocede, lo que pasó después deja de estar.",
+            "Se relaciona con el alma y con Od Lagna.");
+        putHistory("od_lagna_gaps", "8090B0:5",
+            "Hay cosas que parecen no estar anotadas en ninguna parte.",
+            "Un lugar donde alguien recuerda haber caído, aunque no haya ocurrido. Algo inmenso que busca y no encuentra.",
+            "No hay registros. Solo lo que tú viste.",
+            "Sin explicación por ahora.");
+        putHistory("echidna_notes_1", "C9A7FF:5",
+            "«Observación primera. El sujeto percibe su propio Od antes de saber nombrarlo.»",
+            "El Od es de cada ser; no es maná ni Puerta. Lo anoto como observación, no como conclusión.",
+            "Primera conversación sobre el alma, en el Jardín.",
+            "Continúa si traes algo nuevo en otro té.");
+        putHistory("echidna_notes_2", "C9A7FF:6",
+            "«Hipótesis. Las almas vuelven a Od Lagna y allí se recibe lo que fueron. Hay que ver qué recibe de esta.»",
+            "Una hipótesis no es una respuesta. Antes de seguir, pregunté si el sujeto quería oír lo que yo encontrara.",
+            "Segunda conversación sobre el alma.",
+            "Pendiente de comprobar.");
+        putHistory("echidna_notes_3", "C9A7FF:7",
+            "«Contradicción. Lo que esperaba encontrar no es lo que hay.»",
+            "He tenido que descartar una hipótesis que me gustaba. Las preguntas que quedan no se responden desde esta mesa.",
+            "Tercera conversación sobre el alma.",
+            "Abierto.");
+
         putHistory("memories", "E9D08A:6",
             "Registro de Memorias: tu libro personal de lo que recuerdas entre ciclos. Cada jugador tiene el suyo.",
             "Guarda ciclos (los 100 más recientes en detalle; los viejos siguen sumando en los totales), recuerdos únicos por tipo y clave (hasta 1000), eventos de cada ciclo y decisiones. Los tipos de recuerdo son lugar, criatura, muerte, evento, decisión y objeto.",

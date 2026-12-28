@@ -1235,3 +1235,11 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Factor de Bruja: el Campeón del Culto perturba el alma; no se transfiere ni se absorbe.
 - Echidna: tema nuevo «¿Qué ves en mi alma?» (texto y subtítulos, sin voz). Enciclopedia: 5 fichas que se desbloquean por observación. Leer un documento del Culto cuenta como observación.
 - No hay sistema de magia, maná ni Autoridades (se eliminó antes): la Puerta solo se describe.
+
+## Od Lagna y almas, expansión (28-12-2026) — sin compilar ni probar
+- Naturalezas, estados, alteraciones que se disipan y marcas permanentes que cambian lo que se percibe.
+- Fuentes de alteración: Campeón del Culto, maldición (ahora solo se nota al activarse, salvo que ya hayas cortado una), Evangelio en la mano, colgante y cristal (calman), Santuario, sitios del Culto, bruma, Jardín, tumba de un ciclo anterior, miradas del Culto.
+- Od Lagna registra partidas, liberación de Factores (borrosa), caída de la Ballena y ataduras rotas, con lugar; muestra rastros. No anota al protagonista.
+- Echidna: investigación por etapas (una por té y con datos nuevos) y una decisión del jugador.
+- 7 fichas nuevas en la Enciclopedia. Detalle y pendientes en `OD_LAGNA.md`.
+- `CurseService.isCurseActive` es el único cambio en `mabeast/`.
