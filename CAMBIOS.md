@@ -1182,3 +1182,12 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Las manos usan el modelo, el tentáculo y la textura originales; el agujero negro, el sello, el anillo y las estacas, sus modelos (`EffectModels`). Ul Minya suma la columna de luz al cerrarse.
 - Beatrice se sienta cuando su compañero se agacha. El paquete de las manos ahora indica si están agarrando.
 - Diferencias con el original: la trayectoria de las manos es la de este mod, sin el borde violeta; E.M.M./E.M.T. es un cilindro, no su capa sobre el cuerpo.
+
+## Eliminación de los sistemas de poderes de hahueuh (sin compilar en local ni probar en el juego)
+- Por orden del usuario se borraron: protecciones divinas, magia/maná/Od, espíritus y contratos, autoridades (Pereza, Codicia), Factores de Bruja y Caja del Sabio, atributos entrenables, poderes de mobs, menú Libro de la Vida, Libro de la Sabiduría/Memorias del Mundo, sus comandos (`/zeropower`, `/zeromagia`, `/zeroespiritu`, `/zerosin`, `/zerobendicion`, `/zerocodicia`), sonidos `port.*`, texturas, modelos, recetas, tipo de daño `sloth`, claves de idioma y simulaciones de `tools/`.
+- Se conservan: Guiltywhip, Morningstar, objetos del arsenal, Espada del Dragón Reid, Puck y Beatrice.
+- Puck y Beatrice ahora son solo aliados que siguen a su dueño (no atacan, no se guardan). Se invocan con `/zeroaliado puck|beatrice|despedir` (solo admin).
+- La Espada del Dragón ya no exige ser Santo de la Espada; basta con un rival digno.
+- La Caja del Sabio se quitó porque solo servía para los Factores de Bruja (decisión mía).
+- Enciclopedia: se quitaron hojas/entradas de esas mecánicas y las guías.
+- Los mundos viejos conservan datos huérfanos de estos sistemas; se ignoran.

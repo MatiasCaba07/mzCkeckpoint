@@ -53,10 +53,8 @@ final class EncyclopediaDiscovery {
             }
         } catch (RuntimeException e) { }
         try {
-            if (com.mzcheckpoint.sloth.SlothService.isSloth(p)) { Encyclopedia.discover(p, "magic/sloth"); Encyclopedia.discover(p, "magic/powers"); Encyclopedia.discover(p, "magic/witch_factors"); }
             if (com.mzcheckpoint.mabeast.CurseService.isCursed(p.getUUID())) Encyclopedia.discover(p, "magic/wolgarm_curse");
         } catch (RuntimeException e) { }
-        if (st.has("item/sages_box")) Encyclopedia.discover(p, "magic/witch_factors");
         if (st.has("item/witch_gospel_1") || st.has("item/witch_gospel_2") || st.has("item/witch_gospel_3") || st.has("item/cult_orders") || st.has("item/cult_ledger") || st.has("item/cult_map") || st.has("bestiary/cultist")
             || st.has("bestiary/cultist_adept") || st.has("bestiary/cultist_leader") || st.has("bestiary/cultist_champion")) Encyclopedia.discover(p, "history/cult");
     }

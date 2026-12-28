@@ -212,13 +212,6 @@ public final class EncyclopediaSheets {
             "Conserva los cofres del mapa original; sus tablas de botín son las de vanilla.",
             "Los caminos del desierto unen sus estructuras: seguirlos es la forma más segura de llegar.");
 
-        putItem("sages_box", "sages_box",
-            "Caja del Sabio: un cofre ritual para atrapar y absorber Factores de Bruja.",
-            "Clic derecho sobre un Factor de Bruja suelto lo atrapa. Usarla con un factor dentro lo absorbe. Agachado y usar lo libera.",
-            "No tiene receta: está en la pestaña de Herramientas del inventario creativo.",
-            "Vacía y llena (con el nombre del Pecado atrapado).",
-            "Rareza: poco común · No se apila.");
-
         putMagic("return_by_death", "4A7DFF:6",
             "Retorno por Muerte: al morir vuelves al último punto de control y el mundo retrocede contigo. En el canon es el poder que otorga la Bruja de la Envidia.",
             "Una muerte normal te lleva al punto de control más reciente y no gasta el historial. El diario de bloques deshace los cambios del mundo hasta el inicio de ese tramo. Tus memorias y tus habilidades se conservan; los tiempos de espera y los recursos actuales retroceden.",
@@ -231,20 +224,8 @@ public final class EncyclopediaSheets {
             "Aumenta cada vez que vuelves de la muerte.",
             "En el Jardín de Echidna no pasa nada de la Bruja: su reino está protegido.",
             "Escala de 0 a 1000, con niveles en 150, 400, 700 y 900. Cada regreso suma 20 de sedimento (permanente, tope 600) y 150 de olor fresco, que se disipa mientras vives (12 minutos de vida media por defecto, configurable).");
-        putMagic("witch_factors", "6B3FA0:7",
-            "Factor de Bruja: fragmento de la autoridad de un Pecado. En cada mundo hay un único portador por Pecado.",
-            "Cuando nadie porta el Pecado de la Pereza, el Campeón de seis brazos del Culto lleva su factor; al morir lo suelta como una criatura inmóvil en el suelo.",
-            "Se atrapa y se absorbe con la Caja del Sabio. Un administrador también puede otorgarlo o liberarlo con /zerosin.",
-            "Un solo portador por mundo. Por ahora solo existe el factor de la Pereza.",
-            "Al absorberlo recibes las habilidades de ese Pecado.");
-        putMagic("sloth", "E9D08A:4",
-            "Autoridad de la Pereza: las Manos Invisibles, manos que golpean y agarran a distancia. Su comportamiento está adaptado de hahueuh 2.6.3, de NoiiLive, usado con permiso del autor.",
-            "Habilidad «mano»: la mantienes activa; el clic izquierdo golpea, el clic derecho agarra y agachado caminas sobre ellas. Los usos rápidos «golpe» y «agarre» se activan con una tecla y tienen 5 segundos de espera; mantener la mano termina con 10 segundos de espera.",
-            "Se obtiene absorbiendo el Factor de Bruja de la Pereza, o con el comando de administrador.",
-            "Alcance máximo de 16 bloques (8 para Sekhmet) y mínimo de 3. Al obtenerla se asigna una variante: Providencia (1 mano, 55 %), Manos Invisibles (40 %) o Sekhmet (2 manos, 5 %). Una compatibilidad de 0 a 100, al azar, indica cuánto te acepta: si es menor a 100 sufres Hambre; menor a 50, náuseas; menor a 25, ceguera; y daño cada 5, 3 o 1 segundos si es menor a 90, 75 o 50.",
-            "La compatibilidad sube 1 cada 30 segundos que viajas sin caminar, como pasajero.");
         putMagic("wolgarm_curse", "D04A4A:5",
-            "La maldición del Wolgarm: su mordisco maldice por contacto, y más tarde el Wolgarm se alimenta de tu maná a través de ella.",
+            "La maldición del Wolgarm: su mordisco maldice por contacto, y la maldición se activa pasado un tiempo.",
             "La maldición se activa 10 minutos de juego después del mordisco (en el canon pasa medio día: es una adaptación). Cuando está activa, cada 10 segundos recibes Debilidad y Hambre.",
             "Un mordisco de Wolgarm.",
             "Una maldición por Wolgarm y por jugador, hasta 8. Matar al Wolgarm que la lanzó rompe su maldición. Return by Death vuelve a antes del mordisco: una maldición lanzada después del punto de control deja de existir.",
@@ -265,7 +246,6 @@ public final class EncyclopediaSheets {
             "La silueta de sombra existe solo para el jugador que carga el olor: cruza tu campo de visión, te observa desde lejos o aparece fuera de tu vista y desaparece cuando la miras. Nunca ataca.",
             "Su influencia se nota en el olor y la silueta; no hay otros registros sobre ella en el mod.",
             "En el Jardín de Echidna su influencia no existe: el reino está protegido.");
-        EncyclopediaGuides.register();       // al final: actualiza los textos de Pereza y factores
     }
 
     public static Sheet of(String entryId) { return S.get(entryId); }
