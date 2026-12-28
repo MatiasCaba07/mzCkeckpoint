@@ -1199,3 +1199,10 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - NO compilado ni probado en Minecraft (sin Gradle por pedido; el layout si se compilo suelto con javac). `tools/exportar_bbmodel.py` y `tools/generar_satella.py` quedan obsoletos para este modelo.
 - Extraccion de Rem, Ram, Emilia, Reinhard, Subaru, armaduras, sonidos e items a `extraido_mod_amigo/` (sin registrar como entidades/items).
 - Respaldo previo en /home/claude/respaldo_satella_20261227_2155. Trabajo sin commit ni push.
+
+## NPC: Rem, Ram, Emilia y Reinhard (28-12-2026)
+- Entidades `mzcheckpoint:rem`, `:ram`, `:emilia`, `:reinhard` (una sola clase `npc/CharacterNpc`, registro en `npc/NpcEntities`). **No aparecen solas**: no hay reglas de spawn ni huevo, solo `/summon mzcheckpoint:rem` (etc.). Quedan quietas, miran a los jugadores, son invulnerables, silenciosas y no desaparecen. Sin dialogo todavia.
+- Cliente (`client/npc`): `NpcLayouts` (generado por `tools/mod_amigo/generar_npc_layouts.py`), `NpcModel`, `NpcRenderer` (escalas del mod original: Rem/Ram 0,85, Emilia 0,9, Reinhard 1,0), `NpcClient`. Texturas `entity/npc_<nombre>.png`.
+- Animacion: la del mod original (cabeza sigue la mirada, brazos y piernas oscilan al caminar). Nombres agregados a `en_us.json` y `es_es.json`; entrypoints agregados a `fabric.mod.json` (solo adiciones).
+- Sin compilar ni probar en Minecraft; las APIs usadas son las mismas que en MabeastModel/CultModel/EchidnaRenderer.
+- Se eliminaron de `extraido_mod_amigo/` los sonidos `hahh` y `ueuh` (pedido del usuario).

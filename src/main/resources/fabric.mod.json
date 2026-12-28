@@ -41,6 +41,7 @@
       "com.mzcheckpoint.garden.GardenService",
       "com.mzcheckpoint.garden.GardenIntro",
       "com.mzcheckpoint.echidna.EchidnaEntities",
+      "com.mzcheckpoint.npc.NpcEntities",
       "com.mzcheckpoint.echidna.TeaCeremony",
       "com.mzcheckpoint.mabeast.MabeastEntities",
       "com.mzcheckpoint.ecosystem.EcoBlocks",
@@ -64,6 +65,7 @@
     ],
     "client": [
       "com.mzcheckpoint.client.RestoreDoneClient",
+      "com.mzcheckpoint.client.npc.NpcClient",
       "com.mzcheckpoint.client.encyclopedia.EncyclopediaClient",
       "com.mzcheckpoint.client.weapon.WhipClient",
       "com.mzcheckpoint.client.weapon.FlailClient",
