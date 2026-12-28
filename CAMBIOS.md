@@ -1,3 +1,8 @@
+## Jefe Petelgeuse en la cueva (28-dic-2026): SIN COMPILAR NI PROBAR
+- Nuevo paquete `petelgeuse/`: cuatro fases, forma humana y arácnida, siete Manos Invisibles propias, tres cinemáticas y sonidos originales. Detalle en `PETELGEUSE.md`.
+- Dependencia obligatoria nueva: GeckoLib 5.4.4 (`build.gradle`, `gradle.properties`, `fabric.mod.json`).
+- Agregados a `lang/` y `sounds.json`; comentario en `CaveService` y línea en `CUEVA_PETELGEUSE.md`.
+
 ## Arco 1: inicio de campaña y llegada a Valdoria (27-dic-2026): SIN COMPILAR NI PROBAR
 - Nuevo paquete `campaign/`: procedencia del mundo (`origen.properties`), una campaña por mundo, despertar y llegada a Valdoria por jugador (`arco1.properties`).
 - Comandos `/zeroarco start`, `recuperar`, `migrar [confirmar]` e `info`.

@@ -138,5 +138,14 @@
   "entity.mzcheckpoint.puck": "Puck",
   "entity.mzcheckpoint.beatrice": "Beatrice",
   "entity.mzcheckpoint.petelgeuse": "Petelgeuse Romanée-Conti",
-  "entity.mzcheckpoint.invisible_hand": "Mano Invisible"
+  "entity.mzcheckpoint.invisible_hand": "Mano Invisible",
+  "subtitles.mzcheckpoint.petel.laugh": "Petelgeuse laughs",
+  "subtitles.mzcheckpoint.petel.murmur": "Petelgeuse murmurs",
+  "subtitles.mzcheckpoint.petel.scream": "Petelgeuse screams",
+  "subtitles.mzcheckpoint.petel.roar": "Petelgeuse roars",
+  "subtitles.mzcheckpoint.petel.crack": "Something cracks",
+  "subtitles.mzcheckpoint.petel.hand_whoosh": "An unseen hand slices the air",
+  "subtitles.mzcheckpoint.petel.hand_slam": "An unseen hand slams",
+  "subtitles.mzcheckpoint.petel.hand_appear": "Unseen hands appear",
+  "subtitles.mzcheckpoint.petel.hand_break": "An unseen grip breaks"
 }

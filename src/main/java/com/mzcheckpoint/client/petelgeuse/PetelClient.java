@@ -12,14 +12,14 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 
-/** Renderizadores GeckoLib y las dos cinematicas, sobre el motor de camara existente (DirectorClient). */
+/** Renderizadores GeckoLib y las tres cinematicas, sobre el motor de camara existente (DirectorClient). */
 public final class PetelClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(PetelEntities.BOSS, context -> new PetelRenderer<>(context));
         EntityRendererRegistry.register(PetelEntities.HAND, context -> new HandRenderer<>(context));
         ClientPlayNetworking.registerGlobalReceiver(PetelCinePayload.TYPE, (p, ctx) -> ctx.client().execute(() ->
-            DirectorClient.play(ctx.client(), p.kind() == 0 ? intro(new Frame(p)) : transform(new Frame(p)))));
+            DirectorClient.play(ctx.client(), p.kind() == 0 ? intro(new Frame(p)) : p.kind() == 1 ? transform(new Frame(p)) : ending(new Frame(p)))));
     }
 
     /** Coordenadas relativas al jefe: adelante, a su derecha, arriba. */
@@ -51,6 +51,18 @@ public final class PetelClient implements ClientModInitializer {
             .shot(shot(f, 2.8f, v(3.2, -3.2, 1.0), v(3.6, 2.6, 1.4), 1.4, 60, 60, 0.20, 3))   // reverencia, orbita
             .morph(0.8f, Ease.SMOOTHER)
             .shot(shot(f, 3.0f, v(5, 0.8, 0.5), v(8.5, 0, 2.2), 2.0, 62, 80, 0.45, 4))        // las manos se despliegan
+            .bars(Track.constant(0.11f))
+            .build();
+    }
+
+    /** 7.5 s: el jefe caido; las manos se deshacen y la camara se aleja sin mostrar una muerte. */
+    private static Sequence ending(Frame f) {
+        return Sequence.begin()
+            .shot(shot(f, 2.6f, v(8, -3, 2.8), v(7, -1.5, 2.2), 1.2, 68, 62, 0.25, 10))
+            .cut()
+            .shot(shot(f, 2.6f, v(2.6, 0.9, 0.7), v(2.0, 0.5, 0.8), 0.8, 52, 44, 0.20, 11))
+            .cut()
+            .shot(shot(f, 2.3f, v(3, -0.4, 1.0), v(9.5, -0.4, 3.0), 0.8, 55, 72, 0.12, 12))
             .bars(Track.constant(0.11f))
             .build();
     }

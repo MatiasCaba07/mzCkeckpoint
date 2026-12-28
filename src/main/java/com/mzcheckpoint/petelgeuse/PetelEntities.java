@@ -42,8 +42,9 @@ public final class PetelEntities implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        PetelSounds.init();
         BOSS = register("petelgeuse", EntityType.Builder.of(Petelgeuse::new, MobCategory.MONSTER).sized(0.6f, 1.95f).clientTrackingRange(10));
-        HAND = register("invisible_hand", EntityType.Builder.<HandEntity>of(HandEntity::new, MobCategory.MISC).sized(1.1f, 1.0f).clientTrackingRange(10).updateInterval(1));
+        HAND = register("invisible_hand", EntityType.Builder.<HandEntity>of(HandEntity::new, MobCategory.MISC).sized(0.8f, 0.8f).clientTrackingRange(10).updateInterval(1));
         FabricDefaultAttributeRegistry.register(BOSS, Petelgeuse.attributes());
         PayloadTypeRegistry.playS2C().register(PetelCinePayload.TYPE, PetelCinePayload.CODEC);
         ServerTickEvents.END_SERVER_TICK.register(this::tick);

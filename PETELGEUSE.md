@@ -11,13 +11,20 @@
 Entidades propias (`HandEntity`), 7, controladas por el servidor y nunca guardadas. Órdenes en `Attacks`/`Move`: preparación, golpe, recuperación.
 Golpearlas durante la preparación o la recuperación las interrumpe 3,5 s (máximo 2 a la vez; 13 s de inmunidad).
 
+Diseño tomado de la imagen de referencia: palma plana, 4 dedos rectos de 3 falanges, pulgar corto a 45°, brazo cuadrado de 8 tramos sobre un arco, morado casi negro con borde violeta (cubo invertido + `entitySolid`).
+Dos modelos (`invisible_hand` e `invisible_hand_izq`, espejado). La matemática de `HandRenderer` está repetida en `tools/petelgeuse/preview.py` (`composicion`): cambiar las dos juntas.
+
 ## Return by Death
 Al empezar se crea un checkpoint y se bloquean los nuevos. Al restaurar, o si no queda nadie 10 s, el combate vuelve al inicio.
-A 1 de vida queda derribado, sin recompensas: el final narrativo está por definir.
+A 1 de vida queda derribado y hay un final de 7,5 s: no muere ni entrega recompensas. El desenlace definitivo sigue sin decidirse.
 
-## Modelos
-`tools/petelgeuse/blockbench/*.bbmodel`. `gen.py` genera todo y **sobrescribe** lo editado a mano.
-La skin humana usa el formato estándar 64x64: reemplazar `textures/entity/petelgeuse.png`.
+## Modelos y sonidos
+`tools/petelgeuse/blockbench/*.bbmodel`. `gen.py` genera modelos, texturas y animaciones y **sobrescribe** lo editado a mano.
+La skin humana usa el formato estándar 64x64 (`textures/entity/petelgeuse.png`); la boca, cejas y pupilas son huesos aparte.
+`sounds.py` sintetiza los 9 sonidos de `sounds/petelgeuse/`. Las voces son sintéticas, no actuadas: reemplazables cambiando los `.ogg`.
 
-## Pendiente
-Sonidos y voces originales (hoy: sonidos vanilla), expresiones faciales, partes separadas para la escalada, final narrativo.
+## Por probar en el juego
+- Que compile (APIs sin verificar: GeckoLib, `InterpolationHandler`, `entitySolid`, métodos del renderer).
+- Manos: borde violeta, orientación de la palma y del pulgar, arco del brazo, golpes contra lo que se ve.
+- Choques con paredes y techo de la cueva, trepada, cuatro fases, tres cinemáticas.
+- Multijugador, Return by Death a mitad del combate y después del final.

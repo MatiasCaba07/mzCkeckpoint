@@ -19,6 +19,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -81,6 +83,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
     private Attacks current;
     private String lastAttack = "";
     private Vec3 dash = Vec3.ZERO, climbTo;
+    private boolean ending;
     private final Set<UUID> dashHit = new HashSet<>();
 
     private record Pending(int at, Move move) { }
@@ -164,7 +167,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
             case INTRO -> intro(level);
             case FIGHT -> fight(level, fighters);
             case TRANSFORM -> transform(level);
-            default -> getNavigation().stop();
+            default -> ending(level);
         }
         if ((state() == INTRO || state() == FIGHT || state() == TRANSFORM)) {
             emptyTicks = fighters.isEmpty() ? emptyTicks + 1 : 0;
@@ -187,14 +190,16 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
 
     private void intro(ServerLevel level) {
         getNavigation().stop();
+        if (stateTicks == 1) darken(70);
+        if (stateTicks >= 70 && stateTicks < 200 && stateTicks % 10 == 0) ring(level, 3.5);
         if (stateTicks < 40 && stateTicks % 13 == 0) sound(SoundEvents.WARDEN_HEARTBEAT, 2f, 0.7f);
         if (stateTicks < 70 && stateTicks % 4 == 0) level.sendParticles(ParticleTypes.PORTAL, getX(), getY() + 1, getZ(), 20, 2, 1, 2, 0.1);
-        if (stateTicks == 42) sound(SoundEvents.TURTLE_EGG_CRACK, 2f, 0.5f);
-        if (stateTicks == 75) ensureHands(level);
+        if (stateTicks == 42) sound(PetelSounds.CRACK, 2f, 0.8f);
+        if (stateTicks == 75) { ensureHands(level); sound(PetelSounds.APPEAR, 2f, 1f); }
         if (stateTicks == 76) say("Ah... una visita.", 40);
         if (stateTicks == 122) say("Soy el Arzobispo del Pecado de la Pereza...", 55);
         if (stateTicks == 180) say("...Petelgeuse... Romanée-Conti... ¡desu!", 45);
-        if (stateTicks == 196) sound(SoundEvents.WITCH_CELEBRATE, 2.5f, 0.6f);
+        if (stateTicks == 196) sound(PetelSounds.LAUGH, 2.5f, 1f);
         if (stateTicks >= INTRO_TICKS) { setState(FIGHT); cooldown = 30; ensureHands(level); }
     }
 
@@ -285,7 +290,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
             }
             case LEAP -> {
                 getNavigation().stop();
-                if (left == 40) { setDeltaMovement(flat.x * Math.min(1.3, to.horizontalDistance() / 14), 0.95, flat.z * Math.min(1.3, to.horizontalDistance() / 14)); sound(SoundEvents.RAVAGER_ROAR, 2f, 1.4f); }
+                if (left == 40) { setDeltaMovement(flat.x * Math.min(1.3, to.horizontalDistance() / 14), 0.95, flat.z * Math.min(1.3, to.horizontalDistance() / 14)); sound(PetelSounds.ROAR, 2f, 1.3f); }
                 if (left < 34 && left > 0 && onGround()) { land(level, fighters); specialTicks = 0; }
             }
             case CLIMB -> {
@@ -293,6 +298,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
                 if (climbTo == null) { specialTicks = 0; break; }
                 if (left > 40) {
                     setNoGravity(true);
+                    faceVector(climbTo.subtract(position()));                // de cara a la roca mientras sube
                     Vec3 step = climbTo.subtract(position());
                     setDeltaMovement(step.lengthSqr() > 0.2 ? step.normalize().scale(0.45) : Vec3.ZERO);
                 } else if (left == 40) {
@@ -308,7 +314,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
 
     private void land(ServerLevel level, List<ServerPlayer> fighters) {
         level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 0.3, getZ(), 60, 2.5, 0.1, 2.5, 0.1);
-        sound(SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, 2.5f, 0.4f);
+        sound(PetelSounds.SLAM, 2.5f, 0.6f);
         areaDamage(level, fighters, 3.2, 11f, 1.2, new HashSet<>());
         triggerAnim("action", "hurt");
     }
@@ -341,17 +347,18 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
     private void transform(ServerLevel level) {
         getNavigation().stop();
         setDeltaMovement(0, Math.min(0, getDeltaMovement().y), 0);
-        if (stateTicks == 1) { say("¿Qué... es esto? Mi diligencia... ¡no cabe en este cuerpo!", 60); sound(SoundEvents.WARDEN_HEARTBEAT, 3f, 0.6f); }
-        if (stateTicks % 16 == 0 && stateTicks < SWAP_TICK) sound(SoundEvents.TURTLE_EGG_CRACK, 2f, 0.4f + stateTicks / 400f);
+        if (stateTicks == 1) { say("¿Qué... es esto? Mi diligencia... ¡no cabe en este cuerpo!", 60); sound(SoundEvents.WARDEN_HEARTBEAT, 3f, 0.6f); darken(60); }
+        if (stateTicks % 16 == 0 && stateTicks < SWAP_TICK) sound(PetelSounds.CRACK, 2f, 0.6f + stateTicks / 400f);
+        if (stateTicks % 10 == 0) ring(level, 4.5 - stateTicks / 70.0);
         if (stateTicks % 4 == 0) level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 1, getZ(), 3 + stateTicks / 12, 0.6 + stateTicks / 160.0, 0.8, 0.6 + stateTicks / 160.0, 0.03);
-        if (stateTicks == 80) say("¡Mis manos! ¡Mis dedos! ¡Más! ¡MÁS!", 50);
+        if (stateTicks == 80) { say("¡Mis manos! ¡Mis dedos! ¡Más! ¡MÁS!", 50); sound(PetelSounds.SCREAM, 3f, 1f); }
         if (stateTicks == SWAP_TICK) {
             entityData.set(PHASE, 4);
             refreshDimensions();
             level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 1.5, getZ(), 160, 1.8, 1.4, 1.8, 0.15);
-            sound(SoundEvents.RAVAGER_ROAR, 3f, 0.55f);
+            sound(PetelSounds.ROAR, 3f, 0.85f);
         }
-        if (stateTicks == 232) { say("¡Contempla! ¡La forma de la diligencia!", 50); sound(SoundEvents.WARDEN_ROAR, 3f, 1.3f); }
+        if (stateTicks == 232) { say("¡Contempla! ¡La forma de la diligencia!", 50); sound(PetelSounds.ROAR, 3f, 1.15f); }
         if (stateTicks >= TRANSFORM_TICKS) { setState(FIGHT); cooldown = 20; for (HandEntity h : hands) if (h != null) h.play(HandAnim.THREAT); }
     }
 
@@ -381,23 +388,45 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
             entityData.set(PHASE, 2);
             triggerAnim("action", "laugh_mad");
             say("¡Ah! ¡Ahhh! ¡Mi cerebro... TIEMBLA!", 60);
-            sound(SoundEvents.WITCH_CELEBRATE, 3f, 0.5f);
+            sound(PetelSounds.SCREAM, 3f, 0.85f);
             cooldown = 45;
         } else if (phase() == 2) {
             entityData.set(PHASE, 3);
             triggerAnim("action", "rupture");
             say("Este recipiente... se está quebrando... ¡qué maravilla!", 60);
-            sound(SoundEvents.TURTLE_EGG_CRACK, 3f, 0.4f);
+            sound(PetelSounds.CRACK, 3f, 0.55f);
             cooldown = 45;
         } else if (phase() == 3) {
             setState(TRANSFORM);
             cine(fighters(), 1);
         } else {
-            setState(DOWNED);                                                // punto de resolucion narrativa: pendiente de definir
-            for (HandEntity h : hands) if (h != null) h.discard();
+            setState(DOWNED);                                                // final abierto: no muere ni entrega recompensas
+            ending = true;
+            for (HandEntity h : hands) if (h != null) h.play(HandAnim.RETREAT);
             CheckpointLock.unlock(LOCK);
-            say("Todavía... no... esto no... ha terminado...", 80);
+            cine(fighters(), 2);
+            say("Todavía... no... esto no... ha terminado...", 45);
         }
+    }
+
+    /** Final narrativo de 7,5 s: las manos se desvanecen y queda la amenaza en el aire. El desenlace definitivo no esta decidido. */
+    private void ending(ServerLevel level) {
+        getNavigation().stop();
+        if (!ending) return;
+        if (stateTicks < 50 && stateTicks % 5 == 0) for (HandEntity h : hands) if (h != null && !h.isRemoved()) level.sendParticles(ParticleTypes.SQUID_INK, h.getX(), h.getY() + 0.5, h.getZ(), 3, 0.2, 0.2, 0.2, 0.01);
+        if (stateTicks == 50) { for (HandEntity h : hands) if (h != null) h.discard(); sound(PetelSounds.BREAK, 2f, 0.5f); }
+        if (stateTicks == 55) say("Mis dedos... ¿por qué no me responden?", 45);
+        if (stateTicks == 105) { say("La diligencia... no conoce final. Volveremos a vernos... ¡desu!", 45); sound(PetelSounds.LAUGH, 1.5f, 0.7f); }
+        if (stateTicks >= 150) ending = false;
+    }
+
+    private void darken(int ticks) {
+        for (ServerPlayer p : fighters()) p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, ticks, 0, false, false));
+    }
+
+    /** Anillo de llamas de alma: luz fria alrededor del jefe en las cinematicas. */
+    private void ring(ServerLevel level, double radius) {
+        for (int i = 0; i < 12; i++) level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, getX() + Math.cos(i * Math.PI / 6) * radius, getY() + 0.1, getZ() + Math.sin(i * Math.PI / 6) * radius, 2, 0.05, 0.2, 0.05, 0.005);
     }
 
     /** Vuelve al estado inicial: sin manos, vida completa, checkpoints libres. */
@@ -407,6 +436,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
         emptyTicks = 0;
         rearm = 200;
         current = null;
+        ending = false;
         setNoGravity(false);
         for (int i = 0; i < HANDS; i++) { if (hands[i] != null) hands[i].discard(); hands[i] = null; }
         entityData.set(PHASE, 1);
@@ -484,9 +514,10 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
     }
 
     /** Durante una cinematica los participantes no reciben dano (tienen los controles bloqueados). */
-    public boolean inCinematic() { return state() == INTRO || state() == TRANSFORM; }
+    public boolean inCinematic() { return state() == INTRO || state() == TRANSFORM || state() == DOWNED && ending; }
 
     private void say(String text, int ticks) {
+        sound(PetelSounds.MURMUR, 2f, isSpider() ? 0.7f : 0.95f + random.nextFloat() * 0.15f);
         for (ServerPlayer p : fighters()) DialogueNet.subtitle(p, 2, "Petelgeuse", text, ticks);
     }
 
@@ -526,6 +557,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
 
     /** Un combate a medias nunca se reanuda a medias: vuelve a empezar. Solo DOWNED se conserva. */
     private void apply(int state, int phase) {
+        ending = false;
         if (state == DOWNED) { entityData.set(PHASE, phase); entityData.set(STATE, DOWNED); return; }
         entityData.set(PHASE, 1);
         entityData.set(STATE, DORMANT);

@@ -15,20 +15,34 @@ def noise(d, box, base, j=8):
             n = random.randint(-j, j)
             d.point((x, y), tuple(max(0, min(255, c + n)) for c in base) + (255,))
 
-def skin():   # skin generica 64x64 (formato estandar de jugador): reemplazable por cualquier skin
+def skin():
+    """Skin 64x64 (formato estandar de jugador) con el aspecto de la referencia: reemplazable por cualquier skin.
+    Zona libre (56..64, 16..32): colores de boca, cejas, ojos y parpados de las expresiones."""
     im = Image.new("RGBA", (64, 64)); d = ImageDraw.Draw(im)
-    noise(d, (0, 0, 32, 16), (188, 145, 112)); noise(d, (0, 0, 32, 11), (78, 58, 42)); noise(d, (8, 11, 16, 16), (188, 145, 112))
-    for x in (9, 13): d.rectangle([x, 12, x + 1, 12], fill=(240, 240, 240, 255)); d.point((x + (1 if x == 9 else 0), 12), (50, 70, 110, 255))
-    d.rectangle([11, 14, 12, 14], fill=(120, 80, 70, 255))
-    noise(d, (16, 16, 40, 32), (92, 96, 108)); noise(d, (40, 16, 56, 32), (92, 96, 108)); noise(d, (32, 48, 48, 64), (92, 96, 108))
-    noise(d, (40, 28, 56, 32), (188, 145, 112)); noise(d, (32, 60, 48, 64), (188, 145, 112))
-    noise(d, (0, 16, 16, 32), (60, 62, 74)); noise(d, (16, 48, 32, 64), (60, 62, 74))
-    noise(d, (0, 28, 16, 32), (38, 34, 32)); noise(d, (16, 60, 32, 64), (38, 34, 32))
+    PIEL, PELO, TUNICA, FRANJA, VIVO, BOTA = (192, 208, 178), (34, 82, 64), (50, 36, 52), (34, 74, 62), (188, 106, 100), (30, 24, 30)
+    def box(a, b, c, e, col, j=5): noise(d, (a, b, c, e), col, j)
+    box(0, 0, 32, 16, PIEL, 3); box(8, 0, 16, 8, PELO, 9)
+    box(0, 8, 8, 16, PELO, 9); box(16, 8, 32, 16, PELO, 9); box(8, 8, 16, 11, PELO, 9)      # melena: laterales, nuca y flequillo
+    for x in (8, 11, 12, 15): d.point((x, 11), PELO + (255,))
+    for x in (9, 13):
+        d.rectangle([x, 12, x + 1, 12], fill=(238, 238, 232, 255)); d.point((x + (1 if x == 9 else 0), 12), (30, 20, 26, 255)); d.rectangle([x, 13, x + 1, 13], fill=(170, 84, 90, 255))
+    for ox in (16, 40):  box(ox, 16, ox + 16, 32, TUNICA)
+    box(32, 48, 48, 64, TUNICA)
+    d.rectangle([23, 20, 24, 31], fill=FRANJA + (255,))                                       # franja central
+    d.rectangle([20, 20, 27, 20], fill=VIVO + (255,)); d.point((21, 21), VIVO + (255,)); d.point((26, 21), VIVO + (255,))
+    for y in (29, 61):                                                                       # puno salmon y manos palidas
+        ox = 40 if y == 29 else 32
+        d.rectangle([ox, y - 1, ox + 15, y - 1], fill=VIVO + (255,)); box(ox, y, ox + 16, y + 3, PIEL, 3)
+    box(40, 16, 48, 20, TUNICA); box(32, 48, 40, 52, TUNICA)
+    for ox, oy in ((0, 16), (16, 48)):
+        box(ox, oy, ox + 16, oy + 16, TUNICA); box(ox, oy + 13, ox + 16, oy + 16, BOTA); d.rectangle([ox, oy + 15, ox + 15, oy + 15], fill=VIVO + (255,))
+        d.line([ox + 4, oy + 4, ox + 4, oy + 12], fill=FRANJA + (255,))
+    box(56, 16, 60, 20, (66, 10, 26), 2); box(60, 16, 64, 20, PELO, 4); box(56, 20, 60, 24, (238, 238, 232), 2); box(60, 20, 64, 24, (34, 14, 22), 2); box(56, 24, 60, 28, PIEL, 2)
     return im
 
-MAT = {"limb": (0, 0), "cloak": (16, 0), "collar": (32, 0), "skin": (48, 0), "hair": (0, 16), "face": (16, 16), "hand": (32, 16), "claw": (48, 16)}
+MAT = {"limb": (0, 0), "cloak": (16, 0), "collar": (32, 0), "skin": (48, 0), "hair": (0, 16), "face": (16, 16), "hand": (32, 16), "claw": (48, 16), "jaw": (32, 32)}
 def atlas():
-    im = Image.new("RGBA", (64, 32)); d = ImageDraw.Draw(im)
+    im = Image.new("RGBA", (64, 48)); d = ImageDraw.Draw(im)
     def tile(n, c, j): x, y = MAT[n]; noise(d, (x, y, x + 16, y + 16), c, j); return x, y
     x, y = tile("limb", (16, 9, 26), 5)
     for i in range(16):
@@ -46,7 +60,27 @@ def atlas():
     x, y = tile("hand", (30, 8, 46), 6)
     for i in range(16): d.point((x + i, y), (140, 52, 220, 255)); d.point((x, y + i), (140, 52, 220, 255))
     tile("claw", (112, 38, 180), 14)
+    x, y = tile("jaw", (70, 8, 24), 4)
+    for i in range(0, 16, 3): d.rectangle([x + i, y, x + i + 1, y + 2], fill=(236, 232, 214, 255)); d.rectangle([x + i + 1, y + 13, x + i + 2, y + 15], fill=(236, 232, 214, 255))
     return im
+
+# Manos Invisibles: atlas propio 64x16 (cuerpo, cuerpo claro, borde violeta, pliegue)
+HMAT = {"dark": 0, "alt": 16, "edge": 32, "crease": 48}
+HRGB = {"dark": (23, 3, 36), "alt": (32, 6, 50), "edge": (114, 42, 134), "crease": (46, 12, 66)}
+def hand_atlas():
+    im = Image.new("RGBA", (64, 16)); d = ImageDraw.Draw(im)
+    for n, x in HMAT.items(): noise(d, (x, 0, x + 16, 16), HRGB[n], 2)
+    return im
+def hmat(n): return {f: ([HMAT[n], 0], [16, 16]) for f in FACES}
+
+def expand(c):
+    """Un cubo con borde = el cubo + una cascara invertida (tamano X negativo) que solo se ve por detras: contorno violeta."""
+    yield c
+    t = c.get("hull", 0)
+    if t:   # ends = tapas del borde en (z minimo, z maximo); en las articulaciones se omiten para que no asomen lineas
+        (x, y, z), (w, h, d) = c["origin"], c["size"]; n, so = c["ends"]
+        uv = {f: v for f, v in hmat("edge").items() if not (f == "north" and not n) and not (f == "south" and not so)}
+        yield dict(origin=[x + w + t, y - t, z - (t if n else 0)], size=[-(w + 2 * t), h + 2 * t, d + (t if n else 0) + (t if so else 0)], uv=uv, inflate=0, hull=0)
 
 # ---------------------------------------------------------------- geometria (convencion Bedrock: mira a -Z)
 FACES = ("north", "south", "east", "west", "up", "down")
@@ -67,14 +101,20 @@ class Model:
     def __init__(s, name, tw, th): s.name, s.tw, s.th, s.bones = name, tw, th, []
     def bone(s, name, parent, pivot, rot=None):
         s.bones.append(dict(name=name, parent=parent, pivot=list(pivot), rot=list(rot) if rot else None, cubes=[])); return name
-    def cube(s, bone, origin, size, uv, inflate=0):
-        next(b for b in s.bones if b["name"] == bone)["cubes"].append(dict(origin=list(origin), size=list(size), uv=uv, inflate=inflate))
+    def cube(s, bone, origin, size, uv, inflate=0, hull=0, ends=(True, True)):
+        next(b for b in s.bones if b["name"] == bone)["cubes"].append(dict(origin=list(origin), size=list(size), uv=uv, inflate=inflate, hull=hull, ends=ends))
 
 def human():
     m = Model("petelgeuse", 64, 64); B, C = m.bone, m.cube
     B("root", None, (0, 0, 0)); B("hips", "root", (0, 12, 0)); B("torso", "hips", (0, 12, 0)); B("chest", "torso", (0, 18, 0)); B("head", "chest", (0, 24, 0))
     C("torso", (-4, 12, -2), (8, 6, 4), boxuv(16, 16, 8, 12, 4, 6, 6)); C("chest", (-4, 18, -2), (8, 6, 4), boxuv(16, 16, 8, 12, 4, 0, 6))
     C("head", (-4, 24, -4), (8, 8, 8), boxuv(0, 0, 8, 8, 8)); C("head", (-4, 24, -4), (8, 8, 8), boxuv(32, 0, 8, 8, 8), .5)
+    def solid(x, y): return {f: ([x, y], [4, 4]) for f in FACES}
+    B("mouth", "head", (0, 25.95, -4.55)); C("mouth", (-1.25, 25.25, -4.56), (2.5, .7, .1), solid(56, 16))
+    for side, sx in (("right", -1), ("left", 1)):
+        x = -2.5 if sx < 0 else 2.5
+        B(side + "_brow", "head", (x, 28.6, -4.6)); C(side + "_brow", (x - 1.3, 28.35, -4.58), (2.6, .55, .1), solid(60, 16))
+        B(side + "_pupil", "head", (x, 27.5, -4.6)); C(side + "_pupil", (x - .4, 27.1, -4.6), (.8, .8, .1), solid(60, 20))
     for side, sx, au, lu in (("right", -1, (40, 16), (0, 16)), ("left", 1, (32, 48), (16, 48))):
         ax = -8 if sx < 0 else 4; px = 5 * sx
         B(side + "_arm", "chest", (px, 22, 0)); B(side + "_forearm", side + "_arm", (6 * sx, 18, 0)); B(side + "_hand", side + "_forearm", (6 * sx, 14, 0))
@@ -87,7 +127,7 @@ def human():
     return m
 
 def spider():
-    m = Model("petelgeuse_spider", 64, 32); B, C = m.bone, m.cube
+    m = Model("petelgeuse_spider", 64, 48); B, C = m.bone, m.cube
     B("root", None, (0, 0, 0)); B("body", "root", (0, 20, 0)); B("abdomen", "body", (0, 20, 5)); B("chest", "body", (0, 24, -2)); B("head", "chest", (0, 34, -5))
     C("body", (-6, 15, -5), (12, 10, 12), mat("limb")); C("abdomen", (-9, 14, 6), (18, 14, 17), mat("limb")); C("abdomen", (-8, 27, 7), (16, 3, 13), mat("cloak"))
     C("chest", (-7, 23, -6), (14, 12, 9), mat("cloak")); C("chest", (-9, 31, -6), (18, 5, 10), mat("cloak"))
@@ -97,6 +137,7 @@ def spider():
     C("head", (-4, 34, -10), (8, 9, 8), mat("face")); C("head", (-4.5, 41, -10.5), (9, 3, 9), mat("hair")); C("head", (-4.5, 36, -3), (9, 7, 2), mat("hair"))
     for x, h in ((-4.5, 6), (3.5, 7), (-3, 2), (-.5, 3), (2, 2)): C("head", (x, 41 - h, -10.6), (1.2, h, 1), mat("hair"))
     C("head", (0, 44, -6), (1, 3, 1), mat("hair"))
+    B("jaw", "head", (0, 37, -10.1)); C("jaw", (-2.4, 35.6, -10.15), (4.8, 1.4, .1), mat("jaw"))
     # cuatro patas largas: femur sube (codo por encima de la cabeza), tibia cae al suelo
     for n, sx, z, yaw in (("leg_fr", -1, -4, 1), ("leg_fl", 1, -4, -1), ("leg_br", -1, 6, -1), ("leg_bl", 1, 6, 1)):
         hip = (6 * sx, 20, z); knee = (hip[0] + 24 * sx, 20, z); foot = (knee[0] + 33 * sx, 20, z)
@@ -112,27 +153,47 @@ def spider():
         for k in range(4): C(side + "_hand", (sh[0] - 2.5 + k * 1.35, -3, -5.5), (1, 5, 1.2), mat("claw"))
     return m
 
+# Proporciones tomadas de la referencia (px de modelo): palma plana casi cuadrada, cuatro dedos rectos y parejos,
+# pulgar corto y grueso a 45 grados, brazo cuadrado de grosor constante hecho de 8 tramos.
+ARM_SEGMENTS, ARM_W, ARM_Z0, EDGE = 8, 3.2, 3.0, 0.45
+FINGERS = ((-2.325, 4.7), (-0.775, 5.2), (0.775, 5.3), (2.325, 5.0))   # (centro X, largo): menique, anular, medio, indice
 def hand():
-    m = Model("invisible_hand", 64, 32); B, C = m.bone, m.cube
-    B("root", None, (0, 8, 0)); B("aim", "root", (0, 8, 0)); B("wrist", "aim", (0, 8, 8)); B("palm", "wrist", (0, 8, 4))
-    C("wrist", (-4, 6, 4), (8, 4, 5), mat("hand")); C("palm", (-7, 6, -6), (14, 4, 10), mat("hand")); C("palm", (-5, 9.5, -3), (10, 1, 6), mat("limb"))
-    for i, (x, L) in enumerate(((-7, 5), (-3.4, 6.5), (.2, 7), (3.8, 5.5))):
-        p = "palm"; z = -6
-        for j, (ln, t) in enumerate(((L, 3.2), (L * .8, 2.8), (L * .65, 2.2))):
-            n = f"finger{i+1}_{j+1}"; B(n, p, (x + 1.6, 8, z)); C(n, (x + 1.6 - t / 2, 8 - t / 2, z - ln), (t, t, ln), mat("claw" if j == 2 else "hand")); p = n; z -= ln
-    B("thumb_1", "palm", (7, 8, 1), (0, -42, 0)); C("thumb_1", (5.3, 6.3, -5), (3.4, 3.4, 6), mat("hand"))
-    B("thumb_2", "thumb_1", (7, 8, -5)); C("thumb_2", (5.6, 6.6, -11), (2.8, 2.8, 6), mat("claw"))
-    # brazo: se estira (escala Z) hasta Petelgeuse. Largo base = 32 px = 2 bloques
-    B("arm", "aim", (0, 8, 8)); p = "arm"
-    for i in range(5):
-        n = f"arm_{i+1}"; z = 8 + i * 6.4; t = 5.4 - i * .55; B(n, p, (0, 8, z)); C(n, (-t / 2, 8 - t / 2, z), (t, t, 6.6), mat("limb")); p = n
+    """Pulgar en +X. La mano del otro lado se obtiene con mirror()."""
+    m = Model("invisible_hand", 64, 16); B = m.bone
+    def C(bone, o, sz, mat_="dark", hull=EDGE, ends=(False, False)): m.cube(bone, o, sz, hmat(mat_), 0, hull, ends)
+    B("root", None, (0, 8, 0)); B("aim", "root", (0, 8, 0)); B("roll", "aim", (0, 8, 0)); B("wrist", "roll", (0, 8, 3)); B("palm", "wrist", (0, 8, 3))
+    C("palm", (-3, 7, -2.5), (6, 2, 5.5), ends=(False, True))
+    C("palm", (-3.02, 6.97, -2.5), (6.04, 2.06, .4), "crease", 0)
+    for i, (x, L) in enumerate(FINGERS):
+        p, z, ln = "palm", -2.5, L / 3
+        for j in range(3):
+            n = f"finger{i+1}_{j+1}"; B(n, p, (x, 8, z)); C(n, (x - .675, 7.2, z - ln), (1.35, 1.6, ln), hull=.35, ends=(j == 2, False)); p = n; z -= ln
+    B("thumb_1", "palm", (2.5, 8, 1.8), (0, -45, 0)); C("thumb_1", (1.6, 7.15, -.6), (1.8, 1.7, 2.4))
+    B("thumb_2", "thumb_1", (2.5, 8, -.6)); C("thumb_2", (1.6, 7.15, -2.6), (1.8, 1.7, 2.0), ends=(True, False))
+    # brazo: el renderer coloca cada tramo sobre un arco hasta la espalda de Petelgeuse
+    for i in range(ARM_SEGMENTS):
+        n = f"arm_{i+1}"; z = ARM_Z0 + i * 4; B(n, "aim", (0, 8, z))
+        C(n, (-ARM_W / 2, 8 - ARM_W / 2, z), (ARM_W, ARM_W, 4.08), "alt" if i % 2 else "dark")
     return m
+
+def mirror(m, anims):
+    r = Model(m.name + "_izq", m.tw, m.th)
+    for b in m.bones:
+        rot = [b["rot"][0], -b["rot"][1], -b["rot"][2]] if b["rot"] else None
+        r.bone(b["name"], b["parent"], (-b["pivot"][0], b["pivot"][1], b["pivot"][2]), rot)
+        for c in b["cubes"]:
+            (x, y, z), (w, h, d) = c["origin"], c["size"]
+            r.cube(b["name"], (-(x + w), y, z), (w, h, d), c["uv"], c["inflate"], c["hull"], c["ends"])
+    flip = {"rotation": (1, -1, -1), "position": (-1, 1, 1)}
+    an = {n: (L, loop, {bn: {c: [(t, tuple(v[k] * flip[c][k] for k in range(3))) for t, v in ks] for c, ks in ch.items()} for bn, ch in bones.items()}) for n, (L, loop, bones) in anims.items()}
+    return r, an
 
 # ---------------------------------------------------------------- animaciones
 # {nombre: (duracion, bucle, {hueso: {canal: [(t,(x,y,z))]}})}. Rotacion: brazo x<0 = hacia adelante; dedo x>0 = cerrar.
 def R(*k): return {"rotation": list(k)}
 def P(*k): return {"position": list(k)}
 def RP(r, p): return {"rotation": r, "position": p}
+def S(*k): return {"scale": list(k)}
 Z = (0, 0, 0)
 def wave(L, amp, ph=0, n=8, base=Z):
     return [(round(L * i / n, 3), tuple(round(base[c] + amp[c] * math.sin(2 * math.pi * i / n + ph + c * 1.3), 2) for c in range(3))) for i in range(n + 1)]
@@ -215,7 +276,30 @@ def human_anims():
         right_shin=R((0, Z), (3.2, (40, 0, 0)), (7, (110, 0, 0)), (9, (125, 0, 0))), left_shin=R((0, Z), (4.8, (55, 0, 0)), (7, (110, 0, 0)), (9, (125, 0, 0))))
     first = {bn: {c: [ks[0], (1, ks[0][1])] for c, ks in ch.items()} for bn, ch in a["intro"][2].items()}
     a["intro_pose"] = (1, True, first)
-    a["down"] = (1, "hold", {"torso": R((0, Z), (1, (40, 0, 8))), "head": R((0, Z), (1, (34, 0, 16)))})
+    O = (1, 1, 1)
+    def face(n, mouth=None, brow=None, eyes=None):
+        L, loop, b = a[n]
+        if mouth: b["mouth"] = S(*[(t, (min(w, 1.5), 1 + (h - 1) * .33 if h > 1 else h, 1)) for t, w, h in mouth])   # se abre hacia abajo sin tapar los ojos
+        if brow:    # grados: + = ceno (enojo), - = cejas en alto (delirio)
+            b["right_brow"] = R(*[(t, (0, 0, -v)) for t, v in brow]); b["left_brow"] = R(*[(t, (0, 0, v)) for t, v in brow])
+        if eyes:
+            b["right_pupil"] = P(*[(t, (x, y, 0)) for t, x, y in eyes]); b["left_pupil"] = P(*[(t, (x, y, 0)) for t, x, y in eyes])
+    face("idle", mouth=[(0, 1, 1), (1.5, 1.15, 1.6), (3, 1, 1)], eyes=[(0, 0, 0), (1.2, .4, 0), (1.3, -.4, 0), (3, 0, 0)])
+    face("talk", mouth=[(t / 5, 1 + .25 * (t % 3), (1, 3.2, 1.6, 4, 1.2)[t % 5]) for t in range(21)], brow=[(0, 0), (.6, -16), (2.4, 18), (4, 0)])
+    face("laugh_mad", mouth=[(t / 5, 1.5, 6 if t % 2 else 3.5) for t in range(9)], brow=[(0, -22), (1.6, -22)], eyes=[(0, .5, .2), (.4, -.5, -.2), (.8, .5, -.2), (1.2, -.5, .2), (1.6, .5, .2)])
+    face("laugh_soft", mouth=[(0, 1, 1), (.4, 1.5, 2.8), (1, 1.4, 1.6), (1.4, 1.5, 2.8), (2, 1, 1)], brow=[(0, 0), (.5, -12), (2, 0)])
+    face("command", mouth=[(0, 1, 1), (.4, 1, 2), (.65, 1.6, 6), (1.2, 1, 1)], brow=[(0, 0), (.65, 24), (1.2, 0)])
+    face("point", mouth=[(0, 1, 1), (.6, 1.3, 4), (1.4, 1, 1)], brow=[(0, 0), (.6, 22), (1.4, 0)])
+    face("prepare", brow=[(0, 0), (.6, 26), (1, 26)], mouth=[(0, 1, 1), (1, 1.4, 1.8)])
+    face("hurt", mouth=[(0, 1, 1), (.1, .8, 4.5), (.5, 1, 1)], brow=[(0, 0), (.1, -24), (.5, 0)])
+    face("p2_idle", mouth=[(0, 1.2, 1.5), (.3, 1.6, 4), (.9, .8, 1), (1.4, 1.5, 3), (1.8, 1.2, 1.5)], brow=[(0, 20), (.9, -18), (1.8, 20)], eyes=[(0, 0, 0), (.3, .6, .2), (.95, -.6, -.2), (1.8, 0, 0)])
+    face("p3_idle", mouth=[(0, 1.4, 4), (.6, 1.7, 6), (1.3, .9, 2), (1.8, 1.6, 5), (2.4, 1.4, 4)], brow=[(0, -24), (1.2, 22), (2.4, -24)], eyes=[(0, .6, .3), (.56, -.6, -.3), (1.38, .5, -.4), (2.4, .6, .3)])
+    face("madness_dance", mouth=[(0, 1, 1), (.5, 1.7, 6), (1.6, 1.3, 3), (2.5, 1.8, 6.5), (3, 1, 1)], brow=[(0, 0), (.5, -24), (3, 0)])
+    face("intro", mouth=[(0, 1, .5), (3.6, 1, 1), (5.2, 1, 1), (6.2, 1.2, 2.5), (7, 1, 1), (8, 1.4, 4), (8.5, 1, 1.5), (9, 1.5, 5), (10, 1.8, 6.5), (11, 1, 1)],
+         brow=[(0, 0), (3.6, -20), (6, 6), (8, -18), (10, -24), (11, 0)], eyes=[(0, 0, -.4), (2, 0, -.4), (2.1, .6, .2), (2.7, -.6, 0), (3.6, 0, 0), (11, 0, 0)])
+    face("transform", mouth=[(0, 1, 1), (1.6, .8, 3), (3.2, 1.7, 6), (4.8, 1.2, 4), (6.5, 2, 7), (9, 1.6, 6)], brow=[(0, 0), (1.6, 24), (4, -24), (9, -24)], eyes=[(0, 0, 0), (2.4, .7, .3), (3.2, -.7, -.3), (4, .7, -.3), (6.5, 0, .4), (9, 0, .4)])
+    face("rupture", mouth=[(0, 1, 1), (.2, 1.6, 6), (1.45, 1.8, 6.5), (2, 1, 1)], brow=[(0, 0), (.2, -24), (2, 0)])
+    a["down"] = (1, "hold", {"torso": R((0, Z), (1, (40, 0, 8))), "head": R((0, Z), (1, (34, 0, 16))), "mouth": S((0, (1, 1, 1)), (1, (.8, .5, 1))), "right_brow": R((0, Z), (1, (0, 0, 14))), "left_brow": R((0, Z), (1, (0, 0, -14))), "right_pupil": P((0, Z), (1, (0, -.4, 0))), "left_pupil": P((0, Z), (1, (0, -.4, 0)))})
     return a
 
 LEGS = ("leg_fr", "leg_fl", "leg_br", "leg_bl")
@@ -232,7 +316,7 @@ def spider_anims():
             return {nm: R(*wave(L, (0, sw * s, 0), ph, 12)), nm + "_up": R(*[(t, (0, 0, s * max(0, v[0]))) for t, v in wave(L, (lift, 0, 0), ph + math.pi / 2, 12)])}
         add(n, L, True, {"body": RP(wave(L, (3, 0, 4), 0, 12, (lean, 0, 0)), wave(L, (0, 1.5, 0), 0, 12)), "head": R(*wave(L, (8, 10, 14), 1, 12, (-lean, 0, 0))),
                          "right_arm": R(*wave(L, (30, 0, 0), 0, 12)), "left_arm": R(*wave(L, (30, 0, 0), math.pi, 12)), **legs(f)})
-    gait("walk", 1, 22, 26, 4); gait("charge", .45, 32, 34, 16); gait("climb", .8, 24, 40, -8)
+    gait("walk", 1, 22, 26, 4); gait("charge", .45, 32, 34, 16); gait("climb", .8, 24, 40, -70)
     add("reveal", 5, False, {"body": RP([(0, (38, 0, 0)), (1.4, (38, 0, 0)), (2.4, (-24, 0, 0)), (3.2, (-30, 0, 0)), (4.2, (8, 0, 0)), (5, Z)], [(0, (0, -15, 0)), (1.2, (0, -15, 0)), (2.4, (0, 8, 0)), (3.4, (0, 6, 0)), (4.2, (0, -3, 0)), (5, Z)]),
         "head": R((0, (60, 0, 0)), (1.6, (55, 0, 0)), (1.7, (20, 0, 60)), (2.4, (-30, 0, 0)), (2.8, (-34, 30, 40)), (3.2, (-34, -30, -40)), (3.6, (-30, 15, 20)), (5, Z)),
         "right_arm": R((0, (30, 0, -20)), (1.4, (30, 0, -20)), (2.4, (-120, 0, 60)), (3.4, (-130, 0, 70)), (4.2, (10, 0, 0)), (5, Z)), "left_arm": R((0, (30, 0, 20)), (1.4, (30, 0, 20)), (2.4, (-120, 0, -60)), (3.4, (-130, 0, -70)), (4.2, (10, 0, 0)), (5, Z)),
@@ -249,6 +333,14 @@ def spider_anims():
     add("hurt", .5, False, {"body": R((0, Z), (.1, (-12, 8, 9)), (.5, Z)), "head": R((0, Z), (.1, (-30, -22, 24)), (.5, Z))})
     add("down", 3, "hold", {"body": RP([(0, Z), (.8, (-14, 0, 10)), (2.2, (18, 0, -6)), (3, (16, 0, -4))], [(0, Z), (2.2, (0, -12, 0)), (3, (0, -12, 0))]), "head": R((0, Z), (1, (-40, 0, 30)), (2.4, (44, 0, 14)), (3, (40, 0, 12))),
         "right_arm": R((0, Z), (2.4, (15, 0, 14)), (3, (15, 0, 14))), "left_arm": R((0, Z), (2.4, (15, 0, -14)), (3, (15, 0, -14))), **legs(lambda n, s: {n + "_up": R((0, Z), (2.2, (0, 0, -38 * s)), (3, (0, 0, -36 * s))), n + "_low": R((0, Z), (2.2, (0, 0, 40 * s)), (3, (0, 0, 38 * s)))})})
+    def jaw(n, *k): a[n][2]["jaw"] = S(*[(t, (w, h, 1)) for t, w, h in k])
+    jaw("idle", (0, 1, .6), (.8, 1.1, 2.4), (.9, .9, .6), (2, 1.2, 2), (3, 1, .6))
+    jaw("reveal", (0, 1, .4), (2.4, 1.4, 4.5), (3.4, 1.5, 5), (4.2, 1, 1.5), (5, 1, .6))
+    jaw("leap", (0, 1, .6), (.7, 1.4, 4.5), (1.2, 1.2, 3), (1.6, 1, .6))
+    jaw("charge_windup", (0, 1, .6), (.8, 1.3, 3.5), (1, 1.5, 4.5))
+    jaw("net", (0, 1, .6), (.6, 1.3, 3), (1, 1.1, 1.5), (1.4, 1.4, 3.5), (2, 1, .6))
+    jaw("hurt", (0, 1, .6), (.1, 1.2, 4), (.5, 1, .6))
+    jaw("down", (0, 1, 2), (1, 1.3, 4), (3, 1, .5))
     a["command"] = a["net"]
     a["point"] = (1.2, False, {"right_arm": R((0, Z), (.4, (-105, -10, 10)), (.9, (-100, -10, 10)), (1.2, Z)), "head": R((0, Z), (.4, (6, 14, 18)), (1.2, Z))})
     return a
@@ -262,16 +354,15 @@ def hand_anims(model):
         for i in range(1, 5):
             for j in range(1, 4):
                 d = stagger * (i - 1)
-                out[f"finger{i}_{j}"] = R(*[(round(min(L, t + (d if 0 < t < L else 0)), 3), (v * (1, 1.1, .9)[j - 1], (i - 2.5) * spread if j == 1 else 0, 0)) for t, v in seq])
+                out[f"finger{i}_{j}"] = R(*[(round(min(L, t + (d if 0 < t < L else 0)), 3), (v * (1, 1.1, .9)[j - 1], (i - 2.5) * spread * .6 if j == 1 else 0, 0)) for t, v in seq])
         out["thumb_1"] = R(*[(t, (v * .5, -v * .35, 0)) for t, v in seq]); out["thumb_2"] = R(*[(t, (v * .7, 0, 0)) for t, v in seq])
         return out
-    def arm(L, amp, ph=0, n=8): return {f"arm_{i}": R(*wave(L, (amp, amp, 0), ph + i * 1.1, n)) for i in range(1, 6)}
-    def add(n, L, loop, fing, amp, ph=0, **b): a[n] = (L, loop, {**fing, **arm(L, amp, ph), **b})
+    def add(n, L, loop, fing, amp, ph=0, **b): a[n] = (L, loop, {**fing, **b})
     def idle(n, L, ph, base, amp):
         f = {nm: R(*wave(L, (amp, 0, 0), ph + int(nm[6]) * .8 + int(nm[8]) * .4, 8, (base, 0, 0))) for nm in fingers}
-        f["thumb_1"] = R(*wave(L, (8, 6, 0), ph)); f["thumb_2"] = R(*wave(L, (12, 0, 0), ph + 1))
-        add(n, L, True, f, 7, ph, palm=R(*wave(L, (5, 4, 7), ph)), root=P(*wave(L, (.6, 1.8, 0), ph)))
-    idle("idle", 3.2, 0, 14, 9); idle("idle_alt", 2.3, 2.1, 30, 20); idle("orbit", 1.6, 1, 8, 14)
+        f["thumb_1"] = R(*wave(L, (3, 4, 0), ph)); f["thumb_2"] = R(*wave(L, (5, 0, 0), ph + 1))
+        add(n, L, True, f, 7, ph, palm=R(*wave(L, (3, 3, 4), ph)), root=P(*wave(L, (.6, 1.8, 0), ph)))
+    idle("idle", 3.2, 0, 3, 4); idle("idle_alt", 2.3, 2.1, 10, 10); idle("orbit", 1.6, 1, 4, 6)
     add("appear", 1.2, False, curl(1.2, [(0, 85), (.5, 70), (.9, -18), (1.2, 12)], 5, .06), 30, 0, root=RP([(0, (0, 0, 140)), (1.2, Z)], [(0, (0, 0, 14)), (.8, (0, 0, -3)), (1.2, Z)]))
     add("approach", 1, True, curl(1, [(0, -6), (.5, 10), (1, -6)], 7), 16)
     add("retreat", .9, False, curl(.9, [(0, 0), (.3, 55), (.9, 20)]), 18, root=P((0, Z), (.35, (0, 3, 6)), (.9, Z)))
@@ -279,7 +370,7 @@ def hand_anims(model):
     add("hold", 1, True, curl(1, [(0, 70), (.5, 78), (1, 70)]), 5)
     add("release", .7, False, curl(.7, [(0, 70), (.25, -20), (.7, 12)], 9, .05), 10)
     f = curl(1.2, [(0, 10), (.35, 80), (1, 80), (1.2, 10)]);
-    for j in (1, 2, 3): f[f"finger2_{j}"] = R((0, (10, 0, 0)), (.35, (-8, 0, 0)), (1, (-4, 0, 0)), (1.2, (10, 0, 0)))
+    for j in (1, 2, 3): f[f"finger4_{j}"] = R((0, (10, 0, 0)), (.35, (-8, 0, 0)), (1, (-4, 0, 0)), (1.2, (10, 0, 0)))
     add("point", 1.2, False, f, 6)
     add("threat", 1.6, False, curl(1.6, [(0, 12), (.4, -26), (.7, 40), (.9, -14), (1.1, 45), (1.6, 12)], 12, .08), 26, palm=R((0, Z), (.4, (-30, 0, 24)), (1, (-20, 0, -24)), (1.6, Z)))
     add("turn", 1, False, curl(1, [(0, 12), (.5, 40), (1, 12)]), 10, palm=R((0, Z), (.5, (0, 0, 180)), (1, (0, 0, 360))))
@@ -309,7 +400,7 @@ def write_geo(m):
         j = {"name": b["name"], "pivot": b["pivot"]}
         if b["parent"]: j["parent"] = b["parent"]
         if b["rot"]: j["rotation"] = b["rot"]
-        if b["cubes"]: j["cubes"] = [dict({"origin": [num(v) for v in c["origin"]], "size": [num(v) for v in c["size"]], "uv": {f: {"uv": u, "uv_size": s} for f, (u, s) in c["uv"].items()}}, **({"inflate": c["inflate"]} if c["inflate"] else {})) for c in b["cubes"]]
+        if b["cubes"]: j["cubes"] = [dict({"origin": [num(v) for v in c["origin"]], "size": [num(v) for v in c["size"]], "uv": {f: {"uv": u, "uv_size": s} for f, (u, s) in c["uv"].items()}}, **({"inflate": c["inflate"]} if c["inflate"] else {})) for k in b["cubes"] for c in expand(k)]
         bones.append(j)
     dump(f"{A}/geckolib/models/entity/{m.name}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry." + m.name, "texture_width": m.tw, "texture_height": m.th, "visible_bounds_width": 12, "visible_bounds_height": 8, "visible_bounds_offset": [0, 2, 0]}, "bones": bones}]})
 
@@ -336,7 +427,7 @@ def write_bb(m, anims, tex):
         px, py, pz = b["pivot"]; r = b["rot"] or [0, 0, 0]
         g = {"name": b["name"], "uuid": uid(m.name, b["name"]), "origin": [-px, py, pz], "rotation": [-r[0], -r[1], r[2]], "isOpen": True, "children": []}
         groups[b["name"]] = g; (groups[b["parent"]]["children"] if b["parent"] else top).append(g)
-        for i, c in enumerate(b["cubes"]):
+        for i, c in enumerate(e_ for k in b["cubes"] for e_ in expand(k)):
             (x, y, z), (w, h, d) = c["origin"], c["size"]; e = uid(m.name, b["name"], i)
             faces = {}
             for f, (u, s) in c["uv"].items():
@@ -354,10 +445,12 @@ def write_bb(m, anims, tex):
 
 def build():
     s, at = skin(), atlas()
-    h, sp, hd = human(), spider(), hand()
-    return [(h, human_anims(), s), (sp, spider_anims(), at), (hd, hand_anims(hd), at)]
+    h, sp, hd, ha = human(), spider(), hand(), hand_atlas()
+    an = hand_anims(hd); hi, ani = mirror(hd, an)
+    return [(h, human_anims(), s), (sp, spider_anims(), at), (hd, an, ha), (hi, ani, ha)]
 
 if __name__ == "__main__":
     for m, an, tex in build():
-        os.makedirs(f"{A}/textures/entity", exist_ok=True); tex.save(f"{A}/textures/entity/{m.name}.png")
+        os.makedirs(f"{A}/textures/entity", exist_ok=True)
+        if not m.name.endswith("_izq"): tex.save(f"{A}/textures/entity/{m.name}.png")
         write_geo(m); write_anims(m, an); write_bb(m, an, tex); print(m.name, len(m.bones), "huesos,", len(an), "animaciones")

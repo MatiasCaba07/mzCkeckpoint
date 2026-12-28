@@ -35,6 +35,12 @@ public final class HandEntity extends Entity implements GeoEntity {
     private static final EntityDataAccessor<Integer> ANIM = SynchedEntityData.defineId(HandEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> SEQ = SynchedEntityData.defineId(HandEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> REACH = SynchedEntityData.defineId(HandEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> ROLL = SynchedEntityData.defineId(HandEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> BEND = SynchedEntityData.defineId(HandEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> SAG = SynchedEntityData.defineId(HandEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> SLOT = SynchedEntityData.defineId(HandEntity.class, EntityDataSerializers.INT);
+    /** Abanico tomado de la imagen de referencia, visto de frente: {x, y (bloques desde la espalda), arco del brazo, quiebre de muneca en grados}. */
+    private static final double[][] FAN = {{-2.57, -.89, .5, 14}, {-2.05, 1.44, 0, 45}, {-1.39, 2.22, -.1, 2}, {.37, 2.74, 0, -3}, {.66, 2.45, 0, -5}, {1.83, 1.81, -.75, -43}, {2.54, -.56, .2, -4}};
     private static final int INTERRUPT_TICKS = 70, IMMUNE_TICKS = 260;
 
     private enum State { REST, WINDUP, ACTIVE, RECOVER, INTERRUPTED }
@@ -62,6 +68,8 @@ public final class HandEntity extends Entity implements GeoEntity {
     void bind(Petelgeuse boss, int slot) {
         owner = boss;
         index = slot;
+        entityData.set(SLOT, slot);
+        entityData.set(SAG, (float) FAN[slot][2]);
         play(HandAnim.APPEAR);
     }
 
@@ -70,6 +78,10 @@ public final class HandEntity extends Entity implements GeoEntity {
         b.define(ANIM, 0);
         b.define(SEQ, 0);
         b.define(REACH, 2f);
+        b.define(ROLL, 0f);
+        b.define(BEND, 0f);
+        b.define(SAG, 0f);
+        b.define(SLOT, 0);
     }
 
     void play(HandAnim a) {
@@ -78,6 +90,10 @@ public final class HandEntity extends Entity implements GeoEntity {
     }
 
     public float reach() { return entityData.get(REACH); }
+    public float roll() { return entityData.get(ROLL); }
+    public float bend() { return entityData.get(BEND); }
+    public float sag() { return entityData.get(SAG); }
+    public int handSlot() { return entityData.get(SLOT); }
     public boolean isBusy() { return state != State.REST; }
 
     /** Acepta una orden solo si esta libre (una mano interrumpida no responde: el jefe usa las otras). */
@@ -126,16 +142,39 @@ public final class HandEntity extends Entity implements GeoEntity {
         return r.getType() == HitResult.Type.MISS ? b : r.getLocation().add(a.subtract(b).normalize().scale(0.4));
     }
 
+    /** Punto de la espalda de Petelgeuse del que salen los brazos. */
+    private Vec3 anchor() {
+        double yaw = owner.yBodyRot * Mth.DEG_TO_RAD;
+        return owner.position().add(Math.sin(yaw) * 0.2, owner.isSpider() ? 1.4 : 1.1, -Math.cos(yaw) * 0.2);
+    }
+
     private Vec3 slot() {
         double yaw = owner.yBodyRot * Mth.DEG_TO_RAD;
         Vec3 back = new Vec3(Math.sin(yaw), 0, -Math.cos(yaw)), right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
-        double fan = (index - 3) / 3.0 * 1.45, age = owner.tickCount * 0.055 + index * 1.7;
-        double radius = owner.isSpider() ? 5.0 : 3.6;
-        double wild = owner.frenzied() ? 3.0 : 1.0;
-        Vec3 base = owner.position().add(0, owner.isSpider() ? 2.2 : 1.3, 0);
-        return base.add(right.scale(Math.sin(fan) * radius + Math.sin(age * 1.3 * wild) * 0.3 * wild))
-            .add(0, Math.cos(fan) * 2.4 + Math.sin(age * wild) * 0.35 * wild, 0)
-            .add(back.scale(1.1 + Math.cos(age * 0.7 * wild) * 0.3 * wild));
+        double age = owner.tickCount * 0.055 + index * 1.7, size = owner.isSpider() ? 1.35 : 1.0, wild = owner.frenzied() ? 3.0 : 1.0;
+        Vec3 anchor = anchor();
+        Vec3 at = anchor.add(right.scale(-FAN[index][0] * size + Math.sin(age * 1.3 * wild) * 0.12 * wild))
+            .add(0, FAN[index][1] * size + Math.sin(age * wild) * 0.15 * wild, 0)
+            .add(back.scale(0.3 + Math.cos(age * 0.7 * wild) * 0.1 * wild));
+        return clip(anchor, at).subtract(0, 0.5, 0);      // nunca dentro de paredes ni techo de la cueva
+    }
+
+    /** Orienta el brazo hacia la espalda, gira la palma hacia el frente de Petelgeuse y ajusta arco y muneca. */
+    private void pose(Vec3 pos) {
+        Vec3 d = pos.add(0, 0.5, 0).subtract(anchor());
+        float yaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f;
+        float pitch = (float) -(Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG);
+        setYRot(yaw);
+        setXRot(pitch);
+        entityData.set(REACH, (float) Mth.clamp(d.length(), 0.6, 24));
+        boolean rest = state == State.REST;
+        double psi = yaw * Mth.DEG_TO_RAD, e = -pitch * Mth.DEG_TO_RAD, beta = owner.yBodyRot * Mth.DEG_TO_RAD;
+        double nx = -Math.sin(beta), nz = Math.cos(beta);
+        double lx = -Math.cos(psi) * nx - Math.sin(psi) * nz, ly = Math.sin(psi) * Math.sin(e) * nx - Math.cos(psi) * Math.sin(e) * nz;
+        float roll = rest && lx * lx + ly * ly > 0.01 ? (float) (Mth.atan2(lx, -ly) * Mth.RAD_TO_DEG) : 0f;
+        entityData.set(ROLL, entityData.get(ROLL) + Mth.wrapDegrees(roll - entityData.get(ROLL)) * 0.25f);
+        entityData.set(BEND, Mth.lerp(0.2f, entityData.get(BEND), rest ? (float) FAN[index][3] : 0f));
+        entityData.set(SAG, Mth.lerp(0.15f, entityData.get(SAG), rest ? (float) FAN[index][2] : 0.35f));
     }
 
     @Override
@@ -174,7 +213,7 @@ public final class HandEntity extends Entity implements GeoEntity {
                     state = State.ACTIVE;
                     t = 0;
                     play(move.kind().act);
-                    sound(move.kind() == Move.Kind.GRAB ? SoundEvents.EVOKER_FANGS_ATTACK : SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 0.55f);
+                    sound(PetelSounds.WHOOSH, 1.4f, move.kind() == Move.Kind.GRAB ? 0.75f : 0.9f + random.nextFloat() * 0.2f);
                 }
             }
             case ACTIVE -> {
@@ -209,12 +248,7 @@ public final class HandEntity extends Entity implements GeoEntity {
             }
         }
         setPos(pos.x, pos.y, pos.z);
-        // el brazo apunta siempre a la espalda de Petelgeuse
-        Vec3 anchor = owner.position().add(0, owner.isSpider() ? 1.4 : 1.1, 0);
-        Vec3 d = pos.add(0, 0.5, 0).subtract(anchor);
-        setYRot((float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f);
-        setXRot((float) -(Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG));
-        entityData.set(REACH, (float) Mth.clamp(d.length() - 0.5, 0.6, 24));
+        pose(pos);
     }
 
     private void telegraph() {
@@ -227,7 +261,7 @@ public final class HandEntity extends Entity implements GeoEntity {
     }
 
     private void strike(Vec3 pos) {
-        double r = move.kind() == Move.Kind.CRUSH ? 1.9 : move.kind() == Move.Kind.SLAM ? 1.4 : 0.9;
+        double r = move.kind() == Move.Kind.CRUSH ? 1.3 : move.kind() == Move.Kind.SLAM ? 1.0 : 0.7;
         Vec3 c = pos.add(0, 0.5, 0);
         for (ServerPlayer p : owner.fighters()) {
             if (hit.contains(p.getUUID()) || !p.getBoundingBox().inflate(r - 0.3).contains(c) || !p.hasLineOfSight(this)) continue;
@@ -256,7 +290,7 @@ public final class HandEntity extends Entity implements GeoEntity {
 
     private void impact(Vec3 pos) {
         ((ServerLevel) level()).sendParticles(ParticleTypes.SQUID_INK, pos.x, pos.y + 0.3, pos.z, 24, 0.8, 0.1, 0.8, 0.05);
-        sound(SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, 1.2f, 0.5f);
+        sound(PetelSounds.SLAM, 1.3f, 0.9f + random.nextFloat() * 0.2f);
     }
 
     private void sound(net.minecraft.sounds.SoundEvent e, float volume, float pitch) {
@@ -279,12 +313,12 @@ public final class HandEntity extends Entity implements GeoEntity {
             immune = IMMUNE_TICKS;
             held = null;
             play(HandAnim.INTERRUPTED);
-            sound(SoundEvents.AMETHYST_CLUSTER_BREAK, 1.6f, 0.6f);
+            sound(PetelSounds.BREAK, 1.6f, 1f);
             level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 0.5, getZ(), 20, 0.4, 0.4, 0.4, 0.2);
             owner.onHandInterrupted();
         } else if (state != State.INTERRUPTED) {
             play(HandAnim.HIT);
-            sound(SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 0.7f, 0.5f);
+            sound(PetelSounds.BREAK, 0.5f, 0.6f);
         }
         return window;
     }

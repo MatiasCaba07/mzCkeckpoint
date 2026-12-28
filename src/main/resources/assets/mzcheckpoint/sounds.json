@@ -1776,5 +1776,14 @@
     "sounds": [
       "mzcheckpoint:weapon/flail_chain_rattle"
     ]
-  }
+  },
+  "petel.laugh": {"subtitle": "subtitles.mzcheckpoint.petel.laugh", "sounds": ["mzcheckpoint:petelgeuse/laugh"]},
+  "petel.murmur": {"subtitle": "subtitles.mzcheckpoint.petel.murmur", "sounds": ["mzcheckpoint:petelgeuse/murmur"]},
+  "petel.scream": {"subtitle": "subtitles.mzcheckpoint.petel.scream", "sounds": ["mzcheckpoint:petelgeuse/scream"]},
+  "petel.roar": {"subtitle": "subtitles.mzcheckpoint.petel.roar", "sounds": ["mzcheckpoint:petelgeuse/roar"]},
+  "petel.crack": {"subtitle": "subtitles.mzcheckpoint.petel.crack", "sounds": ["mzcheckpoint:petelgeuse/crack"]},
+  "petel.hand_whoosh": {"subtitle": "subtitles.mzcheckpoint.petel.hand_whoosh", "sounds": ["mzcheckpoint:petelgeuse/hand_whoosh"]},
+  "petel.hand_slam": {"subtitle": "subtitles.mzcheckpoint.petel.hand_slam", "sounds": ["mzcheckpoint:petelgeuse/hand_slam"]},
+  "petel.hand_appear": {"subtitle": "subtitles.mzcheckpoint.petel.hand_appear", "sounds": ["mzcheckpoint:petelgeuse/hand_appear"]},
+  "petel.hand_break": {"subtitle": "subtitles.mzcheckpoint.petel.hand_break", "sounds": ["mzcheckpoint:petelgeuse/hand_break"]}
 }
