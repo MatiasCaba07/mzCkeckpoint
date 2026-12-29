@@ -51,6 +51,7 @@ public final class HandEntity extends Entity implements GeoEntity {
     private int clientSeq = -1;
 
     private Petelgeuse owner;
+    private Vec3 root;          // != null: sale de una pared (fase III) y no de la espalda; se deshace al terminar
     private int index;
     private State state = State.REST;
     private int t, immune;
@@ -73,6 +74,8 @@ public final class HandEntity extends Entity implements GeoEntity {
         entityData.set(SAG, (float) FAN[slot][2]);
         play(HandAnim.APPEAR);
     }
+
+    void root(Vec3 r) { root = r; }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder b) {
@@ -117,6 +120,7 @@ public final class HandEntity extends Entity implements GeoEntity {
         t = 0;
         held = null;
         move = null;
+        if (root != null) discard();
     }
 
     /** Las manos caen sin fuerza mientras Petelgeuse esta agotado. */
@@ -154,12 +158,14 @@ public final class HandEntity extends Entity implements GeoEntity {
 
     /** Punto de la espalda de Petelgeuse del que salen los brazos. */
     private Vec3 anchor() {
+        if (root != null) return root;
         double yaw = owner.yBodyRot * Mth.DEG_TO_RAD;
         double back = owner.isSpider() ? 0.8 : 0.2;
         return owner.position().add(Math.sin(yaw) * back, owner.isSpider() ? 3.2 : 1.1, -Math.cos(yaw) * back);
     }
 
     private Vec3 slot() {
+        if (root != null) return root.add(0, 0.5, 0);
         double yaw = owner.yBodyRot * Mth.DEG_TO_RAD;
         Vec3 back = new Vec3(Math.sin(yaw), 0, -Math.cos(yaw)), right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
         double age = owner.tickCount * 0.055 + index * 1.7, size = owner.handSpread(), wild = owner.frenzied() ? 3.0 : 1.0;
@@ -211,6 +217,7 @@ public final class HandEntity extends Entity implements GeoEntity {
         switch (state) {
             case REST -> {
                 pos = pos.lerp(slot(), 0.25);
+                if (root != null && t > 40) { discard(); return; }
                 if (t % 90 == 45 + index * 6) play(HandAnim.values()[new int[] {1, 2, 3, 9, 10, 11}[random.nextInt(6)]]);
                 if (t % 90 == 80 + index) play(index % 2 == 0 ? HandAnim.IDLE : HandAnim.IDLE_ALT);
                 if (owner.frenzied() && entityData.get(ANIM) != HandAnim.FRENZY.ordinal()) play(HandAnim.FRENZY);
@@ -250,12 +257,12 @@ public final class HandEntity extends Entity implements GeoEntity {
             }
             case RECOVER -> {
                 pos = pos.lerp(slot(), 0.07);
-                if (t >= move.recover()) { state = State.REST; t = 0; play(HandAnim.IDLE); }
+                if (t >= move.recover()) { state = State.REST; t = 0; play(HandAnim.IDLE); if (root != null) { discard(); return; } }
             }
             case INTERRUPTED -> {
                 pos = pos.add(0, t < 20 ? -0.06 : 0, 0);
                 if (t == stunTicks - 24) play(HandAnim.RECOVER);
-                if (t >= stunTicks) { state = State.REST; t = 0; play(HandAnim.IDLE); }
+                if (t >= stunTicks) { state = State.REST; t = 0; play(HandAnim.IDLE); if (root != null) { discard(); return; } }
             }
         }
         setPos(pos.x, pos.y, pos.z);

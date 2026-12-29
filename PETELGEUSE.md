@@ -15,7 +15,10 @@
 | III. La Araña de la Locura | 25–0 % | Sin manos sueltas: golpea con sus patas (estocada, golpe frontal, barrido, pisotón con onda, combo, embestida, salto, derrumbe). | Cada 3 ataques se cuelga del techo y queda expuesto al caer. También si la embestida choca. |
 
 - Los avisos son partículas en el suelo; el barrido y la onda se esquivan saltando.
-- Escombros: solo ocupan aire, se guardan con el jefe y se retiran. La cueva no se modifica de forma permanente.
+- Fase I: las velas y la luz de la arena parpadean; las manos arrancan roca y la arrojan (también en la II).
+- Posesión: tres tramos de pared se derrumban y abren huecos nuevos.
+- Fase III: también trepa a las paredes y salta desde ahí; manos que salen de las paredes (no de su espalda) y escombros cierran el paso antes de embestir.
+- La cueva vuelve a su estado original al reiniciarse el combate (huida, muerte, Return by Death, `/zeropetel reiniciar`). Si se gana, el derrumbe queda. No se tocan cofres ni otros bloques con datos, roca irrompible ni bordes de agua o lava.
 - Cinemáticas: entrada, posesión, transformación y final. Los jugadores no se dibujan mientras duran (solo en el cliente).
 - Música: tres bucles sintéticos, uno por fase.
 

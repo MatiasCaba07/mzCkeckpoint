@@ -1,5 +1,7 @@
 package com.mzcheckpoint.petelgeuse;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mzcheckpoint.cult.CultEntities;
 import com.mzcheckpoint.cult.CultRules;
 import com.mzcheckpoint.cult.Cultist;
@@ -18,13 +20,18 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -32,7 +39,8 @@ import java.util.UUID;
 
 /**
  * La puesta en escena del combate: musica, carteles de fase, zonas de peligro avisadas, escombros temporales y los Dedos.
- * Los escombros SOLO ocupan aire, se recuerdan (tambien al guardar) y se retiran: la cueva nunca se modifica de forma permanente.
+ * Escombros, derrumbes y luces apagadas se recuerdan (tambien al guardar) con el bloque original: al reiniciar el combate
+ * (huida, muerte, Return by Death, /zeropetel reiniciar) la cueva vuelve a quedar como estaba. Tras la victoria el derrumbe queda.
  */
 final class Stage {
     private static final int MUSIC_TICKS = 320;
@@ -55,6 +63,129 @@ final class Stage {
     private final List<Cultist> fingers = new ArrayList<>();
 
     Stage(Petelgeuse boss) { this.boss = boss; }
+
+    /** Bloque original de cada posicion alterada. */
+    record Changed(BlockPos pos, BlockState state) {
+        static final Codec<Changed> CODEC = RecordCodecBuilder.create(i -> i.group(
+            BlockPos.CODEC.fieldOf("pos").forGetter(Changed::pos), BlockState.CODEC.fieldOf("state").forGetter(Changed::state)).apply(i, Changed::new));
+    }
+
+    private static final int QUIET = 2 | 16;          // avisa al cliente sin que los vecinos se caigan
+    private final Map<BlockPos, BlockState> broken = new LinkedHashMap<>(), dimmed = new LinkedHashMap<>();
+    private List<BlockPos> lights;
+    private int darkTicks;
+
+    // ------------------------------------------------------------------ derrumbe, luces y objetos
+
+    /** Revienta la pared en esa direccion y abre un hueco nuevo detras. */
+    void collapse(ServerLevel level, BlockPos center, double angle) {
+        Vec3 dir = new Vec3(Math.cos(angle), 0, Math.sin(angle));
+        Vec3 from = new Vec3(center.getX() + 0.5, center.getY() + 2.5, center.getZ() + 0.5);
+        HitResult hit = level.clip(new ClipContext(from, from.add(dir.scale(38)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, boss));
+        if (hit.getType() == HitResult.Type.MISS || hit.getLocation().distanceTo(from) < 18) return;     // columna o pared ya abierta
+        Vec3 mid = hit.getLocation().add(dir.scale(2.5));
+        BlockPos c = BlockPos.containing(mid.x, center.getY() + 2, mid.z);
+        for (int x = -5; x <= 5; x++) for (int y = -2; y <= 5; y++) for (int z = -5; z <= 5; z++) {
+            if (x * x / 26.0 + (y - 1) * (y - 1) / 16.0 + z * z / 26.0 > 1) continue;
+            BlockPos at = c.offset(x, y, z);
+            BlockState old = level.getBlockState(at);
+            if (at.getY() < center.getY() || old.isAir() || old.hasBlockEntity() || old.getDestroySpeed(level, at) < 0 || nearFluid(level, at)) continue;
+            broken.putIfAbsent(at, old);
+            level.setBlock(at, Blocks.AIR.defaultBlockState(), QUIET);
+            if (level.getRandom().nextInt(9) == 0) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, old), at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 25, 0.6, 0.6, 0.6, 0.2);
+        }
+        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, mid.x, center.getY() + 3, mid.z, 2, 1, 1, 1, 0);
+        level.playSound(null, mid.x, mid.y, mid.z, PetelSounds.SLAM, SoundSource.HOSTILE, 4f, 0.4f);
+        for (int i = 0; i < 6; i++) {
+            Vec3 at = hit.getLocation().subtract(dir.scale(1.5)).add(level.getRandom().nextDouble() * 4 - 2, level.getRandom().nextDouble() * 3, level.getRandom().nextDouble() * 4 - 2);
+            launch(level, at, dir.scale(-0.15 - level.getRandom().nextDouble() * 0.3).add(0, 0.2, 0));
+        }
+    }
+
+    private static boolean nearFluid(ServerLevel level, BlockPos at) {
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) if (!level.getFluidState(at.relative(d)).isEmpty()) return true;
+        return false;
+    }
+
+    /** Bloque que vuela solo como efecto: al caer desaparece, nunca queda puesto. */
+    private void launch(ServerLevel level, Vec3 from, Vec3 velocity) {
+        BlockPos at = BlockPos.containing(from);
+        if (!level.getBlockState(at).isAir()) return;
+        FallingBlockEntity rock = FallingBlockEntity.fall(level, at, Blocks.COBBLED_DEEPSLATE.defaultBlockState());
+        rock.disableDrop();
+        rock.setDeltaMovement(velocity);
+        rock.hurtMarked = true;
+    }
+
+    /** Una mano arranca un pedazo de roca y lo arroja; el circulo avisa donde cae. */
+    void throwRock(ServerLevel level, Vec3 from, Vec3 target, int ticks) {
+        Vec3 d = target.subtract(from);
+        launch(level, from, new Vec3(d.x / ticks * 1.2, d.y / ticks + 0.02 * ticks, d.z / ticks * 1.2));
+        circle(target, 2.2, ticks, 7f);
+        level.playSound(null, from.x, from.y, from.z, PetelSounds.WHOOSH, SoundSource.HOSTILE, 1.8f, 0.6f);
+    }
+
+    /** Las velas y la luz de la arena se apagan unos ticks. */
+    void flicker(ServerLevel level, BlockPos center, int ticks) {
+        if (lights == null) {
+            lights = new ArrayList<>();
+            for (BlockPos at : BlockPos.betweenClosed(center.offset(-30, -1, -30), center.offset(30, 27, 30)))
+                if (isLight(level.getBlockState(at))) lights.add(at.immutable());
+        }
+        darkTicks = ticks;
+    }
+
+    private static boolean isLight(BlockState s) {
+        return s.is(Blocks.LIGHT) || s.hasProperty(BlockStateProperties.LIT) && s.getValue(BlockStateProperties.LIT) && s.getLightEmission() > 0;
+    }
+
+    /** Llamar cada tick: parpadeo irregular mientras dure y despues todo vuelve a encenderse. */
+    void tickLights(ServerLevel level) {
+        if (darkTicks <= 0) return;
+        darkTicks--;
+        if (darkTicks == 0) { putBack(level, dimmed); return; }
+        if (darkTicks % 3 != 0) return;
+        for (BlockPos at : lights) {
+            boolean off = level.getRandom().nextInt(5) < 3;
+            BlockState old = dimmed.get(at), now = level.getBlockState(at);
+            if (off && old == null && isLight(now)) {
+                dimmed.put(at, now);
+                level.setBlock(at, now.is(Blocks.LIGHT) ? now.setValue(BlockStateProperties.LEVEL, 0) : now.setValue(BlockStateProperties.LIT, false), QUIET);
+            } else if (!off && old != null) {
+                level.setBlock(at, old, QUIET);
+                dimmed.remove(at);
+            }
+        }
+    }
+
+    private static void putBack(ServerLevel level, Map<BlockPos, BlockState> saved) {
+        saved.forEach((at, state) -> level.setBlock(at, state, QUIET));
+        saved.clear();
+    }
+
+    /** Devuelve la cueva a su estado original; si alguien esta en un hueco que se cierra, sale al centro. */
+    void restore(ServerLevel level, BlockPos center) {
+        darkTicks = 0;
+        lights = null;
+        putBack(level, dimmed);
+        if (broken.isEmpty()) return;
+        for (ServerPlayer p : level.players())
+            if (broken.containsKey(p.blockPosition()) || broken.containsKey(p.blockPosition().above())) p.teleportTo(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5);
+        putBack(level, broken);
+    }
+
+    List<Changed> saveChanges() {
+        List<Changed> out = new ArrayList<>();
+        broken.forEach((at, s) -> out.add(new Changed(at, s)));
+        dimmed.forEach((at, s) -> out.add(new Changed(at, s)));
+        return out;
+    }
+
+    void loadChanges(List<Changed> saved) {
+        broken.clear();
+        dimmed.clear();
+        for (Changed c : saved) broken.put(c.pos(), c.state());
+    }
 
     // ------------------------------------------------------------------ peligros
 
@@ -237,12 +368,19 @@ final class Stage {
         fingers.clear();
     }
 
-    /** Fin o reinicio del combate. */
-    void reset(ServerLevel level) {
-        hazards.clear();
-        waves.clear();
+    /** Fin del combate: se va todo menos el derrumbe. */
+    void endFight(ServerLevel level) {
+        clearHazards();
         dismissFingers();
         clearRubble(level);
+        darkTicks = 0;
+        putBack(level, dimmed);
         music(level, List.of(), 0);
+    }
+
+    /** Reinicio: ademas la cueva vuelve a como estaba. */
+    void reset(ServerLevel level, BlockPos center) {
+        endFight(level);
+        if (center != null) restore(level, center);
     }
 }

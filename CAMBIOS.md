@@ -1226,3 +1226,4 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - La araña ya no usa manos voladoras: ataca con sus patas; animaciones nuevas.
 - Escombros temporales, piedras que caen, Dedos, música por fase y carteles (`Stage.java`).
 - Cinemática nueva de posesión, final más largo y jugadores ocultos durante las cinemáticas.
+- Derrumbe con huecos nuevos (se restaura al reiniciar), parpadeo de luces, rocas arrojadas, araña en paredes y manos desde las paredes en la fase III.
