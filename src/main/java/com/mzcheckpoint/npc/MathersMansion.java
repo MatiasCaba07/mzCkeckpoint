@@ -131,7 +131,8 @@ public final class MathersMansion {
                 place(server, level, site, "roswaal", ROSWAAL);
             }
             Scene s = scenes.get(p.getUUID());
-            if (s != null) play(server, level, site, p, s);
+            if (s == null && stage == 42) watch(server, level, site, p);
+            else if (s != null) play(server, level, site, p, s);
         }
     }
 
@@ -193,17 +194,20 @@ public final class MathersMansion {
             hint(p, "El despacho de Roswaal. Habla con él.");
         } else if (s.end == 38) hint(p, "Habla con Rem para ir a tu habitación.");
         else if (s.end == 39) hint(p, "Recorre la casa. Rem está junto a tu habitación y Ram, en la entrada.");
-        else if (s.end == 42) {
-            CharacterNpc roswaal = find(server, level, "roswaal");
-            double x = site.x() + ROSWAAL.x() + 0.5, y = site.y() + ROSWAAL.y() + 1.5, z = site.z() + ROSWAAL.z() + 0.5;
-            SceneScript cam = new SceneScript();
-            cam.add(new SceneScript.Shot(100).cam(x - 3.5, y + 0.5, z + 3.5, x - 2.0, y + 0.2, z + 2.0).look(x, y, z, x, y, z)
-                .fade(1.0F, 0.0F).fov(1.0F, 0.8F));
-            cam.add(new SceneScript.Shot(80).cam(x - 2.0, y + 0.2, z + 2.0, x - 1.8, y + 0.2, z + 1.8).look(x, y, z, x, y, z)
-                .fade(0.0F, 1.0F));
-            if (roswaal != null) send(p, cam);
-            start(p, WATCH, 43);
-        } else if (s.end == 43) hint(p, Story.title(43));
+        else if (s.end == 43) hint(p, Story.title(43));
+    }
+
+    /** Roswaal a solas; se repite si se cortó antes de terminar. */
+    private static void watch(MinecraftServer server, ServerLevel level, ValdoriaSite.Site site, ServerPlayer p) {
+        CharacterNpc roswaal = find(server, level, "roswaal");
+        double x = site.x() + ROSWAAL.x() + 0.5, y = site.y() + ROSWAAL.y() + 1.5, z = site.z() + ROSWAAL.z() + 0.5;
+        SceneScript cam = new SceneScript();
+        cam.add(new SceneScript.Shot(100).cam(x - 3.5, y + 0.5, z + 3.5, x - 2.0, y + 0.2, z + 2.0).look(x, y, z, x, y, z)
+            .fade(1.0F, 0.0F).fov(1.0F, 0.8F));
+        cam.add(new SceneScript.Shot(80).cam(x - 2.0, y + 0.2, z + 2.0, x - 1.8, y + 0.2, z + 1.8).look(x, y, z, x, y, z)
+            .fade(0.0F, 1.0F));
+        if (roswaal != null) send(p, cam);
+        start(p, WATCH, 43);
     }
 
     private static void teleport(ServerPlayer p, MinecraftServer server, Place at) {
