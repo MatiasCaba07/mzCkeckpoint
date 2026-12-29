@@ -1,0 +1,883 @@
+{
+ "id": "refugio_cartografos",
+ "name": "Refugio de los Cartógrafos",
+ "origin": "original",
+ "story": {
+  "who": "El Gremio de Cartógrafos del Reino lo excavó hace cuarenta años como puesto de observación de las rutas de migración de las mabestias.",
+  "purpose": "Resguardar a cinco cartógrafos durante las temporadas de migración y guardar bajo un contrato de resguardo el mapa maestro de las rutas.",
+  "lived": "Cinco miembros del gremio: la cartógrafa Ilse Varner, el intendente Dorn Kess y tres ayudantes sin nombre en los registros.",
+  "happened": "La expedición dejó de reportar. Los dos diarios que quedan se acusan entre sí de haber sellado el archivo. Nadie volvió a ver a los cinco.",
+  "why": "Reunir ambos diarios y el contrato de resguardo cambia lo que se cree de la desaparición y revela por qué el puesto fue abandonado."
+ },
+ "palette": {
+  "wall": "minecraft:stone_bricks",
+  "floor": "minecraft:polished_andesite",
+  "ceiling": "minecraft:stone_bricks"
+ },
+ "rooms": [
+  {
+   "id": "cuartel",
+   "name": "Cuartel de guardia",
+   "floor": 0,
+   "box": [
+    0,
+    0,
+    0,
+    8,
+    3,
+    6
+   ],
+   "extra": [
+    [
+     -3,
+     0,
+     1,
+     -1,
+     2,
+     4
+    ]
+   ]
+  },
+  {
+   "id": "almacen",
+   "name": "Almacén",
+   "floor": 0,
+   "box": [
+    0,
+    0,
+    10,
+    8,
+    3,
+    16
+   ]
+  },
+  {
+   "id": "mapas",
+   "name": "Sala de mapas",
+   "floor": 0,
+   "box": [
+    12,
+    0,
+    0,
+    22,
+    4,
+    8
+   ],
+   "extra": [
+    [
+     14,
+     0,
+     -3,
+     20,
+     2,
+     -1
+    ]
+   ]
+  },
+  {
+   "id": "dormitorio",
+   "name": "Dormitorio",
+   "floor": 0,
+   "box": [
+    12,
+    0,
+    12,
+    20,
+    3,
+    18
+   ],
+   "extra": [
+    [
+     12,
+     0,
+     19,
+     15,
+     3,
+     21
+    ]
+   ]
+  },
+  {
+   "id": "archivo",
+   "name": "Archivo sellado",
+   "floor": 0,
+   "box": [
+    26,
+    0,
+    0,
+    34,
+    4,
+    8
+   ]
+  },
+  {
+   "id": "refugio_bajo",
+   "name": "Refugio inferior",
+   "floor": -1,
+   "box": [
+    41,
+    -6,
+    0,
+    49,
+    -3,
+    8
+   ],
+   "extra": [
+    [
+     43,
+     -6,
+     9,
+     45,
+     -4,
+     16
+    ]
+   ]
+  }
+ ],
+ "links": [
+  {
+   "a": "cuartel",
+   "b": "almacen",
+   "box": [
+    3,
+    0,
+    7,
+    5,
+    2,
+    9
+   ]
+  },
+  {
+   "a": "cuartel",
+   "b": "mapas",
+   "box": [
+    9,
+    0,
+    2,
+    11,
+    2,
+    4
+   ]
+  },
+  {
+   "a": "mapas",
+   "b": "dormitorio",
+   "box": [
+    16,
+    0,
+    9,
+    18,
+    2,
+    11
+   ]
+  },
+  {
+   "a": "mapas",
+   "b": "archivo",
+   "box": [
+    23,
+    0,
+    3,
+    25,
+    2,
+    5
+   ]
+  },
+  {
+   "a": "dormitorio",
+   "b": "archivo",
+   "box": [
+    21,
+    0,
+    15,
+    28,
+    2,
+    15
+   ]
+  },
+  {
+   "a": "dormitorio",
+   "b": "archivo",
+   "box": [
+    28,
+    0,
+    9,
+    28,
+    2,
+    14
+   ]
+  },
+  {
+   "a": "archivo",
+   "b": "refugio_bajo",
+   "step": true,
+   "box": [
+    35,
+    0,
+    3,
+    35,
+    2,
+    5
+   ]
+  },
+  {
+   "a": "archivo",
+   "b": "refugio_bajo",
+   "step": true,
+   "box": [
+    36,
+    -1,
+    3,
+    36,
+    1,
+    5
+   ]
+  },
+  {
+   "a": "archivo",
+   "b": "refugio_bajo",
+   "step": true,
+   "box": [
+    37,
+    -2,
+    3,
+    37,
+    0,
+    5
+   ]
+  },
+  {
+   "a": "archivo",
+   "b": "refugio_bajo",
+   "step": true,
+   "box": [
+    38,
+    -3,
+    3,
+    38,
+    -1,
+    5
+   ]
+  },
+  {
+   "a": "archivo",
+   "b": "refugio_bajo",
+   "step": true,
+   "box": [
+    39,
+    -4,
+    3,
+    39,
+    -2,
+    5
+   ]
+  },
+  {
+   "a": "archivo",
+   "b": "refugio_bajo",
+   "step": true,
+   "box": [
+    40,
+    -5,
+    3,
+    40,
+    -3,
+    5
+   ]
+  }
+ ],
+ "doors": [
+  {
+   "id": "puerta_archivo",
+   "box": [
+    23,
+    0,
+    3,
+    25,
+    2,
+    5
+   ],
+   "block": "minecraft:iron_bars",
+   "requires": [],
+   "hint": "Un resguardo mágico mantiene sellada la puerta. Los marcadores de la sala de mapas parecen formar parte del cierre.",
+   "secret": false
+  },
+  {
+   "id": "atajo_dormitorio",
+   "box": [
+    28,
+    0,
+    10,
+    28,
+    2,
+    10
+   ],
+   "block": "minecraft:cracked_stone_bricks",
+   "requires": [
+    "secret:ruta_oculta"
+   ],
+   "hint": "",
+   "secret": true
+  }
+ ],
+ "props": [
+  {
+   "pos": [
+    2,
+    3,
+    3
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    17,
+    4,
+    4
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    30,
+    4,
+    4
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    2,
+    0,
+    5
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    16,
+    0,
+    13
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "pos": [
+    43,
+    -3,
+    1
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    14,
+    0,
+    1
+   ],
+   "block": "minecraft:chiseled_stone_bricks"
+  },
+  {
+   "pos": [
+    17,
+    0,
+    1
+   ],
+   "block": "minecraft:chiseled_stone_bricks"
+  },
+  {
+   "pos": [
+    20,
+    0,
+    1
+   ],
+   "block": "minecraft:chiseled_stone_bricks"
+  }
+ ],
+ "clues": [
+  {
+   "id": "bitacora",
+   "pos": [
+    1,
+    0,
+    1
+   ],
+   "block": "minecraft:lectern@east",
+   "kind": "document",
+   "room": "cuartel",
+   "title": "Bitácora de guardia",
+   "text": [
+    "Último asiento legible: 'Día 41 de la migración. El ruido en las paredes empezó antes del amanecer. La cartógrafa dice que son las mabestias pasando bajo el puesto.'",
+    "Debajo, con otra letra: 'Dorn manda reforzar la puerta del archivo. No dice por qué.'"
+   ],
+   "encyclopedia": "history/gremio_cartografos"
+  },
+  {
+   "id": "inventario",
+   "pos": [
+    7,
+    0,
+    15
+   ],
+   "block": "minecraft:barrel",
+   "kind": "object",
+   "room": "almacen",
+   "title": "Inventario del almacén",
+   "text": [
+    "Raciones para cinco, tachadas hasta la semana novena. Quedan cuerdas, aceite y lámparas de sobra.",
+    "Una nota clavada en la tapa: 'Nadie debería necesitar el refugio de abajo antes de la temporada seca.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "mapa_rutas",
+   "pos": [
+    13,
+    0,
+    7
+   ],
+   "block": "minecraft:cartography_table",
+   "kind": "object",
+   "room": "mapas",
+   "title": "Mapa de rutas marcado",
+   "text": [
+    "Tres rutas dibujadas con tinta roja. Todas convergen justo debajo del puesto, no a su lado.",
+    "Al margen, tres marcadores con un orden numerado: el paso del Norte, las Tres Colinas y por último el Lago."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "diario_cartografa",
+   "pos": [
+    13,
+    0,
+    13
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "dormitorio",
+   "title": "Diario de Ilse Varner",
+   "text": [
+    "'Dorn selló el archivo con mi contrato de resguardo sin avisarme. Dice que fue por seguridad. No le creo.'",
+    "'Para abrirlo hay que tocar los marcadores en el orden del recorrido: norte, colinas, lago. Eso es lo único que me dejó anotado.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "diario_intendente",
+   "pos": [
+    19,
+    0,
+    17
+   ],
+   "block": "minecraft:lectern@west",
+   "kind": "document",
+   "room": "dormitorio",
+   "title": "Diario de Dorn Kess",
+   "text": [
+    "'Fue Ilse. Sacó el mapa maestro de la mesa y el resguardo se cerró solo. Ahora me culpa a mí delante de los demás.'",
+    "'Escribo esto por si alguien revisa los hechos. Yo no toqué el contrato.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "contrato",
+   "pos": [
+    30,
+    0,
+    1
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "archivo",
+   "title": "Contrato de resguardo",
+   "text": [
+    "Escrito con tinta de maná. Cláusula única: 'Si el mapa maestro abandona la mesa sin la mano de su autora, el archivo se cierra y no se abre sin el orden del recorrido.'",
+    "La firma es de Ilse Varner. El sello de ejecución tiene el cuño del gremio, no el de Dorn."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "restos",
+   "pos": [
+    33,
+    0,
+    7
+   ],
+   "block": "minecraft:skeleton_skull",
+   "kind": "remains",
+   "room": "archivo",
+   "title": "Restos junto a la puerta",
+   "text": [
+    "Un solo cuerpo, sentado de espaldas al muro del fondo. Lleva el anillo del gremio. En la mano, un rollo de papel que no es el mapa maestro.",
+    "Alguien lo dejó descansar con cuidado."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "ultimo_registro",
+   "pos": [
+    48,
+    -6,
+    4
+   ],
+   "block": "minecraft:lectern@west",
+   "kind": "document",
+   "room": "refugio_bajo",
+   "title": "Último registro",
+   "text": [
+    "'Tres de nosotros bajamos cuando la manada se instaló encima. Dos se quedaron arriba con el mapa. Esperamos hasta que dejaron de oírse las garras.'",
+    "'No sé quién cerró el archivo. Ya no importa. Hay un túnel al sur que no figura en ningún plano.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "marcas_tunel",
+   "pos": [
+    44,
+    -6,
+    13
+   ],
+   "block": "minecraft:cobweb",
+   "kind": "object",
+   "room": "refugio_bajo",
+   "title": "Marcas en la roca",
+   "text": [
+    "Rasguños largos y paralelos, a la altura de un hombre, que terminan en el derrumbe del fondo. No son recientes.",
+    "Quien cavó este túnel lo hizo con herramientas del gremio. Quien lo recorrió después, no."
+   ],
+   "encyclopedia": ""
+  }
+ ],
+ "switches": [
+  {
+   "id": "marcador_norte",
+   "pos": [
+    14,
+    0,
+    1
+   ],
+   "block": "",
+   "requires": [],
+   "opens": "",
+   "hidden": false,
+   "hint": ""
+  },
+  {
+   "id": "marcador_colinas",
+   "pos": [
+    17,
+    0,
+    1
+   ],
+   "block": "",
+   "requires": [],
+   "opens": "",
+   "hidden": false,
+   "hint": ""
+  },
+  {
+   "id": "marcador_lago",
+   "pos": [
+    20,
+    0,
+    1
+   ],
+   "block": "",
+   "requires": [],
+   "opens": "",
+   "hidden": false,
+   "hint": ""
+  }
+ ],
+ "sequences": [
+  {
+   "id": "orden_recorrido",
+   "order": [
+    "marcador_norte",
+    "marcador_colinas",
+    "marcador_lago"
+   ],
+   "opens": "puerta_archivo",
+   "hint": "Los marcadores ceden un instante y vuelven a su lugar. Algo falta en el orden."
+  }
+ ],
+ "secrets": [
+  {
+   "id": "nadie_traiciono",
+   "requires": [
+    "clue:diario_cartografa",
+    "clue:diario_intendente",
+    "clue:contrato"
+   ],
+   "at_least": 3,
+   "text": [
+    "Los dos diarios acusan al otro de lo mismo, pero el contrato cierra el archivo solo cuando el mapa sale de la mesa. Nadie traicionó a nadie: cada uno defendió su versión sin saber que el resguardo actuó por su cuenta."
+   ],
+   "encyclopedia": "history/refugio_cartografos",
+   "opens": ""
+  },
+  {
+   "id": "ruta_oculta",
+   "requires": [
+    "clue:mapa_rutas",
+    "clue:inventario",
+    "clue:ultimo_registro",
+    "clue:marcas_tunel"
+   ],
+   "at_least": 2,
+   "text": [
+    "Las rutas de migración pasan por debajo del puesto. Por eso lo abandonaron: no hacía falta vigilar el camino, el camino atravesaba la casa. Y hay un túnel que no figura en los planos."
+   ],
+   "encyclopedia": "",
+   "opens": "atajo_dormitorio"
+  }
+ ],
+ "events": [
+  {
+   "id": "golpes_en_muros",
+   "room": "mapas",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 240,
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:block.deepslate.step",
+     "volume": 0.8,
+     "pitch": 0.5
+    },
+    {
+     "type": "actionbar",
+     "text": "Algo se mueve del otro lado de los muros."
+    }
+   ]
+  },
+  {
+   "id": "puerta_sellada",
+   "room": "archivo",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 600,
+   "effects": [
+    {
+     "type": "whisper",
+     "text": "El aire está quieto y huele a tinta vieja y a maná gastado."
+    }
+   ]
+  },
+  {
+   "id": "refugio_silencio",
+   "room": "refugio_bajo",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 300,
+   "effects": [
+    {
+     "type": "effect",
+     "id": "darkness",
+     "ticks": 80,
+     "amplifier": 0
+    },
+    {
+     "type": "sound",
+     "id": "minecraft:ambient.cave",
+     "volume": 0.6,
+     "pitch": 0.7
+    }
+   ]
+  },
+  {
+   "id": "verdad_revelada",
+   "room": "",
+   "when": "secret:nadie_traiciono",
+   "requires": [],
+   "cooldown_s": 0,
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:block.amethyst_block.resonate",
+     "volume": 0.7,
+     "pitch": 0.6
+    }
+   ]
+  },
+  {
+   "id": "se_abre_sola",
+   "room": "",
+   "when": "secret:ruta_oculta",
+   "cooldown_s": 0,
+   "requires": [],
+   "effects": [
+    {
+     "type": "actionbar",
+     "text": "Algo se desplaza lejos, entre las paredes."
+    },
+    {
+     "type": "sound",
+     "id": "minecraft:block.piston.extend",
+     "volume": 0.5,
+     "pitch": 0.5
+    }
+   ]
+  },
+  {
+   "id": "el_puesto_te_conoce",
+   "room": "mapas",
+   "when": "enter",
+   "cooldown_s": 900,
+   "requires": [
+    "deaths>=2"
+   ],
+   "effects": [
+    {
+     "type": "whisper",
+     "text": "Los marcadores de la mesa están donde los dejaste... o donde recuerdas haberlos dejado."
+    }
+   ]
+  }
+ ],
+ "rewards": [
+  {
+   "on": "secret:nadie_traiciono",
+   "encyclopedia": "history/refugio_cartografos",
+   "item": {
+    "id": "minecraft:paper",
+    "count": 1,
+    "name": "Copia del contrato de resguardo",
+    "lore": [
+     "Escrito con tinta de maná.",
+     "Prueba de que el archivo se selló solo."
+    ]
+   },
+   "text": [
+    "Guardas una copia del contrato. Ahora entiendes lo que ocurrió."
+   ]
+  },
+  {
+   "on": "secret:ruta_oculta",
+   "encyclopedia": "",
+   "item": {
+    "id": "minecraft:map",
+    "count": 1,
+    "name": "Ruta bajo el puesto",
+    "lore": [
+     "Copia de la ruta de migración marcada en rojo."
+    ]
+   },
+   "text": [
+    "Copias la ruta marcada."
+   ]
+  }
+ ],
+ "features": [
+  {
+   "op": "fill",
+   "box": [
+    15,
+    0,
+    5,
+    15,
+    3,
+    5
+   ],
+   "block": "minecraft:stone_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    19,
+    0,
+    5,
+    19,
+    3,
+    5
+   ],
+   "block": "minecraft:stone_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    27,
+    0,
+    0,
+    29,
+    2,
+    0
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "op": "fill",
+   "box": [
+    31,
+    0,
+    0,
+    33,
+    2,
+    0
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "op": "carve",
+   "box": [
+    28,
+    1,
+    0,
+    28,
+    1,
+    0
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    30,
+    0,
+    0,
+    30,
+    2,
+    0
+   ],
+   "block": "minecraft:air"
+  },
+  {
+   "op": "fill",
+   "box": [
+    32,
+    0,
+    6,
+    34,
+    0,
+    8
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    33,
+    1,
+    7,
+    34,
+    1,
+    8
+   ],
+   "block": "minecraft:cracked_stone_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    43,
+    -6,
+    14,
+    45,
+    -5,
+    16
+   ],
+   "block": "minecraft:gravel"
+  }
+ ]
+}

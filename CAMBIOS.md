@@ -1250,3 +1250,9 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Reacciones sutiles de Satella, sin palabras ni revelaciones.
 - Reacciones de Puck, Beatrice, Emilia, Rem, Ram y Reinhard; ellos las olvidan al volver atrás.
 - Petelgeuse cuenta como portador de Factor. 5 fichas nuevas. Return by Death no cambió. Detalle en `OD_LAGNA.md`.
+
+## Sistema de exploración, estructuras y mazmorras (sin compilar ni probar)
+- Código nuevo en `explore/`: `SiteDef`, `SiteBuilder`, `ExploreWorld`, `ExploreState`, `ExploreService`, `ExploreListener`. Datos en `data/mzcheckpoint/explore/` (índice y 5 sitios originales: refugio de cartógrafos, casa de postas, taller del herbolario, capilla del manantial, mansión Alder).
+- Reutilizado: enciclopedia (+8 entradas de historia, aditivo), `BlockJournal`, `Rewind.PLAYER_STATE`, `MapZones`, `ValdoriaSite`, `CaveSite`, `StructureService`. `fabric.mod.json`: un entrypoint añadido.
+- Herramientas: `tools/exploracion/planos.py` (planos desde arriba en `docs/exploracion/planos/`) y los generadores de datos de ejemplo.
+- Documentación completa en `EXPLORACION.md`. NO implementado: criaturas por sitio, cinemáticas, generación automática, misiones. SIN VERIFICAR: compilación y todo el comportamiento en el juego.
