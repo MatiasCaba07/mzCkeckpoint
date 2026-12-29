@@ -43,6 +43,8 @@ public enum SoulObservation {
     ENVY_1("Un olor dulce se queda quieto a tu lado, como quien contiene el aliento.", "history/envy_silence"),
     ENVY_2("Algo te aprieta el pecho sin hacerte daño. No sabes si es una advertencia o un ruego.", "history/envy_silence"),
     ENVY_3("Unas manos que no ves te cubren los ojos un instante, con mucho cuidado.", "history/envy_silence"),
+    PETEL_TOUCH("Algo que no tiene cuerpo te tocó por dentro.", "magic/witch_factor"),
+    PETEL_FALL("La voz se apaga, pero nada vuelve a Od Lagna. Ese hombre no se ha ido.", "history/petelgeuse"),
     OTHERS_NOTICE(null, "history/others_notice"),
     ECHIDNA_OD(null, "history/echidna_notes_1"),
     ECHIDNA_LAGNA(null, "history/echidna_notes_2"),

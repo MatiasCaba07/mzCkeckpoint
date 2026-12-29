@@ -90,7 +90,8 @@ final class Stage {
             BlockPos at = c.offset(x, y, z);
             BlockState old = level.getBlockState(at);
             if (at.getY() < center.getY() || old.isAir() || old.hasBlockEntity() || old.getDestroySpeed(level, at) < 0 || nearFluid(level, at)) continue;
-            broken.putIfAbsent(at, old);
+            BlockState lit = dimmed.remove(at);                                  // vela apagada por el parpadeo: se guarda encendida
+            broken.putIfAbsent(at, lit != null ? lit : old);
             level.setBlock(at, Blocks.AIR.defaultBlockState(), QUIET);
             if (level.getRandom().nextInt(9) == 0) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, old), at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 25, 0.6, 0.6, 0.6, 0.2);
         }
