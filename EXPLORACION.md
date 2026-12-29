@@ -49,7 +49,9 @@ Todos: sin Flugel, Satella ni Pandora; sin Echidna. El misterio no se entrega en
 ## 5. Uso
 - `/zeroexplorar sitios` lista los sitios y dónde están construidos.
 - `/zeroexplorar construir <sitio>` (administrador, en el Overworld, parado en el punto de entrada). El suelo de la primera sala queda a la altura de los pies.
-- `/zeroexplorar quitar <sitio>` olvida el ancla (no borra bloques).
+- `/zeroexplorar reservar <sitio>` (administrador): reserva la ubicación donde estás; se construye sola, con comprobación estricta, cuando un jugador se acerca a menos de 96 bloques.
+- `/zeroexplorar colocacion` muestra el modo del mundo y cada instancia (RESERVED / BUILT / BLOCKED, descubierta o no, motivo de cancelación).
+- `/zeroexplorar quitar <sitio>` olvida el ancla y la instancia (no borra bloques).
 - `/zeroexplorar estado` muestra tus pistas y secretos.
 - Clic derecho en un bloque de pista lo lee; sin Mayús.
 
@@ -68,9 +70,20 @@ Crear `data/mzcheckpoint/explore/sites/<id>.json` y añadir el id a `index.json`
 - **Criaturas** (`creatures` en el JSON): cada una exige un motivo escrito y estar dentro de su sala. Aparece la primera vez que alguien entra en esa sala en cada ciclo; se encuentra por etiqueta (no se duplica) y, tras un reinicio, puede volver a aparecer. Solo hay dos: una rata de alas negras en el túnel sin cartografiar del refugio, y un wagpig asilvestrado en el establo de la casa de postas. Los otros tres sitios no tienen criaturas a propósito. Si el servidor se reinicia, la criatura puede reaparecer una vez más (la marca es de memoria).
 - **Cinemáticas cortas** (efecto `cinematic` de un evento): una mirada de 2 a 6 segundos hacia una puerta que cambió, con el motor `direct/` existente (`ExploreCinePayload` + `client/explore/ExploreCineClient`, que solo llama a `DirectorClient.play`; no se modificó el motor). Se usa al revelar el secreto de la capilla y de la mansión Alder. El jugador puede cortarla con las 3 pulsaciones del motor.
 
-## 9. Pendiente de implementar
+## 9. Colocación por tipo de mundo (implementada, SIN COMPILAR NI PROBAR)
+Diseño y decisiones: `docs/exploracion/DISENO_COLOCACION.md`. Código: `PlacementService`, `PlacementStore`, `SiteBuilder`.
+- **Modo MANUAL** (`RezeroMap.active()`, presets de generación natural del mod, prototipo de Priestella): el sistema **nunca elige un lugar**. Solo se construye por `/zeroexplorar construir`, `/zeroexplorar reservar` o con `<mundo>/mzcheckpoint/exploracion_ubicaciones.properties` (`sitio=x,y,z`, ancla exacta). Una ubicación reservada o predefinida pasa igual por la comprobación estricta al acercarse un jugador.
+- **Modo AUTOMÁTICO** (cualquier otro mundo): cada sitio declara su `placement` en el JSON (rareza, biomas, pendiente máxima, enterrado y pozo de entrada, paletas). Los sitios **únicos** (`narrativo`: refugio de los cartógrafos, capilla del manantial, mansión Alder) reservan una sola ubicación a partir de la semilla del mundo (dirección y distancia dentro de `min_dist`..`max_dist` del origen) y la guardan. Los **repetibles** (`secundario`: casa de postas, taller del herbolario; máximo 2 por mundo, celdas de 1500-1800 bloques con 30-35 % de probabilidad) se reservan perezosamente cuando un jugador se acerca a una celda. Los sitios sin `placement` son solo manuales.
+- **Al acercarse un jugador** (menos de 96 bloques, chunks cargados) se busca un terreno cercano (±48 bloques, paso 8): sin agua ni océano/río, bioma pedido, pendiente dentro del límite, enterrado solo si el techo queda bajo la superficie. Luego `SiteBuilder.check` en modo estricto: rechaza mapa, Valdoria y cueva de Petelgeuse (si ya fueron elegidas), radio de 200 del Santuario, cualquier bloque de construcción, cualquier bloque con datos (cofres, carteles...) y chunks donde un jugador pasó más de 3 minutos de juego. **Ante la duda se cancela** (BLOCKED, con el motivo guardado) y no se reintenta; si solo faltan chunks cargados, se reintenta más tarde sin cambiar el estado.
+- **Un sitio construido no se vuelve a tocar.** Los sitios enterrados llevan un pozo con escalera (de la sala al aire libre) y los edificios sobre terreno desigual llevan cimientos de hasta 6 bloques.
+- **Estados** (`exploracion_colocacion.properties`): RESERVED (lugar elegido), BUILT, BLOCKED, más la marca "descubierto" (el primer jugador que entra; la comparte todo el servidor). La ubicación no cambia al reiniciar ni al cargar chunks desde otra dirección.
+- **Variantes**: los repetibles eligen una de sus paletas por instancia (casa de postas y taller tienen 2). La estructura es la misma; solo cambian materiales. El conocimiento (pistas, secretos) se guarda por sitio, no por instancia: dos copias comparten lo descubierto.
+- **Dependencias reales**: no existe sistema de misiones (no se enlaza nada); las únicas criaturas son el wagpig y la rata de alas negras; las cinemáticas usan el motor `direct/` sin modificarlo; Od Lagna no está enlazado a propósito.
+- **Límites conocidos**: `ValdoriaSite` y `CaveSite` se consultan con `cached()` (sin efectos secundarios): si aún no fueron elegidas en ese mundo, no protegen; Priestella no tiene huella consultable y por eso sus mundos son MANUAL; el bioma y la altura usan APIs sin verificar (ver cabecera de `PlacementService`).
+
+## 10. Pendiente de implementar
 - Criaturas no hostiles que reaccionen al jugador, supervivientes e investigadores: no hay entidades para ello todavía.
 - **Od Lagna / almas**: sin conexión (a propósito; las anomalías deben ser excepcionales y otra parte del mod ya los toca).
-- **Generación automática** en el mundo: no existe; los sitios se construyen por comando. La colocación por regiones sigue siendo la tarea de diseño pendiente de `CLAUDE.md`.
 - Misiones (no existe el sistema).
+- Más sitios y más variantes estructurales (hoy solo cambian materiales); rotación de sitios.
 - Pruebas: ninguna escrita ni ejecutada, por indicación.

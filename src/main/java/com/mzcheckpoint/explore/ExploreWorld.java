@@ -42,6 +42,9 @@ public final class ExploreWorld {
         }
     }
 
+    /** Anchors are keyed by instance id ({@code site} or {@code site#x_z}); this is the site definition they belong to. */
+    public static String siteOf(String key) { int h = key.indexOf('#'); return h < 0 ? key : key.substring(0, h); }
+
     public static synchronized void forget() { ANCHORS.clear(); loaded = false; }
     public static synchronized Anchor anchor(String site) { return ANCHORS.get(site); }
     public static synchronized Map<String, Anchor> all() { return Map.copyOf(ANCHORS); }

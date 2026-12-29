@@ -722,5 +722,32 @@
    "room": "establo",
    "reason": "Un animal de granja que quedó encerrado cuando cerraron la puerta trasera y se asilvestró en el establo vacío."
   }
- ]
+ ],
+ "placement": {
+  "rarity": "secundario",
+  "unique": false,
+  "max_instances": 2,
+  "cell": 1500,
+  "chance": 35,
+  "min_dist": 600,
+  "max_slope": 3,
+  "biomes": [
+   "minecraft:plains",
+   "minecraft:meadow",
+   "minecraft:savanna",
+   "#minecraft:is_forest"
+  ],
+  "palettes": [
+   {
+    "wall": "minecraft:stone_bricks",
+    "floor": "minecraft:spruce_planks",
+    "ceiling": "minecraft:spruce_planks"
+   },
+   {
+    "wall": "minecraft:cobblestone",
+    "floor": "minecraft:oak_planks",
+    "ceiling": "minecraft:oak_planks"
+   }
+  ]
+ }
 }

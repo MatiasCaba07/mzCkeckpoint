@@ -1,4 +1,6 @@
-# Diseño: colocación automática de los sitios de exploración (SIN IMPLEMENTAR)
+# Colocación de los sitios de exploración (IMPLEMENTADA, sin compilar ni probar)
+
+> Estado: las decisiones del 29-dic-2026 están implementadas; ver `EXPLORACION.md` §9 para lo que hace el código de verdad. Lo que sigue es el diseño original; las preguntas del §4 ya están respondidas (modo manual en el mapa, automático en mundos normales, baja densidad, ante la duda se cancela, únicos y repetibles).
 
 Hoy los 5 sitios se construyen a mano con `/zeroexplorar construir`. Este documento propone cómo colocarlos solos, sin romper nada. No hay código de esto: hace falta tu decisión en las preguntas del final antes de escribirlo (`CLAUDE.md` pide que la generación por regiones sea una tarea confirmada).
 

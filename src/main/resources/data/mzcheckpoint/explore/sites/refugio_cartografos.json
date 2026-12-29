@@ -892,5 +892,23 @@
    "room": "refugio_bajo",
    "reason": "Ocupa el túnel sin cartografiar que usan las manadas al migrar; las marcas de la pared son suyas y evita la luz de las linternas."
   }
- ]
+ ],
+ "placement": {
+  "rarity": "narrativo",
+  "unique": true,
+  "min_dist": 1000,
+  "max_dist": 3500,
+  "max_slope": 3,
+  "sink": 12,
+  "entrance": [
+   6,
+   0
+  ],
+  "biomes": [
+   "#minecraft:is_hill",
+   "#minecraft:is_mountain",
+   "#minecraft:is_taiga",
+   "#minecraft:is_forest"
+  ]
+ }
 }

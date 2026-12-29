@@ -568,5 +568,37 @@
    ],
    "block": "minecraft:moss_block"
   }
- ]
+ ],
+ "placement": {
+  "rarity": "secundario",
+  "unique": false,
+  "max_instances": 2,
+  "cell": 1800,
+  "chance": 30,
+  "min_dist": 600,
+  "max_slope": 3,
+  "sink": 12,
+  "entrance": [
+   7,
+   0
+  ],
+  "biomes": [
+   "#minecraft:is_forest",
+   "#minecraft:is_taiga",
+   "minecraft:swamp",
+   "minecraft:plains"
+  ],
+  "palettes": [
+   {
+    "wall": "minecraft:mossy_stone_bricks",
+    "floor": "minecraft:moss_block",
+    "ceiling": "minecraft:mossy_stone_bricks"
+   },
+   {
+    "wall": "minecraft:stone_bricks",
+    "floor": "minecraft:rooted_dirt",
+    "ceiling": "minecraft:stone_bricks"
+   }
+  ]
+ }
 }

@@ -45,6 +45,16 @@ public final class SiteDef {
     /** Architecture detail applied after the rooms are carved: op 'fill' (pillars, arches, balconies, rubble, wells' rims) or 'carve' (air: windows, skylights, shafts, collapsed passages). */
     /** A creature that lives in a room for a stated reason (no creature without a reason). entity: wagpig | black_winged_rat. Spawns the first time somebody enters the room in a loop. */
     public record Creature(String id, String entity, Pos pos, String room, String reason) { }
+    /** Palette variant for repeated copies of a site (so copies are not identical). */
+    public record Palette(String wall, String floor, String ceiling) { }
+    /**
+     * Where and how often the site may appear on its own (normal Minecraft worlds only; in a Re:Zero map world sites are placed by hand or from a list of predefined places).
+     * rarity: narrativo (unique, very rare) | secundario (rare, may repeat up to maxInstances) | menor (less rare, may repeat). Unique sites search a spot in a ring around 0,0
+     * (minDist..maxDist) derived from the world seed; repeatable ones use a seeded grid (one roll of {@code chance} percent per square of {@code cell} blocks).
+     * biomes: ids or '#tags'; empty = any land biome. sink: how many blocks the first floor lies below the surface (0 = on the ground). entrance: local x,z of a ladder shaft up
+     * to the surface (needed when the site is buried). palettes: material variants for copies.
+     */
+    public record Placement(String rarity, boolean unique, int maxInstances, int cell, int chance, int minDist, int maxDist, List<String> biomes, int maxSlope, int sink, int[] entrance, List<Palette> palettes) { }
     public record Feature(String op, Box box, String block) { }
     public record Reward(String on, String encyclopedia, String itemId, int itemCount, String itemName, List<String> itemLore, List<String> text) { }
 
@@ -63,6 +73,7 @@ public final class SiteDef {
     public final List<Event> events = new ArrayList<>();
     public final List<Feature> features = new ArrayList<>();
     public final List<Creature> creatures = new ArrayList<>();
+    public Placement placement;   // null = manual only
     public final List<Reward> rewards = new ArrayList<>();
 
     private static String s(JsonObject o, String k, String def) { return o.has(k) && !o.get(k).isJsonNull() ? o.get(k).getAsString() : def; }
@@ -99,6 +110,12 @@ public final class SiteDef {
             List<Effect> fx = new ArrayList<>();
             for (JsonObject e : objs(o, "effects")) fx.add(new Effect(s(e, "type", ""), s(e, "id", ""), s(e, "text", ""), e.has("volume") ? e.get("volume").getAsFloat() : 1f, e.has("pitch") ? e.get("pitch").getAsFloat() : 1f, i(e, "count", 8), i(e, "ticks", 60), i(e, "amplifier", 0)));
             d.events.add(new Event(s(o, "id", ""), s(o, "room", ""), s(o, "when", "enter"), i(o, "cooldown_s", 120), list(o, "requires"), List.copyOf(fx)));
+        }
+        if (j.has("placement")) {
+            JsonObject o = j.getAsJsonObject("placement");
+            List<Palette> pal2 = new ArrayList<>(); for (JsonObject q : objs(o, "palettes")) pal2.add(new Palette(s(q, "wall", d.wall), s(q, "floor", d.floor), s(q, "ceiling", d.ceiling)));
+            int[] ent = null; if (o.has("entrance")) { JsonArray ea = o.getAsJsonArray("entrance"); ent = new int[] {ea.get(0).getAsInt(), ea.get(1).getAsInt()}; }
+            d.placement = new Placement(s(o, "rarity", ""), b(o, "unique", false), i(o, "max_instances", 1), i(o, "cell", 0), i(o, "chance", 0), i(o, "min_dist", 800), i(o, "max_dist", 4000), list(o, "biomes"), i(o, "max_slope", 3), i(o, "sink", 0), ent, List.copyOf(pal2));
         }
         for (JsonObject o : objs(j, "creatures")) d.creatures.add(new Creature(s(o, "id", ""), s(o, "entity", ""), Pos.of(o.getAsJsonArray("pos")), s(o, "room", ""), s(o, "reason", "")));
         for (JsonObject o : objs(j, "features")) d.features.add(new Feature(s(o, "op", "fill"), Box.of(o.getAsJsonArray("box")), s(o, "block", "minecraft:stone_bricks")));
@@ -153,6 +170,17 @@ public final class SiteDef {
             if (!room.containsKey(c.room())) e.add(id + ": criatura " + c.id() + " en sala inexistente");
             else if (!room.get(c.room()).contains(c.pos().x(), c.pos().y(), c.pos().z())) e.add(id + ": criatura " + c.id() + " fuera de su sala");
             if (c.reason().isBlank()) e.add(id + ": criatura " + c.id() + " sin motivo para estar ahí");
+        }
+        if (placement != null) {
+            Placement p = placement;
+            if (!Set.of("narrativo", "secundario", "menor").contains(p.rarity())) e.add(id + ": placement.rarity debe ser narrativo, secundario o menor");
+            if (p.rarity().equals("narrativo") && !p.unique()) e.add(id + ": un sitio narrativo debe ser único por mundo");
+            if (p.unique() && (p.minDist() < 200 || p.maxDist() <= p.minDist())) e.add(id + ": rango de distancias inválido");
+            if (!p.unique() && (p.cell() < 300 || p.chance() < 1 || p.chance() > 100 || p.maxInstances() < 1)) e.add(id + ": un sitio repetible necesita cell>=300, chance 1..100 y max_instances>=1");
+            if (p.maxSlope() < 0 || p.sink() < 0 || p.sink() > 40) e.add(id + ": max_slope o sink fuera de rango");
+            for (String b2 : p.biomes()) if (!b2.matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+")) e.add(id + ": bioma inválido " + b2);
+            if (p.sink() > 0 && p.entrance() == null) e.add(id + ": un sitio enterrado necesita 'entrance' (pozo de acceso)");
+            if (p.entrance() != null) { boolean in = false; for (Room r : rooms) { Box b3 = r.box(); if (p.entrance()[0] >= b3.x1() && p.entrance()[0] <= b3.x2() && p.entrance()[1] == b3.z1()) in = true; } if (!in) e.add(id + ": 'entrance' debe estar en la fila norte (z = z1) de una sala"); }
         }
         Box ext = extent();
         for (Feature f : features) {

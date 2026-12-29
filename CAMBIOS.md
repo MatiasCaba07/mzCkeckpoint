@@ -1,3 +1,10 @@
+## Exploración: colocación por tipo de mundo (29-dic-2026): SIN COMPILAR NI PROBAR
+- Nuevo `explore/PlacementService` + `PlacementStore`: modo MANUAL en REZERO MAP, presets del mod y Priestella (solo ubicaciones definidas por un administrador: `construir`, `reservar`, `exploracion_ubicaciones.properties`); modo AUTOMÁTICO en mundos normales (únicos reservados con la semilla, repetibles en celdas con baja probabilidad).
+- Estados RESERVED / BUILT / BLOCKED + "descubierto", persistidos en `<mundo>/mzcheckpoint/exploracion_colocacion.properties`. Ante la duda se cancela; un sitio construido no se modifica.
+- `SiteBuilder`: modo estricto (bloques con datos, chunks habitados), cimientos, pozo con escalera para sitios enterrados, paletas por instancia. `SiteDef`: bloque `placement`. Los 5 sitios lo declaran (`tools/exploracion/agregar_colocacion.py`).
+- `ExploreService`: las anclas se indexan por instancia (`sitio` o `sitio#x_z`); comandos nuevos `/zeroexplorar reservar` y `colocacion`; `fabric.mod.json` no cambia (se registra desde `ExploreService`).
+- No se tocaron Santuario, regiones, Priestella, Ballena, Garden ni cinemáticas. Detalle: `EXPLORACION.md` §9.
+
 ## Rem, Ram, Emilia y Echidna en 3D (29-dic-2026): SIN COMPILAR NI PROBAR
 - Volumen sobre sus modelos actuales: pelo, flequillo, adornos, mangas, calzado; lazo y cofia (Rem y Ram), flor (Emilia), falda, mariposa y forma del pecho (Echidna; Rem, Ram y Emilia ya la tenían). Generado por `tools/npc/chicas_3d.py`; las texturas originales no se modifican.
 - La falda de Echidna se oculta cuando está sentada.

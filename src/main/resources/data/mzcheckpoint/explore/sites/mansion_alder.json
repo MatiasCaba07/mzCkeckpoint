@@ -740,5 +740,19 @@
     "Te llevas el aviso. Es lo único que el señor quiso conservar."
    ]
   }
- ]
+ ],
+ "placement": {
+  "rarity": "narrativo",
+  "unique": true,
+  "min_dist": 1500,
+  "max_dist": 4500,
+  "max_slope": 3,
+  "biomes": [
+   "#minecraft:is_forest",
+   "#minecraft:is_taiga",
+   "minecraft:plains",
+   "minecraft:meadow",
+   "minecraft:grove"
+  ]
+ }
 }
