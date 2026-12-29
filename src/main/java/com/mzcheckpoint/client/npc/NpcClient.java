@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 public final class NpcClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        EntityRendererRegistry.register(com.mzcheckpoint.mabeast.MabeastEntities.BARK_BEAST, BeastRenderer::new);
         NpcService.TYPES.forEach((id, type) -> EntityRendererRegistry.register(type, context -> new NpcRenderer(context, id)));
     }
 }

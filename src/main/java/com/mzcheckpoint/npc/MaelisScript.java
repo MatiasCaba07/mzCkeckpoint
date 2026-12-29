@@ -74,6 +74,11 @@ public final class MaelisScript extends TownScript {
             "Algunos recuperaron algo con un olor, un nombre, un lugar. Otros nunca.",
             "El autor no promete nada. Yo tampoco.", "Pero si algo te resulta familiar, ven y lo anotamos juntos.");
 
+        label("report", "Encontramos huellas enormes.");
+        node("report", "worried", "read", "Descríbelas. Despacio.", "*Maelis pasa páginas cada vez más rápido.",
+            "No está. Ni en los bestiarios, ni en las actas. No es nada conocido.",
+            "Lo único que puedo decir: la tierra trae astillas de corteza. Habla con Daren. La corteza arde.");
+
         label("bye", "Hasta luego.");
         node("bye", "happy", "wave", "Que la memoria te acompañe. Y cierra despacio.");
     }
@@ -105,6 +110,7 @@ public final class MaelisScript extends TownScript {
             case 10 -> List.of("shelf1_ok", "shelf1_bad");
             case 11 -> List.of("shelf2_bad", "shelf2_ok");
             case 12 -> List.of("book_kingdom", "book_memory");
+            case 17 -> List.of("report");
             default -> List.of();
         };
     }

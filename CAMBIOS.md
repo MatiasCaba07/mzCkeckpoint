@@ -15,6 +15,14 @@
 - Capítulo 6: Alden invita a la reunión; los vecinos (no los viajeros) van a la plaza, con cámara y charla entre los cinco (`npc/StoryEvents`).
 - **Pendiente de decisión** antes de la amenaza de la Mabeastia: final del Arco 1, cuántas muertes tiene y cómo es la criatura.
 
+## Arco 1, la amenaza y el cierre (28-dic-2026): SIN COMPILAR NI PROBAR
+- **Aprobado:** cierre propuesto por el guion, sin muertes obligatorias y criatura de corteza y hueso.
+- Serah avisa del rastro → huellas en el camino del oeste (partículas) → Maelis no reconoce la especie → Daren pide 8 troncos y entrega 6 «Brea de Daren» → combate.
+- `mabeast/BarkBeast` (modelo generado por `tools/npc/generar_bestia.py`): la corteza reduce el daño al 10 %; fuego o brea la abren 12 s. No rompe bloques ni aparece sola.
+- `npc/ThreatFight`: checkpoint antes del combate, escena de aparición, vecinos a resguardo, guardia al frente. Si mueres o te alejas, se reinicia.
+- Al vencer, Alden te ofrece quedarte: «Arco 1 completado». La reconstrucción es solo narrada.
+- **Revisar en el juego:** el punto del combate (x -80, z 6 respecto de la plaza) puede tener árboles que traben a la bestia.
+
 ## Prólogo: la primera muerte (28-dic-2026): SIN COMPILAR NI PROBAR
 - `campaign/Prologue`: tras despertar, al alejarse 45–90 bloques (o a los 2 minutos, si sigue cerca), tres Wolgarm rodean al jugador en una escena de 15 s (cámara por planos de `SceneCamPayload`, aullidos, latidos) y muere. Sin sangre ni detalles.
 - Antes de la escena el punto de regreso se fija en el despertar (`ZeroCheckpoint.anchor`) y se bloquean los checkpoints hasta la muerte. Al volver, cuatro pensamientos; no se explica nada más.

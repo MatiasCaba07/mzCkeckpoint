@@ -70,6 +70,11 @@ public final class AldenScript extends TownScript {
         node("meeting", "happy", "laugh", "Comida para medio pueblo. Toca reunión en la plaza.",
             "Ve para allá. Yo llevo la olla, y si Daren dice que no viene, viene.");
 
+        label("stay", "Ya pasó todo.");
+        node("stay", "happy", "serve", "Pasó. Mañana se levantan las barricadas y se arregla lo que haga falta, entre todos.",
+            "Llegaste sin nada y sin que nadie te conociera.", "Hoy te conocen. La habitación es tuya, si quieres quedarte.",
+            "No como pago. Como casa.");
+
         label("bye", "Me voy.");
         node("bye", "happy", "wave", "La puerta queda abierta.");
     }
@@ -103,6 +108,7 @@ public final class AldenScript extends TownScript {
         if (c.story() == 2 && !c.parcel()) return List.of("errand_lost");
         if (c.story() == 3) return List.of("errand_liria");
         if (c.story() == 13) return List.of("meeting");
+        if (c.story() == 21) return List.of("stay");
         return c.story() == 4 && !c.parcel() ? List.of("errand_liria_lost") : List.of();
     }
 

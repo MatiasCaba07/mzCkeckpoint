@@ -58,6 +58,13 @@ public final class SerahScript extends TownScript {
         label("patrol", "¿Puedo acompañarte en la ronda?");
         node("patrol", "neutral", "nod", "Puede. A mi lado, no adelante.", "Si me detengo, usted también.");
 
+        label("tracks", "Pareces preocupada.");
+        node("tracks", "worried", "point", "Algo cruzó el camino del oeste, pasado el cruce. No es lobo ni jabalí.",
+            "Necesito otros ojos. Mire las huellas, no las siga.");
+        label("hunt", "Estoy listo para defender el pueblo.");
+        node("hunt", "angry", "armed", "Bien. La esperaremos en el camino del oeste, antes de que llegue a las casas.",
+            "Lleve la brea de Daren. Cuando esté ahí, no habrá aviso.");
+
         label("bye", "Sigue con tu ronda.");
         node("bye", "neutral", "nod", "Circule.");
     }
@@ -82,7 +89,11 @@ public final class SerahScript extends TownScript {
     @Override
     public List<String> story(Context c) {
         if (c.story() == 8) return List.of("roads");
-        return c.story() >= 9 && c.patrol() == 0 ? List.of("patrol") : List.of();
+        List<String> out = new java.util.ArrayList<>();
+        if (c.story() == 15) out.add("tracks");
+        if (c.story() == 19) out.add("hunt");
+        if (c.story() >= 9 && c.patrol() == 0) out.add("patrol");
+        return out;
     }
 
     @Override public String struck() { return "Agresión a la guardia. Queda registrado."; }

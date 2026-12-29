@@ -58,6 +58,15 @@ public final class DarenScript extends TownScript {
             "*Señala el taller con las tenazas.", "Fuelle: aire parejo. Yunque: golpe corto. Balde: nunca de golpe.",
             "Si quieres aprender, ven cuando no tengas prisa. Se empieza barriendo limaduras.");
 
+        label("barricades_ask", "¿Cómo frenamos esa cosa?");
+        node("barricades_ask", "worried", "point", "Barricadas en el camino y brea para prenderla.",
+            "La brea la tengo. Madera, no. Tráeme ocho troncos.");
+        label("barricades", "Aquí están los troncos.");
+        node("barricades", "neutral", "examine", "Buenos. Con esto cerramos el paso.",
+            "Seis breas. Se pegan a lo que toques y arden. No juegues con ellas.");
+        label("pitch", "Me quedé sin brea.");
+        node("pitch", "neutral", "nod", "Hice de más. Siempre hago de más. Toma.");
+
         label("bye", "Te dejo trabajar.");
         node("bye", "neutral", "nod", "Mm.");
     }
@@ -85,7 +94,11 @@ public final class DarenScript extends TownScript {
     @Override protected String quiet() { return "Clavos. Muchos clavos. Si quieres algo, trae hierro."; }
 
     @Override
-    public List<String> story(Context c) { return c.story() == 2 && c.parcel() ? List.of("delivery") : List.of(); }
+    public List<String> story(Context c) {
+        if (c.story() == 18) return List.of(c.logs() >= Story.LOGS ? "barricades" : "barricades_ask");
+        if (c.story() == 20 && c.pitch() == 0) return List.of("pitch");
+        return c.story() == 2 && c.parcel() ? List.of("delivery") : List.of();
+    }
 
     @Override public String struck() { return "Pega otra vez y te presento al martillo."; }
 }

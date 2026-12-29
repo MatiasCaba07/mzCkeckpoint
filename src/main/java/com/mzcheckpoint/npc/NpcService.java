@@ -8,6 +8,7 @@ import com.mzcheckpoint.dialogue.Conversation;
 import com.mzcheckpoint.dialogue.DialogueNet;
 import com.mzcheckpoint.echidna.DialogueMenuPayload;
 import com.mzcheckpoint.leviathan.SceneCamPayload;
+import com.mzcheckpoint.mabeast.BarkBeast;
 import com.mzcheckpoint.leviathan.SceneScript;
 import com.mzcheckpoint.valdoria.ValdoriaSite;
 import com.mzcheckpoint.worldgen.RezeroCommand;
@@ -134,6 +135,7 @@ public final class NpcService implements ModInitializer {
         ticks = 0;
         TownLife.reset();
         StoryEvents.reset();
+        ThreatFight.reset();
         NpcStore.forget();
     }
 
@@ -142,6 +144,7 @@ public final class NpcService implements ModInitializer {
     private static void tick(MinecraftServer server) {
         tickSessions(server);
         if (ticks % 1200 == 600) surveyGarden(server);
+        ThreatFight.tick(server);
         if (ticks % 20 == 7 && ArcService.campaignStarted(server)) {
             TownLife.tick(server);
             StoryEvents.tick(server);
@@ -248,7 +251,8 @@ public final class NpcService implements ModInitializer {
             ArcService.discovered(server, p.getUUID()), memories.contains(RETURNED), npc.alarmed(), helpedWhom.size(), heardOf ? 1 : 0,
             coal(p), count(p, Items.IRON_INGOT), day(server), knowledge,
             data.story(p.getUUID()), parcelSlot(p, data.story(p.getUUID())) >= 0,
-            count(p, ItemTags.SMALL_FLOWERS), data.patrol(p.getUUID()));
+            count(p, ItemTags.SMALL_FLOWERS), data.patrol(p.getUUID()),
+            count(p, ItemTags.LOGS), pitch(p));
     }
 
     private static int count(ServerPlayer p, Item item) {
@@ -271,8 +275,19 @@ public final class NpcService implements ModInitializer {
         return -1;
     }
 
-    private static void give(ServerPlayer p, Item item, String name) {
-        ItemStack stack = new ItemStack(item);
+    private static int pitch(ServerPlayer p) {
+        int n = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack s = p.getInventory().getItem(i);
+            if (s.is(Items.MAGMA_CREAM) && s.getHoverName().getString().equals(BarkBeast.PITCH)) n += s.getCount();
+        }
+        return n;
+    }
+
+    private static void give(ServerPlayer p, Item item, String name) { give(p, item, name, 1); }
+
+    private static void give(ServerPlayer p, Item item, String name, int count) {
+        ItemStack stack = new ItemStack(item, count);
         stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
         if (!p.getInventory().add(stack)) p.drop(stack, false);
     }
@@ -304,12 +319,17 @@ public final class NpcService implements ModInitializer {
             NpcStore.update(server, d -> { if (d.patrol(p.getUUID()) == 0) d.patrol(p.getUUID(), 1); });
             return;
         }
+        if (node.equals("pitch")) {
+            if (stage == 20 && pitch(p) == 0) give(p, Items.MAGMA_CREAM, BarkBeast.PITCH, Story.PITCH);
+            return;
+        }
         int parcel = parcelSlot(p, stage);
         boolean again = parcel < 0 && (node.equals("errand_lost") && stage == 2 || node.equals("errand_liria_lost") && stage == 4);
         if (next == stage && !again) return;
         boolean handsOver = node.equals("delivery") || node.equals("supplies");
         if (handsOver && parcel < 0) return;
         if (node.equals("herbs") && count(p, ItemTags.SMALL_FLOWERS) < Story.FLOWERS) return;
+        if (node.equals("barricades") && count(p, ItemTags.LOGS) < Story.LOGS) return;
         if (next != stage && !NpcStore.update(server, d -> d.story(p.getUUID(), next))) return;
         if (handsOver) p.getInventory().getItem(parcel).shrink(1);
         if (node.equals("herbs")) take(p, ItemTags.SMALL_FLOWERS, Story.FLOWERS);
@@ -318,7 +338,11 @@ public final class NpcService implements ModInitializer {
             else give(p, Items.BREAD, Story.PARCEL);
         }
         if (node.equals("sort2_ok")) give(p, Items.HONEY_BOTTLE, Story.REMEDY);
-        if (node.equals("lodging")) arrivalScene(p, npc);
+        if (node.equals("barricades")) {
+            take(p, ItemTags.LOGS, Story.LOGS);
+            give(p, Items.MAGMA_CREAM, BarkBeast.PITCH, Story.PITCH);
+        }
+        if (node.equals("lodging") || node.equals("stay")) arrivalScene(p, npc);
         String title = next == stage ? null : Story.title(next);
         if (title != null) p.displayClientMessage(Component.literal(title), true);
     }
@@ -649,6 +673,7 @@ public final class NpcService implements ModInitializer {
         close(server, p.getUUID());
         TownLife.reset();
         StoryEvents.reset();
+        ThreatFight.reset();
         NpcStore.update(server, d -> {
             // con el mundo compartido lo ocurrido sigue ocurrido; solo en solitario se deshace
             if (server.isSingleplayer()) d.log = snapshot.log().copy();

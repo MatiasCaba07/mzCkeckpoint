@@ -39,7 +39,7 @@ public abstract class TownScript implements NpcScript {
     protected final void node(String id, String expression, String gesture, String... lines) {
         List<Conversation.Line> out = new ArrayList<>();
         for (String l : lines) out.add(l.startsWith("*") ? Conversation.Line.action(l.substring(1)) : Conversation.Line.npc(l));
-        nodes.put(id, new Conversation.Node(out, List.of("help", "bye", "patrol", "meeting").contains(id) || id.startsWith("errand") ? END : MENU));
+        nodes.put(id, new Conversation.Node(out, List.of("help", "bye", "patrol", "meeting", "tracks", "hunt", "stay").contains(id) || id.startsWith("errand") ? END : MENU));
         moods.put(id, new Mood(gesture.equals("laugh") ? "laugh" : expression, gesture));
     }
 

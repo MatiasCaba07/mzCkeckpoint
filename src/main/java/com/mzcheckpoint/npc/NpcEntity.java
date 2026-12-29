@@ -56,6 +56,14 @@ public final class NpcEntity extends PathfinderMob {
     private long alarmUntil, gatherUntil;
     /** Reunión en la plaza: vale para todos, también para la guardia (StoryEvents). */
     long meetUntil;
+    /** Puesto que manda la historia por un rato (la guardia en la defensa). */
+    private NpcProfile.Spot post;
+    private long postUntil;
+
+    void order(NpcProfile.Spot spot, int ticks) {
+        post = spot;
+        postUntil = level().getGameTime() + ticks;
+    }
     /** Vecino al que va a buscar, o con el que está charlando (TownLife). */
     UUID seeking, partner;
     long seekUntil, partnerUntil, nextChat;
@@ -314,7 +322,8 @@ public final class NpcEntity extends PathfinderMob {
             if (site == null || profile == null) return;
             NpcProfile.Spot spot;
             boolean hiding = profile.refuge() != null && alarmed();
-            if (hiding) spot = profile.refuge();
+            if (post != null && level.getGameTime() < postUntil) spot = post;
+            else if (hiding) spot = profile.refuge();
             // terminada su visita, el viajero toma el camino de salida
             else if (profile.visit() != null && !profile.visit().present(level.getDayTime())) spot = profile.visit().road();
             else if (level.getGameTime() < meetUntil && !alarmed()) spot = gathering(profile);

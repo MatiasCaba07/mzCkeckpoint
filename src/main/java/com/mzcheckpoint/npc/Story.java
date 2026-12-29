@@ -6,6 +6,8 @@ package com.mzcheckpoint.npc;
  * 4: lleva los suministros a Liria. 5: junta flores. 6 y 7: ordena los remedios. 8: recibió el remedio (capítulo 3).
  * 9: Serah le advirtió sobre los caminos (capítulo 4; la ronda es opcional). 10 a 12: biblioteca. 13: consultó el libro sobre la
  * memoria (capítulo 5). 14: invitado a la reunión. 15: hubo reunión (capítulo 6).
+ * 16: Serah avisa de un rastro. 17: vio las huellas. 18: Maelis no reconoce la especie. 19: barricadas y brea listas. 20: listo
+ * para defender el pueblo. 21: la Mabeastia cayó. 22: Alden le ofrece quedarse: fin del Arco 1.
  */
 public final class Story {
     private Story() {}
@@ -17,6 +19,9 @@ public final class Story {
     public static final String REMEDY = "Remedio de Liria";
     /** Flores pequeñas que pide Liria. */
     public static final int FLOWERS = 3;
+
+    /** Troncos que pide Daren para las barricadas y breas que entrega. */
+    public static final int LOGS = 8, PITCH = 6;
 
     /** La etapa que queda tras entrar a un nodo de conversación; la misma si ese nodo no la cambia. */
     public static int after(String node, int stage) {
@@ -34,6 +39,11 @@ public final class Story {
         if (node.equals("shelf2_ok") && stage == 11) return 12;
         if (node.equals("book_memory") && stage == 12) return 13;
         if (node.equals("meeting") && stage == 13) return 14;
+        if (node.equals("tracks") && stage == 15) return 16;
+        if (node.equals("report") && stage == 17) return 18;
+        if (node.equals("barricades") && stage == 18) return 19;
+        if (node.equals("hunt") && stage == 19) return 20;
+        if (node.equals("stay") && stage == 21) return 22;
         return stage;
     }
 
@@ -46,6 +56,8 @@ public final class Story {
             case 9 -> "Capítulo 4 — La guardia del pueblo";
             case 10 -> "Capítulo 5 — La biblioteca";
             case 14 -> "Capítulo 6 — La reunión del pueblo";
+            case 16 -> "La amenaza del oeste";
+            case 22 -> "Arco 1 completado";
             default -> null;
         };
     }
