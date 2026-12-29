@@ -110,8 +110,22 @@ public final class DirectorClient implements ClientModInitializer {
                 }))));
     }
 
+    // Per-scene options (reset by every play): scenes that must go on while the player is dying (death scenes) or was just hurt (limb loss).
+    private static boolean surviveDeath;
+    private static float hurtGraceS;
+
+    /** Plays a scene with options. {@code surviveDeath}: do not end it because the player is dead or dying. {@code hurtGraceS}: seconds from the start during which being hurt does not end it (Float.MAX_VALUE = never ends by damage). */
+    public static void play(Minecraft mc, Sequence s, boolean surviveDeath, float hurtGraceS) {
+        play(mc, s);
+        DirectorClient.surviveDeath = surviveDeath; DirectorClient.hurtGraceS = hurtGraceS;
+    }
+
+    /** True while a scene is playing (not while the camera is being handed back). */
+    public static boolean playing() { return playing; }
+
     public static void play(Minecraft mc, Sequence s) {
         if (mc.level == null || mc.player == null) return;
+        surviveDeath = false; hurtGraceS = 0f;
         seq = s; seq.reset(); t = 0; handT = 0; presses = 0; sincePress = SKIP_WINDOW_TICKS;
         frozenYaw = mc.player.getYRot(); frozenPitch = mc.player.getXRot(); handing = false; playing = true; startLevel = mc.level; lastNanos = System.nanoTime();
         cur.set(new Pose()); fov = Float.NaN;
@@ -120,14 +134,14 @@ public final class DirectorClient implements ClientModInitializer {
     /** Ends the scene by handing the camera back with a morph. */
     public static void stop() { if (playing) { from.set(cur); handing = true; handT = 0; playing = false; } }
 
-    private static void clear() { seq = null; playing = false; handing = false; startLevel = null; fov = Float.NaN; roll = 0; bars = 0; overlayA = 0; }
+    private static void clear() { surviveDeath = false; hurtGraceS = 0f; seq = null; playing = false; handing = false; startLevel = null; fov = Float.NaN; roll = 0; bars = 0; overlayA = 0; }
 
     private static void tick(Minecraft mc) {
         if (!active()) return;
         if (mc.level == null || mc.player == null || mc.level != startLevel) { clear(); return; }
-        if (mc.player.isDeadOrDying()) { clear(); return; }
+        if (mc.player.isDeadOrDying() && !surviveDeath) { clear(); return; }
         if (playing) {
-            if (mc.player.hurtTime > 0) { stop(); return; }
+            if (mc.player.hurtTime > 0 && t > hurtGraceS) { stop(); return; }
         }
     }
 

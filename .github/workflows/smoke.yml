@@ -22,19 +22,16 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x ./gradlew && ./gradlew build --no-daemon
-      - name: Servidor Fabric 1.21.11
-        run: |
-          set -e
-          mkdir -p /tmp/server/mods && cd /tmp/server
-          LOADER=$(curl -sf https://meta.fabricmc.net/v2/versions/loader | python3 -c "import json,sys;print(next(v['version'] for v in json.load(sys.stdin) if v['stable']))")
-          curl -sfL -o server.jar https://meta.fabricmc.net/v2/versions/loader/1.21.11/$LOADER/1.0.1/server/jar
-          curl -sfL -o mods/fabric-api.jar https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.1%2B1.21.11/fabric-api-0.141.1%2B1.21.11.jar
-          cp "$GITHUB_WORKSPACE"/build/libs/mzcheckpoint-*[0-9].jar mods/
-          echo "eula=true" > eula.txt
+      - name: Servidor Fabric 1.21.11 (Fabric API y GeckoLib)
+        env:
+          ACCEPT_EULA: 'true'
+        run: bash tools/smoke/preparar_servidor.sh /tmp/server
       - run: python3 tools/smoke/smoke.py /tmp/server
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true   # la cuota llena no debe tapar el resultado del servidor
         with:
+          retention-days: 7
           name: smoke-log
           path: /tmp/server/logs/latest.log
 
@@ -50,19 +47,16 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x ./gradlew && ./gradlew build --no-daemon
-      - name: Servidor Fabric 1.21.11
-        run: |
-          set -e
-          mkdir -p /tmp/server/mods && cd /tmp/server
-          LOADER=$(curl -sf https://meta.fabricmc.net/v2/versions/loader | python3 -c "import json,sys;print(next(v['version'] for v in json.load(sys.stdin) if v['stable']))")
-          curl -sfL -o server.jar https://meta.fabricmc.net/v2/versions/loader/1.21.11/$LOADER/1.0.1/server/jar
-          curl -sfL -o mods/fabric-api.jar https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.1%2B1.21.11/fabric-api-0.141.1%2B1.21.11.jar
-          cp "$GITHUB_WORKSPACE"/build/libs/mzcheckpoint-*[0-9].jar mods/
-          echo "eula=true" > eula.txt
+      - name: Servidor Fabric 1.21.11 (Fabric API y GeckoLib)
+        env:
+          ACCEPT_EULA: 'true'
+        run: bash tools/smoke/preparar_servidor.sh /tmp/server
       - run: python3 tools/smoke/smoke_regions.py /tmp/server
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true   # la cuota llena no debe tapar el resultado del servidor
         with:
+          retention-days: 7
           name: smoke-regions-log
           path: /tmp/server/logs/latest.log
 
@@ -78,19 +72,16 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x ./gradlew && ./gradlew build --no-daemon
-      - name: Servidor Fabric 1.21.11
-        run: |
-          set -e
-          mkdir -p /tmp/server/mods && cd /tmp/server
-          LOADER=$(curl -sf https://meta.fabricmc.net/v2/versions/loader | python3 -c "import json,sys;print(next(v['version'] for v in json.load(sys.stdin) if v['stable']))")
-          curl -sfL -o server.jar https://meta.fabricmc.net/v2/versions/loader/1.21.11/$LOADER/1.0.1/server/jar
-          curl -sfL -o mods/fabric-api.jar https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.1%2B1.21.11/fabric-api-0.141.1%2B1.21.11.jar
-          cp "$GITHUB_WORKSPACE"/build/libs/mzcheckpoint-*[0-9].jar mods/
-          echo "eula=true" > eula.txt
+      - name: Servidor Fabric 1.21.11 (Fabric API y GeckoLib)
+        env:
+          ACCEPT_EULA: 'true'
+        run: bash tools/smoke/preparar_servidor.sh /tmp/server
       - run: python3 tools/smoke/smoke_integracion.py /tmp/server
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true   # la cuota llena no debe tapar el resultado del servidor
         with:
+          retention-days: 7
           name: smoke-augria-log
           path: /tmp/server/logs/latest.log
 
@@ -111,21 +102,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x ./gradlew && ./gradlew build --no-daemon -x test
       - run: pip install pillow numpy scipy
-      - name: Servidor Fabric 1.21.11
-        run: |
-          set -e
-          mkdir -p /tmp/server/mods && cd /tmp/server
-          LOADER=$(curl -sf https://meta.fabricmc.net/v2/versions/loader | python3 -c "import json,sys;print(next(v['version'] for v in json.load(sys.stdin) if v['stable']))")
-          curl -sfL -o server.jar https://meta.fabricmc.net/v2/versions/loader/1.21.11/$LOADER/1.0.1/server/jar
-          curl -sfL -o mods/fabric-api.jar https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.1%2B1.21.11/fabric-api-0.141.1%2B1.21.11.jar
-          cp "$GITHUB_WORKSPACE"/build/libs/mzcheckpoint-*[0-9].jar mods/
-          echo "eula=true" > eula.txt
+      - name: Servidor Fabric 1.21.11 (Fabric API y GeckoLib)
+        env:
+          ACCEPT_EULA: 'true'
+        run: bash tools/smoke/preparar_servidor.sh /tmp/server
       - env:
           VISTA_AT: w
         run: python3 -u tools/smoke/smoke_vista.py /tmp/server ${{ matrix.site }}
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true   # la cuota llena no debe tapar el resultado del servidor
         with:
+          retention-days: 7
           name: vista-${{ strategy.job-index }}
           path: |
             /tmp/server/vista
@@ -143,19 +131,16 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x ./gradlew && ./gradlew build --no-daemon -x test
-      - name: Servidor Fabric 1.21.11
-        run: |
-          set -e
-          mkdir -p /tmp/server/mods && cd /tmp/server
-          LOADER=$(curl -sf https://meta.fabricmc.net/v2/versions/loader | python3 -c "import json,sys;print(next(v['version'] for v in json.load(sys.stdin) if v['stable']))")
-          curl -sfL -o server.jar https://meta.fabricmc.net/v2/versions/loader/1.21.11/$LOADER/1.0.1/server/jar
-          curl -sfL -o mods/fabric-api.jar https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.1%2B1.21.11/fabric-api-0.141.1%2B1.21.11.jar
-          cp "$GITHUB_WORKSPACE"/build/libs/mzcheckpoint-*[0-9].jar mods/
-          echo "eula=true" > eula.txt
+      - name: Servidor Fabric 1.21.11 (Fabric API y GeckoLib)
+        env:
+          ACCEPT_EULA: 'true'
+        run: bash tools/smoke/preparar_servidor.sh /tmp/server
       - run: python3 tools/smoke/smoke_ballena.py /tmp/server
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true   # la cuota llena no debe tapar el resultado del servidor
         with:
+          retention-days: 7
           name: smoke-ballena-log
           path: /tmp/server/logs/latest.log
 
@@ -171,18 +156,15 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x ./gradlew && ./gradlew build --no-daemon -x test
-      - name: Servidor Fabric 1.21.11
-        run: |
-          set -e
-          mkdir -p /tmp/server/mods && cd /tmp/server
-          LOADER=$(curl -sf https://meta.fabricmc.net/v2/versions/loader | python3 -c "import json,sys;print(next(v['version'] for v in json.load(sys.stdin) if v['stable']))")
-          curl -sfL -o server.jar https://meta.fabricmc.net/v2/versions/loader/1.21.11/$LOADER/1.0.1/server/jar
-          curl -sfL -o mods/fabric-api.jar https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.1%2B1.21.11/fabric-api-0.141.1%2B1.21.11.jar
-          cp "$GITHUB_WORKSPACE"/build/libs/mzcheckpoint-*[0-9].jar mods/
-          echo "eula=true" > eula.txt
+      - name: Servidor Fabric 1.21.11 (Fabric API y GeckoLib)
+        env:
+          ACCEPT_EULA: 'true'
+        run: bash tools/smoke/preparar_servidor.sh /tmp/server
       - run: python3 -u tools/smoke/smoke_priestella.py /tmp/server
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true   # la cuota llena no debe tapar el resultado del servidor
         with:
+          retention-days: 7
           name: smoke-priestella-log
           path: /tmp/server/logs/latest.log

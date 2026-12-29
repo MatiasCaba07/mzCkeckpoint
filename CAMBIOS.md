@@ -58,6 +58,10 @@
 - `ArcService`/`ArcFiles`: algunos métodos ahora son públicos para los NPCs.
 - **Pueblo vivo (crónica, `VillageLog`; ver arriba quién sabe qué):** se anota solo lo que de verdad pasa (llegada del jugador, encargos cumplidos, amenazas vistas, flores nuevas en el jardín, pedidos entregados) y cada vecino lo cuenta a su manera en el tema de novedades. Alden saluda a quien entra en la posada, Daren fabrica pedidos (lista al día siguiente), Serah da la alarma, Liria detecta flores nuevas y Maelis lo registra. En un jugador, Return by Death borra lo anotado después del punto de control. La campaña puede sumar hechos con `NpcService.record`, indicando quién los presenció. Sin compilar ni probar.
 
+## Petelgeuse: pulido, barra propia y revisión estática (29-dic-2026): SIN COMPILAR NI PROBAR
+- Barra de jefe propia (no se tocó la de la Ballena), reacciones fuera de los ataques, gestos coordinados de las manos y animaciones nuevas.
+- Revisión: patas con cinemática inversa y arreglos en manos, diálogos, arena y barra. Detalle en `PETELGEUSE.md`.
+
 ## Jefe Petelgeuse en la cueva (28-dic-2026): SIN COMPILAR NI PROBAR
 - Nuevo paquete `petelgeuse/`: cuatro fases, forma humana y arácnida, siete Manos Invisibles propias, tres cinemáticas y sonidos originales. Detalle en `PETELGEUSE.md`.
 - Dependencia obligatoria nueva: GeckoLib 5.4.4 (`build.gradle`, `gradle.properties`, `fabric.mod.json`).
@@ -1327,3 +1331,29 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 ### Exploración: criaturas y cinemáticas cortas (sin compilar)
 - `creatures` en los sitios (con motivo obligatorio): rata de alas negras en el túnel del refugio y wagpig asilvestrado en el establo de la casa de postas. Reaparecen tras Return by Death; no se duplican.
 - Efecto `cinematic`: `ExploreCinePayload` + `client/explore/ExploreCineClient` reutilizan `DirectorClient.play` (motor sin cambios). Usado en la capilla y la mansión Alder. `fabric.mod.json`: un entrypoint de cliente añadido.
+
+## Daño localizado — implementación (rama feature/dano-localizado-implementacion)
+- Nuevo paquete puro `com.mzcheckpoint.body` (8 partes, balance validado, ventana crítica, pérdida, sangrado, tratamientos, bolsa con política A11, registro de suspensión en disco, clasificación COMPLETA/DEGRADADA/FALLIDA, jugadores simulados) con pruebas `tools/com/mzcheckpoint/body/*Sim.java` y `PlayerStateRegistrySim`.
+- `PlayerStateRegistry`: métodos aditivos (`captureReporting`, `restoreReporting`, `restoreOnly`); los existentes no cambian.
+- Conexión con Minecraft (SIN compilar ni probar; CI pendiente): `body/mc/BodyService`, `body/mc/McItemCodec`, ganchos en `ZeroCheckpoint` (puerta de guardado, `SafePoint` con cuerpo, registro y verificación en `sendRestoreDone`, jugadores simulados fuera del conteo), entrada en `fabric.mod.json`, claves de idioma.
+- Detalle, límites y lo no hecho: `DANO_LOCALIZADO_IMPLEMENTACION.md`.
+- Segunda pasada: brazo principal por `getMainArm`, daño desde `AFTER_DAMAGE`, tope de salud vainilla por cuerpo, gateo (PlayerPoseMixin), cojera, partículas de sangrado, objetos de tratamiento (`BodyItems` + texturas/modelos/recetas/idioma). Sin compilar ni probar.
+- Tercera pasada: representación visual (sincronización `BodySyncPayload`, `BodyVisualClient`, mixins `BodyRenderStateMixin`, `BodyExtractMixin`, `BodyModelMixin`, `BodyFirstPersonMixin`). Sin compilar ni probar.
+
+## Cinemáticas de muerte y pérdida de miembros (sin compilar ni probar) — 2026-12-28
+- Muerte: `DeathScene`, `DeathContext`, `DeathPosePayload`, fase `SCENE` en `ReviveCinematic`, `RbdPayload` con categoría; `DirectorClient.play(..., surviveDeath, hurtGraceS)`.
+- Miembro desprendido: `DetachedLimb`, `LimbEntities`, `LimbLossPayload`, `LimbClient/LimbRenderer/LimbModel/LimbLossScene`; marcha y equipo en `BodyModelMixin`.
+- Detalle y pendientes: `DANO_LOCALIZADO_IMPLEMENTACION.md` §8.
+
+## Segunda revisión estática del daño localizado y las cinemáticas de muerte (sin compilar ni probar) — 2026-12-29
+- Errores corregidos: salto de escena, pantalla de muerte, mixins (sin `@Shadow`, descriptores explícitos), mangas/pantalones, objeto de mano, fugas del cliente.
+- Nuevo: reacción al perder un miembro, armadura en el miembro desprendido, sonidos propios (`tools/generar_sonidos_muerte.py`).
+- Informe y riesgos: `DANO_LOCALIZADO_REVISION_2.md`. Sin commit (pedido del usuario).
+
+## Tercera revisión (sin compilar ni probar) — 2026-12-29
+- Implementación: la Ballena cuenta como jefe por participación (`DeathContext`), una escena por muerte, `MixinProbe` + `/cuerpodiag`, brazos delgados y escala en el miembro desprendido, reacción con inclinación, fundido de salida, sonidos nivelados.
+- Revisión estática: firmas de 1.21.11 confirmadas con fuentes públicas (NeoForge, Fabric API) donde fue posible.
+- Verificación pendiente y lo no integrado (Lobo, Petelgeuse, arcos, maldición): `DANO_LOCALIZADO_REVISION_2.md`.
+
+## Cuarta etapa (sin compilar ni probar) — 2026-12-29
+- `DeathContext`: jefes por id y por proximidad (Petelgeuse y manos, integrado contra `main`), marca de maldición de Mabeast (`CurseService.drain`, una línea), ámbitos narrativos preparados (`enterScope/leaveScope`, sin usos). Detalle y tabla de fuentes: `DANO_LOCALIZADO_REVISION_2.md` (cuarta etapa).

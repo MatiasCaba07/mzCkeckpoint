@@ -8,6 +8,7 @@ import com.mzcheckpoint.cave.CaveSite;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -47,7 +48,9 @@ public final class PetelEntities implements ModInitializer {
         HAND = register("invisible_hand", EntityType.Builder.<HandEntity>of(HandEntity::new, MobCategory.MISC).sized(0.8f, 0.8f).clientTrackingRange(10).updateInterval(1));
         FabricDefaultAttributeRegistry.register(BOSS, Petelgeuse.attributes());
         PayloadTypeRegistry.playS2C().register(PetelCinePayload.TYPE, PetelCinePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(PetelBarPayload.TYPE, PetelBarPayload.CODEC);
         ServerTickEvents.END_SERVER_TICK.register(this::tick);
+        ServerLifecycleEvents.SERVER_STOPPED.register(s -> Petelgeuse.forgetIntros());
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, amount) -> {
             if (!(e instanceof ServerPlayer p)) return true;
             for (Petelgeuse boss : p.level().getEntitiesOfClass(Petelgeuse.class, p.getBoundingBox().inflate(64), Petelgeuse::inCinematic))

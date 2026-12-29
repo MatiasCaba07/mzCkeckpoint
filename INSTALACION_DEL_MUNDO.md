@@ -23,7 +23,7 @@ Argumentos: 1) el paquete, 2) la carpeta `saves` (para un servidor, su carpeta),
 Qué hace: crea `saves\ReZero_ZeroCheckpoint` como copia independiente (regiones, Nether, End, entidades, POI, datos), sin `playerdata`, logros ni estadísticas, con el jugador guardado quitado de `level.dat`, el nombre cambiado y el marcador `mzcheckpoint\template.json`. Trabaja en `ReZero_ZeroCheckpoint.instalando` y renombra al final. Si el mundo ya existe **no lo toca** y termina con error (en la salida aparece un seguimiento de pila: es el aviso "ya existe un mundo llamado ...").
 
 ## Iniciar
-1. Mod ZeroCheckpoint en `.minecraft\mods` (Fabric 1.21.11, Java 21).
+1. Mod ZeroCheckpoint en `.minecraft\mods` (Fabric 1.21.11, Java 21), junto con Fabric API y GeckoLib 5.4.4 (obligatorias).
 2. Minecraft → Un jugador → elegir **ReZero_ZeroCheckpoint** → Jugar. Minecraft convierte los chunks de 1.20.1 al cargarlos (la primera vez tarda).
 3. Primera carga: el mod guarda `mzcheckpoint\world_init.properties` (migración) y crea el cuadrado del colgante y la limpieza de la ballena de bloques, con respaldos en `mzcheckpoint\`. `/zeromap info` muestra el estado.
 

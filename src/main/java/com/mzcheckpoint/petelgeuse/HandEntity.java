@@ -49,6 +49,7 @@ public final class HandEntity extends Entity implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final InterpolationHandler interpolation = new InterpolationHandler(this);
     private int clientSeq = -1;
+    private boolean posing;       // con una postura coordinada puesta: al terminar vuelve a reposo
 
     private Petelgeuse owner;
     private Vec3 root;          // != null: sale de una pared (fase III) y no de la espalda; se deshace al terminar
@@ -173,7 +174,30 @@ public final class HandEntity extends Entity implements GeoEntity {
         Vec3 at = anchor.add(right.scale(-FAN[index][0] * size + Math.sin(age * 1.3 * wild) * 0.12 * wild))
             .add(0, FAN[index][1] * size + Math.sin(age * wild) * 0.15 * wild, 0)
             .add(back.scale(0.3 + Math.cos(age * 0.7 * wild) * 0.1 * wild));
-        return clip(anchor, at).subtract(0, 0.5, 0);      // nunca dentro de paredes ni techo de la cueva
+        return clip(anchor, gesture(at, anchor, back)).subtract(0, 0.5, 0);      // nunca dentro de paredes ni techo de la cueva
+    }
+
+    /**
+     * Las manos en reposo actuan juntas: una ola, un escudo delante de el, todas hacia el jugador o abiertas de par en par.
+     * Sin gesto, una de ellas (que va rotando) se asoma hacia el jugador mas cercano, como si lo observara.
+     */
+    private Vec3 gesture(Vec3 at, Vec3 anchor, Vec3 back) {
+        double t = owner.tickCount;
+        return switch (owner.gesture()) {
+            case WAVE -> at.add(0, Math.sin(t * 0.35 - index * 0.9) * 0.9, 0);
+            case SHIELD -> anchor.add(at.subtract(anchor).scale(0.45)).subtract(back.scale(1.8)).add(0, 0.4, 0);
+            case SPREAD -> anchor.add(at.subtract(anchor).scale(1.45));
+            case REACH_OUT -> lean(at, 2.5 + Math.sin(t * 0.2 + index) * 0.5);
+            case NONE -> (owner.tickCount / 160) % Petelgeuse.HANDS == index ? lean(at, 3.5 * Math.sin((owner.tickCount % 160) / 160.0 * Math.PI)) : at;
+        };
+    }
+
+    private Vec3 lean(Vec3 at, double distance) {
+        ServerPlayer p = null;                                               // solo participantes: nunca un observador
+        for (ServerPlayer f : owner.fighters()) if (p == null || f.distanceToSqr(owner) < p.distanceToSqr(owner)) p = f;
+        if (p == null || p.distanceToSqr(owner) > 32 * 32) return at;
+        Vec3 to = p.getEyePosition().subtract(at);
+        return to.lengthSqr() < 1 ? at : at.add(to.normalize().scale(Math.min(distance, to.length() - 1)));
     }
 
     /** Orienta el brazo hacia la espalda, gira la palma hacia el frente de Petelgeuse y ajusta arco y muneca. */
@@ -218,9 +242,16 @@ public final class HandEntity extends Entity implements GeoEntity {
             case REST -> {
                 pos = pos.lerp(slot(), 0.25);
                 if (root != null && t > 40) { discard(); return; }
-                if (t % 90 == 45 + index * 6) play(HandAnim.values()[new int[] {1, 2, 3, 9, 10, 11}[random.nextInt(6)]]);
-                if (t % 90 == 80 + index) play(index % 2 == 0 ? HandAnim.IDLE : HandAnim.IDLE_ALT);
-                if (owner.frenzied() && entityData.get(ANIM) != HandAnim.FRENZY.ordinal()) play(HandAnim.FRENZY);
+                Banter.Gesture g = owner.gesture();                          // una sola postura a la vez: el frenesi manda
+                HandAnim pose = owner.frenzied() ? HandAnim.FRENZY : g == Banter.Gesture.REACH_OUT ? HandAnim.POINT : g == Banter.Gesture.SHIELD ? HandAnim.THREAT : null;
+                if (pose != null) {
+                    if (entityData.get(ANIM) != pose.ordinal()) play(pose);
+                    posing = true;
+                } else if (posing) {
+                    posing = false;
+                    play(HandAnim.IDLE);
+                } else if (t % 90 == 45 + index * 6) play(HandAnim.values()[new int[] {1, 2, 3, 9, 10, 11}[random.nextInt(6)]]);
+                else if (t % 90 == 80 + index) play(index % 2 == 0 ? HandAnim.IDLE : HandAnim.IDLE_ALT);
             }
             case WINDUP -> {
                 if (t < move.windup() - 7) aim(target);
@@ -292,6 +323,7 @@ public final class HandEntity extends Entity implements GeoEntity {
             p.push(push.x, move.kind() == Move.Kind.AMBUSH ? 0.6 : 0.25, push.z);
             p.hurtMarked = true;
             if (move.kind() == Move.Kind.GRAB) { held = p.getUUID(); t = move.active(); play(HandAnim.HOLD); }
+            owner.onHandStruck(p);
         }
     }
 

@@ -1,6 +1,6 @@
 # Jefe Petelgeuse
 
-**Sin compilar ni probar en el juego.**
+**La primera etapa compila en CI (`9c4b3a9`, 29-dic-2026). Lo posterior (`47fd81a`: pulido y barra propia) está sin compilar. Nada probado en el juego.**
 
 ## Uso
 - Nueva dependencia obligatoria: GeckoLib 5.4.4 (Fabric 1.21.11), en `mods/`.
@@ -21,6 +21,35 @@
 - La cueva vuelve a su estado original al reiniciarse el combate (huida, muerte, Return by Death, `/zeropetel reiniciar`). Si se gana, el derrumbe queda. No se tocan cofres ni otros bloques con datos, roca irrompible ni bordes de agua o lava.
 - Cinemáticas: entrada, posesión, transformación y final. Los jugadores no se dibujan mientras duran (solo en el cliente).
 - Música: tres bucles sintéticos, uno por fase.
+
+## Segunda etapa: pulido (29-12-2026, sin compilar)
+- **Barra propia** (`PetelBarClient`, `PetelBarPayload`, `tools/art/gen_petel_bar.py`): reemplaza la vanilla. Vida real, marcas en 60 % y 25 %, icono y puntos de fase, despliegue al empezar, cierre de dedos al cambiar de fase, destello y rastro al recibir daño, nombre que tiembla en la III, se parte al ser derrotado. Se oculta con F1; las barras vanilla bajan mientras está.
+- **Personalidad** (`Banter`): frases y gestos según lo que hace el jugador (olor de la Bruja alto, esconderse, alejarse, beber o comer, escudo, poca vida, quedarse quieto, golpe fuerte, mano interrumpida, mano que acierta, agotamiento, caída). Mínimo 6,5 s entre frases (salvo caída y agotamiento).
+- **Manos**: gestos coordinados (ola, escudo delante de él, todas hacia el jugador, abiertas) y una "observadora" que va rotando.
+- **Cabeza y patas** (`PetelRenderer`): la cabeza sigue la mirada; las patas se pliegan ante paredes y se ajustan a desniveles. Es solo visual.
+- **Od Lagna**: una mano que acierta altera el alma (4 de residuo de Factor); la derrota queda anotada como anomalía, no como partida.
+- **Enciclopedia**: ficha `history/petelgeuse` al empezar el combate. No menciona secretos.
+- Arreglado: los gestos cíclicos (`talk`, `laugh_mad`) disparados quedaban en bucle.
+
+### Pendiente
+- Voces actuadas y música compuesta (hoy sintéticas).
+- El cuerpo humano no usa cinemática inversa en las piernas.
+- El ajuste de patas usa rayos desde el cliente: no evita todos los cruces (patas delanteras en golpes, pilares finos).
+- La barra no se desplaza si coincide con la de la Ballena Blanca (no comparten zona).
+
+### Por verificar en el juego
+Compilación (APIs sin verificar: `addRenderData`, `adjustModelBonesForRender`, `HudElementRegistry.replaceElement`, `blit`, `LoopType`), signo de giro de cabeza y patas, posición de la barra con distintas escalas de GUI, frecuencia de las frases, dos o más jugadores.
+
+## Tercera revisión estática (29-12-2026, sin compilar)
+
+Corregido:
+- Patas: cinemática inversa de dos huesos (antes una estimación); apoyan en desniveles y juntan la rodilla junto a paredes. Se desactiva colgado, en el aire o fuera del combate.
+- Manos: el gesto coordinado y el frenesí se pisaban cada tick; al terminar un gesto vuelven a reposo; solo se asoman a participantes (no a creativo).
+- Diálogos: "bebiendo" ya no salta al tensar un arco; las frases del guion dejan silencio (sin subtítulos encimados); al quedar expuesto se corta el gesto; frase de mano cortada en fase III.
+- Arena: una vela apagada por el parpadeo y destruida por un derrumbe podía reaparecer apagada en el hueco.
+- Barra: un combate nuevo durante la animación de derrota no reiniciaba la barra.
+
+Pendiente: los brazos delanteros no usan cinemática inversa; las patas no consideran el desplazamiento del cuerpo durante los ataques; suavizado dependiente de los FPS.
 
 ## Manos Invisibles
 Entidades propias (`HandEntity`), 7, controladas por el servidor y nunca guardadas; solo en las fases I y II. Órdenes en `Attacks`/`Move`: preparación, golpe, recuperación.
@@ -43,7 +72,8 @@ La skin humana usa el formato estándar 64x64 (`textures/entity/petelgeuse.png`)
 `sounds.py` sintetiza los sonidos y la música de `sounds/petelgeuse/`. Las voces son sintéticas, no actuadas: reemplazables cambiando los `.ogg`.
 
 ## Por probar en el juego
-- Que compile (APIs sin verificar: GeckoLib, `InterpolationHandler`, `entitySolid`, métodos del renderer, mixin `PetelHidePlayersMixin`).
+- Comportamiento en ejecución de GeckoLib, `InterpolationHandler`, `entitySolid`, el renderer y el mixin `PetelHidePlayersMixin` (compilaban en `9c4b3a9`).
+- Que el servidor arranque con GeckoLib instalado.
 - Manos: borde violeta, orientación de la palma y del pulgar, arco del brazo, golpes contra lo que se ve.
 - Choques con paredes y techo de la cueva, trepada, tres fases, cuatro cinemáticas, jugadores ocultos en ellas, música y escombros.
 - Multijugador, Return by Death a mitad del combate y después del final.

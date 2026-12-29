@@ -327,6 +327,12 @@ public final class EncyclopediaSheets {
             "Se descubre hablando con ellos.",
             "Si el mundo retrocede, ellos no recuerdan haberlo dicho. Tú sí.");
 
+        putHistory("petelgeuse", "8A3FC0:6",
+            "Petelgeuse Romanée-Conti se presenta como Arzobispo del Pecado de la Pereza, del Culto de la Bruja. Habla de diligencia y de amor.",
+            "Golpea con manos que casi nadie ve. Cuando se esfuerza demasiado queda sin aliento: ese es el momento.",
+            "Si cae, su cuerpo cambia. Y aun vencido, no parece haberse ido.",
+            "Lo demás, por ahora, no se sabe.");
+
         putHistory("memories", "E9D08A:6",
             "Registro de Memorias: tu libro personal de lo que recuerdas entre ciclos. Cada jugador tiene el suyo.",
             "Guarda ciclos (los 100 más recientes en detalle; los viejos siguen sumando en los totales), recuerdos únicos por tipo y clave (hasta 1000), eventos de cada ciclo y decisiones. Los tipos de recuerdo son lugar, criatura, muerte, evento, decisión y objeto.",

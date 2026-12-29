@@ -53,7 +53,7 @@ public final class EncyclopediaCatalog {
             {"capilla_manantial", "La Capilla del Manantial Olvidado"}, {"mansion_alder", "La Mansión de la Casa Alder"},
             {"soul_departures", "Las partidas"}, {"od_lagna_gaps", "Lo que no queda anotado"},
             {"wedge_resonance", "Una resonancia"}, {"tree_anomaly", "Lo anotado bajo el árbol"}, {"mist_records", "Registros en la niebla"},
-            {"envy_silence", "Un silencio dulce"}, {"others_notice", "Lo que otros notan"},
+            {"envy_silence", "Un silencio dulce"}, {"others_notice", "Lo que otros notan"}, {"petelgeuse", "El Arzobispo de la Pereza"},
             {"echidna_notes_1", "Notas de Echidna: observación"}, {"echidna_notes_2", "Notas de Echidna: hipótesis"}, {"echidna_notes_3", "Notas de Echidna: contradicción"} }) l.add(new Entry("history/" + e[0], Category.HISTORY, e[1]));
         ALL = List.copyOf(l);
     }

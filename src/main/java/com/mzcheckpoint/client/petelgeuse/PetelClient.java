@@ -31,6 +31,7 @@ public final class PetelClient implements ClientModInitializer {
             hidePlayers = DirectorClient.active();
         }));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> { if (!DirectorClient.active()) hidePlayers = false; });
+        PetelBarClient.register();
     }
 
     private static boolean hidePlayers;
@@ -70,7 +71,8 @@ public final class PetelClient implements ClientModInitializer {
         return Sequence.begin()
             .shot(shot(f, 3.0f, v(9, 3, 0.4), v(5.5, 1.5, 0.6), 0.7, 70, 58, 0.15, 1))     // encorvado en la oscuridad
             .cut()
-            .shot(shot(f, 2.2f, v(2.4, -0.8, 1.1), v(1.9, -0.3, 1.6), 1.55, 52, 45, 0.30, 2)) // la cabeza se quiebra
+            .shot(shot(f, 2.2f, v(2.4, -0.8, 1.1), v(1.9, -0.3, 1.6), 1.55, 52, 45, 0.30, 2)
+                .roll(Track.scalar().key(0, 0).key(0.9f, -11).key(2.2f, -15)))                  // la cabeza se quiebra, y la camara con ella
             .morph(0.8f, Ease.SMOOTHER)
             .shot(shot(f, 2.8f, v(3.2, -3.2, 1.0), v(3.6, 2.6, 1.4), 1.4, 60, 60, 0.20, 3))   // reverencia, orbita
             .morph(0.8f, Ease.SMOOTHER)
@@ -94,7 +96,8 @@ public final class PetelClient implements ClientModInitializer {
     /** 9 s (180 ticks), sincronizada con la animacion "possession": paso a la segunda fase. */
     private static Sequence possession(Frame f) {
         return Sequence.begin()
-            .shot(shot(f, 2.4f, v(3.0, 0.6, 1.4), v(1.7, 0.2, 1.6), 1.55, 55, 42, 0.60, 13))   // pierde el control
+            .shot(shot(f, 2.4f, v(3.0, 0.6, 1.4), v(1.7, 0.2, 1.6), 1.55, 55, 42, 0.60, 13)
+                .roll(Track.scalar().key(0, 0).key(1.2f, 14).key(2.4f, -9)))                  // pierde el control
             .cut()
             .shot(shot(f, 2.6f, v(-2.5, 3.5, 2.2), v(2.5, 3.5, 1.2), 1.3, 68, 62, 0.45, 14))   // las voces lo rodean
             .cut()
