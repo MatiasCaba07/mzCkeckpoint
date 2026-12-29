@@ -66,22 +66,38 @@ M["ash_fox"] = [
 ] + fleg("leg_fl", -1.5, -3.5) + fleg("leg_fr", 1.5, -3.5) + fleg("leg_bl", -1.5, 3) + fleg("leg_br", 1.5, 3)
 PAL["ash_fox"] = {"fur": (122, 120, 126), "belly": (214, 210, 206), "tailtip": (232, 230, 228), "snout": (170, 166, 168), "nose": (20, 20, 24), "ear": (70, 68, 74), "sock": (58, 56, 62), "paw": (34, 32, 36)}
 
-# ------------------------------------------------------------------ LAND DRAGON (heavy quadruped, long neck and tail, crest of plates, swept-back horns)
+# ------------------------------------------------------------------ LAND DRAGON (bipedal feathered runner: digitigrade legs, small clawed arms, long S-neck, beaked head, feather crest and tail plume; leather harness always on, saddle on its own bone)
+# The saddle bone ("saddle") is hidden by the renderer when the dragon is not saddled (BoneSnapshot#skipRender). Rest-pose rotations build the digitigrade legs:
+# thigh -0.55 (knee forward), shin +1.05 (net +0.5, back), metatarsus -0.9 (net -0.4, forward), foot +0.4 (net 0, flat). Hip pivot y=8 puts the toes on the ground (y=24).
 ABS.clear()
-def gleg(n, x, z, w):
-    return [P(n, "", (x, 10, z), [("scale", -w / 2, 0, -w / 2, w, 7, w)]), R(n + "_low", n, (0, 7, 0), [("leg", -2, 0, -2, 4, 5, 4), ("claw", -2.5, 4.5, -4, 5, 2.5, 5.5)])]
+def dleg_biped(n, x):
+    return [P(n, "", (x, 8, 4), [("scale", -1.75, -1, -2, 3.5, 7, 4)], (-0.55, 0, 0)),
+            R(n + "_low", n, (0, 6, 0), [("scale", -1.25, 0, -1.25, 2.5, 7, 2.5)], (1.05, 0, 0)),
+            R(n + "_meta", n + "_low", (0, 7, 0), [("leg", -1, 0, -1, 2, 5, 2), ("leather", -1.5, 0.5, -1.5, 3, 1.5, 3), ("brass", -1.5, 1, -2, 3, 0.5, 0.5)], (-0.9, 0, 0)),
+            R(n + "_foot", n + "_meta", (0, 5, 0), [("leg", -2.25, -1.5, -4.5, 1.5, 1.5, 4.5), ("leg", -0.75, -1.5, -4.5, 1.5, 1.5, 4.5), ("leg", 0.75, -1.5, -4.5, 1.5, 1.5, 4.5),
+                                                  ("claw", -2.25, -1, -5.5, 1.5, 1, 1), ("claw", -0.75, -1, -5.5, 1.5, 1, 1), ("claw", 0.75, -1, -5.5, 1.5, 1, 1), ("claw", -0.5, -1.5, 0, 1, 2, 1)], (0.4, 0, 0))]
+def darm(n, x, rz):
+    return [R(n, "body", (x, -3.5, -6.5), [("scale", -1, 0, -1, 2, 4, 2)], (-0.7, 0, rz)),
+            R(n + "_low", n, (0, 4, 0), [("scale", -0.75, 0, -0.75, 1.5, 4, 1.5), ("claw", -1.25, 3.5, -1.25, 0.5, 2.5, 0.5), ("claw", -0.25, 3.5, -1.25, 0.5, 2.5, 0.5), ("claw", 0.75, 3.5, -1.25, 0.5, 2.5, 0.5)], (-1.0, 0, 0))]
 M["land_dragon"] = [
-    P("body", "", (0, 4, 0), [("scale", -6, -6, -11, 12, 12, 22), ("belly", -5, 5.5, -10, 10, 1, 20)]),
-    R("ridge", "body", (0, -6, 0), [("plate", -1, -2, -9, 2, 2, 3), ("plate", -1, -2, -4.5, 2, 2.5, 3), ("plate", -1, -2, 0, 2, 3, 3), ("plate", -1, -2, 4.5, 2, 2.5, 3), ("plate", -1, -2, 9, 2, 2, 3)]),
-    R("neck", "body", (0, -3, -10), [("scale", -2.5, -9, -2.5, 5, 9, 5)], (0.7, 0, 0)),
-    R("neck2", "neck", (0, -9, 0), [("scale", -2, -8, -2, 4, 8, 4)], (-0.45, 0, 0)),
-    R("head", "neck2", (0, -8, 0), [("scale", -3, -2.5, -3, 6, 5, 6), ("snout", -2.5, -0.5, -9, 5, 3.5, 6), ("nostril", -2, -1, -9.5, 4, 1, 0.5)]),
-    R("jaw", "head", (0, 2.5, -3), [("jaw", -2, 0, -6, 4, 1.5, 6)]),
-    R("horn_r", "head", (-2.5, -2.5, 1), [("horn", -1, -5, -1, 2, 5, 2)], (-0.9, 0, -0.35)), R("horn_l", "head", (2.5, -2.5, 1), [("horn", -1, -5, -1, 2, 5, 2)], (-0.9, 0, 0.35)),
-    R("tail", "body", (0, -1, 11), [("scale", -3, -3, 0, 6, 6, 7)]),
-    R("tail2", "tail", (0, 0, 7), [("scale", -2, -2, 0, 4, 4, 7)]), R("tail3", "tail2", (0, 0, 7), [("scale", -1.25, -1.25, 0, 2.5, 2.5, 6), ("plate", -1, -1.5, 5, 2, 3, 2)]),
-] + gleg("leg_fl", -4.5, -7, 4.5) + gleg("leg_fr", 4.5, -7, 4.5) + gleg("leg_bl", -4.5, 7, 5) + gleg("leg_br", 4.5, 7, 5)
-PAL["land_dragon"] = {"scale": (88, 100, 66), "belly": (206, 190, 140), "plate": (60, 48, 40), "leg": (76, 86, 58), "claw": (196, 186, 160), "snout": (98, 110, 74), "nostril": (30, 26, 24), "jaw": (130, 100, 90), "horn": (192, 172, 132)}
+    P("body", "", (0, 6.5, 0), [("scale", -4, -4.5, -9, 8, 9, 18), ("belly", -3.5, 3.5, -8.5, 7, 1.5, 17), ("belly", -2.5, -1, -9.5, 5, 5.5, 0.5)]),
+    R("mane", "body", (0, -4.5, 5), [("feather", -2.5, -2.5, -1.5, 5, 3, 4)], (-0.3, 0, 0)),
+    R("neck", "body", (0, -2.5, -8), [("scale", -1.75, -7, -1.75, 3.5, 7, 3.5), ("belly", -1, -6.5, -2.25, 2, 6.5, 0.5), ("leather", -2.25, -2, -2.25, 4.5, 1, 4.5), ("leather", -2.25, -6.5, -1.5, 0.5, 4.5, 1), ("leather", 1.75, -6.5, -1.5, 0.5, 4.5, 1)], (0.5, 0, 0)),
+    R("neck2", "neck", (0, -7, 0), [("scale", -1.5, -6, -1.5, 3, 6, 3), ("belly", -0.75, -5.5, -2, 1.5, 5.5, 0.5)], (-0.35, 0, 0)),
+    R("head", "neck2", (0, -6, 0), [("scale", -2.5, -2.5, -3, 5, 5, 6), ("scale", -2, -0.5, -8, 4, 2.5, 5), ("scale", -1.5, -0.5, -10.5, 3, 2, 2.5), ("beak", -1, 0.5, -11.5, 2, 1.5, 1),
+                                    ("leather", -2.75, -3, -3.25, 5.5, 1.5, 6.5), ("leather", -2.25, -1, -7, 4.5, 3, 0.5), ("brass", -3, -1.5, -2, 0.5, 1.5, 1.5), ("brass", 2.5, -1.5, -2, 0.5, 1.5, 1.5)], (0.7, 0, 0)),
+    R("jaw", "head", (0, 1.5, -3), [("snout", -1.75, 0, -5, 3.5, 1.5, 5)]),
+    R("crest", "head", (0, -2.5, 2.5), [("feather", -1.5, -3.5, -0.5, 3, 3.5, 3)], (-0.6, 0, 0)),
+    R("crest_r", "head", (-2.5, -1.5, 1.5), [("feather", -0.5, -2, -0.5, 1, 2.5, 4)], (-0.5, 0, -0.5)), R("crest_l", "head", (2.5, -1.5, 1.5), [("feather", -0.5, -2, -0.5, 1, 2.5, 4)], (-0.5, 0, 0.5)),
+    R("saddle", "body", (0, -4.5, 0), [("leather", -4.5, -1, -4, 9, 1.5, 8), ("saddle", -3.5, -2, -3.5, 7, 1, 7), ("saddle", -1.5, -3.5, -4, 3, 1.5, 1.5), ("saddle", -3, -3.5, 2.5, 6, 1.5, 1.5),
+                                       ("leather", -4.5, 0, -1.5, 0.5, 9.5, 2), ("leather", 4, 0, -1.5, 0.5, 9.5, 2), ("leather", -4.5, 9, -1.5, 9, 0.5, 2), ("brass", -5, 3, -1, 0.5, 1.5, 1.5), ("brass", 4.5, 3, -1, 0.5, 1.5, 1.5)]),
+    R("tail", "body", (0, -1.5, 9), [("scale", -2.5, -2.5, 0, 5, 5, 8), ("belly", -2, 1.5, 0.5, 4, 1.5, 7.5), ("leather", -3, -3, 3, 6, 6, 1)], (0.12, 0, 0)),
+    R("tail2", "tail", (0, 0, 8), [("scale", -1.75, -1.75, 0, 3.5, 3.5, 8), ("belly", -1.25, 1, 0.5, 2.5, 1, 7.5), ("leather", -2.25, -2.25, 3, 4.5, 4.5, 1)], (0.1, 0, 0)),
+    R("tail3", "tail2", (0, 0, 8), [("scale", -1.25, -1.25, 0, 2.5, 2.5, 7), ("leather", -1.75, -1.75, 3, 3.5, 3.5, 1)], (0.1, 0, 0)),
+    R("plume", "tail3", (0, 0, 6.5), [("feather", -0.5, -8, -1, 1, 9, 4), ("feather", -2.5, -6.5, -0.5, 5, 7, 3), ("feather", -1.5, -9, 0, 3, 3, 2.5)], (-0.15, 0, 0)),
+] + darm("arm_l", -3.5, 0.15) + darm("arm_r", 3.5, -0.15) + dleg_biped("leg_l", -3) + dleg_biped("leg_r", 3)
+PAL["land_dragon"] = {"scale": (62, 66, 74), "belly": (226, 208, 168), "leg": (44, 46, 52), "claw": (206, 196, 176), "snout": (226, 206, 170), "beak": (58, 48, 44), "feather": (82, 66, 60),
+                      "leather": (148, 84, 60), "saddle": (176, 112, 74), "brass": (206, 164, 66)}
 
 # ------------------------------------------------------------------ GLINT FROG (tiny, bulging eyes, glowing spots; the glow goes to an emissive overlay)
 ABS.clear()
@@ -95,7 +111,35 @@ M["glint_frog"] = [
 PAL["glint_frog"] = {"skin": (52, 82, 84), "belly": (170, 200, 190), "glow": (120, 255, 226), "eye": (150, 255, 236), "leg": (46, 72, 76), "foot": (70, 110, 108)}
 GLOW["glint_frog"] = {"glow", "eye"}
 
-NOISY = {"fur", "scale", "plume", "skin", "tailfan", "wing", "sock", "leg", "tailtip", "belly", "ear", "snout", "antler", "plate", "horn", "moss", "tail"}
+# ------------------------------------------------------------------ DRAGON CARRIAGE (own design: enclosed cabin on four spoked-style wheels, coachman's box in front, pole to the dragon; lamps glow)
+ABS.clear()
+def wheel(n, x, y, z, r_big, r_small):
+    a, b = r_big, r_small
+    return P(n, "", (x, y, z), [("wood", -1, -a, -b, 2, 2 * a, 2 * b), ("wood", -1, -b, -a, 2, 2 * b, 2 * a), ("metal", -1.5, -1.5, -1.5, 3, 3, 3),
+                               ("metal", -1.25, -a - 0.5, -b, 2.5, 0.5, 2 * b), ("metal", -1.25, a, -b, 2.5, 0.5, 2 * b), ("metal", -1.25, -b, -a - 0.5, 2.5, 2 * b, 0.5), ("metal", -1.25, -b, a, 2.5, 2 * b, 0.5)])
+def side(sx):
+    x = -10.5 if sx < 0 else 10
+    return [("glass", x, 0, -2.5, 0.5, 8, 5), ("cabin_dk", x, 0, 4, 0.5, 11, 6), ("glass", x, 0, 11.5, 0.5, 8, 4), ("gold", x, -0.5, 3.5, 0.5, 12, 0.5), ("gold", x, -0.5, 10, 0.5, 12, 0.5),
+            ("gold", -11 if sx < 0 else 10.5, 3, 7.5, 0.5, 1, 1)]
+def lamp(sx):
+    x = -11.5 if sx < 0 else 9.5
+    return [("gold", x, 3, -15.5, 2, 1, 2), ("lamp", x, 0.5, -15.5, 2, 2.5, 2), ("gold", x - 0.5, -0.5, -16, 3, 1, 3)]
+M["dragon_carriage"] = [
+    P("body", "", (0, 0, 0), [("wood_dk", -10, 13, -18, 20, 2, 36), ("wood_dk", -1.5, 15, -14, 3, 2, 28),
+        ("cabin", -10, -3, -4, 20, 16, 20), ("trim", -10.5, 10.5, -4.5, 21, 2.5, 21), ("glass", -5, 0, -4.5, 10, 7, 0.5), ("glass", -5, 0, 16, 10, 7, 0.5),
+        ("roof", -11.5, -6, -5, 23, 3, 23), ("roof", -9, -8, -3, 18, 2, 19), ("gold", -1.5, -10.5, 5, 3, 2.5, 3), ("gold", -11.5, -3.25, -5, 23, 0.5, 23),
+        ("wood", -8, 6, -14, 16, 7, 10), ("cloth", -6.5, 4, -13, 13, 2, 6), ("wood_dk", -7, -1, -7, 14, 5, 1), ("wood", -8, 3, -15, 16, 10, 1.5), ("wood_dk", -6, 11, -18, 12, 1, 3),
+        ("wood", -9, 6, 16, 18, 7, 3), ("wood_dk", -12, 13, 2, 2, 1, 8), ("wood_dk", 10, 13, 2, 2, 1, 8),
+        ("metal", -12.5, 15, 7, 25, 2, 2), ("metal", -11.5, 17, -11, 23, 2, 2), ("wood_dk", -1, 15.5, -43, 2, 2, 25), ("wood_dk", -6, 15.5, -44, 12, 1.5, 1.5), ("leather", -0.5, 15, -42, 1, 3, 1)]
+        + side(-1) + side(1) + lamp(-1) + lamp(1)),
+    wheel("wheel_rl", -13, 16, 8, 8, 5), wheel("wheel_rr", 13, 16, 8, 8, 5), wheel("wheel_fl", -12, 18, -10, 6, 4), wheel("wheel_fr", 12, 18, -10, 6, 4),
+]
+PAL["dragon_carriage"] = {"wood": (128, 90, 58), "wood_dk": (84, 58, 40), "cabin": (112, 40, 44), "cabin_dk": (82, 30, 34), "trim": (176, 140, 64), "gold": (206, 164, 66), "roof": (44, 40, 44), "glass": (150, 192, 208),
+                         "cloth": (150, 62, 54), "metal": (58, 58, 64), "lamp": (255, 226, 140), "leather": (148, 84, 60)}
+GLOW["dragon_carriage"] = {"lamp"}
+WID["dragon_carriage"] = 128
+
+NOISY = {"wood", "wood_dk", "cabin", "cabin_dk", "roof", "cloth", "metal", "feather", "leather", "saddle", "fur", "scale", "plume", "skin", "tailfan", "wing", "sock", "leg", "tailtip", "belly", "ear", "snout", "antler", "plate", "horn", "moss", "tail"}
 def mix(c, k): return tuple(max(0, min(255, int(v * k))) for v in c)
 
 def paint(img, glow, rnd, sp, mat, x, y, w, h, face):
@@ -106,7 +150,12 @@ def paint(img, glow, rnd, sp, mat, x, y, w, h, face):
         for i in range(w):
             t = rnd.uniform(.9, 1.1) if mat in NOISY else 1.0
             if mat in ("horn", "antler") and (j // 2) % 3 == 0: t *= .72                        # growth rings
-            if mat == "scale": t *= 1.0 + (.12 if ((i // 3 + j // 3) % 2 == 0) else -.1)         # scales
+            if mat in ("wood", "wood_dk", "cabin", "cabin_dk") and j % 4 == 0: t *= .8                                      # planks
+            if mat == "metal" and (i * 3 + j) % 7 == 0: t *= 1.3                                                            # rivets
+            if mat == "scale" and sp != "land_dragon": t *= 1.0 + (.12 if ((i // 3 + j // 3) % 2 == 0) else -.1)         # scales
+            if mat == "scale" and sp == "land_dragon": t *= 1.0 + (.05 if ((i + j) % 3 == 0) else -.04)                  # fine skin texture
+            if mat == "feather" and (j // 2) % 2 == 0: t *= .78                                                            # feather barbs
+            if mat in ("leather", "saddle") and (i % 5 == 0 or j % 5 == 0): t *= .86                                        # stitched panels
             if mat == "plate" and (i + j) % 4 == 0: t *= .8
             if mat == "tailfan" and (j // 2) % 2 == 0: t *= .8
             px[j, i] = base * t * shade
@@ -119,8 +168,6 @@ def paint(img, glow, rnd, sp, mat, x, y, w, h, face):
     if sp == "ash_fox" and mat == "fur" and face in ("front",): px[:, :] *= 1.0
     if sp == "moss_hare" and mat == "fur" and face == "top":
         for _ in range(max(2, w * h // 10)): px[rnd.randint(h), rnd.randint(w)] *= .72
-    if sp == "land_dragon" and mat == "scale" and face in ("top", "back"):
-        for j in range(0, h, 4): px[j, :] *= .78                                                      # dorsal banding
     if sp == "glint_frog" and mat == "skin" and face == "top":
         for _ in range(max(1, w * h // 18)):
             jj, ii = rnd.randint(h), rnd.randint(w); px[jj, ii] = (110, 240, 214); gl[jj, ii] = True   # small glowing freckles
@@ -129,14 +176,14 @@ def paint(img, glow, rnd, sp, mat, x, y, w, h, face):
     return px, gl
 
 def eyes(px, sp, face, w, h):
-    if sp in ("forest_deer", "ash_fox", "land_dragon") and face == "front":
-        c = (210, 150, 30) if sp == "land_dragon" else (24, 20, 20)
+    if sp in ("forest_deer", "ash_fox") and face == "front":
+        c = (24, 20, 20)
         for ex in (max(0, w // 5), min(w - 2, w - w // 5 - 1)): px[h // 3:h // 3 + 2, ex:ex + 2] = c
     if sp in ("moss_hare", "striped_partridge") and face in ("r", "l"):
         ex = w - 3 if face == "r" else 1; px[h // 3:h // 3 + 2, ex:ex + 2] = (20, 14, 14)
     if sp == "moss_hare" and face == "front": pass
     if sp == "land_dragon" and face in ("r", "l"):
-        ex = w - 3 if face == "r" else 1; px[h // 3:h // 3 + 2, ex:ex + 2] = (210, 150, 30)
+        ex = w - 3 if face == "r" else 1; px[h // 3:h // 3 + 2, ex:ex + 2] = (236, 190, 40)
 
 def build(sp):
     W = WID.get(sp, 64); parts = M[sp]; cubes = []
@@ -156,7 +203,7 @@ def build(sp):
         faces = {"top": (u + d, v, w, d), "bot": (u + d + w, v, w, d), "r": (u, v + d, d, h), "front": (u + d, v + d, w, h), "l": (u + d + w, v + d, d, h), "back": (u + 2 * d + w, v + d, w, h)}
         for f, (a, b, cw, ch) in faces.items():
             cw, ch = max(1, int(round(cw))), max(1, int(round(ch))); px, gl = paint(img, gimg, rnd, sp, mat, 0, 0, cw, ch, f)
-            if pn == "head" and mat in ("fur", "scale", "plume", "skin"): eyes(px, sp, f, px.shape[1], px.shape[0])
+            if pn == "head" and mat in ("fur", "scale", "plume", "skin") and (sp != "land_dragon" or c[6] == 6): eyes(px, sp, f, px.shape[1], px.shape[0])
             ox, oy = int(round(a)) * S, int(round(b)) * S
             for j in range(px.shape[0]):
                 for i in range(px.shape[1]):
@@ -256,21 +303,59 @@ def anim_table(sp):
         def attack(t): k = s_(t * math.pi); return {"body": [-0.5 * k, 0, 0, 0], "head": [0.4 * k, 0, 0, 0], "leg_fl": [-0.8 * k, 0, 0, 0], "leg_fr": [-0.8 * k, 0, 0, 0]}   # pounce
         T = {"walk": mk(0.8, walk), "idle": mk(3.0, idle), "graze": mk(1.2, graze), "alert": mk(2.5, alert), "rest": mk(4.0, rest), "attack": mk(0.5, attack)}
     elif sp == "land_dragon":
+        def legs(ph, amp, lift_k):
+            """Digitigrade biped gait: thigh swings, the shin folds while the foot swings forward, the foot is kept flat (its delta cancels the chain)."""
+            r = {}
+            for side, off in (("l", 0.0), ("r", math.pi)):
+                d = c_(ph + off) * amp; lift = max(0.0, s_(ph + off)) * lift_k
+                sh = lift * 0.9 + max(0.0, -d) * 0.25; mt = -lift * 0.6
+                r[f"leg_{side}"] = [d, 0, 0, 0]; r[f"leg_{side}_low"] = [sh, 0, 0, 0]; r[f"leg_{side}_meta"] = [mt, 0, 0, 0]; r[f"leg_{side}_foot"] = [-(d + sh + mt), 0, 0, 0]
+            return r
         def walk(t):
-            q = quad(t, 0.6); r = {k: [v, 0, 0, 0] for k, v in q.items()}
-            for k, v in knees(q).items(): r[k] = [v, 0, 0, 0]
-            ph = TAU * t; r["body"] = [0, 0, s_(ph) * 0.035, 0]; r["tail"] = [0, s_(ph + math.pi) * 0.25, 0, 0]; r["tail2"] = [0, s_(ph + math.pi - 0.7) * 0.25, 0, 0]; r["tail3"] = [0, s_(ph + math.pi - 1.4) * 0.25, 0, 0]
-            r["neck"] = [0, s_(ph) * 0.06, 0, 0]; return r
+            ph = TAU * t; r = legs(ph, 0.45, 0.55)
+            r["body"] = [0.03, s_(ph) * 0.03, s_(ph) * 0.05, -abs(c_(ph)) * 0.5]; r["mane"] = [s_(ph * 2) * 0.05, 0, 0, 0]
+            r["tail"] = [0, s_(ph + math.pi) * 0.22, 0, 0]; r["tail2"] = [0, s_(ph + math.pi - 0.7) * 0.22, 0, 0]; r["tail3"] = [0, s_(ph + math.pi - 1.4) * 0.22, 0, 0]; r["plume"] = [s_(ph * 2) * 0.08, s_(ph - 2.0) * 0.1, 0, 0]
+            r["neck"] = [s_(ph * 2) * 0.07, s_(ph) * 0.04, 0, 0]; r["neck2"] = [-s_(ph * 2) * 0.05, 0, 0, 0]; r["head"] = [-s_(ph * 2) * 0.05, 0, 0, 0]
+            r["arm_l"] = [s_(ph) * 0.12, 0, 0, 0]; r["arm_r"] = [-s_(ph) * 0.12, 0, 0, 0]; r["crest"] = [s_(ph * 2) * 0.06, 0, 0, 0]
+            return r
+        def run(t):
+            ph = TAU * t; r = legs(ph, 0.85, 1.05)
+            r["body"] = [0.2, s_(ph) * 0.04, s_(ph) * 0.05, -abs(s_(ph)) * 1.6]; r["neck"] = [-0.25, 0, 0, 0]; r["neck2"] = [-0.1, 0, 0, 0]; r["head"] = [-0.2, 0, 0, 0]
+            r["tail"] = [0.25, s_(ph + math.pi) * 0.12, 0, 0]; r["tail2"] = [0.15, s_(ph + math.pi - 0.7) * 0.12, 0, 0]; r["tail3"] = [0.1, 0, 0, 0]; r["plume"] = [0.2 + s_(ph * 2) * 0.1, 0, 0, 0]
+            r["arm_l"] = [-0.55, 0, 0, 0]; r["arm_r"] = [-0.55, 0, 0, 0]; r["arm_l_low"] = [-0.5, 0, 0, 0]; r["arm_r_low"] = [-0.5, 0, 0, 0]; r["crest"] = [0.5, 0, 0, 0]; r["mane"] = [0.4 + s_(ph * 2) * 0.1, 0, 0, 0]
+            return r
         def idle(t):
-            ph = TAU * t; return {"body": [0, 0, 0, s_(ph) * 0.25], "tail": [0, s_(ph) * 0.1, 0, 0], "tail2": [0, s_(ph - 0.6) * 0.12, 0, 0], "tail3": [0, s_(ph - 1.2) * 0.14, 0, 0], "neck": [0, s_(ph) * 0.09, 0, 0], "jaw": [0.05 + s_(ph * 2) * 0.03, 0, 0, 0]}
-        def graze(t): return {"neck": [0.65, 0, 0, 0], "neck2": [0.3, 0, 0, 0], "head": [-0.35 + s_(TAU * t * 3) * 0.05, 0, 0, 0], "tail": [0, s_(TAU * t) * 0.1, 0, 0], "jaw": [0.1 + abs(s_(TAU * t * 3)) * 0.1, 0, 0, 0]}
+            ph = TAU * t; return {"body": [0, 0, 0, s_(ph) * 0.3], "neck": [s_(ph) * 0.03, s_(ph * 0.5) * 0.12, 0, 0], "neck2": [0, s_(ph * 0.5 - 0.5) * 0.14, 0, 0], "head": [s_(ph * 2) * 0.03, s_(ph * 0.5 - 1) * 0.2, 0, 0],
+                    "jaw": [0.04 + s_(ph * 2) * 0.03, 0, 0, 0], "tail": [0, s_(ph) * 0.1, 0, 0], "tail2": [0, s_(ph - 0.6) * 0.12, 0, 0], "tail3": [0, s_(ph - 1.2) * 0.14, 0, 0], "plume": [s_(ph * 2) * 0.06, s_(ph - 1.8) * 0.1, 0, 0],
+                    "crest": [s_(ph * 3) * 0.05, 0, 0, 0], "crest_r": [0, 0, s_(ph * 3) * 0.06, 0], "crest_l": [0, 0, -s_(ph * 3) * 0.06, 0], "arm_l": [s_(ph) * 0.05, 0, 0, 0], "arm_r": [-s_(ph) * 0.05, 0, 0, 0], "mane": [s_(ph * 3) * 0.04, 0, 0, 0]}
+        def graze(t):
+            ph = TAU * t; peck = abs(s_(ph * 3)); return {"body": [0.12, 0, 0, 0], "neck": [0.95, 0, 0, 0], "neck2": [0.45, 0, 0, 0], "head": [0.1 + peck * 0.5, 0, 0, 0], "jaw": [0.08 + peck * 0.25, 0, 0, 0], "tail": [0.15, s_(ph) * 0.12, 0, 0],
+                    "plume": [0.1, s_(ph) * 0.1, 0, 0], "arm_l": [-0.2, 0, 0, 0], "arm_r": [-0.2, 0, 0, 0], "leg_l": [-0.1, 0, 0, 0], "leg_r": [-0.1, 0, 0, 0], "leg_l_low": [0.1, 0, 0, 0], "leg_r_low": [0.1, 0, 0, 0],
+                    "leg_l_foot": [0, 0, 0, 0], "crest": [0.3, 0, 0, 0]}
         def alert(t):
-            st = abs(s_(TAU * t * 2)); return {"neck": [-0.45, 0, 0, 0], "neck2": [0.2, 0, 0, 0], "head": [-0.35, 0, 0, 0], "jaw": [0.65, 0, 0, 0], "ridge": [0, 0, 0, 1.2], "leg_fr": [-0.5 + st * 0.7, 0, 0, 0], "leg_fr_low": [st * 0.9, 0, 0, 0], "tail": [0, s_(TAU * t) * 0.3, 0, 0]}
+            ph = TAU * t; sc = s_(ph * 4) * 0.02
+            return {"body": [-0.05, 0, 0, -0.5 + sc * 5], "neck": [-0.5, s_(ph) * 0.25, 0, 0], "neck2": [-0.2, 0, 0, 0], "head": [-0.5, s_(ph * 0.5) * 0.35, 0, 0], "jaw": [0.5 + abs(s_(ph * 2)) * 0.2, 0, 0, 0], "crest": [-0.5, 0, 0, 0],
+                    "crest_r": [0, 0, -0.5, 0], "crest_l": [0, 0, 0.5, 0], "mane": [-0.4, 0, 0, 0], "tail": [0.35, s_(ph) * 0.08, 0, 0], "tail2": [0.2, 0, 0, 0], "plume": [-0.3, s_(ph * 3) * 0.05, 0, 0],
+                    "arm_l": [-0.5, 0, 0.3, 0], "arm_r": [-0.5, 0, -0.3, 0], "arm_l_low": [-0.3, 0, 0, 0], "arm_r_low": [-0.3, 0, 0, 0]}
+        FOLD = {"leg_l": -0.9, "leg_r": -0.9, "leg_l_low": 1.7, "leg_r_low": 1.7, "leg_l_meta": -0.6, "leg_r_meta": -0.6, "leg_l_foot": -0.2, "leg_r_foot": -0.2}
         def rest(t):
-            l, d = lie(5.5, -1.2, 2.2, 1.2, -2.2); r = {k: [v, 0, 0, d] for k, v in l.items()}; r["body"] = [0, 0, 0, d + s_(TAU * t) * 0.3]
-            r["neck"] = [0.4, 0, 0, 0]; r["neck2"] = [0.95, 0, 0, 0]; r["head"] = [-0.85, 0.9, 0, 0]; r["tail"] = [0, 0.7, 0, 0]; return r
-        def attack(t): k = s_(t * math.pi); return {"neck": [0.5 * k, 0, 0, 0], "jaw": [0.9 * k, 0, 0, 0], "tail": [0, 0.8 * k, 0, 0], "leg_fl": [-0.4 * k, 0, 0, 0]}
-        T = {"walk": mk(1.6, walk), "idle": mk(5.0, idle), "graze": mk(2.0, graze), "alert": mk(2.0, alert), "rest": mk(6.0, rest), "attack": mk(0.7, attack)}
+            ph = TAU * t; d = 8.0; r = {k: [v, 0, 0, d if k in ("leg_l", "leg_r") else 0] for k, v in FOLD.items()}
+            r["body"] = [0, 0, 0, d + s_(ph) * 0.35]; r["neck"] = [0.45, 0, 0, 0]; r["neck2"] = [0.8, 0, 0, 0]; r["head"] = [-0.3, 1.0, 0, 0]; r["jaw"] = [0, 0, 0, 0]; r["tail"] = [0, 0.6, 0, 0]; r["tail2"] = [0, 0.5, 0, 0]
+            r["arm_l"] = [-0.2, 0, 0, d]; r["arm_r"] = [-0.2, 0, 0, d]; r["crest"] = [0.3, 0, 0, 0]; return r
+        def attack(t):
+            k = s_(t * math.pi); r = legs(0, 0, 0); r["leg_l"] = [-0.35 * k, 0, 0, 0]; r["leg_r"] = [0.15 * k, 0, 0, 0]
+            r.update({"body": [0.2 * k, 0, 0, 0], "neck": [0.9 * k, 0, 0, 0], "neck2": [0.4 * k, 0, 0, 0], "head": [-0.2 * k, 0, 0, 0], "jaw": [0.95 * k, 0, 0, 0], "tail": [0, 0.7 * k, 0, 0], "plume": [0.3 * k, 0, 0, 0],
+                      "arm_l": [-1.1 * k, 0, 0, 0], "arm_r": [-0.9 * k, 0, 0, 0], "arm_l_low": [0.9 * k, 0, 0, 0], "arm_r_low": [0.8 * k, 0, 0, 0], "crest": [-0.5 * k, 0, 0, 0]})
+            return r
+        def sit(t):
+            ph = TAU * t; d = 6.5; r = {k: [v * 0.85, 0, 0, d if k in ("leg_l", "leg_r") else 0] for k, v in FOLD.items()}
+            r["body"] = [-0.45, 0, 0, d]; r["neck"] = [-0.35, s_(ph) * 0.1, 0, 0]; r["neck2"] = [-0.1, 0, 0, 0]; r["head"] = [-0.2, s_(ph * 0.5) * 0.2, 0, 0]; r["tail"] = [0.1, s_(ph) * 0.05, 0, 0]
+            r["arm_l"] = [-0.4, 0, 0, d]; r["arm_r"] = [-0.4, 0, 0, d]; r["plume"] = [0.1, s_(ph) * 0.08, 0, 0]; r["crest"] = [s_(ph * 3) * 0.05, 0, 0, 0]; return r
+        T = {"walk": mk(1.2, walk), "run": mk(0.7, run), "idle": mk(5.0, idle), "graze": mk(2.0, graze), "alert": mk(2.0, alert), "rest": mk(6.0, rest), "sit": mk(5.0, sit), "attack": mk(0.7, attack)}
+    elif sp == "dragon_carriage":
+        def roll(t): return {"wheel_rl": [TAU * t * 3, 0, 0, 0], "wheel_rr": [TAU * t * 3, 0, 0, 0], "wheel_fl": [TAU * t * 4, 0, 0, 0], "wheel_fr": [TAU * t * 4, 0, 0, 0], "body": [0, 0, s_(TAU * t * 3) * 0.008, 0]}
+        def idle(t): return {"body": [0, 0, 0, 0]}
+        T = {"roll": mk(3.6, roll), "idle": mk(1.0, idle)}
     elif sp == "glint_frog":
         def walk(t):
             hp = abs(s_(TAU * t * 0.5)); return {"body": [0, 0, 0, -hp * 3], "leg_bl": [0.5 - hp * 1.3 - 0.5, 0, 0, 0], "leg_br": [0.5 - hp * 1.3 - 0.5, 0, 0, 0], "leg_bl_low": [-0.9 + hp * 1.2 + 0.9, 0, 0, 0], "leg_br_low": [-0.9 + hp * 1.2 + 0.9, 0, 0, 0], "leg_fl": [-hp * 0.7, 0, 0, 0], "leg_fr": [-hp * 0.7, 0, 0, 0]}
@@ -297,7 +382,7 @@ def scaled(fn, kr, kd):
     def g(t): return {b: [v[0] * kr, v[1] * kr, v[2] * kr, v[3] * kd] for b, v in fn(t).items()}
     return g
 def add_extras(sp, T, mk):
-    walk = T["walk"][1]
+    walk = T.get("walk", (0, None))[1]
     if sp == "forest_deer":
         def run(t):
             r = gallop(t, 1.15, 1.3, 2.6, 0.1, True); r["tail"] = [0.9, 0, 0, 0]; r["ear_r"] = [-0.35, 0, 0.1, 0]; r["ear_l"] = [-0.35, 0, -0.1, 0]; return r
@@ -312,13 +397,6 @@ def add_extras(sp, T, mk):
         T["run"] = mk(0.5, run); T["sit"] = mk(4.0, sit)
     elif sp == "moss_hare":
         T["run"] = mk(0.5, scaled(walk, 1.2, 1.35))
-    elif sp == "land_dragon":
-        T["run"] = mk(1.0, scaled(walk, 1.3, 1.5))
-        def sit(t):
-            ph = TAU * t
-            return {"body": [-0.3, 0, 0, 2.5], "leg_bl": [-0.95, 0, 0, 0], "leg_br": [-0.95, 0, 0, 0], "leg_bl_low": [1.0, 0, 0, 0], "leg_br_low": [1.0, 0, 0, 0], "leg_fl": [0.15, 0, 0, 0], "leg_fr": [0.15, 0, 0, 0],
-                    "neck": [-0.2 + s_(ph) * 0.03, 0, 0, 0], "neck2": [0.05, 0, 0, 0], "head": [0.1, s_(ph) * 0.12, 0, 0], "tail": [0, s_(ph) * 0.1, 0, 0], "tail2": [0, s_(ph - 0.7) * 0.1, 0, 0], "tail3": [0, s_(ph - 1.4) * 0.1, 0, 0]}
-        T["sit"] = mk(6.0, sit)
 
 def write_anims(sp):
     out = {}
