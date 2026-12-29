@@ -280,22 +280,63 @@ def anim_table(sp):
         def rest(t): return {"body": [0, 0, 0, 0.5 + s_(TAU * t * 2) * 0.1], "head": [0.15, 0, 0, 0]}
         def attack(t): k = s_(t * math.pi); return {"body": [-0.3 * k, 0, 0, -k * 2]}
         T = {"walk": mk(0.9, walk), "idle": mk(2.0, idle), "graze": mk(1.0, graze), "alert": mk(2.0, alert), "rest": mk(3.0, rest), "attack": mk(0.4, attack)}
+    add_extras(sp, T, mk)
     return T
+
+def gallop(t, fa, ha, bob, pitch, neck):
+    """Bounding gait for the quadrupeds: front pair and hind pair move almost together (hind pair lagging), body rises and pitches, head and neck follow."""
+    ph = TAU * t; fl = c_(ph) * fa; hl = c_(ph + 2.3) * ha
+    d = {"leg_fl": fl, "leg_fr": fl * 0.92, "leg_bl": hl, "leg_br": hl * 0.92}
+    r = {k: [v, 0, 0, 0] for k, v in d.items()}
+    for k, v in knees(d).items(): r[k] = [v * 1.15, 0, 0, 0]
+    r["body"] = [-s_(ph) * pitch, 0, 0, -abs(s_(ph)) * bob]; r["head"] = [s_(ph) * 0.14, 0, 0, 0]
+    if neck: r["neck"] = [s_(ph) * 0.16 - 0.1, 0, 0, 0]
+    return r
+def scaled(fn, kr, kd):
+    """The same gait, bigger: used for the hare's bound and the dragon's heavy trot."""
+    def g(t): return {b: [v[0] * kr, v[1] * kr, v[2] * kr, v[3] * kd] for b, v in fn(t).items()}
+    return g
+def add_extras(sp, T, mk):
+    walk = T["walk"][1]
+    if sp == "forest_deer":
+        def run(t):
+            r = gallop(t, 1.15, 1.3, 2.6, 0.1, True); r["tail"] = [0.9, 0, 0, 0]; r["ear_r"] = [-0.35, 0, 0.1, 0]; r["ear_l"] = [-0.35, 0, -0.1, 0]; return r
+        T["run"] = mk(0.55, run)
+    elif sp == "ash_fox":
+        def run(t):
+            r = gallop(t, 1.3, 1.45, 2.2, 0.12, False); r["tail"] = [0, s_(TAU * t) * 0.1, 0, 0]; r["ear_r"] = [-0.3, 0, 0, 0]; r["ear_l"] = [-0.3, 0, 0, 0]; return r
+        def sit(t):
+            r = {"body": [-0.5, 0, 0, 2.2], "leg_bl": [-1.4, 0, 0, 0], "leg_br": [-1.4, 0, 0, 0], "leg_bl_low": [1.35, 0, 0, 0], "leg_br_low": [1.35, 0, 0, 0],
+                 "leg_fl": [0.3, 0, 0, 0], "leg_fr": [0.3, 0, 0, 0], "head": [0.5 + s_(TAU * t * 2) * 0.03, s_(TAU * t) * 0.2, 0, 0], "tail": [0.2, s_(TAU * t * 2) * 0.12, 0, 0]}
+            r["ear_r"] = [0, 0, s_(TAU * t * 3) * 0.07, 0]; return r
+        T["run"] = mk(0.5, run); T["sit"] = mk(4.0, sit)
+    elif sp == "moss_hare":
+        T["run"] = mk(0.5, scaled(walk, 1.2, 1.35))
+    elif sp == "land_dragon":
+        T["run"] = mk(1.0, scaled(walk, 1.3, 1.5))
+        def sit(t):
+            ph = TAU * t
+            return {"body": [-0.3, 0, 0, 2.5], "leg_bl": [-0.95, 0, 0, 0], "leg_br": [-0.95, 0, 0, 0], "leg_bl_low": [1.0, 0, 0, 0], "leg_br_low": [1.0, 0, 0, 0], "leg_fl": [0.15, 0, 0, 0], "leg_fr": [0.15, 0, 0, 0],
+                    "neck": [-0.2 + s_(ph) * 0.03, 0, 0, 0], "neck2": [0.05, 0, 0, 0], "head": [0.1, s_(ph) * 0.12, 0, 0], "tail": [0, s_(ph) * 0.1, 0, 0], "tail2": [0, s_(ph - 0.7) * 0.1, 0, 0], "tail3": [0, s_(ph - 1.4) * 0.1, 0, 0]}
+        T["sit"] = mk(6.0, sit)
 
 def write_anims(sp):
     out = {}
     for state, (length, fn) in anim_table(sp).items():
-        n = max(8, int(length * 12)); bones = {}
+        n = max(10, int(length * 16)); bones = {}
         for i in range(n + 1):
             t = i / n; tt = t % 1.0 if state not in ("attack",) else t; time = f"{round(t * length, 4)}"
             for b, (rx, ry, rz, dy) in fn(tt).items():
                 e = bones.setdefault(b, {"rotation": {}, "position": {}})
-                e["rotation"][time] = [round(rx * D, 3), round(ry * D, 3), round(rz * D, 3)]; e["position"][time] = [0, round(-dy, 3), 0]
+                e["rotation"][time] = [round(rx * D, 3), round(ry * D, 3), round(rz * D, 3)]; e["position"][time] = [0, round(-dy, 3), 0]   # wrapped below
         for b, e in bones.items():                                  # drop channels that never move
             if all(v == [0, 0, 0] or v == [0, -0.0, 0] or v == [0, 0.0, 0] for v in e["position"].values()): del e["position"]
             if all(v == [0.0, 0.0, 0.0] for v in e["rotation"].values()): del e["rotation"]
+        for b, e in bones.items():                                  # Catmull-Rom between keyframes (GeckoLib "easing"): round, not polygonal, motion
+            for ch in ("rotation", "position"):
+                if ch in e: e[ch] = {k: {"vector": v, "easing": "catmullrom"} for k, v in e[ch].items()}
         out[f"animation.{sp}.{state}"] = {"loop": False if state == "attack" else True, "animation_length": length, "bones": {b: e for b, e in bones.items() if e}}
-    json.dump({"format_version": "1.8.0", "animations": out}, open(f"{ANI}/{sp}.animation.json", "w"), indent=1)
+    json.dump({"format_version": "1.8.0", "animations": out}, open(f"{ANI}/{sp}.animation.json", "w"), separators=(",", ":"))
 
 for sp in M:
     pos, H, cubes = build(sp); write_geo(sp, pos, H); write_anims(sp)

@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
+import com.mzcheckpoint.mabeast.Wolgarm;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -230,11 +231,34 @@ final class FaunaGoals {
             if (p == null) return;
             f.getLookControl().setLookAt(p, 30.0F, 30.0F);
             warn++;
-            if (warn == 1) f.playSound(net.minecraft.sounds.SoundEvents.RAVAGER_ROAR, 1.0F, 0.9F);
-            if (warn % 30 == 0) f.playSound(net.minecraft.sounds.SoundEvents.RAVAGER_STEP, 1.0F, 0.8F);   // the stomp
+            if (warn % 30 == 0) f.playSound(FaunaSounds.get(f.species, FaunaSounds.Ev.STEP), 1.0F, 0.8F);   // the stomp (the warning roar is played by setMode(M_ALERT))
             if (f.distanceToSqr(p) < FaunaRules.attackRadius(f.species) * FaunaRules.attackRadius(f.species) && warn > 40) f.setTarget(p);
         }
         @Override public void stop() { if (f.mode() == FaunaEntity.M_ALERT) f.setMode(FaunaEntity.M_IDLE); }
+    }
+
+    /** Wary species stop and watch (head up, still) when a stranger or a Wolgarm is near but not yet close enough to make them flee; the flee goals (higher priority) take over if it comes closer. */
+    static final class Watch extends Goal {
+        private final FaunaEntity f; private LivingEntity who; private int left, next;
+        Watch(FaunaEntity f) { this.f = f; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        private double radius(Player p) {
+            int t = f.trustWith != null && f.trustWith.equals(p.getUUID()) ? f.trust : 0;
+            return FaunaRules.alertRadius(f.species, f.boldness(), t, p.isShiftKeyDown(), p.isSprinting());
+        }
+        @Override public boolean canUse() {
+            if (f.tickCount % 10 != 0 || f.tickCount < next || f.getTarget() != null || f.bonded() || f.mode() == FaunaEntity.M_REST || f.mode() == FaunaEntity.M_SIT) return false;
+            LivingEntity best = null; double bd = Double.MAX_VALUE;
+            for (Player p : f.level().getEntitiesOfClass(Player.class, f.getBoundingBox().inflate(f.species.alertRadius * 2.4), q -> !q.isSpectator() && !q.isCreative())) {
+                double r = radius(p), d = f.distanceToSqr(p);
+                if (r > 0.5 && d >= r * r && d < r * r * 3.2 && d < bd && f.hasLineOfSight(p)) { best = p; bd = d; }
+            }
+            if (best == null) for (Wolgarm w : f.level().getEntitiesOfClass(Wolgarm.class, f.getBoundingBox().inflate(20))) { double d = f.distanceToSqr(w); if (d < bd) { best = w; bd = d; } }
+            who = best; return who != null;
+        }
+        @Override public void start() { f.getNavigation().stop(); f.setMode(FaunaEntity.M_ALERT); left = 35 + f.getRandom().nextInt(35); next = f.tickCount + 300; }
+        @Override public boolean canContinueToUse() { return left > 0 && who != null && who.isAlive() && f.distanceToSqr(who) < 36 * 36; }
+        @Override public void tick() { left--; f.getLookControl().setLookAt(who, 40.0F, 40.0F); }
+        @Override public void stop() { who = null; if (f.mode() == FaunaEntity.M_ALERT) f.setMode(FaunaEntity.M_IDLE); }
     }
 
     // ------------------------------------------------------------------ bond

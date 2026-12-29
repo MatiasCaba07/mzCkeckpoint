@@ -69,6 +69,8 @@ public final class FaunaService implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        FaunaSounds.init();
+        FaunaLoreService.init();
         for (Species sp : Species.values()) {
             ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("mzcheckpoint", sp.id));
             float[] sz = size(sp);

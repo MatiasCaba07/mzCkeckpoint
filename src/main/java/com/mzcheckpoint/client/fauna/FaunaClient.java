@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
+import software.bernie.geckolib.constant.dataticket.DataTicket;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.renderer.base.BoneSnapshots;
 import software.bernie.geckolib.renderer.base.GeoRenderState;
@@ -24,7 +25,9 @@ import software.bernie.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 public final class FaunaClient implements ClientModInitializer {
     /** Renderer for every species: head tracking, baby scale and (optionally) the glow layer. */
     static final class FaunaRenderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoEntityRenderer<FaunaEntity, R> {
-        private static final float MAX_YAW = 50f, MAX_PITCH = 35f;
+        private static final float MAX_YAW = 50f, MAX_PITCH = 35f, BABY_HEAD = 1.35f;
+        /** The synced behaviour mode (FaunaEntity#mode) travels to the bone adjustment through the render state. */
+        static final DataTicket<Integer> MODE = DataTicket.create("mzcheckpoint_fauna_mode", Integer.class);
 
         private final boolean longNeck;
 
@@ -42,17 +45,26 @@ public final class FaunaClient implements ClientModInitializer {
             super.scaleModelForRender(info, widthScale * age, heightScale * age);
         }
 
+        @Override
+        public void addRenderData(FaunaEntity f, Void related, R state, float partialTick) { state.addGeckolibData(MODE, f.mode()); }
+
         /** Head follows where the entity looks (vanilla head yaw relative to the body, and pitch), added on top of the animation. */
         @Override
         public void adjustModelBonesForRender(RenderPassInfo<R> info, BoneSnapshots snapshots) {
             R st = info.renderState();
-            float yaw = Mth.clamp(st.yRot, -MAX_YAW, MAX_YAW);
-            float pitch = Mth.clamp(st.xRot, -MAX_PITCH, MAX_PITCH);
+            // The body animation has priority: asleep or sitting the head barely moves, grazing (head down) only turns sideways.
+            int mode = info.getOrDefaultGeckolibData(MODE, FaunaEntity.M_IDLE);
+            float yawF = mode == FaunaEntity.M_REST || mode == FaunaEntity.M_SIT ? 0.15f : mode == FaunaEntity.M_HEAD_DOWN ? 0.5f : 1f;
+            float pitchF = mode == FaunaEntity.M_REST || mode == FaunaEntity.M_SIT || mode == FaunaEntity.M_HEAD_DOWN ? 0f : 1f;
+            float yaw = Mth.clamp(st.yRot, -MAX_YAW, MAX_YAW) * yawF;
+            float pitch = Mth.clamp(st.xRot, -MAX_PITCH, MAX_PITCH) * pitchF;
             // Same sign convention as GeckoLib's DefaultAnimations#hardcodedHeadRotation (rotX = -pitch, rotY = -yaw).
             // The dragon splits it between its two neck bones and the head.
             boolean dragon = longNeck;
             float share = dragon ? 0.4f : 1f;
             turn(snapshots, "head", yaw * share, pitch * share);
+            // Young animals have proportionally bigger heads (and ears/horns, which are children of the head): a visual-only adjustment on top of the uniform baby scale.
+            if (st.isBaby) snapshots.get("head").ifPresent(b -> b.setScale(BABY_HEAD, BABY_HEAD, BABY_HEAD));
             if (dragon) { turn(snapshots, "neck2", yaw * 0.35f, pitch * 0.35f); turn(snapshots, "neck", yaw * 0.25f, pitch * 0.25f); }
         }
 

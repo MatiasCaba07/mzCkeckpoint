@@ -273,6 +273,8 @@ public final class EncyclopediaSheets {
             "En el Jardín de Echidna su influencia no existe: el reino está protegido.");
     }
 
+    static { FaunaLore.register(S); }
+
     public static Sheet of(String entryId) { return S.get(entryId); }
     public static Map<String, Sheet> all() { return java.util.Collections.unmodifiableMap(S); }
 }

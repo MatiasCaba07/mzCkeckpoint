@@ -28,7 +28,9 @@ public final class EncyclopediaCatalog {
         for (String[] e : new String[][] {
             {"leviathan", "Ballena Blanca"}, {"wolgarm", "Wolgarm"}, {"black_winged_rat", "Rata de Alas Negras"}, {"wagpig", "Wagpig"}, {"echidna", "Echidna"},
             {"shadow_figure", "Silueta de sombra"}, {"cultist", "Cultista de la Bruja"}, {"cultist_adept", "Adepto del Culto de la Bruja"}, {"cultist_leader", "Guía del Culto de la Bruja"},
-            {"cultist_champion", "Campeón de Seis Brazos del Culto de la Bruja"} }) l.add(new Entry("bestiary/" + e[0], Category.BESTIARY, e[1]));
+            {"cultist_champion", "Campeón de Seis Brazos del Culto de la Bruja"},
+            {"forest_deer", "Ciervo de Hojarasca"}, {"moss_hare", "Liebre de Musgo"}, {"striped_partridge", "Perdiz Rayada"}, {"ash_fox", "Zorro de Ceniza"},
+            {"land_dragon", "Dragón Terrestre"}, {"glint_frog", "Rana Centella"} }) l.add(new Entry("bestiary/" + e[0], Category.BESTIARY, e[1]));
         // items (non decorative): ids of registered items
         for (String[] e : new String[][] {
             {"whale_wedge", "Cuña de Resonancia de Flugel"}, {"guiltywhip", "Guiltywhip"}, {"garden_pendant", "Colgante de cristal"}, {"protection_crystal", "Cristal de Protección"},

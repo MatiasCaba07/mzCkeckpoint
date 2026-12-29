@@ -123,6 +123,12 @@ public final class EncyclopediaScreen extends Screen {
         }
     }
 
+    /** Fauna sheets unlock tab by tab (know/ keys sent by the server); every other sheet shows all its tabs. */
+    private boolean tabLocked(int i) {
+        if (entry == null || i <= 0 || !com.mzcheckpoint.encyclopedia.FaunaLore.isFauna(entry.id())) return false;
+        return !EncyclopediaClient.FOUND.contains(com.mzcheckpoint.encyclopedia.FaunaLore.key(entry.id().substring(9), i));
+    }
+
     private List<String> tabNames() { var sh = entry == null ? null : EncyclopediaSheets.of(entry.id()); return sh == null ? EncyclopediaSheets.TABS : sh.tabNames(); }
     private boolean isBestiary() { return entry != null && entry.category() == Category.BESTIARY; }
     private int modelX() { return px + 12; }
@@ -401,12 +407,12 @@ public final class EncyclopediaScreen extends Screen {
         for (int i = 0; i < tabNames().size(); i++) {
             boolean on = i == tab, hov = mx >= tx + i * tw && mx < tx + (i + 1) * tw && my >= py + 48 && my < py + 62;
             frame(g, tx + i * tw, py + 48, tw, 14, on ? 0x1B3566 : 0x0C142A, on ? 0xE9D08A : (hov ? 0x7DB4FF : 0x2F4170), ta);
-            String n = tabNames().get(i); if (font.width(n) > tw - 2) n = n.substring(0, Math.max(1, n.length() - 3)) + ".";
+            String n = tabLocked(i) ? "???" : tabNames().get(i); if (font.width(n) > tw - 2) n = n.substring(0, Math.max(1, n.length() - 3)) + ".";
             textC(g, n, tx + i * tw + tw / 2, py + 52, on ? 0xFFE9A8 : 0xAEBBD6, ta);
         }
         // text with scroll (mouse wheel)
         int ty = py + 68, th = ph - 68 - 30, maxLines = Math.max(1, th / 10);
-        List<String> ls = wrap(sh.tabs()[tab], textW() - 4);
+        List<String> ls = wrap(tabLocked(tab) ? "Sin descubrir. " + com.mzcheckpoint.encyclopedia.FaunaLore.hint(tab) : sh.tabs()[tab], textW() - 4);
         scroll = Math.max(0, Math.min(Math.max(0, ls.size() - maxLines), scroll));
         float fa = Math.min(ta, ease((t - changeAt) / (float) EncyclopediaConfig.pageMs));
         for (int i = 0; i < maxLines && scroll + i < ls.size(); i++) text(g, ls.get(scroll + i), tx + 2, ty + i * 10, 0xC9D4EA, fa);
