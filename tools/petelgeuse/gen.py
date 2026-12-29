@@ -44,7 +44,22 @@ def skin(phase=1):
     pupila = {1: (8, 6, 10), 2: (224, 40, 110), 3: (255, 36, 48)}[phase]
     for box, col in (((56, 16, 60, 20), (66, 10, 26)), ((60, 16, 64, 20), PELO_S), ((56, 20, 60, 24), (238, 238, 232)), ((60, 20, 64, 24), pupila), ((56, 24, 60, 28), PIEL_S)):
         noise(d, box, col, 2)
+    for x in range(56, 64):                                  # pelo en 3D: mechones verticales
+        noise(d, (x, 28, x + 1, 36), (23, 42, 46) if x % 3 == 1 else PELO_S, 2)
     return im
+
+def hair(m, y, z, v=0):
+    """Corte en honguito en 3D sobre el hueso head. y = base de la cabeza, z = su centro, v = fila de la skin en el atlas."""
+    def c(x0, y0, z0, w, h, depth):
+        uv = {f: ([56, v + 28], [8, min(8, max(1, h))]) for f in FACES}
+        uv["up"] = uv["down"] = ([56, v + 28], [8, 8])
+        m.cube("head", (x0, y + y0, z + z0), (w, h, depth), uv)
+    c(-5.2, 5, -5.2, 10.4, 2.4, 10.4)                        # ala del honguito
+    c(-4.7, 7.4, -4.7, 9.4, 1.6, 9.4); c(-3.6, 9, -3.6, 7.2, 1, 7.2); c(-2, 10, -2, 4, .6, 4)        # cupula
+    for x in (-5.2, 4.2): c(x, 3.4, -2.6, 1, 1.6, 7.8)       # caida a los lados
+    c(-4.2, 2.4, 4.2, 8.4, 2.6, 1)                           # nuca
+    for x, h in ((-5.2, 1.6), (-3.6, .8), (-2, .5), (-.6, .9), (1, .5), (2.4, .8), (4, 1.6)):       # flequillo desparejo sobre las cejas
+        c(x, 5 - h, -5.2, 1.2, h, 1)
 
 def flat(im):
     """Funde la capa exterior sobre la base: la arana se dibuja sin transparencia (entitySolid)."""
@@ -126,6 +141,7 @@ def human():
     C("torso", (-4, 12, -2), (8, 6, 4), boxuv(16, 32, 8, 12, 4, 6, 6), .25); C("chest", (-4, 18, -2), (8, 6, 4), boxuv(16, 32, 8, 12, 4, 0, 6), .25)
     C("head", (-4, 24, -4), (8, 8, 8), boxuv(0, 0, 8, 8, 8)); C("head", (-4, 24, -4), (8, 8, 8), boxuv(32, 0, 8, 8, 8), .5)
     def solid(x, y): return {f: ([x, y], [4, 4]) for f in FACES}
+    hair(m, 24, 0)
     B("mouth", "head", (0, 25.25, -4.55)); C("mouth", (-1.25, 24.75, -4.56), (2.5, .5, .1), solid(56, 16))
     for side, sx in (("right", -1), ("left", 1)):
         x = -2.5 if sx < 0 else 2.5
@@ -156,6 +172,7 @@ def spider():
     for i, x in enumerate((-9, -5, -1, 3, 7)): C("chest", (x, 17 + (i % 2) * 3, -6.5), (2.5, 7, 1), mat("cloak"))
     for i, x in enumerate((-8, -3, 2, 6)): C("chest", (x, 16 + (i % 2) * 4, 2.5), (3, 9, 1), mat("cloak"))
     C("head", (-4, 34, -10), (8, 8, 8), boxuv(0, 48, 8, 8, 8))
+    hair(m, 34, -6, 48)
     B("jaw", "head", (0, 35.6, -10.1)); C("jaw", (-2.4, 34.2, -10.15), (4.8, 1.4, .1), mat("jaw"))
     # Las extremidades SON las Manos Invisibles: brazo cuadrado por tramos con borde violeta y una mano apoyada en el extremo
     def limb(b, x, y0, y1, z, t):      # tramo vertical
