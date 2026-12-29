@@ -1,3 +1,7 @@
+## Roswaal en 3D (29-dic-2026): SIN COMPILAR NI PROBAR
+- Pelo largo, cuello alto, chorrera, hombreras, puños, faldones del abrigo y botas con volumen sobre su skin (`tools/npc/roswaal_3d.py` genera `npc_roswaal_3d.png` y `RoswaalLayout.java`). La skin original no se modifica; si se cambia, hay que volver a correr el script.
+- Los faldones pueden atravesarse un poco con las piernas al caminar.
+
 ## Petelgeuse: skin nueva con una variante por fase (29-dic-2026): SIN COMPILAR NI PROBAR
 - Modelo humano con capa exterior completa; piel propia en fase II; cabeza y torso de la araña con la skin. Detalle en `PETELGEUSE.md`.
 

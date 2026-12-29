@@ -17,7 +17,7 @@ final class NpcRenderer extends LivingEntityRenderer<CharacterNpc, NpcRenderer.S
 
     NpcRenderer(EntityRendererProvider.Context ctx, String key) {
         super(ctx, new NpcModel(ctx.bakeLayer(NpcModel.layer(key)), NpcModel.parts(key)), 0.4F);
-        this.texture = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/npc_" + key + ".png");
+        this.texture = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/npc_" + key + (key.equals("roswaal") ? "_3d" : "") + ".png");   // Roswaal: skin + piezas 3D (tools/npc/roswaal_3d.py)
         this.scale = switch (key) { case "rem", "ram" -> 0.85F; case "emilia" -> 0.9F; case "felt" -> 0.75F; default -> 1.0F; };   // same scales as the original mod
     }
 

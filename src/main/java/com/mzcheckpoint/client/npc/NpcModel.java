@@ -27,7 +27,7 @@ final class NpcModel extends EntityModel<NpcRenderer.State> {
     static ModelLayerLocation layer(String key) { return new ModelLayerLocation(Identifier.fromNamespaceAndPath("mzcheckpoint", "npc_" + key), "main"); }
 
     /** Los que no tienen modelo propio usan la distribución estándar de una skin. */
-    static NpcLayouts.Part[] parts(String key) { return NpcLayouts.ALL.getOrDefault(key, SkinLayout.PARTS); }
+    static NpcLayouts.Part[] parts(String key) { return key.equals("roswaal") ? RoswaalLayout.PARTS : NpcLayouts.ALL.getOrDefault(key, SkinLayout.PARTS); }
 
     private static ModelPart find(ModelPart r, NpcLayouts.Part[] layout, String name) {
         String parent = "";
@@ -44,7 +44,7 @@ final class NpcModel extends EntityModel<NpcRenderer.State> {
             for (NpcLayouts.Cube c : q.cubes()) cl.texOffs(c.u(), c.v()).mirror(c.mirror()).addBox(c.x(), c.y(), c.z(), c.w(), c.h(), c.d(), new CubeDeformation(c.g()));
             defs.put(q.name(), defs.get(q.parent()).addOrReplaceChild(q.name(), cl, PartPose.offsetAndRotation(q.px(), q.py(), q.pz(), q.rx(), q.ry(), q.rz())));
         }
-        int tex = NpcLayouts.ALL.containsKey(key) ? NpcLayouts.TEX : SkinLayout.TEX;
+        int tex = key.equals("roswaal") ? RoswaalLayout.TEX : NpcLayouts.ALL.containsKey(key) ? NpcLayouts.TEX : SkinLayout.TEX;
         return LayerDefinition.create(mesh, tex, tex);
     }
 
