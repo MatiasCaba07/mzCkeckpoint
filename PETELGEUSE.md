@@ -1,6 +1,6 @@
 # Jefe Petelgeuse
 
-**Compila en CI (`9c4b3a9`, 29-dic-2026); sin probar en el juego.**
+**La primera etapa compila en CI (`9c4b3a9`, 29-dic-2026). Lo posterior (`47fd81a`: pulido y barra propia) está sin compilar. Nada probado en el juego.**
 
 ## Uso
 - Nueva dependencia obligatoria: GeckoLib 5.4.4 (Fabric 1.21.11), en `mods/`.
@@ -72,9 +72,8 @@ La skin humana usa el formato estándar 64x64 (`textures/entity/petelgeuse.png`)
 `sounds.py` sintetiza los sonidos y la música de `sounds/petelgeuse/`. Las voces son sintéticas, no actuadas: reemplazables cambiando los `.ogg`.
 
 ## Por probar en el juego
-- Comportamiento en ejecución de GeckoLib, `InterpolationHandler`, `entitySolid`, el renderer y el mixin `PetelHidePlayersMixin` (ya compilan).
+- Comportamiento en ejecución de GeckoLib, `InterpolationHandler`, `entitySolid`, el renderer y el mixin `PetelHidePlayersMixin` (compilaban en `9c4b3a9`).
 - Que el servidor arranque con GeckoLib instalado.
-- La barra de vida es la estándar de Minecraft (morada, con muescas), no una personalizada.
 - Manos: borde violeta, orientación de la palma y del pulgar, arco del brazo, golpes contra lo que se ve.
 - Choques con paredes y techo de la cueva, trepada, tres fases, cuatro cinemáticas, jugadores ocultos en ellas, música y escombros.
 - Multijugador, Return by Death a mitad del combate y después del final.

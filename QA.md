@@ -11,7 +11,7 @@ No reemplazan al compilador: **no revisan tipos ni las API de Minecraft/Fabric/G
 - Verificador: 1063 correctas, 1 fallo: los sonidos `whale.howl` y `whale.charge_roar` están registrados pero ningún ataque los usa (ya era así; no se cambió el sonido de la pelea).
 
 ## Riesgos que la inspección no cierra
-- `main` compila (CI sobre `9c4b3a9`). El servidor no se arrancó con el código actual: último `smoke` correcto en `44b2619`.
+- Última compilación verificada: `9c4b3a9`; lo posterior (`47fd81a`, Petelgeuse) está sin compilar. El servidor no se arrancó con el código actual: último `smoke` correcto en `44b2619`.
 - `smoke.yml` ya instala GeckoLib con `tools/smoke/preparar_servidor.sh` (sin ejecutar todavía). Arranque manual: `ARRANQUE_SERVIDOR.md`.
 - `PriestellaBuildSim` pasa (el fallo era de la prueba). `LifausPlainsSim` y `FinaleSim` siguen marcadas como fallos conocidos.
 - Algunas farolas de Priestella quedan justo delante de una puerta: se rodean; es solo estético.

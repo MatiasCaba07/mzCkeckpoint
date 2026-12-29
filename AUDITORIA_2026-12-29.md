@@ -1,6 +1,6 @@
 # Auditoría del estado del proyecto (29-dic-2026)
 
-Sobre `main` = `9c4b3a9`. Solo lectura de código, documentación, Git y la API de GitHub. No se compiló ni se ejecutó nada.
+Sobre `main` = `9c4b3a9`. **Actualización:** antes de subir este informe entró `47fd81a` (Petelgeuse: pulido y barra propia, sin compilar), que no está auditado. Solo lectura de código, documentación, Git y la API de GitHub. No se compiló ni se ejecutó nada.
 
 ## Para decidir
 
@@ -13,13 +13,13 @@ Sobre `main` = `9c4b3a9`. Solo lectura de código, documentación, Git y la API 
 
 **Desarrollar después:** ver «Solo documentado» y «Pendiente».
 
-**Cosas del pedido que no existen en ninguna rama subida:** las seis especies de fauna con GeckoLib, `DeathContext`, la pérdida de miembros en código, una barra de vida propia de Petelgeuse y las misiones de Mathers. Si otra sesión las tiene, no las subió.
+**Cosas del pedido que no existen en ninguna rama subida:** las seis especies de fauna con GeckoLib, `DeathContext`, la pérdida de miembros en código, una barra de vida propia de Petelgeuse (llegó después, en `47fd81a`) y las misiones de Mathers. Si otra sesión las tiene, no las subió.
 
 ## Git y CI
 - Ramas remotas: `main`, `feature/enciclopedia` (18 commits atrás), `feature/worldgen-regiones` (147 atrás). Las dos sin commits propios.
 - Ramas locales `backup/*`, `feature/hahueuh*`, `feature/od-lagna`, `feature/worldgen-regiones`: sin commits propios. Sin stash ni worktrees extra.
 - Después de `9c4b3a9`: ningún commit.
-- Cambios sin commit: solo esta auditoría y las correcciones de documentación (parche adjunto).
+- Esta auditoría y las correcciones de documentación se subieron después a `main`.
 - Otra sesión subió a `main` el sistema de exploración (`3c87c6d`, `64274df`, `9c4b3a9`) mientras yo subía; se integró por rebase sin conflictos. Cada push cancela el CI anterior.
 - En `9c4b3a9` pasaron pruebas puras, integridad de regiones y `clean build`. Falló la subida del `.jar` y de los informes.
 - Dependencias obligatorias: Java 21, Minecraft 1.21.11, Fabric Loader ≥0.17.3, Fabric API (compila con 0.141.1), GeckoLib ≥5.4.4. Respawn Recap es opcional (sus 5 mixins son `@Pseudo`).
@@ -39,7 +39,7 @@ Sobre `main` = `9c4b3a9`. Solo lectura de código, documentación, Git y la API 
 | Sistema | Archivos | Último commit | Estado técnico | Problemas | Próximo paso |
 |---|---|---|---|---|---|
 | Cinemáticas de muerte | `cinematic/`, `client/cinematic/`, `direct/` | `24b9abd` | La muerte se clasifica en `RbdService.begin`: caída, ahogo, fuego, criatura, otra | Sin causa propia para jefes; conviven varios motores (`direct/`, escenas de la Ballena, RbD, Jardín), ninguno duplicado nuevo | Ver las cinco causas en el juego |
-| Petelgeuse, 3 fases | `petelgeuse/`, `client/petelgeuse/` | `90491b3` | 500 de vida, cortes en 60 % y 25 %, usa `direct/` | Barra estándar; queda derribado y sigue alterando almas | Combate completo |
+| Petelgeuse, 3 fases | `petelgeuse/`, `client/petelgeuse/` | `90491b3` | 500 de vida, cortes en 60 % y 25 %, usa `direct/` | Barra propia añadida en `47fd81a`, sin compilar; queda derribado y sigue alterando almas | Combate completo |
 | Cueva de Petelgeuse | `cave/` | `c044f0c` | Generación junto a Mathers y en mundo normal | — | Recorrerla |
 | Ballena Blanca | `leviathan/`, `client/leviathan/` | `a7c8673` | Fases, clones, ojo, interior, caída del árbol, barra propia | `howl` y `charge_roar` sin uso; cinemáticas nunca revisadas completas | `/zeroleviathan`, `/zeroescenas` |
 | Od Lagna y almas | `soul/` | `c125791` | Persistencia, marcas, fenómenos, reacciones | Regresos se cuentan al morir; sin voces | Probar persistencia y reinicio |
