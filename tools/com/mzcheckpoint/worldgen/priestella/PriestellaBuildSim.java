@@ -172,7 +172,10 @@ public final class PriestellaBuildSim {
             double sr = p.r0() - 1.5;
             var lot = new PriestellaBuild.Lot(cx - 12, cx + 12, cz - 12, cz + 12);
             int sx = (int) Math.floor(sr * Math.cos(a)), sz = (int) Math.floor(sr * Math.sin(a)), y = p.zone().floor + 1;
-            var seen = stand(sx, y, sz) ? reachQuiet(lot, sx, y, sz) : java.util.Set.<Long>of();
+            // si justo ahi hay una farola se la rodea: se empieza en la casilla de al lado donde se pueda estar
+            var seen = java.util.Set.<Long>of();
+            for (int[] n : new int[][] {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}})
+                if (stand(sx + n[0], y, sz + n[1])) { seen = reachQuiet(lot, sx + n[0], y, sz + n[1]); break; }
             int top = p.zone().floor + (PriestellaBuild.floors(p) - 1) * PriestellaBuild.FLOOR_HEIGHT + 1;
             boolean up = false;
             for (int[] s : new int[][] {{2, 0}, {1, 1}, {1, -1}}) up |= seen.contains(pos(cx + s[0], top, cz + s[1]));

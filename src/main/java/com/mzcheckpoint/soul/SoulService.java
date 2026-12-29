@@ -174,7 +174,7 @@ public final class SoulService implements ModInitializer {
 
         // body timeline: the alterations go back with the checkpoint; returns, marks and knowledge do not
         Rewind.PLAYER_STATE.<SoulProfile.Snapshot>register("soul", p -> profile(p).snapshot(), (p, s) -> profile(p).restore(s));
-        Rewind.addListener((level, owner, checkpointAt) -> safe(() -> { lagna.rewind(checkpointAt); builtIn.reset(null); }));
+        Rewind.addListener((level, owner, checkpointAt) -> safe(() -> { lagna.rewind(checkpointAt); builtIn.reset(null); lastGreatFall = Long.MIN_VALUE / 2; }));   // a fall that was undone can be recorded again
 
         CommandRegistrationCallback.EVENT.register((d, reg, env) -> d.register(Commands.literal("zeroalma").requires(RezeroMap::admin)
             .then(Commands.literal("estado").executes(ctx -> {

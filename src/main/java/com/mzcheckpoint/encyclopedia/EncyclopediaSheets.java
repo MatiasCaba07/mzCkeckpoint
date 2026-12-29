@@ -299,7 +299,7 @@ public final class EncyclopediaSheets {
             "«Contradicción. Lo que esperaba encontrar no es lo que hay.»",
             "He tenido que descartar una hipótesis que me gustaba. Las preguntas que quedan no se responden desde esta mesa.",
             "Tercera conversación sobre el alma.",
-            "Abierto.");
+            "Todavía abierto.");
 
         putHistory("wedge_resonance", "FFD890:6",
             "Un objeto puede responder a quien lo sostiene.",

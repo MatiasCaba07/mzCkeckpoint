@@ -4,6 +4,13 @@
 - Forma arácnida agrandada, con las patas hechas de Manos Invisibles.
 - Agregados a `lang/` y `sounds.json`; comentario en `CaveService` y línea en `CUEVA_PETELGEUSE.md`.
 
+## Control de calidad estático (sin compilar ni probar)
+- Nuevo `tools/analisis_estatico.py` y `QA.md` (cómo revisar y riesgos pendientes).
+- Corregido: la ficha `history/echidna_notes_3` tenía una pestaña de 8 caracteres y habría hecho fallar `EncyclopediaSim`.
+- Corregido: tras Return by Death, una caída de la Ballena deshecha no podía volver a anotarse en Od Lagna durante 10 minutos.
+- Corregido: `PriestellaBuildSim` daba 40 casas sin acceso porque su recorrido empezaba justo sobre una farola; ahora la rodea. La ciudad no se cambió.
+- Corregido: `tools/verificar_proyecto.py` marcaba como no declaradas las músicas de la Ballena (nombres con dígitos y puntos).
+
 ## Arco 1: inicio de campaña y llegada a Valdoria (27-dic-2026): SIN COMPILAR NI PROBAR
 - Nuevo paquete `campaign/`: procedencia del mundo (`origen.properties`), una campaña por mundo, despertar y llegada a Valdoria por jugador (`arco1.properties`).
 - Comandos `/zeroarco start`, `recuperar`, `migrar [confirmar]` e `info`.
