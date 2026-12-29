@@ -27,6 +27,9 @@ public final class FaunaClient implements ClientModInitializer {
     static final class FaunaRenderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoEntityRenderer<FaunaEntity, R> {
         private static final float MAX_YAW = 50f, MAX_PITCH = 35f, BABY_HEAD = 1.35f;
         /** The synced behaviour mode (FaunaEntity#mode) travels to the bone adjustment through the render state. */
+        /** Smoothed head angles (degrees, relative to the body): the head eases toward where the entity looks and back to neutral instead of following every tick. */
+        static final DataTicket<Float> HEAD_YAW = DataTicket.create("mzcheckpoint_fauna_head_yaw", Float.class);
+        static final DataTicket<Float> HEAD_PITCH = DataTicket.create("mzcheckpoint_fauna_head_pitch", Float.class);
         static final DataTicket<Integer> MODE = DataTicket.create("mzcheckpoint_fauna_mode", Integer.class);
 
         private final boolean longNeck;
@@ -46,7 +49,16 @@ public final class FaunaClient implements ClientModInitializer {
         }
 
         @Override
-        public void addRenderData(FaunaEntity f, Void related, R state, float partialTick) { state.addGeckolibData(MODE, f.mode()); }
+        public void addRenderData(FaunaEntity f, Void related, R state, float partialTick) {
+            state.addGeckolibData(MODE, f.mode());
+            // Frame-rate independent exponential easing (render thread only; the two fields live on the client copy of the entity).
+            long now = System.nanoTime(); float dt = f.smoothAt == 0 ? 0f : Math.min(0.1f, (now - f.smoothAt) / 1.0E9f); f.smoothAt = now;
+            float k = 1f - (float) Math.exp(-dt * 9.0);
+            float ty = Mth.wrapDegrees(Mth.rotLerp(partialTick, f.yHeadRotO, f.getYHeadRot()) - Mth.rotLerp(partialTick, f.yBodyRotO, f.yBodyRot));
+            float tp = Mth.lerp(partialTick, f.xRotO, f.getXRot());
+            f.smoothYaw += (ty - f.smoothYaw) * k; f.smoothPitch += (tp - f.smoothPitch) * k;
+            state.addGeckolibData(HEAD_YAW, f.smoothYaw); state.addGeckolibData(HEAD_PITCH, f.smoothPitch);
+        }
 
         /** Head follows where the entity looks (vanilla head yaw relative to the body, and pitch), added on top of the animation. */
         @Override
@@ -56,8 +68,8 @@ public final class FaunaClient implements ClientModInitializer {
             int mode = info.getOrDefaultGeckolibData(MODE, FaunaEntity.M_IDLE);
             float yawF = mode == FaunaEntity.M_REST || mode == FaunaEntity.M_SIT ? 0.15f : mode == FaunaEntity.M_HEAD_DOWN ? 0.5f : 1f;
             float pitchF = mode == FaunaEntity.M_REST || mode == FaunaEntity.M_SIT || mode == FaunaEntity.M_HEAD_DOWN ? 0f : 1f;
-            float yaw = Mth.clamp(st.yRot, -MAX_YAW, MAX_YAW) * yawF;
-            float pitch = Mth.clamp(st.xRot, -MAX_PITCH, MAX_PITCH) * pitchF;
+            float yaw = Mth.clamp(info.getOrDefaultGeckolibData(HEAD_YAW, st.yRot), -MAX_YAW, MAX_YAW) * yawF;
+            float pitch = Mth.clamp(info.getOrDefaultGeckolibData(HEAD_PITCH, st.xRot), -MAX_PITCH, MAX_PITCH) * pitchF;
             // Same sign convention as GeckoLib's DefaultAnimations#hardcodedHeadRotation (rotX = -pitch, rotY = -yaw).
             // The dragon splits it between its two neck bones and the head.
             boolean dragon = longNeck;

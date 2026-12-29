@@ -78,6 +78,8 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
     boolean stay;
     BlockPos home;
     private int nextTrust, nextBreed, nextEgg, nextScout, runUntil;
+    /** Client-only render smoothing of the head (see FaunaClient.FaunaRenderer#addRenderData); never read or saved on the server. */
+    public float smoothYaw, smoothPitch; public long smoothAt;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     /** Everything Return by Death must give back (immutable). */

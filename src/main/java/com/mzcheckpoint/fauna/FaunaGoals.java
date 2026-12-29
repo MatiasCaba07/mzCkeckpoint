@@ -237,7 +237,7 @@ final class FaunaGoals {
         @Override public void stop() { if (f.mode() == FaunaEntity.M_ALERT) f.setMode(FaunaEntity.M_IDLE); }
     }
 
-    /** Wary species stop and watch (head up, still) when a stranger or a Wolgarm is near but not yet close enough to make them flee; the flee goals (higher priority) take over if it comes closer. */
+    /** Wary species stop and watch (head up, still) when a stranger, a Wolgarm or a fight (creature being hurt) is near but not yet close enough to make them flee; the flee goals (higher priority) take over if it comes closer. */
     static final class Watch extends Goal {
         private final FaunaEntity f; private LivingEntity who; private int left, next;
         Watch(FaunaEntity f) { this.f = f; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
@@ -252,6 +252,8 @@ final class FaunaGoals {
                 double r = radius(p), d = f.distanceToSqr(p);
                 if (r > 0.5 && d >= r * r && d < r * r * 3.2 && d < bd && f.hasLineOfSight(p)) { best = p; bd = d; }
             }
+            // Noise: no sound events are available to mods, so "hearing" is approximated by the signs of a fight nearby: a creature hurt in the last ticks within 12 blocks (not another fauna being scared off).
+            if (best == null) for (LivingEntity c : f.level().getEntitiesOfClass(LivingEntity.class, f.getBoundingBox().inflate(12), q -> q != f && !(q instanceof FaunaEntity) && q.hurtTime > 0)) { double d = f.distanceToSqr(c); if (d < bd) { best = c; bd = d; } }
             if (best == null) for (Wolgarm w : f.level().getEntitiesOfClass(Wolgarm.class, f.getBoundingBox().inflate(20))) { double d = f.distanceToSqr(w); if (d < bd) { best = w; bd = d; } }
             who = best; return who != null;
         }
