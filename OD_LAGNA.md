@@ -37,7 +37,7 @@ La investigación de Echidna está en `echidna/SoulInvestigation`.
 Ningún texto relaciona la Cuña o el Árbol con Flugel, ni entre sí.
 
 ## Implementado, pendiente de verificar en el juego
-- Que compile (no se compiló).
+- Ya compila en CI (`9c4b3a9`); todo lo demás está sin probar.
 - Que la Cuña del final se reconozca por su modelo y que el clic sobre los personajes no choque con otras interacciones.
 - Radio del Gran Árbol (40 bloques) y de la niebla (96), y la espera de 5 minutos entre etapas.
 - Que la Ballena y Petelgeuse disparen el evento de muerte.

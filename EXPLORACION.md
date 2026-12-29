@@ -1,6 +1,6 @@
 # Sistema de exploración, estructuras y mazmorras (ZeroCheckpoint)
 
-**Estado: escrito, SIN compilar ni probar en el juego.** Nada de lo de abajo está verificado en ejecución. Las APIs de Minecraft que no estaban ya usadas en el repo están marcadas como "sin verificar".
+**Estado: Compila en CI (`9c4b3a9`, 29-dic-2026); sin probar en el juego.** Nada de lo de abajo está verificado en ejecución.
 
 ## 1. Auditoría (qué había y qué faltaba)
 | Sistema existente | Uso en esto |
@@ -31,7 +31,7 @@
 | Progreso de una secuencia de interruptores | Se borra con el reinicio (solo en memoria). |
 | Objetos de recompensa | El "ya reclamado" se restaura con el punto de control; si el reinicio te quita el objeto, se te vuelve a entregar al acercarte (el secreto ya conocido no se pierde). |
 | Eventos que reaccionan a quien murió | `requires: ["deaths>=N"]` (usa el libro de memorias existente). |
-| Criaturas derrotadas | No aplica todavía: **no hay criaturas en los sitios** (ver pendientes). |
+| Criaturas derrotadas | Hay dos criaturas (ver §8): vuelven a poder aparecer tras un reinicio. |
 
 ## 4. Los 5 sitios (contenido original de ZeroCheckpoint)
 Planos desde arriba en `docs/exploracion/planos/` (se regeneran con `python3 tools/exploracion/planos.py`).
@@ -57,14 +57,14 @@ Todos: sin Flugel, Satella ni Pandora; sin Echidna. El misterio no se entrega en
 Crear `data/mzcheckpoint/explore/sites/<id>.json` y añadir el id a `index.json`. Ver `SiteDef` para los campos y `tools/exploracion/generar_sitios_*.py` para ejemplos reales.
 
 ## 7. Pendiente de verificar (no se pudo comprobar)
-- Compilación de todo (APIs sin verificar: `BuiltInRegistries.*.getValue(Identifier)`, `DataComponents.CUSTOM_NAME`, `SharedSuggestionProvider.suggest`, `Level#getGameTime`, `UseBlockCallback` con `InteractionResult`).
+- Comportamiento en ejecución de estas APIs (ya compilan): `BuiltInRegistries.*.getValue(Identifier)`, `DataComponents.CUSTOM_NAME`, `SharedSuggestionProvider.suggest`, `Level#getGameTime`, `UseBlockCallback` con `InteractionResult`.
 - Que `BlockJournal` capture `Level#setBlock` de puertas (se asume por el uso de `unrecorded` en `SanctuaryDoor`).
 - Escaleras: pasos de 1 bloque con techo que baja; comprobar que se camina bien.
 - Agua de los estanques a nivel del suelo (se colocó por debajo del suelo para que no se desborde).
 - Que los bloques elegidos existan en 1.21.11 (si alguno no existe, el constructor aborta antes de tocar el mundo y lo informa).
 - Encuadre estético de cada sitio (no se vio en el juego).
 
-## 8. Criaturas y cinemáticas (añadidas después, también sin compilar)
+## 8. Criaturas y cinemáticas (añadidas después)
 - **Criaturas** (`creatures` en el JSON): cada una exige un motivo escrito y estar dentro de su sala. Aparece la primera vez que alguien entra en esa sala en cada ciclo; se encuentra por etiqueta (no se duplica) y, tras un reinicio, puede volver a aparecer. Solo hay dos: una rata de alas negras en el túnel sin cartografiar del refugio, y un wagpig asilvestrado en el establo de la casa de postas. Los otros tres sitios no tienen criaturas a propósito. Si el servidor se reinicia, la criatura puede reaparecer una vez más (la marca es de memoria).
 - **Cinemáticas cortas** (efecto `cinematic` de un evento): una mirada de 2 a 6 segundos hacia una puerta que cambió, con el motor `direct/` existente (`ExploreCinePayload` + `client/explore/ExploreCineClient`, que solo llama a `DirectorClient.play`; no se modificó el motor). Se usa al revelar el secreto de la capilla y de la mansión Alder. El jugador puede cortarla con las 3 pulsaciones del motor.
 

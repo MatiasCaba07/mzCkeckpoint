@@ -1,6 +1,6 @@
 # Valdoria y el Gran Bosque
 
-**Sin compilar ni probar en el juego.** El entorno no tiene NPC, diálogos, misiones, enemigos ni eventos. El inicio de campaña y la llegada al pueblo están en `docs/arco1/INICIO_CAMPANA.md`.
+**Compila en CI (`9c4b3a9`, 29-dic-2026); sin probar en el juego.** El entorno no tiene NPC, diálogos, misiones, enemigos ni eventos. El inicio de campaña y la llegada al pueblo están en `docs/arco1/INICIO_CAMPANA.md`.
 
 ## Dónde
 En mundos normales y de regiones (no en el prototipo del templo): el sitio válido más cercano al centro, desde 600 bloques, en bosque, taiga o pradera. En un **mundo nuevo** el punto de aparición queda en el claro de los árboles gigantes. `/rezero valdoria` muestra las coordenadas; también quedan en `mzcheckpoint/valdoria.properties`.
@@ -20,4 +20,4 @@ En mundos normales y de regiones (no en el prototipo del templo): el sitio váli
 Ese diseño proponía plantillas `.nbt` dentro del sistema de regiones; se hizo por código, con sitio propio. Faltan los sectores de cristales y los habitantes.
 
 ## Pendiente
-Compilar y probar: altura de la aparición, tirón al elegir el sitio, cortes de terreno en mundos quebrados, puertas, camas, escaleras y agua de la cascada.
+Probar: altura de la aparición, tirón al elegir el sitio, cortes de terreno en mundos quebrados, puertas, camas, escaleras y agua de la cascada.
