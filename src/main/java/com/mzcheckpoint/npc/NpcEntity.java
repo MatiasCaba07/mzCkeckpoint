@@ -317,9 +317,9 @@ public final class NpcEntity extends PathfinderMob {
         @Override
         public void tick() {
             ServerLevel level = (ServerLevel) level();
-            ValdoriaSite.Site site = ValdoriaSite.get(level.getServer());
             NpcProfile profile = profile();
-            if (site == null || profile == null) return;
+            ValdoriaSite.Site site = profile == null ? null : NpcSites.of(level.getServer(), profile);
+            if (site == null) return;
             NpcProfile.Spot spot;
             boolean hiding = profile.refuge() != null && alarmed();
             if (post != null && level.getGameTime() < postUntil) spot = post;

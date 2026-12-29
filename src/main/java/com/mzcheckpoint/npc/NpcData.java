@@ -17,6 +17,7 @@ public final class NpcData {
     private final Map<String, Set<String>> memories = new HashMap<>();
     private final Map<UUID, Integer> story = new HashMap<>();
     private final Map<UUID, Integer> patrol = new HashMap<>();
+    private final Map<UUID, Long> restDay = new HashMap<>();
     public VillageLog log = new VillageLog();
 
     private static String key(String npc, UUID player) { return npc + "." + player; }
@@ -38,12 +39,18 @@ public final class NpcData {
 
     public void patrol(UUID player, int state) { patrol.put(player, state); }
 
+    /** El día en que cada jugador decidió quedarse en el pueblo Mathers. */
+    public long restDay(UUID player) { return restDay.getOrDefault(player, -1L); }
+
+    public void restDay(UUID player, long day) { restDay.put(player, day); }
+
     public NpcData copy() {
         NpcData c = new NpcData();
         c.entities.putAll(entities);
         c.log = log.copy();
         c.story.putAll(story);
         c.patrol.putAll(patrol);
+        c.restDay.putAll(restDay);
         progress.forEach((k, v) -> c.progress.put(k, v.copy()));
         memories.forEach((k, v) -> c.memories.put(k, new LinkedHashSet<>(v)));
         return c;
@@ -57,6 +64,7 @@ public final class NpcData {
         memories.forEach((k, v) -> p.setProperty("recuerdo." + k, String.join(",", v)));
         story.forEach((id, stage) -> p.setProperty("historia." + id, Integer.toString(stage)));
         patrol.forEach((id, state) -> p.setProperty("ronda." + id, Integer.toString(state)));
+        restDay.forEach((id, day) -> p.setProperty("descanso." + id, Long.toString(day)));
         log.write(p);
         return p;
     }
@@ -70,6 +78,7 @@ public final class NpcData {
             if (key.startsWith("entidad.")) d.entities.put(key.substring(8), UUID.fromString(value));
             else if (key.startsWith("historia.")) d.story.put(UUID.fromString(key.substring(9)), Integer.parseInt(value));
             else if (key.startsWith("ronda.")) d.patrol.put(UUID.fromString(key.substring(6)), Integer.parseInt(value));
+            else if (key.startsWith("descanso.")) d.restDay.put(UUID.fromString(key.substring(9)), Long.parseLong(value));
             else if (key.startsWith("progreso.")) {
                 String[] f = value.split(";", -1);
                 if (f.length != 5 && f.length != 6 && f.length != 8) throw new IllegalArgumentException("progreso mal escrito: " + key);

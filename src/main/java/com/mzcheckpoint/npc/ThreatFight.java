@@ -177,7 +177,7 @@ final class ThreatFight {
         if (site == null) return;
         List<String> guards = new ArrayList<>(List.of("serah", "hugo", "nadia"));
         for (NpcProfile profile : NpcProfiles.ALL) {
-            NpcEntity npc = find(server, level, profile.id());
+            NpcEntity npc = NpcSites.isMathers(profile) ? null : find(server, level, profile.id());
             if (npc == null) continue;
             int g = guards.indexOf(profile.id());
             if (g < 0) npc.hearAlarm();

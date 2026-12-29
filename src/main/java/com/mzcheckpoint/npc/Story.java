@@ -8,6 +8,8 @@ package com.mzcheckpoint.npc;
  * memoria (capítulo 5). 14: invitado a la reunión. 15: hubo reunión (capítulo 6).
  * 16: Serah avisa de un rastro. 17: vio las huellas. 18: Maelis no reconoce la especie. 19: barricadas y brea listas. 20: listo
  * para defender el pueblo. 21: la Mabeastia cayó. 22: Alden le ofrece quedarse: fin del Arco 1.
+ * Arco 2, capítulo 1 (pueblo Mathers): 23 llegó. 24 preguntó por la maldición. 25 amaneció. 26 a 28: reparte provisiones.
+ * 29 repartidas. 30 advertido sobre Roswaal. 31 oyó los rumores. 32 busca las ovejas. 33 las trajo. 34 cenó. 35 partió.
  */
 public final class Story {
     private Story() {}
@@ -44,6 +46,9 @@ public final class Story {
         if (node.equals("barricades") && stage == 18) return 19;
         if (node.equals("hunt") && stage == 19) return 20;
         if (node.equals("stay") && stage == 21) return 22;
+        String[] mathers = {"mz_curse", null, "mz_errand", "mz_parcel_a", "mz_parcel_b", "mz_parcel_c", "mz_warning",
+            "mz_rumor", "mz_animals", null, "mz_dinner", "mz_farewell"};
+        if (stage >= 23 && stage <= 34 && node.equals(mathers[stage - 23])) return stage + 1;
         return stage;
     }
 
@@ -58,6 +63,8 @@ public final class Story {
             case 14 -> "Capítulo 6 — La reunión del pueblo";
             case 16 -> "La amenaza del oeste";
             case 22 -> "Arco 1 completado";
+            case 23 -> "Arco 2 — El territorio Mathers";
+            case 35 -> "Arco 2, capítulo 1 completado";
             default -> null;
         };
     }

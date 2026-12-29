@@ -102,6 +102,21 @@ def main():
              beard=(28, 24, 26), scarf=(214, 168, 60), hat=(96, 62, 92), acts=(examine, serve))
     resident('lena', 115, (236, 192, 160), (90, 90, 104), (108, 114, 92), (86, 82, 70), (62, 48, 36), (96, 110, 120), arm=3,
              style='long', scarf=(150, 130, 100), skirt=(96, 102, 82), acts=(read, sniff))
+    # pueblo del territorio Mathers (Arco 2)
+    resident('mathers_posadero', 201, (222, 172, 134), (90, 66, 46), (176, 160, 132), (76, 64, 54), (60, 44, 32), (84, 96, 110),
+             beard=(100, 74, 52), apron=(190, 176, 150), acts=(wipe, serve))
+    resident('mathers_comerciante', 202, (198, 140, 102), (36, 30, 30), (70, 112, 118), (96, 78, 52), (64, 46, 32), (56, 44, 34),
+             vest=(150, 104, 56), hat=(84, 92, 72), acts=(serve, examine))
+    resident('mathers_vecino', 203, (240, 198, 164), (180, 134, 66), (134, 92, 78), (80, 74, 70), (58, 42, 30), (90, 110, 130),
+             acts=(examine,))
+    resident('mathers_vecina', 204, (232, 188, 154), (146, 82, 44), (188, 140, 90), (96, 76, 60), (76, 54, 38), (80, 110, 80), arm=3,
+             style='bun', apron=(226, 218, 196), skirt=(110, 120, 96), acts=(serve,))
+    resident('mathers_pastora', 205, (210, 158, 118), (70, 46, 30), (112, 128, 86), (88, 68, 48), (66, 46, 30), (78, 58, 36), arm=3,
+             style='long', hat=(184, 156, 104), skirt=(128, 100, 68), acts=(inspect, examine))
+    resident('mathers_aldeano', 206, (186, 128, 90), (210, 206, 198), (98, 100, 130), (74, 66, 58), (52, 40, 30), (70, 60, 50),
+             style='bald', beard=(210, 206, 198))
+    resident('mathers_aldeana', 207, (244, 206, 176), (60, 48, 56), (150, 84, 100), (90, 70, 80), (62, 46, 44), (96, 100, 130), arm=3,
+             style='long', scarf=(216, 190, 120), skirt=(112, 72, 92))
     print('listo')
 
 

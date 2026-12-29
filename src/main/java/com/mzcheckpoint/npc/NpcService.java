@@ -111,12 +111,19 @@ public final class NpcService implements ModInitializer {
                     pick(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "id"));
                     return 1;
                 })))
+                .then(Commands.literal("arco2").requires(RezeroCommand::allowed).executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    boolean ok = NpcStore.update(ctx.getSource().getServer(), d -> d.story(p.getUUID(), 22));
+                    ctx.getSource().sendSuccess(() -> Component.literal(ok
+                        ? "Arco 1 dado por terminado. Acércate al pueblo Mathers." : "No se pudo guardar."), false);
+                    return 1;
+                }))
                 .then(Commands.literal("donde").requires(RezeroCommand::allowed).executes(ctx -> {
                     MinecraftServer server = ctx.getSource().getServer();
-                    ValdoriaSite.Site site = ValdoriaSite.get(server);
                     for (NpcProfile profile : NpcProfiles.ALL) {
+                        ValdoriaSite.Site site = NpcSites.of(server, profile);
                         String text = profile.name() + " (" + profile.role() + "): ";
-                        if (site == null) text += "sin Valdoria";
+                        if (site == null) text += "sin pueblo";
                         else {
                             NpcProfile.Spot s = profile.stopAt(server.overworld().getDayTime()).spots().get(0);
                             text += "su puesto ahora es " + (site.x() + s.x()) + " " + (site.y() + s.y()) + " " + (site.z() + s.z());
@@ -135,6 +142,7 @@ public final class NpcService implements ModInitializer {
         ticks = 0;
         TownLife.reset();
         StoryEvents.reset();
+        MathersArc.reset();
         ThreatFight.reset();
         NpcStore.forget();
     }
@@ -148,13 +156,15 @@ public final class NpcService implements ModInitializer {
         if (ticks % 20 == 7 && ArcService.campaignStarted(server)) {
             TownLife.tick(server);
             StoryEvents.tick(server);
+            MathersArc.tick(server);
         }
         if (++ticks % 100 != 0 || !ArcService.campaignStarted(server)) return;
         NpcData data = NpcStore.get(server);
-        ValdoriaSite.Site site = ValdoriaSite.get(server);
-        if (data == null || site == null) return;
+        if (data == null) return;
         ServerLevel level = server.overworld();
         for (NpcProfile profile : NpcProfiles.ALL) {
+            ValdoriaSite.Site site = NpcSites.of(server, profile);
+            if (site == null) continue;
             NpcProfile.Visit visit = profile.visit();
             UUID known = data.entities.get(profile.id());
             Entity found = known == null ? null : level.getEntity(known);
@@ -250,7 +260,7 @@ public final class NpcService implements ModInitializer {
         return new NpcScript.Context(data.progress(profile.id(), p.getUUID()), memories, time >= 13000, armed(p),
             ArcService.discovered(server, p.getUUID()), memories.contains(RETURNED), npc.alarmed(), helpedWhom.size(), heardOf ? 1 : 0,
             coal(p), count(p, Items.IRON_INGOT), day(server), knowledge,
-            data.story(p.getUUID()), parcelSlot(p, data.story(p.getUUID())) >= 0,
+            data.story(p.getUUID()), data.story(p.getUUID()) >= 23 ? MathersArc.slot(p) >= 0 : parcelSlot(p, data.story(p.getUUID())) >= 0,
             count(p, ItemTags.SMALL_FLOWERS), data.patrol(p.getUUID()),
             count(p, ItemTags.LOGS), pitch(p));
     }
@@ -314,6 +324,10 @@ public final class NpcService implements ModInitializer {
     /** Avanza la historia principal según el tema elegido, si se cumple lo que pide. */
     private static void story(ServerPlayer p, NpcEntity npc, String node) {
         MinecraftServer server = p.level().getServer();
+        if (node.startsWith("mz_")) {
+            MathersArc.topic(p, server, node);
+            return;
+        }
         int stage = NpcStore.get(server).story(p.getUUID()), next = Story.after(node, stage);
         if (node.equals("patrol")) {
             NpcStore.update(server, d -> { if (d.patrol(p.getUUID()) == 0) d.patrol(p.getUUID(), 1); });

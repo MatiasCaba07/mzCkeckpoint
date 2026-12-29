@@ -179,5 +179,12 @@
   "entity.mzcheckpoint.npc_hugo": "Hugo, el guardia",
   "entity.mzcheckpoint.npc_nadia": "Nadia, la guardia",
   "entity.mzcheckpoint.npc_ciro": "Ciro, el mercader ambulante",
+  "entity.mzcheckpoint.npc_mathers_posadero": "Posadero",
+  "entity.mzcheckpoint.npc_mathers_comerciante": "Comerciante",
+  "entity.mzcheckpoint.npc_mathers_vecino": "Vecino",
+  "entity.mzcheckpoint.npc_mathers_vecina": "Vecina",
+  "entity.mzcheckpoint.npc_mathers_pastora": "Pastora",
+  "entity.mzcheckpoint.npc_mathers_aldeano": "Aldeano",
+  "entity.mzcheckpoint.npc_mathers_aldeana": "Aldeana",
   "entity.mzcheckpoint.npc_lena": "Lena, la peregrina"
 }

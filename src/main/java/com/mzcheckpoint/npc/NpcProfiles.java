@@ -78,7 +78,7 @@ public final class NpcProfiles {
     public static final List<NpcProfile> MAIN = List.of(ALDEN, LIRIA, DAREN, SERAH, MAELIS);
 
     /** Todo el que vive o pasa por Valdoria. Los ids son estables: el Arco 3 podrá decidir qué pasa con cada uno. */
-    public static final List<NpcProfile> ALL = Stream.concat(MAIN.stream(), Residents.ALL.stream()).toList();
+    public static final List<NpcProfile> ALL = Stream.of(MAIN, Residents.ALL, MathersVillage.ALL).flatMap(List::stream).toList();
 
     public static NpcProfile byId(String id) {
         for (NpcProfile p : ALL) if (p.id().equals(id)) return p;

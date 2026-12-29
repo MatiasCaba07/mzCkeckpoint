@@ -93,7 +93,7 @@ final class StoryEvents {
             meetings.put(p.getUUID(), m = new Meeting());
         }
         for (NpcProfile profile : NpcProfiles.ALL) {
-            NpcEntity npc = profile.visit() == null ? find(server, level, profile.id()) : null;
+            NpcEntity npc = profile.visit() == null && !NpcSites.isMathers(profile) ? find(server, level, profile.id()) : null;
             if (npc != null) npc.meetUntil = level.getGameTime() + 100;
         }
         if (m.line == 0 && m.second == 0) {

@@ -4,9 +4,17 @@
 - Capítulo 2: con las mesas limpias, Alden manda «Comida para Daren» (pan con ese nombre; si se pierde, da otro). Daren muestra el taller y propone enseñar.
 - Pendiente: dormir en la habitación y aprender tareas en la forja todavía no son jugables; capítulos 3 a 6.
 
+## Arco 2, capítulo 1: «Un día más en el pueblo» (29-dic-2026): SIN COMPILAR NI PROBAR
+- Pueblo del territorio Mathers (dentro de la región): 7 vecinos sin nombre propio, con modelos originales.
+- Llegada, pregunta por la maldición, mañana, provisiones a tres casas, rumores sobre Roswaal, ovejas perdidas, cena y partida. Cuatro cinemáticas.
+- Empieza al acercarse a la plaza con el Arco 1 terminado. Para probar: `/zeronpc arco2` (operador).
+- `mzcheckpoint:roswaal` usa la skin aportada por el usuario (brazos finos).
+- **Revisar en el juego:** los puestos de los vecinos (medidos sobre la estructura, no vistos en el juego), la subida hasta la pastora, que las ovejas sigan al jugador y que la mansión se vea en la última toma según la distancia de dibujado.
+- Rem, Ram y Roswaal aparecen recién en el capítulo 2.
+
 ## Roswaal: entidad preparada para una skin propia (29-dic-2026): SIN COMPILAR NI PROBAR
-- `mzcheckpoint:roswaal` (solo con `/summon`), con la distribución estándar de skin 64x64 y brazos de 4 px.
-- Falta el archivo `textures/entity/npc_roswaal.png`: sin él se ve con la textura de error (magenta y negro).
+- `mzcheckpoint:roswaal` (solo con `/summon`), con la distribución estándar de skin 64x64.
+- La skin es la que aportó el usuario (`textures/entity/npc_roswaal.png`).
 
 ## Arco 1, capítulo 3 (28-dic-2026): SIN COMPILAR NI PROBAR
 - Con el capítulo 2 hecho, Alden te manda a la casa de Liria con «Suministros para Liria» (un frasco; si se pierde, da otro).
