@@ -23,6 +23,10 @@
 - Al vencer, Alden te ofrece quedarte: «Arco 1 completado». La reconstrucción es solo narrada.
 - **Revisar en el juego:** el punto del combate (x -80, z 6 respecto de la plaza) puede tener árboles que traben a la bestia.
 
+## Serah y mansión (29-dic-2026)
+- Modelo nuevo de Serah (rubia de trenza larga, marfil y naranja), diseño propio. SIN PROBAR en juego.
+- `MANSION_MATHERS.md`: levantamiento de la mansión. No se modificó ningún bloque; la integración espera aprobación.
+
 ## Prólogo: la primera muerte (28-dic-2026): SIN COMPILAR NI PROBAR
 - `campaign/Prologue`: tras despertar, al alejarse 45–90 bloques (o a los 2 minutos, si sigue cerca), tres Wolgarm rodean al jugador en una escena de 15 s (cámara por planos de `SceneCamPayload`, aullidos, latidos) y muere. Sin sangre ni detalles.
 - Antes de la escena el punto de regreso se fija en el despertar (`ZeroCheckpoint.anchor`) y se bloquean los checkpoints hasta la muerte. Al volver, cuatro pensamientos; no se explica nada más.

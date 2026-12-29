@@ -282,29 +282,31 @@ def daren():
     m.save(a)
 
 
-# ================================================================ Serah, la guardia: alta, yelmo, armadura, capa y lanza
+# ================================================================ Serah, la guardia: rubia de trenza larga, marfil y naranja
 
 def serah():
     m = Model('serah', 41)
-    skin, hair, mail = (214, 160, 124), (38, 34, 44), (136, 144, 156)
-    tabard, pants, boot, cape = (48, 80, 134), (58, 60, 74), (68, 50, 38), (148, 44, 44)
-    gold_front = ((2, 0, 4, 6, tabard), (3, 1, 2, 4, GOLD), (2, 2, 4, 1, GOLD))
-    m.body(3, skin, mail, mail, mail, (90, 66, 48), pants, boot, hand=(90, 66, 48), chest=gold_front,
-           waist=((2, 0, 4, 6, tabard), (0, 0, 8, 1, (66, 46, 32)), (3, 0, 2, 1, GOLD)), back=((0, 0, 8, 1, GOLD),))
+    skin, hair, plate = (238, 196, 164), (238, 202, 98), (234, 230, 220)
+    tabard, under, boot, glove = (222, 140, 40), (66, 64, 72), (214, 210, 204), (196, 112, 34)
+    collar, trim = (164, 44, 48), (248, 244, 232)
+    front = ((0, 0, 8, 2, plate), (3, 0, 2, 2, collar), (1, 2, 6, 3, plate), (3, 2, 2, 4, tabard), (0, 5, 8, 1, tabard))
+    m.body(3, skin, plate, under, under, glove, under, boot, hand=glove, chest=front,
+           waist=((0, 0, 8, 6, tabard), (0, 0, 8, 1, (92, 62, 40)), (3, 0, 2, 1, GOLD), (3, 1, 2, 5, trim)),
+           back=((0, 0, 8, 2, plate), (0, 5, 8, 1, tabard)))
     for side, ax in (('r', -7), ('l', 4)):
-        m.add('arm_' + side, m.box([ax, 18, -2], [3, 6, 4], None, 0.4, around=((0, 2, IRON), (2, 1, GOLD)), top=IRON))
+        m.add('arm_' + side, m.box([ax, 19, -2], [3, 5, 4], None, 0.45, around=((0, 3, plate), (3, 1, tabard)), top=plate))
+        m.add('forearm_' + side, m.box([ax, 12, -2], [3, 4, 4], None, 0.3, around=((0, 1, plate), (1, 3, glove))))
         lx = -2 if side == 'r' else 2
-        m.add('shin_' + side, m.box([lx - 2, 0, -2], [4, 6, 4], None, 0.25, front=((0, 0, 4, 4, IRON), (1, 1, 2, 2, DARK_IRON))))
-    m.add('leg_r', m.box([-4, 6, -2], [4, 6, 4], None, 0.3, front=((2, 0, 2, 4, tabard), (2, 4, 2, 1, GOLD))))
-    m.add('leg_l', m.box([0, 6, -2], [4, 6, 4], None, 0.3, front=((0, 0, 2, 4, tabard), (0, 4, 2, 1, GOLD))))
-    m.hair(hair, fringe=2, side=7, back=7, volume=0.3)
-    m.add('head', m.box([-4, 24, -4], [8, 8, 8], None, 0.6, top=IRON, around=((0, 1, IRON), (1, 1, DARK_IRON))))
-    m.bone('ponytail', 'head', [0, 28, 4], m.box([-1, 20, 3.8], [2, 8, 2], hair, around=((1, 1, cape),), hair=hair))
-    m.bone('cape', 'chest', [0, 23.5, 2], m.box([-4, 16, 2.4], [8, 8, 1], cape, around=((0, 1, GOLD),)))
-    m.bone('cape_end', 'cape', [0, 16, 3], m.box([-4, 9, 2.4], [8, 7, 1], cape, around=((6, 1, GOLD),)))
-    m.bone('tabard_front', 'hips', [0, 12, -2])
-    m.bone('tabard_back', 'hips', [0, 12, 2])
-    m.faces(skin, (66, 98, 146), hair, (160, 82, 78))
+        m.add('shin_' + side, m.box([lx - 2, 0, -2], [4, 5, 4], None, 0.25, around=((0, 1, tabard), (1, 4, boot))))
+    m.hair(hair, fringe=2, side=9, back=9, volume=0.35)
+    # trenza larga a la espalda, atada con una cinta naranja
+    m.bone('ponytail', 'head', [0, 27, 4], m.box([-2, 19, 3.8], [4, 8, 2], hair, around=((2, 1, shade(hair, -24)), (5, 1, shade(hair, -24))), hair=hair),
+           m.box([-1.5, 13, 4], [3, 6, 2], hair, around=((2, 1, shade(hair, -24)), (4, 1, tabard)), hair=hair))
+    m.bone('cape', 'chest', [0, 23.5, 2], m.box([-4, 17, 2.4], [8, 7, 1], plate, around=((6, 1, tabard),)))
+    m.bone('cape_end', 'cape', [0, 17, 3], m.box([-4, 12, 2.4], [8, 5, 1], plate, around=((3, 1, tabard), (4, 1, GOLD))))
+    m.bone('tabard_front', 'hips', [0, 12, -2], m.box([-3, 6, -2.7], [6, 6, 1], tabard, around=((4, 1, GOLD), (5, 1, trim))))
+    m.bone('tabard_back', 'hips', [0, 12, 2], m.box([-4, 6, 1.7], [8, 6, 1], tabard, around=((5, 1, trim),)))
+    m.faces(skin, (70, 138, 214), shade(hair, -40), (184, 92, 88))
     x, hy = m.hand_x, 13
     m.bone('spear', 'hand_r', [-x, hy, 0], m.cube([-x - 0.5, hy - 12.5, -3], [1, 30, 1], WOOD, bands=((11, 4, (66, 46, 32)),)),
            m.cube([-x - 1, hy + 17.5, -3.5], [2, 4, 2], IRON, bands=((3, 1, GOLD),)), m.cube([-x - 0.5, hy + 21.5, -3], [1, 2, 1], (228, 234, 242)))
