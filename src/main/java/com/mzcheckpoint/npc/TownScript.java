@@ -160,6 +160,7 @@ public abstract class TownScript implements NpcScript {
             case "first_lost" -> { p.met = true; p.trust(1); }
             case "first_here", "first_rude", "again" -> p.met = true;
             case "bye" -> p.talks++;
+            case "sort2_ok" -> p.trust(1); // solo se ofrece una vez (ver Story)
             case "help" -> {
                 if (p.quest == NpcProgress.Quest.NONE) { p.quest = NpcProgress.Quest.ACTIVE; p.objectives.clear(); }
             }

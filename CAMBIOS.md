@@ -4,6 +4,11 @@
 - Capítulo 2: con las mesas limpias, Alden manda «Comida para Daren» (pan con ese nombre; si se pierde, da otro). Daren muestra el taller y propone enseñar.
 - Pendiente: dormir en la habitación y aprender tareas en la forja todavía no son jugables; capítulos 3 a 6.
 
+## Arco 1, capítulo 3 (28-dic-2026): SIN COMPILAR NI PROBAR
+- Con el capítulo 2 hecho, Alden te manda a la casa de Liria con «Suministros para Liria» (un frasco; si se pierde, da otro).
+- Liria pide tres flores pequeñas (etiqueta `small_flowers`) y ordenar dos remedios desde el menú; al terminar entrega «Remedio de Liria» (botella de miel) y sube su confianza.
+- **Decisiones aprobadas:** Alden es quien envía con Liria. En el Arco 3 mueren todos los habitantes secundarios; Serah es la única sobreviviente (guion). El Arco 3 todavía no está implementado.
+
 ## Prólogo: la primera muerte (28-dic-2026): SIN COMPILAR NI PROBAR
 - `campaign/Prologue`: tras despertar, al alejarse 45–90 bloques (o a los 2 minutos, si sigue cerca), tres Wolgarm rodean al jugador en una escena de 15 s (cámara por planos de `SceneCamPayload`, aullidos, latidos) y muere. Sin sangre ni detalles.
 - Antes de la escena el punto de regreso se fija en el despertar (`ZeroCheckpoint.anchor`) y se bloquean los checkpoints hasta la muerte. Al volver, cuatro pensamientos; no se explica nada más.

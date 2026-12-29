@@ -60,6 +60,12 @@ public final class AldenScript extends TownScript {
         label("errand_lost", "Perdí la comida de Daren.");
         node("errand_lost", "neutral", "serve", "Pasa en las mejores posadas. Toma otra, y esta vez no la mires con tantas ganas.");
 
+        label("errand_liria", "¿Hace falta algo más?");
+        node("errand_liria", "happy", "serve", "Liria me pidió frascos y todavía los tengo aquí.",
+            "Llévaselos. Su casa es la del jardín cercado.", "Si te mira las pupilas, no te asustes. Lo hace con todos.");
+        label("errand_liria_lost", "Perdí los frascos de Liria.");
+        node("errand_liria_lost", "worried", "serve", "Me quedan unos pocos. Estos con cuidado, ¿sí?");
+
         label("bye", "Me voy.");
         node("bye", "happy", "wave", "La puerta queda abierta.");
     }
@@ -90,7 +96,9 @@ public final class AldenScript extends TownScript {
     public List<String> story(Context c) {
         if (c.story() == 0) return List.of("lodging");
         if (c.story() == 1 && c.progress().quest == NpcProgress.Quest.DONE) return List.of("errand");
-        return c.story() == 2 && !c.parcel() ? List.of("errand_lost") : List.of();
+        if (c.story() == 2 && !c.parcel()) return List.of("errand_lost");
+        if (c.story() == 3) return List.of("errand_liria");
+        return c.story() == 4 && !c.parcel() ? List.of("errand_liria_lost") : List.of();
     }
 
     @Override public String struck() { return "¡Eh! En mi posada no. Eso no se olvida tan fácil."; }

@@ -51,6 +51,24 @@ public final class LiriaScript extends TownScript {
         node("remind", "neutral", "point", "Cuatro matas repartidas por el jardín. Recorre los surcos.");
         label("thanks", "Las matas están sanas.");
         node("thanks", "happy", "brew", "Qué alivio. Toma, miel con hierbas.", "Para la garganta, y para las malas noches.");
+        label("supplies", "Alden te manda estos frascos.");
+        node("supplies", "happy", "nod", "Justo a tiempo. Me quedaba uno, y tenía una grieta.",
+            "¿Me ayudas un poco más? Necesito tres flores pequeñas, las que encuentres.", "Córtalas con cuidado y tráelas.");
+        label("herbs_remind", "¿Qué tenía que juntar?");
+        node("herbs_remind", "neutral", "point", "Tres flores pequeñas. Las grandes déjalas donde están.");
+        label("herbs", "Aquí están las flores.");
+        node("herbs", "happy", "sniff", "Frescas. Bien. Ahora a ordenar.",
+            "Hay tres estantes: descanso, heridas y fiebre.", "La manzanilla, ¿en cuál va?");
+        label("sort1_ok", "Manzanilla: en descanso.");
+        node("sort1_ok", "happy", "nod", "Sí. Calma y ayuda a dormir.", "Queda la miel. ¿Dónde la pones?");
+        label("sort1_bad", "Manzanilla: en heridas.");
+        node("sort1_bad", "neutral", "gesture", "Para lavar puede servir, pero yo la guardo para las noches.", "Piénsalo otra vez.");
+        label("sort2_ok", "Miel: en heridas.");
+        node("sort2_ok", "happy", "brew", "Exacto. Cubre la herida y la protege.",
+            "Ya está todo en su lugar. Toma, este es para ti.", "Gracias. De verdad. Se me hace menos larga la tarde contigo.");
+        label("sort2_bad", "Miel: en fiebre.");
+        node("sort2_bad", "neutral", "gesture", "Con fiebre, agua primero y paciencia después.", "La miel tiene otro trabajo. Prueba de nuevo.");
+
         label("bye", "Tengo que irme.");
         node("bye", "happy", "wave", "Ve con cuidado. Bebe agua.");
     }
@@ -71,6 +89,17 @@ public final class LiriaScript extends TownScript {
     }
 
     @Override protected String quiet() { return "Las mismas de siempre, y creciendo bien. Si ves una flor distinta, plántala cerca de las mías."; }
+
+    @Override
+    public List<String> story(Context c) {
+        return switch (c.story()) {
+            case 4 -> c.parcel() ? List.of("supplies") : List.of();
+            case 5 -> List.of(c.flowers() >= Story.FLOWERS ? "herbs" : "herbs_remind");
+            case 6 -> List.of("sort1_ok", "sort1_bad");
+            case 7 -> List.of("sort2_bad", "sort2_ok");
+            default -> List.of();
+        };
+    }
 
     @Override public String struck() { return "Eso duele. Y yo soy la que cura aquí."; }
 }

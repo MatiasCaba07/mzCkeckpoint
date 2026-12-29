@@ -43,6 +43,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -242,7 +243,8 @@ public final class NpcService implements ModInitializer {
         return new NpcScript.Context(data.progress(profile.id(), p.getUUID()), memories, time >= 13000, armed(p),
             ArcService.discovered(server, p.getUUID()), memories.contains(RETURNED), npc.alarmed(), helpedWhom.size(), heardOf ? 1 : 0,
             coal(p), count(p, Items.IRON_INGOT), day(server), knowledge,
-            data.story(p.getUUID()), parcelSlot(p) >= 0);
+            data.story(p.getUUID()), parcelSlot(p, data.story(p.getUUID())) >= 0,
+            count(p, ItemTags.SMALL_FLOWERS));
     }
 
     private static int count(ServerPlayer p, Item item) {
@@ -254,36 +256,63 @@ public final class NpcService implements ModInitializer {
         return n;
     }
 
-    /** La casilla donde lleva la comida para Daren, o -1. */
-    private static int parcelSlot(ServerPlayer p) {
+    /** La casilla donde lleva el encargo de esa etapa (comida o frascos), o -1. */
+    private static int parcelSlot(ServerPlayer p, int stage) {
+        Item item = stage >= 3 ? Items.GLASS_BOTTLE : Items.BREAD;
+        String name = stage >= 3 ? Story.SUPPLIES : Story.PARCEL;
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
             ItemStack s = p.getInventory().getItem(i);
-            if (s.is(Items.BREAD) && s.getHoverName().getString().equals(Story.PARCEL)) return i;
+            if (s.is(item) && s.getHoverName().getString().equals(name)) return i;
         }
         return -1;
     }
 
-    private static void giveParcel(ServerPlayer p) {
-        ItemStack stack = new ItemStack(Items.BREAD);
-        stack.set(DataComponents.CUSTOM_NAME, Component.literal(Story.PARCEL));
+    private static void give(ServerPlayer p, Item item, String name) {
+        ItemStack stack = new ItemStack(item);
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
         if (!p.getInventory().add(stack)) p.drop(stack, false);
     }
 
-    /** Avanza la historia principal según el tema elegido; false si no se pudo cumplir. */
-    private static boolean story(ServerPlayer p, NpcEntity npc, String node) {
+    private static int count(ServerPlayer p, TagKey<Item> tag) {
+        int n = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack s = p.getInventory().getItem(i);
+            if (s.is(tag)) n += s.getCount();
+        }
+        return n;
+    }
+
+    private static void take(ServerPlayer p, TagKey<Item> tag, int count) {
+        for (int i = 0; i < p.getInventory().getContainerSize() && count > 0; i++) {
+            ItemStack s = p.getInventory().getItem(i);
+            if (!s.is(tag)) continue;
+            int used = Math.min(count, s.getCount());
+            s.shrink(used);
+            count -= used;
+        }
+    }
+
+    /** Avanza la historia principal según el tema elegido, si se cumple lo que pide. */
+    private static void story(ServerPlayer p, NpcEntity npc, String node) {
         MinecraftServer server = p.level().getServer();
         int stage = NpcStore.get(server).story(p.getUUID()), next = Story.after(node, stage);
-        boolean again = node.equals("errand_lost") && stage == 2 && parcelSlot(p) < 0;
-        if (next == stage && !again) return false;
-        int parcel = parcelSlot(p);
-        if (node.equals("delivery") && parcel < 0) return false;
-        if (next != stage && !NpcStore.update(server, d -> d.story(p.getUUID(), next))) return false;
-        if (node.equals("delivery")) p.getInventory().getItem(parcel).shrink(1);
-        if (node.equals("errand") || again) giveParcel(p);
+        int parcel = parcelSlot(p, stage);
+        boolean again = parcel < 0 && (node.equals("errand_lost") && stage == 2 || node.equals("errand_liria_lost") && stage == 4);
+        if (next == stage && !again) return;
+        boolean handsOver = node.equals("delivery") || node.equals("supplies");
+        if (handsOver && parcel < 0) return;
+        if (node.equals("herbs") && count(p, ItemTags.SMALL_FLOWERS) < Story.FLOWERS) return;
+        if (next != stage && !NpcStore.update(server, d -> d.story(p.getUUID(), next))) return;
+        if (handsOver) p.getInventory().getItem(parcel).shrink(1);
+        if (node.equals("herbs")) take(p, ItemTags.SMALL_FLOWERS, Story.FLOWERS);
+        if (node.startsWith("errand")) {
+            if (next >= 3) give(p, Items.GLASS_BOTTLE, Story.SUPPLIES);
+            else give(p, Items.BREAD, Story.PARCEL);
+        }
+        if (node.equals("sort2_ok")) give(p, Items.HONEY_BOTTLE, Story.REMEDY);
         if (node.equals("lodging")) arrivalScene(p, npc);
         String title = next == stage ? null : Story.title(next);
         if (title != null) p.displayClientMessage(Component.literal(title), true);
-        return true;
     }
 
     /** «Un lugar donde quedarse»: el pueblo, la posada y la mirada de Alden mientras habla. */
@@ -461,7 +490,7 @@ public final class NpcService implements ModInitializer {
     }
 
     private static void enter(ServerPlayer p, NpcEntity npc, NpcProfile profile, String node) {
-        if (node.equals("lodging") || node.startsWith("errand") || node.equals("delivery")) story(p, npc, node);
+        story(p, npc, node);
         NpcScript.Mood mood = profile.script().mood(node);
         npc.setExpression(mood.expression());
         npc.gesture(mood.gesture().isEmpty() ? "talk" : mood.gesture(), mood.gesture().isEmpty() ? 48 : 56);
