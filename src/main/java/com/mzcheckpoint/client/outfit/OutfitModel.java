@@ -66,7 +66,7 @@ final class OutfitModel extends HumanoidModel<HumanoidRenderState> {
         // Emilia has no shoes: her boots are the legs of the outfit; the others have separate shoe parts
         boolean legsAreBoots = set == OutfitItems.EMILIA;
         this.leftLeg.visible = legsAreBoots ? feet : legs; this.rightLeg.visible = this.leftLeg.visible;
-        if (leftShoe != null) { leftShoe.copyFrom(this.leftLeg); leftShoe.visible = feet; }
-        if (rightShoe != null) { rightShoe.copyFrom(this.rightLeg); rightShoe.visible = feet; }
+        if (leftShoe != null) { leftShoe.loadPose(this.leftLeg.storePose()); leftShoe.visible = feet; }
+        if (rightShoe != null) { rightShoe.loadPose(this.rightLeg.storePose()); rightShoe.visible = feet; }
     }
 }

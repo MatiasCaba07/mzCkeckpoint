@@ -4,6 +4,7 @@ import java.util.Map;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -36,7 +37,7 @@ public final class OutfitItems implements ModInitializer {
         return Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().humanoidArmor(m, type).rarity(Rarity.UNCOMMON).setId(key)));
     }
 
-    private static ArmorMaterial material(int durability, int boots, int legs, int chest, int helmet, int enchant, SoundEvent sound, float tough, net.minecraft.tags.TagKey<Item> repair) {
+    private static ArmorMaterial material(int durability, int boots, int legs, int chest, int helmet, int enchant, Holder<SoundEvent> sound, float tough, net.minecraft.tags.TagKey<Item> repair) {
         return new ArmorMaterial(durability, Map.of(ArmorType.BOOTS, boots, ArmorType.LEGGINGS, legs, ArmorType.CHESTPLATE, chest, ArmorType.HELMET, helmet, ArmorType.BODY, chest),
             enchant, sound, tough, 0.0F, repair, ResourceKey.create(EquipmentAssets.ROOT_ID, id("outfit_invisible")));
     }
