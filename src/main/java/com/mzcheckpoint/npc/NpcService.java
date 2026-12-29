@@ -7,6 +7,8 @@ import com.mzcheckpoint.cult.Cultist;
 import com.mzcheckpoint.dialogue.Conversation;
 import com.mzcheckpoint.dialogue.DialogueNet;
 import com.mzcheckpoint.echidna.DialogueMenuPayload;
+import com.mzcheckpoint.leviathan.SceneCamPayload;
+import com.mzcheckpoint.leviathan.SceneScript;
 import com.mzcheckpoint.valdoria.ValdoriaSite;
 import com.mzcheckpoint.worldgen.RezeroCommand;
 import java.util.ArrayList;
@@ -26,12 +28,14 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -49,6 +53,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Los vecinos en el servidor: registro, aparición única en Valdoria, conversaciones (una por jugador), misiones y su regreso
@@ -236,7 +241,8 @@ public final class NpcService implements ModInitializer {
         Set<String> memories = data.memories(profile.id(), p.getUUID());
         return new NpcScript.Context(data.progress(profile.id(), p.getUUID()), memories, time >= 13000, armed(p),
             ArcService.discovered(server, p.getUUID()), memories.contains(RETURNED), npc.alarmed(), helpedWhom.size(), heardOf ? 1 : 0,
-            coal(p), count(p, Items.IRON_INGOT), day(server), knowledge);
+            coal(p), count(p, Items.IRON_INGOT), day(server), knowledge,
+            data.story(p.getUUID()), parcelSlot(p) >= 0);
     }
 
     private static int count(ServerPlayer p, Item item) {
@@ -246,6 +252,57 @@ public final class NpcService implements ModInitializer {
             if (s.is(item)) n += s.getCount();
         }
         return n;
+    }
+
+    /** La casilla donde lleva la comida para Daren, o -1. */
+    private static int parcelSlot(ServerPlayer p) {
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack s = p.getInventory().getItem(i);
+            if (s.is(Items.BREAD) && s.getHoverName().getString().equals(Story.PARCEL)) return i;
+        }
+        return -1;
+    }
+
+    private static void giveParcel(ServerPlayer p) {
+        ItemStack stack = new ItemStack(Items.BREAD);
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(Story.PARCEL));
+        if (!p.getInventory().add(stack)) p.drop(stack, false);
+    }
+
+    /** Avanza la historia principal según el tema elegido; false si no se pudo cumplir. */
+    private static boolean story(ServerPlayer p, NpcEntity npc, String node) {
+        MinecraftServer server = p.level().getServer();
+        int stage = NpcStore.get(server).story(p.getUUID()), next = Story.after(node, stage);
+        boolean again = node.equals("errand_lost") && stage == 2 && parcelSlot(p) < 0;
+        if (next == stage && !again) return false;
+        int parcel = parcelSlot(p);
+        if (node.equals("delivery") && parcel < 0) return false;
+        if (next != stage && !NpcStore.update(server, d -> d.story(p.getUUID(), next))) return false;
+        if (node.equals("delivery")) p.getInventory().getItem(parcel).shrink(1);
+        if (node.equals("errand") || again) giveParcel(p);
+        if (node.equals("lodging")) arrivalScene(p, npc);
+        String title = next == stage ? null : Story.title(next);
+        if (title != null) p.displayClientMessage(Component.literal(title), true);
+        return true;
+    }
+
+    /** «Un lugar donde quedarse»: el pueblo, la posada y la mirada de Alden mientras habla. */
+    private static void arrivalScene(ServerPlayer p, NpcEntity alden) {
+        ValdoriaSite.Site site = ValdoriaSite.get(p.level().getServer());
+        if (site == null || !ServerPlayNetworking.canSend(p, SceneCamPayload.TYPE)) return;
+        double x = site.x(), y = site.y(), z = site.z();
+        SceneScript s = new SceneScript();
+        // la plaza y sus calles, y la posada desde arriba
+        s.add(new SceneScript.Shot(70).cam(x - 14, y + 18, z + 30, x + 4, y + 15, z + 22).look(x, y + 2, z, x + 10, y + 2, z - 6)
+            .fade(1.0F, 0.0F));
+        s.add(new SceneScript.Shot(60).cam(x + 6, y + 10, z + 8, x + 14, y + 8, z + 2).look(x + 26, y + 3, z - 14, x + 26, y + 3, z - 14));
+        // Alden observa al viajero
+        Vec3 a = alden.getEyePosition(), v = p.getEyePosition();
+        Vec3 side = v.subtract(a).multiply(1, 0, 1).normalize();
+        Vec3 from = v.add(side.scale(0.8)).add(-side.z * 0.7, 0.2, side.x * 0.7);
+        s.add(new SceneScript.Shot(80).cam(from.x, from.y, from.z, from.x, from.y, from.z).look(a.x, a.y, a.z, a.x, a.y, a.z)
+            .fov(1.0F, 0.85F));
+        ServerPlayNetworking.send(p, new SceneCamPayload(s));
     }
 
     private static void take(ServerPlayer p, Item item, int count) {
@@ -404,6 +461,7 @@ public final class NpcService implements ModInitializer {
     }
 
     private static void enter(ServerPlayer p, NpcEntity npc, NpcProfile profile, String node) {
+        if (node.equals("lodging") || node.startsWith("errand") || node.equals("delivery")) story(p, npc, node);
         NpcScript.Mood mood = profile.script().mood(node);
         npc.setExpression(mood.expression());
         npc.gesture(mood.gesture().isEmpty() ? "talk" : mood.gesture(), mood.gesture().isEmpty() ? 48 : 56);
@@ -451,7 +509,7 @@ public final class NpcService implements ModInitializer {
         if (DialogueNet.hasMenuUi(p)) {
             List<DialogueMenuPayload.Entry> entries = new ArrayList<>();
             for (Conversation.Choice c : choices) entries.add(new DialogueMenuPayload.Entry(c.next(), c.label(), seen.contains(c.next())));
-            net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p,
+            ServerPlayNetworking.send(p,
                 new DialogueMenuPayload(prompt, entries, npc.getX(), npc.getEyeY(), npc.getZ(), "zeronpc pick"));
         } else {
             for (Conversation.Choice c : choices) p.sendSystemMessage(Component.literal(c.label() + "  →  /zeronpc pick " + c.next()));
@@ -537,7 +595,7 @@ public final class NpcService implements ModInitializer {
 
     // ------------------------------------------------------------------ Return by Death
 
-    private record Snapshot(Map<String, NpcProgress> progress, VillageLog log) {}
+    private record Snapshot(Map<String, NpcProgress> progress, VillageLog log, int story) {}
 
     private static Snapshot snapshot(ServerPlayer p) {
         NpcData data = NpcStore.get(p.level().getServer());
@@ -545,7 +603,7 @@ public final class NpcService implements ModInitializer {
         NpcData copy = data.copy();
         Map<String, NpcProgress> out = new HashMap<>();
         for (String id : TYPES.keySet()) out.put(id, copy.progress(id, p.getUUID()));
-        return new Snapshot(out, copy.log);
+        return new Snapshot(out, copy.log, copy.story(p.getUUID()));
     }
 
     private static void restore(ServerPlayer p, Snapshot snapshot) {
@@ -556,6 +614,7 @@ public final class NpcService implements ModInitializer {
         NpcStore.update(server, d -> {
             // con el mundo compartido lo ocurrido sigue ocurrido; solo en solitario se deshace
             if (server.isSingleplayer()) d.log = snapshot.log().copy();
+            d.story(p.getUUID(), snapshot.story());
             snapshot.progress().forEach((id, progress) -> {
                 // el vecino no recuerda lo deshecho, pero notará que algo no encaja
                 if (d.progress(id, p.getUUID()).met) d.memories(id, p.getUUID()).add(RETURNED);

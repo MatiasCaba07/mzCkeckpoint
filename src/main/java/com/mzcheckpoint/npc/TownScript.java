@@ -39,7 +39,7 @@ public abstract class TownScript implements NpcScript {
     protected final void node(String id, String expression, String gesture, String... lines) {
         List<Conversation.Line> out = new ArrayList<>();
         for (String l : lines) out.add(l.startsWith("*") ? Conversation.Line.action(l.substring(1)) : Conversation.Line.npc(l));
-        nodes.put(id, new Conversation.Node(out, id.equals("help") || id.equals("bye") ? END : MENU));
+        nodes.put(id, new Conversation.Node(out, id.equals("help") || id.equals("bye") || id.startsWith("errand") ? END : MENU));
         moods.put(id, new Mood(gesture.equals("laugh") ? "laugh" : expression, gesture));
     }
 
@@ -106,6 +106,7 @@ public abstract class TownScript implements NpcScript {
                 if (p.quest == NpcProgress.Quest.NONE) out.add(choice("help"));
                 else if (ready(c)) out.add(choice("thanks"));
                 else if (p.quest == NpcProgress.Quest.ACTIVE) out.add(choice("remind"));
+                for (String topic : story(c)) out.add(choice(topic));
                 out.add(choice("bye"));
                 return out;
             }

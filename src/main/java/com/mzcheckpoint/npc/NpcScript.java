@@ -14,7 +14,10 @@ public interface NpcScript {
      */
     record Context(NpcProgress progress, Set<String> remembered, boolean night, boolean armed, boolean villageDiscovered,
                    boolean returned, boolean alarm, int helped, int known, int carried, int ingots, long day,
-                   List<VillageLog.Known> events) {}
+                   List<VillageLog.Known> events, int story, boolean parcel) {}
+
+    /** Temas de la historia principal que este vecino ofrece ahora ({@link Story}). */
+    default List<String> story(Context context) { return List.of(); }
 
     /** Algo que se puede encargar: cuántos lingotes de hierro cuesta y qué se recibe al día siguiente. */
     record Order(String id, String label, int ingots, String item) {}

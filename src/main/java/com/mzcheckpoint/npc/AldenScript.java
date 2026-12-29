@@ -50,6 +50,16 @@ public final class AldenScript extends TownScript {
         node("remind", "neutral", "point", "Las seis mesas del salón. Con clic derecho, una por una.");
         label("thanks", "Las mesas están listas.");
         node("thanks", "happy", "serve", "Buen trabajo. Toma, pan de hoy.", "Aquí el que ayuda, come.");
+        label("lodging", "No tengo dinero ni dónde dormir.");
+        node("lodging", "worried", "gesture", "*Alden te mira las botas, la ropa, la cara de cansancio.",
+            "¿Ni un nombre de pueblo, ni una moneda? Está bien. No voy a sacarte más de lo que tengas.",
+            "Tengo una habitación libre y la olla nunca se vacía.", "A cambio me ayudas con el trabajo de la posada. ¿Trato?");
+        label("errand", "¿Hay algo más que hacer?");
+        node("errand", "happy", "serve", "Ya que preguntas: Daren se olvida de comer cuando la fragua está encendida.",
+            "Llévale esto. La forja es donde suena el martillo.", "Y no dejes que te diga que no tiene hambre.");
+        label("errand_lost", "Perdí la comida de Daren.");
+        node("errand_lost", "neutral", "serve", "Pasa en las mejores posadas. Toma otra, y esta vez no la mires con tantas ganas.");
+
         label("bye", "Me voy.");
         node("bye", "happy", "wave", "La puerta queda abierta.");
     }
@@ -75,6 +85,13 @@ public final class AldenScript extends TownScript {
     @Override protected String quiet() { return "Nada nuevo. Pan, sopa y la misma gotera. Y así está bien."; }
 
     @Override public String welcome() { return "¡Bienvenido! Siéntate donde quieras, ahora te atiendo."; }
+
+    @Override
+    public List<String> story(Context c) {
+        if (c.story() == 0) return List.of("lodging");
+        if (c.story() == 1 && c.progress().quest == NpcProgress.Quest.DONE) return List.of("errand");
+        return c.story() == 2 && !c.parcel() ? List.of("errand_lost") : List.of();
+    }
 
     @Override public String struck() { return "¡Eh! En mi posada no. Eso no se olvida tan fácil."; }
 }

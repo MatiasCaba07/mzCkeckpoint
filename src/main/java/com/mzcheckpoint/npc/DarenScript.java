@@ -53,6 +53,11 @@ public final class DarenScript extends TownScript {
         node("remind", "neutral", "", "Seis de carbón. En la mano o en la mochila.");
         label("thanks", "Aquí está el carbón.");
         node("thanks", "happy", "examine", "Seco. Bien elegido.", "Tres lingotes. Trato justo.");
+        label("delivery", "Alden te manda comida.");
+        node("delivery", "happy", "examine", "No tengo ham...", "*Daren huele el pan.", "...Bueno. Déjalo ahí.",
+            "*Señala el taller con las tenazas.", "Fuelle: aire parejo. Yunque: golpe corto. Balde: nunca de golpe.",
+            "Si quieres aprender, ven cuando no tengas prisa. Se empieza barriendo limaduras.");
+
         label("bye", "Te dejo trabajar.");
         node("bye", "neutral", "nod", "Mm.");
     }
@@ -78,6 +83,9 @@ public final class DarenScript extends TownScript {
     }
 
     @Override protected String quiet() { return "Clavos. Muchos clavos. Si quieres algo, trae hierro."; }
+
+    @Override
+    public List<String> story(Context c) { return c.story() == 2 && c.parcel() ? List.of("delivery") : List.of(); }
 
     @Override public String struck() { return "Pega otra vez y te presento al martillo."; }
 }

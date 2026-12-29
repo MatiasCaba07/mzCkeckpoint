@@ -1,3 +1,9 @@
+## Arco 1, capítulos 1 y 2 (28-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/Story`: etapa de la historia por jugador (`historia.<uuid>` en `npc.properties`); retrocede con Return by Death.
+- Capítulo 1: al decirle a Alden que no tienes dónde dormir, te ofrece habitación y comida a cambio de trabajo, con la escena «Un lugar donde quedarse».
+- Capítulo 2: con las mesas limpias, Alden manda «Comida para Daren» (pan con ese nombre; si se pierde, da otro). Daren muestra el taller y propone enseñar.
+- Pendiente: dormir en la habitación y aprender tareas en la forja todavía no son jugables; capítulos 3 a 6.
+
 ## Prólogo: la primera muerte (28-dic-2026): SIN COMPILAR NI PROBAR
 - `campaign/Prologue`: tras despertar, al alejarse 45–90 bloques (o a los 2 minutos, si sigue cerca), tres Wolgarm rodean al jugador en una escena de 15 s (cámara por planos de `SceneCamPayload`, aullidos, latidos) y muere. Sin sangre ni detalles.
 - Antes de la escena el punto de regreso se fija en el despertar (`ZeroCheckpoint.anchor`) y se bloquean los checkpoints hasta la muerte. Al volver, cuatro pensamientos; no se explica nada más.
