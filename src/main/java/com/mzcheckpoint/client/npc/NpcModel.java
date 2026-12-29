@@ -26,6 +26,9 @@ final class NpcModel extends EntityModel<NpcRenderer.State> {
 
     static ModelLayerLocation layer(String key) { return new ModelLayerLocation(Identifier.fromNamespaceAndPath("mzcheckpoint", "npc_" + key), "main"); }
 
+    /** Los que no tienen modelo propio usan la distribución estándar de una skin. */
+    static NpcLayouts.Part[] parts(String key) { return NpcLayouts.ALL.getOrDefault(key, SkinLayout.PARTS); }
+
     private static ModelPart find(ModelPart r, NpcLayouts.Part[] layout, String name) {
         String parent = "";
         for (NpcLayouts.Part q : layout) if (q.name().equals(name)) parent = q.parent();
@@ -36,12 +39,13 @@ final class NpcModel extends EntityModel<NpcRenderer.State> {
         MeshDefinition mesh = new MeshDefinition();
         Map<String, PartDefinition> defs = new HashMap<>();
         defs.put("", mesh.getRoot());
-        for (NpcLayouts.Part q : NpcLayouts.ALL.get(key)) {              // parents come before their children
+        for (NpcLayouts.Part q : parts(key)) {              // parents come before their children
             CubeListBuilder cl = CubeListBuilder.create();
             for (NpcLayouts.Cube c : q.cubes()) cl.texOffs(c.u(), c.v()).mirror(c.mirror()).addBox(c.x(), c.y(), c.z(), c.w(), c.h(), c.d(), new CubeDeformation(c.g()));
             defs.put(q.name(), defs.get(q.parent()).addOrReplaceChild(q.name(), cl, PartPose.offsetAndRotation(q.px(), q.py(), q.pz(), q.rx(), q.ry(), q.rz())));
         }
-        return LayerDefinition.create(mesh, NpcLayouts.TEX, NpcLayouts.TEX);
+        int tex = NpcLayouts.ALL.containsKey(key) ? NpcLayouts.TEX : SkinLayout.TEX;
+        return LayerDefinition.create(mesh, tex, tex);
     }
 
     @Override

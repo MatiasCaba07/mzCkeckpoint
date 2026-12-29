@@ -28,6 +28,7 @@ public final class NpcEntities implements ModInitializer {
         register("ram", 0.55F, 1.7F);
         register("emilia", 0.55F, 1.8F);
         register("reinhard", 0.6F, 2.0F);
+        register("roswaal", 0.6F, 1.8F);   // textura aportada por el usuario: textures/entity/npc_roswaal.png (skin 64x64)
     }
 
     private static void register(String id, float w, float h) {

@@ -4,6 +4,10 @@
 - Capítulo 2: con las mesas limpias, Alden manda «Comida para Daren» (pan con ese nombre; si se pierde, da otro). Daren muestra el taller y propone enseñar.
 - Pendiente: dormir en la habitación y aprender tareas en la forja todavía no son jugables; capítulos 3 a 6.
 
+## Roswaal: entidad preparada para una skin propia (29-dic-2026): SIN COMPILAR NI PROBAR
+- `mzcheckpoint:roswaal` (solo con `/summon`), con la distribución estándar de skin 64x64 y brazos de 4 px.
+- Falta el archivo `textures/entity/npc_roswaal.png`: sin él se ve con la textura de error (magenta y negro).
+
 ## Arco 1, capítulo 3 (28-dic-2026): SIN COMPILAR NI PROBAR
 - Con el capítulo 2 hecho, Alden te manda a la casa de Liria con «Suministros para Liria» (un frasco; si se pierde, da otro).
 - Liria pide tres flores pequeñas (etiqueta `small_flowers`) y ordenar dos remedios desde el menú; al terminar entrega «Remedio de Liria» (botella de miel) y sube su confianza.
