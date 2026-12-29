@@ -37,7 +37,7 @@ def quads(m, tex, bones, t, over=None):
                  "west": ((x0,y1,z0),(x0,y1,z1),(x0,y0,z1),.8), "up": ((x0,y1,z0),(x1,y1,z0),(x1,y1,z1),1.0), "down": ((x0,y0,z1),(x1,y0,z1),(x1,y0,z0),.55)}
             for f, (p00, p10, p11, lum) in F.items():
                 if f not in c["uv"]: continue
-                (u, v), (uw, vh) = c["uv"][f]; nu, nv = max(1, min(8, int(uw))), max(1, min(8, int(vh)))
+                (u, v), (uw, vh) = c["uv"][f]; nu, nv = max(1, min(48, int(uw))), max(1, min(48, int(vh)))
                 o = np.array(p00, float); du = (np.array(p10) - o) / nu; dv = (np.array(p11) - np.array(p10)) / nv
                 for i in range(nu):
                     for j in range(nv):

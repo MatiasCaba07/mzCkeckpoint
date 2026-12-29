@@ -58,7 +58,7 @@ Límites: es un cálculo aproximado por planos (no considera el giro del pecho n
 
 ## Piel por fase (29-12-2026, sin compilar)
 
-Base: `tools/petelgeuse/skin_petelgeuse.png` (skin 64×64 con capa exterior, aportada por el usuario). Fase I tal cual; fase II con ojos encendidos, venas, ribetes violetas y manos tomadas (`petelgeuse_p2.png`); fase III, cabeza y torso desquiciados sobre la araña. El pelo es un corte en honguito en 3D (cubos sobre el hueso `head`). Se regenera con `tools/petelgeuse/gen.py`.
+Base: `tools/petelgeuse/skin_petelgeuse.png` (skin 64×64 con capa exterior, aportada por el usuario). Fase I tal cual; fase II con ojos encendidos, venas, ribetes violetas y manos tomadas (`petelgeuse_p2.png`); fase III, cabeza y torso desquiciados sobre la araña. El pelo es un corte en honguito en 3D (cubos sobre el hueso `head`) con boina. La araña tiene cabeza propia (cuencas vacías, grito con dientes sueltos, mandíbula que baja, melena verde). Se regenera con `tools/petelgeuse/gen.py`.
 
 ## Manos Invisibles
 Entidades propias (`HandEntity`), 7, controladas por el servidor y nunca guardadas; solo en las fases I y II. Órdenes en `Attacks`/`Move`: preparación, golpe, recuperación.
