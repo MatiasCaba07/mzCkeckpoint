@@ -299,7 +299,7 @@ public final class EncyclopediaSheets {
             "«Contradicción. Lo que esperaba encontrar no es lo que hay.»",
             "He tenido que descartar una hipótesis que me gustaba. Las preguntas que quedan no se responden desde esta mesa.",
             "Tercera conversación sobre el alma.",
-            "Abierto.");
+            "Todavía abierto.");
 
         putHistory("wedge_resonance", "FFD890:6",
             "Un objeto puede responder a quien lo sostiene.",
@@ -332,6 +332,47 @@ public final class EncyclopediaSheets {
             "Guarda ciclos (los 100 más recientes en detalle; los viejos siguen sumando en los totales), recuerdos únicos por tipo y clave (hasta 1000), eventos de cada ciclo y decisiones. Los tipos de recuerdo son lugar, criatura, muerte, evento, decisión y objeto.",
             "Se lee en el atril de la sala de archivo del Santuario. En solitario o como administrador también con /zerosanctuary.",
             "Morir no borra tus memorias: Return by Death y los puntos de control no las tocan. De este libro sale el olor de la Bruja.");
+        // Sites of exploration (ZeroCheckpoint original content, see EXPLORACION.md). Each entry is unlocked by revealing the secret that explains the place.
+        putHistory("refugio_cartografos", "8FB3C8:5",
+            "El Refugio de los Cartógrafos: un puesto subterráneo del gremio de cartógrafos que vigilaba las rutas de migración de las mabestias. Cinco miembros desaparecieron sin dejar cuerpos a la vista.",
+            "Dos diarios se acusaban entre sí de haber sellado el archivo. El contrato de resguardo muestra que el archivo se cierra solo cuando el mapa maestro sale de la mesa: nadie traicionó a nadie.",
+            "Diario de Ilse Varner, diario de Dorn Kess, contrato de resguardo, mapa de rutas marcado y último registro del refugio inferior.",
+            "Contenido original de ZeroCheckpoint, sin relación con las brujas ni con otros sitios del mapa.");
+        putHistory("casa_de_postas", "C8A878:5",
+            "La Casa de Postas del Paso Seco: posada de relevo de mensajeros y depósito de correo. Se vació en una noche, con el libro de correos mutilado y el establo cerrado desde dentro.",
+            "El maestro de postas dejó de enviar mensajeros al vado tras perder a seis, y retuvo cuarenta y dos cartas para conservar su licencia. El vado es el peligro real.",
+            "Libro de cuentas, registro de correos, nota de la cocina, cartas sin entregar y correo retenido.",
+            "Contenido original de ZeroCheckpoint.");
+        putHistory("taller_herbolario", "7FB26A:5",
+            "El Taller del Herbolario: un invernadero oculto donde un herbolario cultivaba una enredadera que se alimentaba del maná del suelo.",
+            "La planta aprendió a seguir a la gente. El herbolario no la destruyó; cerró la cámara de cultivo para que nadie cargara con lo que había aprendido de ellos.",
+            "Cuaderno de siembra de Lena, herbario, semillas marcadas, notas de Osric y última página.",
+            "Contenido original de ZeroCheckpoint.");
+        putHistory("gremio_cartografos", "8FB3C8:4",
+            "El Gremio de Cartógrafos: una organización que levantaba mapas de rutas y de migraciones. Tienes una sola referencia, una bitácora de guardia incompleta.",
+            "Hipótesis: mantenía puestos permanentes en lugares remotos. Falta saber quién los comandaba y por qué uno dejó de reportar.",
+            "Bitácora de guardia del Refugio de los Cartógrafos.",
+            "La entrada se actualizará si reúnes más registros del gremio.");
+        putHistory("maestros_de_postas", "C8A878:4",
+            "Los maestros de postas: encargados de las casas de relevo y del correo en los caminos. Solo conoces un libro de cuentas con un asiento inquietante.",
+            "Hipótesis: respondían por la licencia de cada posada ante el reino. Aún no sabes qué ocurría cuando un mensajero no volvía.",
+            "Libro de cuentas de la Casa de Postas del Paso Seco.",
+            "Se completará si descubres qué pasó en esa casa.");
+        putHistory("enredadera_de_mana", "7FB26A:4",
+            "La enredadera de maná: una planta cuyas nervaduras repiten el dibujo de las líneas de maná del suelo. Solo hay un herbario pegado como evidencia.",
+            "Hipótesis: crece sobre el maná del suelo. Falta saber cómo se comporta frente a las personas.",
+            "Herbario del Taller del Herbolario.",
+            "Se completará si reúnes los cuadernos de siembra.");
+        putHistory("capilla_manantial", "6FC3D9:6",
+            "La Capilla del Manantial Olvidado: un santuario sobre un manantial sellado. Una aldea ofrendaba en orden estacional para regular su caudal.",
+            "El sello no encierra nada: regula el agua a cambio de ofrendas exactas. La aldea dejó de ofrendar bien, el manantial se volvió inestable y cada bando culpó al otro.",
+            "Diario del padre Maren Teodel, carta de una aldeana, registro de ofrendas, libro de liturgia y cuenco de monedas.",
+            "Contenido original de ZeroCheckpoint.");
+        putHistory("mansion_alder", "B08A5A:6",
+            "La Mansión de la Casa Alder: una casa noble menor que perdió su título la misma noche en que preparó una cena de compromiso con doce lugares.",
+            "No hubo tragedia ni maldición: el señor sirvió una mesa para nadie para aparentar una prosperidad que ya no tenía. El duodécimo puesto era para un visitante del registro que no iba a venir.",
+            "Libro de visitas, invitación, cuaderno de la cocinera, diario de Edric Alder y el aviso del registro.",
+            "Contenido original de ZeroCheckpoint.");
         putHistory("cult", "D04A4A:7",
             "El Culto de la Bruja: facción hostil del mundo principal, con 7 clases de seguidores: común, adepto y guía (masculinos y femeninos) y el Campeón de seis brazos.",
             "Viven en cuatro tipos de sitio (campamento, reunión, bodega y archivo), que se construyen una sola vez por mundo. Además aparecen en patrullas inesperadas y en transportes de documentos que marchan hacia su sitio más cercano.",

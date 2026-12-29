@@ -56,6 +56,13 @@
 - Forma arácnida agrandada, con las patas hechas de Manos Invisibles.
 - Agregados a `lang/` y `sounds.json`; comentario en `CaveService` y línea en `CUEVA_PETELGEUSE.md`.
 
+## Control de calidad estático (sin compilar ni probar)
+- Nuevo `tools/analisis_estatico.py` y `QA.md` (cómo revisar y riesgos pendientes).
+- Corregido: la ficha `history/echidna_notes_3` tenía una pestaña de 8 caracteres y habría hecho fallar `EncyclopediaSim`.
+- Corregido: tras Return by Death, una caída de la Ballena deshecha no podía volver a anotarse en Od Lagna durante 10 minutos.
+- Corregido: `PriestellaBuildSim` daba 40 casas sin acceso porque su recorrido empezaba justo sobre una farola; ahora la rodea. La ciudad no se cambió.
+- Corregido: `tools/verificar_proyecto.py` marcaba como no declaradas las músicas de la Ballena (nombres con dígitos y puntos).
+
 ## Arco 1: inicio de campaña y llegada a Valdoria (27-dic-2026): SIN COMPILAR NI PROBAR
 - Nuevo paquete `campaign/`: procedencia del mundo (`origen.properties`), una campaña por mundo, despertar y llegada a Valdoria por jugador (`arco1.properties`).
 - Comandos `/zeroarco start`, `recuperar`, `migrar [confirmar]` e `info`.
@@ -1302,3 +1309,13 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Reacciones sutiles de Satella, sin palabras ni revelaciones.
 - Reacciones de Puck, Beatrice, Emilia, Rem, Ram y Reinhard; ellos las olvidan al volver atrás.
 - Petelgeuse cuenta como portador de Factor. 5 fichas nuevas. Return by Death no cambió. Detalle en `OD_LAGNA.md`.
+
+## Sistema de exploración, estructuras y mazmorras (sin compilar ni probar)
+- Código nuevo en `explore/`: `SiteDef`, `SiteBuilder`, `ExploreWorld`, `ExploreState`, `ExploreService`, `ExploreListener`. Datos en `data/mzcheckpoint/explore/` (índice y 5 sitios originales: refugio de cartógrafos, casa de postas, taller del herbolario, capilla del manantial, mansión Alder).
+- Reutilizado: enciclopedia (+8 entradas de historia, aditivo), `BlockJournal`, `Rewind.PLAYER_STATE`, `MapZones`, `ValdoriaSite`, `CaveSite`, `StructureService`. `fabric.mod.json`: un entrypoint añadido.
+- Herramientas: `tools/exploracion/planos.py` (planos desde arriba en `docs/exploracion/planos/`) y los generadores de datos de ejemplo.
+- Documentación completa en `EXPLORACION.md`. NO implementado: criaturas por sitio, cinemáticas, generación automática, misiones. SIN VERIFICAR: compilación y todo el comportamiento en el juego.
+
+### Exploración: criaturas y cinemáticas cortas (sin compilar)
+- `creatures` en los sitios (con motivo obligatorio): rata de alas negras en el túnel del refugio y wagpig asilvestrado en el establo de la casa de postas. Reaparecen tras Return by Death; no se duplican.
+- Efecto `cinematic`: `ExploreCinePayload` + `client/explore/ExploreCineClient` reutilizan `DirectorClient.play` (motor sin cambios). Usado en la capilla y la mansión Alder. `fabric.mod.json`: un entrypoint de cliente añadido.
