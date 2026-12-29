@@ -15,6 +15,7 @@ import com.mzcheckpoint.memory.CycleRecord;
 import com.mzcheckpoint.memory.MemoryBook;
 import com.mzcheckpoint.memory.MemoryKeys;
 import com.mzcheckpoint.memory.MemoryService;
+import com.mzcheckpoint.petelgeuse.Petelgeuse;
 import com.mzcheckpoint.structure.StructureService;
 import com.mzcheckpoint.witch.WitchSounds;
 
@@ -62,7 +63,8 @@ final class SoulSources {
     private void factor(ServerPlayer p, ServerLevel level, SoulProfile s, boolean exceptional) {
         if (p.isCreative()) return;
         double range = s.has(SoulModel.Mark.FACTOR_TOUCHED) ? SENSITIVE_RANGE : FACTOR_RANGE;   // once touched, it is felt from farther away
-        if (level.getEntitiesOfClass(Cultist.class, p.getBoundingBox().inflate(range), c -> c.isAlive() && c.rank() == CultRules.Rank.CHAMPION).isEmpty()) return;
+        if (level.getEntitiesOfClass(Cultist.class, p.getBoundingBox().inflate(range), c -> c.isAlive() && c.rank() == CultRules.Rank.CHAMPION).isEmpty()
+                && level.getEntitiesOfClass(Petelgeuse.class, p.getBoundingBox().inflate(range), boss -> boss.isAlive()).isEmpty()) return;
         // the champion adds a little more than what fades on its own every tick, so it builds up while you stay
         s.add(SoulModel.Alteration.FACTOR_RESIDUE, 10);
         SoulService.observe(p, SoulObservation.FACTOR_NEAR);
@@ -96,7 +98,7 @@ final class SoulSources {
             else SoulService.observe(p, SoulObservation.CURSE_KNOWN);
         }
         if (!bound && Boolean.TRUE.equals(before)) {
-            SoulService.record(p, p.getUUID(), SoulModel.Nature.PERSON, OdLagnaRecord.Kind.BOND_SEVERED, false);
+            SoulService.record(p, p.getUUID(), SoulModel.Nature.PERSON, OdLagnaRecord.Kind.BOND_SEVERED, null);
             SoulService.mark(p, SoulModel.Mark.BOND_BROKEN);
             SoulService.observe(p, SoulObservation.BOND_SEVERED);
         }

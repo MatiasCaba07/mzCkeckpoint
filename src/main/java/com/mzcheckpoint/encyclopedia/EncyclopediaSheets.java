@@ -301,6 +301,32 @@ public final class EncyclopediaSheets {
             "Tercera conversación sobre el alma.",
             "Abierto.");
 
+        putHistory("wedge_resonance", "FFD890:6",
+            "Un objeto puede responder a quien lo sostiene.",
+            "La respuesta cambia con lo que hayas vivido. No a todas las personas les pasa lo mismo.",
+            "Se siente al tenerlo en la mano.",
+            "No sabes por qué.");
+        putHistory("tree_anomaly", "9CD08A:7",
+            "Hay un lugar donde lo que queda escrito de ti no coincide consigo mismo.",
+            "No es un daño ni una maldición: lo extraño está en el registro, no en el cuerpo.",
+            "Se percibe estando allí, más de una vez.",
+            "Sin explicación por ahora.");
+        putHistory("mist_records", "C8D0E0:5",
+            "La niebla de la Ballena Blanca distorsiona lo que Od Lagna tiene anotado.",
+            "Lo anotado puede quedar borroso, corrido de lugar, sin nombre o contradecirse. No desaparece.",
+            "Si el mundo retrocede, también retrocede lo que la niebla alteró después.",
+            "Se relaciona con las partidas.");
+        putHistory("envy_silence", "8A4BB0:5",
+            "A veces algo cercano reacciona y no dice nada.",
+            "No explica ni pide. Solo está.",
+            "Lo que viviste es el único registro.",
+            "Sin explicación por ahora.");
+        putHistory("others_notice", "FFC0C8:6",
+            "Otras personas y espíritus notan cosas en ti, cada quien a su manera.",
+            "Nadie ve todo. Lo que uno percibe como olor, otro lo nota en la cara o en el Od.",
+            "Se descubre hablando con ellos.",
+            "Si el mundo retrocede, ellos no recuerdan haberlo dicho. Tú sí.");
+
         putHistory("memories", "E9D08A:6",
             "Registro de Memorias: tu libro personal de lo que recuerdas entre ciclos. Cada jugador tiene el suyo.",
             "Guarda ciclos (los 100 más recientes en detalle; los viejos siguen sumando en los totales), recuerdos únicos por tipo y clave (hasta 1000), eventos de cada ciclo y decisiones. Los tipos de recuerdo son lugar, criatura, muerte, evento, decisión y objeto.",

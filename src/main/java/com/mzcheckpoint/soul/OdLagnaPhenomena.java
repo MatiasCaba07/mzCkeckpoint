@@ -34,11 +34,12 @@ final class OdLagnaPhenomena {
         long now = level.getServer().getTickCount();
         if (now < next.getOrDefault(p.getUUID(), 0L)) return;
 
-        OdLagnaRecord.Entry near = lagna.departureNear(MemoryKeys.cleanId(level.dimension().toString()), p.getX(), p.getY(), p.getZ(), 6.0);
+        OdLagnaRecord.Entry near = lagna.traceNear(MemoryKeys.cleanId(level.dimension().toString()), p.getX(), p.getY(), p.getZ(), 6.0);
         if (near != null) {
-            // a blurred record leaves a darker trace
-            level.sendParticles(near.blurred() ? ParticleTypes.ASH : ParticleTypes.END_ROD, near.x() + 0.5, near.y() + 1.0, near.z() + 0.5, 10, 0.5, 0.8, 0.5, 0.01);
-            SoulService.observe(p, SoulObservation.DEPARTURE_TRACE);
+            // a distorted record leaves a darker trace, and one that denies itself says so
+            level.sendParticles(near.distorted() ? ParticleTypes.ASH : ParticleTypes.END_ROD, near.x() + 0.5, near.y() + 1.0, near.z() + 0.5, 10, 0.5, 0.8, 0.5, 0.01);
+            SoulService.observe(p, near.has(OdLagnaRecord.Distortion.CONTRADICTED) ? SoulObservation.RECORD_CONTRADICTION
+                    : near.identity() == null ? SoulObservation.RECORD_NAMELESS : SoulObservation.DEPARTURE_TRACE);
             wait(p, now);
             return;
         }
@@ -49,6 +50,7 @@ final class OdLagnaPhenomena {
             }
             level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.AMBIENT, 0.8F, 0.4F);
             SoulService.observe(p, SoulObservation.LAGNA_SEARCHES);
+            SoulCharacters.react(p, SoulObservation.LAGNA_SEARCHES);
             wait(p, now);
             return;
         }

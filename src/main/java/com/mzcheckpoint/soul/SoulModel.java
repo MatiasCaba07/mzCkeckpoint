@@ -57,7 +57,8 @@ public final class SoulModel {
 
     /** Permanent marks. Return by Death does not erase them; each one changes what its bearer notices. */
     public enum Mark {
-        RETURNED, RETURNED_OFTEN, DEVOURED, CULT_WOUND, WHALE_SHADOW, BOND_BROKEN, FACTOR_TOUCHED, OWN_GRAVE
+        RETURNED, RETURNED_OFTEN, DEVOURED, CULT_WOUND, WHALE_SHADOW, BOND_BROKEN, FACTOR_TOUCHED, OWN_GRAVE,
+        WEDGE_RESONANCE, TREE_ANOMALY, MIST_TOUCHED
     }
 
     public static Nature natureOf(String entityPath) {
@@ -65,7 +66,7 @@ public final class SoulModel {
         return switch (entityPath) {
             case "rem", "ram", "emilia", "reinhard", "cultist", "cultist_adept", "cultist_leader",
                  "cultist_female", "cultist_adept_female", "cultist_leader_female" -> Nature.PERSON;
-            case "cultist_champion" -> Nature.FACTOR_BEARER;
+            case "cultist_champion", "petelgeuse", "petelgeuse_spider" -> Nature.FACTOR_BEARER;
             case "echidna" -> Nature.BODILESS;
             case "puck", "beatrice" -> Nature.SPIRIT;
             case "wolgarm", "wagpig", "black_winged_rat" -> Nature.MABEAST;

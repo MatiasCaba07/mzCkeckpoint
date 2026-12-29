@@ -19,7 +19,11 @@ import com.mojang.serialization.Codec;
 public final class SoulProfile {
     public static final Codec<SoulProfile> CODEC = Codec.STRING.listOf().xmap(SoulProfile::decode, SoulProfile::encode);
 
+    /** The rewindable layer: alterations of the body's timeline and what the characters have already said. */
+    public record Snapshot(Map<SoulModel.Alteration, Integer> alterations, Set<String> told) {}
+
     private int returns;
+    private final Set<String> told = new LinkedHashSet<>();
     private final Map<SoulModel.Alteration, Integer> alterations = new EnumMap<>(SoulModel.Alteration.class);
     private final Set<SoulModel.Mark> marks = EnumSet.noneOf(SoulModel.Mark.class);
     private final Set<String> observed = new LinkedHashSet<>();
@@ -48,15 +52,20 @@ public final class SoulProfile {
         for (SoulModel.Alteration a : SoulModel.Alteration.values()) add(a, -a.decay * (calm ? 3 : 1));
     }
 
-    public void forget() { returns = 0; alterations.clear(); marks.clear(); observed.clear(); }
+    public void forget() { returns = 0; alterations.clear(); marks.clear(); observed.clear(); told.clear(); }
 
-    /** The rewindable layer (a copy that does not change afterwards). */
-    public Map<SoulModel.Alteration, Integer> snapshot() { return Map.copyOf(alterations); }
+    public boolean wasTold(String line) { return told.contains(line); }
+    public void tell(String line) { told.add(line); }
 
-    public void restore(Map<SoulModel.Alteration, Integer> snapshot) {
+    /** A copy of the rewindable layer that does not change afterwards. */
+    public Snapshot snapshot() { return new Snapshot(Map.copyOf(alterations), Set.copyOf(told)); }
+
+    public void restore(Snapshot snapshot) {
         if (snapshot == null) return;
         alterations.clear();
-        alterations.putAll(snapshot);
+        alterations.putAll(snapshot.alterations());
+        told.clear();
+        told.addAll(snapshot.told());
     }
 
     private List<String> encode() {
@@ -65,6 +74,7 @@ public final class SoulProfile {
         alterations.forEach((a, v) -> out.add("alt." + a.name() + "=" + v));
         for (SoulModel.Mark m : marks) out.add("mark=" + m.name());
         for (String o : observed) out.add("seen=" + o);
+        for (String t : told) out.add("told=" + t);
         return out;
     }
 
@@ -79,6 +89,7 @@ public final class SoulProfile {
                 if (key.equals("returns")) p.returns = Math.max(0, Integer.parseInt(value));
                 else if (key.equals("mark")) p.marks.add(SoulModel.Mark.valueOf(value));
                 else if (key.equals("seen")) p.observed.add(value);
+                else if (key.equals("told")) p.told.add(value);
                 else if (key.equals("residue")) p.add(SoulModel.Alteration.FACTOR_RESIDUE, Integer.parseInt(value));
                 else if (key.startsWith("alt.")) p.add(SoulModel.Alteration.valueOf(key.substring(4)), Integer.parseInt(value));
             } catch (IllegalArgumentException ignored) { }

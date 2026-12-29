@@ -7,7 +7,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -64,6 +63,7 @@ public final class SoulService implements ModInitializer {
 
     private final SoulSources builtIn = new SoulSources();
     private final OdLagnaPhenomena phenomena = new OdLagnaPhenomena();
+    private final SoulAnomalies anomalies = new SoulAnomalies(() -> this.lagna);
     private OdLagnaRecord lagna = new OdLagnaRecord();
     private Path file;
     private long lastGreatFall = Long.MIN_VALUE / 2;
@@ -118,7 +118,7 @@ public final class SoulService implements ModInitializer {
         }
         return new SoulReading(evidence, isExceptional(p), s.returns(), SoulModel.integrity(residue, disquiet, cursed),
                 SoulModel.odState(residue, disquiet, cursed), SoulModel.gate(residue, cursed), cursed, s.has(SoulModel.Mark.FACTOR_TOUCHED),
-                Set.copyOf(s.marks()), stage, choice, evidence > seenEvidence, looked, instance == null ? 0 : instance.lagna.blurredCount());
+                Set.copyOf(s.marks()), stage, choice, evidence > seenEvidence, looked, instance == null ? 0 : instance.lagna.distortedCount());
     }
 
     private static int number(String flag) {
@@ -139,11 +139,14 @@ public final class SoulService implements ModInitializer {
         if (o.entry != null) Encyclopedia.discover(p, o.entry);
     }
 
-    /** Writes an event in Od Lagna's record at the position of {@code at}. */
-    public static void record(Entity at, UUID soul, SoulModel.Nature nature, OdLagnaRecord.Kind kind, boolean blurred) {
+    /** Writes an event in Od Lagna's record at the position of {@code at}; {@code distortion} may be null. */
+    public static void record(Entity at, UUID soul, SoulModel.Nature nature, OdLagnaRecord.Kind kind, OdLagnaRecord.Distortion distortion) {
         if (instance == null || !(at.level() instanceof ServerLevel level)) return;
-        instance.lagna.receive(new OdLagnaRecord.Entry(level.getServer().overworld().getGameTime(), soul, nature, kind, blurred,
-                MemoryKeys.cleanId(level.dimension().toString()), at.getBlockX(), at.getBlockY(), at.getBlockZ()));
+        long now = level.getServer().overworld().getGameTime();
+        OdLagnaRecord.Entry e = new OdLagnaRecord.Entry(now, soul, nature, kind, MemoryKeys.cleanId(level.dimension().toString()),
+                at.getBlockX(), at.getBlockY(), at.getBlockZ());
+        if (distortion != null) e.distort(distortion, now);
+        instance.lagna.receive(e);
     }
 
     // ------------------------------------------------------------------ lifecycle
@@ -154,11 +157,13 @@ public final class SoulService implements ModInitializer {
         PROFILE = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(MOD_ID, "soul"),
                 b -> b.persistent(SoulProfile.CODEC).copyOnDeath().initializer(SoulProfile::new));
         builtIn.register();
+        anomalies.register();
+        SoulCharacters.register();
 
         ServerLifecycleEvents.SERVER_STARTED.register(s -> safe(() -> load(s)));
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> safe(this::save));
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
-            lagna = new OdLagnaRecord(); file = null; lastGreatFall = Long.MIN_VALUE / 2; builtIn.clear(); phenomena.clear();
+            lagna = new OdLagnaRecord(); file = null; lastGreatFall = Long.MIN_VALUE / 2; builtIn.clear(); phenomena.clear(); anomalies.clear(); SoulCharacters.clear();
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> safe(() -> {
             // the first player to enter a world is its protagonist (an admin can move it with /zeroalma protagonista)
@@ -168,7 +173,7 @@ public final class SoulService implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(s -> safe(() -> tick(s)));
 
         // body timeline: the alterations go back with the checkpoint; returns, marks and knowledge do not
-        Rewind.PLAYER_STATE.<Map<SoulModel.Alteration, Integer>>register("soul", p -> profile(p).snapshot(), (p, s) -> profile(p).restore(s));
+        Rewind.PLAYER_STATE.<SoulProfile.Snapshot>register("soul", p -> profile(p).snapshot(), (p, s) -> profile(p).restore(s));
         Rewind.addListener((level, owner, checkpointAt) -> safe(() -> { lagna.rewind(checkpointAt); builtIn.reset(null); }));
 
         CommandRegistrationCallback.EVENT.register((d, reg, env) -> d.register(Commands.literal("zeroalma").requires(RezeroMap::admin)
@@ -177,9 +182,9 @@ public final class SoulService implements ModInitializer {
                 SoulReading r = reading(p);
                 SoulProfile s = profile(p);
                 String msg = "Alma: " + natureOf(p) + " | integridad " + r.integrity() + " | Od " + r.od() + " | Puerta " + r.gate()
-                        + " | regresos " + r.returns() + "\nAlteraciones " + s.snapshot() + " | marcas " + s.marks() + " | vínculos " + bonds(p)
+                        + " | regresos " + r.returns() + "\nAlteraciones " + s.snapshot().alterations() + " | marcas " + s.marks() + " | vínculos " + bonds(p)
                         + "\nObservaciones " + s.observed() + "\nInvestigación de Echidna: " + r.stage() + "/3, pruebas " + r.evidence()
-                        + " | Od Lagna: " + lagna.size() + " registros (" + lagna.blurredCount() + " borrosos)";
+                        + " | Od Lagna: " + lagna.size() + " registros (" + lagna.distortedCount() + " distorsionados)";
                 ctx.getSource().sendSuccess(() -> Component.literal(msg), false);
                 return 1;
             }))
@@ -210,13 +215,14 @@ public final class SoulService implements ModInitializer {
             long now = level.getServer().getTickCount();
             if (!(e instanceof LeviathanEntity) || now - lastGreatFall < 20L * 600) return;
             lastGreatFall = now;
-            record(e, e.getUUID(), nature, OdLagnaRecord.Kind.BEAST_FALL, false);
+            record(e, e.getUUID(), nature, OdLagnaRecord.Kind.BEAST_FALL, null);
             for (ServerPlayer p : level.players()) observe(p, SoulObservation.GREAT_FALL);
             return;
         }
         boolean factor = nature == SoulModel.Nature.FACTOR_BEARER;
-        if (factor) lagna.blur(MemoryKeys.cleanId(level.dimension().toString()), e.getBlockX(), e.getBlockY(), e.getBlockZ(), FACTOR_BLUR_RADIUS);
-        record(e, e.getUUID(), nature, factor ? OdLagnaRecord.Kind.FACTOR_RELEASE : OdLagnaRecord.Kind.DEPARTURE, !nature.clear);
+        if (factor) lagna.distort(MemoryKeys.cleanId(level.dimension().toString()), e.getX(), e.getY(), e.getZ(), FACTOR_BLUR_RADIUS,
+                OdLagnaRecord.Distortion.BLURRED, level.getServer().overworld().getGameTime());
+        record(e, e.getUUID(), nature, factor ? OdLagnaRecord.Kind.FACTOR_RELEASE : OdLagnaRecord.Kind.DEPARTURE, nature.clear ? null : OdLagnaRecord.Distortion.BLURRED);
         if (!factor) return;
         // the factor is not collected by anyone: those nearby only see the soul leave
         level.sendParticles(ParticleTypes.SCULK_SOUL, e.getX(), e.getY() + 1.0, e.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
@@ -227,7 +233,7 @@ public final class SoulService implements ModInitializer {
     private void onPlayerDeath(ServerPlayer p, DamageSource source) {
         builtIn.reset(p.getUUID());
         SoulModel.Nature nature = natureOf(p);
-        if (nature.recorded) record(p, p.getUUID(), nature, OdLagnaRecord.Kind.DEPARTURE, false);
+        if (nature.recorded) record(p, p.getUUID(), nature, OdLagnaRecord.Kind.DEPARTURE, null);
         if (nature != SoulModel.Nature.SEALED) return;
 
         // only the holder of Return by Death carries his deaths with him

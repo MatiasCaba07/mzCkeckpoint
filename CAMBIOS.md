@@ -1243,3 +1243,10 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Echidna: investigación por etapas (una por té y con datos nuevos) y una decisión del jugador.
 - 7 fichas nuevas en la Enciclopedia. Detalle y pendientes en `OD_LAGNA.md`.
 - `CurseService.isCurseActive` es el único cambio en `mabeast/`.
+
+## Od Lagna: Cuña, Gran Árbol, niebla, Satella y personajes (28-12-2026) — sin compilar ni probar
+- Anomalías distintas y por etapas para la Cuña de Resonancia y el Gran Árbol.
+- La niebla de la Ballena distorsiona registros de Od Lagna sin borrarlos; Return by Death también deshace esas distorsiones.
+- Reacciones sutiles de Satella, sin palabras ni revelaciones.
+- Reacciones de Puck, Beatrice, Emilia, Rem, Ram y Reinhard; ellos las olvidan al volver atrás.
+- Petelgeuse cuenta como portador de Factor. 5 fichas nuevas. Return by Death no cambió. Detalle en `OD_LAGNA.md`.

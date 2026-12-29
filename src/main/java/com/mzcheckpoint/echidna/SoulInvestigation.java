@@ -101,7 +101,15 @@ final class SoulInvestigation {
             b.add(n(CURIOUS, NONE, 0, "soul_gate_01", "Primero lo urgente: tu Puerta está forzada. No la castigues hasta que se cierre aquello que la empuja."));
             return;
         }
-        if (r.has(SoulModel.Mark.OWN_GRAVE)) b.add(n(ENIGMA, LEAN, 40, "soul_q_grave", "Volviste a un sitio donde caíste en un tiempo que ya no ocurrió. ¿Cómo puede un lugar guardar lo que no pasó? No lo sé."));
+        if (r.has(SoulModel.Mark.WEDGE_RESONANCE) && r.has(SoulModel.Mark.TREE_ANOMALY))
+            b.add(n(ENIGMA, THINK, 50, "soul_q_two", "Un objeto te reconoce y un lugar te anota mal. Son dos anomalías distintas. No voy a fingir que sé si comparten raíz."));
+        else if (r.has(SoulModel.Mark.WEDGE_RESONANCE))
+            b.add(n(CURIOUS, THINK, 40, "soul_q_wedge", "Un objeto respondió a tu mano. Los objetos no suelen tener opinión sobre quién los sostiene."));
+        else if (r.has(SoulModel.Mark.TREE_ANOMALY))
+            b.add(n(CURIOUS, THINK, 40, "soul_q_tree", "Bajo ese árbol tu registro se comporta mal. No es tu alma la que cambia: es lo que queda escrito de ella."));
+        else if (r.has(SoulModel.Mark.MIST_TOUCHED))
+            b.add(n(CONTENT, NONE, 0, "soul_q_mist", "La niebla de la Ballena no arranca las páginas: las vuelve ilegibles. Es casi peor para quien quiere saber."));
+        else if (r.has(SoulModel.Mark.OWN_GRAVE)) b.add(n(ENIGMA, LEAN, 40, "soul_q_grave", "Volviste a un sitio donde caíste en un tiempo que ya no ocurrió. ¿Cómo puede un lugar guardar lo que no pasó? No lo sé."));
         else if (r.has(SoulModel.Mark.FACTOR_TOUCHED)) b.add(n(CURIOUS, THINK, 40, "soul_q_factor", "Un Factor de Bruja te rozó. Lo que me pregunto no es qué te hizo, sino por qué no te hizo más."));
         else if (r.has(SoulModel.Mark.BOND_BROKEN)) b.add(n(CURIOUS, NONE, 0, "soul_q_bond", "Cortaste una atadura y ahora reconoces la siguiente. Tu alma aprende. No todas lo hacen."));
         else if (r.has(SoulModel.Mark.RETURNED_OFTEN)) b.add(n(ENIGMA, NONE, 0, "soul_q_returns", "Has vuelto muchas veces. No preguntaré cómo. Pregunto cuánto de ti llega completo cada vez."));

@@ -25,14 +25,23 @@ La investigación de Echidna está en `echidna/SoulInvestigation`.
 - **Espíritus y contratos:** `SoulModel.Nature.SPIRIT`, `SoulService.bonds` (agregar el vínculo derivado).
 - **Bendiciones y maldiciones:** `SoulModel.Mark` / `Alteration` y una `SoulSource`.
 
-## Decisiones pendientes (tocan el canon o el misterio)
-1. Si la «Cuña de Resonancia de Flugel» o el Gran Árbol deben provocar una reacción en el alma del protagonista (apuntaría a Flugel).
-2. Si la niebla de la Ballena Blanca borra o enturbia registros de Od Lagna.
-3. Qué sabe Satella y cuándo lo muestra.
-4. Reacciones de Puck, Beatrice, Emilia, Rem, Ram y Reinhard: hoy usan modelos del mod del amigo y no se tocaron.
+## Canon decidido por el autor (28-12-2026) e implementado
+| Decisión | Implementación (`soul/`) |
+|---|---|
+| La Cuña produce una resonancia de reconocimiento | `SoulAnomalies.wedge`: tres etapas |
+| El Gran Árbol produce anomalías más profundas en los registros | `SoulAnomalies.tree`: anota sin nombre y contradice |
+| La niebla de la Ballena distorsiona sin borrar | `OdLagnaRecord.Distortion`: borroso, corrido, sin nombre, contradicho |
+| Satella sabe quién es; reacciones sutiles | `SoulAnomalies.envy`: tres etapas sin palabras |
+| Reacciones de Puck, Beatrice, Emilia, Rem, Ram y Reinhard | `SoulCharacters`: clic derecho o estando cerca; sin tocar sus modelos ni clases |
+
+Ningún texto relaciona la Cuña o el Árbol con Flugel, ni entre sí.
+
+## Implementado, pendiente de verificar en el juego
+- Que compile (no se compiló).
+- Que la Cuña del final se reconozca por su modelo y que el clic sobre los personajes no choque con otras interacciones.
+- Radio del Gran Árbol (40 bloques) y de la niebla (96), y la espera de 5 minutos entre etapas.
+- Que la Ballena y Petelgeuse disparen el evento de muerte.
+- Menú de Echidna con hasta 9 opciones.
 
 ## Pendiente
-Voces de las líneas nuevas, efectos de la Puerta (cuando haya magia), contenido posterior al primer arco.
-
-## Sin verificar
-Compilación; que la Ballena Blanca dispare el evento de muerte; ritmo de los fenómenos; diseño del menú de Echidna con hasta 9 opciones.
+Voces, Puertas y magia (cuando existan), reacciones a las Manos Invisibles de Petelgeuse, las tres pruebas de Echidna (no se desarrollan todavía).
