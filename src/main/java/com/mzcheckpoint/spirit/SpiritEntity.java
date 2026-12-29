@@ -5,6 +5,9 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,6 +24,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public class SpiritEntity extends PathfinderMob {
     private UUID owner;
+    /** La Beatrice de la historia: sin dueño, quieta en la biblioteca y con quien se puede hablar. */
+    public boolean story;
 
     public SpiritEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -43,7 +48,7 @@ public class SpiritEntity extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
-        if (!(level() instanceof ServerLevel level)) return;
+        if (story || !(level() instanceof ServerLevel level)) return;
         ServerPlayer p = owner == null ? null : level.getServer().getPlayerList().getPlayer(owner);
         if (p == null || !p.isAlive() || p.level() != level) {
             discard();
@@ -62,6 +67,15 @@ public class SpiritEntity extends PathfinderMob {
         Vec3 d = look.getEyePosition().subtract(getEyePosition());
         setYRot((float) (Math.toDegrees(Math.atan2(d.z, d.x)) - 90));
         yBodyRot = yHeadRot = getYRot();
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (story && player instanceof ServerPlayer p && hand == InteractionHand.MAIN_HAND) {
+            com.mzcheckpoint.npc.MathersArc3.beatrice(p);
+            return InteractionResult.SUCCESS;
+        }
+        return super.mobInteract(player, hand);
     }
 
     @Override

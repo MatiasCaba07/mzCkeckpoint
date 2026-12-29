@@ -128,6 +128,11 @@ public final class NpcService implements ModInitializer {
                         ? "Capítulo 1 del Arco 2 dado por terminado. Acércate a la puerta de la mansión." : "No se pudo guardar."), false);
                     return 1;
                 }))
+                .then(Commands.literal("arco3").requires(RezeroCommand::allowed).executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    if (NpcStore.get(ctx.getSource().getServer()) != null) MathersArc3.start(p, ctx.getSource().getServer());
+                    return 1;
+                }))
                 .then(Commands.literal("donde").requires(RezeroCommand::allowed).executes(ctx -> {
                     MinecraftServer server = ctx.getSource().getServer();
                     for (NpcProfile profile : NpcProfiles.ALL) {

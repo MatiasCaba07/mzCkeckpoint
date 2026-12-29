@@ -4,6 +4,13 @@
 - Capítulo 2: con las mesas limpias, Alden manda «Comida para Daren» (pan con ese nombre; si se pierde, da otro). Daren muestra el taller y propone enseñar.
 - Pendiente: dormir en la habitación y aprender tareas en la forja todavía no son jugables; capítulos 3 a 6.
 
+## Arco 3, partes B a E: la mansión (29-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/MathersArc3`: despertar, biblioteca de Beatrice, jardín, tareas, Ram, segunda visita, cena, charla nocturna y salida al pueblo.
+- Beatrice usa el modelo que ya existía; Emilia, Rem y Ram, los suyos. La biblioteca es el pabellón este.
+- Los diálogos que no están en el guion son propuestos. La frase de Roswaal es la aprobada.
+- **Solo se entra con `/zeronpc arco3`** (operador): falta la parte A (la capital), que es la que llevaría hasta aquí.
+- Falta la parte F (Valdoria destruida).
+
 ## Arco 2, capítulos 3 a 7: la mansión y los tres reinicios (29-dic-2026): SIN COMPILAR NI PROBAR
 - `npc/MathersLoop`: día en la mansión (té, libro, preguntas), invitación nocturna y muerte; puerta (Rem); huida (Ram, al alejarse 170 bloques); comerciante y despedida.
 - El punto de regreso queda en la habitación la mañana del capítulo 3 y no se guardan otros puntos hasta terminar el arco. Las muertes no muestran detalles.
