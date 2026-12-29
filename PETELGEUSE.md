@@ -1,10 +1,10 @@
 # Jefe Petelgeuse
 
-**La primera etapa compila en CI (`9c4b3a9`, 29-dic-2026). Lo posterior (`47fd81a`: pulido y barra propia) está sin compilar. Nada probado en el juego.**
+**La primera etapa compila en CI (`9c4b3a9`, 29-dic-2026). Lo posterior (`47fd81a` en adelante: pulido, barra propia y creativo) está sin compilar. Nada probado en el juego.**
 
 ## Uso
 - Nueva dependencia obligatoria: GeckoLib 5.4.4 (Fabric 1.21.11), en `mods/`.
-- Aparece solo en la arena de la cueva. El combate empieza en supervivencia a menos de 24 bloques y con línea de visión.
+- Aparece solo en la arena de la cueva. El combate empieza en supervivencia o creativo (no espectador) a menos de 24 bloques y con línea de visión. En creativo el jefe ataca, pero el jugador no recibe daño.
 - Pruebas: `/zeropetel invocar`, `/zeropetel fase 2|3`, `/zeropetel reiniciar`. Saltar cinemática: saltar o agacharse 3 veces.
 
 ## Fases (500 de vida)
@@ -44,7 +44,7 @@ Compilación (APIs sin verificar: `addRenderData`, `adjustModelBonesForRender`, 
 
 Corregido:
 - Patas: cinemática inversa de dos huesos (antes una estimación); apoyan en desniveles y juntan la rodilla junto a paredes. Se desactiva colgado, en el aire o fuera del combate.
-- Manos: el gesto coordinado y el frenesí se pisaban cada tick; al terminar un gesto vuelven a reposo; solo se asoman a participantes (no a creativo).
+- Manos: el gesto coordinado y el frenesí se pisaban cada tick; al terminar un gesto vuelven a reposo; solo se asoman a participantes (no a espectadores).
 - Diálogos: "bebiendo" ya no salta al tensar un arco; las frases del guion dejan silencio (sin subtítulos encimados); al quedar expuesto se corta el gesto; frase de mano cortada en fase III.
 - Arena: una vela apagada por el parpadeo y destruida por un derrumbe podía reaparecer apagada en el hueco.
 - Barra: un combate nuevo durante la animación de derrota no reiniciaba la barra.
