@@ -193,7 +193,7 @@ public final class HandEntity extends Entity implements GeoEntity {
     }
 
     private Vec3 lean(Vec3 at, double distance) {
-        ServerPlayer p = null;                                               // solo participantes: nunca un observador
+        ServerPlayer p = null;                                               // solo participantes: nunca un espectador
         for (ServerPlayer f : owner.fighters()) if (p == null || f.distanceToSqr(owner) < p.distanceToSqr(owner)) p = f;
         if (p == null || p.distanceToSqr(owner) > 32 * 32) return at;
         Vec3 to = p.getEyePosition().subtract(at);

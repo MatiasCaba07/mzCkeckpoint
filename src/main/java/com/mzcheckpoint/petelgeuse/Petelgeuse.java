@@ -172,7 +172,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
         if (!(level() instanceof ServerLevel sl) || center == null) return out;
         for (ServerPlayer p : sl.players()) {
             double dx = p.getX() - center.getX() - 0.5, dz = p.getZ() - center.getZ() - 0.5, dy = p.getY() - center.getY();
-            if (p.isAlive() && !p.isCreative() && !p.isSpectator() && dx * dx + dz * dz < FIGHT_RADIUS * FIGHT_RADIUS && dy > -6 && dy < 28) out.add(p);
+            if (p.isAlive() && !p.isSpectator() && dx * dx + dz * dz < FIGHT_RADIUS * FIGHT_RADIUS && dy > -6 && dy < 28) out.add(p);
         }
         return out;
     }
