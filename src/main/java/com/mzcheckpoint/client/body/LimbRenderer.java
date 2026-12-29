@@ -17,14 +17,16 @@ import org.joml.Quaternionf;
 /**
  * Draws a {@link DetachedLimb} with the skin of the player it came from (same texture as his model, so it matches his skin; his armor and held items are NOT drawn on it).
  * Falls tumbling and lies flat once on the ground. Call shapes copied from LeviathanGlowLayer / WhaleRayRenderer (submitModel 10 args, submit(State, PoseStack, SubmitNodeCollector, CameraRenderState));
- * UNVERIFIED: RenderTypes.entityCutoutNoCull(Identifier) with a model submit, EntityRenderState#lightCoords / outlineColor, the skin lookup (by reflection below).
+ * UNVERIFIED: RenderTypes.entityCutoutNoCull / armorCutoutNoCull(Identifier) with a model submit, EntityRenderState#lightCoords / outlineColor, the skin lookup (by reflection below).
  */
 public final class LimbRenderer extends EntityRenderer<DetachedLimb, LimbRenderer.State> {
-    public static final class State extends EntityRenderState { public int part; public boolean ground; public float spin, rest; public Identifier skin = FALLBACK; }
+    public static final class State extends EntityRenderState { public int part; public boolean ground; public float spin, rest; public Identifier skin = FALLBACK; public Identifier armorA, armorB; public boolean leggingsA, slim; public float scale = 1f; }
     private static final Identifier FALLBACK = Identifier.parse("minecraft:textures/entity/player/wide/steve.png");
+    private static final java.util.Map<Integer, Identifier> SKINS = new java.util.HashMap<>();   // client thread only; tiny (one entry per owner id seen)
     private final LimbModel model;
+    private final LimbArmorModel armor;
 
-    public LimbRenderer(EntityRendererProvider.Context ctx) { super(ctx); model = new LimbModel(ctx.bakeLayer(LimbModel.LAYER)); }
+    public LimbRenderer(EntityRendererProvider.Context ctx) { super(ctx); model = new LimbModel(ctx.bakeLayer(LimbModel.LAYER)); armor = new LimbArmorModel(ctx.bakeLayer(LimbArmorModel.LAYER)); }
     @Override public State createRenderState() { return new State(); }
 
     @Override
@@ -35,31 +37,62 @@ public final class LimbRenderer extends EntityRenderer<DetachedLimb, LimbRendere
         s.spin = (e.tickCount + partialTick) * 27f;
         s.rest = (e.getId() * 53 % 360);
         s.skin = skinOf(e);
+        s.slim = slimOf(e);
+        s.scale = e.scale();
+        s.leggingsA = e.part().isLeg();                                          // slot A: chestplate (arm) / leggings (leg) / boots (foot)
+        s.armorA = LimbArmorTextures.of(e.armorA(), s.leggingsA);
+        s.armorB = LimbArmorTextures.of(e.armorB(), false);                       // slot B: boots on a leg
     }
 
     @Override
     public void submit(State s, PoseStack ps, SubmitNodeCollector c, CameraRenderState cam) {
         super.submit(s, ps, c, cam);
         ps.pushPose();
-        ps.translate(0.0F, 0.25F, 0.0F);
+        ps.translate(0.0F, 0.25F * s.scale, 0.0F);
+        ps.scale(s.scale, s.scale, s.scale);                                               // same size as the owner (Attributes.SCALE)
         float yaw = (float) Math.toRadians(s.ground ? s.rest : s.spin);
         Quaternionf q = new Quaternionf().rotationY(yaw);
         q.rotateX((float) (s.ground ? Math.PI / 2 : Math.toRadians(s.spin * 1.3f)));        // lying flat when it landed, tumbling while it falls
         ps.mulPose(q);
         ps.scale(-1.0F, -1.0F, 1.0F);                                                       // entity models are drawn upside down
         c.order(1).submitModel(model, s, ps, RenderTypes.entityCutoutNoCull(s.skin), s.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, null, s.outlineColor, null);
+        // equipment the limb carried: a fresh state per piece, because the model may be posed later than this call
+        if (s.armorA != null) submitArmor(s, ps, c, s.armorA, s.leggingsA ? 1 : (s.part >= com.mzcheckpoint.body.BodyPart.FOOT_L.ordinal() ? 3 : 0));
+        if (s.armorB != null) submitArmor(s, ps, c, s.armorB, 2);
         ps.popPose();
+    }
+
+    private void submitArmor(State s, PoseStack ps, SubmitNodeCollector c, Identifier tex, int kind) {
+        LimbArmorModel.State as = new LimbArmorModel.State();
+        as.kind = kind; as.part = s.part; as.lightCoords = s.lightCoords; as.outlineColor = s.outlineColor;
+        c.order(2).submitModel(armor, as, ps, RenderTypes.armorCutoutNoCull(tex), s.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, null, s.outlineColor, null);
+    }
+
+    private static final java.util.Map<Integer, Boolean> SLIMS = new java.util.HashMap<>();
+
+    /** True when the owner uses the slim (3-wide arm) skin model: PlayerSkin#model() by reflection, compared by name; remembered per owner id. */
+    private static boolean slimOf(DetachedLimb e) {
+        try {
+            Entity o = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(e.ownerId());
+            if (o == null) return SLIMS.getOrDefault(e.ownerId(), false);
+            Object skin = o.getClass().getMethod("getSkin").invoke(o);
+            Object model = skin.getClass().getMethod("model").invoke(skin);
+            boolean slim = model != null && String.valueOf(model).toUpperCase(java.util.Locale.ROOT).contains("SLIM");
+            SLIMS.put(e.ownerId(), slim);
+            return slim;
+        } catch (Throwable t) { return false; }
     }
 
     /** Skin texture of the owner (looked up by reflection: PlayerSkin#body().texturePath(), names UNVERIFIED); the default skin when anything is missing. */
     private static Identifier skinOf(DetachedLimb e) {
         try {
             Entity o = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(e.ownerId());
-            if (o == null) return FALLBACK;
+            if (o == null) return SKINS.getOrDefault(e.ownerId(), FALLBACK);                 // owner gone (respawned, left): the skin seen last
             Object skin = o.getClass().getMethod("getSkin").invoke(o);
             Object body = skin.getClass().getMethod("body").invoke(skin);
             Object path = body.getClass().getMethod("texturePath").invoke(body);
-            return path instanceof Identifier id ? id : FALLBACK;
+            if (path instanceof Identifier id) { SKINS.put(e.ownerId(), id); return id; }
+            return FALLBACK;
         } catch (Throwable t) { return FALLBACK; }
     }
 }

@@ -19,6 +19,7 @@ public final class DeathScene {
 
     public record ShotSpec(float dur, double[] from, double[] to, float fov0, float fov1, double aimUp, float shake, float rollDeg,
                            Trans after, float afterS, int rgb, float afterPeak) {}
+    /** {@code sound}: name under assets/mzcheckpoint/sounds/cine (played as "cine." + sound, see tools/generar_sonidos_muerte.py). */
     public record Plan(Category category, List<ShotSpec> shots, boolean bars, int pose, String sound) {}
 
     public static Category classify(int cause, int attacker, boolean boss, boolean narrative, boolean cinematic) {
@@ -41,6 +42,16 @@ public final class DeathScene {
 
     /** The quick blink (SHORT) never gets a world scene, so a death loop stays fast; every other tier does. */
     public static boolean hasScene(int tier) { return tier != 0; }
+
+    /** Nominal length of the scene: the shots plus the transitions between them (the engine's own total may differ by a little; only used to time the fade to black). */
+    public static float totalS(Plan p) {
+        float t = 0; int n = p.shots().size();
+        for (int i = 0; i < n; i++) { ShotSpec s = p.shots().get(i); t += s.dur(); if (i < n - 1 && s.after() != Trans.CUT) t += s.afterS(); }
+        return t;
+    }
+
+    /** 0..1 black veil over the world in the last half second of the scene, so the cut to the black of the Return by Death presentation is a fade, not a jump. */
+    public static float fadeOut(float t, float total) { float k = (t - (total - 0.5f)) / 0.5f; return k <= 0f ? 0f : k >= 1f ? 1f : k; }
 
     /** Upper bound the client waits for the engine to finish the scene by itself (it also ends early when the player skips it). */
     public static float maxSceneS(Plan p) {
@@ -90,27 +101,27 @@ public final class DeathScene {
             case COMBAT -> new Plan(c, List.of(
                 s(1.3f, p(2.6, 0.6, 1.0), p(1.7, 0.4, 0.8), 62, 50, 1.1, 0.5f, 3f, Trans.FLASH, 0.25f, 0xB00000, 0.6f),
                 s(1.4f, p(1.0, 2.0, 0.3), p(0.6, 2.4, 0.4), 50, 44, 0.3, 0.15f, 8f, Trans.CUT, 0f, 0, 0f)),
-                false, POSE_COMBAT, "death_sfx");
+                false, POSE_COMBAT, "death_combat");
             case CREATURE -> new Plan(c, List.of(
                 s(1.0f, p(-3.4, 1.2, 1.6), p(-2.6, 0.8, 1.4), 70, 60, 1.0, 0.7f, 0f, Trans.CUT, 0f, 0, 0f),
                 s(1.8f, p(1.5, 1.5, 1.2), p(0.2, 0.3, 4.2), 55, 70, 0.2, 0.2f, -4f, Trans.CUT, 0f, 0, 0f)),
-                false, POSE_CREATURE, "death_sfx");
+                false, POSE_CREATURE, "death_creature");
             case ACCIDENT -> new Plan(c, List.of(
                 s(2.2f, p(1.4, 0.9, 0.4), p(0.5, 0.3, 3.6), 50, 62, 0.2, 0.1f, 0f, Trans.CUT, 0f, 0, 0f)),
-                false, POSE_ACCIDENT, "death_sfx");
+                false, POSE_ACCIDENT, "death_accident");
             case NARRATIVE -> new Plan(c, List.of(
                 s(1.6f, p(4.5, 2.5, 2.2), p(4.0, 2.0, 2.0), 55, 50, 0.6, 0.05f, 0f, Trans.MORPH, 1.0f, 0, 0f),
                 s(2.4f, p(2.2, -1.8, 0.7), p(2.0, 1.8, 0.9), 48, 42, 0.5, 0.1f, 0f, Trans.CUT, 0f, 0, 0f)),
-                true, POSE_SOLEMN, "death_chime");
+                true, POSE_SOLEMN, "death_narrative");
             case CINEMATIC -> new Plan(c, List.of(
                 s(1.2f, p(1.1, 0.2, 1.0), p(0.9, 0.1, 0.9), 45, 38, 0.9, 0.3f, 0f, Trans.FLASH, 0.3f, 0xFFFFFF, 0.8f),
                 s(1.2f, p(0.9, 0.1, 0.9), p(3.5, 0.5, 2.6), 38, 58, 0.5, 0.1f, 0f, Trans.CUT, 0f, 0, 0f)),
-                true, POSE_SOLEMN, "death_chime");
+                true, POSE_SOLEMN, "death_cinematic");
             case BOSS -> new Plan(c, List.of(
                 s(1.4f, p(-2.2, 0.8, 0.5), p(-2.6, 0.6, 0.7), 70, 55, 1.2, 0.6f, 6f, Trans.DIP, 0.3f, 0x600000, 1f),
                 s(1.8f, p(3.0, 0.0, 1.0), p(1.2, 0.0, 0.7), 58, 40, 0.5, 0.25f, 0f, Trans.FLASH, 0.4f, 0xFFFFFF, 0.9f),
                 s(2.0f, p(1.0, 0.8, 1.0), p(0.8, 0.4, 6.0), 40, 75, 0.2, 0.1f, 0f, Trans.CUT, 0f, 0, 0f)),
-                true, POSE_SOLEMN, "death_chime");
+                true, POSE_SOLEMN, "death_boss");
         };
     }
 }

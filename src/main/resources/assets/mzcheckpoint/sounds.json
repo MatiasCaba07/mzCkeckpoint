@@ -1736,5 +1736,12 @@
   "weapon.flail_throw": {"subtitle": "subtitles.mzcheckpoint.flail_throw", "sounds": ["mzcheckpoint:weapon/flail_throw"]},
   "weapon.flail_hit": {"subtitle": "subtitles.mzcheckpoint.flail_hit", "sounds": ["mzcheckpoint:weapon/flail_hit"]},
   "weapon.flail_head_rattle": {"subtitle": "subtitles.mzcheckpoint.flail_head_rattle", "sounds": ["mzcheckpoint:weapon/flail_head_rattle"]},
-  "weapon.flail_chain_rattle": {"subtitle": "subtitles.mzcheckpoint.flail_chain_rattle", "sounds": ["mzcheckpoint:weapon/flail_chain_rattle"]}
+  "weapon.flail_chain_rattle": {"subtitle": "subtitles.mzcheckpoint.flail_chain_rattle", "sounds": ["mzcheckpoint:weapon/flail_chain_rattle"]},
+  "cine.death_combat": {"sounds": ["mzcheckpoint:cine/death_combat"]},
+  "cine.death_creature": {"sounds": ["mzcheckpoint:cine/death_creature"]},
+  "cine.death_accident": {"sounds": ["mzcheckpoint:cine/death_accident"]},
+  "cine.death_narrative": {"sounds": ["mzcheckpoint:cine/death_narrative"]},
+  "cine.death_cinematic": {"sounds": ["mzcheckpoint:cine/death_cinematic"]},
+  "cine.death_boss": {"sounds": ["mzcheckpoint:cine/death_boss"]},
+  "cine.limb_loss": {"sounds": ["mzcheckpoint:cine/limb_loss"]}
 }

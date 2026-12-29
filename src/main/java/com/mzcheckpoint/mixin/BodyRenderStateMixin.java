@@ -10,9 +10,14 @@ import org.spongepowered.asm.mixin.Unique;
 public abstract class BodyRenderStateMixin implements BodyRenderAccess {
     @Unique private int mzcheckpoint$lostMask;
     @Unique private int mzcheckpoint$deathPose;
+    @Unique private int mzcheckpoint$reactPart = -1;
+    @Unique private float mzcheckpoint$reactEnv;
 
     @Override public int mzcheckpoint$getLostMask() { return mzcheckpoint$lostMask; }
     @Override public void mzcheckpoint$setLostMask(int mask) { mzcheckpoint$lostMask = mask; }
     @Override public int mzcheckpoint$getDeathPose() { return mzcheckpoint$deathPose; }
     @Override public void mzcheckpoint$setDeathPose(int pose) { mzcheckpoint$deathPose = pose; }
+    @Override public int mzcheckpoint$getReactPart() { return mzcheckpoint$reactPart; }
+    @Override public float mzcheckpoint$getReactEnv() { return mzcheckpoint$reactEnv; }
+    @Override public void mzcheckpoint$setReact(int part, float env) { mzcheckpoint$reactPart = part; mzcheckpoint$reactEnv = env; }
 }

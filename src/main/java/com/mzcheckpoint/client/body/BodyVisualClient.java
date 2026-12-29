@@ -19,6 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class BodyVisualClient implements ClientModInitializer {
     private static final Map<Integer, Integer> MASKS = new ConcurrentHashMap<>();
+    private static int purgeTick;
 
     @Override
     public void onInitializeClient() {
@@ -26,6 +27,12 @@ public final class BodyVisualClient implements ClientModInitializer {
             if (payload.lostMask() == 0) MASKS.remove(payload.entityId()); else MASKS.put(payload.entityId(), payload.lostMask());
         }));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> MASKS.clear());
+        // a respawned player is a new entity with a new id: drop the masks of entities that no longer exist (the server re-sends them on tracking)
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            if (MASKS.isEmpty() || mc.level == null || ++purgeTick < 200) return;
+            purgeTick = 0;
+            MASKS.keySet().removeIf(id -> mc.level.getEntity(id) == null);
+        });
     }
 
     public static int mask(int entityId) {

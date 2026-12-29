@@ -24,6 +24,8 @@ import net.minecraft.world.phys.Vec3;
 public final class RbdService implements ModInitializer {
     /** Per player: server tick until which damage is denied. */
     private static final Map<UUID, Long> shield = new ConcurrentHashMap<>();
+    /** Server tick of the last begin() per player: a second call in the same death (same few ticks) must not start a second presentation / scene. */
+    private static final Map<UUID, Long> lastBegin = new ConcurrentHashMap<>();
 
     @Override
     public void onInitialize() {
@@ -35,8 +37,8 @@ public final class RbdService implements ModInitializer {
             // one more second: the restored entities arrive a few ticks after the player
             context.server().execute(() -> shield.computeIfPresent(id, (k, v) -> (long) context.server().getTickCount() + 20L));
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> shield.remove(h.getPlayer().getUUID()));
-        ServerLifecycleEvents.SERVER_STOPPED.register(s -> shield.clear());
+        ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> { shield.remove(h.getPlayer().getUUID()); lastBegin.remove(h.getPlayer().getUUID()); DeathContext.forget(h.getPlayer().getUUID()); });
+        ServerLifecycleEvents.SERVER_STOPPED.register(s -> { shield.clear(); lastBegin.clear(); DeathContext.forgetAll(); });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, src, amount) -> {
             if (!(e instanceof ServerPlayer p) || src.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
             Long until = shield.get(p.getUUID());
@@ -48,6 +50,8 @@ public final class RbdService implements ModInitializer {
     public static void begin(ServerPlayer p, boolean loop, boolean quiet, DamageSource source) {
         MinecraftServer s = p.level().getServer();
         if (s == null || s.isHardcore() || !ServerPlayNetworking.canSend(p, RbdPayload.TYPE)) return;
+        Long prev = lastBegin.put(p.getUUID(), (long) s.getTickCount());
+        if (prev != null && s.getTickCount() - prev < 10L) return;           // same death reported twice: one presentation only
         RbdTimeline.Cause cause = source.is(DamageTypeTags.IS_FALL) ? RbdTimeline.Cause.FALL
                 : source.is(DamageTypeTags.IS_DROWNING) ? RbdTimeline.Cause.DROWN
                 : source.is(DamageTypeTags.IS_FIRE) ? RbdTimeline.Cause.FIRE

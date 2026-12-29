@@ -28,7 +28,10 @@
                    "BodyRenderStateMixin",
                    "BodyExtractMixin",
                    "BodyModelMixin",
-                   "BodyFirstPersonMixin"
+                   "BodyFirstPersonMixin",
+                   "BodyPlayerModelMixin",
+                   "BodySubmitMixin",
+                   "DeathScreenHideMixin"
                ],
     "injectors":  {
                       "defaultRequire":  1

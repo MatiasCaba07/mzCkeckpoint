@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class BodyFirstPersonMixin {
     @Inject(method = "renderHandsWithItems", at = @At("HEAD"), cancellable = true, require = 0)
     private void mzcheckpoint$noLostHand(CallbackInfo ci) {
+        com.mzcheckpoint.diag.MixinProbe.hit(com.mzcheckpoint.diag.MixinProbe.Id.FIRST_PERSON);
         if (BodyVisualClient.hideFirstPersonHand()) ci.cancel();
     }
 }

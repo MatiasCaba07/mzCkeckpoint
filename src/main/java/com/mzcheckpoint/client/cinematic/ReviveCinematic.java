@@ -65,6 +65,8 @@ public final class ReviveCinematic {
 
     // ------------------------------------------------------------------ public state
     public static boolean isActive() { return phase != Phase.INACTIVE; }
+    /** True while the world scene plays: the vanilla death screen must not be drawn over it. */
+    public static boolean hidesDeathScreen() { return phase == Phase.SCENE; }
     public static boolean shouldHideRecapRenderer() { return phase != Phase.INACTIVE; }
     public static void noteDeferredStopPlayback() { deferredStopPlayback = true; }
     public static void noteDeferredSoundStop() { deferredSoundStop = true; }
@@ -82,6 +84,9 @@ public final class ReviveCinematic {
     // ------------------------------------------------------------------ start / stop
     static void onPayload(Minecraft mc, RbdPayload p) {
         if (mc.player == null || mc.level == null) return;
+        // the same death can only be announced once: while the presentation of THIS death still runs (the player is dead) a second payload is ignored,
+        // so the scene is never played twice. A new death needs a respawn first (alive again), and then restarting is the existing behaviour.
+        if ((phase == Phase.SCENE || phase == Phase.DEATH) && mc.player.isDeadOrDying()) return;
         if (phase != Phase.INACTIVE) release(mc, false);
         try {
             tier = Tier.values()[Math.floorMod(p.tier(), Tier.values().length)];
@@ -104,7 +109,7 @@ public final class ReviveCinematic {
             if (tier != Tier.SHORT) mc.getSoundManager().stop();           // the world goes silent
             if (tier == Tier.LOOP) loopSound = Cine.own(mc, "loop_break");
             if (scenePlan != null) {                                        // the camera goes around the body first; the screen presentation follows
-                if (DeathSceneClient.play(mc, scenePlan, mc.player.getYRot())) { next(Phase.SCENE); Cine.own(mc, scenePlan.sound()); }
+                if (DeathSceneClient.play(mc, scenePlan, mc.player.getYRot())) { next(Phase.SCENE); Cine.play(mc, scenePlan.sound(), 1.0f, 1.0f); }
                 else scenePlan = null;
             }
         } catch (Throwable t) {
@@ -201,6 +206,8 @@ public final class ReviveCinematic {
 
     public static void lockInput(Minecraft mc) {
         if (phase == Phase.INACTIVE) return;
+        // jump / sneak 3 times skips only the world scene. It must be read BEFORE the keys are released below: this runs ahead of DirectorClient's own check
+        if (phase == Phase.SCENE && DirectorClient.pollSkip(mc) && elapsed() > 0.4f) { DirectorClient.stop(); DirectorClient.resetSkip(); }
         KeyMapping.releaseAll();
         if (frozenView && mc.player != null) { mc.player.setYRot(frozenYaw); mc.player.setXRot(frozenPitch); }
     }
@@ -219,7 +226,7 @@ public final class ReviveCinematic {
             float t = elapsed();
             switch (phase) {
                 case SCENE -> {
-                    if (mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen) mc.setScreen(null);   // the vanilla death screen must not cover the scene
+                    // the vanilla death screen is not drawn meanwhile (DeathScreenHideMixin); it is NOT closed: Minecraft#setScreen(null) while dead opens a new one
                     // ends by itself, when the player skips it (jump / sneak 3 times) or at the safety limit
                     if (!DirectorClient.playing() || t > DeathScene.maxSceneS(scenePlan)) { if (DirectorClient.playing()) DirectorClient.stop(); scenePlan = null; next(Phase.DEATH); }
                 }
@@ -290,7 +297,11 @@ public final class ReviveCinematic {
             GuiGraphics g = new GuiGraphics(mc, state, 0, 0);
             float t = elapsed();
             switch (phase) {
-                case SCENE -> SceneOverlay.vignette(g, w, h, 0.35f);
+                case SCENE -> {
+                    SceneOverlay.vignette(g, w, h, 0.35f);
+                    float veil = scenePlan == null ? 0f : DeathScene.fadeOut(t, DeathScene.totalS(scenePlan));
+                    if (veil > 0f) g.fill(0, 0, w, h, ((int) (veil * 255f) << 24));          // fade to the black of the presentation
+                }
                 case DEATH -> death(g, w, h, t);
                 case MEMORIES -> {
                     memories(g, w, h, t);

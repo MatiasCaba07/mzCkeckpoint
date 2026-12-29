@@ -26,6 +26,38 @@ public final class BodyEquipment {
         } catch (Throwable t) { /* cosmetic: never break rendering */ }
     }
 
+    // ---------------------------------------------------------------- second skin layer (sleeves, pants)
+    private static final Map<Class<?>, Field[]> OUTER = new HashMap<>();        // leftSleeve, rightSleeve, leftPants, rightPants
+    private static final String[] OUTER_NAMES = {"leftSleeve", "rightSleeve", "leftPants", "rightPants"};
+    private static final java.util.WeakHashMap<Object, Boolean> CUT_PANTS = new java.util.WeakHashMap<>();
+
+    /**
+     * PlayerModel keeps sleeves and pants as parts of their own on some versions and re-shows them from the render state AFTER HumanoidModel#setupAnim, so hiding the arm
+     * or leg alone would leave a floating sleeve / trouser leg. Called from the PlayerModel mixin (which runs last). By reflection: if the fields do not exist (the layers are
+     * children of the arm / leg in that version) they already disappear with their parent and nothing is done. Only ever hides, and shortens the pants of a lost foot.
+     */
+    public static void outerLayers(Object model, int mask) {
+        if (mask == 0 && !CUT_PANTS.containsKey(model)) return;
+        try {
+            Field[] fs = OUTER.computeIfAbsent(model.getClass(), c -> { Field[] r = new Field[4]; for (int i = 0; i < 4; i++) r[i] = find(c, new String[] {OUTER_NAMES[i]}); return r; });
+            boolean[] lost = {has(mask, com.mzcheckpoint.body.BodyPart.ARM_L), has(mask, com.mzcheckpoint.body.BodyPart.ARM_R), has(mask, com.mzcheckpoint.body.BodyPart.LEG_L), has(mask, com.mzcheckpoint.body.BodyPart.LEG_R)};
+            boolean[] foot = {false, false, has(mask, com.mzcheckpoint.body.BodyPart.FOOT_L), has(mask, com.mzcheckpoint.body.BodyPart.FOOT_R)};
+            boolean cut = false;
+            for (int i = 0; i < 4; i++) {
+                if (fs[i] == null) continue;
+                Object part = fs[i].get(model);
+                if (part == null) continue;
+                if (lost[i]) setVisible(part, false);
+                if (i >= 2) { boolean stump = foot[i] && !lost[i]; setScaleY(part, stump ? 0.67f : 1.0f); cut |= stump; }
+            }
+            if (cut) CUT_PANTS.put(model, Boolean.TRUE); else CUT_PANTS.remove(model);
+        } catch (Throwable t) { /* cosmetic */ }
+    }
+
+    private static boolean has(int mask, com.mzcheckpoint.body.BodyPart p) { return com.mzcheckpoint.body.BodyMask.has(mask, p); }
+    private static void setVisible(Object part, boolean v) throws Exception { part.getClass().getField("visible").setBoolean(part, v); }
+    private static void setScaleY(Object part, float v) throws Exception { part.getClass().getField("yScale").setFloat(part, v); }
+
     private static Field find(Class<?> c, String[] names) {
         for (Class<?> k = c; k != null; k = k.getSuperclass())
             for (String n : names) {

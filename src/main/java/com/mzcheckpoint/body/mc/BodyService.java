@@ -339,8 +339,7 @@ public final class BodyService implements ModInitializer {
         if (!(part.isArm() || part.isLeg() || part.isFoot())) return;
         try {
             DetachedLimb.spawn(p, part);
-            p.level().playSound(null, p.getX(), p.getY(), p.getZ(), net.minecraft.sounds.SoundEvents.BONE_BLOCK_BREAK, net.minecraft.sounds.SoundSource.PLAYERS, 1.2F, 0.7F);
-            p.level().playSound(null, p.getX(), p.getY(), p.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_HURT, net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 0.6F);
+            // the sound is the mod's own (cine.limb_loss), played by every client that receives the payload at the position of the loss
             LimbLossPayload pl = new LimbLossPayload(p.getId(), part.ordinal(), p.getX(), p.getY() + (part.isArm() ? 1.2 : 0.5), p.getZ());
             if (ServerPlayNetworking.canSend(p, LimbLossPayload.TYPE)) ServerPlayNetworking.send(p, pl);
             for (ServerPlayer o : PlayerLookup.tracking(p)) if (ServerPlayNetworking.canSend(o, LimbLossPayload.TYPE)) ServerPlayNetworking.send(o, pl);

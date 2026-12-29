@@ -22,8 +22,12 @@ public class DeathSceneSim {
             ok(DeathScene.maxSceneS(p) > 2f && DeathScene.maxSceneS(p) < 12f, "duración razonable de " + c);
             for (DeathScene.ShotSpec s : p.shots()) ok(s.dur() > 0 && s.fov0() > 10 && s.fov1() < 120, "plano válido de " + c);
             ok(DeathScene.poseFor(c) != DeathScene.POSE_NONE, "pose de " + c);
+            ok(p.sound() != null && p.sound().startsWith("death_"), "sonido propio de " + c);
+            float[] tr = {0f}; for (DeathScene.ShotSpec s : p.shots()) tr[0] += s.dur(); ok(tr[0] > 0, "duración de planos de " + c);
         }
         ok(DeathScene.fromOrdinal(-1) == Category.BOSS && DeathScene.fromOrdinal(99) != null, "ordinal fuera de rango no revienta");
+        DeathScene.Plan bp = DeathScene.plan(Category.BOSS); float tot = DeathScene.totalS(bp);
+        ok(tot > 4f && DeathScene.fadeOut(0f, tot) == 0f && DeathScene.fadeOut(tot, tot) == 1f && DeathScene.fadeOut(tot - 0.25f, tot) > 0.4f, "fundido final");
         float[] o = new float[2];
         DeathScene.arm(DeathScene.POSE_COMBAT, false, o); float r = o[1];
         DeathScene.arm(DeathScene.POSE_COMBAT, true, o);

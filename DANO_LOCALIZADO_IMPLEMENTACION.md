@@ -90,12 +90,18 @@ Nada de esto se compiló ni se ejecutó. Todo lo visual es una **implementación
 - Equipo: el objeto en la mano de un brazo perdido se vacía del estado de dibujo (por reflexión, nombres de campo sin verificar; si no existen no pasa nada).
 - Marcha: con pierna o pie perdido el torso se balancea al ritmo de la cojera del servidor (24 ticks) y los brazos que quedan se abren; con un brazo perdido el torso se inclina un poco.
 
-### Pendiente / no hecho
-- Animación del jugador al perder el miembro (agarrarse la herida): no existe; solo cámara, destello y sonido.
-- Armadura y objetos visibles en el miembro desprendido. Mangas/pantalones propios de modelos con capas de otros mods.
-- Skin delgado (brazos de 3 px): el miembro usa siempre el ancho.
-- Saltar la escena de muerte con 3 saltos puede no funcionar: `ReviveCinematic.lockInput` suelta las teclas antes de que `DirectorClient` cuente las pulsaciones (ESC sí corta). Comprobar el orden de los eventos.
-- Sonidos y música propios por categoría: hoy solo `death_sfx`/`death_chime` existentes.
+### Pendiente / no hecho (actualizado en la segunda revisión, ver `DANO_LOCALIZADO_REVISION_2.md`)
+- Resuelto en la segunda revisión, sin probar: reacción al perder el miembro, armadura en el miembro desprendido, sonidos propios por categoría, corte de escena con 3 saltos (estaba roto), pantalla de muerte de vanilla tapando la escena, mangas/pantalones y objeto de mano.
+- Sigue sin hacer: skin delgado (brazos de 3 px), teñido/ribetes/brillo de la armadura del miembro, música propia (solo efectos), revisión de muerte con 2 o más jugadores en grupo.
 - Registrar los jefes y escenas del Arco 1 / Petelgeuse en `DeathContext` cuando esas ramas se integren (Petelgeuse expone `inCinematic()`).
-- Muerte de un jugador en grupo (RbD con 2+ jugadores no revierte): la escena se reproduce igual en su cliente; sin revisar.
-- Las pruebas `tools/com/mzcheckpoint/cinematic/DeathSceneSim.java` están escritas **sin ejecutar**. Nombres de API sin verificar y mixins con `require = 0` listados en los comentarios de cada archivo.
+- Todo lo visual y de sonido está sin probar; los riesgos que solo se ven al ejecutar están en `DANO_LOCALIZADO_REVISION_2.md` §4.
+- Las pruebas `tools/com/mzcheckpoint/cinematic/DeathSceneSim.java` y `body/LimbReactionSim.java` están escritas **sin ejecutar**.
+
+## 9. Tercera revisión (2026-12-29) — resumen; el detalle está en `DANO_LOCALIZADO_REVISION_2.md` §5–10
+**Implementación (código escrito, sin compilar):** auditoría de muertes con integración real de la Ballena (`LifausService.isParticipant`); una sola escena por muerte (servidor y cliente); contadores de mixins y `/cuerpodiag`; brazos delgados y escala en el miembro desprendido; inclinación de cabeza y torso en la reacción; fundido de salida de la escena; sonidos nivelados.
+**Revisión estática:** firmas de `extractRenderState`, `submit`, `updatePlayerPose` y campos públicos de `HumanoidModel` confirmadas con fuentes públicas de 1.21.11; el resto sigue sin confirmar.
+**Verificación pendiente (solo en el juego):** que cada mixin se aplique (`/cuerpodiag`), el aspecto de miembros, equipo y poses, las cámaras, los sonidos al oído y la mezcla con la presentación, el cuerpo visible durante la escena, y el comportamiento con varios jugadores.
+**No integrado por no existir en esta rama:** Lobo, Petelgeuse, escenas de los arcos y la maldición de Mabeast.
+
+## 10. Cuarta etapa
+Integración de Petelgeuse (por id, preparada), maldición de Mabeast (implementada) y ámbitos narrativos (preparados). Ver tabla en `DANO_LOCALIZADO_REVISION_2.md`.

@@ -1085,3 +1085,16 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Muerte: `DeathScene`, `DeathContext`, `DeathPosePayload`, fase `SCENE` en `ReviveCinematic`, `RbdPayload` con categoría; `DirectorClient.play(..., surviveDeath, hurtGraceS)`.
 - Miembro desprendido: `DetachedLimb`, `LimbEntities`, `LimbLossPayload`, `LimbClient/LimbRenderer/LimbModel/LimbLossScene`; marcha y equipo en `BodyModelMixin`.
 - Detalle y pendientes: `DANO_LOCALIZADO_IMPLEMENTACION.md` §8.
+
+## Segunda revisión estática del daño localizado y las cinemáticas de muerte (sin compilar ni probar) — 2026-12-29
+- Errores corregidos: salto de escena, pantalla de muerte, mixins (sin `@Shadow`, descriptores explícitos), mangas/pantalones, objeto de mano, fugas del cliente.
+- Nuevo: reacción al perder un miembro, armadura en el miembro desprendido, sonidos propios (`tools/generar_sonidos_muerte.py`).
+- Informe y riesgos: `DANO_LOCALIZADO_REVISION_2.md`. Sin commit (pedido del usuario).
+
+## Tercera revisión (sin compilar ni probar) — 2026-12-29
+- Implementación: la Ballena cuenta como jefe por participación (`DeathContext`), una escena por muerte, `MixinProbe` + `/cuerpodiag`, brazos delgados y escala en el miembro desprendido, reacción con inclinación, fundido de salida, sonidos nivelados.
+- Revisión estática: firmas de 1.21.11 confirmadas con fuentes públicas (NeoForge, Fabric API) donde fue posible.
+- Verificación pendiente y lo no integrado (Lobo, Petelgeuse, arcos, maldición): `DANO_LOCALIZADO_REVISION_2.md`.
+
+## Cuarta etapa (sin compilar ni probar) — 2026-12-29
+- `DeathContext`: jefes por id (Petelgeuse y manos, preparado: su código no está en ninguna rama), marca de maldición de Mabeast (`CurseService.drain`, una línea), ámbitos narrativos preparados (`enterScope/leaveScope`, sin usos). Detalle y tabla de fuentes: `DANO_LOCALIZADO_REVISION_2.md` (cuarta etapa).

@@ -9,6 +9,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -27,6 +29,11 @@ import java.util.UUID;
 public final class DetachedLimb extends Entity {
     private static final EntityDataAccessor<Integer> PART = SynchedEntityData.defineId(DetachedLimb.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> OWNER_ID = SynchedEntityData.defineId(DetachedLimb.class, EntityDataSerializers.INT);
+    // Cosmetic copies of what the owner wore on that limb when it came off (NOT items: they are never given, dropped or saved):
+    // arm = chestplate; leg = leggings + boots; foot = boots. Drawn by LimbRenderer so the limb carries its equipment.
+    private static final EntityDataAccessor<ItemStack> ARMOR_A = SynchedEntityData.defineId(DetachedLimb.class, EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<ItemStack> ARMOR_B = SynchedEntityData.defineId(DetachedLimb.class, EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<Float> SCALE = SynchedEntityData.defineId(DetachedLimb.class, EntityDataSerializers.FLOAT);   // owner's Attributes.SCALE at the time
     public static final int LIFE = 20 * 60 * 5;
     private UUID owner;
     private int life = LIFE;
@@ -34,9 +41,12 @@ public final class DetachedLimb extends Entity {
     public DetachedLimb(EntityType<?> type, Level level) { super(type, level); }
 
     public BodyPart part() { BodyPart[] v = BodyPart.values(); return v[Math.floorMod(entityData.get(PART), v.length)]; }
+    public float scale() { return entityData.get(SCALE); }
+    public ItemStack armorA() { return entityData.get(ARMOR_A); }
+    public ItemStack armorB() { return entityData.get(ARMOR_B); }
     public int ownerId() { return entityData.get(OWNER_ID); }
 
-    @Override protected void defineSynchedData(SynchedEntityData.Builder b) { b.define(PART, 0); b.define(OWNER_ID, -1); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder b) { b.define(PART, 0); b.define(OWNER_ID, -1); b.define(SCALE, 1.0F); b.define(ARMOR_A, ItemStack.EMPTY); b.define(ARMOR_B, ItemStack.EMPTY); }
 
     /** Spawns the limb of {@code p} where the part was, thrown a little outwards. Server only. */
     public static void spawn(ServerPlayer p, BodyPart part) {
@@ -45,6 +55,10 @@ public final class DetachedLimb extends Entity {
         e.owner = p.getUUID();
         e.entityData.set(PART, part.ordinal());
         e.entityData.set(OWNER_ID, p.getId());
+        e.entityData.set(SCALE, (float) Math.max(0.25, Math.min(4.0, p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.SCALE))));
+        if (part.isArm()) e.entityData.set(ARMOR_A, p.getItemBySlot(EquipmentSlot.CHEST).copy());
+        else if (part.isLeg()) { e.entityData.set(ARMOR_A, p.getItemBySlot(EquipmentSlot.LEGS).copy()); e.entityData.set(ARMOR_B, p.getItemBySlot(EquipmentSlot.FEET).copy()); }
+        else e.entityData.set(ARMOR_A, p.getItemBySlot(EquipmentSlot.FEET).copy());
         double yaw = Math.toRadians(p.getYRot());
         double side = part.side();                                    // right = +1, left = -1 (player's frame)
         double rx = -Math.cos(yaw) * side, rz = -Math.sin(yaw) * side;

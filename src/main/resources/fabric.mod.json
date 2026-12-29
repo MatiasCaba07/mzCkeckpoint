@@ -69,6 +69,7 @@
       "com.mzcheckpoint.client.body.BodyVisualClient",
       "com.mzcheckpoint.client.body.DeathPoseClient",
       "com.mzcheckpoint.client.body.LimbClient",
+      "com.mzcheckpoint.client.body.MixinProbeClient",
       "com.mzcheckpoint.client.encyclopedia.EncyclopediaClient",
       "com.mzcheckpoint.client.power.PowerClient",
       "com.mzcheckpoint.client.weapon.WhipClient",
