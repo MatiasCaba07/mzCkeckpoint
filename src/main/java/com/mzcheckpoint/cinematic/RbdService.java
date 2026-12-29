@@ -28,6 +28,7 @@ public final class RbdService implements ModInitializer {
     @Override
     public void onInitialize() {
         PayloadTypeRegistry.playS2C().register(RbdPayload.TYPE, RbdPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(DeathPosePayload.TYPE, DeathPosePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(RbdAckPayload.TYPE, RbdAckPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(RbdAckPayload.TYPE, (payload, context) -> {
             UUID id = context.player().getUUID();
@@ -55,7 +56,12 @@ public final class RbdService implements ModInitializer {
         Vec3 at = source.getSourcePosition();
         if (at != null) from = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-(at.x - p.getX()), at.z - p.getZ())) - p.getYRot());
         shield.put(p.getUUID(), s.getTickCount() + 20L * (long) RbdTimeline.HARD_MAX_S);
-        ServerPlayNetworking.send(p, new RbdPayload(RbdTimeline.tier(loop, quiet).ordinal(), cause.ordinal(), from));
+        DeathScene.Category cat = DeathContext.classify(p, source, cause.ordinal());
+        int tier = DeathScene.tier(RbdTimeline.tier(loop, quiet).ordinal(), cat);      // story and boss deaths are never the quick blink
+        ServerPlayNetworking.send(p, new RbdPayload(tier, cause.ordinal(), from, cat.ordinal()));
+        DeathPosePayload pose = new DeathPosePayload(p.getId(), DeathScene.poseFor(cat));   // same pose for everybody who sees the body
+        if (ServerPlayNetworking.canSend(p, DeathPosePayload.TYPE)) ServerPlayNetworking.send(p, pose);
+        for (ServerPlayer o : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(p)) if (ServerPlayNetworking.canSend(o, DeathPosePayload.TYPE)) ServerPlayNetworking.send(o, pose);
     }
 
     /** The checkpoint is back: from now the client needs at most the longest return (+ margin) to finish. */

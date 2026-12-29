@@ -1072,3 +1072,16 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 
 ## Satella v16 — silueta por tramos (M2)
 - Pedido: identica a la hoja, sin la restriccion de cajas unicas. La capucha, la falda y las mangas se parten en tramos (cajas apiladas) cuyo ancho/profundidad sigue la silueta medida en frente y perfil de la hoja (capucha ahusada, falda que se abre, mangas en escalera con la mano palida). El rostro y la capucha se muestrean del primer plano; el resto, de frente/espalda/perfil. 24 piezas, atlas 512×512. Sin validar en el juego; compilacion pendiente de CI.
+
+## Daño localizado — implementación (rama feature/dano-localizado-implementacion)
+- Nuevo paquete puro `com.mzcheckpoint.body` (8 partes, balance validado, ventana crítica, pérdida, sangrado, tratamientos, bolsa con política A11, registro de suspensión en disco, clasificación COMPLETA/DEGRADADA/FALLIDA, jugadores simulados) con pruebas `tools/com/mzcheckpoint/body/*Sim.java` y `PlayerStateRegistrySim`.
+- `PlayerStateRegistry`: métodos aditivos (`captureReporting`, `restoreReporting`, `restoreOnly`); los existentes no cambian.
+- Conexión con Minecraft (SIN compilar ni probar; CI pendiente): `body/mc/BodyService`, `body/mc/McItemCodec`, ganchos en `ZeroCheckpoint` (puerta de guardado, `SafePoint` con cuerpo, registro y verificación en `sendRestoreDone`, jugadores simulados fuera del conteo), entrada en `fabric.mod.json`, claves de idioma.
+- Detalle, límites y lo no hecho: `DANO_LOCALIZADO_IMPLEMENTACION.md`.
+- Segunda pasada: brazo principal por `getMainArm`, daño desde `AFTER_DAMAGE`, tope de salud vainilla por cuerpo, gateo (PlayerPoseMixin), cojera, partículas de sangrado, objetos de tratamiento (`BodyItems` + texturas/modelos/recetas/idioma). Sin compilar ni probar.
+- Tercera pasada: representación visual (sincronización `BodySyncPayload`, `BodyVisualClient`, mixins `BodyRenderStateMixin`, `BodyExtractMixin`, `BodyModelMixin`, `BodyFirstPersonMixin`). Sin compilar ni probar.
+
+## Cinemáticas de muerte y pérdida de miembros (sin compilar ni probar) — 2026-12-28
+- Muerte: `DeathScene`, `DeathContext`, `DeathPosePayload`, fase `SCENE` en `ReviveCinematic`, `RbdPayload` con categoría; `DirectorClient.play(..., surviveDeath, hurtGraceS)`.
+- Miembro desprendido: `DetachedLimb`, `LimbEntities`, `LimbLossPayload`, `LimbClient/LimbRenderer/LimbModel/LimbLossScene`; marcha y equipo en `BodyModelMixin`.
+- Detalle y pendientes: `DANO_LOCALIZADO_IMPLEMENTACION.md` §8.

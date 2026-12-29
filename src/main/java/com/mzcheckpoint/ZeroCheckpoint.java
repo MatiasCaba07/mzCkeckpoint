@@ -84,7 +84,7 @@ public class ZeroCheckpoint implements ModInitializer {
     }
 
     /** Shared world: only where to stand again. */
-    private record SafePoint(ResourceKey<Level> dim, double x, double y, double z, float yRot, float xRot, long gameTime) {}
+    private record SafePoint(ResourceKey<Level> dim, double x, double y, double z, float yRot, float xRot, long gameTime, String body) {}
 
     private static ZeroCheckpoint instance;
 
@@ -93,6 +93,8 @@ public class ZeroCheckpoint implements ModInitializer {
     /** Players who died in a shared world and are waiting to respawn (their belongings were not dropped). */
     private final Set<UUID> sharedDeaths = new HashSet<>();
     private boolean shared = false;
+    /** Players whose return is personal only (a persisted suspension record without the full checkpoint): inventory is never rewound. */
+    private final Set<UUID> personalOnly = new HashSet<>();
     private final Map<UUID, DeathLog> deathLogs = new HashMap<>();
     private final Set<UUID> loopPending = new HashSet<>();
     private final Map<UUID, Integer> noSaveUntilTick = new HashMap<>();
@@ -136,6 +138,11 @@ public class ZeroCheckpoint implements ModInitializer {
                     ctx.getSource().sendFailure(Component.literal("No puedes guardar un checkpoint durante este combate."));
                     return 0;
                 }
+                com.mzcheckpoint.body.BodyGate.Reason body = com.mzcheckpoint.body.mc.BodyService.gateReason(p);
+                if (body != com.mzcheckpoint.body.BodyGate.Reason.OK) {
+                    ctx.getSource().sendFailure(com.mzcheckpoint.body.mc.BodyService.gateMessage(body));
+                    return 0;
+                }
                 save(p);
                 boolean only = shared;
                 ctx.getSource().sendSuccess(() -> Component.literal(only
@@ -145,6 +152,7 @@ public class ZeroCheckpoint implements ModInitializer {
 
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof ServerPlayer p) {
+                if (com.mzcheckpoint.body.mc.BodyService.isSimulated(p)) return;   // bots do not use Return by Death
                 UUID id = p.getUUID();
 
                 DeathLog.Result r = deathLogs.computeIfAbsent(
@@ -156,7 +164,7 @@ public class ZeroCheckpoint implements ModInitializer {
                 }
 
                 // cinematic only when there is something to return to
-                ArrayDeque<?> h = sharedDeaths.contains(id) ? safePoints.get(id) : history.get(id);
+                ArrayDeque<?> h = (sharedDeaths.contains(id) || personalOnly.contains(id)) ? safePoints.get(id) : history.get(id);
                 if (h != null && !h.isEmpty()) com.mzcheckpoint.cinematic.RbdService.begin(p, r.loop(), r.quiet(), source);
             }
         });
@@ -164,12 +172,12 @@ public class ZeroCheckpoint implements ModInitializer {
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             if (alive) return; // came back from the End, not a death
             MinecraftServer server = newPlayer.level().getServer();
-            boolean sharedDeath = sharedDeaths.remove(newPlayer.getUUID());
+            boolean sharedDeath = sharedDeaths.remove(newPlayer.getUUID()) || personalOnly.contains(newPlayer.getUUID());
             // also covers a restart while on the death screen: after a normal death the old inventory is already empty
             keepInventory(oldPlayer, newPlayer, sharedDeath);
             server.execute(() -> {
                 refreshMode(server, null);
-                if (sharedDeath || shared) returnShared(server, newPlayer);
+                if (sharedDeath || shared || personalOnly.contains(newPlayer.getUUID())) returnShared(server, newPlayer);
                 else restore(server, newPlayer);
             });
         });
@@ -224,6 +232,14 @@ public class ZeroCheckpoint implements ModInitializer {
     }
 
     private static void sendRestoreDone(ServerPlayer player, boolean success) {
+        try {
+            ZeroCheckpoint z = instance;
+            boolean personal = z != null && z.personalOnly.contains(player.getUUID());
+            success = com.mzcheckpoint.body.mc.BodyService.onRestoreDone(player, success, z != null && z.shared, personal);
+        } catch (Throwable t) {
+            System.out.println("[mzcheckpoint] verificacion del cuerpo: " + t);
+            success = false;
+        }
         if (ServerPlayNetworking.canSend(player, RestoreDonePayload.TYPE)) {
             ServerPlayNetworking.send(player, new RestoreDonePayload(success));
         }
@@ -280,11 +296,14 @@ public class ZeroCheckpoint implements ModInitializer {
         // while a restore is still putting blocks back the world is half-way between two states: a checkpoint
         // taken now would freeze that inconsistent world as if it were a good one
         if (jobs.containsKey(p.getUUID()) || CheckpointLock.locked()) return;
+        // a body with a lost limb, a critical wound, a suspension record or severe bleeding never overwrites the last valid checkpoint
+        if (com.mzcheckpoint.body.mc.BodyService.isSimulated(p) || !com.mzcheckpoint.body.mc.BodyService.mayCheckpoint(p)) return;
         ServerLevel level = (ServerLevel) p.level();
         if (shared) {
             CheckpointPolicy.push(safePoints.computeIfAbsent(p.getUUID(), k -> new ArrayDeque<>()),
                     new SafePoint(level.dimension(), p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot(),
-                            level.getServer().overworld().getGameTime()), HISTORY_SIZE);
+                            level.getServer().overworld().getGameTime(),
+                            com.mzcheckpoint.body.mc.BodyService.bodyText(p)), HISTORY_SIZE);
             return;
         }
         Inventory inv = p.getInventory();
@@ -317,6 +336,7 @@ public class ZeroCheckpoint implements ModInitializer {
         history.clear();
         safePoints.clear();
         sharedDeaths.clear();
+        personalOnly.clear();
         shared = false;
         CheckpointLock.clear();
         deathLogs.clear();
@@ -424,8 +444,7 @@ public class ZeroCheckpoint implements ModInitializer {
 
     /** Switches between the individual cycle and the shared world as players come and go. */
     private void refreshMode(MinecraftServer server, ServerPlayer joining) {
-        int n = server.getPlayerList().getPlayers().size();
-        if (joining != null && !server.getPlayerList().getPlayers().contains(joining)) n++;
+        int n = com.mzcheckpoint.body.mc.BodyService.countedPlayers(server, joining);   // simulated players do not count
         boolean now = n >= 2;
         if (now == shared) return;
         shared = now;
@@ -444,12 +463,64 @@ public class ZeroCheckpoint implements ModInitializer {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) if (p != joining && safeToSave(p)) save(p);
     }
 
+    // ------------------------------------------------------------------ suspension record support (body)
+
+    /** The newest valid return point as {pointText, bodyText}, or null. pointText = dim|x|y|z|yRot|xRot. */
+    public static String[] lastPoint(ServerPlayer p) {
+        ZeroCheckpoint z = instance;
+        if (z == null) return null;
+        UUID id = p.getUUID();
+        ArrayDeque<Checkpoint> h = z.history.get(id);
+        if (h != null && !h.isEmpty()) {
+            Checkpoint c = h.peekLast();
+            Object body = c.world().player.get("body");
+            if (body == null) return null;
+            return new String[] {c.dim().identifier() + "|" + c.x() + "|" + c.y() + "|" + c.z() + "|" + c.yRot() + "|" + c.xRot(), body.toString()};
+        }
+        ArrayDeque<SafePoint> sp = z.safePoints.get(id);
+        if (sp != null && !sp.isEmpty() && sp.peekLast().body() != null) {
+            SafePoint s = sp.peekLast();
+            return new String[] {s.dim().identifier() + "|" + s.x() + "|" + s.y() + "|" + s.z() + "|" + s.yRot() + "|" + s.xRot(), s.body()};
+        }
+        return null;
+    }
+
+    /** Puts a persisted record back as the player's only return point; the return is personal (inventory untouched). */
+    public static void rehydratePersonal(ServerPlayer p, String pointText, String body) {
+        ZeroCheckpoint z = instance;
+        if (z == null) return;
+        try {
+            String[] f = pointText.split("\\|");
+            ResourceKey<Level> dim = ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, Identifier.parse(f[0]));
+            SafePoint s = new SafePoint(dim, Double.parseDouble(f[1]), Double.parseDouble(f[2]), Double.parseDouble(f[3]),
+                    Float.parseFloat(f[4]), Float.parseFloat(f[5]), p.level().getServer().overworld().getGameTime(), body);
+            ArrayDeque<SafePoint> d = new ArrayDeque<>();
+            d.addLast(s);
+            z.safePoints.put(p.getUUID(), d);
+            z.history.remove(p.getUUID());
+            z.personalOnly.add(p.getUUID());
+        } catch (Throwable t) {
+            System.out.println("[mzcheckpoint] registro de suspension: punto ilegible, se conserva sin tocar: " + t);
+        }
+    }
+
+    public static void clearPersonal(UUID id) {
+        ZeroCheckpoint z = instance;
+        if (z != null) z.personalOnly.remove(id);
+    }
+
+    /** Resumes a restoration that was interrupted (record already in RESTAURANDO). */
+    public static void resumeRestore(MinecraftServer server, ServerPlayer p) {
+        ZeroCheckpoint z = instance;
+        if (z != null && z.personalOnly.contains(p.getUUID())) z.returnShared(server, p);
+    }
+
     /** Called (mixin) when a player dies: true = shared world, so nothing may be dropped. */
     public static boolean keepBelongings(ServerPlayer p) {
         ZeroCheckpoint z = instance;
         if (z == null || p.level().getServer() == null) return false;
         z.refreshMode(p.level().getServer(), null);
-        if (!z.shared) return false;
+        if (!z.shared && !z.personalOnly.contains(p.getUUID())) return false;
         z.sharedDeaths.add(p.getUUID());
         return true;
     }
@@ -485,6 +556,7 @@ public class ZeroCheckpoint implements ModInitializer {
             if (level != null) {
                 SafePoint s = pick.cp();
                 p.teleportTo(level, s.x(), s.y(), s.z(), Set.of(), s.yRot(), s.xRot(), true);
+                if (s.body() != null) com.mzcheckpoint.body.mc.BodyService.restoreBodyFrom(p, s.body());
                 com.mzcheckpoint.mabeast.CurseService.forgetSince(id, s.gameTime());
                 moved = true;
             }
