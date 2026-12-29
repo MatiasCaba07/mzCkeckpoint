@@ -1096,3 +1096,61 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 
 ## Cueva del Culto (Petelgeuse)
 - Nueva cueva en mundos de regiones. Ver `CUEVA_PETELGEUSE.md`. Sin compilar ni probar.
+
+## Puertas del Santuario (2026-12-27)
+`TombDoor`: el modo creativo ya no abre ni salta la puerta de la tumba (solo "granted" o espectador). `SanctuaryDoor`: ya no ignora a jugadores creativos y se cierra mientras el lugar iluminado está activado y haya un portador del colgante dentro. Causa probable: pruebas en creativo (no confirmado). Compila en CI; no probado en el juego.
+
+## Manual de poderes en la Enciclopedia y ropa de Subaru (sin compilar ni probar en el juego)
+- Categoría Magia: capítulos sobre ranuras y comandos, las tres formas de la Codicia, Pereza, factores, maná y puerta, Od, hechizos, espíritus, protecciones divinas y atributos. Se pueden leer desde el principio (`EncyclopediaGuides`).
+- Se actualizaron las fichas antiguas de «factores» y «habilidades».
+- Ropa de Subaru: la textura de 64x64 era para un modelo propio del mod original y se veía estirada. Se recompuso al formato de armadura 64x32 (`tools/convertir_ropa_subaru.py`). La capucha no se dibuja (la armadura de pecho no cubre la cabeza).
+
+## Escaleras tapadas en Valdoria (sin compilar ni probar en el juego)
+- Posada: las paredes de las habitaciones tapaban la escalera de mano; no se llegaba a los dos pisos altos.
+- Posada: la cocina ya no encajona el acceso a la escalera en la planta baja.
+- Torre de guardia: la escalera se apoyaba en ventanas de panel en 3 tramos; se corrió un bloque.
+- Casas: la chimenea quedaba pegada a la escalera; se separó un bloque.
+- Priestella: sin cambios; una simulación de casas, refugios, Torres del Tiempo y Ayuntamiento no encontró el bloqueo (2 casas de 6.181 sin subida).
+
+## Sonidos originales de hahueuh (repositorio privado)
+- Los 14 efectos sintetizados se reemplazaron por los archivos originales del mod. Varios son audio de Re:Zero hecho por terceros: no publicar el repositorio ni el JAR con ellos. Se quitó `tools/generar_sonidos_port.py`.
+
+## Menús, Libro de la Sabiduría y efectos (sin compilar ni probar en el juego)
+- **Libro de la Vida** (tecla K): habilidades y ranuras, atributos, magia y protecciones. H oculta la lista de habilidades.
+- **Paneles:** aliados de Cor Leonis (quitar, modos y ataques entre aliados), espíritus (invocar o romper pactos), teletransporte por coordenadas (no sale ni entra en zonas protegidas; máximo 1000 bloques y el maná que alcance).
+- **Libro de la Sabiduría:** copias ligadas (peligro, vida, información), hechizos guardados de un solo uso y encantado eficiente.
+- **Efectos:** estacas de Minya y El Minya, anillo de Ul Minya, agujeros negros, E.M.M./E.M.T. y sello de Ol Shamak, con las texturas originales.
+- No se portaron: Subaru NPC, razas, edad, miasma, Domain, Phoenix ni el Return by Death de hahueuh.
+
+## Animaciones originales de hahueuh (sin compilar ni probar en el juego)
+- Keyframes copiados tal cual (`client/anim`): Puck (4), Beatrice (2), manos invisibles (reposo, puño, agarre), agujero negro y sello.
+- Las manos usan el modelo, el tentáculo y la textura originales; el agujero negro, el sello, el anillo y las estacas, sus modelos (`EffectModels`). Ul Minya suma la columna de luz al cerrarse.
+- Beatrice se sienta cuando su compañero se agacha. El paquete de las manos ahora indica si están agarrando.
+- Diferencias con el original: la trayectoria de las manos es la de este mod, sin el borde violeta; E.M.M./E.M.T. es un cilindro, no su capa sobre el cuerpo.
+
+## Eliminación de los sistemas de poderes de hahueuh (sin compilar en local ni probar en el juego)
+- Por orden del usuario se borraron: protecciones divinas, magia/maná/Od, espíritus y contratos, autoridades (Pereza, Codicia), Factores de Bruja y Caja del Sabio, atributos entrenables, poderes de mobs, menú Libro de la Vida, Libro de la Sabiduría/Memorias del Mundo, sus comandos (`/zeropower`, `/zeromagia`, `/zeroespiritu`, `/zerosin`, `/zerobendicion`, `/zerocodicia`), sonidos `port.*`, texturas, modelos, recetas, tipo de daño `sloth`, claves de idioma y simulaciones de `tools/`.
+- Se conservan: Guiltywhip, Morningstar, objetos del arsenal, Espada del Dragón Reid, Puck y Beatrice.
+- Puck y Beatrice ahora son solo aliados que siguen a su dueño (no atacan, no se guardan). Se invocan con `/zeroaliado puck|beatrice|despedir` (solo admin).
+- La Espada del Dragón ya no exige ser Santo de la Espada; basta con un rival digno.
+- La Caja del Sabio se quitó porque solo servía para los Factores de Bruja (decisión mía).
+- Enciclopedia: se quitaron hojas/entradas de esas mecánicas y las guías.
+- Los mundos viejos conservan datos huérfanos de estos sistemas; se ignoran.
+
+## Fauna y ecosistemas (sin compilar, sin probar en el juego, sin commit)
+Paquete nuevo `com.mzcheckpoint.fauna` (+ `client/fauna`). Respaldo previo de `src/` fuera del repo (`/home/claude/respaldo_fauna_1104`). No se tocó Return by Death ni se reemplazó ningún sistema: el ecosistema de sitios (`ecosystem/`) y los Mabeasts siguen igual; solo se añadió una línea en `Wolgarm.registerGoals`.
+- **Especies (6, adaptaciones propias; solo el Dragón Terrestre es un concepto de Re:Zero)**: Ciervo de Hojarasca, Liebre de Musgo, Perdiz Rayada, Zorro de Ceniza, Dragón Terrestre, Rana Centella (rara). Datos en `Species`, números puros en `FaunaRules`.
+- **Necesidades y ritmo**: hambre, miedo, personalidad fija por individuo (audacia desde el UUID), hogar/territorio. Activos de día, de noche o al amanecer/atardecer; la lluvia manda a refugio (todos menos la rana); duermen/descansan (pose `M_REST`). Forrajeo real (comen pasto/helechos con baja probabilidad, nunca en zonas protegidas; la perdiz picotea). Migración del líder de manada (se hacinan, no hallan comida o viven con miedo) y manadas sin estado (líder = menor UUID cercano).
+- **Depredación e interacciones**: el zorro caza liebres y perdices cuando tiene hambre; todos huyen del Wolgarm; el Wolgarm caza ciervos/liebres/perdices si no hay jugadores cerca (`WolgarmPrey`); el dragón avisa (rugido, pisotón) y solo ataca si el intruso sigue acercándose.
+- **Domesticación por especie**: ciervo/liebre/perdiz se *acostumbran* (regalos de comida, dejan de huir de ese jugador; con confianza alta se pueden criar; la perdiz acostumbrada pone huevos); zorro y dragón pueden *vincularse* a UN dueño (confianza 100 + agachado, sin armas, sin peligro cerca; dragón además de día y sin lluvia y con ≥50 % de vida). Compañeros: te siguen, defienden al dueño, `Shift + clic vacío` = quedarse/seguir; el zorro marca con brillo a Wolgarm/ratas cerca del dueño. Golpearlos baja la confianza y puede romper el vínculo. Rana: no domesticable. Los Mabeasts existentes no cambian (no se domestican).
+- **Población** (`FaunaService`): sin spawn aleatorio de vanilla. Cada 5 s, para un jugador por vez, mira un punto en un anillo de 28–64 bloques; si el bioma sirve a una especie y hay menos individuos que el cupo del hábitat (conteo en vivo), coloca una manada. Tope por jugador (36), exceso eliminado lejos de los jugadores (nunca vinculados ni con nombre). Nada se simula en chunks sin cargar. No coloca en zonas de `EcoProtection` (Santuario), perímetros de cristales, cerca de aldeanos ni de construcciones (madera/puertas/vallas en una rejilla). La rana solo de noche, junto al agua y con lluvia o pantano, con probabilidad baja.
+- **Return by Death**: `FaunaEntity` implementa `RewindAware` (hambre, confianza, dueño, quedarse, hogar, edad): al restaurar no se pierden vínculos ni se duplican crías (el cupo cuenta entidades vivas).
+- **Modelos/animaciones (GeckoLib 5.4.4, dependencia obligatoria)**: `tools/art/gen_fauna_models.py` genera por especie `assets/mzcheckpoint/geckolib/models/entity/<id>.geo.json`, `.../animations/entity/<id>.animation.json` (idle, walk, graze, rest, alert, attack; la perdiz también run) y `textures/entity/<id>.png` (+ `glint_frog_glowmask.png`). Se pueden rehacer en Blockbench y reemplazar sin tocar código.
+  - **Verificado leyendo el código fuente real** (repo `bernie-g/geckolib`, rama 1.21.11, commit `9b6862d` = 5.4.4; sin compilar): artefacto `software.bernie.geckolib:geckolib-fabric-1.21.11:5.4.4` en `https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/` (así quedó en `build.gradle`; se quitó la coordenada de Modrinth, que no se pudo verificar); imports y firmas de `GeoEntity`, `AnimationController` (`(String, int, AnimationStateHandler)`, `triggerableAnim`), `RawAnimation`, `PlayState` (`animation.object`), `AnimationTest`, `GeoEntityRenderer`/`GeoRenderState`/`RenderPassInfo`/`BoneSnapshots` (`renderer.base`), `AutoGlowingGeoLayer` (`renderer.layer.builtin`); rutas de assets (`geckolib/models|animations/entity/<id>`); signos: el cargador niega x/y de rotaciones de huesos y cubos y también x de pivotes/origen, y la animación niega x/y de rotación y x de posición, por lo que el mapeo del generador (rotaciones sin cambio, pivote `[x, 24-y, z]`, dy de posición negado) coincide con lo que hace el motor al convertir desde la convención Java.
+  - **Controladores** (`FaunaEntity#registerControllers`): `body` (transición 5 ticks; modo sincronizado → rest/sit, graze, alert, o idle/walk/run según movimiento; `RawAnimation` estáticas reutilizadas, así que GeckoLib no reinicia por llamadas repetidas) y `attack` (disparada con `triggerAnim` desde `doHurtTarget` en el servidor; ya no existe el modo `M_ATTACK`).
+  - **Cliente** (`FaunaClient.FaunaRenderer`, una instancia por especie, 6 registros desde `FaunaService.TYPES`): seguimiento de cabeza sumado a la animación (hueso `head`; el dragón reparte entre `neck`, `neck2` y `head`), escala visual de crías multiplicando por `ageScale` (el hitbox no se toca), brillo de la Rana Centella con `AutoGlowingGeoLayer`.
+  - **Dependencia obligatoria**: `fabric.mod.json` `depends: geckolib >=5.4` y `FaunaEntity implements GeoEntity`, así que no puede ser opcional. Consecuencias: cliente y servidor necesitan el jar de GeckoLib 5.4.4 (hay que incluirlo en el modpack; no va embebido), el build necesita acceso a Cloudsmith, y sin GeckoLib el mod entero no carga. Alternativa no implementada: Jar-in-Jar (`include`).
+  - **SIN verificar (nada compilado ni probado en juego)**: que todo compile (en especial la inferencia genérica `FaunaRenderer<R extends LivingEntityRenderState & GeoRenderState>` y que `Mth.DEG_TO_RAD`/`LivingEntityRenderState.ageScale/xRot/yRot` existan con esos nombres en 1.21.11); que `getAgeScale()` valga 0,5 en crías y que el hitbox de cría sea el de vanilla (no hay fuentes de Minecraft aquí); el signo y rango del seguimiento de cabeza; que `adjustModelBonesForRender` se llame después de aplicar las animaciones; que las poses se vean bien (el `dy=40` del reposo de la perdiz es un hack); que `setAndContinue` con `isMoving()` distinga bien caminar/quieto según el umbral de GeckoLib.
+- **Comando admin** `/zerofauna lista | info | generar <especie> [cantidad]`.
+- Botín en `data/mzcheckpoint/loot_table/entities/`. Idioma en es_es/en_us.
+- **Pendiente**: seguimiento de cabeza hacia objetivos concretos (hoy sigue la mirada de la entidad), más Mabeasts nuevos, montar al dragón, registrar como zonas protegidas Priestella/Valdoria/cueva de Petelgeuse/Culto/Ballena (no hay zonas registradas ni coordenadas que inventar), fichas de enciclopedia, sonidos propios (hoy se reutilizan sonidos de vanilla), comprobar en juego tamaño de crías, cabeza y poses, pruebas puras (`FaunaRules` está listo para una simulación).

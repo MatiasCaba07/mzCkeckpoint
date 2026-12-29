@@ -149,5 +149,20 @@
   "power.mzcheckpoint.ability.sloth.strike": "Quick Strike",
   "power.mzcheckpoint.ability.sloth.grasp": "Quick Grasp",
   "death.attack.mzcheckpoint.sloth": "%1$s was torn apart by unseen hands",
-  "death.attack.mzcheckpoint.sloth.player": "%1$s was torn apart by %2$s's unseen hands"
+  "death.attack.mzcheckpoint.sloth.player": "%1$s was torn apart by %2$s's unseen hands",
+  "entity.mzcheckpoint.forest_deer": "Leaf-litter Deer",
+  "entity.mzcheckpoint.moss_hare": "Moss Hare",
+  "entity.mzcheckpoint.striped_partridge": "Striped Partridge",
+  "entity.mzcheckpoint.ash_fox": "Ash Fox",
+  "entity.mzcheckpoint.land_dragon": "Land Dragon",
+  "entity.mzcheckpoint.glint_frog": "Glint Frog",
+  "message.mzcheckpoint.fauna.stay": "%s stays put.",
+  "message.mzcheckpoint.fauna.follow": "%s follows you.",
+  "message.mzcheckpoint.fauna.not_hungry": "It is not hungry yet.",
+  "message.mzcheckpoint.fauna.accustomed": "%s has grown used to you.",
+  "message.mzcheckpoint.fauna.warming": "%s watches you with less wariness.",
+  "message.mzcheckpoint.fauna.bonded": "%s trusts you: it is now your companion.",
+  "message.mzcheckpoint.fauna.not_yet": "%s trusts you, but this is not the moment: crouch, hold no weapon, in daylight, no rain and no danger nearby.",
+  "message.mzcheckpoint.fauna.bond_broken": "%s no longer trusts you.",
+  "message.mzcheckpoint.fauna.fox_scent": "The fox sniffs something nearby."
 }

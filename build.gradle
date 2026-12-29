@@ -5,11 +5,20 @@ version = project.mod_version
 group = project.maven_group
 base { archivesName = project.archives_base_name }
 
+repositories {
+    // GeckoLib (animated fauna models): official Maven (Cloudsmith), restricted to its own group.
+    exclusiveContent {
+        forRepository { maven { name = 'GeckoLib'; url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' } }
+        filter { includeGroup 'software.bernie.geckolib' }
+    }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modImplementation "software.bernie.geckolib:geckolib-fabric-1.21.11:5.4.4"   // artifact id from GeckoLib's own fabric/build.gradle.kts (archivesName)
     if (file('libs/respawnrecap-fabric-1.2.1-1.21.11.jar').exists()) compileOnly files('libs/respawnrecap-fabric-1.2.1-1.21.11.jar')   // optional: absent from the ZIP, no source imports it
     if (file('libs/mzcheckpoint-1.4.0-classes.jar').exists()) compileOnly files('libs/mzcheckpoint-1.4.0-classes.jar')   // optional: absent from the ZIP, no source imports it
 }

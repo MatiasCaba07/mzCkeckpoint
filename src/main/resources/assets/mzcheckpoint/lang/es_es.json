@@ -149,5 +149,20 @@
   "power.mzcheckpoint.ability.sloth.strike": "Golpe rápido",
   "power.mzcheckpoint.ability.sloth.grasp": "Agarre rápido",
   "death.attack.mzcheckpoint.sloth": "%1$s fue destrozado por manos que no podía ver",
-  "death.attack.mzcheckpoint.sloth.player": "%1$s fue destrozado por las manos invisibles de %2$s"
+  "death.attack.mzcheckpoint.sloth.player": "%1$s fue destrozado por las manos invisibles de %2$s",
+  "entity.mzcheckpoint.forest_deer": "Ciervo de Hojarasca",
+  "entity.mzcheckpoint.moss_hare": "Liebre de Musgo",
+  "entity.mzcheckpoint.striped_partridge": "Perdiz Rayada",
+  "entity.mzcheckpoint.ash_fox": "Zorro de Ceniza",
+  "entity.mzcheckpoint.land_dragon": "Dragón Terrestre",
+  "entity.mzcheckpoint.glint_frog": "Rana Centella",
+  "message.mzcheckpoint.fauna.stay": "%s se queda quieto.",
+  "message.mzcheckpoint.fauna.follow": "%s te sigue.",
+  "message.mzcheckpoint.fauna.not_hungry": "Todavía no tiene hambre.",
+  "message.mzcheckpoint.fauna.accustomed": "%s ya se acostumbró a ti.",
+  "message.mzcheckpoint.fauna.warming": "%s te mira con menos recelo.",
+  "message.mzcheckpoint.fauna.bonded": "%s confía en ti: ahora es tu compañero.",
+  "message.mzcheckpoint.fauna.not_yet": "%s confía en ti, pero no es el momento: agáchate, sin armas en las manos, de día, sin lluvia y sin peligro cerca.",
+  "message.mzcheckpoint.fauna.bond_broken": "%s ya no confía en ti.",
+  "message.mzcheckpoint.fauna.fox_scent": "El zorro husmea algo cerca."
 }

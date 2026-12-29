@@ -47,6 +47,7 @@
       "com.mzcheckpoint.mabeast.MabeastEntities",
       "com.mzcheckpoint.ecosystem.EcoBlocks",
       "com.mzcheckpoint.ecosystem.EcosystemService",
+      "com.mzcheckpoint.fauna.FaunaService",
       "com.mzcheckpoint.crystal.CrystalBlocks",
       "com.mzcheckpoint.crystal.CrystalService",
       "com.mzcheckpoint.cult.CultItems",
@@ -81,6 +82,7 @@
       "com.mzcheckpoint.client.direct.DirectorClient",
       "com.mzcheckpoint.client.echidna.EchidnaClient",
       "com.mzcheckpoint.client.mabeast.MabeastClient",
+      "com.mzcheckpoint.client.fauna.FaunaClient",
       "com.mzcheckpoint.client.cult.CultClient",
       "com.mzcheckpoint.client.leviathan.LeviathanClient",
       "com.mzcheckpoint.client.lifaus.LifausClient",
@@ -97,7 +99,8 @@
     "fabricloader": ">=0.17.3",
     "minecraft": "1.21.11",
     "java": ">=21",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "geckolib": ">=5.4"
   },
   "suggests": {
     "respawnrecap": "*"
