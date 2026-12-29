@@ -145,10 +145,7 @@ public final class MathersMansion {
                 if (loop != 2) place(server, level, site, "ram", stage == 36 || loop == 1 ? RAM_HALL : stage <= 38 || stage == 49 ? RAM_OFFICE : REM_GATE);
                 place(server, level, site, "roswaal", ROSWAAL);
             }
-            if (!placed && stage >= 60) {
-                placed = true;
-                MathersArc3.tick(server, level, site, p, stage);
-            }
+            if (stage >= 60) MathersArc3.tick(server, level, site, p, stage);
             Scene s = scenes.get(p.getUUID());
             if (s == null && stage == 42) watch(server, level, site, p);
             else if (s != null) play(server, level, site, p, s);
