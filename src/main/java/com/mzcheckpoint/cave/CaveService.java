@@ -23,7 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.levelgen.GenerationStep;
 
-/** Registro de la cueva, comando /rezero cueva y llegada de los cultistas (una sola vez). Petelgeuse todavia no existe como jefe. */
+/** Registro de la cueva, comando /rezero cueva y llegada de los cultistas (una sola vez). El jefe esta en el paquete petelgeuse. */
 public final class CaveService implements ModInitializer {
     /** Puestos en coordenadas locales: {x, z, x que mira, z que mira}. */
     private static final int[][] POSTS = {{60, 65, 60, 70}, {55, 70, 60, 70}, {66, 72, 60, 70}, {60, 76, 60, 70}, {80, 90, 80, 89}, {60, 100, 58, 88}};

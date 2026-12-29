@@ -23,7 +23,8 @@
                    "DirectorFovMixin",
                    "DirectorHandMixin",
                    "GardenVideoCameraMixin",
-                   "GardenVideoCaptureMixin"
+                   "GardenVideoCaptureMixin",
+                   "PetelHidePlayersMixin"
                ],
     "injectors":  {
                       "defaultRequire":  1

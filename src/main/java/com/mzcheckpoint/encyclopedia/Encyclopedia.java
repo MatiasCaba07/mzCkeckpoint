@@ -50,7 +50,6 @@ public final class Encyclopedia implements ModInitializer {
     }
 
     static void send(ServerPlayer p, boolean open, String unlocked) {
-        if (open) for (String id : EncyclopediaGuides.unlocked()) state(p).add(id);   // el manual se puede leer desde el principio
         try { if (ServerPlayNetworking.canSend(p, EncyclopediaPayload.TYPE)) ServerPlayNetworking.send(p, new EncyclopediaPayload(open, unlocked, new java.util.ArrayList<>(state(p).all()))); }
         catch (RuntimeException e) { System.out.println("[mzcheckpoint] enciclopedia: no se pudo enviar: " + e); }
     }

@@ -1,0 +1,27 @@
+package com.mzcheckpoint.client.npc;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mzcheckpoint.npc.CharacterNpc;
+
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.resources.Identifier;
+
+/** Renderer of the character NPCs (one instance per character: texture and scale come from the key). UNVERIFIED APIs: same family as EchidnaRenderer / ShadowFigureRenderer, LivingEntityRenderState#walkAnimationPos/walkAnimationSpeed. */
+final class NpcRenderer extends LivingEntityRenderer<CharacterNpc, NpcRenderer.State, NpcModel> {
+    static final class State extends LivingEntityRenderState {}
+
+    private final Identifier texture;
+    private final float scale;
+
+    NpcRenderer(EntityRendererProvider.Context ctx, String key) {
+        super(ctx, new NpcModel(ctx.bakeLayer(NpcModel.layer(key)), NpcLayouts.ALL.get(key)), 0.4F);
+        this.texture = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/npc_" + key + ".png");
+        this.scale = switch (key) { case "rem", "ram" -> 0.85F; case "emilia" -> 0.9F; default -> 1.0F; };   // same scales as the original mod
+    }
+
+    @Override protected void scale(State s, PoseStack ps) { ps.scale(scale, scale, scale); }
+    @Override public State createRenderState() { return new State(); }
+    @Override public Identifier getTextureLocation(State s) { return texture; }
+}

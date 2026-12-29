@@ -9,14 +9,41 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import com.mzcheckpoint.client.anim.BeatriceAnimations;
+import net.minecraft.client.animation.KeyframeAnimation;
+import net.minecraft.util.Mth;
 import net.minecraft.resources.Identifier;
 
 /** Beatrice's model: geometry from hahueuh 2.6.3 by NoiiLive, used with the author's permission. */
-public final class BeatriceModel extends EntityModel<LivingEntityRenderState> {
+public final class BeatriceModel extends EntityModel<SpiritRenderState> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath("mzcheckpoint", "beatrice"), "main");
 
-    public BeatriceModel(ModelPart root) { super(root); }
+    private final KeyframeAnimation idle, sitting;
+    private final ModelPart head, leftArm, rightArm, leftLeg, rightLeg;
+
+    public BeatriceModel(ModelPart root) {
+        super(root);
+        head = root.getChild("head");
+        leftArm = root.getChild("left_arm");
+        rightArm = root.getChild("right_arm");
+        leftLeg = root.getChild("left_leg");
+        rightLeg = root.getChild("right_leg");
+        idle = BeatriceAnimations.idle.bake(root);
+        sitting = BeatriceAnimations.sitting.bake(root);
+    }
+
+    @Override
+    public void setupAnim(SpiritRenderState s) {
+        super.setupAnim(s);
+        head.yRot = s.yRot * (float) (Math.PI / 180);
+        head.xRot = s.xRot * (float) (Math.PI / 180);
+        float swing = s.walkAnimationPos * 0.6662F, amount = s.walkAnimationSpeed;
+        rightArm.xRot = Mth.cos(swing + (float) Math.PI) * amount;
+        leftArm.xRot = Mth.cos(swing) * amount;
+        rightLeg.xRot = Mth.cos(swing) * 1.4F * amount;
+        leftLeg.xRot = Mth.cos(swing + (float) Math.PI) * 1.4F * amount;
+        (s.sitting ? sitting : idle).apply(s.running, s.ageInTicks);
+    }
 
    public static LayerDefinition createBodyLayer() {
       MeshDefinition meshdefinition = new MeshDefinition();

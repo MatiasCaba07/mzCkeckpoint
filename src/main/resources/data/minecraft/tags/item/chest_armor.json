@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "mzcheckpoint:subaru_jacket"
+    "mzcheckpoint:subaru_jacket",
+    "mzcheckpoint:maid_dress",
+    "mzcheckpoint:emilia_top",
+    "mzcheckpoint:reinhard_coat"
   ]
 }

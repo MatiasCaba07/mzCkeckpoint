@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import com.mzcheckpoint.soul.SoulReading;
+
 /**
  * Echidna's script (pure Java, no Minecraft imports; tested by EchidnaSim). Personality: courteous, calm, never raises her voice; an insatiable
  * hunger for knowledge ("Witch of Greed"); she never lies but never says everything; gentle, slightly unsettling curiosity about the player's Return by Death.
@@ -13,7 +15,7 @@ import java.util.Locale;
 public final class EchidnaDialogue {
     private EchidnaDialogue() {}
 
-    public static final int T_WHO = 1, T_WHY = 2, T_SCENT = 4, T_DEATH = 8, T_TRIALS = 16;
+    public static final int T_WHO = 1, T_WHY = 2, T_SCENT = 4, T_DEATH = 8, T_TRIALS = 16, T_SOUL = 32;
 
     /** One beat: she changes face/gesture and (optionally) speaks; {@code action} lines are stage directions (shown in italics). */
     public record Beat(int expr, int gesture, int gestureTicks, String text, boolean action, String voice, int speaker) {
@@ -41,9 +43,13 @@ public final class EchidnaDialogue {
     public record Node(String id, List<Beat> beats, String after) {}
 
     /** What the script knows about the player (read from the existing memory systems and the Garden file). */
-    public record Ctx(long deaths, int scentLevel, String cause, int teaCount, boolean introDone, int topics, int stage, long divergences) {}
+    public record Ctx(long deaths, int scentLevel, String cause, int teaCount, boolean introDone, int topics, int stage, long divergences, SoulReading soul) {
+        public Ctx(long deaths, int scentLevel, String cause, int teaCount, boolean introDone, int topics, int stage, long divergences) {
+            this(deaths, scentLevel, cause, teaCount, introDone, topics, stage, divergences, SoulReading.NONE);
+        }
+    }
 
-    public static final String[] IDS = {"greet_first", "greet_return", "invite", "pour", "intro", "welcome_back", "who", "why", "scent", "death", "trials",
+    public static final String[] IDS = {"greet_first", "greet_return", "invite", "pour", "intro", "welcome_back", "who", "why", "scent", "death", "trials", "soul", "soul_want", "soul_unwant",
         "closing", "leave_early", "dismount_note", "wake", "nudge_1", "nudge_2", "nudge_3"};
 
     private static Beat s(int expr, int gesture, int gt, String text) { return new Beat(expr, gesture, gt, text, false); }
@@ -52,16 +58,16 @@ public final class EchidnaDialogue {
     /** Spoken line whose text has a dynamic value that the clip does not contain: voiced only when {@link VoiceTimings#PLAY_DYNAMIC}. */
     private static Beat vd(int expr, int gesture, int gt, String voice, String text) { return new Beat(expr, gesture, gt, text, false, VoiceTimings.PLAY_DYNAMIC ? voice : null); }
     /** New line that gets its voice automatically once its clip is listed in {@link VoiceTimings#CEREMONY}; until then it is text + subtitle only. */
-    private static Beat n(int expr, int gesture, int gt, String clip, String text) { return new Beat(expr, gesture, gt, text, false, VoiceTimings.CEREMONY.containsKey(clip) ? clip : null); }
+    static Beat n(int expr, int gesture, int gt, String clip, String text) { return new Beat(expr, gesture, gt, text, false, VoiceTimings.CEREMONY.containsKey(clip) ? clip : null); }
     /** A line the player's character says on his own while she talks. Voiced automatically once its clip is in {@link VoiceTimings#PLAYER}; until then text + subtitle. */
-    private static Beat me(String clip, String text) { return new Beat(CONTENT, NONE, 0, text, false, VoiceTimings.PLAYER.containsKey(clip) ? clip : null, 1); }
-    private static Beat act(int expr, int gesture, int gt, String text) { return new Beat(expr, gesture, gt, text, true); }
+    static Beat me(String clip, String text) { return new Beat(CONTENT, NONE, 0, text, false, VoiceTimings.PLAYER.containsKey(clip) ? clip : null, 1); }
+    static Beat act(int expr, int gesture, int gt, String text) { return new Beat(expr, gesture, gt, text, true); }
 
-    private static final int SMILE = 0, OPEN = 1, CONTENT = 2, CURIOUS = 3, ENIGMA = 4;
-    private static final int NONE = 0, WAVE = 1, SIP = 2, THINK = 3, LEAN = 4, NOD = 5, POUR = 6;
+    static final int SMILE = 0, OPEN = 1, CONTENT = 2, CURIOUS = 3, ENIGMA = 4;
+    static final int NONE = 0, WAVE = 1, SIP = 2, THINK = 3, LEAN = 4, NOD = 5, POUR = 6;
 
     public static int topicBit(String id) {
-        return switch (id) { case "who" -> T_WHO; case "why" -> T_WHY; case "scent" -> T_SCENT; case "death" -> T_DEATH; case "trials" -> T_TRIALS; default -> 0; };
+        return switch (id) { case "who" -> T_WHO; case "why" -> T_WHY; case "scent" -> T_SCENT; case "death" -> T_DEATH; case "trials" -> T_TRIALS; case "soul" -> T_SOUL; default -> 0; };
     }
 
     /** "minecraft:zombie_villager" -> "zombie villager". Empty stays empty. */
@@ -85,6 +91,7 @@ public final class EchidnaDialogue {
             c.deaths() > 0 ? "Muero, despierto, y todo sigue como si nada. Ya van varias veces. ¿Y tú sabes por qué a mí? Porque yo ni idea." : "Pregunta hipotética, nada raro: si alguien muriera y... volviera, ¿eso sería normal por aquí? Es por un amigo.",
             c.deaths() > 0 ? "death_again" : "death"));
         if ((c.topics() & (T_WHO | T_WHY)) == (T_WHO | T_WHY) || c.teaCount() > 0) o.add(new Opt("¿Qué son esas pruebas?", "trials", "¿Pruebas? Genial. Las pruebas siempre acaban con alguien llorando, y apuesto a que seré yo. ¿En qué consisten?", "trials"));
+        if (c.soul().evidence() > 0) SoulInvestigation.options(o, c.soul());
         o.add(new Opt("Despertar y volver al Santuario", "wake", "Esto es precioso, pero no puedo quedarme soñando. Tengo que despertar y arreglarlo todo. ¡Esta vez bien!", "wake"));
         return o;
     }
@@ -200,6 +207,9 @@ public final class EchidnaDialogue {
                 b.add(me("say_trials_b", "Terminar el té primero. Eso sí puedo hacerlo."));
                 b.add(v(SMILE, NOD, 14, c.teaCount() == 0 ? "trials_03" : "trials_04", c.teaCount() == 0 ? "Primero terminemos este té. Después, hablaremos." : "Aún no. Pero pronto. Sigue viniendo."));
             }
+            case "soul" -> SoulInvestigation.look(b, c.soul());
+            case "soul_want" -> SoulInvestigation.wants(b);
+            case "soul_unwant" -> SoulInvestigation.doesNotWant(b);
             case "closing" -> {
                 b.add(n(SMILE, NONE, 0, "react_closing", "Me alegra que lo hayas disfrutado, aunque te temblaran las manos."));
                 b.add(vd(SMILE, NOD, 14, "closing_01", "Ha sido un placer, {n}. Pocas veces una conversación me deja con más hambre que antes."));
