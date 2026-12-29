@@ -4,6 +4,13 @@
 - Capítulo 2: con las mesas limpias, Alden manda «Comida para Daren» (pan con ese nombre; si se pierde, da otro). Daren muestra el taller y propone enseñar.
 - Pendiente: dormir en la habitación y aprender tareas en la forja todavía no son jugables; capítulos 3 a 6.
 
+## Arco 2, capítulos 3 a 7: la mansión y los tres reinicios (29-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/MathersLoop`: día en la mansión (té, libro, preguntas), invitación nocturna y muerte; puerta (Rem); huida (Ram, al alejarse 170 bloques); comerciante y despedida.
+- El punto de regreso queda en la habitación la mañana del capítulo 3 y no se guardan otros puntos hasta terminar el arco. Las muertes no muestran detalles.
+- El capítulo 3 no estaba detallado en el guion: las tareas y diálogos son propuestos. Las líneas de las muertes también.
+- No ocurre en creativo, espectador ni extremo.
+- **Revisar en el juego (importante):** que el regreso devuelva a la habitación y que, tras cerrar y abrir el mundo a mitad del arco, siga habiendo punto de regreso.
+
 ## Arco 2, capítulo 2: «La residencia Mathers» (29-dic-2026): SIN COMPILAR NI PROBAR
 - `npc/MathersMansion`: llegada, puerta (Rem y Ram), despacho de Roswaal, habitación, charlas con las hermanas y Roswaal observando.
 - Los tres se colocan solos en la mansión; clic derecho para hablar. Los traslados al despacho y a la habitación son con fundido.

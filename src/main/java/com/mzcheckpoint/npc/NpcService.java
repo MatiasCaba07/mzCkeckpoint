@@ -120,7 +120,10 @@ public final class NpcService implements ModInitializer {
                 }))
                 .then(Commands.literal("mansion").requires(RezeroCommand::allowed).executes(ctx -> {
                     ServerPlayer p = ctx.getSource().getPlayerOrException();
-                    boolean ok = NpcStore.update(ctx.getSource().getServer(), d -> d.story(p.getUUID(), 35));
+                    boolean ok = NpcStore.update(ctx.getSource().getServer(), d -> {
+                        d.story(p.getUUID(), 35);
+                        d.loop(p.getUUID(), 0);
+                    });
                     ctx.getSource().sendSuccess(() -> Component.literal(ok
                         ? "Capítulo 1 del Arco 2 dado por terminado. Acércate a la puerta de la mansión." : "No se pudo guardar."), false);
                     return 1;

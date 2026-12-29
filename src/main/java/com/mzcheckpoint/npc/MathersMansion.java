@@ -22,9 +22,9 @@ public final class MathersMansion {
     private MathersMansion() {}
 
     /** x, y, z relativos a la plaza, y hacia dónde mira. */
-    private record Place(int x, int y, int z, float yaw) {}
+    record Place(int x, int y, int z, float yaw) {}
 
-    private static final Place GATE = new Place(52, 2, -348, 180F), REM_GATE = new Place(52, 2, -354, 0F),
+    static final Place GATE = new Place(52, 2, -348, 180F), REM_GATE = new Place(52, 2, -354, 0F),
         RAM_HALL = new Place(50, 2, -356, 0F), ROSWAAL = new Place(64, 24, -373, 45F), REM_OFFICE = new Place(60, 24, -371, 0F),
         RAM_OFFICE = new Place(59, 24, -370, 0F), YOU_OFFICE = new Place(61, 24, -369, 215F), YOU_ROOM = new Place(-58, 10, -325, -90F),
         REM_ROOM = new Place(-56, 10, -325, 90F);
@@ -70,6 +70,8 @@ public final class MathersMansion {
     private static final class Scene {
         String[][] lines;
         int line, second, end;
+        /** Si está, reemplaza al avance de etapa al terminar. */
+        java.util.function.Consumer<ServerPlayer> then;
     }
 
     private static final Map<UUID, Scene> scenes = new HashMap<>();
@@ -78,6 +80,7 @@ public final class MathersMansion {
     static void reset() {
         scenes.clear();
         missing.clear();
+        MathersLoop.reset();
     }
 
     /** Clic derecho sobre Rem, Ram o Roswaal. true si la historia se hizo cargo. */
@@ -88,7 +91,8 @@ public final class MathersMansion {
         if (scenes.containsKey(p.getUUID())) return true;
         int stage = data.story(p.getUUID());
         String key = npc.key();
-        if (stage == 36 && key.equals("rem")) start(p, DOOR, 37);
+        if (stage >= 43) MathersLoop.talk(p, data, key, stage);
+        else if (stage == 36 && key.equals("rem")) start(p, DOOR, 37);
         else if (stage == 37 && key.equals("roswaal")) start(p, OFFICE, 38);
         else if (stage == 38 && key.equals("rem")) {
             teleport(p, server, YOU_ROOM);
@@ -97,6 +101,13 @@ public final class MathersMansion {
         else if ((stage == 39 || stage == 40) && key.equals("ram")) start(p, ASK_RAM, stage == 39 ? 41 : 42);
         return true;
     }
+
+    static void start(ServerPlayer p, String[][] lines, java.util.function.Consumer<ServerPlayer> then) {
+        start(p, lines, 0);
+        scenes.get(p.getUUID()).then = then;
+    }
+
+    static boolean busy(ServerPlayer p) { return scenes.containsKey(p.getUUID()); }
 
     private static void start(ServerPlayer p, String[][] lines, int end) {
         Scene s = new Scene();
@@ -111,10 +122,11 @@ public final class MathersMansion {
         if (data == null) return;
         ServerLevel level = server.overworld();
         ValdoriaSite.Site site = null;
-        boolean placed = false;
+        boolean placed = false, inside = false;
         for (ServerPlayer p : level.players()) {
             int stage = data.story(p.getUUID());
-            if (!p.isAlive() || p.isSpectator() || stage < 35 || stage > 42) {
+            inside |= MathersLoop.inside(stage); // también muerto: el regreso sigue bloqueado
+            if (!p.isAlive() || p.isSpectator() || stage < 35 || stage > 49) {
                 scenes.remove(p.getUUID()); // murió o volvió atrás: la escena se repite cuando toque
                 continue;
             }
@@ -124,24 +136,27 @@ public final class MathersMansion {
                 continue;
             }
             // los tres siguen la escena del primer jugador que está en el capítulo
-            if (!placed && stage < 42) {
+            if (!placed && stage != 42) {
                 placed = true;
-                place(server, level, site, "rem", stage == 36 ? REM_GATE : stage <= 38 ? REM_OFFICE : REM_ROOM);
-                place(server, level, site, "ram", stage == 36 ? RAM_HALL : stage <= 38 ? RAM_OFFICE : REM_GATE);
+                int loop = data.loop(p.getUUID());
+                place(server, level, site, "rem", stage == 36 || loop == 1 ? REM_GATE : stage <= 38 || stage == 49 && loop == 0 ? REM_OFFICE : REM_ROOM);
+                if (loop != 2) place(server, level, site, "ram", stage == 36 || loop == 1 ? RAM_HALL : stage <= 38 || stage == 49 ? RAM_OFFICE : REM_GATE);
                 place(server, level, site, "roswaal", ROSWAAL);
             }
             Scene s = scenes.get(p.getUUID());
             if (s == null && stage == 42) watch(server, level, site, p);
             else if (s != null) play(server, level, site, p, s);
+            if (stage >= 43) MathersLoop.tick(server, level, site, p, stage);
         }
+        MathersLoop.free(inside);
     }
 
-    private static double distance(ServerPlayer p, ValdoriaSite.Site site, Place at) {
+    static double distance(ServerPlayer p, ValdoriaSite.Site site, Place at) {
         double dx = p.getX() - (site.x() + at.x()), dy = p.getY() - (site.y() + at.y()), dz = p.getZ() - (site.z() + at.z());
         return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
-    private static CharacterNpc find(MinecraftServer server, ServerLevel level, String key) {
+    static CharacterNpc find(MinecraftServer server, ServerLevel level, String key) {
         UUID id = NpcStore.get(server).entities.get("canon_" + key);
         return id != null && level.getEntity(id) instanceof CharacterNpc npc && npc.isAlive() ? npc : null;
     }
@@ -187,14 +202,23 @@ public final class MathersMansion {
             say(p, line[0], line[1]);
             return;
         }
-        if (!NpcStore.update(server, d -> d.story(p.getUUID(), s.end))) return;
+        if (s.then != null) {
+            scenes.remove(p.getUUID());
+            s.then.accept(p); // puede empezar otra escena
+            return;
+        }
+        long today = server.overworld().getDayTime() / 24000L;
+        if (!NpcStore.update(server, d -> {
+            d.story(p.getUUID(), s.end);
+            if (s.end == 43) d.restDay(p.getUUID(), today);
+        })) return;
         scenes.remove(p.getUUID());
         if (s.end == 37) {
             teleport(p, server, YOU_OFFICE);
             hint(p, "El despacho de Roswaal. Habla con él.");
         } else if (s.end == 38) hint(p, "Habla con Rem para ir a tu habitación.");
         else if (s.end == 39) hint(p, "Recorre la casa. Rem está junto a tu habitación y Ram, en la entrada.");
-        else if (s.end == 43) hint(p, Story.title(43));
+        else if (s.end == 43) hint(p, Story.title(43) + ". Duerme o espera a la mañana.");
     }
 
     /** Roswaal a solas; se repite si se cortó antes de terminar. */
@@ -210,7 +234,7 @@ public final class MathersMansion {
         start(p, WATCH, 43);
     }
 
-    private static void teleport(ServerPlayer p, MinecraftServer server, Place at) {
+    static void teleport(ServerPlayer p, MinecraftServer server, Place at) {
         ValdoriaSite.Site site = NpcSites.mathers(server);
         if (site == null) return;
         SceneScript fade = new SceneScript();
@@ -221,13 +245,13 @@ public final class MathersMansion {
         send(p, fade);
     }
 
-    private static void send(ServerPlayer p, SceneScript s) {
+    static void send(ServerPlayer p, SceneScript s) {
         if (ServerPlayNetworking.canSend(p, SceneCamPayload.TYPE)) ServerPlayNetworking.send(p, new SceneCamPayload(s));
     }
 
     private static void hint(ServerPlayer p, String text) { p.displayClientMessage(Component.literal(text), true); }
 
-    private static void say(ServerPlayer p, String who, String text) {
+    static void say(ServerPlayer p, String who, String text) {
         String speaker = switch (who) { case "rem" -> "Rem"; case "ram" -> "Ram"; case "roswaal" -> "Roswaal"; default -> p.getName().getString(); };
         if (DialogueNet.hasSubtitles(p)) DialogueNet.subtitle(p, who.isEmpty() ? 1 : 2, speaker, text, 80);
         else p.sendSystemMessage(Component.literal(speaker + ": " + text));

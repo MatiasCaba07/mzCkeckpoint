@@ -12,6 +12,8 @@ package com.mzcheckpoint.npc;
  * 29 repartidas. 30 advertido sobre Roswaal. 31 oyó los rumores. 32 busca las ovejas. 33 las trajo. 34 cenó. 35 partió.
  * Capítulo 2 (mansión, {@link MathersMansion}): 36 en la puerta. 37 en el despacho. 38 aceptado. 39 con habitación.
  * 40 habló con Rem. 41 habló con Ram. 42 con ambos. 43 Roswaal quedó observando.
+ * Capítulos 3 a 7 ({@link MathersLoop}): 44 la mañana. 45 lleva el té. 46 lo entregó. 47 lleva el libro. 48 lo entregó.
+ * 49 en el despacho, de noche. 50 salió de la mansión: fin del Arco 2.
  */
 public final class Story {
     private Story() {}
@@ -69,6 +71,7 @@ public final class Story {
             case 35 -> "Arco 2, capítulo 1 completado";
             case 36 -> "Capítulo 2 — La residencia Mathers";
             case 43 -> "Arco 2, capítulo 2 completado";
+            case 50 -> "Arco 2 completado";
             default -> null;
         };
     }
