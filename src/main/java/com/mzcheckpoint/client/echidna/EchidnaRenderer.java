@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
  * extractRenderState(T,S,float), getTextureLocation(S), LivingEntityRenderState#ageInTicks/xRot/yRot, Entity#getId, Context#bakeLayer.
  */
 public final class EchidnaRenderer extends LivingEntityRenderer<EchidnaEntity, EchidnaRenderer.State, EchidnaModel> {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/echidna.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/echidna_3d.png");
 
     /** What the model needs, copied from the entity once per frame. */
     public static final class State extends LivingEntityRenderState {

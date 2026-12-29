@@ -1,3 +1,7 @@
+## Rem, Ram, Emilia y Echidna en 3D (29-dic-2026): SIN COMPILAR NI PROBAR
+- Volumen sobre sus modelos actuales: pelo, flequillo, adornos, mangas, calzado; lazo y cofia (Rem y Ram), flor (Emilia), falda, mariposa y forma del pecho (Echidna; Rem, Ram y Emilia ya la tenían). Generado por `tools/npc/chicas_3d.py`; las texturas originales no se modifican.
+- La falda de Echidna se oculta cuando está sentada.
+
 ## Roswaal en 3D (29-dic-2026): SIN COMPILAR NI PROBAR
 - Pelo largo, cuello alto, chorrera, hombreras, puños, faldones del abrigo y botas con volumen sobre su skin (`tools/npc/roswaal_3d.py` genera `npc_roswaal_3d.png` y `RoswaalLayout.java`). La skin original no se modifica; si se cambia, hay que volver a correr el script.
 - Los faldones pueden atravesarse un poco con las piernas al caminar.
