@@ -42,6 +42,7 @@ public final class HandEntity extends Entity implements GeoEntity {
     /** Abanico tomado de la imagen de referencia, visto de frente: {x, y (bloques desde la espalda), arco del brazo, quiebre de muneca en grados}. */
     private static final double[][] FAN = {{-2.57, -.89, .5, 14}, {-2.05, 1.44, 0, 45}, {-1.39, 2.22, -.1, 2}, {.37, 2.74, 0, -3}, {.66, 2.45, 0, -5}, {1.83, 1.81, -.75, -43}, {2.54, -.56, .2, -4}};
     private static final int INTERRUPT_TICKS = 70, IMMUNE_TICKS = 260;
+    private int stunTicks = INTERRUPT_TICKS;
 
     private enum State { REST, WINDUP, ACTIVE, RECOVER, INTERRUPTED }
 
@@ -118,6 +119,15 @@ public final class HandEntity extends Entity implements GeoEntity {
         move = null;
     }
 
+    /** Las manos caen sin fuerza mientras Petelgeuse esta agotado. */
+    void droop(int ticks) {
+        state = State.INTERRUPTED;
+        stunTicks = ticks;
+        t = 0;
+        held = null;
+        play(HandAnim.INTERRUPTED);
+    }
+
     /** Calcula salida y llegada del golpe. Se fija unos ticks antes de golpear: ahi nace la ventana de esquiva. */
     private void aim(ServerPlayer p) {
         Vec3 flat = new Vec3(p.getX() - owner.getX(), 0, p.getZ() - owner.getZ());
@@ -152,7 +162,7 @@ public final class HandEntity extends Entity implements GeoEntity {
     private Vec3 slot() {
         double yaw = owner.yBodyRot * Mth.DEG_TO_RAD;
         Vec3 back = new Vec3(Math.sin(yaw), 0, -Math.cos(yaw)), right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
-        double age = owner.tickCount * 0.055 + index * 1.7, size = owner.isSpider() ? 1.7 : 1.0, wild = owner.frenzied() ? 3.0 : 1.0;
+        double age = owner.tickCount * 0.055 + index * 1.7, size = owner.handSpread(), wild = owner.frenzied() ? 3.0 : 1.0;
         Vec3 anchor = anchor();
         Vec3 at = anchor.add(right.scale(-FAN[index][0] * size + Math.sin(age * 1.3 * wild) * 0.12 * wild))
             .add(0, FAN[index][1] * size + Math.sin(age * wild) * 0.15 * wild, 0)
@@ -220,7 +230,7 @@ public final class HandEntity extends Entity implements GeoEntity {
             case ACTIVE -> {
                 if (move.kind() == Move.Kind.CHASE) {
                     Vec3 to = target.position().add(0, 0.9, 0).subtract(pos);
-                    pos = clip(pos, pos.add(to.normalize().scale(Math.min(0.26, to.length()))));
+                    pos = clip(pos, pos.add(to.normalize().scale(Math.min(0.17, to.length()))));
                 } else if (move.kind() == Move.Kind.ENCIRCLE) {
                     pos = start.add(0, Math.sin((t + index * 5) * 0.2) * 0.3, 0);
                 } else if (held == null) {
@@ -244,8 +254,8 @@ public final class HandEntity extends Entity implements GeoEntity {
             }
             case INTERRUPTED -> {
                 pos = pos.add(0, t < 20 ? -0.06 : 0, 0);
-                if (t == INTERRUPT_TICKS - 24) play(HandAnim.RECOVER);
-                if (t >= INTERRUPT_TICKS) { state = State.REST; t = 0; play(HandAnim.IDLE); }
+                if (t == stunTicks - 24) play(HandAnim.RECOVER);
+                if (t >= stunTicks) { state = State.REST; t = 0; play(HandAnim.IDLE); }
             }
         }
         setPos(pos.x, pos.y, pos.z);
@@ -310,6 +320,7 @@ public final class HandEntity extends Entity implements GeoEntity {
         boolean window = immune == 0 && (state == State.WINDUP || state == State.RECOVER) && owner.interruptedHands() < 2;
         if (window) {
             state = State.INTERRUPTED;
+            stunTicks = INTERRUPT_TICKS;
             t = 0;
             immune = IMMUNE_TICKS;
             held = null;

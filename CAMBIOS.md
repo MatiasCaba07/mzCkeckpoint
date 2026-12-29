@@ -1219,3 +1219,10 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Capa vanilla invisible (`equipment/outfit_invisible.json`); el modelo 3D original se dibuja con `client/outfit/OutfitLayer` sobre cualquier humanoide. Archivos nuevos: `outfit/OutfitItems`, `client/outfit/{OutfitModel,OutfitLayer,OutfitClient,OutfitLayouts}`, generador `tools/mod_amigo/generar_outfits.py`.
 - Aditivo en `fabric.mod.json` (2 entrypoints) y en tags `head/chest/leg/foot_armor`.
 - SIN VERIFICAR en el juego (ni compilación hasta correr `compile-check`). APIs de render supuestas: `LivingEntityFeatureRendererRegistrationCallback`, `RenderTypes.entityCutoutNoCull`, campos `*Equipment` del estado.
+
+## Petelgeuse: rediseño en tres fases (28-12-2026, sin compilar ni probar en el juego)
+- Arreglado: las patas de la araña se veían como cajas violetas (el renderizador no descartaba caras traseras).
+- Tres fases en lugar de cuatro, ritmo más lento, ventanas de contraataque y remate propio por fase.
+- La araña ya no usa manos voladoras: ataca con sus patas; animaciones nuevas.
+- Escombros temporales, piedras que caen, Dedos, música por fase y carteles (`Stage.java`).
+- Cinemática nueva de posesión, final más largo y jugadores ocultos durante las cinemáticas.

@@ -9,18 +9,34 @@ import com.mzcheckpoint.direct.Track;
 import com.mzcheckpoint.petelgeuse.PetelCinePayload;
 import com.mzcheckpoint.petelgeuse.PetelEntities;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 
-/** Renderizadores GeckoLib y las tres cinematicas, sobre el motor de camara existente (DirectorClient). */
+/** Renderizadores GeckoLib y las cuatro cinematicas, sobre el motor de camara existente (DirectorClient). */
 public final class PetelClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(PetelEntities.BOSS, context -> new PetelRenderer<>(context));
         EntityRendererRegistry.register(PetelEntities.HAND, context -> new HandRenderer<>(context));
-        ClientPlayNetworking.registerGlobalReceiver(PetelCinePayload.TYPE, (p, ctx) -> ctx.client().execute(() ->
-            DirectorClient.play(ctx.client(), p.kind() == 0 ? intro(new Frame(p)) : p.kind() == 1 ? transform(new Frame(p)) : ending(new Frame(p)))));
+        ClientPlayNetworking.registerGlobalReceiver(PetelCinePayload.TYPE, (p, ctx) -> ctx.client().execute(() -> {
+            Frame f = new Frame(p);
+            Sequence s = switch (p.kind()) {
+                case 0 -> intro(f);
+                case 1 -> transform(f);
+                case 3 -> possession(f);
+                default -> ending(f);
+            };
+            DirectorClient.play(ctx.client(), s);
+            hidePlayers = DirectorClient.active();
+        }));
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> { if (!DirectorClient.active()) hidePlayers = false; });
     }
+
+    private static boolean hidePlayers;
+
+    /** Los jugadores no se dibujan mientras dura una cinematica de Petelgeuse (ver PetelHidePlayersMixin). */
+    public static boolean hidingPlayers() { return hidePlayers && DirectorClient.active(); }
 
     /** Coordenadas relativas al jefe: adelante, a su derecha, arriba. */
     private record Frame(PetelCinePayload p, double k) {
@@ -63,14 +79,28 @@ public final class PetelClient implements ClientModInitializer {
             .build();
     }
 
-    /** 7.5 s: el jefe caido; las manos se deshacen y la camara se aleja sin mostrar una muerte. */
+    /** 11 s (220 ticks): el jefe caido; las manos reaccionan y la camara se aleja sin mostrar una muerte. */
     private static Sequence ending(Frame f) {
         return Sequence.begin()
-            .shot(shot(f.spider(), 2.6f, v(8, -3, 2.8), v(7, -1.5, 2.2), 1.2, 68, 62, 0.25, 10))
+            .shot(shot(f.spider(), 3.2f, v(8, -3, 2.8), v(6.5, -1.5, 2.0), 1.2, 68, 60, 0.45, 10))
             .cut()
-            .shot(shot(f.spider(), 2.6f, v(2.6, 0.9, 0.7), v(2.0, 0.5, 0.8), 0.8, 52, 44, 0.20, 11))
+            .shot(shot(f.spider(), 4.0f, v(2.6, 0.9, 0.7), v(2.0, 0.5, 0.8), 0.8, 52, 42, 0.20, 11))
             .cut()
-            .shot(shot(f.spider(), 2.3f, v(3, -0.4, 1.0), v(9.5, -0.4, 3.0), 0.8, 55, 72, 0.12, 12))
+            .shot(shot(f.spider(), 3.8f, v(3, -0.4, 1.0), v(9.5, -0.4, 3.5), 0.8, 55, 72, 0.08, 12))
+            .bars(Track.constant(0.11f))
+            .build();
+    }
+
+    /** 9 s (180 ticks), sincronizada con la animacion "possession": paso a la segunda fase. */
+    private static Sequence possession(Frame f) {
+        return Sequence.begin()
+            .shot(shot(f, 2.4f, v(3.0, 0.6, 1.4), v(1.7, 0.2, 1.6), 1.55, 55, 42, 0.60, 13))   // pierde el control
+            .cut()
+            .shot(shot(f, 2.6f, v(-2.5, 3.5, 2.2), v(2.5, 3.5, 1.2), 1.3, 68, 62, 0.45, 14))   // las voces lo rodean
+            .cut()
+            .shot(shot(f, 2.0f, v(2.0, -0.5, 6.0), v(1.2, 0.3, 4.5), 1.0, 80, 66, 0.70, 15))   // desde arriba
+            .flash(0.5f, 0x6A22B8, 0.8f)
+            .shot(shot(f, 2.0f, v(4, 0, 0.5), v(9, 0, 3.0), 2.2, 62, 86, 1.00, 16))            // las manos toman la sala
             .bars(Track.constant(0.11f))
             .build();
     }

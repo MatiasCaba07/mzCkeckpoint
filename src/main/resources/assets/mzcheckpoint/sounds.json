@@ -1785,5 +1785,8 @@
   "petel.hand_whoosh": {"subtitle": "subtitles.mzcheckpoint.petel.hand_whoosh", "sounds": ["mzcheckpoint:petelgeuse/hand_whoosh"]},
   "petel.hand_slam": {"subtitle": "subtitles.mzcheckpoint.petel.hand_slam", "sounds": ["mzcheckpoint:petelgeuse/hand_slam"]},
   "petel.hand_appear": {"subtitle": "subtitles.mzcheckpoint.petel.hand_appear", "sounds": ["mzcheckpoint:petelgeuse/hand_appear"]},
-  "petel.hand_break": {"subtitle": "subtitles.mzcheckpoint.petel.hand_break", "sounds": ["mzcheckpoint:petelgeuse/hand_break"]}
+  "petel.hand_break": {"subtitle": "subtitles.mzcheckpoint.petel.hand_break", "sounds": ["mzcheckpoint:petelgeuse/hand_break"]},
+  "petel.music_1": {"sounds": [{"name": "mzcheckpoint:petelgeuse/music_1", "stream": true}]},
+  "petel.music_2": {"sounds": [{"name": "mzcheckpoint:petelgeuse/music_2", "stream": true}]},
+  "petel.music_3": {"sounds": [{"name": "mzcheckpoint:petelgeuse/music_3", "stream": true}]}
 }

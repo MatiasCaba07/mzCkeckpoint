@@ -69,7 +69,7 @@ public final class PetelEntities implements ModInitializer {
                 for (Petelgeuse b : all(ctx.getSource().getLevel())) b.reset();
                 return 1;
             }))
-            .then(Commands.literal("fase").then(Commands.argument("n", IntegerArgumentType.integer(2, 4)).executes(ctx -> {
+            .then(Commands.literal("fase").then(Commands.argument("n", IntegerArgumentType.integer(2, 3)).executes(ctx -> {
                 for (Petelgeuse b : all(ctx.getSource().getLevel())) b.debugPhase(IntegerArgumentType.getInteger(ctx, "n"));
                 return 1;
             })))));
