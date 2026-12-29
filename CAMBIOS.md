@@ -9,6 +9,12 @@
 - Liria pide tres flores pequeñas (etiqueta `small_flowers`) y ordenar dos remedios desde el menú; al terminar entrega «Remedio de Liria» (botella de miel) y sube su confianza.
 - **Decisiones aprobadas:** Alden es quien envía con Liria. En el Arco 3 mueren todos los habitantes secundarios; Serah es la única sobreviviente (guion). El Arco 3 todavía no está implementado.
 
+## Arco 1, capítulos 4 a 6 (28-dic-2026): SIN COMPILAR NI PROBAR
+- Capítulo 4: Serah advierte sobre los caminos; ronda opcional (90 s a su lado, sube su confianza).
+- Capítulo 5: ordenar dos piezas en la biblioteca y consultar el libro sobre la memoria (el del reino es opcional). No revela nada del protagonista.
+- Capítulo 6: Alden invita a la reunión; los vecinos (no los viajeros) van a la plaza, con cámara y charla entre los cinco (`npc/StoryEvents`).
+- **Pendiente de decisión** antes de la amenaza de la Mabeastia: final del Arco 1, cuántas muertes tiene y cómo es la criatura.
+
 ## Prólogo: la primera muerte (28-dic-2026): SIN COMPILAR NI PROBAR
 - `campaign/Prologue`: tras despertar, al alejarse 45–90 bloques (o a los 2 minutos, si sigue cerca), tres Wolgarm rodean al jugador en una escena de 15 s (cámara por planos de `SceneCamPayload`, aullidos, latidos) y muere. Sin sangre ni detalles.
 - Antes de la escena el punto de regreso se fija en el despertar (`ZeroCheckpoint.anchor`) y se bloquean los checkpoints hasta la muerte. Al volver, cuatro pensamientos; no se explica nada más.

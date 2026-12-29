@@ -51,6 +51,13 @@ public final class SerahScript extends TownScript {
         node("remind", "neutral", "point", "Cuatro faroles, uno en cada cruce de salida.");
         label("thanks", "Los faroles están en orden.");
         node("thanks", "happy", "nod", "Recibido. Tome, era de repuesto.", "Espero que no le haga falta.");
+        label("roads", "¿Qué caminos conviene evitar?");
+        node("roads", "neutral", "point", "El bosque del norte, siempre que pueda. El oeste, pasado el campamento abandonado, nunca solo.",
+            "De noche, ningún camino sin farol.", "Si oye aullidos, no investigue. Vuelva y avise.",
+            "La guardia no es valentía. Es contar quién falta.");
+        label("patrol", "¿Puedo acompañarte en la ronda?");
+        node("patrol", "neutral", "nod", "Puede. A mi lado, no adelante.", "Si me detengo, usted también.");
+
         label("bye", "Sigue con tu ronda.");
         node("bye", "neutral", "nod", "Circule.");
     }
@@ -70,6 +77,12 @@ public final class SerahScript extends TownScript {
     @Override
     public String objectiveMessage(int done) {
         return done >= objectives().size() ? "Faroles revisados. Informa a Serah." : "Farol en orden (" + done + "/" + objectives().size() + ")";
+    }
+
+    @Override
+    public List<String> story(Context c) {
+        if (c.story() == 8) return List.of("roads");
+        return c.story() >= 9 && c.patrol() == 0 ? List.of("patrol") : List.of();
     }
 
     @Override public String struck() { return "Agresión a la guardia. Queda registrado."; }

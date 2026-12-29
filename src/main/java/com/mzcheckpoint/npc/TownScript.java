@@ -39,7 +39,7 @@ public abstract class TownScript implements NpcScript {
     protected final void node(String id, String expression, String gesture, String... lines) {
         List<Conversation.Line> out = new ArrayList<>();
         for (String l : lines) out.add(l.startsWith("*") ? Conversation.Line.action(l.substring(1)) : Conversation.Line.npc(l));
-        nodes.put(id, new Conversation.Node(out, id.equals("help") || id.equals("bye") || id.startsWith("errand") ? END : MENU));
+        nodes.put(id, new Conversation.Node(out, List.of("help", "bye", "patrol", "meeting").contains(id) || id.startsWith("errand") ? END : MENU));
         moods.put(id, new Mood(gesture.equals("laugh") ? "laugh" : expression, gesture));
     }
 
@@ -160,7 +160,7 @@ public abstract class TownScript implements NpcScript {
             case "first_lost" -> { p.met = true; p.trust(1); }
             case "first_here", "first_rude", "again" -> p.met = true;
             case "bye" -> p.talks++;
-            case "sort2_ok" -> p.trust(1); // solo se ofrece una vez (ver Story)
+            case "sort2_ok", "book_memory" -> p.trust(1); // cada uno se ofrece una sola vez (ver Story)
             case "help" -> {
                 if (p.quest == NpcProgress.Quest.NONE) { p.quest = NpcProgress.Quest.ACTIVE; p.objectives.clear(); }
             }

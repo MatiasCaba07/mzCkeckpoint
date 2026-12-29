@@ -4,6 +4,8 @@ package com.mzcheckpoint.npc;
  * Arco 1: hasta dónde llegó cada jugador (sin clases de Minecraft). La etapa retrocede con Return by Death.
  * 0: recién llegado. 1: Alden le dio techo (capítulo 1). 2: lleva la comida a la forja. 3: conoció el taller (capítulo 2).
  * 4: lleva los suministros a Liria. 5: junta flores. 6 y 7: ordena los remedios. 8: recibió el remedio (capítulo 3).
+ * 9: Serah le advirtió sobre los caminos (capítulo 4; la ronda es opcional). 10 a 12: biblioteca. 13: consultó el libro sobre la
+ * memoria (capítulo 5). 14: invitado a la reunión. 15: hubo reunión (capítulo 6).
  */
 public final class Story {
     private Story() {}
@@ -26,6 +28,12 @@ public final class Story {
         if (node.equals("herbs") && stage == 5) return 6;
         if (node.equals("sort1_ok") && stage == 6) return 7;
         if (node.equals("sort2_ok") && stage == 7) return 8;
+        if (node.equals("roads") && stage == 8) return 9;
+        if (node.equals("books") && stage == 9) return 10;
+        if (node.equals("shelf1_ok") && stage == 10) return 11;
+        if (node.equals("shelf2_ok") && stage == 11) return 12;
+        if (node.equals("book_memory") && stage == 12) return 13;
+        if (node.equals("meeting") && stage == 13) return 14;
         return stage;
     }
 
@@ -35,6 +43,9 @@ public final class Story {
             case 1 -> "Capítulo 1 — La llegada";
             case 2 -> "Capítulo 2 — Un primer día";
             case 4 -> "Capítulo 3 — Las plantas de Liria";
+            case 9 -> "Capítulo 4 — La guardia del pueblo";
+            case 10 -> "Capítulo 5 — La biblioteca";
+            case 14 -> "Capítulo 6 — La reunión del pueblo";
             default -> null;
         };
     }

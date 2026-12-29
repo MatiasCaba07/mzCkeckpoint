@@ -66,6 +66,10 @@ public final class AldenScript extends TownScript {
         label("errand_liria_lost", "Perdí los frascos de Liria.");
         node("errand_liria_lost", "worried", "serve", "Me quedan unos pocos. Estos con cuidado, ¿sí?");
 
+        label("meeting", "¿Qué estás preparando?");
+        node("meeting", "happy", "laugh", "Comida para medio pueblo. Toca reunión en la plaza.",
+            "Ve para allá. Yo llevo la olla, y si Daren dice que no viene, viene.");
+
         label("bye", "Me voy.");
         node("bye", "happy", "wave", "La puerta queda abierta.");
     }
@@ -98,6 +102,7 @@ public final class AldenScript extends TownScript {
         if (c.story() == 1 && c.progress().quest == NpcProgress.Quest.DONE) return List.of("errand");
         if (c.story() == 2 && !c.parcel()) return List.of("errand_lost");
         if (c.story() == 3) return List.of("errand_liria");
+        if (c.story() == 13) return List.of("meeting");
         return c.story() == 4 && !c.parcel() ? List.of("errand_liria_lost") : List.of();
     }
 

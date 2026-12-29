@@ -53,6 +53,27 @@ public final class MaelisScript extends TownScript {
         node("remind", "neutral", "point", "Muro oeste, estante interior del este y muro del fondo. Planta baja.");
         label("thanks", "Los estantes están revisados.");
         node("thanks", "happy", "give", "Impecable. Toma un libro en blanco.", "Escribe lo que recuerdes. Sobre todo lo que nadie más recuerde.");
+        label("books", "¿Necesitas ayuda con los libros?");
+        node("books", "happy", "shelve", "Siempre. Hay tres pilas: registros, correspondencia y poesía mala.",
+            "Primero: un acta con el recuento de una cosecha. ¿Dónde va?");
+        label("shelf1_ok", "El acta: con los registros.");
+        node("shelf1_ok", "happy", "nod", "Correcto y sin dudar. Me conmueves.",
+            "Segundo: una carta de amor, sin firma, en versos espantosos.");
+        label("shelf1_bad", "El acta: con la poesía mala.");
+        node("shelf1_bad", "neutral", "gesture", "He visto cosechas tristes, pero no tanto.", "Otra vez.");
+        label("shelf2_ok", "La carta: con la correspondencia.");
+        node("shelf2_ok", "happy", "give", "Exacto. Primero es carta; lo espantoso es opinión.",
+            "Ya ordenaste, ya puedes consultar. Tengo algo sobre el reino y algo sobre la memoria.");
+        label("shelf2_bad", "La carta: con la poesía mala.");
+        node("shelf2_bad", "neutral", "nod", "Tentador. Pero una carta sigue siendo una carta.", "Prueba de nuevo.");
+        label("book_kingdom", "El libro sobre el reino.");
+        node("book_kingdom", "neutral", "read", "Caminos, impuestos, cosechas. Útil y aburrido.",
+            "Tiene huecos: años enteros sin una sola línea. Eso no es aburrido.");
+        label("book_memory", "El libro sobre la memoria.");
+        node("book_memory", "worried", "read", "Recoge casos de gente que olvidó quién era.",
+            "Algunos recuperaron algo con un olor, un nombre, un lugar. Otros nunca.",
+            "El autor no promete nada. Yo tampoco.", "Pero si algo te resulta familiar, ven y lo anotamos juntos.");
+
         label("bye", "Hasta luego.");
         node("bye", "happy", "wave", "Que la memoria te acompañe. Y cierra despacio.");
     }
@@ -76,6 +97,17 @@ public final class MaelisScript extends TownScript {
     }
 
     @Override protected String quiet() { return "Todavía no hay nada que anotar. No escribo lo que no ha pasado."; }
+
+    @Override
+    public List<String> story(Context c) {
+        return switch (c.story()) {
+            case 9 -> List.of("books");
+            case 10 -> List.of("shelf1_ok", "shelf1_bad");
+            case 11 -> List.of("shelf2_bad", "shelf2_ok");
+            case 12 -> List.of("book_kingdom", "book_memory");
+            default -> List.of();
+        };
+    }
 
     @Override public String struck() { return "¡Violencia en una biblioteca! Voy a documentarlo con todo detalle."; }
 }

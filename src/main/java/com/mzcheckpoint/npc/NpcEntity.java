@@ -54,6 +54,8 @@ public final class NpcEntity extends PathfinderMob {
     public float turnAmount, turnAmountO;
     /** Hasta qué tick del juego se refugia, y hasta cuál se junta después a comentar. Los maneja quien oye la alarma. */
     private long alarmUntil, gatherUntil;
+    /** Reunión en la plaza: vale para todos, también para la guardia (StoryEvents). */
+    long meetUntil;
     /** Vecino al que va a buscar, o con el que está charlando (TownLife). */
     UUID seeking, partner;
     long seekUntil, partnerUntil, nextChat;
@@ -315,6 +317,7 @@ public final class NpcEntity extends PathfinderMob {
             if (hiding) spot = profile.refuge();
             // terminada su visita, el viajero toma el camino de salida
             else if (profile.visit() != null && !profile.visit().present(level.getDayTime())) spot = profile.visit().road();
+            else if (level.getGameTime() < meetUntil && !alarmed()) spot = gathering(profile);
             else if (seek(level)) return;
             else if (profile.child() && TownLife.recentThreat(level, profile.id())) spot = profile.refuge();
             else if (level.getGameTime() < gatherUntil && profile.vigilance() == 0 && Math.floorMod(level.getDayTime(), 24000L) < 13000)

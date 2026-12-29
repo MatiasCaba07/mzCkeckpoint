@@ -133,6 +133,7 @@ public final class NpcService implements ModInitializer {
         welcomed.clear();
         ticks = 0;
         TownLife.reset();
+        StoryEvents.reset();
         NpcStore.forget();
     }
 
@@ -141,7 +142,10 @@ public final class NpcService implements ModInitializer {
     private static void tick(MinecraftServer server) {
         tickSessions(server);
         if (ticks % 1200 == 600) surveyGarden(server);
-        if (ticks % 20 == 7 && ArcService.campaignStarted(server)) TownLife.tick(server);
+        if (ticks % 20 == 7 && ArcService.campaignStarted(server)) {
+            TownLife.tick(server);
+            StoryEvents.tick(server);
+        }
         if (++ticks % 100 != 0 || !ArcService.campaignStarted(server)) return;
         NpcData data = NpcStore.get(server);
         ValdoriaSite.Site site = ValdoriaSite.get(server);
@@ -244,7 +248,7 @@ public final class NpcService implements ModInitializer {
             ArcService.discovered(server, p.getUUID()), memories.contains(RETURNED), npc.alarmed(), helpedWhom.size(), heardOf ? 1 : 0,
             coal(p), count(p, Items.IRON_INGOT), day(server), knowledge,
             data.story(p.getUUID()), parcelSlot(p, data.story(p.getUUID())) >= 0,
-            count(p, ItemTags.SMALL_FLOWERS));
+            count(p, ItemTags.SMALL_FLOWERS), data.patrol(p.getUUID()));
     }
 
     private static int count(ServerPlayer p, Item item) {
@@ -296,6 +300,10 @@ public final class NpcService implements ModInitializer {
     private static void story(ServerPlayer p, NpcEntity npc, String node) {
         MinecraftServer server = p.level().getServer();
         int stage = NpcStore.get(server).story(p.getUUID()), next = Story.after(node, stage);
+        if (node.equals("patrol")) {
+            NpcStore.update(server, d -> { if (d.patrol(p.getUUID()) == 0) d.patrol(p.getUUID(), 1); });
+            return;
+        }
         int parcel = parcelSlot(p, stage);
         boolean again = parcel < 0 && (node.equals("errand_lost") && stage == 2 || node.equals("errand_liria_lost") && stage == 4);
         if (next == stage && !again) return;
@@ -624,7 +632,7 @@ public final class NpcService implements ModInitializer {
 
     // ------------------------------------------------------------------ Return by Death
 
-    private record Snapshot(Map<String, NpcProgress> progress, VillageLog log, int story) {}
+    private record Snapshot(Map<String, NpcProgress> progress, VillageLog log, int story, int patrol) {}
 
     private static Snapshot snapshot(ServerPlayer p) {
         NpcData data = NpcStore.get(p.level().getServer());
@@ -632,7 +640,7 @@ public final class NpcService implements ModInitializer {
         NpcData copy = data.copy();
         Map<String, NpcProgress> out = new HashMap<>();
         for (String id : TYPES.keySet()) out.put(id, copy.progress(id, p.getUUID()));
-        return new Snapshot(out, copy.log, copy.story(p.getUUID()));
+        return new Snapshot(out, copy.log, copy.story(p.getUUID()), copy.patrol(p.getUUID()));
     }
 
     private static void restore(ServerPlayer p, Snapshot snapshot) {
@@ -640,10 +648,12 @@ public final class NpcService implements ModInitializer {
         MinecraftServer server = p.level().getServer();
         close(server, p.getUUID());
         TownLife.reset();
+        StoryEvents.reset();
         NpcStore.update(server, d -> {
             // con el mundo compartido lo ocurrido sigue ocurrido; solo en solitario se deshace
             if (server.isSingleplayer()) d.log = snapshot.log().copy();
             d.story(p.getUUID(), snapshot.story());
+            d.patrol(p.getUUID(), snapshot.patrol());
             snapshot.progress().forEach((id, progress) -> {
                 // el vecino no recuerda lo deshecho, pero notará que algo no encaja
                 if (d.progress(id, p.getUUID()).met) d.memories(id, p.getUUID()).add(RETURNED);
