@@ -1,6 +1,6 @@
 # Culto de la Bruja (Cuenta 7)
 
-Facción enemiga del Overworld. Paquete `com.mzcheckpoint.cult` (+ `client/cult`). **Sin compilar ni probar en Minecraft** (ver ESTADO_DEL_PROYECTO.md).
+Facción enemiga del Overworld. Paquete `com.mzcheckpoint.cult` (+ `client/cult`). **Compila en CI; sin probar en Minecraft** (ver ESTADO_DEL_PROYECTO.md).
 
 ## Seguidores (`Cultist`, 7 entidades, mismo cerebro)
 Hombres y mujeres: cada rango tiene forma masculina y femenina (50 % al aparecer; se cuentan por rango, no por sexo). La mujer es más esbelta, con dobladillo acampanado, solapas rojas en los hombros y punteras rojas, como en la hoja de referencia.

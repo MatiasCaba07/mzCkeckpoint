@@ -1,3 +1,55 @@
+## Petelgeuse: pulido, barra propia y revisión estática (29-dic-2026): SIN COMPILAR NI PROBAR
+- Barra de jefe propia (no se tocó la de la Ballena), reacciones fuera de los ataques, gestos coordinados de las manos y animaciones nuevas.
+- Revisión: patas con cinemática inversa y arreglos en manos, diálogos, arena y barra. Detalle en `PETELGEUSE.md`.
+
+## Jefe Petelgeuse en la cueva (28-dic-2026): SIN COMPILAR NI PROBAR
+- Nuevo paquete `petelgeuse/`: cuatro fases, forma humana y arácnida, siete Manos Invisibles propias, tres cinemáticas y sonidos originales. Detalle en `PETELGEUSE.md`.
+- Dependencia obligatoria nueva: GeckoLib 5.4.4 (`build.gradle`, `gradle.properties`, `fabric.mod.json`).
+- Forma arácnida agrandada, con las patas hechas de Manos Invisibles.
+- Agregados a `lang/` y `sounds.json`; comentario en `CaveService` y línea en `CUEVA_PETELGEUSE.md`.
+
+## Control de calidad estático (sin compilar ni probar)
+- Nuevo `tools/analisis_estatico.py` y `QA.md` (cómo revisar y riesgos pendientes).
+- Corregido: la ficha `history/echidna_notes_3` tenía una pestaña de 8 caracteres y habría hecho fallar `EncyclopediaSim`.
+- Corregido: tras Return by Death, una caída de la Ballena deshecha no podía volver a anotarse en Od Lagna durante 10 minutos.
+- Corregido: `PriestellaBuildSim` daba 40 casas sin acceso porque su recorrido empezaba justo sobre una farola; ahora la rodea. La ciudad no se cambió.
+- Corregido: `tools/verificar_proyecto.py` marcaba como no declaradas las músicas de la Ballena (nombres con dígitos y puntos).
+
+## Arco 1: inicio de campaña y llegada a Valdoria (27-dic-2026): SIN COMPILAR NI PROBAR
+- Nuevo paquete `campaign/`: procedencia del mundo (`origen.properties`), una campaña por mundo, despertar y llegada a Valdoria por jugador (`arco1.properties`).
+- Comandos `/zeroarco start`, `recuperar`, `migrar [confirmar]` e `info`.
+- `RbdProbe` lee Return by Death por reflexión (provisional). Sin cambios en `valdoria/` ni en Return by Death. Modificados `RezeroCommand` (`allowed` público) y `fabric.mod.json`.
+- Detalle en `docs/arco1/INICIO_CAMPANA.md`.
+- `FloatingSweep` desactivado (sin registro en `fabric.mod.json`): podía borrar construcciones. La clase se conserva.
+
+## Restos flotando alrededor de las construcciones (27-dic-2026): SIN COMPILAR NI PROBAR
+- Nuevo `worldgen/FloatingSweep`: en chunks recién generados junto a regiones, Priestella, cueva o Valdoria quita copas y troncos cortados (también de mods de biomas) y pedazos sueltos de hasta 8.000 bloques.
+- No toca cofres, bloques del mod ni hojas persistentes. Los chunks ya generados no cambian.
+
+## Port de hahueuh, bloque 10: lo que había quedado simplificado (27-dic-2026) — SIN COMPILAR
+- Sonidos en magia, Pereza y Codicia: los de hahueuh, salvo los de origen ajeno, reemplazados por sintetizados propios (`tools/generar_sonidos_port.py`).
+- Seis atributos entrenables (`/zerostats`); las protecciones prestan niveles; Entrenamiento e Instrucción doblan el progreso.
+- Mobs con poder (aldeanos, brujas, illagers y Culto): magia (5 %), protecciones (15 %), manos invisibles (campeón y algunos líderes) y Corazón de León (1 %).
+- Finger Grant (Manos invisibles presta golpe y agarre).
+- Sigue sin portar: Fénix y Domain (chocan con Return by Death), envejecimiento, miasma y maná del ambiente, pantallas de gestión y del libro, alcance con la rueda, espíritus de mobs, y los modelos y animaciones de hechizos.
+## Valdoria y el Gran Bosque (27-dic-2026): SIN COMPILAR NI PROBAR
+- Nuevo paquete `valdoria/`, comando `/rezero valdoria` y punto de aparición en los árboles gigantes para mundos nuevos. Detalle en `VALDORIA.md`.
+- Modificados `NaturalWorldgen` (aldeas fuera de Valdoria), `RezeroCommand` y `fabric.mod.json`.
+
+## Cueva de Petelgeuse pegada a Mathers (27-dic-2026): SIN COMPILAR NI PROBAR
+- La búsqueda va en anillos desde Mathers y toma el primer sitio válido (antes: al azar entre 200 y 600 bloques). Separación mínima: 96 bloques.
+- Solo afecta a cuevas que todavía no se eligieron.
+
+## Cueva de Petelgeuse también en el mundo normal (27-dic-2026): SIN COMPILAR NI PROBAR
+- Antes solo se generaba en mundos de regiones. Ahora también en cualquier mundo normal, a partir de 200 bloques del centro, y solo en chunks nunca generados.
+- El prototipo del templo sigue sin cueva. Las cuevas ya guardadas no se mueven.
+
+## Cueva de Petelgeuse: ampliación arquitectónica (26-dic-2026): SIN COMPILAR NI PROBAR
+- Nuevo `cave/CaveExpansion`: prisión, santuario, biblioteca, lago, galería de puentes, cámara secreta, cuartos de apoyo y túneles.
+- Modificados `CaveModel`, `CaveFeature`, `CaveSite`, `CaveService`. `/rezero cueva` lista los sectores nuevos.
+- Solo para cuevas nuevas (`version=2`); las guardadas quedan igual. La arena y los cultistas no cambian.
+- Respaldo: `backup/pre-ampliacion-cueva-1e78e1c`. Detalle en `CUEVA_PETELGEUSE.md`.
+
 ## Arco 1, Etapa 2, bloque 1 (26-dic-2026): SIN COMPILAR NI PROBAR
 - Motor de diálogos común (`dialogue/`): la ceremonia del té usa `ScriptRunner`; `Conversation` para los vecinos (todavía sin NPC); el menú lleva su comando de respuesta.
 - Return by Death con 2 o más jugadores: no revierte el mundo ni el inventario (`docs/arco1/RETURN_BY_DEATH_MODOS.md`). Mixin nuevo `SharedDeathDropsMixin`.
@@ -5,6 +57,44 @@
 
 ## Arco 1: documentos de diseño, Etapa 1 (26-dic-2026)
 - Solo documentación: `AUDITORIA_ARCO_1.md` y `docs/arco1/`. No se modificó código ni recursos; nada compilado ni probado.
+
+## Port de hahueuh, bloque 9: espíritus (27-dic-2026) — SIN COMPILAR
+Adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor. La geometría y texturas de Puck y Beatrice son de hahueuh; el resto del código es propio.
+- Comunión (54/25/10/1 %), hasta 6 contratos, invocar, contrato temporal y artes; seis atributos; los espíritus suben de rango a los 15, 40 y 80 golpes.
+- Se despiertan con Atraer espíritus o `/zeroespiritu despertar`. Puck y Beatrice: uno por mundo, solo con `/zeroespiritu contrato <nombre>`; Beatrice enseña Cruce de puertas, E.M.M. y E.M.T.
+- Simplificado: los espíritus menores son solo partículas; sin nombres propios, niveles finos, gestión por pantallas, anclas, conversación ni espíritus de mobs.
+
+## Port de hahueuh, bloque 8: protecciones divinas (27-dic-2026) — SIN COMPILAR
+Las 54 protecciones de hahueuh 2.6.3 (NoiiLive) sin Fénix, adaptadas con código propio.
+- Créditos del port: hahueuh es de NoiiLive; Re:Zero es de Tappei Nagatsuki.
+- Sorteo al entrar por primera vez (25 %), rarezas 15/5/3/1, únicas por mundo. `/zerobendicion otorgar|quitar|azar`.
+- El Santo de la Espada entrega a Reid; Hechicería enseña los 16 hechizos; afinidad Yin abarata la magia.
+- Simplificadas: el mod no tiene los atributos entrenables del original, así que esos bonos son daño y dureza vanilla; Entrenamiento e Instrucción dan experiencia; Niebla quita ceguera y oscuridad; Razonamiento de la sal muestra el valor de la comida; Interrogar lee las protecciones; Arena solo ayuda en nieve polvo. Sin protecciones para mobs. Las afinidades de fuego, agua, tierra, viento y yang y Atraer espíritus dependen de los espíritus.
+
+## Port de hahueuh, bloque 7: magia (27-dic-2026) — SIN COMPILAR
+Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
+- Maná (se regenera; más rápido agachado y quieto), Od (agachado, cubre el maná que falta), desgaste de la puerta, tiempo de conjuro e interrupción por daño.
+- 16 hechizos Yin. 1 de cada 4 jugadores nace con Shamak, Minya y Murak; los demás niveles se aprenden a los 15, 40 y 80 conjuros. `/zeromagia aprender <hechizo|todos>`, `/zeromagia sanar`.
+- Cruce de puertas usa una dimensión nueva y vacía (`mzcheckpoint:pocket`) con una sala por jugador.
+- Los agujeros negros y cráteres solo rompen bloques con `/zerosin destruccion true`, nunca en zonas protegidas.
+- Simplificado respecto al original: efectos con partículas y efectos vanilla (sin entidades ni sonidos propios), Al Shamak retiene 15 s en vez de guardar a la criatura, sin magia de mobs, sin miasma ni maná del ambiente.
+
+## Port de hahueuh, bloque 6: Codicia (26-dic-2026, rama `feature/hahueuh-completo`)
+Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
+- Tres formas (30/65/5): Corazón de León (Corazón, Pequeño Rey, Fase material, Congelar objetos), Cor Leonis (marcar aliado, Cambio de base, Segundo cambio) y Echidna (Memorias del Mundo, Sobrecarga mental, Visiones). `/zerocodicia <forma>` o `/zerosin otorgar greed`. El libro no crea otra Echidna ni toca el Jardín.
+- El campeón del Culto suelta el factor de Pereza si nadie lo tiene; si ya lo tiene alguien, el de Codicia (decisión propia).
+- Return by Death restaura corazones implantados y aliados y apaga lo que esté activo.
+- Simplificado: sin aumento de compatibilidad ni uso por mobs; Congelar objetos usa el objeto real en vuelo; las visiones se muestran con partículas (solo para quien lee); sin pantalla de vinculación del libro ni copias.
+- Prueba `GreedRulesSim`. Sin probar en el juego.
+
+## Port de hahueuh, bloque 5: Pereza (26-dic-2026)
+- Manos invisibles en sus tres variantes (55/40/5), golpe y agarre rápidos, Factor de Bruja (un pecado por jugador) y Caja del Sabio. `/zerosin`.
+- Sekhmet solo rompe plantas salvo `/zerosin destruccion true`; nunca toca zonas protegidas ni bloques con datos.
+- Sin portar: cambio de alcance con la rueda, Finger Grant, uso de las manos por Petelgeuse o el Culto. Prueba `SlothRulesSim`. Sin probar en el juego.
+
+## Port de hahueuh, bloque 4: armas y equipamiento (26-dic-2026)
+- Espada del dragón Reid (requiere la protección del Santo de la Espada), kukri, hojas blanca y negra, garrote con pinchos, chándal, glintstone y sus menas (solo chunks nuevos), sal y doble empuñadura.
+- Sin probar en el juego.
 
 ## Port de hahueuh, bloque 3: Morningstar (26-dic-2026)
 Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
@@ -1073,6 +1163,115 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 ## Satella v16 — silueta por tramos (M2)
 - Pedido: identica a la hoja, sin la restriccion de cajas unicas. La capucha, la falda y las mangas se parten en tramos (cajas apiladas) cuyo ancho/profundidad sigue la silueta medida en frente y perfil de la hoja (capucha ahusada, falda que se abre, mangas en escalera con la mano palida). El rostro y la capucha se muestrean del primer plano; el resto, de frente/espalda/perfil. 24 piezas, atlas 512×512. Sin validar en el juego; compilacion pendiente de CI.
 
+## RezeroMap como mundo por defecto
+- `data/minecraft/worldgen/world_preset/normal.json` reemplaza el preset "Predeterminado" con las regiones de RezeroMap (incluida Priestella). Solo afecta a mundos nuevos. Sin compilar ni probar.
+
+## Cueva del Culto (Petelgeuse)
+- Nueva cueva en mundos de regiones. Ver `CUEVA_PETELGEUSE.md`. Sin compilar ni probar.
+
+## Puertas del Santuario (2026-12-27)
+`TombDoor`: el modo creativo ya no abre ni salta la puerta de la tumba (solo "granted" o espectador). `SanctuaryDoor`: ya no ignora a jugadores creativos y se cierra mientras el lugar iluminado está activado y haya un portador del colgante dentro. Causa probable: pruebas en creativo (no confirmado). Compila en CI; no probado en el juego.
+
+## Manual de poderes en la Enciclopedia y ropa de Subaru (sin compilar ni probar en el juego)
+- Categoría Magia: capítulos sobre ranuras y comandos, las tres formas de la Codicia, Pereza, factores, maná y puerta, Od, hechizos, espíritus, protecciones divinas y atributos. Se pueden leer desde el principio (`EncyclopediaGuides`).
+- Se actualizaron las fichas antiguas de «factores» y «habilidades».
+- Ropa de Subaru: la textura de 64x64 era para un modelo propio del mod original y se veía estirada. Se recompuso al formato de armadura 64x32 (`tools/convertir_ropa_subaru.py`). La capucha no se dibuja (la armadura de pecho no cubre la cabeza).
+
+## Escaleras tapadas en Valdoria (sin compilar ni probar en el juego)
+- Posada: las paredes de las habitaciones tapaban la escalera de mano; no se llegaba a los dos pisos altos.
+- Posada: la cocina ya no encajona el acceso a la escalera en la planta baja.
+- Torre de guardia: la escalera se apoyaba en ventanas de panel en 3 tramos; se corrió un bloque.
+- Casas: la chimenea quedaba pegada a la escalera; se separó un bloque.
+- Priestella: sin cambios; una simulación de casas, refugios, Torres del Tiempo y Ayuntamiento no encontró el bloqueo (2 casas de 6.181 sin subida).
+
+## Sonidos originales de hahueuh (repositorio privado)
+- Los 14 efectos sintetizados se reemplazaron por los archivos originales del mod. Varios son audio de Re:Zero hecho por terceros: no publicar el repositorio ni el JAR con ellos. Se quitó `tools/generar_sonidos_port.py`.
+
+## Menús, Libro de la Sabiduría y efectos (sin compilar ni probar en el juego)
+- **Libro de la Vida** (tecla K): habilidades y ranuras, atributos, magia y protecciones. H oculta la lista de habilidades.
+- **Paneles:** aliados de Cor Leonis (quitar, modos y ataques entre aliados), espíritus (invocar o romper pactos), teletransporte por coordenadas (no sale ni entra en zonas protegidas; máximo 1000 bloques y el maná que alcance).
+- **Libro de la Sabiduría:** copias ligadas (peligro, vida, información), hechizos guardados de un solo uso y encantado eficiente.
+- **Efectos:** estacas de Minya y El Minya, anillo de Ul Minya, agujeros negros, E.M.M./E.M.T. y sello de Ol Shamak, con las texturas originales.
+- No se portaron: Subaru NPC, razas, edad, miasma, Domain, Phoenix ni el Return by Death de hahueuh.
+
+## Animaciones originales de hahueuh (sin compilar ni probar en el juego)
+- Keyframes copiados tal cual (`client/anim`): Puck (4), Beatrice (2), manos invisibles (reposo, puño, agarre), agujero negro y sello.
+- Las manos usan el modelo, el tentáculo y la textura originales; el agujero negro, el sello, el anillo y las estacas, sus modelos (`EffectModels`). Ul Minya suma la columna de luz al cerrarse.
+- Beatrice se sienta cuando su compañero se agacha. El paquete de las manos ahora indica si están agarrando.
+- Diferencias con el original: la trayectoria de las manos es la de este mod, sin el borde violeta; E.M.M./E.M.T. es un cilindro, no su capa sobre el cuerpo.
+
+## Eliminación de los sistemas de poderes de hahueuh (sin compilar en local ni probar en el juego)
+- Por orden del usuario se borraron: protecciones divinas, magia/maná/Od, espíritus y contratos, autoridades (Pereza, Codicia), Factores de Bruja y Caja del Sabio, atributos entrenables, poderes de mobs, menú Libro de la Vida, Libro de la Sabiduría/Memorias del Mundo, sus comandos (`/zeropower`, `/zeromagia`, `/zeroespiritu`, `/zerosin`, `/zerobendicion`, `/zerocodicia`), sonidos `port.*`, texturas, modelos, recetas, tipo de daño `sloth`, claves de idioma y simulaciones de `tools/`.
+- Se conservan: Guiltywhip, Morningstar, objetos del arsenal, Espada del Dragón Reid, Puck y Beatrice.
+- Puck y Beatrice ahora son solo aliados que siguen a su dueño (no atacan, no se guardan). Se invocan con `/zeroaliado puck|beatrice|despedir` (solo admin).
+- La Espada del Dragón ya no exige ser Santo de la Espada; basta con un rival digno.
+- La Caja del Sabio se quitó porque solo servía para los Factores de Bruja (decisión mía).
+- Enciclopedia: se quitaron hojas/entradas de esas mecánicas y las guías.
+- Los mundos viejos conservan datos huérfanos de estos sistemas; se ignoran.
+
+## Satella: modelo del mod del amigo (28-12-2026)
+- A pedido del usuario se descarta la Satella propia (cubos/voxel) y se usa el modelo y la textura de la Satella de "Hah! Ueuh~" (NoiiLive). Ver CREDITOS_MOD_AMIGO.md (licencia All Rights Reserved: falta permiso para distribuir).
+- `SatellaLayout.java` (generado por `tools/mod_amigo/generar_satella_layout.py`) ahora guarda partes con varias cajas, pose con rotacion, inflado y espejo; `SatellaModel.java` reescrito para ese formato; `satella.png` (128x128) y `satella_glow.png` (solo las joyas del pecho) reemplazados. El renderizador no cambia salvo un comentario.
+- Animacion: cabeza sigue la mirada; brazos con la formula del mod original (completa al cruzar, leve sway en reposo); flotacion lenta.
+- NO compilado ni probado en Minecraft (sin Gradle por pedido; el layout si se compilo suelto con javac). `tools/exportar_bbmodel.py` y `tools/generar_satella.py` quedan obsoletos para este modelo.
+- Extraccion de Rem, Ram, Emilia, Reinhard, Subaru, armaduras, sonidos e items a `extraido_mod_amigo/` (sin registrar como entidades/items).
+- Respaldo previo en /home/claude/respaldo_satella_20261227_2155. Trabajo sin commit ni push.
+
+## NPC: Rem, Ram, Emilia y Reinhard (28-12-2026)
+- Entidades `mzcheckpoint:rem`, `:ram`, `:emilia`, `:reinhard` (una sola clase `npc/CharacterNpc`, registro en `npc/NpcEntities`). **No aparecen solas**: no hay reglas de spawn ni huevo, solo `/summon mzcheckpoint:rem` (etc.). Quedan quietas, miran a los jugadores, son invulnerables, silenciosas y no desaparecen. Sin dialogo todavia.
+- Cliente (`client/npc`): `NpcLayouts` (generado por `tools/mod_amigo/generar_npc_layouts.py`), `NpcModel`, `NpcRenderer` (escalas del mod original: Rem/Ram 0,85, Emilia 0,9, Reinhard 1,0), `NpcClient`. Texturas `entity/npc_<nombre>.png`.
+- Animacion: la del mod original (cabeza sigue la mirada, brazos y piernas oscilan al caminar). Nombres agregados a `en_us.json` y `es_es.json`; entrypoints agregados a `fabric.mod.json` (solo adiciones).
+- Sin compilar ni probar en Minecraft; las APIs usadas son las mismas que en MabeastModel/CultModel/EchidnaRenderer.
+- Se eliminaron de `extraido_mod_amigo/` los sonidos `hahh` y `ueuh` (pedido del usuario).
+
+## Armaduras de Rem/Ram, Emilia y Reinhard (portadas de "Hah! Ueuh~")
+- Ítems nuevos (pestaña Combate): `maid_headband/dress/leggings/shoes` (doncella, la usan Rem y Ram), `emilia_rose/top/boots`, `reinhard_coat/pants/shoes`. Subaru no se toca (ya existe `subaru_tracksuit`).
+- Son armaduras normales (se equipan, protegen, se desgastan). Valores de protección PROPIOS, no los del mod original (no se pudieron recuperar): doncella y Emilia tipo hierro, Reinhard tipo diamante.
+- Capa vanilla invisible (`equipment/outfit_invisible.json`); el modelo 3D original se dibuja con `client/outfit/OutfitLayer` sobre cualquier humanoide. Archivos nuevos: `outfit/OutfitItems`, `client/outfit/{OutfitModel,OutfitLayer,OutfitClient,OutfitLayouts}`, generador `tools/mod_amigo/generar_outfits.py`.
+- Aditivo en `fabric.mod.json` (2 entrypoints) y en tags `head/chest/leg/foot_armor`.
+- SIN VERIFICAR en el juego (ni compilación hasta correr `compile-check`). APIs de render supuestas: `LivingEntityFeatureRendererRegistrationCallback`, `RenderTypes.entityCutoutNoCull`, campos `*Equipment` del estado.
+
+## Petelgeuse: rediseño en tres fases (28-12-2026, sin compilar ni probar en el juego)
+- Arreglado: las patas de la araña se veían como cajas violetas (el renderizador no descartaba caras traseras).
+- Tres fases en lugar de cuatro, ritmo más lento, ventanas de contraataque y remate propio por fase.
+- La araña ya no usa manos voladoras: ataca con sus patas; animaciones nuevas.
+- Escombros temporales, piedras que caen, Dedos, música por fase y carteles (`Stage.java`).
+- Cinemática nueva de posesión, final más largo y jugadores ocultos durante las cinemáticas.
+- Derrumbe con huecos nuevos (se restaura al reiniciar), parpadeo de luces, rocas arrojadas, araña en paredes y manos desde las paredes en la fase III.
+
+## Od Lagna y almas, primera base (28-12-2026) — sin compilar ni probar
+- Paquete nuevo `soul/`: naturaleza de cada alma por tipo de entidad, perfil persistente por jugador (marcas de regresos, residuo de Factor, observaciones), registro de Od Lagna por mundo (`mzcheckpoint/soul/od_lagna.txt`) y `SoulService` como única puerta para otros sistemas (`natureOf`, `isExceptional`, `reading`, `disturb`, `observe`).
+- Protagonista: el primer jugador que entra al mundo (`/zeroalma protagonista` lo cambia). Ningún texto revela su identidad.
+- Return by Death no se modificó: el residuo se registra en `Rewind.PLAYER_STATE` (retrocede con el punto de control), las marcas del alma no, y lo que Od Lagna recibió después del punto de control se deshace.
+- Factor de Bruja: el Campeón del Culto perturba el alma; no se transfiere ni se absorbe.
+- Echidna: tema nuevo «¿Qué ves en mi alma?» (texto y subtítulos, sin voz). Enciclopedia: 5 fichas que se desbloquean por observación. Leer un documento del Culto cuenta como observación.
+- No hay sistema de magia, maná ni Autoridades (se eliminó antes): la Puerta solo se describe.
+
+## Od Lagna y almas, expansión (28-12-2026) — sin compilar ni probar
+- Naturalezas, estados, alteraciones que se disipan y marcas permanentes que cambian lo que se percibe.
+- Fuentes de alteración: Campeón del Culto, maldición (ahora solo se nota al activarse, salvo que ya hayas cortado una), Evangelio en la mano, colgante y cristal (calman), Santuario, sitios del Culto, bruma, Jardín, tumba de un ciclo anterior, miradas del Culto.
+- Od Lagna registra partidas, liberación de Factores (borrosa), caída de la Ballena y ataduras rotas, con lugar; muestra rastros. No anota al protagonista.
+- Echidna: investigación por etapas (una por té y con datos nuevos) y una decisión del jugador.
+- 7 fichas nuevas en la Enciclopedia. Detalle y pendientes en `OD_LAGNA.md`.
+- `CurseService.isCurseActive` es el único cambio en `mabeast/`.
+
+## Od Lagna: Cuña, Gran Árbol, niebla, Satella y personajes (28-12-2026) — sin compilar ni probar
+- Anomalías distintas y por etapas para la Cuña de Resonancia y el Gran Árbol.
+- La niebla de la Ballena distorsiona registros de Od Lagna sin borrarlos; Return by Death también deshace esas distorsiones.
+- Reacciones sutiles de Satella, sin palabras ni revelaciones.
+- Reacciones de Puck, Beatrice, Emilia, Rem, Ram y Reinhard; ellos las olvidan al volver atrás.
+- Petelgeuse cuenta como portador de Factor. 5 fichas nuevas. Return by Death no cambió. Detalle en `OD_LAGNA.md`.
+
+## Sistema de exploración, estructuras y mazmorras (sin compilar ni probar)
+- Código nuevo en `explore/`: `SiteDef`, `SiteBuilder`, `ExploreWorld`, `ExploreState`, `ExploreService`, `ExploreListener`. Datos en `data/mzcheckpoint/explore/` (índice y 5 sitios originales: refugio de cartógrafos, casa de postas, taller del herbolario, capilla del manantial, mansión Alder).
+- Reutilizado: enciclopedia (+8 entradas de historia, aditivo), `BlockJournal`, `Rewind.PLAYER_STATE`, `MapZones`, `ValdoriaSite`, `CaveSite`, `StructureService`. `fabric.mod.json`: un entrypoint añadido.
+- Herramientas: `tools/exploracion/planos.py` (planos desde arriba en `docs/exploracion/planos/`) y los generadores de datos de ejemplo.
+- Documentación completa en `EXPLORACION.md`. NO implementado: criaturas por sitio, cinemáticas, generación automática, misiones. SIN VERIFICAR: compilación y todo el comportamiento en el juego.
+
+### Exploración: criaturas y cinemáticas cortas (sin compilar)
+- `creatures` en los sitios (con motivo obligatorio): rata de alas negras en el túnel del refugio y wagpig asilvestrado en el establo de la casa de postas. Reaparecen tras Return by Death; no se duplican.
+- Efecto `cinematic`: `ExploreCinePayload` + `client/explore/ExploreCineClient` reutilizan `DirectorClient.play` (motor sin cambios). Usado en la capilla y la mansión Alder. `fabric.mod.json`: un entrypoint de cliente añadido.
+
 ## Daño localizado — implementación (rama feature/dano-localizado-implementacion)
 - Nuevo paquete puro `com.mzcheckpoint.body` (8 partes, balance validado, ventana crítica, pérdida, sangrado, tratamientos, bolsa con política A11, registro de suspensión en disco, clasificación COMPLETA/DEGRADADA/FALLIDA, jugadores simulados) con pruebas `tools/com/mzcheckpoint/body/*Sim.java` y `PlayerStateRegistrySim`.
 - `PlayerStateRegistry`: métodos aditivos (`captureReporting`, `restoreReporting`, `restoreOnly`); los existentes no cambian.
@@ -1097,4 +1296,4 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Verificación pendiente y lo no integrado (Lobo, Petelgeuse, arcos, maldición): `DANO_LOCALIZADO_REVISION_2.md`.
 
 ## Cuarta etapa (sin compilar ni probar) — 2026-12-29
-- `DeathContext`: jefes por id (Petelgeuse y manos, preparado: su código no está en ninguna rama), marca de maldición de Mabeast (`CurseService.drain`, una línea), ámbitos narrativos preparados (`enterScope/leaveScope`, sin usos). Detalle y tabla de fuentes: `DANO_LOCALIZADO_REVISION_2.md` (cuarta etapa).
+- `DeathContext`: jefes por id y por proximidad (Petelgeuse y manos, integrado contra `main`), marca de maldición de Mabeast (`CurseService.drain`, una línea), ámbitos narrativos preparados (`enterScope/leaveScope`, sin usos). Detalle y tabla de fuentes: `DANO_LOCALIZADO_REVISION_2.md` (cuarta etapa).

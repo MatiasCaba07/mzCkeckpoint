@@ -1,0 +1,572 @@
+{
+ "id": "taller_herbolario",
+ "name": "Taller del Herbolario",
+ "origin": "original",
+ "story": {
+  "who": "Un herbolario retirado de una casa noble, financiado por su señor para estudiar plantas que crecen sobre maná.",
+  "purpose": "Cultivar y registrar una enredadera que se alimenta del maná del suelo, bajo un invernadero oculto, lejos de las miradas del señor.",
+  "lived": "El herbolario Osric Fenn y su aprendiz Lena, que llevaba los cuadernos de siembra.",
+  "happened": "La enredadera superó los muros. Osric selló la cámara de cultivo y desapareció; Lena dejó anotado que las plantas respondían a quien las tocaba.",
+  "why": "Los cuadernos muestran cómo la planta aprendió a reaccionar a la gente y por qué el herbolario eligió cerrarla en lugar de destruirla."
+ },
+ "palette": {
+  "wall": "minecraft:mossy_stone_bricks",
+  "floor": "minecraft:moss_block",
+  "ceiling": "minecraft:mossy_stone_bricks"
+ },
+ "rooms": [
+  {
+   "id": "vestibulo",
+   "name": "Vestíbulo",
+   "floor": 0,
+   "box": [
+    0,
+    0,
+    0,
+    8,
+    3,
+    6
+   ]
+  },
+  {
+   "id": "invernadero",
+   "name": "Invernadero",
+   "floor": 0,
+   "box": [
+    10,
+    0,
+    0,
+    24,
+    5,
+    10
+   ],
+   "extra": [
+    [
+     10,
+     0,
+     11,
+     13,
+     2,
+     13
+    ]
+   ]
+  },
+  {
+   "id": "laboratorio",
+   "name": "Laboratorio",
+   "floor": 0,
+   "box": [
+    10,
+    0,
+    14,
+    20,
+    3,
+    20
+   ]
+  },
+  {
+   "id": "semillero",
+   "name": "Semillero",
+   "floor": 0,
+   "box": [
+    26,
+    0,
+    0,
+    32,
+    3,
+    6
+   ]
+  },
+  {
+   "id": "camara_cultivo",
+   "name": "Cámara de cultivo",
+   "floor": 0,
+   "box": [
+    26,
+    0,
+    14,
+    34,
+    4,
+    22
+   ],
+   "extra": [
+    [
+     35,
+     0,
+     16,
+     37,
+     3,
+     20
+    ]
+   ]
+  }
+ ],
+ "links": [
+  {
+   "a": "vestibulo",
+   "b": "invernadero",
+   "box": [
+    9,
+    0,
+    2,
+    9,
+    2,
+    4
+   ]
+  },
+  {
+   "a": "invernadero",
+   "b": "laboratorio",
+   "box": [
+    14,
+    0,
+    11,
+    16,
+    2,
+    13
+   ]
+  },
+  {
+   "a": "invernadero",
+   "b": "semillero",
+   "box": [
+    25,
+    0,
+    2,
+    25,
+    2,
+    4
+   ]
+  },
+  {
+   "a": "laboratorio",
+   "b": "camara_cultivo",
+   "box": [
+    21,
+    0,
+    16,
+    25,
+    2,
+    18
+   ]
+  }
+ ],
+ "doors": [
+  {
+   "id": "puerta_camara",
+   "box": [
+    22,
+    0,
+    16,
+    24,
+    2,
+    18
+   ],
+   "block": "minecraft:oak_leaves",
+   "requires": [],
+   "hint": "Una cortina de hojas cierra el paso. Brota de una grieta junto a los estantes del laboratorio.",
+   "secret": true
+  }
+ ],
+ "props": [
+  {
+   "pos": [
+    12,
+    5,
+    5
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    22,
+    5,
+    5
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    15,
+    3,
+    17
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    30,
+    4,
+    18
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    14,
+    0,
+    3
+   ],
+   "block": "minecraft:azalea"
+  },
+  {
+   "pos": [
+    18,
+    0,
+    7
+   ],
+   "block": "minecraft:flowering_azalea"
+  },
+  {
+   "pos": [
+    21,
+    0,
+    3
+   ],
+   "block": "minecraft:fern"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    8
+   ],
+   "block": "minecraft:moss_carpet"
+  },
+  {
+   "pos": [
+    32,
+    0,
+    18
+   ],
+   "block": "minecraft:moss_carpet"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    6
+   ],
+   "block": "minecraft:ladder@east"
+  },
+  {
+   "pos": [
+    10,
+    1,
+    6
+   ],
+   "block": "minecraft:ladder@east"
+  },
+  {
+   "pos": [
+    10,
+    2,
+    6
+   ],
+   "block": "minecraft:ladder@east"
+  },
+  {
+   "pos": [
+    10,
+    3,
+    6
+   ],
+   "block": "minecraft:ladder@east"
+  }
+ ],
+ "clues": [
+  {
+   "id": "cuaderno_siembra",
+   "pos": [
+    1,
+    0,
+    1
+   ],
+   "block": "minecraft:lectern@east",
+   "kind": "document",
+   "room": "vestibulo",
+   "title": "Cuaderno de siembra de Lena",
+   "text": [
+    "'Día 12. La enredadera abre sus hojas cuando alguien se acerca y las cierra si se va. El maestro dice que es casualidad.'",
+    "'Día 19. Esta mañana la regué y las hojas me siguieron.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "herbario",
+   "pos": [
+    16,
+    0,
+    1
+   ],
+   "block": "minecraft:cartography_table",
+   "kind": "object",
+   "room": "invernadero",
+   "title": "Herbario pegado",
+   "text": [
+    "Hojas prensadas con anotaciones: la nervadura de la enredadera forma el mismo dibujo que las líneas de maná del suelo de esta sala."
+   ],
+   "encyclopedia": "history/enredadera_de_mana"
+  },
+  {
+   "id": "semillas_marcadas",
+   "pos": [
+    31,
+    0,
+    1
+   ],
+   "block": "minecraft:barrel",
+   "kind": "object",
+   "room": "semillero",
+   "title": "Semillas marcadas",
+   "text": [
+    "Tres lotes de semillas con una etiqueta cada uno: 'cerca de la gente', 'lejos de la gente', 'sin gente'. Solo el último lote creció sin raíces tocando la roca."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "notas_osric",
+   "pos": [
+    11,
+    0,
+    15
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "laboratorio",
+   "title": "Notas de Osric Fenn",
+   "text": [
+    "'No es peligrosa. Es atenta. Si la destruyo, alguien tendrá que cargar con lo que aprendió de nosotros.'",
+    "'La cámara se cierra desde la grieta de los estantes. Quien conozca la planta sabrá dónde.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "muestra_sellada",
+   "pos": [
+    19,
+    0,
+    19
+   ],
+   "block": "minecraft:brewing_stand",
+   "kind": "object",
+   "room": "laboratorio",
+   "title": "Muestra sellada",
+   "text": [
+    "Una savia ámbar en un frasco sellado con cera. La etiqueta, con letra de Lena: 'No la derrames cerca de las hojas'."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "ultima_pagina",
+   "pos": [
+    27,
+    0,
+    15
+   ],
+   "block": "minecraft:lectern@east",
+   "kind": "document",
+   "room": "camara_cultivo",
+   "title": "Última página",
+   "text": [
+    "'Osric cerró la puerta por fuera. Las hojas me siguen hasta aquí, pero ya no me hacen daño. Dejé el cuaderno donde ella pueda leerlo cuando quiera.'"
+   ],
+   "encyclopedia": ""
+  }
+ ],
+ "switches": [
+  {
+   "id": "grieta_estantes",
+   "pos": [
+    10,
+    1,
+    17
+   ],
+   "block": "minecraft:bookshelf",
+   "requires": [
+    "clue:notas_osric"
+   ],
+   "opens": "puerta_camara",
+   "hidden": true,
+   "hint": "Un estante suena distinto al golpearlo, pero no sabes qué buscar."
+  }
+ ],
+ "plates": [],
+ "sequences": [],
+ "secrets": [
+  {
+   "id": "planta_atenta",
+   "requires": [
+    "clue:cuaderno_siembra",
+    "clue:herbario",
+    "clue:semillas_marcadas",
+    "clue:ultima_pagina"
+   ],
+   "at_least": 3,
+   "text": [
+    "La enredadera no creció por maná sino por compañía: aprendió a seguir a la gente. Osric no la selló por miedo a lo que hacía, sino a lo que podía hacerle a quien la entendiera."
+   ],
+   "encyclopedia": "history/taller_herbolario",
+   "opens": ""
+  }
+ ],
+ "events": [
+  {
+   "id": "hojas_se_abren",
+   "room": "invernadero",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 150,
+   "effects": [
+    {
+     "type": "particles",
+     "id": "minecraft:spore_blossom_air",
+     "count": 20
+    },
+    {
+     "type": "actionbar",
+     "text": "Las hojas se inclinan hacia ti."
+    }
+   ]
+  },
+  {
+   "id": "aire_pesado",
+   "room": "camara_cultivo",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 300,
+   "effects": [
+    {
+     "type": "effect",
+     "id": "slowness",
+     "ticks": 60,
+     "amplifier": 0
+    },
+    {
+     "type": "sound",
+     "id": "minecraft:block.moss.step",
+     "volume": 0.8,
+     "pitch": 0.5
+    }
+   ]
+  },
+  {
+   "id": "las_hojas_te_siguen",
+   "room": "laboratorio",
+   "when": "enter",
+   "cooldown_s": 600,
+   "requires": [
+    "clue:cuaderno_siembra"
+   ],
+   "effects": [
+    {
+     "type": "actionbar",
+     "text": "Una hoja se desliza por el suelo detrás de ti."
+    }
+   ]
+  }
+ ],
+ "rewards": [
+  {
+   "on": "secret:planta_atenta",
+   "encyclopedia": "history/taller_herbolario",
+   "item": {
+    "id": "minecraft:glow_berries",
+    "count": 3,
+    "name": "Frutos de la enredadera",
+    "lore": [
+     "Crecen donde alguien los cuida."
+    ]
+   },
+   "text": [
+    "Recoges unos frutos: la planta te los ofrece sin resistencia."
+   ]
+  }
+ ],
+ "features": [
+  {
+   "op": "fill",
+   "box": [
+    10,
+    3,
+    6,
+    24,
+    3,
+    7
+   ],
+   "block": "minecraft:spruce_planks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    11,
+    0,
+    6,
+    11,
+    2,
+    6
+   ],
+   "block": "minecraft:oak_log"
+  },
+  {
+   "op": "fill",
+   "box": [
+    23,
+    0,
+    6,
+    23,
+    2,
+    6
+   ],
+   "block": "minecraft:oak_log"
+  },
+  {
+   "op": "fill",
+   "box": [
+    16,
+    -1,
+    4,
+    20,
+    -1,
+    8
+   ],
+   "block": "minecraft:water"
+  },
+  {
+   "op": "fill",
+   "box": [
+    15,
+    0,
+    3,
+    21,
+    0,
+    3
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    15,
+    0,
+    9,
+    21,
+    0,
+    9
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    26,
+    0,
+    15,
+    33,
+    0,
+    21
+   ],
+   "block": "minecraft:moss_block"
+  }
+ ]
+}

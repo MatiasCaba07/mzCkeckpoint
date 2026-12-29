@@ -1,5 +1,7 @@
 # Priestella: estado y decisiones (12 de diciembre de 2026)
 
+**Nota (29-dic-2026):** esta lista es del 12-dic. Después se implementó la ciudad completa (`informe-ciudad.md`), aunque abajo figure como no autorizada; falta confirmar esa decisión.
+
 Este archivo manda sobre `diseno.md` si hay contradicciones. Resume qué está decidido, qué falta y qué no se pudo hacer.
 
 ## Decidido por el usuario

@@ -122,6 +122,19 @@ public final class CultService implements ModInitializer {
         return false;
     }
 
+    /** Para sitios del Culto construidos por otros sistemas (la cueva de Petelgeuse): botin del cofre. */
+    public static void stockChest(ServerLevel level, BlockPos pos, int tier) { if (instance != null) instance.fillChest(level, pos, tier); }
+
+    /** Para sitios del Culto construidos por otros sistemas: un seguidor persistente en su puesto. */
+    public static boolean spawnAtPost(ServerLevel level, Rank rank, BlockPos at, BlockPos focus, Activity act, BlockPos home) {
+        Cultist c = create(level, rank);
+        if (c == null) return false;
+        c.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        c.equip(); c.setPersistenceRequired();
+        c.assignPost(at, focus, act, home);
+        return level.addFreshEntity(c);
+    }
+
     // ---- lifecycle -----------------------------------------------------------------------------------------
     @Override
     public void onInitialize() {
@@ -460,6 +473,7 @@ public final class CultService implements ModInitializer {
             String clue = instance.clueFor(p, k, b);
             List<String> pages = GospelText.pages(k, scent, clue);
             ServerPlayNetworking.send(p, new GospelPayload(k.itemId, GospelText.title(k), String.join("\u0001", pages)));
+            com.mzcheckpoint.soul.SoulService.observe(p, com.mzcheckpoint.soul.SoulObservation.DOCUMENT);
             if (b != null && b.addFlag("cult_read_" + k.itemId))
                 b.learn(MemoryType.EVENT, "cult_read_" + k.itemId, "Leíste: " + GospelText.title(k), "minecraft:overworld", 0, 0, 0, false);
         });

@@ -1,6 +1,5 @@
 package com.mzcheckpoint.arsenal;
 
-import com.mzcheckpoint.power.PowerService;
 import java.util.*;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -40,12 +39,10 @@ import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.Level;
 
 /**
- * Dragon Sword Reid. Holding use blocks attacks; sneak + use draws or sheathes it. Only the Sword Saint can draw it,
- * and only against a worthy opponent (a boss, or one with at least twice their maximum health) that attacked them.
+ * Dragon Sword Reid. Holding use blocks attacks; sneak + use draws or sheathes it. It can only be drawn
+ * against a worthy opponent (a boss, or one with at least twice their maximum health) that attacked them.
  */
 public class DragonSword implements ModInitializer {
-    /** Passive id in the powers system: {@code /zeropower otorgar protection.sword_saint}. */
-    public static final String SWORD_SAINT = "protection.sword_saint";
     /** Entities that always count as worthy (bosses, witch factor users). */
     public static final TagKey<EntityType<?>> WORTHY = TagKey.create(Registries.ENTITY_TYPE, Arsenal.id("dragon_sword_worthy"));
     public static Item REID;
@@ -88,9 +85,7 @@ public class DragonSword implements ModInitializer {
     }
 
     private static void toggle(ServerPlayer p, ItemStack stack) {
-        if (!PowerService.has(p, SWORD_SAINT)) {
-            say(p, "message.mzcheckpoint.sword_not_saint", ChatFormatting.RED);
-        } else if (drawn(stack)) {
+        if (drawn(stack)) {
             setDrawn(stack, false);
             sound(p, SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 0.8F);
         } else if (p.isCreative() || OPPONENT.containsKey(p.getUUID())) {

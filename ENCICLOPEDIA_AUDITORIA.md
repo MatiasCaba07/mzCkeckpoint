@@ -70,3 +70,12 @@ Rama `feature/enciclopedia` (desde `main` cbf892a). Nada de esto está implement
 - Descubrimiento: se registran cuando el jugador conoce el sistema (primera muerte, olor ≥150 u ≥400, habilidades de la Pereza, maldición activa, primera memoria, objetos/criaturas del Culto).
 - Cambio mínimo y de solo lectura en un sistema existente: `CurseService.isCursed(UUID)`.
 - Verificación: compila en CI; `EncyclopediaSim` 483 comprobaciones. NO visto en el juego.
+
+## 10. Rediseño de la interfaz (2026-12-27)
+Panel más grande (hasta 540x320), progreso global arriba a la derecha, tarjetas con barra de progreso y acento por sección, filas más altas y adelanto de la ficha real al pasar el cursor (primera pestaña). Sin datos nuevos: todo sale de las fichas existentes. Compila en CI; no visto en el juego.
+
+## 11. Fondo "Las manos de Satella" (2026-12-27)
+Textura propia `textures/gui/encyclopedia_bg.png` (1200x720), generada por `tools/gen_enciclopedia_bg.py` (manos de sombra de diseño propio, reflejos violetas, humo, centro despejado; sin rostro, logos ni texto). No se copió ninguna imagen de referencia. En pantalla se mueve lento y "respira". Compila en CI; no visto en el juego.
+
+## 12. Obtención (2026-12-27)
+Además del comando, el libro se entrega UNA vez por jugador al entrar a la sala que se abre tras salir del Jardín (mundo RezeroMap; `TombDoor` -> `Encyclopedia.giveBookOnce`, marca persistente interna "_libro_entregado"). No se inventaron coordenadas: se usa el vano de la puerta de la tumba (`MapSanctuary.TOMB_*`) y unos bloques hacia el oeste. Si lo perdés, solo por comando. Compila en CI; no probado en el juego.

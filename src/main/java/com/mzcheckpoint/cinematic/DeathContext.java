@@ -33,7 +33,7 @@ public final class DeathContext {
     public static void register(Provider p) { PROVIDERS.add(p); }
 
     // ---- jefes por identificador de entidad (no depende de que la clase exista en esta rama)
-    /** Ids de entidades cuyo ataque cuenta como muerte de jefe. Petelgeuse y sus manos: ids tomados del registro del commit c044f0c (`PetelEntities`); sus golpes son `mobAttack(jefe)`. */
+    /** Ids de entidades cuyo ataque cuenta como muerte de jefe. Petelgeuse y sus manos (ids de `PetelEntities`); sus golpes son `mobAttack(jefe)`/`mobAttack(dueño)`. */
     private static final Set<String> BOSS_TYPES = ConcurrentHashMap.newKeySet();
     static { BOSS_TYPES.add("mzcheckpoint:petelgeuse"); BOSS_TYPES.add("mzcheckpoint:invisible_hand"); }
 
@@ -75,6 +75,9 @@ public final class DeathContext {
         // la mano de Petelgeuse hace mobAttack(dueño): el atacante ya es el jefe; si algun dia daña con la mano como causante directo, tambien cuenta
         if (isBossEntity(source.getDirectEntity())) best = DeathScene.Category.BOSS;
         // drenaje de maldicion de Mabeast: lo lanzan los Wolgarm -> criatura (solo con la marca de CurseService; otro daño magico no)
+        // Petelgeuse: daño sin atacante durante la pelea (derrumbe, rocas) -> jefe si hay una Petelgeuse peleando cerca (el ALLOW_DAMAGE de su combate ya bloquea el daño en sus cinemáticas)
+        for (com.mzcheckpoint.petelgeuse.Petelgeuse pb : p.level().getEntitiesOfClass(com.mzcheckpoint.petelgeuse.Petelgeuse.class, p.getBoundingBox().inflate(com.mzcheckpoint.petelgeuse.Petelgeuse.FIGHT_RADIUS + 6),
+                b -> b.state() == com.mzcheckpoint.petelgeuse.Petelgeuse.FIGHT || b.state() == com.mzcheckpoint.petelgeuse.Petelgeuse.TRANSFORM)) { best = DeathScene.Category.BOSS; break; }
         boolean curse = curseHit(p);
         DeathScene.Category scope = SCOPES.get(p.getUUID());
         if (scope != null) best = best == null ? scope : DeathScene.max(best, scope);

@@ -1,6 +1,5 @@
 package com.mzcheckpoint.arsenal;
 
-import com.mzcheckpoint.power.PowerService;
 import java.util.*;
 import java.util.function.Function;
 import net.fabricmc.api.ModInitializer;
@@ -117,7 +116,6 @@ public class Arsenal implements ModInitializer {
             e.accept(DEEPSLATE_GLINTSTONE_ORE);
         });
         registerDualWield();
-        PowerService.PASSIVES.add(DragonSword.SWORD_SAINT);
     }
 
     /** Two kukris, or one white and one black blade. */

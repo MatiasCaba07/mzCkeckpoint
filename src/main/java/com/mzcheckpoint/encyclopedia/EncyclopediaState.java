@@ -15,7 +15,10 @@ public final class EncyclopediaState {
     public boolean add(String id) { return EncyclopediaCatalog.find(id) != null && found.add(id); }
     public boolean remove(String id) { return found.remove(id); }
     public boolean has(String id) { return found.contains(id); }
-    public Set<String> all() { return java.util.Collections.unmodifiableSet(found); }
+    /** Discovered entries (internal markers starting with "_" are not entries). */
+    public Set<String> all() { Set<String> o = new LinkedHashSet<>(); for (String f : found) if (!f.startsWith("_")) o.add(f); return java.util.Collections.unmodifiableSet(o); }
+    /** Internal one-shot marker (e.g. the book was already handed out); persisted with the entries, never shown. */
+    public boolean mark(String key) { return found.add("_" + key); }
     public void clear() { found.clear(); }
-    public int size() { return found.size(); }
+    public int size() { return all().size(); }
 }

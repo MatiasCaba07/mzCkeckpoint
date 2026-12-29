@@ -36,7 +36,8 @@ public final class RezeroCommand {
     /** Destinations of /rezero tp: the regions plus Priestella (its own city, not a region group). */
     private static java.util.List<String> tpNames() { java.util.List<String> l = new java.util.ArrayList<>(DEST.keySet()); l.add("priestella"); return l; }
 
-    private static boolean allowed(CommandSourceStack s) {
+    /** Comandos administrativos del mod: un jugador o nivel de administrador. */
+    public static boolean allowed(CommandSourceStack s) {
         return (s.getServer() != null && s.getServer().isSingleplayer()) || Commands.hasPermission(Commands.LEVEL_ADMINS).test(s);
     }
 
@@ -57,6 +58,8 @@ public final class RezeroCommand {
                 .executes(ctx -> retry(ctx.getSource(), StringArgumentType.getString(ctx, "region")))));
             root.then(com.mzcheckpoint.worldgen.priestella.PriestellaSurvey.command());
             root.then(com.mzcheckpoint.worldgen.priestella.PriestellaSite.command());
+            root.then(com.mzcheckpoint.cave.CaveService.command());
+            root.then(com.mzcheckpoint.valdoria.ValdoriaService.command());
             dispatcher.register(root);
         });
     }

@@ -117,11 +117,11 @@ Siete archivos `.ogg` en `sounds/cine/` (mono, 44,1 kHz, Vorbis): `death_combat`
 
 Sin compilar ni probar. Código de combate **no modificado** (ataques, IA, dificultad, maldiciones, arena).
 
-## Hallazgo previo: Petelgeuse no está en ninguna rama
-El commit `c044f0c` ("Petelgeuse: jefe, manos y cinematicas") existe en el repositorio pero **ningún branch local ni remoto lo contiene** (ni `main`). Por eso no se pudo "enganchar" a su clase. Lo verificado leyendo ese commit: ids de entidad `mzcheckpoint:petelgeuse` y `mzcheckpoint:invisible_hand`; sus golpes son `hurtServer(mobAttack(jefe))` y `mobAttack(dueño)` (la mano); el jefe **nunca muere** (queda `DOWNED`); el estado se guarda con `RewindAware` (restaura estado y fase al volver); el checkpoint se fija antes del combate con `CheckpointLock`; tiene **4 fases** en el código (la 4.ª es la araña), no tres. No se importó el commit a esta rama.
+## Petelgeuse: actualización tras traer `main` (47fd81a)
+Al empezar la etapa el combate de Petelgeuse solo existía en el commit suelto `c044f0c`; al ir a publicar, `origin/main` ya lo incluía (47fd81a, "sin compilar"), así que se fusionó `main` en esta rama y se integró contra el código real. Leído: ids `mzcheckpoint:petelgeuse` / `mzcheckpoint:invisible_hand`; golpes `mobAttack(jefe)` y `mobAttack(dueño)` (manos); el jefe nunca muere (`DOWNED`); `ALLOW_DAMAGE` bloquea el daño a jugadores durante INTRO/TRANSFORM/final (no hay muertes dentro de sus cinemáticas, por eso no hay escena duplicada con `PetelCinePayload`); `Rewind.addListener` reinicia el combate tras volver (arena y manos: no se tocó); estados FIGHT/INTRO/TRANSFORM/DOWNED, fases 1–3 (la 3.ª es la araña).
 
 ## Implementado
-- **`DeathContext`: jefes por id** (`registerBossType`): `petelgeuse` e `invisible_hand` cuentan como BOSS cuando son atacante o causante directo. Si la rama de Petelgeuse se integra, sus muertes ya salen como BOSS sin tocar su código; mientras no exista, no tiene efecto.
+- **`DeathContext`: Petelgeuse como BOSS** de dos formas: por id de atacante/causante directo (`registerBossType`, también para jefes futuros) y por contexto (daño sin atacante —derrumbe, rocas— con una Petelgeuse en estado FIGHT/TRANSFORM a ≤ `FIGHT_RADIUS`+6 bloques). No se modificó su código; la categoría no depende de la fase.
 - **Maldición de Mabeast:** `CurseService.drain` llama antes del daño a `DeathContext.markCurse(p)` (una línea, no cambia la maldición). Solo el daño con esa marca del mismo tick se clasifica CREATURE (la lanzan los Wolgarm). El resto del daño `magic()` **sigue sin ser maldición**.
 - **Ámbitos narrativos:** `DeathContext.enterScope/leaveScope(uuid, NARRATIVE|CINEMATIC)` (se ignoran otras categorías). Se limpian al desconectarse y al parar el servidor. **Nadie los llama todavía** (preparado, no usado).
 - **Fases y arena:** las fases no se tocan; la categoría BOSS no depende de la fase. La restauración de la arena es la de Return by Death/`RewindAware` y la escena no la toca.
@@ -136,7 +136,7 @@ El commit `c044f0c` ("Petelgeuse: jefe, manos y cinematicas") existe en el repos
 | Drenaje de maldición de Mabeast | CREATURE | `markCurse` en `CurseService.drain` | **implementado** (nuevo) |
 | Otro daño mágico sin atacante | ACCIDENT | — | no se confunde con maldición |
 | Lobo gigante | (CREATURE por atacante; BOSS si se registra) | `registerBossType(id)` cuando exista | **preparado**: solo hay diseño (`DISENO_LOBO_GIGANTE.md`), sin entidad |
-| Petelgeuse y manos | BOSS | `BOSS_TYPES` por id | **preparado por id**: el combate no está en esta rama (solo `c044f0c`) |
+| Petelgeuse y manos | BOSS | `BOSS_TYPES` por id + proximidad con la pelea activa | **implementado** contra el código de `main` (sin compilar/probar) |
 | Ballena Blanca / Leviatán | BOSS | atacante o `LifausService.isParticipant` | implementado |
 | Dragón y Wither vanilla | BOSS | atacante | implementado |
 | Jardín (intro y dimensión) | — | daño bloqueado | no aplica |
@@ -146,4 +146,4 @@ El commit `c044f0c` ("Petelgeuse: jefe, manos y cinematicas") existe en el repos
 - Una presentación por muerte y por jugador: guardas de servidor (10 ticks) y cliente (ya implementadas); varios jugadores muriendo a la vez reciben cada uno la suya.
 - Checkpoints, restauración de jugador/entidades e inventario: no tocados.
 - ESC / tres saltos / desconexión: sin cambios respecto a §8; el estado de ámbitos y marcas de maldición se limpia al desconectarse y al parar el servidor.
-- **Pendiente de verificar en el juego:** todo lo anterior; que `EntityType.getKey(...)` coincida con los ids reales cuando se integre Petelgeuse; qué pasa si el jugador muere durante una cinemática de Petelgeuse (`PetelCinePayload`) en otro cliente.
+- **Pendiente de verificar en el juego:** todo lo anterior; que `EntityType.getKey(...)` dé los ids esperados; que el radio de proximidad no clasifique como jefe una muerte ajena cercana; escena de muerte frente a la cinemática de otro jugador (`PetelCinePayload`).

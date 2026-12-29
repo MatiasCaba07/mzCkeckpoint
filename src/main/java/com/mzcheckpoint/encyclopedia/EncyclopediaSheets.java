@@ -27,7 +27,7 @@ public final class EncyclopediaSheets {
     /** {@code size}: footprint "WxD" in blocks for the plan drawing (null = no known footprint). */
     private static void putPlace(String id, String size, String a, String b, String c, String d, String e) { S.put("place/" + id, new Sheet(size, 0, PLACE_TABS, new String[] {a, b, c, d, e})); }
     /** {@code emblem}: "rrggbb:n" = colour and number of points of the entry's own animated emblem. */
-    private static void putMagic(String id, String emblem, String a, String b, String c, String d, String e) { S.put("magic/" + id, new Sheet(emblem, 0, MAGIC_TABS, new String[] {a, b, c, d, e})); }
+    static void putMagic(String id, String emblem, String a, String b, String c, String d, String e) { S.put("magic/" + id, new Sheet(emblem, 0, MAGIC_TABS, new String[] {a, b, c, d, e})); }
     private static void putHistory(String id, String emblem, String a, String b, String c, String d) { S.put("history/" + id, new Sheet(emblem, 0, HISTORY_TABS, new String[] {a, b, c, d})); }
     private static void putRecipe(String id, String result, String a, String b, String c) { S.put("recipe/" + id, new Sheet(result, 0, RECIPE_TABS, new String[] {a, b, c})); }
 
@@ -212,13 +212,6 @@ public final class EncyclopediaSheets {
             "Conserva los cofres del mapa original; sus tablas de botín son las de vanilla.",
             "Los caminos del desierto unen sus estructuras: seguirlos es la forma más segura de llegar.");
 
-        putItem("sages_box", "sages_box",
-            "Caja del Sabio: un cofre ritual para atrapar y absorber Factores de Bruja.",
-            "Clic derecho sobre un Factor de Bruja suelto lo atrapa. Usarla con un factor dentro lo absorbe. Agachado y usar lo libera.",
-            "No tiene receta: está en la pestaña de Herramientas del inventario creativo.",
-            "Vacía y llena (con el nombre del Pecado atrapado).",
-            "Rareza: poco común · No se apila.");
-
         putMagic("return_by_death", "4A7DFF:6",
             "Retorno por Muerte: al morir vuelves al último punto de control y el mundo retrocede contigo. En el canon es el poder que otorga la Bruja de la Envidia.",
             "Una muerte normal te lleva al punto de control más reciente y no gasta el historial. El diario de bloques deshace los cambios del mundo hasta el inicio de ese tramo. Tus memorias y tus habilidades se conservan; los tiempos de espera y los recursos actuales retroceden.",
@@ -231,36 +224,161 @@ public final class EncyclopediaSheets {
             "Aumenta cada vez que vuelves de la muerte.",
             "En el Jardín de Echidna no pasa nada de la Bruja: su reino está protegido.",
             "Escala de 0 a 1000, con niveles en 150, 400, 700 y 900. Cada regreso suma 20 de sedimento (permanente, tope 600) y 150 de olor fresco, que se disipa mientras vives (12 minutos de vida media por defecto, configurable).");
-        putMagic("witch_factors", "6B3FA0:7",
-            "Factor de Bruja: fragmento de la autoridad de un Pecado. En cada mundo hay un único portador por Pecado.",
-            "Cuando nadie porta el Pecado de la Pereza, el Campeón de seis brazos del Culto lleva su factor; al morir lo suelta como una criatura inmóvil en el suelo.",
-            "Se atrapa y se absorbe con la Caja del Sabio. Un administrador también puede otorgarlo o liberarlo con /zerosin.",
-            "Un solo portador por mundo. Por ahora solo existe el factor de la Pereza.",
-            "Al absorberlo recibes las habilidades de ese Pecado.");
-        putMagic("sloth", "E9D08A:4",
-            "Autoridad de la Pereza: las Manos Invisibles, manos que golpean y agarran a distancia. Su comportamiento está adaptado de hahueuh 2.6.3, de NoiiLive, usado con permiso del autor.",
-            "Habilidad «mano»: la mantienes activa; el clic izquierdo golpea, el clic derecho agarra y agachado caminas sobre ellas. Los usos rápidos «golpe» y «agarre» se activan con una tecla y tienen 5 segundos de espera; mantener la mano termina con 10 segundos de espera.",
-            "Se obtiene absorbiendo el Factor de Bruja de la Pereza, o con el comando de administrador.",
-            "Alcance máximo de 16 bloques (8 para Sekhmet) y mínimo de 3. Al obtenerla se asigna una variante: Providencia (1 mano, 55 %), Manos Invisibles (40 %) o Sekhmet (2 manos, 5 %). Una compatibilidad de 0 a 100, al azar, indica cuánto te acepta: si es menor a 100 sufres Hambre; menor a 50, náuseas; menor a 25, ceguera; y daño cada 5, 3 o 1 segundos si es menor a 90, 75 o 50.",
-            "La compatibilidad sube 1 cada 30 segundos que viajas sin caminar, como pasajero.");
-        putMagic("powers", "4AD2E0:3",
-            "Sistema de habilidades: cada habilidad que obtienes se coloca en una de tus 3 ranuras.",
-            "Cada habilidad tiene su tiempo de espera. Si la acción no se pudo realizar (sin objetivo, sin recurso), no empieza la espera. Los recursos tienen un máximo y un valor actual.",
-            "Hoy la única fuente de habilidades es la autoridad de la Pereza.",
-            "Return by Death hace retroceder los tiempos de espera y los recursos actuales, pero no qué habilidades tienes, ni tus ranuras ni los máximos.",
-            "3 ranuras por jugador. Se guardan con el mundo.");
         putMagic("wolgarm_curse", "D04A4A:5",
-            "La maldición del Wolgarm: su mordisco maldice por contacto, y más tarde el Wolgarm se alimenta de tu maná a través de ella.",
+            "La maldición del Wolgarm: su mordisco maldice por contacto, y la maldición se activa pasado un tiempo.",
             "La maldición se activa 10 minutos de juego después del mordisco (en el canon pasa medio día: es una adaptación). Cuando está activa, cada 10 segundos recibes Debilidad y Hambre.",
             "Un mordisco de Wolgarm.",
             "Una maldición por Wolgarm y por jugador, hasta 8. Matar al Wolgarm que la lanzó rompe su maldición. Return by Death vuelve a antes del mordisco: una maldición lanzada después del punto de control deja de existir.",
             "Se activa a las 12.000 ticks del mordisco.");
+
+        putMagic("soul", "BFD8FF:6",
+            "El alma es lo que cada ser es, más allá de su cuerpo. No todas son iguales.",
+            "Un alma puede estar entera, perturbada o forzada según lo que le pase. Las heridas del cuerpo y las del alma no son la misma cosa.",
+            "Se entiende al vivirlo, y conversando con quien sepa mirar.",
+            "No hay forma de medirla a simple vista.",
+            "Anotaciones incompletas.");
+        putMagic("od", "7FE0C0:5",
+            "El Od es el componente espiritual propio de cada ser. No es el maná del mundo ni un recurso común.",
+            "Puede estar sereno, revuelto o ser drenado, por ejemplo por la maldición de un Wolgarm.",
+            "Cada ser nace con el suyo.",
+            "Gastar el Od es gastarse a uno mismo.",
+            "Anotaciones incompletas.");
+        putMagic("od_lagna", "E8F0FF:9",
+            "Od Lagna es aquello a lo que vuelven las almas y por lo que fluye el mundo. No es un lugar al que se pueda caminar.",
+            "Recibe las almas de quienes mueren y sostiene la relación entre los seres vivos y el mundo.",
+            "Solo se sabe de él por lo que se presencia y por lo que otros explican.",
+            "Se desconoce casi todo. Nadie puede afirmar que lo controla.",
+            "Anotaciones incompletas.");
+        putMagic("gate", "5CC8FF:4",
+            "La Puerta es el mecanismo de cada individuo para manejar maná. El maná es la energía de la magia; la Puerta no es el Od.",
+            "Algunas cosas la fuerzan: una maldición que drena o la cercanía prolongada de un Factor de Bruja.",
+            "Cada persona tiene la suya, con capacidades distintas.",
+            "Forzada, conviene no exigirle nada.",
+            "Anotaciones incompletas.");
+        putMagic("witch_factor", "C04AD0:7",
+            "Un Factor de Bruja es un elemento extraordinario ligado a una Autoridad. No es maná ni Od.",
+            "Su cercanía altera el alma: una persona común sufre interferencias. No todas las almas reaccionan igual.",
+            "No se conoce una forma de tomarlo por voluntad propia.",
+            "Cada Autoridad tiene sus propias reglas.",
+            "Los documentos del Culto lo mencionan.");
+
+        putMagic("soul_marks", "F0C0FF:8",
+            "Algunas experiencias dejan una marca en el alma que no se borra. Ni siquiera volviendo atrás.",
+            "Una marca cambia lo que percibes: un peligro que ya te alcanzó, una atadura que ya cortaste o un poder que ya te rozó se sienten antes o desde más lejos.",
+            "Se ganan viviendo ciertas cosas, a veces muriendo por ellas.",
+            "No todas las almas conservan las mismas.",
+            "Anotaciones incompletas.");
+        putMagic("lesser_spirits", "A0FFC8:8",
+            "Pequeñas luces que a veces se juntan de noche en los bosques.",
+            "Parecen curiosas con las personas. No todas las personas reciben la misma respuesta.",
+            "Se ven de noche, a cielo abierto y entre árboles.",
+            "No hacen daño ni responden a órdenes.",
+            "Anotaciones incompletas.");
+
+        putHistory("soul_departures", "D8E8FF:7",
+            "Cuando muere alguien, su alma vuelve a Od Lagna. A veces queda un rastro en el lugar.",
+            "Los rastros pueden sentirse al pasar. Algunos se ven turbios, como si algo hubiera enturbiado lo que se recibió.",
+            "El registro pertenece al mundo: si el mundo retrocede, lo que pasó después deja de estar.",
+            "Se relaciona con el alma y con Od Lagna.");
+        putHistory("od_lagna_gaps", "8090B0:5",
+            "Hay cosas que parecen no estar anotadas en ninguna parte.",
+            "Un lugar donde alguien recuerda haber caído, aunque no haya ocurrido. Algo inmenso que busca y no encuentra.",
+            "No hay registros. Solo lo que tú viste.",
+            "Sin explicación por ahora.");
+        putHistory("echidna_notes_1", "C9A7FF:5",
+            "«Observación primera. El sujeto percibe su propio Od antes de saber nombrarlo.»",
+            "El Od es de cada ser; no es maná ni Puerta. Lo anoto como observación, no como conclusión.",
+            "Primera conversación sobre el alma, en el Jardín.",
+            "Continúa si traes algo nuevo en otro té.");
+        putHistory("echidna_notes_2", "C9A7FF:6",
+            "«Hipótesis. Las almas vuelven a Od Lagna y allí se recibe lo que fueron. Hay que ver qué recibe de esta.»",
+            "Una hipótesis no es una respuesta. Antes de seguir, pregunté si el sujeto quería oír lo que yo encontrara.",
+            "Segunda conversación sobre el alma.",
+            "Pendiente de comprobar.");
+        putHistory("echidna_notes_3", "C9A7FF:7",
+            "«Contradicción. Lo que esperaba encontrar no es lo que hay.»",
+            "He tenido que descartar una hipótesis que me gustaba. Las preguntas que quedan no se responden desde esta mesa.",
+            "Tercera conversación sobre el alma.",
+            "Todavía abierto.");
+
+        putHistory("wedge_resonance", "FFD890:6",
+            "Un objeto puede responder a quien lo sostiene.",
+            "La respuesta cambia con lo que hayas vivido. No a todas las personas les pasa lo mismo.",
+            "Se siente al tenerlo en la mano.",
+            "No sabes por qué.");
+        putHistory("tree_anomaly", "9CD08A:7",
+            "Hay un lugar donde lo que queda escrito de ti no coincide consigo mismo.",
+            "No es un daño ni una maldición: lo extraño está en el registro, no en el cuerpo.",
+            "Se percibe estando allí, más de una vez.",
+            "Sin explicación por ahora.");
+        putHistory("mist_records", "C8D0E0:5",
+            "La niebla de la Ballena Blanca distorsiona lo que Od Lagna tiene anotado.",
+            "Lo anotado puede quedar borroso, corrido de lugar, sin nombre o contradecirse. No desaparece.",
+            "Si el mundo retrocede, también retrocede lo que la niebla alteró después.",
+            "Se relaciona con las partidas.");
+        putHistory("envy_silence", "8A4BB0:5",
+            "A veces algo cercano reacciona y no dice nada.",
+            "No explica ni pide. Solo está.",
+            "Lo que viviste es el único registro.",
+            "Sin explicación por ahora.");
+        putHistory("others_notice", "FFC0C8:6",
+            "Otras personas y espíritus notan cosas en ti, cada quien a su manera.",
+            "Nadie ve todo. Lo que uno percibe como olor, otro lo nota en la cara o en el Od.",
+            "Se descubre hablando con ellos.",
+            "Si el mundo retrocede, ellos no recuerdan haberlo dicho. Tú sí.");
+
+        putHistory("petelgeuse", "8A3FC0:6",
+            "Petelgeuse Romanée-Conti se presenta como Arzobispo del Pecado de la Pereza, del Culto de la Bruja. Habla de diligencia y de amor.",
+            "Golpea con manos que casi nadie ve. Cuando se esfuerza demasiado queda sin aliento: ese es el momento.",
+            "Si cae, su cuerpo cambia. Y aun vencido, no parece haberse ido.",
+            "Lo demás, por ahora, no se sabe.");
 
         putHistory("memories", "E9D08A:6",
             "Registro de Memorias: tu libro personal de lo que recuerdas entre ciclos. Cada jugador tiene el suyo.",
             "Guarda ciclos (los 100 más recientes en detalle; los viejos siguen sumando en los totales), recuerdos únicos por tipo y clave (hasta 1000), eventos de cada ciclo y decisiones. Los tipos de recuerdo son lugar, criatura, muerte, evento, decisión y objeto.",
             "Se lee en el atril de la sala de archivo del Santuario. En solitario o como administrador también con /zerosanctuary.",
             "Morir no borra tus memorias: Return by Death y los puntos de control no las tocan. De este libro sale el olor de la Bruja.");
+        // Sites of exploration (ZeroCheckpoint original content, see EXPLORACION.md). Each entry is unlocked by revealing the secret that explains the place.
+        putHistory("refugio_cartografos", "8FB3C8:5",
+            "El Refugio de los Cartógrafos: un puesto subterráneo del gremio de cartógrafos que vigilaba las rutas de migración de las mabestias. Cinco miembros desaparecieron sin dejar cuerpos a la vista.",
+            "Dos diarios se acusaban entre sí de haber sellado el archivo. El contrato de resguardo muestra que el archivo se cierra solo cuando el mapa maestro sale de la mesa: nadie traicionó a nadie.",
+            "Diario de Ilse Varner, diario de Dorn Kess, contrato de resguardo, mapa de rutas marcado y último registro del refugio inferior.",
+            "Contenido original de ZeroCheckpoint, sin relación con las brujas ni con otros sitios del mapa.");
+        putHistory("casa_de_postas", "C8A878:5",
+            "La Casa de Postas del Paso Seco: posada de relevo de mensajeros y depósito de correo. Se vació en una noche, con el libro de correos mutilado y el establo cerrado desde dentro.",
+            "El maestro de postas dejó de enviar mensajeros al vado tras perder a seis, y retuvo cuarenta y dos cartas para conservar su licencia. El vado es el peligro real.",
+            "Libro de cuentas, registro de correos, nota de la cocina, cartas sin entregar y correo retenido.",
+            "Contenido original de ZeroCheckpoint.");
+        putHistory("taller_herbolario", "7FB26A:5",
+            "El Taller del Herbolario: un invernadero oculto donde un herbolario cultivaba una enredadera que se alimentaba del maná del suelo.",
+            "La planta aprendió a seguir a la gente. El herbolario no la destruyó; cerró la cámara de cultivo para que nadie cargara con lo que había aprendido de ellos.",
+            "Cuaderno de siembra de Lena, herbario, semillas marcadas, notas de Osric y última página.",
+            "Contenido original de ZeroCheckpoint.");
+        putHistory("gremio_cartografos", "8FB3C8:4",
+            "El Gremio de Cartógrafos: una organización que levantaba mapas de rutas y de migraciones. Tienes una sola referencia, una bitácora de guardia incompleta.",
+            "Hipótesis: mantenía puestos permanentes en lugares remotos. Falta saber quién los comandaba y por qué uno dejó de reportar.",
+            "Bitácora de guardia del Refugio de los Cartógrafos.",
+            "La entrada se actualizará si reúnes más registros del gremio.");
+        putHistory("maestros_de_postas", "C8A878:4",
+            "Los maestros de postas: encargados de las casas de relevo y del correo en los caminos. Solo conoces un libro de cuentas con un asiento inquietante.",
+            "Hipótesis: respondían por la licencia de cada posada ante el reino. Aún no sabes qué ocurría cuando un mensajero no volvía.",
+            "Libro de cuentas de la Casa de Postas del Paso Seco.",
+            "Se completará si descubres qué pasó en esa casa.");
+        putHistory("enredadera_de_mana", "7FB26A:4",
+            "La enredadera de maná: una planta cuyas nervaduras repiten el dibujo de las líneas de maná del suelo. Solo hay un herbario pegado como evidencia.",
+            "Hipótesis: crece sobre el maná del suelo. Falta saber cómo se comporta frente a las personas.",
+            "Herbario del Taller del Herbolario.",
+            "Se completará si reúnes los cuadernos de siembra.");
+        putHistory("capilla_manantial", "6FC3D9:6",
+            "La Capilla del Manantial Olvidado: un santuario sobre un manantial sellado. Una aldea ofrendaba en orden estacional para regular su caudal.",
+            "El sello no encierra nada: regula el agua a cambio de ofrendas exactas. La aldea dejó de ofrendar bien, el manantial se volvió inestable y cada bando culpó al otro.",
+            "Diario del padre Maren Teodel, carta de una aldeana, registro de ofrendas, libro de liturgia y cuenco de monedas.",
+            "Contenido original de ZeroCheckpoint.");
+        putHistory("mansion_alder", "B08A5A:6",
+            "La Mansión de la Casa Alder: una casa noble menor que perdió su título la misma noche en que preparó una cena de compromiso con doce lugares.",
+            "No hubo tragedia ni maldición: el señor sirvió una mesa para nadie para aparentar una prosperidad que ya no tenía. El duodécimo puesto era para un visitante del registro que no iba a venir.",
+            "Libro de visitas, invitación, cuaderno de la cocinera, diario de Edric Alder y el aviso del registro.",
+            "Contenido original de ZeroCheckpoint.");
         putHistory("cult", "D04A4A:7",
             "El Culto de la Bruja: facción hostil del mundo principal, con 7 clases de seguidores: común, adepto y guía (masculinos y femeninos) y el Campeón de seis brazos.",
             "Viven en cuatro tipos de sitio (campamento, reunión, bodega y archivo), que se construyen una sola vez por mundo. Además aparecen en patrullas inesperadas y en transportes de documentos que marchan hacia su sitio más cercano.",

@@ -1,0 +1,11 @@
+{
+  "satella_love": {
+    "subtitle": "subtitles.satella_love",
+    "sounds": [
+      {
+        "name": "hah_ueuh:aishiteru",
+        "stream": false
+      }
+    ]
+  }
+}
