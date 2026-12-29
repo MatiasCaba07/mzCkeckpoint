@@ -1,6 +1,10 @@
 ## Petelgeuse: skin nueva con una variante por fase (29-dic-2026): SIN COMPILAR NI PROBAR
 - Modelo humano con capa exterior completa; piel propia en fase II; cabeza y torso de la araña con la skin. Detalle en `PETELGEUSE.md`.
 
+## Felt: entidad preparada, más baja (29-dic-2026): SIN COMPILAR NI PROBAR
+- `mzcheckpoint:felt` (solo con `/summon`), a escala 0,75 y con la distribución de skin de brazos finos.
+- Falta su skin de 64x64 (`textures/entity/npc_felt.png`); sin ella se ve en magenta y negro. El relieve se hará a partir de ese archivo.
+
 ## Arco 1, capítulos 1 y 2 (28-dic-2026): SIN COMPILAR NI PROBAR
 - `npc/Story`: etapa de la historia por jugador (`historia.<uuid>` en `npc.properties`); retrocede con Return by Death.
 - Capítulo 1: al decirle a Alden que no tienes dónde dormir, te ofrece habitación y comida a cambio de trabajo, con la escena «Un lugar donde quedarse».
