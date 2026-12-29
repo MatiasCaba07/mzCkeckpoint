@@ -1,3 +1,6 @@
+## Petelgeuse: skin nueva con una variante por fase (29-dic-2026): SIN COMPILAR NI PROBAR
+- Modelo humano con capa exterior completa; piel propia en fase II; cabeza y torso de la araña con la skin. Detalle en `PETELGEUSE.md`.
+
 ## Arco 1, capítulos 1 y 2 (28-dic-2026): SIN COMPILAR NI PROBAR
 - `npc/Story`: etapa de la historia por jugador (`historia.<uuid>` en `npc.properties`); retrocede con Return by Death.
 - Capítulo 1: al decirle a Alden que no tienes dónde dormir, te ofrece habitación y comida a cambio de trabajo, con la escena «Un lugar donde quedarse».
