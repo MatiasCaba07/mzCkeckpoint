@@ -156,7 +156,6 @@ def spider():
     for i, x in enumerate((-9, -5, -1, 3, 7)): C("chest", (x, 17 + (i % 2) * 3, -6.5), (2.5, 7, 1), mat("cloak"))
     for i, x in enumerate((-8, -3, 2, 6)): C("chest", (x, 16 + (i % 2) * 4, 2.5), (3, 9, 1), mat("cloak"))
     C("head", (-4, 34, -10), (8, 8, 8), boxuv(0, 48, 8, 8, 8))
-    C("head", (0, 42, -6), (1, 3, 1), mat("hair"))
     B("jaw", "head", (0, 35.6, -10.1)); C("jaw", (-2.4, 34.2, -10.15), (4.8, 1.4, .1), mat("jaw"))
     # Las extremidades SON las Manos Invisibles: brazo cuadrado por tramos con borde violeta y una mano apoyada en el extremo
     def limb(b, x, y0, y1, z, t):      # tramo vertical
