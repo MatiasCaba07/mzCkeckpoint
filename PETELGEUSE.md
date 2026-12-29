@@ -49,7 +49,12 @@ Corregido:
 - Arena: una vela apagada por el parpadeo y destruida por un derrumbe podía reaparecer apagada en el hueco.
 - Barra: un combate nuevo durante la animación de derrota no reiniciaba la barra.
 
-Pendiente: los brazos delanteros no usan cinemática inversa; las patas no consideran el desplazamiento del cuerpo durante los ataques; suavizado dependiente de los FPS.
+Completado después (misma fecha, sin compilar):
+- Patas: compensan la subida, bajada e inclinación del cuerpo; la pata que un ataque levanta conserva su animación.
+- Brazos delanteros: suben ante escalones o si el cuerpo baja, y se recogen ante una pared.
+- El suavizado usa el tiempo de juego, no los FPS.
+
+Límites: es un cálculo aproximado por planos (no considera el giro del pecho ni los brazos abiertos hacia los lados); revisado solo en la vista previa propia, no en el juego.
 
 ## Manos Invisibles
 Entidades propias (`HandEntity`), 7, controladas por el servidor y nunca guardadas; solo en las fases I y II. Órdenes en `Attacks`/`Move`: preparación, golpe, recuperación.

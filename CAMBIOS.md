@@ -67,7 +67,7 @@
 
 ## Petelgeuse: pulido, barra propia y revisión estática (29-dic-2026): SIN COMPILAR NI PROBAR
 - Barra de jefe propia (no se tocó la de la Ballena), reacciones fuera de los ataques, gestos coordinados de las manos y animaciones nuevas.
-- Revisión: patas con cinemática inversa y arreglos en manos, diálogos, arena y barra. Detalle en `PETELGEUSE.md`.
+- Revisión: patas y brazos delanteros con cinemática inversa, y arreglos en manos, diálogos, arena y barra. Detalle en `PETELGEUSE.md`.
 
 ## Jefe Petelgeuse en la cueva (28-dic-2026): SIN COMPILAR NI PROBAR
 - Nuevo paquete `petelgeuse/`: cuatro fases, forma humana y arácnida, siete Manos Invisibles propias, tres cinemáticas y sonidos originales. Detalle en `PETELGEUSE.md`.
