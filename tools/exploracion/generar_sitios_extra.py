@@ -42,6 +42,8 @@ r3["props"]+= [{"pos":[10,0,6],"block":"minecraft:ladder@east"},{"pos":[10,1,6],
 r3["clues"][1]["encyclopedia"]="history/enredadera_de_mana"
 r3["events"].append({"id":"las_hojas_te_siguen","room":"laboratorio","when":"enter","cooldown_s":600,"requires":["clue:cuaderno_siembra"],"effects":[{"type":"actionbar","text":"Una hoja se desliza por el suelo detrás de ti."}]})
 
+r1["creatures"]=[{"id":"habitante_tunel","entity":"black_winged_rat","pos":[44,-6,12],"room":"refugio_bajo","reason":"Ocupa el túnel sin cartografiar que usan las manadas al migrar; las marcas de la pared son suyas y evita la luz de las linternas."}]
+r2["creatures"]=[{"id":"animal_asilvestrado","entity":"wagpig","pos":[6,0,15],"room":"establo","reason":"Un animal de granja que quedó encerrado cuando cerraron la puerta trasera y se asilvestró en el establo vacío."}]
 # ======= 4. Capilla del Manantial Olvidado (santuario hermoso, sin combate) =======
 steps4=[{"a":"biblioteca","b":"manantial","step":True,"box":[19,-k,23+k,21,-k+2,23+k]} for k in range(7)]
 r4={"id":"capilla_manantial","name":"Capilla del Manantial Olvidado","origin":"original",
@@ -99,7 +101,7 @@ r4={"id":"capilla_manantial","name":"Capilla del Manantial Olvidado","origin":"o
  {"id":"campana_lejana","room":"nave","when":"enter","cooldown_s":300,"requires":[],"effects":[{"type":"sound","id":"minecraft:block.bell.resonate","volume":0.5,"pitch":0.5},{"type":"particles","id":"minecraft:end_rod","count":10}]},
  {"id":"agua_quieta","room":"manantial","when":"enter","cooldown_s":600,"requires":[],"effects":[{"type":"sound","id":"minecraft:block.water.ambient","volume":0.7,"pitch":0.5},{"type":"whisper","text":"El agua no hace ruido. Es lo más extraño del lugar."}]},
  {"id":"agua_reconoce","room":"manantial","when":"enter","cooldown_s":900,"requires":["deaths>=1"],"effects":[{"type":"whisper","text":"La superficie se aquieta cuando te acercas, como si esperara algo que todavía no has dicho."}]},
- {"id":"reja_cede","room":"","when":"secret:sello_acuerdo","cooldown_s":0,"requires":[],"effects":[{"type":"sound","id":"minecraft:block.amethyst_block.resonate","volume":0.7,"pitch":0.5}]}],
+ {"id":"reja_cede","room":"","when":"secret:sello_acuerdo","cooldown_s":0,"requires":[],"effects":[{"type":"cinematic","id":"reja_manantial","ticks":80},{"type":"sound","id":"minecraft:block.amethyst_block.resonate","volume":0.7,"pitch":0.5}]}],
 "rewards":[
  {"on":"secret:sello_acuerdo","encyclopedia":"history/capilla_manantial","item":{"id":"minecraft:bowl","count":1,"name":"Cuenco de las ofrendas","lore":["Tallado en piedra del manantial.","Quien ofrece en orden, no pierde."]},"text":["Bajo el sello encuentras un cuenco igual a los de la nave. Parece esperar tu ofrenda."]}]}
 S["capilla_manantial"]=r4
@@ -162,7 +164,7 @@ r5={"id":"mansion_alder","name":"Mansión de la Casa Alder","origin":"original",
 "events":[
  {"id":"silla_cae","room":"comedor","when":"enter","cooldown_s":600,"requires":[],"effects":[{"type":"sound","id":"minecraft:block.wood.fall","volume":0.7,"pitch":0.7},{"type":"actionbar","text":"Una silla cae en alguna parte de la casa."}]},
  {"id":"pasos_arriba","room":"salon","when":"enter","cooldown_s":400,"requires":[],"effects":[{"type":"sound","id":"minecraft:block.wood.step","volume":0.7,"pitch":0.6}]},
- {"id":"barra_cae","room":"","when":"secret:sin_tragedia","cooldown_s":0,"requires":[],"effects":[{"type":"open_door","id":"puerta_estudio"},{"type":"sound","id":"minecraft:block.wooden_door.open","volume":0.8,"pitch":0.6},{"type":"actionbar","text":"Del otro lado de la casa, una barra de madera cae al suelo."}]}],
+ {"id":"barra_cae","room":"","when":"secret:sin_tragedia","cooldown_s":0,"requires":[],"effects":[{"type":"open_door","id":"puerta_estudio"},{"type":"cinematic","id":"puerta_estudio","ticks":80},{"type":"sound","id":"minecraft:block.wooden_door.open","volume":0.8,"pitch":0.6},{"type":"actionbar","text":"Del otro lado de la casa, una barra de madera cae al suelo."}]}],
 "rewards":[
  {"on":"secret:sin_tragedia","encyclopedia":"history/mansion_alder","item":{"id":"minecraft:paper","count":1,"name":"Aviso del registro","lore":["Doblado en cuatro, gastado en los pliegues.","La última carta de la Casa Alder."]},"text":["Te llevas el aviso. Es lo único que el señor quiso conservar."]}]}
 S["mansion_alder"]=r5

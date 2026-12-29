@@ -773,6 +773,11 @@
    "requires": [],
    "effects": [
     {
+     "type": "cinematic",
+     "id": "reja_manantial",
+     "ticks": 80
+    },
+    {
      "type": "sound",
      "id": "minecraft:block.amethyst_block.resonate",
      "volume": 0.7,

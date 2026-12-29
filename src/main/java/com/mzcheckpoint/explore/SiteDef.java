@@ -43,6 +43,8 @@ public final class SiteDef {
     public record Effect(String type, String id, String text, float volume, float pitch, int count, int ticks, int amplifier) { }
     public record Event(String id, String room, String when, int cooldownSeconds, List<String> requires, List<Effect> effects) { }
     /** Architecture detail applied after the rooms are carved: op 'fill' (pillars, arches, balconies, rubble, wells' rims) or 'carve' (air: windows, skylights, shafts, collapsed passages). */
+    /** A creature that lives in a room for a stated reason (no creature without a reason). entity: wagpig | black_winged_rat. Spawns the first time somebody enters the room in a loop. */
+    public record Creature(String id, String entity, Pos pos, String room, String reason) { }
     public record Feature(String op, Box box, String block) { }
     public record Reward(String on, String encyclopedia, String itemId, int itemCount, String itemName, List<String> itemLore, List<String> text) { }
 
@@ -60,6 +62,7 @@ public final class SiteDef {
     public final List<Secret> secrets = new ArrayList<>();
     public final List<Event> events = new ArrayList<>();
     public final List<Feature> features = new ArrayList<>();
+    public final List<Creature> creatures = new ArrayList<>();
     public final List<Reward> rewards = new ArrayList<>();
 
     private static String s(JsonObject o, String k, String def) { return o.has(k) && !o.get(k).isJsonNull() ? o.get(k).getAsString() : def; }
@@ -97,6 +100,7 @@ public final class SiteDef {
             for (JsonObject e : objs(o, "effects")) fx.add(new Effect(s(e, "type", ""), s(e, "id", ""), s(e, "text", ""), e.has("volume") ? e.get("volume").getAsFloat() : 1f, e.has("pitch") ? e.get("pitch").getAsFloat() : 1f, i(e, "count", 8), i(e, "ticks", 60), i(e, "amplifier", 0)));
             d.events.add(new Event(s(o, "id", ""), s(o, "room", ""), s(o, "when", "enter"), i(o, "cooldown_s", 120), list(o, "requires"), List.copyOf(fx)));
         }
+        for (JsonObject o : objs(j, "creatures")) d.creatures.add(new Creature(s(o, "id", ""), s(o, "entity", ""), Pos.of(o.getAsJsonArray("pos")), s(o, "room", ""), s(o, "reason", "")));
         for (JsonObject o : objs(j, "features")) d.features.add(new Feature(s(o, "op", "fill"), Box.of(o.getAsJsonArray("box")), s(o, "block", "minecraft:stone_bricks")));
         for (JsonObject o : objs(j, "rewards")) {
             JsonObject it = o.has("item") ? o.getAsJsonObject("item") : null;
@@ -141,8 +145,14 @@ public final class SiteDef {
             if (!v.room().isEmpty() && !room.containsKey(v.room())) e.add(id + ": evento " + v.id() + " en sala inexistente");
             if (v.when().startsWith("clue:") || v.when().startsWith("secret:")) cond(e, "evento " + v.id(), v.when(), clueIds, secretIds, room.keySet()); else if (!v.when().equals("enter")) e.add(id + ": evento " + v.id() + " con 'when' desconocido");
             for (String c : v.requires()) cond(e, "evento " + v.id(), c, clueIds, secretIds, room.keySet());
-            for (Effect f : v.effects()) if (f.type().equals("open_door") && !doorIds.contains(f.id())) e.add(id + ": evento " + v.id() + " abre puerta inexistente " + f.id());
-            for (Effect f : v.effects()) if (!Set.of("sound", "particles", "actionbar", "effect", "whisper", "open_door").contains(f.type())) e.add(id + ": efecto desconocido " + f.type());
+            for (Effect f : v.effects()) if ((f.type().equals("open_door") || f.type().equals("cinematic")) && !doorIds.contains(f.id())) e.add(id + ": evento " + v.id() + " abre puerta inexistente " + f.id());
+            for (Effect f : v.effects()) if (!Set.of("sound", "particles", "actionbar", "effect", "whisper", "open_door", "cinematic").contains(f.type())) e.add(id + ": efecto desconocido " + f.type());
+        }
+        for (Creature c : creatures) {
+            if (!Set.of("wagpig", "black_winged_rat").contains(c.entity())) e.add(id + ": criatura desconocida " + c.entity());
+            if (!room.containsKey(c.room())) e.add(id + ": criatura " + c.id() + " en sala inexistente");
+            else if (!room.get(c.room()).contains(c.pos().x(), c.pos().y(), c.pos().z())) e.add(id + ": criatura " + c.id() + " fuera de su sala");
+            if (c.reason().isBlank()) e.add(id + ": criatura " + c.id() + " sin motivo para estar ahí");
         }
         Box ext = extent();
         for (Feature f : features) {

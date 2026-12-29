@@ -1256,3 +1256,7 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Reutilizado: enciclopedia (+8 entradas de historia, aditivo), `BlockJournal`, `Rewind.PLAYER_STATE`, `MapZones`, `ValdoriaSite`, `CaveSite`, `StructureService`. `fabric.mod.json`: un entrypoint añadido.
 - Herramientas: `tools/exploracion/planos.py` (planos desde arriba en `docs/exploracion/planos/`) y los generadores de datos de ejemplo.
 - Documentación completa en `EXPLORACION.md`. NO implementado: criaturas por sitio, cinemáticas, generación automática, misiones. SIN VERIFICAR: compilación y todo el comportamiento en el juego.
+
+### Exploración: criaturas y cinemáticas cortas (sin compilar)
+- `creatures` en los sitios (con motivo obligatorio): rata de alas negras en el túnel del refugio y wagpig asilvestrado en el establo de la casa de postas. Reaparecen tras Return by Death; no se duplican.
+- Efecto `cinematic`: `ExploreCinePayload` + `client/explore/ExploreCineClient` reutilizan `DirectorClient.play` (motor sin cambios). Usado en la capilla y la mansión Alder. `fabric.mod.json`: un entrypoint de cliente añadido.

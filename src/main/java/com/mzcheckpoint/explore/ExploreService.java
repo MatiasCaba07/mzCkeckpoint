@@ -74,6 +74,7 @@ public final class ExploreService implements ModInitializer {
     private static final Map<String, Integer> SEQ = new HashMap<>();          // uuid|site|sequence -> next index (memory only)
     private static final Map<String, Long> COOLDOWN = new HashMap<>();        // uuid|site|event -> game time of the next allowed run
     private static final Map<UUID, String> ROOM = new HashMap<>();            // last room of each player (site:room)
+    private static final java.util.Set<String> SPAWNED = new java.util.HashSet<>();   // site|creature already placed in this loop (memory only)
     private static int ticks;
 
     public static ExploreState state(ServerPlayer p) { return p.getAttachedOrCreate(STATE); }
@@ -83,13 +84,15 @@ public final class ExploreService implements ModInitializer {
     @Override
     public void onInitialize() {
         loadSites();
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(ExploreCinePayload.TYPE, ExploreCinePayload.CODEC);
         STATE = AttachmentRegistry.create(id("exploracion"), b -> b.persistent(ExploreState.CODEC).copyOnDeath().initializer(ExploreState::new));
         Rewind.PLAYER_STATE.register("exploracion", p -> state(p).claimedCopy(), (p, claimed) -> {
             state(p).setClaimed(claimed);
             String prefix = p.getUUID() + "|"; SEQ.keySet().removeIf(k -> k.startsWith(prefix));
+            SPAWNED.clear();                                                        // after a rewind the creatures may appear again
         });
         ServerLifecycleEvents.SERVER_STARTED.register(ExploreWorld::load);
-        ServerLifecycleEvents.SERVER_STOPPED.register(s -> { ExploreWorld.forget(); SEQ.clear(); COOLDOWN.clear(); ROOM.clear(); });
+        ServerLifecycleEvents.SERVER_STOPPED.register(s -> { ExploreWorld.forget(); SPAWNED.clear(); SEQ.clear(); COOLDOWN.clear(); ROOM.clear(); });
         ServerTickEvents.END_SERVER_TICK.register(ExploreService::tick);
         UseBlockCallback.EVENT.register((pl, lv, hand, hit) -> use(pl, lv, hand, hit.getBlockPos()));
         CommandRegistrationCallback.EVENT.register((d, ra, env) -> d.register(command()));
@@ -164,6 +167,7 @@ public final class ExploreService implements ModInitializer {
             if (st.add(ExploreState.room(d.id, room.id()))) for (var l : LISTENERS) l.onRoomEntered(p, d, room);
             for (var ev : d.events) if (ev.when().equals("enter") && ev.room().equals(room.id())) fire(p, lv, d, ev);
             checkSecrets(p, lv, d, a);
+            spawnCreatures(lv, d, a, room);
         }
         for (var pl : d.plates) {
             if (p.blockPosition().equals(a.at(pl.pos())) && doorClosed(lv, a, d.door(pl.opens()))) openDoor(lv, d, a, d.door(pl.opens()), "Algo cede bajo tus pies; en alguna parte se abre un paso.", p);
@@ -175,6 +179,28 @@ public final class ExploreService implements ModInitializer {
         }
         grantPending(p, d);
         return key;
+    }
+
+    /** Places the creatures of a room the first time somebody enters it in this loop; one per creature, found again by its tag so none is duplicated. */
+    private static void spawnCreatures(ServerLevel lv, SiteDef d, ExploreWorld.Anchor a, SiteDef.Room room) {
+        for (var c : d.creatures) {
+            if (!c.room().equals(room.id()) || !SPAWNED.add(d.id + "|" + c.id())) continue;
+            String tag = "zc_creature:" + d.id + ":" + c.id();
+            BlockPos at = a.at(c.pos());
+            if (!lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(at).inflate(40), m -> m.getTags().contains(tag)).isEmpty()) continue;
+            net.minecraft.world.entity.EntityType<?> type = switch (c.entity()) {
+                case "wagpig" -> com.mzcheckpoint.mabeast.MabeastEntities.WAGPIG;
+                case "black_winged_rat" -> com.mzcheckpoint.mabeast.MabeastEntities.RAT;
+                default -> null;
+            };
+            if (type == null) continue;
+            net.minecraft.world.entity.Entity e = type.create(lv, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            if (e == null) continue;
+            e.addTag(tag);
+            e.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+            if (e instanceof net.minecraft.world.entity.Mob m) m.setPersistenceRequired();
+            lv.addFreshEntity(e);
+        }
     }
 
     /** A door opens by knowledge when it has requirements that hold, or when a secret that opens it is known. */
@@ -283,6 +309,13 @@ public final class ExploreService implements ModInitializer {
                 case "effect" -> {
                     var eff = switch (f.id()) { case "darkness" -> MobEffects.DARKNESS; case "slowness" -> MobEffects.SLOWNESS; case "blindness" -> MobEffects.BLINDNESS; default -> null; };
                     if (eff != null) p.addEffect(new MobEffectInstance(eff, f.ticks(), f.amplifier(), false, false));
+                }
+                case "cinematic" -> {
+                    var an = ExploreWorld.anchor(d.id); var door = d.door(f.id());
+                    if (an != null && door != null && net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(p, ExploreCinePayload.TYPE)) {
+                        Box b = door.box();
+                        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new ExploreCinePayload(an.x() + (b.x1() + b.x2() + 1) / 2.0, an.y() + b.y1() + 1.2, an.z() + (b.z1() + b.z2() + 1) / 2.0, Math.max(2, f.ticks()) / 20f));
+                    }
                 }
                 case "open_door" -> { var an = ExploreWorld.anchor(d.id); if (an != null) openDoor(lv, d, an, d.door(f.id()), null, p); }
                 default -> { }

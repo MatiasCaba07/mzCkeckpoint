@@ -64,10 +64,13 @@ Crear `data/mzcheckpoint/explore/sites/<id>.json` y añadir el id a `index.json`
 - Que los bloques elegidos existan en 1.21.11 (si alguno no existe, el constructor aborta antes de tocar el mundo y lo informa).
 - Encuadre estético de cada sitio (no se vio en el juego).
 
-## 8. Pendiente de implementar
-- **Criaturas y habitantes** justificados por sitio (mabestias territoriales, supervivientes, ladrones…). No se hicieron: requieren decidir la persistencia de criaturas con Return by Death.
-- **Cinemáticas** cortas: solo hay gancho (`ExploreListener`); no se tocó el sistema de cámara.
-- **Od Lagna / almas**: sin conexión (a propósito: las anomalías deben ser excepcionales).
+## 8. Criaturas y cinemáticas (añadidas después, también sin compilar)
+- **Criaturas** (`creatures` en el JSON): cada una exige un motivo escrito y estar dentro de su sala. Aparece la primera vez que alguien entra en esa sala en cada ciclo; se encuentra por etiqueta (no se duplica) y, tras un reinicio, puede volver a aparecer. Solo hay dos: una rata de alas negras en el túnel sin cartografiar del refugio, y un wagpig asilvestrado en el establo de la casa de postas. Los otros tres sitios no tienen criaturas a propósito. Si el servidor se reinicia, la criatura puede reaparecer una vez más (la marca es de memoria).
+- **Cinemáticas cortas** (efecto `cinematic` de un evento): una mirada de 2 a 6 segundos hacia una puerta que cambió, con el motor `direct/` existente (`ExploreCinePayload` + `client/explore/ExploreCineClient`, que solo llama a `DirectorClient.play`; no se modificó el motor). Se usa al revelar el secreto de la capilla y de la mansión Alder. El jugador puede cortarla con las 3 pulsaciones del motor.
+
+## 9. Pendiente de implementar
+- Criaturas no hostiles que reaccionen al jugador, supervivientes e investigadores: no hay entidades para ello todavía.
+- **Od Lagna / almas**: sin conexión (a propósito; las anomalías deben ser excepcionales y otra parte del mod ya los toca).
 - **Generación automática** en el mundo: no existe; los sitios se construyen por comando. La colocación por regiones sigue siendo la tarea de diseño pendiente de `CLAUDE.md`.
 - Misiones (no existe el sistema).
 - Pruebas: ninguna escrita ni ejecutada, por indicación.

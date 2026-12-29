@@ -709,5 +709,18 @@
    ],
    "block": "minecraft:oak_planks"
   }
+ ],
+ "creatures": [
+  {
+   "id": "animal_asilvestrado",
+   "entity": "wagpig",
+   "pos": [
+    6,
+    0,
+    15
+   ],
+   "room": "establo",
+   "reason": "Un animal de granja que quedó encerrado cuando cerraron la puerta trasera y se asilvestró en el establo vacío."
+  }
  ]
 }

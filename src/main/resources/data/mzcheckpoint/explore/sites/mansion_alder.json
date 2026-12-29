@@ -706,6 +706,11 @@
      "id": "puerta_estudio"
     },
     {
+     "type": "cinematic",
+     "id": "puerta_estudio",
+     "ticks": 80
+    },
+    {
      "type": "sound",
      "id": "minecraft:block.wooden_door.open",
      "volume": 0.8,

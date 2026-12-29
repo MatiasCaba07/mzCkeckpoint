@@ -879,5 +879,18 @@
    ],
    "block": "minecraft:gravel"
   }
+ ],
+ "creatures": [
+  {
+   "id": "habitante_tunel",
+   "entity": "black_winged_rat",
+   "pos": [
+    44,
+    -6,
+    12
+   ],
+   "room": "refugio_bajo",
+   "reason": "Ocupa el túnel sin cartografiar que usan las manadas al migrar; las marcas de la pared son suyas y evita la luz de las linternas."
+  }
  ]
 }
