@@ -11,7 +11,7 @@ import net.minecraft.util.Mth;
  * Un renderizador por personaje. Archivos, en assets/mzcheckpoint: npc/ID.geo.json, npc/ID.animation.json y
  * textures/entity/npc/ID.png. Se vuelven a leer al recargar recursos.
  */
-public final class NpcRenderer extends LivingEntityRenderer<NpcEntity, NpcRenderer.State, NpcModel> {
+public final class VillagerRenderer extends LivingEntityRenderer<NpcEntity, VillagerRenderer.State, VillagerModel> {
     public static final class State extends LivingEntityRenderState {
         public String expression = "neutral", gesture = "", previous = "";
         public float gestureSeconds, previousSeconds, blend = 1.0F, walk, walkPosition, turn;
@@ -19,14 +19,14 @@ public final class NpcRenderer extends LivingEntityRenderer<NpcEntity, NpcRender
 
     private final Identifier texture;
 
-    public NpcRenderer(EntityRendererProvider.Context context, String id) {
+    public VillagerRenderer(EntityRendererProvider.Context context, String id) {
         super(context, model(context, id), 0.45F);
         this.texture = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/npc/" + id + ".png");
     }
 
-    private static NpcModel model(EntityRendererProvider.Context context, String id) {
+    private static VillagerModel model(EntityRendererProvider.Context context, String id) {
         var resources = context.getResourceManager();
-        return new NpcModel(
+        return new VillagerModel(
             BlockbenchModel.load(resources, Identifier.fromNamespaceAndPath("mzcheckpoint", "npc/" + id + ".geo.json")),
             BlockbenchAnimations.load(resources, Identifier.fromNamespaceAndPath("mzcheckpoint", "npc/" + id + ".animation.json")));
     }

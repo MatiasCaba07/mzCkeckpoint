@@ -8,21 +8,21 @@ import net.minecraft.client.model.geom.ModelPart;
  * Huesos reconocidos: "head" sigue la mirada, los "face_..." son las expresiones y los "prop_..." son utensilios que solo se
  * ven mientras el gesto actual los anima.
  */
-public final class NpcModel extends EntityModel<NpcRenderer.State> {
+public final class VillagerModel extends EntityModel<VillagerRenderer.State> {
     /** Segundos que dura una vuelta de la marcha, medidos en walkAnimationPos (la de las piernas del juego). */
     private static final float STRIDE = 9.4F;
 
     private final BlockbenchModel model;
     private final BlockbenchAnimations animations;
 
-    public NpcModel(BlockbenchModel model, BlockbenchAnimations animations) {
+    public VillagerModel(BlockbenchModel model, BlockbenchAnimations animations) {
         super(model.root());
         this.model = model;
         this.animations = animations;
     }
 
     @Override
-    public void setupAnim(NpcRenderer.State s) {
+    public void setupAnim(VillagerRenderer.State s) {
         super.setupAnim(s);
         resetPose();
         float time = s.ageInTicks / 20.0F;

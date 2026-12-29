@@ -82,7 +82,7 @@
     ],
     "client": [
       "com.mzcheckpoint.client.RestoreDoneClient",
-      "com.mzcheckpoint.client.npc.NpcClient",
+      "com.mzcheckpoint.client.npc.VillagerClient",
       "com.mzcheckpoint.client.encyclopedia.EncyclopediaClient",
       "com.mzcheckpoint.client.power.PowerClient",
       "com.mzcheckpoint.client.weapon.WhipClient",
