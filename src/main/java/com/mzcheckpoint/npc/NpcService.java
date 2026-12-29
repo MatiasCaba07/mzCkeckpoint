@@ -118,6 +118,13 @@ public final class NpcService implements ModInitializer {
                         ? "Arco 1 dado por terminado. Acércate al pueblo Mathers." : "No se pudo guardar."), false);
                     return 1;
                 }))
+                .then(Commands.literal("mansion").requires(RezeroCommand::allowed).executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    boolean ok = NpcStore.update(ctx.getSource().getServer(), d -> d.story(p.getUUID(), 35));
+                    ctx.getSource().sendSuccess(() -> Component.literal(ok
+                        ? "Capítulo 1 del Arco 2 dado por terminado. Acércate a la puerta de la mansión." : "No se pudo guardar."), false);
+                    return 1;
+                }))
                 .then(Commands.literal("donde").requires(RezeroCommand::allowed).executes(ctx -> {
                     MinecraftServer server = ctx.getSource().getServer();
                     for (NpcProfile profile : NpcProfiles.ALL) {
@@ -143,6 +150,7 @@ public final class NpcService implements ModInitializer {
         TownLife.reset();
         StoryEvents.reset();
         MathersArc.reset();
+        MathersMansion.reset();
         ThreatFight.reset();
         NpcStore.forget();
     }
@@ -157,6 +165,7 @@ public final class NpcService implements ModInitializer {
             TownLife.tick(server);
             StoryEvents.tick(server);
             MathersArc.tick(server);
+            MathersMansion.tick(server);
         }
         if (++ticks % 100 != 0 || !ArcService.campaignStarted(server)) return;
         NpcData data = NpcStore.get(server);

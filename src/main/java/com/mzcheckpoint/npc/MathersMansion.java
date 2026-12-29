@@ -1,0 +1,231 @@
+package com.mzcheckpoint.npc;
+
+import com.mzcheckpoint.dialogue.DialogueNet;
+import com.mzcheckpoint.leviathan.SceneCamPayload;
+import com.mzcheckpoint.leviathan.SceneScript;
+import com.mzcheckpoint.valdoria.ValdoriaSite;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * Arco 2, capítulo 2: «La residencia Mathers». Etapas 35 a 42. Rem, Ram y Roswaal son los personajes de
+ * {@link NpcEntities}; aquí se colocan en la mansión y dicen sus escenas. Las posiciones son relativas a la plaza del pueblo
+ * ({@link NpcSites}) y salen de los bloques de la estructura. No modifica bloques.
+ */
+public final class MathersMansion {
+    private MathersMansion() {}
+
+    /** x, y, z relativos a la plaza, y hacia dónde mira. */
+    private record Place(int x, int y, int z, float yaw) {}
+
+    private static final Place GATE = new Place(52, 2, -348, 180F), REM_GATE = new Place(52, 2, -354, 0F),
+        RAM_HALL = new Place(50, 2, -356, 0F), ROSWAAL = new Place(64, 24, -373, 45F), REM_OFFICE = new Place(60, 24, -371, 0F),
+        RAM_OFFICE = new Place(59, 24, -370, 0F), YOU_OFFICE = new Place(61, 24, -369, 215F), YOU_ROOM = new Place(-58, 10, -325, -90F),
+        REM_ROOM = new Place(-56, 10, -325, 90F);
+
+    private static final int EVERY = 4;
+
+    /** {quién, qué dice}; "" es el protagonista. */
+    private static final String[][] DOOR = {
+        {"rem", "Buenos días. ¿Tiene una cita?"},
+        {"", "No. Necesito hablar con Roswaal. Busco ayuda para quitarme una maldición."},
+        {"rem", "Rem va a comunicar su llegada."},
+        {"ram", "¿Quién es este? ¿Y por qué lo dejaron entrar sin saber quién es?"},
+        {"", "Estoy aquí mismo. Pueden preguntarme a mí."},
+        {"ram", "Ram ya te preguntó todo lo que le interesaba. Nada."},
+        {"rem", "Disculpe a mi hermana. Por aquí, por favor. Rem lo lleva al despacho."}};
+    private static final String[][] OFFICE = {
+        {"roswaal", "Una visita. Pasa, pasa. Los papeles pueden esperar."},
+        {"", "No recuerdo mi pasado. Y necesito ayuda para quitarme una maldición."},
+        {"roswaal", "¿Una maldición, dices? Qué interesante…"},
+        {"", "Otras personas también notaron algo extraño en mí."},
+        {"roswaal", "Entonces no puedo dejarte ir así. Quédate un tiempo mientras investigo tu situación."},
+        {"roswaal", "Rem, una habitación para nuestro invitado."}};
+    private static final String[][] ROOM = {
+        {"rem", "Esta es la habitación de huéspedes."},
+        {"rem", "Las comidas se sirven a su hora. No entre a habitaciones cerradas y avise si sale al jardín de noche."},
+        {"ram", "No te acostumbres demasiado. Todavía no sabemos cuánto vas a estar aquí."},
+        {"", "Entendido. Creo."},
+        {"rem", "Puede recorrer la casa. Rem estará cerca si necesita algo."}};
+    private static final String[][] ASK_REM = {
+        {"", "¿Cómo es Roswaal?"},
+        {"rem", "Es el señor de esta casa. Rem y su hermana le deben mucho."},
+        {"", "No respondiste del todo."},
+        {"rem", "Rem respondió lo que podía."}};
+    private static final String[][] ASK_RAM = {
+        {"", "¿Roswaal siempre recibe así a las visitas?"},
+        {"ram", "No recibe visitas. Saca la cuenta."},
+        {"", "¿Y eso es bueno o malo?"},
+        {"ram", "Ram sirve té, no respuestas."}};
+    private static final String[][] WATCH = {
+        {"roswaal", "Tiene el olor de la Bruja... y no recuerda su pasado."},
+        {"roswaal", "Vamos a averiguar qué eres en realidad."}};
+
+    private static final class Scene {
+        String[][] lines;
+        int line, second, end;
+    }
+
+    private static final Map<UUID, Scene> scenes = new HashMap<>();
+    private static final Map<String, Integer> missing = new HashMap<>();
+
+    static void reset() {
+        scenes.clear();
+        missing.clear();
+    }
+
+    /** Clic derecho sobre Rem, Ram o Roswaal. true si la historia se hizo cargo. */
+    static boolean talk(ServerPlayer p, CharacterNpc npc) {
+        MinecraftServer server = p.level().getServer();
+        NpcData data = NpcStore.get(server);
+        if (data == null || p.isSpectator() || !npc.getUUID().equals(data.entities.get("canon_" + npc.key()))) return false;
+        if (scenes.containsKey(p.getUUID())) return true;
+        int stage = data.story(p.getUUID());
+        String key = npc.key();
+        if (stage == 36 && key.equals("rem")) start(p, DOOR, 37);
+        else if (stage == 37 && key.equals("roswaal")) start(p, OFFICE, 38);
+        else if (stage == 38 && key.equals("rem")) {
+            teleport(p, server, YOU_ROOM);
+            start(p, ROOM, 39);
+        } else if ((stage == 39 || stage == 41) && key.equals("rem")) start(p, ASK_REM, stage == 39 ? 40 : 42);
+        else if ((stage == 39 || stage == 40) && key.equals("ram")) start(p, ASK_RAM, stage == 39 ? 41 : 42);
+        return true;
+    }
+
+    private static void start(ServerPlayer p, String[][] lines, int end) {
+        Scene s = new Scene();
+        s.lines = lines;
+        s.end = end;
+        scenes.put(p.getUUID(), s);
+    }
+
+    /** Se llama una vez por segundo. */
+    static void tick(MinecraftServer server) {
+        NpcData data = NpcStore.get(server);
+        if (data == null) return;
+        ServerLevel level = server.overworld();
+        ValdoriaSite.Site site = null;
+        boolean placed = false;
+        for (ServerPlayer p : level.players()) {
+            int stage = data.story(p.getUUID());
+            if (!p.isAlive() || p.isSpectator() || stage < 35 || stage > 42) {
+                scenes.remove(p.getUUID()); // murió o volvió atrás: la escena se repite cuando toque
+                continue;
+            }
+            if (site == null && (site = NpcSites.mathers(server)) == null) return;
+            if (stage == 35) {
+                if (distance(p, site, GATE) <= 24) arrive(server, p, site);
+                continue;
+            }
+            // los tres siguen la escena del primer jugador que está en el capítulo
+            if (!placed && stage < 42) {
+                placed = true;
+                place(server, level, site, "rem", stage == 36 ? REM_GATE : stage <= 38 ? REM_OFFICE : REM_ROOM);
+                place(server, level, site, "ram", stage == 36 ? RAM_HALL : stage <= 38 ? RAM_OFFICE : REM_GATE);
+                place(server, level, site, "roswaal", ROSWAAL);
+            }
+            Scene s = scenes.get(p.getUUID());
+            if (s != null) play(server, level, site, p, s);
+        }
+    }
+
+    private static double distance(ServerPlayer p, ValdoriaSite.Site site, Place at) {
+        double dx = p.getX() - (site.x() + at.x()), dy = p.getY() - (site.y() + at.y()), dz = p.getZ() - (site.z() + at.z());
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+
+    private static CharacterNpc find(MinecraftServer server, ServerLevel level, String key) {
+        UUID id = NpcStore.get(server).entities.get("canon_" + key);
+        return id != null && level.getEntity(id) instanceof CharacterNpc npc && npc.isAlive() ? npc : null;
+    }
+
+    private static void place(MinecraftServer server, ServerLevel level, ValdoriaSite.Site site, String key, Place at) {
+        double x = site.x() + at.x() + 0.5, y = site.y() + at.y(), z = site.z() + at.z() + 0.5;
+        if (!level.hasChunk((site.x() + at.x()) >> 4, (site.z() + at.z()) >> 4)) return;
+        CharacterNpc npc = find(server, level, key);
+        if (npc != null) {
+            missing.remove(key);
+            if (npc.distanceToSqr(x, y, z) > 1.0) npc.teleportTo(x, y, z);
+            return;
+        }
+        // las entidades se cargan después que el chunk: esperar antes de darlo por perdido
+        if (missing.merge(key, 1, Integer::sum) < 4) return;
+        missing.remove(key);
+        var type = NpcEntities.TYPES.get(key);
+        if (type == null) return;
+        CharacterNpc fresh = new CharacterNpc(type, level);
+        fresh.setPos(x, y, z);
+        fresh.setYRot(at.yaw());
+        fresh.setYBodyRot(at.yaw());
+        fresh.setYHeadRot(at.yaw());
+        UUID id = fresh.getUUID();
+        if (NpcStore.update(server, d -> d.entities.put("canon_" + key, id))) level.addFreshEntity(fresh);
+    }
+
+    private static void arrive(MinecraftServer server, ServerPlayer p, ValdoriaSite.Site site) {
+        if (!NpcStore.update(server, d -> d.story(p.getUUID(), 36))) return;
+        double x = site.x() + GATE.x(), y = site.y() + GATE.y(), z = site.z() + GATE.z();
+        SceneScript s = new SceneScript();
+        s.add(new SceneScript.Shot(110).cam(x - 90, y + 55, z + 110, x - 30, y + 45, z + 120).look(x, y + 25, z - 25, x, y + 25, z - 25)
+            .fade(1.0F, 0.0F));
+        s.add(new SceneScript.Shot(80).cam(x + 4, y + 4, z + 22, x + 1, y + 3, z + 8).look(x, y + 3, z - 6, x, y + 2, z - 6));
+        send(p, s);
+        hint(p, Story.title(36));
+    }
+
+    private static void play(MinecraftServer server, ServerLevel level, ValdoriaSite.Site site, ServerPlayer p, Scene s) {
+        if (s.second++ % EVERY != 0) return;
+        if (s.line < s.lines.length) {
+            String[] line = s.lines[s.line++];
+            say(p, line[0], line[1]);
+            return;
+        }
+        if (!NpcStore.update(server, d -> d.story(p.getUUID(), s.end))) return;
+        scenes.remove(p.getUUID());
+        if (s.end == 37) {
+            teleport(p, server, YOU_OFFICE);
+            hint(p, "El despacho de Roswaal. Habla con él.");
+        } else if (s.end == 38) hint(p, "Habla con Rem para ir a tu habitación.");
+        else if (s.end == 39) hint(p, "Recorre la casa. Rem está junto a tu habitación y Ram, en la entrada.");
+        else if (s.end == 42) {
+            CharacterNpc roswaal = find(server, level, "roswaal");
+            double x = site.x() + ROSWAAL.x() + 0.5, y = site.y() + ROSWAAL.y() + 1.5, z = site.z() + ROSWAAL.z() + 0.5;
+            SceneScript cam = new SceneScript();
+            cam.add(new SceneScript.Shot(100).cam(x - 3.5, y + 0.5, z + 3.5, x - 2.0, y + 0.2, z + 2.0).look(x, y, z, x, y, z)
+                .fade(1.0F, 0.0F).fov(1.0F, 0.8F));
+            cam.add(new SceneScript.Shot(80).cam(x - 2.0, y + 0.2, z + 2.0, x - 1.8, y + 0.2, z + 1.8).look(x, y, z, x, y, z)
+                .fade(0.0F, 1.0F));
+            if (roswaal != null) send(p, cam);
+            start(p, WATCH, 43);
+        } else if (s.end == 43) hint(p, Story.title(43));
+    }
+
+    private static void teleport(ServerPlayer p, MinecraftServer server, Place at) {
+        ValdoriaSite.Site site = NpcSites.mathers(server);
+        if (site == null) return;
+        SceneScript fade = new SceneScript();
+        double x = site.x() + at.x() + 0.5, y = site.y() + at.y(), z = site.z() + at.z() + 0.5;
+        p.teleportTo(x, y, z);
+        fade.add(new SceneScript.Shot(30).cam(x, y + 1.6, z, x, y + 1.6, z).look(x - 2, y + 1.5, z - 2, x - 2, y + 1.5, z - 2)
+            .fade(1.0F, 0.0F).toPlayer());
+        send(p, fade);
+    }
+
+    private static void send(ServerPlayer p, SceneScript s) {
+        if (ServerPlayNetworking.canSend(p, SceneCamPayload.TYPE)) ServerPlayNetworking.send(p, new SceneCamPayload(s));
+    }
+
+    private static void hint(ServerPlayer p, String text) { p.displayClientMessage(Component.literal(text), true); }
+
+    private static void say(ServerPlayer p, String who, String text) {
+        String speaker = switch (who) { case "rem" -> "Rem"; case "ram" -> "Ram"; case "roswaal" -> "Roswaal"; default -> p.getName().getString(); };
+        if (DialogueNet.hasSubtitles(p)) DialogueNet.subtitle(p, who.isEmpty() ? 1 : 2, speaker, text, 80);
+        else p.sendSystemMessage(Component.literal(speaker + ": " + text));
+    }
+}

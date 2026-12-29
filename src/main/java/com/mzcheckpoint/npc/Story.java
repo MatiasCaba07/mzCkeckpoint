@@ -10,6 +10,8 @@ package com.mzcheckpoint.npc;
  * para defender el pueblo. 21: la Mabeastia cayó. 22: Alden le ofrece quedarse: fin del Arco 1.
  * Arco 2, capítulo 1 (pueblo Mathers): 23 llegó. 24 preguntó por la maldición. 25 amaneció. 26 a 28: reparte provisiones.
  * 29 repartidas. 30 advertido sobre Roswaal. 31 oyó los rumores. 32 busca las ovejas. 33 las trajo. 34 cenó. 35 partió.
+ * Capítulo 2 (mansión, {@link MathersMansion}): 36 en la puerta. 37 en el despacho. 38 aceptado. 39 con habitación.
+ * 40 habló con Rem. 41 habló con Ram. 42 con ambos. 43 Roswaal quedó observando.
  */
 public final class Story {
     private Story() {}
@@ -65,6 +67,8 @@ public final class Story {
             case 22 -> "Arco 1 completado";
             case 23 -> "Arco 2 — El territorio Mathers";
             case 35 -> "Arco 2, capítulo 1 completado";
+            case 36 -> "Capítulo 2 — La residencia Mathers";
+            case 43 -> "Arco 2, capítulo 2 completado";
             default -> null;
         };
     }

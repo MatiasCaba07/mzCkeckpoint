@@ -4,6 +4,13 @@
 - Capítulo 2: con las mesas limpias, Alden manda «Comida para Daren» (pan con ese nombre; si se pierde, da otro). Daren muestra el taller y propone enseñar.
 - Pendiente: dormir en la habitación y aprender tareas en la forja todavía no son jugables; capítulos 3 a 6.
 
+## Arco 2, capítulo 2: «La residencia Mathers» (29-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/MathersMansion`: llegada, puerta (Rem y Ram), despacho de Roswaal, habitación, charlas con las hermanas y Roswaal observando.
+- Los tres se colocan solos en la mansión; clic derecho para hablar. Los traslados al despacho y a la habitación son con fundido.
+- Despacho: sala central este del tercer piso. Habitación: pabellón oeste. Se pueden cambiar.
+- Los diálogos que no figuran en el guion son propuestos. Para probar: `/zeronpc mansion` (operador).
+- **Revisar en el juego:** posiciones, que la habitación permita bajar a la entrada y que el personaje quede bien tras cada traslado.
+
 ## Arco 2, capítulo 1: «Un día más en el pueblo» (29-dic-2026): SIN COMPILAR NI PROBAR
 - Pueblo del territorio Mathers (dentro de la región): 7 vecinos sin nombre propio, con modelos originales.
 - Llegada, pregunta por la maldición, mañana, provisiones a tres casas, rumores sobre Roswaal, ovejas perdidas, cena y partida. Cuatro cinemáticas.
