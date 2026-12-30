@@ -1,6 +1,6 @@
-## Rom: cuerpo de gigante (30-dic-2026): SIN COMPILAR NI PROBAR, FALTA SU SKIN
-- `/summon mzcheckpoint:rom`: unos 2,8 bloques de alto, torso, brazos y piernas anchos. Por ahora en colores lisos de guía.
-- Para vestirlo: poner la skin de 64x64 en `tools/npc/skin_rom.png` y correr `tools/npc/rom.py`.
+## Rom (30-dic-2026): SIN COMPILAR NI PROBAR
+- `/summon mzcheckpoint:rom`: gigante encorvado de unos 2,8 bloques, con chaleco, cadena, faja, cejas, patillas y púas en 3D.
+- Texturas recortadas de `tools/npc/rom_sheet.png` (aportada por el usuario). Generador: `tools/npc/rom.py`.
 
 ## Armaduras 3D: copian la pose del personaje (sin compilar ni probar)
 - Vuelven los modelos 3D de doncella, Emilia y Reinhard. Como se veían duros al caminar o correr, `OutfitModel` ahora copia la pose del modelo del personaje y no dibuja la armadura de un miembro perdido.

@@ -30,7 +30,7 @@ public final class NpcEntities implements ModInitializer {
         register("reinhard", 0.6F, 2.0F);
         register("felt", 0.4F, 1.2F);     // skin del usuario: tools/npc/skin_felt.png
         register("elsa", 0.6F, 1.8F);     // skin del usuario: tools/npc/skin_elsa.png
-        register("rom", 1.2F, 2.8F);       // gigante; su skin va en tools/npc/skin_rom.png
+        register("rom", 1.8F, 2.8F);       // gigante; textura del usuario: tools/npc/rom_sheet.png
         register("roswaal", 0.6F, 1.8F);   // textura aportada por el usuario: textures/entity/npc_roswaal.png (skin 64x64)
     }
 
