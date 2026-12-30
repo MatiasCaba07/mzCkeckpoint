@@ -37,7 +37,7 @@ final class CapitalArc {
 
     private static MathersMansion.Place at(int x, int y, int z, float yaw) { return new MathersMansion.Place(x, y, z, yaw); }
 
-    private static final MathersMansion.Place
+    static final MathersMansion.Place
         ARRIVAL = at(379, 29, 915, 180F), EMILIA_STREET = at(379, 29, 907, 0F), FELT_FROM = at(372, 29, 905, -90F),
         FELT_TO = at(392, 29, 905, -90F), DOOR = at(299, 31, 833, 180F), YOU_INSIDE = at(299, 31, 826, 180F),
         FELT_INSIDE = at(297, 31, 822, 0F), EMILIA_INSIDE = at(300, 31, 828, 180F),
@@ -100,10 +100,17 @@ final class CapitalArc {
         CheckpointLock.unlock(LOCK);
     }
 
+    /** El primer vecino al que todavía no se le preguntó. */
+    static MathersMansion.Place nextNeighbour(UUID player) {
+        int mask = heard.getOrDefault(player, 0);
+        for (int i = 0; i < NEIGHBOURS.length; i++) if ((mask & 1 << i) == 0) return NEIGHBOURS[i];
+        return NEIGHBOURS[0];
+    }
+
     static boolean inside(int stage) { return stage >= 50 && stage <= 56; }
 
     /** La esquina de la región de la capital (los puestos son posiciones dentro de ella), o null. */
-    private static ValdoriaSite.Site site(MinecraftServer server) {
+    static ValdoriaSite.Site site(MinecraftServer server) {
         if (!NaturalWorldgen.regionsActive(server)) return null;
         RegionLayout.ensure(server);
         RegionPlanner.Placement placed = RegionLayout.placement("royal_capital");

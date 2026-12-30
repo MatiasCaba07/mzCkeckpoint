@@ -28,6 +28,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -92,6 +93,8 @@ public final class NpcService implements ModInitializer {
             FabricDefaultAttributeRegistry.register(type, NpcEntity.attributes(profile.size()));
             TYPES.put(id, type);
         }
+        PayloadTypeRegistry.playS2C().register(QuestPayload.TYPE, QuestPayload.CODEC);
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Quests.forget(handler.getPlayer().getUUID()));
         ServerLifecycleEvents.SERVER_STARTING.register(server -> reset());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> reset());
         ServerTickEvents.END_SERVER_TICK.register(NpcService::tick);
@@ -170,6 +173,7 @@ public final class NpcService implements ModInitializer {
         MathersArc.reset();
         MathersMansion.reset();
         ThreatFight.reset();
+        Quests.reset();
         NpcStore.forget();
     }
 
@@ -179,6 +183,7 @@ public final class NpcService implements ModInitializer {
         tickSessions(server);
         if (ticks % 1200 == 600) surveyGarden(server);
         ThreatFight.tick(server);
+        if (ticks % 20 == 13) Quests.tick(server);
         if (ticks % 20 == 7 && ArcService.campaignStarted(server)) {
             TownLife.tick(server);
             StoryEvents.tick(server);
@@ -526,7 +531,7 @@ public final class NpcService implements ModInitializer {
         return held.is(ItemTags.SWORDS) || held.is(ItemTags.AXES);
     }
 
-    private static int coal(ServerPlayer p) {
+    static int coal(ServerPlayer p) {
         int n = 0;
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
             ItemStack s = p.getInventory().getItem(i);

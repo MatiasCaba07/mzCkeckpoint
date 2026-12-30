@@ -18,7 +18,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public final class MathersArc3 {
     private MathersArc3() {}
 
-    private static final MathersMansion.Place
+    static final MathersMansion.Place
         LIBRARY = new MathersMansion.Place(168, 24, -312, 180F), YOU_LIBRARY = new MathersMansion.Place(168, 24, -309, 180F),
         CORRIDOR = new MathersMansion.Place(52, 24, -365, 90F), DINING = new MathersMansion.Place(41, 24, -370, 0F),
         EMILIA_TABLE = new MathersMansion.Place(43, 24, -369, 90F), REM_TABLE = new MathersMansion.Place(39, 24, -370, -90F),
