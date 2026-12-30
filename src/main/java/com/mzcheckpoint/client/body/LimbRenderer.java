@@ -28,6 +28,8 @@ public final class LimbRenderer extends EntityRenderer<DetachedLimb, LimbRendere
 
     public LimbRenderer(EntityRendererProvider.Context ctx) { super(ctx); model = new LimbModel(ctx.bakeLayer(LimbModel.LAYER)); armor = new LimbArmorModel(ctx.bakeLayer(LimbArmorModel.LAYER)); }
     @Override public State createRenderState() { return new State(); }
+    /** The hit box (0.5) is smaller than the drawn piece: never let the frustum test make it blink at the edge of the screen. */
+    @Override public boolean shouldRender(DetachedLimb e, net.minecraft.client.renderer.culling.Frustum f, double x, double y, double z) { return true; }
 
     @Override
     public void extractRenderState(DetachedLimb e, State s, float partialTick) {
