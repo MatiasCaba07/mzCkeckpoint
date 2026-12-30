@@ -7215,7 +7215,7 @@
     "Entradas de las últimas semanas: 'traslado desde la atalaya de la Ceniza: Nils Brandt, común'; 'viajeros con cinta roja, tres'; 'peregrinos sin cinta, rechazados'.",
     "La última entrada tiene la letra torcida: 'el establo se cerró de noche por orden del consejo'."
    ],
-   "encyclopedia": ""
+   "encyclopedia": "history/culto_fortaleza_velos"
   },
   {
    "id": "orden_guardia_mayor",
@@ -10222,7 +10222,7 @@
    "text": [
     "En la celda del fondo, bajo la reja, había un libro de cuentas con la letra de Maren."
    ],
-   "encyclopedia": "",
+   "encyclopedia": "history/culto_fortaleza_velos",
    "item": {
     "id": "mzcheckpoint:cult_ledger",
     "count": 1,
@@ -10236,7 +10236,7 @@
    "text": [
     "Del portón cayó un papel doblado en cuatro."
    ],
-   "encyclopedia": "",
+   "encyclopedia": "history/culto_fortaleza_velos",
    "item": {
     "id": "mzcheckpoint:cult_orders",
     "count": 1,
@@ -10250,7 +10250,7 @@
    "text": [
     "Bajo la armadura vacía había un evangelio muy usado, doblado por las páginas que más se leyeron."
    ],
-   "encyclopedia": "",
+   "encyclopedia": "history/culto_fortaleza_velos",
    "item": {
     "id": "mzcheckpoint:witch_gospel_3",
     "count": 1,

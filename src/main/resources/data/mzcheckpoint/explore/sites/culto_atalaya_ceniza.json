@@ -927,7 +927,7 @@
     "Última página legible: 'Noche sin novedad. La cautiva intentó forzar la reja y lo consiguió mientras hacíamos la ronda. Se fue por el camino del este. Firmo: Guía T. Hasp.'",
     "La letra de la firma es firme; la de la anotación, apurada. Alguien la escribió después de los hechos."
    ],
-   "encyclopedia": ""
+   "encyclopedia": "history/culto_atalaya_ceniza"
   },
   {
    "id": "orden_fuego",
@@ -1685,7 +1685,7 @@
    "text": [
     "Entre los papeles hay un libro de cuentas con la letra de Maren, el único sin firma del Guía."
    ],
-   "encyclopedia": "",
+   "encyclopedia": "history/culto_atalaya_ceniza",
    "item": {
     "id": "mzcheckpoint:cult_ledger",
     "count": 1,
@@ -1700,7 +1700,7 @@
    "text": [
     "Detrás de la pared quedó una orden sin quemar."
    ],
-   "encyclopedia": "",
+   "encyclopedia": "history/culto_atalaya_ceniza",
    "item": {
     "id": "mzcheckpoint:cult_orders",
     "count": 1,

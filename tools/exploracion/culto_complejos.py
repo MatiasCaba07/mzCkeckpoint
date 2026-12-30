@@ -16,7 +16,12 @@ for m in MODS:
         ex = s.extent(); print('%s: %dx%dx%d  salas %d  pistas %d  seguidores %d  cofres %d  %s' % (s.id, ex[3] - ex[0] + 1, ex[5] - ex[2] + 1, ex[4] - ex[1] + 1, len(s.rooms), len(s.clues), len(s.creatures), len(s.chests), 'OK' if not err else 'ERRORES'))
         for e in err: print('   -', e)
         bad += len(err)
-        if not err: s.write('sites'); ids.append(s.id)
+        if not err:
+            enc = 'history/' + s.id          # entrada de enciclopedia del sitio (EncyclopediaCatalog/Sheets)
+            if s.clues and not s.clues[0].get('encyclopedia'): s.clues[0]['encyclopedia'] = enc
+            for r in s.rewards:
+                if not r.get('encyclopedia'): r['encyclopedia'] = enc
+            s.write('sites'); ids.append(s.id)
 if bad: sys.exit(1)
 idx = json.load(open('index.json'))
 for i in ids:

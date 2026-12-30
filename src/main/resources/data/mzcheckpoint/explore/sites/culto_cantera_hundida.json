@@ -2211,7 +2211,7 @@
     "'Mil doscientas losas sacadas, cero cámaras encontradas. Faltan cuarenta picos y once hombres. Los de rojo dicen que los hombres se fueron. Los picos no se van solos.'",
     "Una nota al pie: 'La frase para el relevo de la sala del Guía: piedra primero. El Guía dijo el resto, pero no me lo dejó escrito.'"
    ],
-   "encyclopedia": ""
+   "encyclopedia": "history/culto_cantera_hundida"
   },
   {
    "id": "orden_obra",
@@ -3721,7 +3721,7 @@
    "text": [
     "Entre los grilletes de la forja había un medallón de cantero con una inscripción que ya nadie sabía leer."
    ],
-   "encyclopedia": "",
+   "encyclopedia": "history/culto_cantera_hundida",
    "item": {
     "id": "mzcheckpoint:cult_map",
     "count": 1,
@@ -3735,7 +3735,7 @@
    "text": [
     "El Guía dejó una copia del sermón en su atril."
    ],
-   "encyclopedia": "",
+   "encyclopedia": "history/culto_cantera_hundida",
    "item": {
     "id": "mzcheckpoint:witch_gospel_1",
     "count": 1,

@@ -984,7 +984,7 @@
     "'Carreta con carga: dos monedas. Jinete: una. Peregrino con cinta roja en el brazo: nada, y que pase sin preguntas.'",
     "La tinta es reciente y la tabla está clavada a la vista de todos. Es la única regla que el Culto quería que los viajeros leyeran."
    ],
-   "encyclopedia": ""
+   "encyclopedia": "history/culto_peaje_camino"
   },
   {
    "id": "orden_alguacil",
@@ -1483,7 +1483,7 @@
    "text": [
     "Entre las cuentas del adepto quedó una página de ruta hacia otra instalación."
    ],
-   "encyclopedia": "",
+   "encyclopedia": "history/culto_peaje_camino",
    "item": {
     "id": "mzcheckpoint:cult_map",
     "count": 1,

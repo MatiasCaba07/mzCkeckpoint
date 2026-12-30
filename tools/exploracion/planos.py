@@ -70,7 +70,9 @@ def draw_site(d):
             fill(b, ROOM, (170, 176, 190))
             for ex in r.get("extra", []):                                  # contorno de la sala irregular
                 dr.rectangle([px(ex[0]), pz(ex[2]), px(ex[3] + 1) - 1, pz(ex[5] + 1) - 1], outline=(170, 176, 190))
-            dr.text((px(b[0]) + 5, pz(b[2]) + 4), r["name"], font=FB(12), fill=(240, 240, 245))
+            nm = r["name"]; wmax = px(b[3] + 1) - px(b[0]) - 8; fnt = FB(12)
+            while len(nm) > 3 and dr.textlength(nm, font=fnt) > wmax: nm = nm[:-2].rstrip() + "…" if not nm.endswith("…") else nm[:-2] + "…"
+            dr.text((px(b[0]) + 5, pz(b[2]) + 4), nm, font=fnt, fill=(240, 240, 245), stroke_width=1, stroke_fill=(20, 22, 28))
         for x in d["doors"]:
             b = x["box"]
             if level(b[1]) != lv: continue

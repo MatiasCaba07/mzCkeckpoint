@@ -3587,7 +3587,7 @@
     "'Las hermanas bajaron a la cripta por su voluntad el día de la Ceniza. Cada una pidió el silencio y se lo concedimos con gratitud. Nadie fue obligada.'",
     "Al final, dos renglones tachados con tinta fresca: 'a campana. Dos largos, tres cortos. Solo así se abre lo que está bajo la torre.'"
    ],
-   "encyclopedia": ""
+   "encyclopedia": "history/culto_convento_silencio"
   },
   {
    "id": "diario_novicia",
@@ -5456,7 +5456,7 @@
    "text": [
     "Una de las hermanas había dejado un evangelio bajo el hábito, apartado de la orden."
    ],
-   "encyclopedia": "",
+   "encyclopedia": "history/culto_convento_silencio",
    "item": {
     "id": "mzcheckpoint:witch_gospel_2",
     "count": 1,
@@ -5470,7 +5470,7 @@
    "text": [
     "En la cámara quedaron papeles del capítulo guardados bajo llave."
    ],
-   "encyclopedia": "",
+   "encyclopedia": "history/culto_convento_silencio",
    "item": {
     "id": "mzcheckpoint:cult_orders",
     "count": 1,

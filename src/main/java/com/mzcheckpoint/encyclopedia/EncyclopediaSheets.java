@@ -379,6 +379,36 @@ public final class EncyclopediaSheets {
             "No hubo tragedia ni maldición: el señor sirvió una mesa para nadie para aparentar una prosperidad que ya no tenía. El duodécimo puesto era para un visitante del registro que no iba a venir.",
             "Libro de visitas, invitación, cuaderno de la cocinera, diario de Edric Alder y el aviso del registro.",
             "Contenido original de ZeroCheckpoint.");
+        putHistory("culto_atalaya_ceniza", "D04A4A:6",
+            "Atalaya de la Ceniza: El Culto de la Bruja la levantó sobre un cruce de caminos, con piedra de una cantera cercana y madera de abeto.",
+            "Vigilar el cruce, anotar quién pasa y retener a quien el Guía considere útil o peligroso. La torre es la parte visible; el cuartel y el calabozo están bajo el patio. Una cautiva desapareció del calabozo y el puesto se llenó de acusaciones. Cada papel cuenta una versión distinta de quién abrió la reja.",
+            "Documentos hallados: Libro de guardias, Orden de la noche, Carta que no se envió, Registro de huéspedes, Marcas en la pared de la celda.",
+            "Contenido original de ZeroCheckpoint. Reunir el libro de guardias, el registro del calabozo y la carta de la adepta muestra quién fue y a dónde lo mandaron; el hilo lleva a una instalación mayor.");
+        putHistory("culto_peaje_camino", "D04A4A:6",
+            "Casa de Peaje del Camino Largo: Una cofradía de la Bruja que se hacía pasar por cobradores de la corona. Levantó la casa de peaje con vigas de abeto sobre una ruta de carretas.",
+            "Cobrar el diezmo a los viajeros, mirar quién trae libros o medallones y apartar a quien llevara cosas que el Culto buscaba. Un día dejaron de cobrar y la barrera quedó abierta. En el sótano quedan celdas, tarifas y un libro de quienes no siguieron camino.",
+            "Documentos hallados: Tarifa del camino, Orden del Alguacil, Libro de los que no siguieron, Queja del adepto contador, Cinta roja en una celda.",
+            "Contenido original de ZeroCheckpoint. La tarifa pública, el libro secreto y las órdenes del Alguacil se contradicen: leerlos juntos dice qué buscaban y por qué se fueron sin llevarse los libros.");
+        putHistory("culto_convento_silencio", "D04A4A:6",
+            "Convento del Silencio Rojo: Las Hermanas del Silencio, una orden de ermitañas, lo levantaron con piedra de río y madera oscura. Hace treinta años el Culto de la Bruja lo tomó sin quemar nada: conservó la fachada y llenó los subsuelos.",
+            "Convertido en casa de capítulo del Culto: la capilla sigue abierta a los peregrinos, y bajo el claustro hay una cripta ritual, calabozos, un archivo y un laboratorio. Las crónicas dicen que las hermanas abrazaron la fe por su voluntad. El diario de la novicia y la lista de los calabozos dicen otra cosa.",
+            "Documentos hallados: Crónica de la abadesa Ysolde, Diario de la novicia Aldara, Lista del refectorio, Libro de horas con una página añadida, Receta de la ceniza callada.",
+            "Contenido original de ZeroCheckpoint. Hay que reunir la crónica, el diario, la lista de las hermanas y los registros del calabozo para saber qué pasó con las que no aparecen en el refectorio; el campanario guarda una entrada que no figura en ningún plano.");
+        putHistory("culto_cantera_hundida", "D04A4A:6",
+            "Cantera Hundida de Orvane: Una cantera de pizarra que se hundió hace veinte años sepultando una galería entera. El Culto de la Bruja la reabrió y la excavó hasta ampliarla.",
+            "Ocultar bajo la roca una forja, barracas, calabozos y una cámara de culto, con el pretexto de buscar una cámara sellada que según sus escritos estaba bajo las galerías. Los canteros excavaron meses sin encontrar nada. El Guía dio la orden de seguir. Entre papeles hay tres versiones de qué buscaban.",
+            "Documentos hallados: Cuaderno del capataz, Orden de la gran obra, Diario de un picapedrero, Inventario de la forja, Lista de presos de la cantera.",
+            "Contenido original de ZeroCheckpoint. Reunir el cuaderno del capataz, las órdenes de la obra y los sermones revela qué había realmente bajo la cantera, y por qué el Guía dejó la sala sin custodia al final.");
+        putHistory("culto_fortaleza_velos", "D04A4A:6",
+            "Fortaleza de los Velos: Los Velos son el consejo de Guías mayores del Culto de la Bruja. Levantaron la fortaleza con piedra gris traída de otra región, alrededor de un patio de armas, sobre las criptas de una abadía antigua.",
+            "Sede de gobierno de las instalaciones menores: reciben órdenes, informes y presos; guardan el archivo, los laboratorios y la cámara del Campeón. Hacia fuera es una fortaleza cerrada con un solo portal. El consejo se partió en una votación sobre qué hacer con los puestos que habían perdido su Guía. Cada facción dejó papeles para probar que tenía razón. Nils Brandt, trasladado desde una atalaya, murió en la cárcel antes de poder declarar.",
+            "Documentos hallados: Registro del portal, Orden de la guardia mayor, Carta de Nils Brandt, Inventario de la armería, Sermón de los Velos.",
+            "Contenido original de ZeroCheckpoint. Las actas, el archivo, las listas de presos y las cuentas de la armería se contradicen; los tres sellos del consejo, repartidos por el subsuelo, abren la cámara del Campeón. Hay un camino secreto por los establos.");
+        putHistory("culto_catacumbas_ojo", "D04A4A:6",
+            "Catacumbas del Ojo: Galerías funerarias de un pueblo que desapareció por una peste hace ochenta años. El Culto de la Bruja las ocupó y las amplió hasta convertirlas en el mayor complejo subterráneo de la región.",
+            "Un archivo, celdas de penitencia y, en el fondo, la nave del Ojo: un círculo inmenso donde el Culto dice vigilar algo. Una sola escalera baja desde una capilla enterrada. Dos facciones se acusaron de lo mismo: unos dicen que el Ojo vigila, otros que es el Culto el que debe vigilarlo. Ninguna probó nada y las catacumbas quedaron con los papeles de las dos.",
+            "Documentos hallados: Inscripción de la entrada, Diario del enterrador, Registro del osario, Catálogo del scriptorium, Tratado del Ojo.",
+            "Contenido original de ZeroCheckpoint. El tratado, el sermón, el grabado de la nave y la última acta muestran que el Ojo no vigila nada; el cuaderno del carcelero abre un camino que no pasa por la nave.");
         putHistory("cult", "D04A4A:7",
             "El Culto de la Bruja: facción hostil del mundo principal, con 7 clases de seguidores: común, adepto y guía (masculinos y femeninos) y el Campeón de seis brazos.",
             "Viven en cuatro tipos de sitio (campamento, reunión, bodega y archivo), que se construyen una sola vez por mundo. Además aparecen en patrullas inesperadas y en transportes de documentos que marchan hacia su sitio más cercano.",
