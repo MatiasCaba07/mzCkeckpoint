@@ -12,7 +12,7 @@ public final class EncyclopediaState {
     private final Set<String> found;
     public EncyclopediaState() { this(new LinkedHashSet<>()); }
     private EncyclopediaState(Set<String> f) { found = f; }
-    public boolean add(String id) { return EncyclopediaCatalog.find(id) != null && found.add(id); }
+    public boolean add(String id) { return (EncyclopediaCatalog.find(id) != null || FaunaLore.validKey(id)) && found.add(id); }
     public boolean remove(String id) { return found.remove(id); }
     public boolean has(String id) { return found.contains(id); }
     /** Discovered entries (internal markers starting with "_" are not entries). */

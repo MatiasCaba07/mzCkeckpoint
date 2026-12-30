@@ -1,0 +1,139 @@
+package com.mzcheckpoint.npc;
+
+import static com.mzcheckpoint.dialogue.Conversation.END;
+import static com.mzcheckpoint.dialogue.Conversation.MENU;
+
+import com.mzcheckpoint.dialogue.Conversation;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+
+/**
+ * Las conversaciones del pueblo Mathers (Arco 2, capítulo 1). Cada uno habla solo de lo que vive. Los temas que empiezan
+ * con "mz_" mueven la historia ({@link MathersArc}).
+ */
+final class MathersScript implements NpcScript {
+    private final String id, name;
+
+    MathersScript(String id, String name) {
+        this.id = id.substring("mathers_".length());
+        this.name = name;
+    }
+
+    private static Conversation.Node say(String after, String... lines) {
+        List<Conversation.Line> out = new ArrayList<>();
+        for (String l : lines) {
+            if (l.startsWith("*")) out.add(Conversation.Line.action(l.substring(1)));
+            else if (l.startsWith(">")) out.add(Conversation.Line.player(l.substring(1)));
+            else out.add(Conversation.Line.npc(l));
+        }
+        return new Conversation.Node(out, after);
+    }
+
+    private String hello() {
+        return switch (id) {
+            case "posadero" -> "Adelante. Hay sopa y una cama, si no eres exigente.";
+            case "comerciante" -> "Cuidado con las cajas. ¿Buscas algo?";
+            case "vecino" -> "Buenas. No se ven muchas caras nuevas por aquí.";
+            case "vecina" -> "¿Vienes de lejos? Traes medio camino en las botas.";
+            case "pastora" -> "Hola. Perdona, estoy contando.";
+            case "aldeano" -> "Qué buen lugar es la plaza para no hacer nada.";
+            default -> "No le hagas caso. Lleva aquí desde el desayuno.";
+        };
+    }
+
+    /** El tema de la historia que este vecino tiene ahora: id y texto del jugador, o null. */
+    private Conversation.Choice topic(Context c) {
+        int s = c.story();
+        String[] t = switch (id) {
+            case "posadero" -> s == 23 ? new String[] {"mz_curse", "¿Alguien aquí sabe quitar una maldición?"}
+                : s == 33 && c.night() ? new String[] {"mz_dinner", "Vengo a cenar."}
+                : s == 33 ? new String[] {"mz_later", "¿A qué hora se cena?"}
+                : s == 34 && !c.night() ? new String[] {"mz_farewell", "Me voy a la mansión."}
+                : s == 34 ? new String[] {"mz_sleep", "¿Conviene salir ahora?"} : null;
+            case "comerciante" -> s == 25 ? new String[] {"mz_errand", "¿Necesitas una mano?"}
+                : s >= 26 && s <= 28 && !c.parcel() ? new String[] {"mz_lost", "Perdí las provisiones."}
+                : s == 29 ? new String[] {"mz_warning", "Ya entregué todo."} : null;
+            case "vecino" -> s == 26 ? new String[] {"mz_parcel_a", "Te traigo provisiones."} : null;
+            case "vecina" -> s == 27 ? new String[] {"mz_parcel_b", "Te traigo provisiones."} : null;
+            case "pastora" -> s == 28 ? new String[] {"mz_parcel_c", "Te traigo provisiones."}
+                : s == 31 ? new String[] {"mz_animals", "Te veo preocupada."} : null;
+            case "aldeano", "aldeana" -> s == 30 ? new String[] {"mz_rumor", "¿Roswaal ayuda a quien lo visita?"} : null;
+            default -> null;
+        };
+        return t == null ? null : new Conversation.Choice(t[0], t[1]);
+    }
+
+    private Conversation.Node line(String node) {
+        return switch (node) {
+            case "first", "hi" -> say(MENU, hello());
+            case "mz_curse" -> say(MENU, "¿Una maldición? Aquí sabemos de goteras y de fiebres. De eso, no.",
+                "Pero en la mansión vive Roswaal L. Mathers. Un mago de los grandes.", "Si alguien puede, será él.",
+                ">Entonces me quedo esta noche. Mañana veo cómo llegar.", "Tómate un día. El camino no se mueve.");
+            case "mz_errand" -> say(END, "Me vendría bien. Tres paquetes: el vecino de junto a la plaza, la vecina del camino sur",
+                "y la pastora, subiendo al oeste. En ese orden, que así van cargados.");
+            case "mz_lost" -> say(END, "Pasa. Toma otros, y agárralos con las dos manos.");
+            case "mz_parcel_a" -> say(MENU, "Gracias. ¿Vas para la mansión? Allá no reciben a nadie sin un motivo.",
+                "Eso dicen. Yo nunca tuve uno.");
+            case "mz_parcel_b" -> say(MENU, "Justo a tiempo. Siéntate un momento... ¿no? Bueno.",
+                "Al señor Roswaal no se lo visita porque sí. Lleva algo que contar.");
+            case "mz_parcel_c" -> say(MENU, "El último, ¿eh? Gracias. Dile al comerciante que la harina llegó entera.");
+            case "mz_warning" -> say(END, "Buen trabajo. Y un consejo gratis, ya que vas a la mansión:",
+                "Roswaal es peculiar. Cuesta entender qué quiere, incluso cuando lo dice.");
+            case "mz_rumor" -> say(END, "Si el asunto es de magia, puede que te escuche.", "Puede. Con él nunca se sabe.",
+                "Lo que piensa de verdad... eso no lo sabe nadie de esta plaza.");
+            case "mz_animals" -> say(END, "Tres ovejas no volvieron. Ya deberían estar en el corral.",
+                ">Puedo buscarlas.", "Por el sendero hay huellas. Si te ven cerca, te siguen. Son confiadas de más.");
+            case "mz_later" -> say(END, "Cuando oscurezca. La sopa no se apura.");
+            case "mz_dinner" -> say(END, "Siéntate. El camino a la mansión es largo.", "Si sales de mañana, llegas con luz.",
+                ">Entonces salgo mañana.");
+            case "mz_sleep" -> say(END, "¿De noche? No. Duerme y sal cuando aclare.");
+            case "mz_farewell" -> say(END, "Buen camino. Ojalá encuentres lo que buscas.", "*Te da un pedazo de pan envuelto en un paño.");
+            case "bye" -> say(END, "Hasta luego.");
+            default -> null;
+        };
+    }
+
+    @Override
+    public Conversation.Content content(Supplier<Context> context) {
+        return new Conversation.Content() {
+            @Override public String greeting() { return context.get().progress().met ? "hi" : "first"; }
+            @Override public Conversation.Node node(String node) { return line(node); }
+            @Override public String prompt() { return name; }
+
+            @Override
+            public List<Conversation.Choice> choices() {
+                List<Conversation.Choice> out = new ArrayList<>();
+                Conversation.Choice t = topic(context.get());
+                if (t != null) out.add(t);
+                out.add(new Conversation.Choice("bye", "Me voy."));
+                return out;
+            }
+        };
+    }
+
+    @Override
+    public Reward enter(String node, NpcProgress p) {
+        if (node.equals("first")) p.met = true;
+        return null;
+    }
+
+    @Override
+    public Mood mood(String node) {
+        return switch (node) {
+            case "first", "hi" -> new Mood("happy", "wave");
+            case "mz_animals" -> new Mood("worried", "talk");
+            case "bye", "mz_farewell" -> new Mood("happy", "nod");
+            default -> new Mood("neutral", "talk");
+        };
+    }
+
+    @Override public boolean memorable(String node) { return node.startsWith("mz_"); }
+    @Override public List<int[]> objectives() { return List.of(); }
+    @Override public int coalNeeded() { return 0; }
+    @Override public String objectiveMessage(int done) { return ""; }
+    @Override public String struck() { return "¡Oye! ¿Qué te pasa?"; }
+    @Override public List<Order> orders() { return List.of(); }
+    @Override public String welcome() { return null; }
+    @Override public String warning() { return "¡Adentro, rápido!"; }
+}

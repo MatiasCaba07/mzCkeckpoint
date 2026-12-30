@@ -25,6 +25,8 @@ import net.minecraft.world.item.ItemStack;
 final class OutfitModel extends HumanoidModel<HumanoidRenderState> {
     private final int set;
     private final ModelPart leftShoe, rightShoe;
+    /** Model of the character wearing the outfit; set by OutfitLayer. Its pose is copied, so the outfit moves exactly like the body. */
+    HumanoidModel<HumanoidRenderState> wearer;
 
     OutfitModel(ModelPart root, int set) {
         super(root);
@@ -60,13 +62,27 @@ final class OutfitModel extends HumanoidModel<HumanoidRenderState> {
     @Override
     public void setupAnim(HumanoidRenderState s) {
         super.setupAnim(s);
+        if (wearer != null) {                                               // same pose as the body, including animations added to the body by mixins or other mods
+            wearer.setupAnim(s);
+            this.root().loadPose(wearer.root().storePose());
+            this.head.loadPose(wearer.head.storePose());
+            this.body.loadPose(wearer.body.storePose());
+            this.rightArm.loadPose(wearer.rightArm.storePose());
+            this.leftArm.loadPose(wearer.leftArm.storePose());
+            this.rightLeg.loadPose(wearer.rightLeg.storePose());
+            this.leftLeg.loadPose(wearer.leftLeg.storePose());
+        }
         boolean head = worn(0, s.headEquipment), chest = worn(1, s.chestEquipment), legs = worn(2, s.legsEquipment), feet = worn(3, s.feetEquipment);
         this.head.visible = head; this.hat.visible = false;
-        this.body.visible = chest; this.leftArm.visible = chest; this.rightArm.visible = chest;
+        this.body.visible = chest;
+        this.leftArm.visible = chest && (wearer == null || wearer.leftArm.visible);       // a lost limb draws no armor
+        this.rightArm.visible = chest && (wearer == null || wearer.rightArm.visible);
         // Emilia has no shoes: her boots are the legs of the outfit; the others have separate shoe parts
         boolean legsAreBoots = set == OutfitItems.EMILIA;
-        this.leftLeg.visible = legsAreBoots ? feet : legs; this.rightLeg.visible = this.leftLeg.visible;
-        if (leftShoe != null) { leftShoe.loadPose(this.leftLeg.storePose()); leftShoe.visible = feet; }
-        if (rightShoe != null) { rightShoe.loadPose(this.rightLeg.storePose()); rightShoe.visible = feet; }
+        boolean showLegs = legsAreBoots ? feet : legs;
+        this.leftLeg.visible = showLegs && (wearer == null || wearer.leftLeg.visible);
+        this.rightLeg.visible = showLegs && (wearer == null || wearer.rightLeg.visible);
+        if (leftShoe != null) { leftShoe.loadPose(this.leftLeg.storePose()); leftShoe.visible = feet && (wearer == null || wearer.leftLeg.visible); }
+        if (rightShoe != null) { rightShoe.loadPose(this.rightLeg.storePose()); rightShoe.visible = feet && (wearer == null || wearer.rightLeg.visible); }
     }
 }

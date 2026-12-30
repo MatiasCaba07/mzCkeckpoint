@@ -59,6 +59,7 @@ public final class PetelEntities implements ModInitializer {
         });
         // Return by Death: tras restaurar, ningun combate queda a medias ni manos sueltas
         Rewind.addListener((level, owner, time) -> {
+            Petelgeuse.rememberReturn(owner);
             for (Petelgeuse boss : all(level)) if (boss.state() != Petelgeuse.DOWNED) boss.reset();
         });
         CommandRegistrationCallback.EVENT.register((d, access, env) -> d.register(Commands.literal("zeropetel")

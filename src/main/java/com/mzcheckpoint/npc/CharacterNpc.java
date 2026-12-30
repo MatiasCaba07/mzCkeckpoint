@@ -1,6 +1,9 @@
 package com.mzcheckpoint.npc;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -13,7 +16,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * A plain character NPC (Rem, Ram, Emilia, Reinhard): one class, four entity types (see {@link NpcEntities}). It does NOT spawn naturally: it exists only when
- * summoned by hand ({@code /summon mzcheckpoint:rem} ...). It stands still, looks at nearby players, is invulnerable, silent and never despawns. No dialogue yet.
+ * summoned by hand ({@code /summon mzcheckpoint:rem} ...). It stands still, looks at nearby players, is invulnerable, silent and never despawns. Its only dialogue is the story of {@link MathersMansion}.
  * UNVERIFIED APIs: LookAtPlayerGoal(Mob,Class,float), RandomLookAroundGoal(Mob), Mob#setPersistenceRequired, Entity#setInvulnerable, Entity#setSilent.
  */
 public final class CharacterNpc extends PathfinderMob {
@@ -32,6 +35,13 @@ public final class CharacterNpc extends PathfinderMob {
     protected void registerGoals() {
         goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(2, new RandomLookAroundGoal(this));
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (!level().isClientSide() && player instanceof ServerPlayer p && hand == InteractionHand.MAIN_HAND && MathersMansion.talk(p, this))
+            return InteractionResult.SUCCESS;
+        return super.mobInteract(player, hand);
     }
 
     /** "rem", "ram", "emilia" or "reinhard" (the path of the entity type id). */

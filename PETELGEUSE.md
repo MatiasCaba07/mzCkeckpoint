@@ -1,10 +1,10 @@
 # Jefe Petelgeuse
 
-**La primera etapa compila en CI (`9c4b3a9`, 29-dic-2026). Lo posterior (`47fd81a`: pulido y barra propia) está sin compilar. Nada probado en el juego.**
+**La primera etapa compila en CI (`9c4b3a9`, 29-dic-2026). Lo posterior (`47fd81a` en adelante: pulido, barra propia y creativo) está sin compilar. Nada probado en el juego.**
 
 ## Uso
 - Nueva dependencia obligatoria: GeckoLib 5.4.4 (Fabric 1.21.11), en `mods/`.
-- Aparece solo en la arena de la cueva. El combate empieza en supervivencia a menos de 24 bloques y con línea de visión.
+- Aparece solo en la arena de la cueva. El combate empieza en supervivencia o creativo (no espectador) a menos de 24 bloques y con línea de visión. En creativo el jefe ataca, pero el jugador no recibe daño.
 - Pruebas: `/zeropetel invocar`, `/zeropetel fase 2|3`, `/zeropetel reiniciar`. Saltar cinemática: saltar o agacharse 3 veces.
 
 ## Fases (500 de vida)
@@ -44,12 +44,21 @@ Compilación (APIs sin verificar: `addRenderData`, `adjustModelBonesForRender`, 
 
 Corregido:
 - Patas: cinemática inversa de dos huesos (antes una estimación); apoyan en desniveles y juntan la rodilla junto a paredes. Se desactiva colgado, en el aire o fuera del combate.
-- Manos: el gesto coordinado y el frenesí se pisaban cada tick; al terminar un gesto vuelven a reposo; solo se asoman a participantes (no a creativo).
+- Manos: el gesto coordinado y el frenesí se pisaban cada tick; al terminar un gesto vuelven a reposo; solo se asoman a participantes (no a espectadores).
 - Diálogos: "bebiendo" ya no salta al tensar un arco; las frases del guion dejan silencio (sin subtítulos encimados); al quedar expuesto se corta el gesto; frase de mano cortada en fase III.
 - Arena: una vela apagada por el parpadeo y destruida por un derrumbe podía reaparecer apagada en el hueco.
 - Barra: un combate nuevo durante la animación de derrota no reiniciaba la barra.
 
-Pendiente: los brazos delanteros no usan cinemática inversa; las patas no consideran el desplazamiento del cuerpo durante los ataques; suavizado dependiente de los FPS.
+Completado después (misma fecha, sin compilar):
+- Patas: compensan la subida, bajada e inclinación del cuerpo; la pata que un ataque levanta conserva su animación.
+- Brazos delanteros: suben ante escalones o si el cuerpo baja, y se recogen ante una pared.
+- El suavizado usa el tiempo de juego, no los FPS.
+
+Límites: es un cálculo aproximado por planos (no considera el giro del pecho ni los brazos abiertos hacia los lados); revisado solo en la vista previa propia, no en el juego.
+
+## Piel por fase (29-12-2026, sin compilar)
+
+Base: `tools/petelgeuse/skin_petelgeuse.png` (skin 64×64 con capa exterior, aportada por el usuario). Fase I tal cual; fase II con ojos encendidos, venas, ribetes violetas y manos tomadas (`petelgeuse_p2.png`); fase III, cabeza y torso desquiciados sobre la araña. El pelo es un corte en honguito en 3D (cubos sobre el hueso `head`) con boina. La araña tiene cabeza propia (cuencas vacías, grito con dientes sueltos, mandíbula que baja, melena verde). Se regenera con `tools/petelgeuse/gen.py`.
 
 ## Manos Invisibles
 Entidades propias (`HandEntity`), 7, controladas por el servidor y nunca guardadas; solo en las fases I y II. Órdenes en `Attacks`/`Move`: preparación, golpe, recuperación.

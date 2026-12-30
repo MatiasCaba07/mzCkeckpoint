@@ -39,6 +39,9 @@ public final class HandEntity extends Entity implements GeoEntity {
     private static final EntityDataAccessor<Float> BEND = SynchedEntityData.defineId(HandEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> SAG = SynchedEntityData.defineId(HandEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> SLOT = SynchedEntityData.defineId(HandEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> BACK_YAW = SynchedEntityData.defineId(HandEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> CURVED = SynchedEntityData.defineId(HandEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> OPEN = SynchedEntityData.defineId(HandEntity.class, EntityDataSerializers.BOOLEAN);
     /** Abanico tomado de la imagen de referencia, visto de frente: {x, y (bloques desde la espalda), arco del brazo, quiebre de muneca en grados}. */
     private static final double[][] FAN = {{-2.57, -.89, .5, 14}, {-2.05, 1.44, 0, 45}, {-1.39, 2.22, -.1, 2}, {.37, 2.74, 0, -3}, {.66, 2.45, 0, -5}, {1.83, 1.81, -.75, -43}, {2.54, -.56, .2, -4}};
     private static final int INTERRUPT_TICKS = 70, IMMUNE_TICKS = 260;
@@ -87,6 +90,9 @@ public final class HandEntity extends Entity implements GeoEntity {
         b.define(BEND, 0f);
         b.define(SAG, 0f);
         b.define(SLOT, 0);
+        b.define(BACK_YAW, 0f);
+        b.define(CURVED, false);
+        b.define(OPEN, false);
     }
 
     void play(HandAnim a) {
@@ -99,6 +105,9 @@ public final class HandEntity extends Entity implements GeoEntity {
     public float bend() { return entityData.get(BEND); }
     public float sag() { return entityData.get(SAG); }
     public int handSlot() { return entityData.get(SLOT); }
+    /** Hacia donde mira el cuerpo del jefe: con eso el cliente curva el brazo por detras de el. */
+    public float backYaw() { return entityData.get(BACK_YAW); }
+    public boolean curved() { return entityData.get(CURVED); }
     public boolean isBusy() { return state != State.REST; }
 
     /** Acepta una orden solo si esta libre (una mano interrumpida no responde: el jefe usa las otras). */
@@ -193,7 +202,7 @@ public final class HandEntity extends Entity implements GeoEntity {
     }
 
     private Vec3 lean(Vec3 at, double distance) {
-        ServerPlayer p = null;                                               // solo participantes: nunca un observador
+        ServerPlayer p = null;                                               // solo participantes: nunca un espectador
         for (ServerPlayer f : owner.fighters()) if (p == null || f.distanceToSqr(owner) < p.distanceToSqr(owner)) p = f;
         if (p == null || p.distanceToSqr(owner) > 32 * 32) return at;
         Vec3 to = p.getEyePosition().subtract(at);
@@ -296,8 +305,25 @@ public final class HandEntity extends Entity implements GeoEntity {
                 if (t >= stunTicks) { state = State.REST; t = 0; play(HandAnim.IDLE); if (root != null) { discard(); return; } }
             }
         }
+        if (root == null && state != State.ACTIVE) pos = outOfBody(pos);
+        entityData.set(OPEN, state == State.WINDUP || state == State.RECOVER);
+        entityData.set(BACK_YAW, owner.yBodyRot);
+        entityData.set(CURVED, root == null);
         setPos(pos.x, pos.y, pos.z);
         pose(pos);
+    }
+
+    /** Fuera de los golpes, la mano nunca se mete en el cuerpo del jefe: se la empuja hacia un costado. */
+    private Vec3 outOfBody(Vec3 pos) {
+        double min = owner.getBbWidth() / 2 + 1.1, dx = pos.x - owner.getX(), dz = pos.z - owner.getZ(), d = Math.sqrt(dx * dx + dz * dz);
+        if (d >= min || pos.y + 0.8 < owner.getY() || pos.y > owner.getY() + owner.getBbHeight() + 0.2) return pos;
+        if (d < 0.05) {
+            double yaw = owner.yBodyRot * Mth.DEG_TO_RAD, side = index < 3 ? 1 : -1;
+            dx = -Math.cos(yaw) * side;
+            dz = -Math.sin(yaw) * side;
+            d = 1;
+        }
+        return new Vec3(owner.getX() + dx / d * min, pos.y, owner.getZ() + dz / d * min);
     }
 
     private void telegraph() {
@@ -347,7 +373,8 @@ public final class HandEntity extends Entity implements GeoEntity {
         level().playSound(null, getX(), getY(), getZ(), e, SoundSource.HOSTILE, volume, pitch);
     }
 
-    @Override public boolean isPickable() { return !isRemoved(); }
+    /** Solo se puede apuntar a la mano cuando golpearla sirve; el resto del tiempo no le tapa al jugador los golpes al jefe. */
+    @Override public boolean isPickable() { return !isRemoved() && entityData.get(OPEN); }
     @Override public boolean isPushable() { return false; }
     @Override public boolean shouldBeSaved() { return false; }
     @Override public boolean shouldRenderAtSqrDistance(double distance) { return distance < 128 * 128; }
@@ -355,7 +382,14 @@ public final class HandEntity extends Entity implements GeoEntity {
     /** Golpear una mano durante la preparacion o la recuperacion la interrumpe; nunca la destruye. */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (!(source.getEntity() instanceof ServerPlayer) || owner == null) return false;
+        if (!(source.getEntity() instanceof ServerPlayer attacker) || owner == null) return false;
+        // en el ultimo instante de la preparacion, el golpe es un contraataque
+        if (immune == 0 && state == State.WINDUP && move != null && t >= move.windup() - 12 && owner.counter(attacker)) {
+            immune = IMMUNE_TICKS;
+            sound(PetelSounds.BREAK, 2f, 1.4f);
+            level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 0.5, getZ(), 40, 0.5, 0.5, 0.5, 0.4);
+            return true;
+        }
         boolean window = immune == 0 && (state == State.WINDUP || state == State.RECOVER) && owner.interruptedHands() < 2;
         if (window) {
             state = State.INTERRUPTED;

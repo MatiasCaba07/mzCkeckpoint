@@ -92,6 +92,7 @@ public final class ExploreService implements ModInitializer {
             SPAWNED.clear();                                                        // after a rewind the creatures may appear again
         });
         ServerLifecycleEvents.SERVER_STARTED.register(ExploreWorld::load);
+        PlacementService.register();                                                 // registered after: its SERVER_STARTED listener runs after the anchors are loaded
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> { ExploreWorld.forget(); SPAWNED.clear(); SEQ.clear(); COOLDOWN.clear(); ROOM.clear(); });
         ServerTickEvents.END_SERVER_TICK.register(ExploreService::tick);
         UseBlockCallback.EVENT.register((pl, lv, hand, hit) -> use(pl, lv, hand, hit.getBlockPos()));
@@ -146,26 +147,27 @@ public final class ExploreService implements ModInitializer {
             if (!p.isAlive() || p.isSpectator()) continue;
             String now = "";
             for (var e : anchors.entrySet()) {
-                SiteDef d = SITES.get(e.getKey()); if (d == null) continue;
+                SiteDef d = SITES.get(ExploreWorld.siteOf(e.getKey())); if (d == null) continue;
                 var a = e.getValue();
                 int lx = p.getBlockX() - a.x(), ly = p.getBlockY() - a.y(), lz = p.getBlockZ() - a.z();
                 Box ext = d.extent();
                 if (lx < ext.x1() - 4 || lx > ext.x2() + 4 || ly < ext.y1() - 4 || ly > ext.y2() + 4 || lz < ext.z1() - 4 || lz > ext.z2() + 4) continue;
-                try { now = visit(server, lv, p, d, a, lx, ly, lz); } catch (RuntimeException ex) { warn("tick " + d.id, ex); }
+                try { now = visit(server, lv, p, d, e.getKey(), a, lx, ly, lz); } catch (RuntimeException ex) { warn("tick " + d.id, ex); }
             }
             if (now.isEmpty()) ROOM.remove(p.getUUID());
         }
     }
 
-    private static String visit(MinecraftServer server, ServerLevel lv, ServerPlayer p, SiteDef d, ExploreWorld.Anchor a, int lx, int ly, int lz) {
+    private static String visit(MinecraftServer server, ServerLevel lv, ServerPlayer p, SiteDef d, String inst, ExploreWorld.Anchor a, int lx, int ly, int lz) {
         ExploreState st = state(p);
         SiteDef.Knowledge k = knowledge(p, d);
         if (st.add("site:" + d.id)) for (var l : LISTENERS) l.onSiteEntered(p, d);
+        PlacementService.markDiscovered(server, inst);
         SiteDef.Room room = d.roomAt(lx, ly, lz);
-        String key = d.id + ":" + (room == null ? "" : room.id());
+        String key = inst + ":" + (room == null ? "" : room.id());
         if (!key.equals(ROOM.put(p.getUUID(), key)) && room != null) {
             if (st.add(ExploreState.room(d.id, room.id()))) for (var l : LISTENERS) l.onRoomEntered(p, d, room);
-            for (var ev : d.events) if (ev.when().equals("enter") && ev.room().equals(room.id())) fire(p, lv, d, ev);
+            for (var ev : d.events) if (ev.when().equals("enter") && ev.room().equals(room.id())) fire(p, lv, d, a, ev);
             checkSecrets(p, lv, d, a);
             spawnCreatures(lv, d, a, room);
         }
@@ -184,8 +186,8 @@ public final class ExploreService implements ModInitializer {
     /** Places the creatures of a room the first time somebody enters it in this loop; one per creature, found again by its tag so none is duplicated. */
     private static void spawnCreatures(ServerLevel lv, SiteDef d, ExploreWorld.Anchor a, SiteDef.Room room) {
         for (var c : d.creatures) {
-            if (!c.room().equals(room.id()) || !SPAWNED.add(d.id + "|" + c.id())) continue;
-            String tag = "zc_creature:" + d.id + ":" + c.id();
+            if (!c.room().equals(room.id()) || !SPAWNED.add(a.x() + "_" + a.y() + "_" + a.z() + "|" + d.id + "|" + c.id())) continue;
+            String tag = "zc_creature:" + d.id + ":" + c.id() + ":" + a.x() + "_" + a.z();
             BlockPos at = a.at(c.pos());
             if (!lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(at).inflate(40), m -> m.getTags().contains(tag)).isEmpty()) continue;
             net.minecraft.world.entity.EntityType<?> type = switch (c.entity()) {
@@ -230,7 +232,7 @@ public final class ExploreService implements ModInitializer {
         if (hand != InteractionHand.MAIN_HAND || !(pl instanceof ServerPlayer p) || !(lv instanceof ServerLevel sl) || SITES.isEmpty()) return InteractionResult.PASS;
         if (p.isSecondaryUseActive()) return InteractionResult.PASS;           // shift + click: normal block behaviour
         for (var e : ExploreWorld.all().entrySet()) {
-            SiteDef d = SITES.get(e.getKey()); if (d == null) continue;
+            SiteDef d = SITES.get(ExploreWorld.siteOf(e.getKey())); if (d == null) continue;
             var a = e.getValue();
             int lx = pos.getX() - a.x(), ly = pos.getY() - a.y(), lz = pos.getZ() - a.z();
             for (var c : d.clues) if (c.pos().x() == lx && c.pos().y() == ly && c.pos().z() == lz) { readClue(p, sl, d, a, c); return InteractionResult.SUCCESS; }
@@ -252,7 +254,7 @@ public final class ExploreService implements ModInitializer {
         p.displayClientMessage(Component.literal("Anotas lo que acabas de leer.").withStyle(ChatFormatting.DARK_GRAY), true);
         if (!c.encyclopedia().isEmpty()) Encyclopedia.discover(p, c.encyclopedia());
         for (var l : LISTENERS) l.onClue(p, d, c);
-        for (var ev : d.events) if (ev.when().equals("clue:" + c.id())) fire(p, lv, d, ev);
+        for (var ev : d.events) if (ev.when().equals("clue:" + c.id())) fire(p, lv, d, a, ev);
         giveRewards(p, d, "clue:" + c.id());
         checkSecrets(p, lv, d, a);
     }
@@ -272,7 +274,7 @@ public final class ExploreService implements ModInitializer {
                 if (!s.encyclopedia().isEmpty()) Encyclopedia.discover(p, s.encyclopedia());
                 if (!s.opens().isEmpty()) openDoor(lv, d, a, d.door(s.opens()), null, p);
                 for (var l : LISTENERS) l.onSecret(p, d, s);
-                for (var ev : d.events) if (ev.when().equals("secret:" + s.id())) fire(p, lv, d, ev);
+                for (var ev : d.events) if (ev.when().equals("secret:" + s.id())) fire(p, lv, d, a, ev);
                 giveRewards(p, d, "secret:" + s.id());
             }
         }
@@ -295,9 +297,9 @@ public final class ExploreService implements ModInitializer {
     }
 
     // ------------------------------------------------------------------ ambient events
-    private static void fire(ServerPlayer p, ServerLevel lv, SiteDef d, SiteDef.Event ev) {
+    private static void fire(ServerPlayer p, ServerLevel lv, SiteDef d, ExploreWorld.Anchor an, SiteDef.Event ev) {
         if (!SiteDef.all(ev.requires(), knowledge(p, d))) return;
-        String key = p.getUUID() + "|" + d.id + "|" + ev.id();
+        String key = p.getUUID() + "|" + an.x() + "_" + an.z() + "|" + d.id + "|" + ev.id();
         long now = lv.getGameTime();
         if (ev.cooldownSeconds() > 0) { Long until = COOLDOWN.get(key); if (until != null && now < until) return; COOLDOWN.put(key, now + ev.cooldownSeconds() * 20L); }
         for (var f : ev.effects()) {
@@ -311,13 +313,13 @@ public final class ExploreService implements ModInitializer {
                     if (eff != null) p.addEffect(new MobEffectInstance(eff, f.ticks(), f.amplifier(), false, false));
                 }
                 case "cinematic" -> {
-                    var an = ExploreWorld.anchor(d.id); var door = d.door(f.id());
+                    var door = d.door(f.id());
                     if (an != null && door != null && net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(p, ExploreCinePayload.TYPE)) {
                         Box b = door.box();
                         net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new ExploreCinePayload(an.x() + (b.x1() + b.x2() + 1) / 2.0, an.y() + b.y1() + 1.2, an.z() + (b.z1() + b.z2() + 1) / 2.0, Math.max(2, f.ticks()) / 20f));
                     }
                 }
-                case "open_door" -> { var an = ExploreWorld.anchor(d.id); if (an != null) openDoor(lv, d, an, d.door(f.id()), null, p); }
+                case "open_door" -> { if (an != null) openDoor(lv, d, an, d.door(f.id()), null, p); }
                 default -> { }
             }
         }
@@ -365,6 +367,8 @@ public final class ExploreService implements ModInitializer {
             .then(Commands.literal("construir").then(site.executes(c -> build(c.getSource(), StringArgumentType.getString(c, "sitio")))))
             .then(Commands.literal("quitar").then(Commands.argument("sitio", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(ExploreWorld.all().keySet(), b))
                 .executes(c -> remove(c.getSource(), StringArgumentType.getString(c, "sitio")))))
+            .then(Commands.literal("reservar").then(site.executes(c -> reserve(c.getSource(), StringArgumentType.getString(c, "sitio")))))
+            .then(Commands.literal("colocacion").executes(c -> placement(c.getSource())))
             .then(Commands.literal("estado").executes(c -> status(c.getSource())));
     }
 
@@ -392,14 +396,35 @@ public final class ExploreService implements ModInitializer {
         if (s.getEntity() == null || s.getEntity().level() != lv) { s.sendFailure(Component.literal("Ejecútalo como jugador en el Overworld, parado en el punto de entrada del sitio.")); return 0; }
         BlockPos at = s.getEntity().blockPosition();
         var anchor = new ExploreWorld.Anchor(at.getX(), at.getY(), at.getZ());
-        var r = SiteBuilder.build(lv, d, anchor);
+        var r = SiteBuilder.build(lv, d, anchor, false, -1);
         if (!r.ok()) { s.sendFailure(Component.literal(r.message())); return 0; }
         try { ExploreWorld.setAnchor(s.getServer(), name, anchor); } catch (IOException e) { s.sendFailure(Component.literal("Se construyó, pero no se pudo guardar el ancla: " + e.getMessage())); return 0; }
+        PlacementStore.put(s.getServer(), name, new PlacementStore.Inst(PlacementStore.State.BUILT, anchor.x(), anchor.y(), anchor.z(), false, true, ""));
         s.sendSuccess(() -> Component.literal(r.message()), true);
         return 1;
     }
 
+    private static int reserve(CommandSourceStack s, String name) {
+        SiteDef d = SITES.get(name);
+        if (d == null) { s.sendFailure(Component.literal("Sitio desconocido: " + name)); return 0; }
+        if (s.getEntity() == null || s.getEntity().level() != ExploreWorld.level(s.getServer())) { s.sendFailure(Component.literal("Ejecútalo como jugador en el Overworld, parado en el punto de entrada del sitio.")); return 0; }
+        if (ExploreWorld.anchor(name) != null) { s.sendFailure(Component.literal("Ese sitio ya está construido.")); return 0; }
+        String why = PlacementService.reserveAt(s.getServer(), d, s.getEntity().blockPosition());
+        if (why != null) { s.sendFailure(Component.literal(why)); return 0; }
+        s.sendSuccess(() -> Component.literal("Ubicación reservada. Se construye (con comprobación estricta) cuando un jugador se acerque a menos de " + PlacementService.APPROACH + " bloques; si hay dudas se cancela y /zeroexplorar colocacion dice por qué."), true);
+        return 1;
+    }
+
+    private static int placement(CommandSourceStack s) {
+        s.sendSuccess(() -> Component.literal("Modo de colocación: " + (PlacementService.manual(s.getServer()) ? "MANUAL (mapa/presets del mod: solo ubicaciones definidas por un administrador)" : "AUTOMÁTICO (mundo normal)")), false);
+        var all = PlacementStore.all();
+        if (all.isEmpty()) { s.sendSuccess(() -> Component.literal("Sin instancias todavía."), false); return 0; }
+        all.forEach((id, i) -> s.sendSuccess(() -> Component.literal(id + ": " + i.state() + " en " + i.x() + (i.state() == PlacementStore.State.RESERVED && !i.exact() ? " ? " : " " + i.y() + " ") + i.z() + (i.discovered() ? " [descubierto]" : "") + (i.reason().isEmpty() ? "" : " — " + i.reason())), false));
+        return all.size();
+    }
+
     private static int remove(CommandSourceStack s, String name) {
+        PlacementStore.remove(s.getServer(), name);
         try { if (!ExploreWorld.removeAnchor(s.getServer(), name)) { s.sendFailure(Component.literal("Ese sitio no tiene ancla.")); return 0; } }
         catch (IOException e) { s.sendFailure(Component.literal("No se pudo guardar: " + e.getMessage())); return 0; }
         s.sendSuccess(() -> Component.literal("Ancla olvidada. Los bloques del sitio siguen en el mundo."), true);

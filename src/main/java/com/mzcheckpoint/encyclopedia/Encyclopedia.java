@@ -92,6 +92,7 @@ public final class Encyclopedia implements ModInitializer {
             .then(Commands.literal("desbloquear_todo").executes(ctx -> {
                 ServerPlayer p = ctx.getSource().getPlayerOrException(); int n = 0;
                 for (String id : EncyclopediaCatalog.ids()) if (state(p).add(id)) n++;
+                for (String id : FaunaLore.allKeys()) if (state(p).add(id)) n++;
                 send(p, false, ""); final int nn = n;
                 ctx.getSource().sendSuccess(() -> Component.literal("Desbloqueadas " + nn + " entradas."), false); return 1; }))
             .then(Commands.literal("reiniciar").executes(ctx -> {

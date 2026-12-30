@@ -292,7 +292,21 @@ public class ZeroCheckpoint implements ModInitializer {
 
     // ------------------------------------------------------------------ save
 
+    /**
+     * A story checkpoint: the usual one, but the return position is the given one (where the scene must restart),
+     * not where the player stands. False when nothing could be saved. No new state: RbdProbe reads the fields.
+     */
+    public static boolean anchor(ServerPlayer p, double x, double y, double z, float yRot, float xRot) {
+        if (instance == null || instance.jobs.containsKey(p.getUUID()) || CheckpointLock.locked()) return false;
+        instance.save(p, x, y, z, yRot, xRot);
+        return true;
+    }
+
     private void save(ServerPlayer p) {
+        save(p, p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot());
+    }
+
+    private void save(ServerPlayer p, double x, double y, double z, float yRot, float xRot) {
         // while a restore is still putting blocks back the world is half-way between two states: a checkpoint
         // taken now would freeze that inconsistent world as if it were a good one
         if (jobs.containsKey(p.getUUID()) || CheckpointLock.locked()) return;
@@ -301,7 +315,7 @@ public class ZeroCheckpoint implements ModInitializer {
         ServerLevel level = (ServerLevel) p.level();
         if (shared) {
             CheckpointPolicy.push(safePoints.computeIfAbsent(p.getUUID(), k -> new ArrayDeque<>()),
-                    new SafePoint(level.dimension(), p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot(),
+                    new SafePoint(level.dimension(), x, y, z, yRot, xRot,
                             level.getServer().overworld().getGameTime(),
                             com.mzcheckpoint.body.mc.BodyService.bodyText(p)), HISTORY_SIZE);
             return;
@@ -312,9 +326,9 @@ public class ZeroCheckpoint implements ModInitializer {
         List<MobEffectInstance> effects = new ArrayList<>();
         for (MobEffectInstance e : p.getActiveEffects()) effects.add(new MobEffectInstance(e));
 
-        Rewind.WorldSnap world = Rewind.capture(level, p.getX(), p.getY(), p.getZ());
+        Rewind.WorldSnap world = Rewind.capture(level, x, y, z);
         Rewind.capturePlayer(world, p);
-        Checkpoint cp = new Checkpoint(level.dimension(), p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot(),
+        Checkpoint cp = new Checkpoint(level.dimension(), x, y, z, yRot, xRot,
                 items, p.experienceLevel, p.experienceProgress, p.totalExperience,
                 p.getHealth(), p.getFoodData().getFoodLevel(), p.getFoodData().getSaturationLevel(), effects, world);
 

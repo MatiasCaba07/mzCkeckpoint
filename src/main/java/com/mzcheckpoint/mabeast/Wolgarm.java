@@ -169,6 +169,7 @@ public final class Wolgarm extends Monster implements com.mzcheckpoint.RewindAwa
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this) { @Override public boolean canUse() { return !retreating && super.canUse(); } });
         targetSelector.addGoal(2, new MabeastGoals.NoticePlayer(this, MabeastRules::wolgarmDetect, false));
+        targetSelector.addGoal(5, new com.mzcheckpoint.fauna.WolgarmPrey(this));                       // fauna: hunts deer, hares and partridges when no player is near
     }
 
     // ---- server-side pack logic

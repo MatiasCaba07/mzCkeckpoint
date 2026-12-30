@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Genera client/npc/NpcLayouts.java (cajas de Rem, Ram, Emilia y Reinhard del mod "Hah! Ueuh~", ver CREDITOS_MOD_AMIGO.md) y copia sus texturas.
+"""Genera client/npc/NpcLayouts.java (cajas de Emilia y Reinhard del mod "Hah! Ueuh~", ver CREDITOS_MOD_AMIGO.md) y copia sus texturas.
 Uso (raiz del repo): python3 tools/mod_amigo/generar_npc_layouts.py /tmp/modelos_amigo.json <dir_jar_extraido>"""
 import json, sys, shutil, os
 D = json.load(open(sys.argv[1])); jar = sys.argv[2]
-NPCS = {"rem": "rem", "ram": "ram", "emilia": "emilia", "reinhard": "reinhard"}
+NPCS = {"emilia": "emilia", "reinhard": "reinhard"}   # Ram y Rem usan skins propias (tools/npc/skins_3d.py)
 def f(v): return f"{v:.4f}F"
 L = ["package com.mzcheckpoint.client.npc;", "", "import java.util.Map;", "",
-     "/** GENERADO por tools/mod_amigo/generar_npc_layouts.py (no editar a mano): cajas de Rem, Ram, Emilia y Reinhard tomadas del mod \"Hah! Ueuh~\" de NoiiLive (CREDITOS_MOD_AMIGO.md). */",
+     "/** GENERADO por tools/mod_amigo/generar_npc_layouts.py (no editar a mano): cajas de Emilia y Reinhard tomadas del mod \"Hah! Ueuh~\" de NoiiLive (CREDITOS_MOD_AMIGO.md). */",
      "final class NpcLayouts {", "    private NpcLayouts() {}",
      "    record Cube(int u, int v, float x, float y, float z, float w, float h, float d, float g, boolean mirror) {}",
      "    record Part(String name, String parent, float px, float py, float pz, float rx, float ry, float rz, Cube[] cubes) {}", "    static final int TEX = 128;", ""]

@@ -20,7 +20,7 @@ import net.minecraft.util.Mth;
 /**
  * Echidna's model: the classic Minecraft humanoid (Alex/"slim" proportions: 3-px arms) built only from cuboids, textured with her 64x64 skin at its
  * standard UV layout (head 0,0 / hat 32,0 / body 16,16 / jacket 16,32 / R arm 40,16 / sleeve 40,32 / L arm 32,48 / sleeve 48,48 / R leg 0,16 / pants 0,32 / L leg 16,48 / pants 0,48).
- * The PNG is 64x96: the skin sits untouched in the top 64 rows; below it are the 5 face tiles, the back-hair box (pixels copied from the torso-back layer and erased there) (expressions, copies of the skin's face with a few pixels changed)
+ * echidna_3d.png is 128x128: the old 64x96 sheet at the top left (extra 3D parts to its right); there the skin sits untouched in the top 64 rows; below it are the 5 face tiles, the back-hair box (pixels copied from the torso-back layer and erased there) (expressions, copies of the skin's face with a few pixels changed)
  * and flat colours for the cup and the teapot. Everything moves by rotating rigid cuboids (no deformation). Poses/gestures live in {@link #setupAnim}.
  * Hierarchy: root -> body (pivot at the hips, so leaning bends the torso only) -> head, arm_r, arm_l; root -> leg_r, leg_l; arm_r -> cup, pot.
  * UNVERIFIED APIs (1.21.11): EntityModel(ModelPart), EntityModel#setupAnim(S), Model#resetPose(), ModelPart#getChild/visible/xRot..., LayerDefinition.create(mesh,w,h),
@@ -28,9 +28,9 @@ import net.minecraft.util.Mth;
  */
 public final class EchidnaModel extends EntityModel<EchidnaRenderer.State> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath("mzcheckpoint", "echidna"), "main");
-    static final int TEX_W = 64, TEX_H = 96, FACES = 5;
+    static final int TEX_W = 128, TEX_H = 128, FACES = 5;
 
-    private final ModelPart body, head, hairLow, armR, armL, legR, legL, cup, pot;
+    private final ModelPart skirt, body, head, hairLow, armR, armL, legR, legL, cup, pot;
     private final ModelPart[] faces = new ModelPart[FACES];
 
     public EchidnaModel(ModelPart root) {
@@ -39,6 +39,7 @@ public final class EchidnaModel extends EntityModel<EchidnaRenderer.State> {
         armR = body.getChild("arm_r"); armL = body.getChild("arm_l");
         legR = root.getChild("leg_r"); legL = root.getChild("leg_l");
         cup = armR.getChild("cup"); pot = armR.getChild("pot");
+        skirt = body.getChild("x_skirt");
         for (int i = 0; i < FACES; i++) faces[i] = head.getChild("face" + i);
     }
 
@@ -61,7 +62,7 @@ public final class EchidnaModel extends EntityModel<EchidnaRenderer.State> {
         PartDefinition ar = body.addOrReplaceChild("arm_r", CubeListBuilder.create()
             .texOffs(40, 16).addBox(-2F, -2F, -2F, 3F, 12F, 4F)
             .texOffs(40, 32).addBox(-2F, -2F, -2F, 3F, 12F, 4F, OUT), PartPose.offset(-5F, -9.5F, 0F));
-        body.addOrReplaceChild("arm_l", CubeListBuilder.create()
+        PartDefinition al = body.addOrReplaceChild("arm_l", CubeListBuilder.create()
             .texOffs(32, 48).addBox(-1F, -2F, -2F, 3F, 12F, 4F)
             .texOffs(48, 48).addBox(-1F, -2F, -2F, 3F, 12F, 4F, OUT), PartPose.offset(5F, -9.5F, 0F));
         ar.addOrReplaceChild("cup", CubeListBuilder.create().texOffs(40, 64).addBox(-1.5F, -1.5F, -1.5F, 3F, 3F, 3F), PartPose.offset(-0.5F, 10F, 0F));
@@ -72,6 +73,7 @@ public final class EchidnaModel extends EntityModel<EchidnaRenderer.State> {
         root.addOrReplaceChild("leg_l", CubeListBuilder.create()
             .texOffs(16, 48).addBox(-2F, 0F, -2F, 4F, 12F, 4F)
             .texOffs(0, 48).addBox(-2F, 0F, -2F, 4F, 12F, 4F, OUT), PartPose.offset(1.9F, 12F, 0F));
+        EchidnaExtras.add(body, head, ar, al);   // volumen en 3D (tools/npc/chicas_3d.py)
         return LayerDefinition.create(mesh, TEX_W, TEX_H);
     }
 
@@ -83,6 +85,7 @@ public final class EchidnaModel extends EntityModel<EchidnaRenderer.State> {
         resetPose();
         float age = s.ageInTicks, t = s.gestureTicks;
         boolean sit = s.sitting;
+        skirt.visible = !sit;                                          // sentada, la falda rigida atravesaria las piernas
         for (int i = 0; i < FACES; i++) faces[i].visible = i == faceIndex(s);
         cup.visible = s.cup && s.gesture != EchidnaEntity.G_POUR;
         pot.visible = s.gesture == EchidnaEntity.G_POUR;

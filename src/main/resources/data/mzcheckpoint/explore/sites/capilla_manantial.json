@@ -803,5 +803,21 @@
     "Bajo el sello encuentras un cuenco igual a los de la nave. Parece esperar tu ofrenda."
    ]
   }
- ]
+ ],
+ "placement": {
+  "rarity": "narrativo",
+  "unique": true,
+  "min_dist": 1200,
+  "max_dist": 4000,
+  "max_slope": 4,
+  "biomes": [
+   "#minecraft:is_forest",
+   "#minecraft:is_taiga",
+   "minecraft:plains",
+   "minecraft:meadow",
+   "minecraft:grove",
+   "#minecraft:is_hill",
+   "#minecraft:is_mountain"
+  ]
+ }
 }

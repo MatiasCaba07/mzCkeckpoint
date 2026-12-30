@@ -1,6 +1,147 @@
+## Rom: cuerpo de gigante (30-dic-2026): SIN COMPILAR NI PROBAR, FALTA SU SKIN
+- `/summon mzcheckpoint:rom`: unos 2,8 bloques de alto, torso, brazos y piernas anchos. Por ahora en colores lisos de guía.
+- Para vestirlo: poner la skin de 64x64 en `tools/npc/skin_rom.png` y correr `tools/npc/rom.py`.
+
+## Armaduras 3D: copian la pose del personaje (sin compilar ni probar)
+- Vuelven los modelos 3D de doncella, Emilia y Reinhard. Como se veían duros al caminar o correr, `OutfitModel` ahora copia la pose del modelo del personaje y no dibuja la armadura de un miembro perdido.
+
+## Panel de misiones y guía (30-dic-2026): SIN COMPILAR NI PROBAR
+- Arriba a la izquierda siempre se ve la misión seguida: qué hacer, distancia y flecha; un rombo marca el lugar en el mundo.
+- Tecla **J** (se cambia en Controles): lista de la principal y las secundarias; al tocar una, se sigue esa.
+- Servidor: `npc/Quests` y `npc/QuestPayload`; cliente: `client/QuestClient`. Solo lee el progreso.
+
+## Petelgeuse: pelea más épica (30-dic-2026): SIN COMPILAR NI PROBAR
+- Lluvia de las siete manos (fases I y II): primera a los 25 s de fase, luego cada 35 s; después queda expuesto.
+- Contraataque: golpear una mano en los últimos 0,6 s de su preparación lo arrastra hasta vos y lo deja expuesto.
+- Dedos (fase II): tras quedar expuesto salta a un Dedo vivo y recupera algo de vida; sin Dedos tarda más en reponerse.
+- Rocas: más seguidas, dos en la fase II, con polvo en el suelo.
+- Ambiente: niebla violeta en II y III, luces que fallan y temblor de polvo y sonido con la araña.
+- Return by Death: si volviste peleando contra él, lo comenta, adelanta la lluvia y a veces invierte el lado de sus ataques.
+  Se recuerda mientras el servidor siga abierto.
+
+## Arco 3, parte A: la capital (30-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/CapitalArc`: llegada por la entrada sur, Emilia y Felt, búsqueda, tres intentos, pelea con Elsa (aguantar 45 s) y rescate de Reinhard; sigue en la mansión. Rom está en la taberna (sin diálogo; usa su skin provisoria).
+- La taberna de Rom es la casa del techo roto de los barrios bajos, señalada por el usuario. La casa de Felt (casita contigua), la guardia y la entrada son elecciones propuestas.
+- Los diálogos son propuestos. Para probar: `/zeronpc capital` (operador), en supervivencia o aventura.
+- **Revisar en el juego:** posiciones, que Elsa pueda moverse dentro de la taberna y el regreso tras cada muerte.
+
+## Petelgeuse: brazos en curva desde la espalda (30-dic-2026): SIN COMPILAR NI PROBAR
+- Los brazos de las Manos Invisibles salen hacia atrás y rodean al jefe (tipo Doc Ock).
+- Fuera de los golpes las manos no se meten en su cuerpo.
+- Solo se puede apuntar a una mano mientras prepara o recupera un golpe, así no tapa los golpes al jefe.
+
+## Personajes en 3D: Ram, Rem, Felt, Elsa y Echidna (30-dic-2026): SIN COMPILAR NI PROBAR
+- Ram y Rem: modelos anteriores (mod amigo) reemplazados por skins del usuario con piezas 3D.
+- Felt: skin nueva en 3D y más baja (escala 0,62). Elsa: personaje nuevo (`/summon mzcheckpoint:elsa`), sin diálogo ni IA propia.
+- Echidna: silueta más delgada. Pecho más grande en Echidna y Elsa (adultas).
+- Generadores: `tools/npc/skins_3d.py` y `tools/npc/chicas_3d.py`.
+
+## Exploración: colocación por tipo de mundo (29-dic-2026): SIN COMPILAR NI PROBAR
+- Nuevo `explore/PlacementService` + `PlacementStore`: modo MANUAL en REZERO MAP, presets del mod y Priestella (solo ubicaciones definidas por un administrador: `construir`, `reservar`, `exploracion_ubicaciones.properties`); modo AUTOMÁTICO en mundos normales (únicos reservados con la semilla, repetibles en celdas con baja probabilidad).
+- Estados RESERVED / BUILT / BLOCKED + "descubierto", persistidos en `<mundo>/mzcheckpoint/exploracion_colocacion.properties`. Ante la duda se cancela; un sitio construido no se modifica.
+- `SiteBuilder`: modo estricto (bloques con datos, chunks habitados), cimientos, pozo con escalera para sitios enterrados, paletas por instancia. `SiteDef`: bloque `placement`. Los 5 sitios lo declaran (`tools/exploracion/agregar_colocacion.py`).
+- `ExploreService`: las anclas se indexan por instancia (`sitio` o `sitio#x_z`); comandos nuevos `/zeroexplorar reservar` y `colocacion`; `fabric.mod.json` no cambia (se registra desde `ExploreService`).
+- No se tocaron Santuario, regiones, Priestella, Ballena, Garden ni cinemáticas. Detalle: `EXPLORACION.md` §9.
+
+## Rem, Ram, Emilia y Echidna en 3D (29-dic-2026): SIN COMPILAR NI PROBAR
+- Volumen sobre sus modelos actuales: pelo, flequillo, adornos, mangas, calzado; lazo y cofia (Rem y Ram), flor (Emilia), falda, mariposa y forma del pecho (Echidna; Rem, Ram y Emilia ya la tenían). Generado por `tools/npc/chicas_3d.py`; las texturas originales no se modifican.
+- La falda de Echidna se oculta cuando está sentada.
+
+## Roswaal en 3D (29-dic-2026): SIN COMPILAR NI PROBAR
+- Pelo largo, cuello alto, chorrera, hombreras, puños, faldones del abrigo y botas con volumen sobre su skin (`tools/npc/roswaal_3d.py` genera `npc_roswaal_3d.png` y `RoswaalLayout.java`). La skin original no se modifica; si se cambia, hay que volver a correr el script.
+- Los faldones pueden atravesarse un poco con las piernas al caminar.
+
+## Petelgeuse: skin nueva con una variante por fase (29-dic-2026): SIN COMPILAR NI PROBAR
+- Modelo humano con capa exterior completa; piel propia en fase II; cabeza y torso de la araña con la skin. Detalle en `PETELGEUSE.md`.
+
+## Felt: entidad preparada, más baja (29-dic-2026): SIN COMPILAR NI PROBAR
+- `mzcheckpoint:felt` (solo con `/summon`), a escala 0,75 y con la distribución de skin de brazos finos.
+- Su skin llegó el 30-dic-2026 (ver la entrada de arriba; ahora escala 0,62).
+
+## Arco 1, capítulos 1 y 2 (28-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/Story`: etapa de la historia por jugador (`historia.<uuid>` en `npc.properties`); retrocede con Return by Death.
+- Capítulo 1: al decirle a Alden que no tienes dónde dormir, te ofrece habitación y comida a cambio de trabajo, con la escena «Un lugar donde quedarse».
+- Capítulo 2: con las mesas limpias, Alden manda «Comida para Daren» (pan con ese nombre; si se pierde, da otro). Daren muestra el taller y propone enseñar.
+- Pendiente: dormir en la habitación y aprender tareas en la forja todavía no son jugables; capítulos 3 a 6.
+
+## Arco 3, partes B a E: la mansión (29-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/MathersArc3`: despertar, biblioteca de Beatrice, jardín, tareas, Ram, segunda visita, cena, charla nocturna y salida al pueblo.
+- Beatrice usa el modelo que ya existía; Emilia, Rem y Ram, los suyos. La biblioteca es el pabellón este.
+- Los diálogos que no están en el guion son propuestos. La frase de Roswaal es la aprobada.
+- **Solo se entra con `/zeronpc arco3`** (operador): falta la parte A (la capital), que es la que llevaría hasta aquí.
+- Falta la parte F (Valdoria destruida).
+
+## Arco 2, capítulos 3 a 7: la mansión y los tres reinicios (29-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/MathersLoop`: día en la mansión (té, libro, preguntas), invitación nocturna y muerte; puerta (Rem); huida (Ram, al alejarse 170 bloques); comerciante y despedida.
+- El punto de regreso queda en la habitación la mañana del capítulo 3 y no se guardan otros puntos hasta terminar el arco. Las muertes no muestran detalles.
+- El capítulo 3 no estaba detallado en el guion: las tareas y diálogos son propuestos. Las líneas de las muertes también.
+- No ocurre en creativo, espectador ni extremo.
+- **Revisar en el juego (importante):** que el regreso devuelva a la habitación y que, tras cerrar y abrir el mundo a mitad del arco, siga habiendo punto de regreso.
+
+## Arco 2, capítulo 2: «La residencia Mathers» (29-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/MathersMansion`: llegada, puerta (Rem y Ram), despacho de Roswaal, habitación, charlas con las hermanas y Roswaal observando.
+- Los tres se colocan solos en la mansión; clic derecho para hablar. Los traslados al despacho y a la habitación son con fundido.
+- Despacho: sala central este del tercer piso. Habitación: pabellón oeste. Se pueden cambiar.
+- Los diálogos que no figuran en el guion son propuestos. Para probar: `/zeronpc mansion` (operador).
+- **Revisar en el juego:** posiciones, que la habitación permita bajar a la entrada y que el personaje quede bien tras cada traslado.
+
+## Arco 2, capítulo 1: «Un día más en el pueblo» (29-dic-2026): SIN COMPILAR NI PROBAR
+- Pueblo del territorio Mathers (dentro de la región): 7 vecinos sin nombre propio, con modelos originales.
+- Llegada, pregunta por la maldición, mañana, provisiones a tres casas, rumores sobre Roswaal, ovejas perdidas, cena y partida. Cuatro cinemáticas.
+- Empieza al acercarse a la plaza con el Arco 1 terminado. Para probar: `/zeronpc arco2` (operador).
+- `mzcheckpoint:roswaal` usa la skin aportada por el usuario (brazos finos).
+- **Revisar en el juego:** los puestos de los vecinos (medidos sobre la estructura, no vistos en el juego), la subida hasta la pastora, que las ovejas sigan al jugador y que la mansión se vea en la última toma según la distancia de dibujado.
+- Rem, Ram y Roswaal aparecen recién en el capítulo 2.
+
+## Roswaal: entidad preparada para una skin propia (29-dic-2026): SIN COMPILAR NI PROBAR
+- `mzcheckpoint:roswaal` (solo con `/summon`), con la distribución estándar de skin 64x64.
+- La skin es la que aportó el usuario (`textures/entity/npc_roswaal.png`).
+
+## Arco 1, capítulo 3 (28-dic-2026): SIN COMPILAR NI PROBAR
+- Con el capítulo 2 hecho, Alden te manda a la casa de Liria con «Suministros para Liria» (un frasco; si se pierde, da otro).
+- Liria pide tres flores pequeñas (etiqueta `small_flowers`) y ordenar dos remedios desde el menú; al terminar entrega «Remedio de Liria» (botella de miel) y sube su confianza.
+- **Decisiones aprobadas:** Alden es quien envía con Liria. En el Arco 3 mueren todos los habitantes secundarios; Serah es la única sobreviviente (guion). El Arco 3 todavía no está implementado.
+
+## Arco 1, capítulos 4 a 6 (28-dic-2026): SIN COMPILAR NI PROBAR
+- Capítulo 4: Serah advierte sobre los caminos; ronda opcional (90 s a su lado, sube su confianza).
+- Capítulo 5: ordenar dos piezas en la biblioteca y consultar el libro sobre la memoria (el del reino es opcional). No revela nada del protagonista.
+- Capítulo 6: Alden invita a la reunión; los vecinos (no los viajeros) van a la plaza, con cámara y charla entre los cinco (`npc/StoryEvents`).
+- **Pendiente de decisión** antes de la amenaza de la Mabeastia: final del Arco 1, cuántas muertes tiene y cómo es la criatura.
+
+## Arco 1, la amenaza y el cierre (28-dic-2026): SIN COMPILAR NI PROBAR
+- **Aprobado:** cierre propuesto por el guion, sin muertes obligatorias y criatura de corteza y hueso.
+- Serah avisa del rastro → huellas en el camino del oeste (partículas) → Maelis no reconoce la especie → Daren pide 8 troncos y entrega 6 «Brea de Daren» → combate.
+- `mabeast/BarkBeast` (modelo generado por `tools/npc/generar_bestia.py`): la corteza reduce el daño al 10 %; fuego o brea la abren 12 s. No rompe bloques ni aparece sola.
+- `npc/ThreatFight`: checkpoint antes del combate, escena de aparición, vecinos a resguardo, guardia al frente. Si mueres o te alejas, se reinicia.
+- Al vencer, Alden te ofrece quedarte: «Arco 1 completado». La reconstrucción es solo narrada.
+- **Revisar en el juego:** el punto del combate (x -80, z 6 respecto de la plaza) puede tener árboles que traben a la bestia.
+
+## Serah y mansión (29-dic-2026)
+- Modelo nuevo de Serah (rubia de trenza larga, marfil y naranja), diseño propio. SIN PROBAR en juego.
+- `MANSION_MATHERS.md`: levantamiento de la mansión. No se modificó ningún bloque; la integración espera aprobación.
+
+## Prólogo: la primera muerte (28-dic-2026): SIN COMPILAR NI PROBAR
+- `campaign/Prologue`: tras despertar, al alejarse 45–90 bloques (o a los 2 minutos, si sigue cerca), tres Wolgarm rodean al jugador en una escena de 15 s (cámara por planos de `SceneCamPayload`, aullidos, latidos) y muere. Sin sangre ni detalles.
+- Antes de la escena el punto de regreso se fija en el despertar (`ZeroCheckpoint.anchor`) y se bloquean los checkpoints hasta la muerte. Al volver, cuatro pensamientos; no se explica nada más.
+- Una vez por jugador (`mzcheckpoint/prologo.properties`). No ocurre en creativo, espectador, pacífico, extremo ni si ya llegó a Valdoria. `/zeroprologo repetir` (operador) permite volver a verlo.
+- Pendiente: música propia y la cinemática «Despertar» del comienzo.
+
+## Habitantes de Valdoria (28-dic-2026): SIN COMPILAR NI PROBAR
+- **15 habitantes** (nombres y voces propuestos): Benita, Rufo, Tadeo, Marga, Petra, Elvira, Bruno, Iker, Anselmo, Nilo, Ada (niñez), Hugo y Nadia (guardia), Ciro y Lena (viajeros, vienen cada 3 días). Misma entidad y sistema de diálogo que los cinco; datos en `npc/Residents.java`, voces en `ResidentScript`, modelos con `tools/npc/generar_habitantes.py`.
+- **Conocimiento propio:** la crónica guarda quién presenció cada hecho y quién se lo contó. Cada vecino (también los cinco) habla solo de lo que sabe. Las noticias pasan al charlar (`TownLife`).
+- **Alarma por cercanía:** la oyen quienes están a menos de 40 bloques; se refugian y después se juntan en la plaza. Los niños se quedan en casa si saben de una amenaza reciente.
+- Ningún habitante muere ni desaparece por la historia todavía; el destino de cada uno en el Arco 3 está pendiente.
+
+## Los cinco vecinos de Valdoria (28-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/` y `client/npc/`: Alden, Liria, Daren, Serah y Maelis, cada uno con guion (`TownScript` pone las reglas comunes), rutina con varios puestos, encargo y reacciones (arma, golpe, alarma, Return by Death). `npc.properties`, comandos `/zeronpc pick` y `donde`.
+- Modelos, texturas y animaciones en formato Bedrock (`assets/mzcheckpoint/npc/`), generados por `tools/npc/generar_npcs.py`; `tools/npc/vista.py` los dibuja fuera del juego. No pasaron por Blockbench. Estilo como el de Echidna: proporciones de skin de Minecraft, pixel art plano y ropa en capas.
+- `FloatingSweep` reescrito y registrado: solo hojas vanilla no persistentes y totalmente aisladas, en chunks recién generados, en columnas donde el generador pudo recortar árboles o hasta 64 bloques fuera de las construcciones. El Santuario completo, Priestella, Valdoria y la cueva quedan fuera. Reemplaza el barrido anterior descrito más abajo.
+- `ArcService`/`ArcFiles`: algunos métodos ahora son públicos para los NPCs.
+- **Pueblo vivo (crónica, `VillageLog`; ver arriba quién sabe qué):** se anota solo lo que de verdad pasa (llegada del jugador, encargos cumplidos, amenazas vistas, flores nuevas en el jardín, pedidos entregados) y cada vecino lo cuenta a su manera en el tema de novedades. Alden saluda a quien entra en la posada, Daren fabrica pedidos (lista al día siguiente), Serah da la alarma, Liria detecta flores nuevas y Maelis lo registra. En un jugador, Return by Death borra lo anotado después del punto de control. La campaña puede sumar hechos con `NpcService.record`, indicando quién los presenció. Sin compilar ni probar.
+
 ## Petelgeuse: pulido, barra propia y revisión estática (29-dic-2026): SIN COMPILAR NI PROBAR
 - Barra de jefe propia (no se tocó la de la Ballena), reacciones fuera de los ataques, gestos coordinados de las manos y animaciones nuevas.
-- Revisión: patas con cinemática inversa y arreglos en manos, diálogos, arena y barra. Detalle en `PETELGEUSE.md`.
+- Revisión: patas y brazos delanteros con cinemática inversa, y arreglos en manos, diálogos, arena y barra. Detalle en `PETELGEUSE.md`.
 
 ## Jefe Petelgeuse en la cueva (28-dic-2026): SIN COMPILAR NI PROBAR
 - Nuevo paquete `petelgeuse/`: cuatro fases, forma humana y arácnida, siete Manos Invisibles propias, tres cinemáticas y sonidos originales. Detalle en `PETELGEUSE.md`.
@@ -1209,6 +1350,48 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 - Enciclopedia: se quitaron hojas/entradas de esas mecánicas y las guías.
 - Los mundos viejos conservan datos huérfanos de estos sistemas; se ignoran.
 
+## Fauna y ecosistemas (sin compilar, sin probar en el juego, sin commit)
+Paquete nuevo `com.mzcheckpoint.fauna` (+ `client/fauna`). Respaldo previo de `src/` fuera del repo (`/home/claude/respaldo_fauna_1104`). No se tocó Return by Death ni se reemplazó ningún sistema: el ecosistema de sitios (`ecosystem/`) y los Mabeasts siguen igual; solo se añadió una línea en `Wolgarm.registerGoals`.
+- **Especies (6, adaptaciones propias; solo el Dragón Terrestre es un concepto de Re:Zero)**: Ciervo de Hojarasca, Liebre de Musgo, Perdiz Rayada, Zorro de Ceniza, Dragón Terrestre, Rana Centella (rara). Datos en `Species`, números puros en `FaunaRules`.
+- **Necesidades y ritmo**: hambre, miedo, personalidad fija por individuo (audacia desde el UUID), hogar/territorio. Activos de día, de noche o al amanecer/atardecer; la lluvia manda a refugio (todos menos la rana); duermen/descansan (pose `M_REST`). Forrajeo real (comen pasto/helechos con baja probabilidad, nunca en zonas protegidas; la perdiz picotea). Migración del líder de manada (se hacinan, no hallan comida o viven con miedo) y manadas sin estado (líder = menor UUID cercano).
+- **Depredación e interacciones**: el zorro caza liebres y perdices cuando tiene hambre; todos huyen del Wolgarm; el Wolgarm caza ciervos/liebres/perdices si no hay jugadores cerca (`WolgarmPrey`); el dragón avisa (rugido, pisotón) y solo ataca si el intruso sigue acercándose.
+- **Domesticación por especie**: ciervo/liebre/perdiz se *acostumbran* (regalos de comida, dejan de huir de ese jugador; con confianza alta se pueden criar; la perdiz acostumbrada pone huevos); zorro y dragón pueden *vincularse* a UN dueño (confianza 100 + agachado, sin armas, sin peligro cerca; dragón además de día y sin lluvia y con ≥50 % de vida). Compañeros: te siguen, defienden al dueño, `Shift + clic vacío` = quedarse/seguir; el zorro marca con brillo a Wolgarm/ratas cerca del dueño. Golpearlos baja la confianza y puede romper el vínculo. Rana: no domesticable. Los Mabeasts existentes no cambian (no se domestican).
+- **Población** (`FaunaService`): sin spawn aleatorio de vanilla. Cada 5 s, para un jugador por vez, mira un punto en un anillo de 28–64 bloques; si el bioma sirve a una especie y hay menos individuos que el cupo del hábitat (conteo en vivo), coloca una manada. Tope por jugador (36), exceso eliminado lejos de los jugadores (nunca vinculados ni con nombre). Nada se simula en chunks sin cargar. No coloca en zonas de `EcoProtection` (Santuario), perímetros de cristales, cerca de aldeanos ni de construcciones (madera/puertas/vallas en una rejilla). La rana solo de noche, junto al agua y con lluvia o pantano, con probabilidad baja.
+- **Return by Death**: `FaunaEntity` implementa `RewindAware` (hambre, confianza, dueño, quedarse, hogar, edad): al restaurar no se pierden vínculos ni se duplican crías (el cupo cuenta entidades vivas).
+- **Modelos/animaciones (GeckoLib 5.4.4, dependencia obligatoria)**: `tools/art/gen_fauna_models.py` genera por especie `assets/mzcheckpoint/geckolib/models/entity/<id>.geo.json`, `.../animations/entity/<id>.animation.json` (idle, walk, graze, rest, alert, attack; la perdiz también run) y `textures/entity/<id>.png` (+ `glint_frog_glowmask.png`). Se pueden rehacer en Blockbench y reemplazar sin tocar código.
+  - **Verificado leyendo el código fuente real** (repo `bernie-g/geckolib`, rama 1.21.11, commit `9b6862d` = 5.4.4; sin compilar): artefacto `software.bernie.geckolib:geckolib-fabric-1.21.11:5.4.4` en `https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/` (así quedó en `build.gradle`; se quitó la coordenada de Modrinth, que no se pudo verificar); imports y firmas de `GeoEntity`, `AnimationController` (`(String, int, AnimationStateHandler)`, `triggerableAnim`), `RawAnimation`, `PlayState` (`animation.object`), `AnimationTest`, `GeoEntityRenderer`/`GeoRenderState`/`RenderPassInfo`/`BoneSnapshots` (`renderer.base`), `AutoGlowingGeoLayer` (`renderer.layer.builtin`); rutas de assets (`geckolib/models|animations/entity/<id>`); signos: el cargador niega x/y de rotaciones de huesos y cubos y también x de pivotes/origen, y la animación niega x/y de rotación y x de posición, por lo que el mapeo del generador (rotaciones sin cambio, pivote `[x, 24-y, z]`, dy de posición negado) coincide con lo que hace el motor al convertir desde la convención Java.
+  - **Controladores** (`FaunaEntity#registerControllers`): `body` (transición 5 ticks; modo sincronizado → rest/sit, graze, alert, o idle/walk/run según movimiento; `RawAnimation` estáticas reutilizadas, así que GeckoLib no reinicia por llamadas repetidas) y `attack` (disparada con `triggerAnim` desde `doHurtTarget` en el servidor; ya no existe el modo `M_ATTACK`).
+  - **Cliente** (`FaunaClient.FaunaRenderer`, una instancia por especie, 6 registros desde `FaunaService.TYPES`): seguimiento de cabeza sumado a la animación (hueso `head`; el dragón reparte entre `neck`, `neck2` y `head`), escala visual de crías multiplicando por `ageScale` (el hitbox no se toca), brillo de la Rana Centella con `AutoGlowingGeoLayer`.
+  - **Dependencia obligatoria**: `fabric.mod.json` `depends: geckolib >=5.4` y `FaunaEntity implements GeoEntity`, así que no puede ser opcional. Consecuencias: cliente y servidor necesitan el jar de GeckoLib 5.4.4 (hay que incluirlo en el modpack; no va embebido), el build necesita acceso a Cloudsmith, y sin GeckoLib el mod entero no carga. Alternativa no implementada: Jar-in-Jar (`include`).
+  - **SIN verificar (nada compilado ni probado en juego)**: que todo compile (en especial la inferencia genérica `FaunaRenderer<R extends LivingEntityRenderState & GeoRenderState>` y que `Mth.DEG_TO_RAD`/`LivingEntityRenderState.ageScale/xRot/yRot` existan con esos nombres en 1.21.11); que `getAgeScale()` valga 0,5 en crías y que el hitbox de cría sea el de vanilla (no hay fuentes de Minecraft aquí); el signo y rango del seguimiento de cabeza; que `adjustModelBonesForRender` se llame después de aplicar las animaciones; que las poses se vean bien (el `dy=40` del reposo de la perdiz es un hack); que `setAndContinue` con `isMoving()` distinga bien caminar/quieto según el umbral de GeckoLib.
+- **Comando admin** `/zerofauna lista | info | generar <especie> [cantidad]`.
+- Botín en `data/mzcheckpoint/loot_table/entities/`. Idioma en es_es/en_us.
+- **Perfeccionamiento de fauna (segunda ronda, sin compilar ni probar)**:
+  - **Estados y animaciones**: nuevo modo sincronizado `M_RUN` (huida o persecución; lo activan las metas de huida y el objetivo de ataque, con margen de 10 ticks para no enviar paquetes de más). Animaciones nuevas: `run` (ciervo y zorro al galope; liebre, perdiz y dragón) y `sit` (zorro y dragón, cuando se les ordena quedarse). La rana no corre: su caminar es el salto. Los claves usan interpolación `catmullrom` (16 por segundo) en vez de lineal, y la velocidad del ciclo sigue la velocidad real (`walkAnimation.speed()`); las crías caminan 25 % más rápido. Los JSON de animación se escriben compactos (~740 KB en total).
+  - **Alerta**: antes solo el dragón usaba `M_ALERT`. Nueva meta `FaunaGoals.Watch` (las otras cinco especies): si un extraño o un Wolgarm está cerca pero aún no lo bastante como para huir, se queda quieto mirándolo 2–3 s (enfriamiento de 15 s). Si se acerca más, las metas de huida (mayor prioridad) toman el control.
+  - **Cabeza**: además del seguimiento de la mirada, `LookAtPlayerGoal` para jugadores (10 bloques) y para otras criaturas (`Mob`, 8 bloques, poca frecuencia). El render atenúa la cabeza según el cuerpo: durmiendo o sentado casi no se mueve, pastando solo gira de lado. Crías: cabeza 1,35× (visual). Reacción a ruido (aproximada): Minecraft no da a los mods un evento de sonido, así que `Watch` también se activa si una criatura (que no sea fauna) fue herida en los últimos ticks a ≤12 bloques, es decir, una pelea cerca. Retorno suave: el cliente suaviza los ángulos de la cabeza con una exponencial independiente de los FPS (`smoothYaw/smoothPitch`, solo cliente), así que la cabeza llega y vuelve a la posición natural sin saltos. Sin verificar: nombres de campos (`yHeadRotO`, `yBodyRotO`, `yBodyRot`, `xRotO`) y que se vea bien.
+  - **Sonidos propios**: `tools/art/gen_fauna_sounds.py` sintetiza desde cero (voz aditiva, formantes, ruido filtrado; no se usó ningún sonido de vanilla ni ajeno) 94 archivos `.ogg` en `assets/mzcheckpoint/sounds/fauna/` (voz, herido, muerte, alerta, paso, comer, descanso y ataque para zorro y dragón; 1–3 variantes cada uno). Eventos `mzcheckpoint:fauna.<especie>.<evento>` en `sounds.json` (con subtítulos es/en) y registrados en `FaunaSounds`. `FaunaEntity` los reproduce: voz o respiración de descanso, herido, muerte, pasos, comer (pastando, regalo), alerta (al entrar en `M_ALERT`) y ataque. Se quitaron los sonidos de Ravager del dragón. **Los .ogg no se pudieron escuchar**: solo se comprobó que no hay NaN, que el nivel es razonable y la duración; el timbre real puede necesitar ajustes y se puede regenerar o reemplazar con grabaciones propias.
+  - **Enciclopedia**: seis entradas nuevas en el bestiario con ficha de seis pestañas que se desbloquean una a una (`encyclopedia/FaunaLore`): Encuentro (al ver al animal), Observación (12 s mirándolo a ≤20 bloques con línea de visión), Conducta (verlo en 3 actividades distintas), Alimento (verlo pastar o darle comida), Hábitat (45 s de observación) y Especial (ciervo: ver 3 juntos; liebre: verla huir asustada; rana: verla de noche; perdiz: presenciar un huevo; zorro: que marque Mabeasts para su dueño; dragón: unirse a él). Las pestañas sin descubrir muestran `???` y una pista de *cómo* descubrirlo, nunca de *qué* hay. Claves `know/<especie>/<aspecto>` en el mismo conjunto del jugador (`EncyclopediaState.add` las acepta); aviso en pantalla al desbloquear; `desbloquear_todo` las incluye. Servicio `FaunaLoreService`: una pasada por segundo por jugador, solo sobre fauna a ≤20 bloques; contadores en memoria (se pierden al desconectar, lo desbloqueado no).
+  - **Rendimiento/compatibilidad (revisión estática)**: 2 controladores por entidad (el de ataque devuelve STOP sin animar), `MODE` se sincroniza solo al cambiar, tope de 36 animales por jugador, `Watch` consulta cada 10 ticks y solo si pasó el enfriamiento, nada visual en el servidor (cabeza, escala, brillo y velocidad de ciclo son del cliente). Servidor dedicado: las clases de render están solo en `client/` y los assets de GeckoLib viajan en el jar; GeckoLib debe estar también en el servidor.
+  - **SIN verificar (además de lo anterior)**: compilación (en especial `playStepSound(BlockPos, BlockState)`, `getVoicePitch()`, `walkAnimation`, `DataTicket.create`, `BoneSnapshot.setScale`); que las poses `run` y `sit` se vean bien (sentado y galope se diseñaron por fórmula, sin verlas); que catmullrom cierre bien el bucle; los umbrales de observación; que la ficha 3D de la enciclopedia dibuje bien el renderer de GeckoLib; que `tools` de simulación de la enciclopedia (si cuentan entradas) sigan pasando.
+- **Pendiente**: reacción a sonidos reales (hoy es una aproximación por peleas cercanas), más Mabeasts nuevos, montar al dragón, registrar como zonas protegidas Priestella/Valdoria/cueva de Petelgeuse/Culto/Ballena (no hay zonas registradas ni coordenadas que inventar), escuchar y afinar los sonidos, revisar los modelos en Blockbench, comprobar en juego tamaño de crías, cabeza y poses, pruebas puras (`FaunaRules` está listo para una simulación).
+
+### Dragón: nuevo modelo, silla y carruaje (sin compilar, sin probar en el juego)
+- **Modelo**: `land_dragon` ahora es bípedo y emplumado (cuello en S, pico, cresta, brazos con garras, cola con pluma) con hueso `saddle` que solo se dibuja con silla. Nuevo `dragon_carriage` (modelo, animaciones `roll`/`idle`, textura y máscara de brillo para los faroles). Todo generado por `tools/art/gen_fauna_models.py`. Hitbox del dragón 1,4 × 2,2. Solo se vieron renders aproximados propios, no el juego.
+- **Silla** (`dragon_saddle`, crafteable): solo el dueño con vínculo la pone (clic derecho); tijeras la quitan; mano vacía (sin Shift) monta; Shift + mano vacía sigue siendo sentar/seguir. Se guarda (`Saddled`), vuelve con Return by Death y suelta la silla al morir. Dirección: WASD, correr = sprint.
+- **Carruaje** (`dragon_carriage`, entidad `DragonCarriage`, crafteable): se coloca en el suelo; el dueño con Shift + mano vacía lo engancha al dragón con silla más cercano (≤10 bloques) o lo desengancha. 1 conductor + 4 pasajeros. El conductor elige: en el pescante del carruaje (el dueño lo ocupa si está libre) o sobre el dragón. Montado en el dragón, el carruaje lo sigue a 5 bloques; en el pescante, el carruaje se maneja (W/S, A/D) y el servidor coloca al dragón delante. Sin conductor, sigue al dragón.
+- **Sin verificar** (no hay jars de Minecraft aquí): `getPassengerAttachmentPoint`, `EntityType.Builder#passengerAttachments`, `getRiddenInput/getRiddenSpeed/tickRidden`, `canAddPassenger`, `dropCustomDeathLoot`, `Item#useOn`, alturas de asiento (salen del modelo, sin ajustar en el juego), animación de patas del dragón cuando lo arrastra el carruaje, comportamiento de las metas de IA con jinete.
+- **Limitaciones conocidas**: el enganche es una regla de distancia entre dos entidades (la lanza no es una unión física); el modelo del carruaje sobresale de su hitbox (puede recortarse si solo se ve la lanza); los pasajeros de la cabina quedan dentro del modelo cerrado; sonidos de la fauna sin escuchar.
+
+### Revisión de silla, montura y carruaje (sin compilar, sin probar en el juego)
+- **APIs verificadas** en los javadocs de Yarn 1.21.11 (nombres Yarn → Mojang): `getPassengerAttachmentPos(Entity, EntityDimensions, float)` protected → `getPassengerAttachmentPoint`; `getControlledMovementInput(Player, Vec3)` → `getRiddenInput`; `getSaddledSpeed(Player)` → `getRiddenSpeed`; `tickControlled(Player, Vec3)` → `tickRidden`; `canAddPassenger(Entity)` protected; `getControllingPassenger()` devuelve `LivingEntity`; `dropEquipment(ServerWorld, DamageSource, boolean)` → `dropCustomDeathLoot`; `EntityType.Builder#passengerAttachments(float...)`; `SpawnReason.SPAWN_ITEM_USE`; `ItemUsageContext` (getBlockPos/getSide/getPlayer/getStack/getWorld). Los nombres Mojang se deducen de esa correspondencia: no hay jars para comprobarlos.
+- **Sustituidas por no verificables**: `teleportTo(x,y,z)`, `Mth.approachDegrees` y `Vec3.directionFromRotation` (ahora `setPos`, giro con `wrapDegrees/clamp` y vector propio).
+- **Carruaje**: cabina hueca y más alta (interior 1,5 bloques), ventanas abiertas y dos bancos: los pasajeros se ven y no atraviesan el modelo; asientos recalculados desde el modelo. Hitbox 1,7 × 2,7. Remolque más estable: tirón limitado por tick, siempre baja un poco para asentarse, giro suave y, si queda atascado más de 20 ticks a más de 8 bloques, se recoloca detrás del dragón.
+- **IA del dragón con jinete**: con jinete se detiene la navegación y se borra el objetivo cada tick; arrastrado por el carruaje usa `NoAI` solo temporalmente (nunca se guarda). El control real del movimiento con jinete lo decide el cliente del jugador (como un caballo).
+- **Return by Death**: la silla viaja en el estado del dragón; el carruaje guarda dueño, dragón enganchado y conductor. Los ocupantes no se vuelven a montar (la restauración no lo hace): el asiento del conductor se libera solo si el conductor ya no está. Un carruaje o una silla creados después del checkpoint desaparecen, y los de antes vuelven.
+- **Dragón**: gorro de cuero ahora una banda fina; cola de reposo casi horizontal (≈ -2° y -3° en el archivo).
+- **Sin corregir**: el recorte en cámara cuando solo se ve la lanza (no se pudo verificar el método de la caja de culling; la hitbox más alta lo reduce). Sonidos de fauna: ver abajo.
+- **Sonidos de fauna**: no se encontró ningún fallo estático (44 eventos, 94 .ogg mono vorbis 32 kHz, sin archivos faltantes, volumen -12 dB medio, registro igual que MabeastSounds, sounds.json válido). Para ubicar la causa en el juego: `/playsound mzcheckpoint:fauna.forest_deer.ambient master @s`; si suena, el fallo está en cuándo se llama (el sonido ambiente vanilla es poco frecuente, ~1 vez cada varios segundos); si no suena, revisar `latest.log` por "Unable to play unknown soundEvent" o por errores de lectura del .ogg.
 ## Satella: modelo del mod del amigo (28-12-2026)
 - A pedido del usuario se descarta la Satella propia (cubos/voxel) y se usa el modelo y la textura de la Satella de "Hah! Ueuh~" (NoiiLive). Ver CREDITOS_MOD_AMIGO.md (licencia All Rights Reserved: falta permiso para distribuir).
 - `SatellaLayout.java` (generado por `tools/mod_amigo/generar_satella_layout.py`) ahora guarda partes con varias cajas, pose con rotacion, inflado y espejo; `SatellaModel.java` reescrito para ese formato; `satella.png` (128x128) y `satella_glow.png` (solo las joyas del pecho) reemplazados. El renderizador no cambia salvo un comentario.

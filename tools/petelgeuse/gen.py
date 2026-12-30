@@ -15,42 +15,78 @@ def noise(d, box, base, j=8):
             n = random.randint(-j, j)
             d.point((x, y), tuple(max(0, min(255, c + n)) for c in base) + (255,))
 
-def skin():
-    """Skin 64x64 (formato estandar de jugador) con el aspecto de la referencia: reemplazable por cualquier skin.
-    Zona libre (56..64, 16..32): colores de boca, cejas, ojos y parpados de las expresiones."""
-    im = Image.new("RGBA", (64, 64)); d = ImageDraw.Draw(im)
-    PIEL, PELO, TUNICA, FRANJA, VIVO, BOTA = (192, 208, 178), (34, 82, 64), (50, 36, 52), (34, 74, 62), (188, 106, 100), (30, 24, 30)
-    def box(a, b, c, e, col, j=5): noise(d, (a, b, c, e), col, j)
-    box(0, 0, 32, 16, PIEL, 3); box(8, 0, 16, 8, PELO, 9)
-    box(0, 8, 8, 16, PELO, 9); box(16, 8, 32, 16, PELO, 9); box(8, 8, 16, 11, PELO, 9)      # melena: laterales, nuca y flequillo
-    for x in (8, 11, 12, 15): d.point((x, 11), PELO + (255,))
-    for x in (9, 13):
-        d.rectangle([x, 12, x + 1, 12], fill=(238, 238, 232, 255)); d.point((x + (1 if x == 9 else 0), 12), (30, 20, 26, 255)); d.rectangle([x, 13, x + 1, 13], fill=(170, 84, 90, 255))
-    for ox in (16, 40):  box(ox, 16, ox + 16, 32, TUNICA)
-    box(32, 48, 48, 64, TUNICA)
-    d.rectangle([23, 20, 24, 31], fill=FRANJA + (255,))                                       # franja central
-    d.rectangle([20, 20, 27, 20], fill=VIVO + (255,)); d.point((21, 21), VIVO + (255,)); d.point((26, 21), VIVO + (255,))
-    for y in (29, 61):                                                                       # puno salmon y manos palidas
-        ox = 40 if y == 29 else 32
-        d.rectangle([ox, y - 1, ox + 15, y - 1], fill=VIVO + (255,)); box(ox, y, ox + 16, y + 3, PIEL, 3)
-    box(40, 16, 48, 20, TUNICA); box(32, 48, 40, 52, TUNICA)
-    for ox, oy in ((0, 16), (16, 48)):
-        box(ox, oy, ox + 16, oy + 16, TUNICA); box(ox, oy + 13, ox + 16, oy + 16, BOTA); d.rectangle([ox, oy + 15, ox + 15, oy + 15], fill=VIVO + (255,))
-        d.line([ox + 4, oy + 4, ox + 4, oy + 12], fill=FRANJA + (255,))
-    box(56, 16, 60, 20, (66, 10, 26), 2); box(60, 16, 64, 20, PELO, 4); box(56, 20, 60, 24, (238, 238, 232), 2); box(60, 20, 64, 24, (34, 14, 22), 2); box(56, 24, 60, 28, PIEL, 2)
+PIEL_S, PELO_S = (167, 196, 202), (12, 25, 34)          # colores tomados de skin_petelgeuse.png
+ROJOS = ((151, 25, 28), (141, 11, 25), (142, 11, 25))
+RIBETE = {(164, 64, 65): (150, 58, 208), (84, 33, 45): (84, 30, 122)}
+VENA = (92, 36, 128, 255)
+BOINA, RIBETE_BOINA = (66, 34, 80), (196, 188, 214)
+
+def skin(phase=1):
+    """Skin 64x64 (formato estandar de jugador, con capa exterior): la de skin_petelgeuse.png, alterada segun la fase.
+    Zona libre (56..64, 16..32): colores de boca, cejas y pupilas de las expresiones."""
+    im = Image.open(os.path.join(HERE, "skin_petelgeuse.png")).convert("RGBA"); d = ImageDraw.Draw(im); px = im.load()
+    if phase >= 2:                       # posesion: ribetes violetas, manos tomadas, venas y ojos encendidos
+        for x in range(64):
+            for y in range(64):
+                c = px[x, y]
+                if c[3] and c[:3] in RIBETE: px[x, y] = RIBETE[c[:3]] + (255,)
+        for x0, x1, y in ((40, 56, 30), (32, 48, 62)):            # manos: dos filas de piel al final de cada brazo
+            for x in range(x0, x1):
+                px[x, y] = (110, 80, 150, 255) if x % 2 else (132, 110, 168, 255)
+                px[x, y + 1] = (52, 20, 82, 255)
+        for q in ((8, 11), (9, 12), (15, 11), (14, 12), (8, 14), (9, 15), (15, 13), (14, 15), (10, 15)): px[q] = VENA
+    if phase == 3:                       # locura: cuenca negra, pupila roja, sangre hasta el menton
+        for x in (9, 14): px[x, 12] = (20, 6, 24, 255)
+        for x in (10, 13): px[x, 12] = (255, 36, 48, 255)
+        for q in ((9, 13), (14, 13), (9, 14), (14, 14), (10, 11), (13, 11)): px[q] = VENA
+        for q in ((10, 14), (13, 15), (10, 13), (13, 13)): px[q] = ROJOS[0] + (255,)
+    elif phase == 2:
+        for x in (10, 13): px[x, 12] = (224, 40, 110, 255)
+    pupila = {1: (8, 6, 10), 2: (224, 40, 110), 3: (255, 36, 48)}[phase]
+    for box, col in (((56, 16, 60, 20), (66, 10, 26)), ((60, 16, 64, 20), PELO_S), ((56, 20, 60, 24), (238, 238, 232)), ((60, 20, 64, 24), pupila), ((56, 24, 60, 28), PIEL_S)):
+        noise(d, box, col, 2)
+    for x in range(56, 64):                                  # pelo en 3D: mechones verticales
+        noise(d, (x, 28, x + 1, 36), (23, 42, 46) if x % 3 == 1 else PELO_S, 2)
+    noise(d, (56, 36, 64, 44), BOINA, 3); noise(d, (56, 44, 64, 48), RIBETE_BOINA, 3)
     return im
+
+def hair(m, y, z, v=0):
+    """Corte en honguito en 3D sobre el hueso head. y = base de la cabeza, z = su centro, v = fila de la skin en el atlas."""
+    def c(x0, y0, z0, w, h, depth):
+        uv = {f: ([56, v + 28], [8, min(8, max(1, h))]) for f in FACES}
+        uv["up"] = uv["down"] = ([56, v + 28], [8, 8])
+        m.cube("head", (x0, y + y0, z + z0), (w, h, depth), uv)
+    c(-5.2, 5, -5.2, 10.4, 2.4, 10.4)                        # ala del honguito
+    c(-4.7, 7.4, -4.7, 9.4, 1.6, 9.4); c(-3.6, 9, -3.6, 7.2, 1, 7.2); c(-2, 10, -2, 4, .6, 4)        # cupula
+    for x in (-5.2, 4.2): c(x, 3.4, -2.6, 1, 1.6, 7.8)       # caida a los lados
+    c(-4.2, 2.4, 4.2, 8.4, 2.6, 1)                           # nuca
+    for x, h in ((-5.2, 1.6), (-3.6, .8), (-2, .5), (-.6, .9), (1, .5), (2.4, .8), (4, 1.6)):       # flequillo desparejo sobre las cejas
+        c(x, 5 - h, -5.2, 1.2, h, 1)
+    def cap(y0, w, h, sv):                                   # boina
+        uv = {f: ([56, v + sv], [8, 4 if sv == 44 else 8]) for f in FACES}
+        m.cube("head", (-w / 2, y + y0, z - w / 2), (w, h, w), uv)
+    cap(10.3, 7.8, .5, 44); cap(10.8, 7, 1.2, 36); cap(12, 4.4, .6, 36)
+
+def flat(im):
+    """Funde la capa exterior sobre la base: la arana se dibuja sin transparencia (entitySolid)."""
+    out = im.copy()
+    for box, at in (((32, 0, 64, 16), (0, 0)), ((16, 32, 40, 48), (16, 16))):
+        out.alpha_composite(im.crop(box), at)
+    return out
 
 MAT = {"limb": (0, 0), "cloak": (16, 0), "collar": (32, 0), "skin": (48, 0), "hair": (0, 16), "face": (16, 16), "hand": (32, 16), "claw": (48, 16), "jaw": (32, 32), "hdark": (0, 32), "halt": (16, 32), "hedge": (48, 32)}
 def atlas():
-    im = Image.new("RGBA", (64, 48)); d = ImageDraw.Draw(im)
+    im = Image.new("RGBA", (128, 112)); d = ImageDraw.Draw(im)
+    im.paste(flat(skin(3)), (0, 48))
+    mad_face(im)
     def tile(n, c, j): x, y = MAT[n]; noise(d, (x, y, x + 16, y + 16), c, j); return x, y
     x, y = tile("limb", (16, 9, 26), 5)
     for i in range(16):
         d.point((x, y + i), (96, 32, 176, 255)); d.point((x + 15, y + i), (70, 24, 130, 255))
-    x, y = tile("cloak", (48, 33, 40), 9)
-    x, y = tile("collar", (128, 26, 62), 7); d.line([x, y + 3, x + 15, y + 3], fill=(206, 96, 100, 255))
-    for k in (3, 10): d.line([x + k, y + 8, x + k + 3, y + 12], fill=(206, 96, 100, 255)); d.line([x + k + 3, y + 8, x + k, y + 12], fill=(206, 96, 100, 255))
-    tile("skin", (196, 212, 170), 4); tile("hair", (38, 104, 66), 14)
+    x, y = tile("cloak", (19, 16, 35), 5)
+    x, y = tile("collar", (84, 33, 45), 4); d.line([x, y + 3, x + 15, y + 3], fill=(164, 64, 65, 255))
+    for k in (3, 10): d.line([x + k, y + 8, x + k + 3, y + 12], fill=(164, 64, 65, 255)); d.line([x + k + 3, y + 8, x + k, y + 12], fill=(164, 64, 65, 255))
+    tile("skin", PIEL_S, 3); tile("hair", (16, 32, 42), 6)
     x, y = tile("face", (200, 216, 174), 3)
     d.rectangle([x, y, x + 15, y + 2], fill=(38, 104, 66, 255))
     for px in (x + 1, x + 6, x + 7, x + 12, x + 14): d.line([px, y + 3, px, y + 4], fill=(38, 104, 66, 255))
@@ -109,36 +145,92 @@ def human():
     m = Model("petelgeuse", 64, 64); B, C = m.bone, m.cube
     B("root", None, (0, 0, 0)); B("hips", "root", (0, 12, 0)); B("torso", "hips", (0, 12, 0)); B("chest", "torso", (0, 18, 0)); B("head", "chest", (0, 24, 0))
     C("torso", (-4, 12, -2), (8, 6, 4), boxuv(16, 16, 8, 12, 4, 6, 6)); C("chest", (-4, 18, -2), (8, 6, 4), boxuv(16, 16, 8, 12, 4, 0, 6))
+    C("torso", (-4, 12, -2), (8, 6, 4), boxuv(16, 32, 8, 12, 4, 6, 6), .25); C("chest", (-4, 18, -2), (8, 6, 4), boxuv(16, 32, 8, 12, 4, 0, 6), .25)
     C("head", (-4, 24, -4), (8, 8, 8), boxuv(0, 0, 8, 8, 8)); C("head", (-4, 24, -4), (8, 8, 8), boxuv(32, 0, 8, 8, 8), .5)
     def solid(x, y): return {f: ([x, y], [4, 4]) for f in FACES}
-    B("mouth", "head", (0, 25.95, -4.55)); C("mouth", (-1.25, 25.25, -4.56), (2.5, .7, .1), solid(56, 16))
+    hair(m, 24, 0)
+    B("mouth", "head", (0, 25.25, -4.55)); C("mouth", (-1.25, 24.75, -4.56), (2.5, .5, .1), solid(56, 16))
     for side, sx in (("right", -1), ("left", 1)):
         x = -2.5 if sx < 0 else 2.5
         B(side + "_brow", "head", (x, 28.6, -4.6)); C(side + "_brow", (x - 1.3, 28.35, -4.58), (2.6, .55, .1), solid(60, 16))
-        B(side + "_pupil", "head", (x, 27.5, -4.6)); C(side + "_pupil", (x - .4, 27.1, -4.6), (.8, .8, .1), solid(60, 20))
+        B(side + "_pupil", "head", (1.5 * sx, 27.5, -4.6)); C(side + "_pupil", (1.5 * sx - .5, 27, -4.6), (1, 1, .1), solid(60, 20))
     for side, sx, au, lu in (("right", -1, (40, 16), (0, 16)), ("left", 1, (32, 48), (16, 48))):
         ax = -8 if sx < 0 else 4; px = 5 * sx
         B(side + "_arm", "chest", (px, 22, 0)); B(side + "_forearm", side + "_arm", (6 * sx, 18, 0)); B(side + "_hand", side + "_forearm", (6 * sx, 14, 0))
         C(side + "_arm", (ax, 18, -2), (4, 6, 4), boxuv(*au, 4, 12, 4, 0, 6))
         C(side + "_forearm", (ax, 14, -2), (4, 4, 4), boxuv(*au, 4, 12, 4, 6, 4))
         C(side + "_hand", (ax, 12, -2), (4, 2, 4), boxuv(*au, 4, 12, 4, 10, 2))
+        su, sv = (40, 32) if sx < 0 else (48, 48)                                          # mangas y pantalon exteriores
+        for bone, y, h, off in ((side + "_arm", 18, 6, 0), (side + "_forearm", 14, 4, 6), (side + "_hand", 12, 2, 10)):
+            C(bone, (ax, y, -2), (4, h, 4), boxuv(su, sv, 4, 12, 4, off, h), .25)
         lx = -4 if sx < 0 else 0
         B(side + "_leg", "hips", (2 * sx, 12, 0)); B(side + "_shin", side + "_leg", (2 * sx, 6, 0))
+        ou, ov = (0, 32) if sx < 0 else (0, 48)
+        C(side + "_leg", (lx, 6, -2), (4, 6, 4), boxuv(ou, ov, 4, 12, 4, 0, 6), .25); C(side + "_shin", (lx, 0, -2), (4, 6, 4), boxuv(ou, ov, 4, 12, 4, 6, 6), .25)
         C(side + "_leg", (lx, 6, -2), (4, 6, 4), boxuv(*lu, 4, 12, 4, 0, 6)); C(side + "_shin", (lx, 0, -2), (4, 6, 4), boxuv(*lu, 4, 12, 4, 6, 6))
     return m
 
+# ---------------------------------------------------------------- cabeza de la forma aracnida (segun la referencia: cuencas vacias y grito)
+CARA, SOMBRA_C, ENCIA, FAUCE, DIENTE = (176, 184, 150), (132, 140, 114), (196, 92, 100), (68, 12, 22), (232, 228, 204)
+VERDE = ((46, 92, 70), (32, 68, 54), (62, 114, 86))
+
+def mad_face(im):
+    """Zona derecha del atlas: cara 40x40 (64,0), mandibula 32x16 (64,40), interior de la boca (64,56), pelo y boina (104,0..)."""
+    d = ImageDraw.Draw(im)
+    face = Image.new("RGBA", (40, 40)); f = ImageDraw.Draw(face); noise(f, (0, 0, 40, 40), CARA, 3)
+    for x0, x1 in ((0, 4), (36, 40)): noise(f, (x0, 0, x1, 40), SOMBRA_C, 3)
+    for cx in (11, 28):                                                      # cuencas negras con ojeras
+        f.ellipse([cx - 7, 11, cx + 7, 25], fill=(94, 92, 80, 255)); f.ellipse([cx - 5, 13, cx + 5, 23], fill=(6, 3, 6, 255))
+        f.arc([cx - 7, 16, cx + 7, 28], 20, 160, fill=(108, 112, 92, 255))
+    f.line([19, 17, 18, 26], fill=SOMBRA_C + (255,)); f.line([17, 27, 18, 27], fill=(70, 66, 54, 255)); f.line([21, 27, 22, 27], fill=(70, 66, 54, 255))
+    for a, b in (((6, 25), (4, 36)), ((33, 25), (35, 36))): f.line([a, b], fill=(104, 108, 88, 255))      # pomulos hundidos
+    f.polygon([(12, 30), (27, 30), (33, 40), (6, 40)], fill=ENCIA + (255,)); f.polygon([(13, 34), (26, 34), (31, 40), (8, 40)], fill=FAUCE + (255,))
+    for x, h in ((13, 3), (17, 4), (24, 3)): f.rectangle([x, 33, x + 2, 33 + h], fill=DIENTE + (255,))       # dientes sueltos, faltan algunos
+    for pts in ([(0, 0), (40, 0), (40, 6), (36, 12), (33, 4), (28, 9), (26, 3), (21, 12), (19, 4), (14, 8), (12, 3), (6, 10), (3, 5), (0, 14)],):
+        f.polygon(pts, fill=VERDE[1] + (255,))
+    for a, b in (((3, 0), (1, 12)), ((11, 0), (7, 11)), ((18, 0), (21, 15)), ((27, 0), (28, 9)), ((35, 0), (35, 12))): f.line([a, b], fill=VERDE[2] + (255,))
+    im.paste(face, (64, 0))
+    jaw = Image.new("RGBA", (32, 16)); j = ImageDraw.Draw(jaw); noise(j, (0, 0, 32, 16), CARA, 3)
+    j.polygon([(3, 0), (28, 0), (26, 9), (22, 12), (10, 12), (6, 9)], fill=ENCIA + (255,)); j.polygon([(5, 0), (26, 0), (23, 8), (20, 9), (12, 9), (8, 8)], fill=FAUCE + (255,))
+    j.ellipse([9, 2, 22, 11], fill=(186, 70, 78, 255)); j.line([15, 3, 15, 8], fill=(136, 40, 52, 255))       # lengua
+    for x, y, h in ((7, 6, 3), (11, 8, 3), (19, 8, 3), (23, 6, 2)): j.rectangle([x, y, x + 2, y + h], fill=DIENTE + (255,))
+    jaw_l = jaw.load()
+    for y in range(12, 16):
+        for x in (0, 1, 2, 29, 30, 31): jaw_l[x, y] = SOMBRA_C + (255,)
+    im.paste(jaw, (64, 40))
+    noise(d, (64, 56, 96, 72), FAUCE, 3)
+    for x in range(104, 120):
+        noise(d, (x, 0, x + 1, 16), VERDE[(0, 1, 0, 2)[x % 4]], 3)
+    noise(d, (104, 16, 120, 32), BOINA, 3); noise(d, (104, 32, 120, 40), RIBETE_BOINA, 3); noise(d, (104, 48, 120, 64), SOMBRA_C, 3)
+
+def mad_head(m):
+    B, C = m.bone, m.cube
+    def solid(x, y, w=16, h=16): return {f: ([x, y], [w, h]) for f in FACES}
+    def box(bone, origin, size, side, front=None):
+        uv = solid(*side)
+        if front: uv["north"] = front
+        C(bone, origin, size, uv)
+    piel, pelo = (104, 48), (104, 0)
+    box("head", (-5, 35, -12), (10, 10, 8), piel, ([64, 0], [40, 40]))
+    box("head", (-4, 31, -10.6), (8, 4, 6), (64, 56), ([64, 56], [32, 16]))                 # fondo de la boca: se ve al bajar la mandibula
+    B("jaw", "head", (0, 35, -12)); box("jaw", (-4, 31, -12.1), (8, 4, 2), piel, ([64, 40], [32, 16]))
+    # melena verde revuelta: coronilla, costados, nuca y mechones desparejos sobre la frente
+    box("head", (-6, 43, -12.6), (12, 3, 10), pelo); box("head", (-5, 46, -11), (10, 1.5, 8), pelo); box("head", (-6.4, 41, -4.6), (12.8, 3, 3), pelo)
+    for x, y0, h, z0, depth in ((-6.6, 36, 8, -10, 7), (5.4, 37, 7, -10, 7), (-6.2, 33, 6, -7, 4), (5.0, 34, 5, -7, 4), (-5, 34, 10, -4.6, 2), (-1, 32, 12, -4.4, 2), (3, 35, 9, -4.6, 2)):
+        box("head", (x, y0, z0), (1.2, h, depth), pelo)
+    for x, w, h in ((-6.4, 1.6, 6), (-4.6, 1, 2.5), (-3, 1.2, 1.6), (-1, .9, 2.4), (.2, 1.1, 4.4), (2.4, 1.4, 1.4), (4.2, 1, 2.6), (5.2, 1.4, 7)):
+        box("head", (x, 44.6 - h, -12.9), (w, h, .6), pelo)
+    box("head", (-4.4, 47.4, -10.4), (8.8, .6, 7), (104, 32, 16, 8)); box("head", (-4, 48, -10), (8, 1.4, 6.4), (104, 16)); box("head", (-2.4, 49.4, -8.6), (4.8, .7, 3.6), (104, 16))
+
 def spider():
-    m = Model("petelgeuse_spider", 64, 48); B, C = m.bone, m.cube
+    m = Model("petelgeuse_spider", 128, 112); B, C = m.bone, m.cube
     B("root", None, (0, 0, 0)); B("body", "root", (0, 20, 0)); B("abdomen", "body", (0, 20, 5)); B("chest", "body", (0, 24, -2)); B("head", "chest", (0, 34, -5))
     C("body", (-6, 15, -5), (12, 10, 12), mat("limb")); C("abdomen", (-9, 14, 6), (18, 14, 17), mat("limb")); C("abdomen", (-8, 27, 7), (16, 3, 13), mat("cloak"))
-    C("chest", (-7, 23, -6), (14, 12, 9), mat("cloak")); C("chest", (-9, 31, -6), (18, 5, 10), mat("cloak"))
+    C("chest", (-7, 23, -6), (14, 12, 9), boxuv(16, 64, 8, 12, 4)); C("chest", (-9, 31, -6), (18, 5, 10), mat("cloak"))
     C("chest", (-5, 31, -8), (10, 6, 4), mat("collar")); C("chest", (-7, 34, -4), (14, 4, 7), mat("collar"))
     for i, x in enumerate((-9, -5, -1, 3, 7)): C("chest", (x, 17 + (i % 2) * 3, -6.5), (2.5, 7, 1), mat("cloak"))
     for i, x in enumerate((-8, -3, 2, 6)): C("chest", (x, 16 + (i % 2) * 4, 2.5), (3, 9, 1), mat("cloak"))
-    C("head", (-4, 34, -10), (8, 9, 8), mat("face")); C("head", (-4.5, 41, -10.5), (9, 3, 9), mat("hair")); C("head", (-4.5, 36, -3), (9, 7, 2), mat("hair"))
-    for x, h in ((-4.5, 6), (3.5, 7), (-3, 2), (-.5, 3), (2, 2)): C("head", (x, 41 - h, -10.6), (1.2, h, 1), mat("hair"))
-    C("head", (0, 44, -6), (1, 3, 1), mat("hair"))
-    B("jaw", "head", (0, 37, -10.1)); C("jaw", (-2.4, 35.6, -10.15), (4.8, 1.4, .1), mat("jaw"))
+    mad_head(m)
     # Las extremidades SON las Manos Invisibles: brazo cuadrado por tramos con borde violeta y una mano apoyada en el extremo
     def limb(b, x, y0, y1, z, t):      # tramo vertical
         n = max(1, round((y1 - y0) / 8)); ln = (y1 - y0) / n
@@ -441,7 +533,7 @@ def spider_anims():
     add("hurt", .5, False, {"body": R((0, Z), (.1, (-12, 8, 9)), (.5, Z)), "head": R((0, Z), (.1, (-30, -22, 24)), (.5, Z))})
     add("down", 3, "hold", {"body": RP([(0, Z), (.8, (-14, 0, 10)), (2.2, (18, 0, -6)), (3, (16, 0, -4))], [(0, Z), (2.2, (0, -12, 0)), (3, (0, -12, 0))]), "head": R((0, Z), (1, (-40, 0, 30)), (2.4, (44, 0, 14)), (3, (40, 0, 12))),
         "right_arm": R((0, Z), (2.4, (15, 0, 14)), (3, (15, 0, 14))), "left_arm": R((0, Z), (2.4, (15, 0, -14)), (3, (15, 0, -14))), **legs(lambda n, s: {n + "_up": R((0, Z), (2.2, (0, 0, 20 * s)), (3, (0, 0, 20 * s))), n + "_low": R((0, Z), (2.2, (0, 0, 14 * s)), (3, (0, 0, 14 * s))), n + "_tip": R((0, Z), (2.2, (0, 0, -34 * s)), (3, (0, 0, -34 * s)))})})
-    def jaw(n, *k): a[n][2]["jaw"] = S(*[(t, (w, h, 1)) for t, w, h in k])
+    def jaw(n, *k): a[n][2]["jaw"] = P(*[(t, (0, round(max(-3.2, -(h - 1) * .8), 2), 0)) for t, w, h in k])
     jaw("idle", (0, 1, .6), (.8, 1.1, 2.4), (.9, .9, .6), (2, 1.2, 2), (3, 1, .6))
     jaw("reveal", (0, 1, .4), (2.4, 1.4, 4.5), (3.4, 1.5, 5), (4.2, 1, 1.5), (5, 1, .6))
     jaw("leap", (0, 1, .6), (.7, 1.4, 4.5), (1.2, 1.2, 3), (1.6, 1, .6))
@@ -620,4 +712,5 @@ if __name__ == "__main__":
     for m, an, tex in build():
         os.makedirs(f"{A}/textures/entity", exist_ok=True)
         if not m.name.endswith("_izq"): tex.save(f"{A}/textures/entity/{m.name}.png")
+        if m.name == "petelgeuse": skin(2).save(f"{A}/textures/entity/petelgeuse_p2.png")
         write_geo(m); write_anims(m, an); write_bb(m, an, tex); print(m.name, len(m.bones), "huesos,", len(an), "animaciones")

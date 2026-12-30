@@ -252,6 +252,26 @@ public final class ArcService implements ModInitializer {
         }
     }
 
+    // ------------------------------------------------------------------ consultas de otros sistemas (hilo del servidor)
+
+    public static boolean campaignStarted(MinecraftServer server) {
+        return refusal(server) == null && campaign.status() == ArcFiles.Status.OK;
+    }
+
+    public static boolean discovered(MinecraftServer server, UUID player) {
+        return campaignStarted(server) && campaign.value().discovered(player);
+    }
+
+    public static boolean awakened(MinecraftServer server, UUID player) {
+        return campaignStarted(server) && campaign.value().awakened(player);
+    }
+
+    /** Punto de despertar {x, y, z}. Solo con la campaña iniciada. */
+    public static int[] wake(MinecraftServer server) {
+        ArcState.Places at = campaign.value().places;
+        return new int[] {at.wakeX(), at.wakeY(), at.wakeZ()};
+    }
+
     // ------------------------------------------------------------------ comandos
 
     /** Inicia o consulta. Nunca mueve al jugador. */

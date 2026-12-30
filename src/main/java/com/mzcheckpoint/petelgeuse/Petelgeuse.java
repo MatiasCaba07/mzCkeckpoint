@@ -83,7 +83,26 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
 
     private static final Set<UUID> SEEN_INTRO = new HashSet<>();
 
-    static void forgetIntros() { SEEN_INTRO.clear(); }              // otro mundo, otra primera vez
+    /** Quienes estan peleando ahora y cuantas veces cada uno volvio por Return by Death. Fuera del jefe: sobrevive al rebobinado. */
+    private static final Set<UUID> ENGAGED = new HashSet<>();
+    private static final java.util.Map<UUID, Integer> RETURNS = new java.util.HashMap<>();
+
+    static void forgetIntros() {                                    // otro mundo, otra primera vez
+        SEEN_INTRO.clear();
+        ENGAGED.clear();
+        RETURNS.clear();
+    }
+
+    /** Return by Death: si quien lo activo estaba peleando con el, lo va a notar en el proximo intento. */
+    static void rememberReturn(UUID owner) {
+        if (owner != null && ENGAGED.remove(owner)) RETURNS.merge(owner, 1, Integer::sum);
+    }
+
+    private int returnsOf(List<ServerPlayer> fighters) {
+        int n = 0;
+        for (ServerPlayer p : fighters) n = Math.max(n, RETURNS.getOrDefault(p.getUUID(), 0));
+        return n;
+    }
 
     /** Ataques de la forma aracnida: todos con sus propias patas. */
     private enum Spider { STAB, SLAM, SWEEP, STOMP, COMBO, CHARGE, LEAP, CEILING, QUAKE, WALL, HANDS }
@@ -106,6 +125,9 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
     private Vec3 dash = Vec3.ZERO, ceiling;
     private final Set<UUID> dashHit = new HashSet<>();
     private boolean ending;
+    private static final int FIRST_RAIN = 500, RAIN_EVERY = 700;
+    private int nextRain = FIRST_RAIN;
+    private boolean remembers;       // ya volvieron contra el: varia sus ataques
 
     private record Pending(int at, Move move) { }
     private record Saved(int state, int phase, BlockPos center) { }
@@ -172,7 +194,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
         if (!(level() instanceof ServerLevel sl) || center == null) return out;
         for (ServerPlayer p : sl.players()) {
             double dx = p.getX() - center.getX() - 0.5, dz = p.getZ() - center.getZ() - 0.5, dy = p.getY() - center.getY();
-            if (p.isAlive() && !p.isCreative() && !p.isSpectator() && dx * dx + dz * dz < FIGHT_RADIUS * FIGHT_RADIUS && dy > -6 && dy < 28) out.add(p);
+            if (p.isAlive() && !p.isSpectator() && dx * dx + dz * dz < FIGHT_RADIUS * FIGHT_RADIUS && dy > -6 && dy < 28) out.add(p);
         }
         return out;
     }
@@ -252,6 +274,12 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
             combo = 0;
             ensureHands(level);
             stage.title(fighters(), "Fase I", "El Arzobispo de la Pereza");
+            int returns = returnsOf(fighters());
+            remembers = returns > 0;
+            if (remembers) {
+                say(returns == 1 ? "Ese hedor... ¡apestas a la Bruja! ¡Esto ya lo vivimos!" : "¡Otra vez tú! ¡El olor de la Bruja se vuelve insoportable!", 60);
+                nextRain = FIRST_RAIN / 2;
+            }
         }
     }
 
@@ -261,6 +289,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
         if (!isSpider()) ensureHands(level);
         ServerPlayer target = nearest(fighters);
         if (target == null) { getNavigation().stop(); pending.clear(); return; }
+        for (ServerPlayer p : fighters) ENGAGED.add(p.getUUID());
         for (int i = pending.size() - 1; i >= 0; i--) {
             if (pending.get(i).at() > stateTicks) continue;
             assign(pending.remove(i).move(), fighters.get(random.nextInt(fighters.size())));
@@ -269,7 +298,11 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
         banter.tick(fighters, target, exposedTicks > 0 || busyTicks > 0 || special != Move3.NONE || !pending.isEmpty());
         if (exposedTicks > 0) {                                              // ventana de contraataque
             getNavigation().stop();
-            if (--exposedTicks == 0) { entityData.set(ACT, ACT_NONE); cooldown = 30; }
+            if (--exposedTicks == 0) {
+                entityData.set(ACT, ACT_NONE);
+                cooldown = 30;
+                if (phase() == 2) takeRefuge(level);
+            }
             else if (exposedTicks % 8 == 0) level.sendParticles(ParticleTypes.CRIT, getX(), getY() + getBbHeight(), getZ(), 6, 0.5, 0.2, 0.5, 0.05);
             return;
         }
@@ -286,6 +319,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
         if (--cooldown > 0) return;
         zigzag = 0;
         if (isSpider()) spiderAttack(level, target, fighters);
+        else if (stateTicks >= nextRain && pending.isEmpty()) handRain(target);
         else if (combo >= (phase() == 1 ? 3 : 4)) signature(level, target);
         else handAttack(target);
     }
@@ -300,7 +334,11 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
         // ritmo propio: en la I hace pausas teatrales; en la II a veces encadena sin respiro
         cooldown = a.duration() + (phase() == 1 ? 55 : random.nextInt(3) == 0 ? 18 : 45);
         if (!a.body().isEmpty()) triggerAnim("action", a.body());
-        for (Move m : a.moves()) pending.add(new Pending(stateTicks + m.delay() * 6 / 5, m));
+        boolean mirrored = remembers && random.nextBoolean();                // no se puede memorizar: entra por el otro lado
+        for (Move m : a.moves()) {
+            Move used = mirrored ? new Move(m.delay(), m.hand(), m.kind(), m.windup(), m.active(), m.recover(), m.damage(), -m.angle(), m.spread()) : m;
+            pending.add(new Pending(stateTicks + used.delay() * 6 / 5, used));
+        }
         zigzag = a.special() == Attacks.Special.ZIGZAG ? 1 : a.special() == Attacks.Special.ADVANCE ? 2 : 0;
         sound(SoundEvents.EVOKER_PREPARE_ATTACK, 1.6f, 0.55f + phase() * 0.05f);
         if (phase() == 2 && combo == 2) {                                    // dominio invisible: las manos mueven la sala
@@ -335,9 +373,66 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
         }
     }
 
+    /** Las siete manos se juntan en lo alto y caen una tras otra sobre zonas marcadas; despues queda agotado. */
+    private void handRain(ServerPlayer target) {
+        nextRain = stateTicks + RAIN_EVERY;
+        combo = 0;
+        zigzag = 0;
+        for (HandEntity h : hands) if (h != null) h.cancel();
+        for (int i = 0; i < HANDS; i++)
+            pending.add(new Pending(stateTicks + 12 + i * 6, new Move(0, i, Move.Kind.CRUSH, 46, 16, 30, 7f, i * 360f / HANDS, i == 0 ? 0f : 4f)));
+        busyTicks = 140;
+        cooldown = 20;
+        exposeAfter = stateTicks + 150;
+        getNavigation().stop();
+        lookAt(target);
+        triggerAnim("action", "command");
+        say("¡Siete manos! ¡Siete veces mi diligencia!", 50);
+        sound(PetelSounds.SCREAM, 3f, 0.7f);
+        stage.title(fighters(), "", "¡Sal de las marcas!");
+    }
+
+    /** Golpe justo antes del impacto: la mano se enrosca y lo arrastra hasta quien la golpeo. */
+    boolean counter(ServerPlayer p) {
+        if (state() != FIGHT || exposedTicks > 0 || special != Move3.NONE || isSpider() || !(level() instanceof ServerLevel level)) return false;
+        Vec3 from = position(), flat = new Vec3(getX() - p.getX(), 0, getZ() - p.getZ());
+        Vec3 to = flat.length() > 2.5 ? p.position().add(flat.normalize().scale(2.5)) : from;
+        if (fits(level, to)) {
+            for (int i = 1; i <= 12; i++) {
+                Vec3 q = from.lerp(to, i / 12.0);
+                level.sendParticles(ParticleTypes.SQUID_INK, q.x, q.y + 1, q.z, 4, 0.2, 0.2, 0.2, 0.01);
+            }
+            setPos(to.x, to.y, to.z);
+        }
+        exposeAfter = 0;
+        expose(80);
+        stage.title(fighters(), "", "¡Contraataque!");
+        say("¿¡Mi propia mano!? ¡Suéltame!", 40);
+        return true;
+    }
+
+    private boolean fits(ServerLevel level, Vec3 at) {
+        return Math.hypot(at.x - center.getX() - 0.5, at.z - center.getZ() - 0.5) < ARENA_RADIUS - 2
+            && level.noCollision(this, getBoundingBox().move(at.subtract(position())));
+    }
+
+    /** Fase II: tras quedar expuesto salta al cuerpo de un Dedo vivo y recupera algo. Sin Dedos no tiene a donde ir. */
+    private void takeRefuge(ServerLevel level) {
+        Vec3 at = stage.takeFinger(level, a -> fits(level, a));
+        if (at == null) return;
+        level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 1, getZ(), 60, 0.5, 0.8, 0.5, 0.08);
+        setPos(at.x, at.y, at.z);
+        setHealth(Math.min(getHealth() + 25, getMaxHealth() * 0.6f));
+        level.sendParticles(ParticleTypes.SQUID_INK, at.x, at.y + 1, at.z, 60, 0.5, 0.8, 0.5, 0.08);
+        sound(PetelSounds.LAUGH, 2.5f, 0.9f);
+        say(stage.hasFingers() ? "¡Este cuerpo ya no me sirve! ¡Dedo mío, recíbeme!" : "Mi último Dedo... ¡no importa! ¡Seré diligente!", 55);
+    }
+
     private int exposeAfter;
 
     private void expose(int ticks) {
+        if (phase() == 2 && !stage.hasFingers()) ticks += 40;                // sin refugios tarda mas en reponerse
+        exposeAfter = 0;
         exposedTicks = ticks;
         special = Move3.NONE;
         specialTicks = 0;
@@ -356,20 +451,42 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
         if (exposeAfter > 0 && stateTicks >= exposeAfter) { exposeAfter = 0; expose(90); }
         if (phase() == 1 && stateTicks % 130 == 60) { knock(level); stage.flicker(level, center, 30); }
         if (phase() == 1 && stateTicks % 480 == 300) darken(50);
-        if (!isSpider() && special == Move3.NONE && stateTicks % 170 == 100) hurlRock(level, fighters);
+        if (!isSpider() && special == Move3.NONE && busyTicks == 0 && stateTicks % 130 == 100) hurlRock(level, fighters);
+        atmosphere(level, fighters);
         if (phase() == 2) {
             stage.driveFingers(fighters);
             if (stateTicks % 190 == 95) rocks(fighters, 3);
         }
     }
 
-    /** Una mano libre arranca roca y la arroja. */
+    /** Manos libres arrancan roca del suelo y la arrojan: una en la fase I, dos en la II. */
     private void hurlRock(ServerLevel level, List<ServerPlayer> fighters) {
+        int left = phase() == 2 ? 2 : 1;
         for (HandEntity h : hands) {
+            if (left == 0) return;
             if (h == null || h.isRemoved() || h.isBusy()) continue;
             h.play(HandAnim.PUSH);
-            stage.throwRock(level, h.position().add(0, 0.5, 0), fighters.get(random.nextInt(fighters.size())).position(), 30);
-            return;
+            level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.COBBLED_DEEPSLATE.defaultBlockState()),
+                h.getX(), center.getY() + 0.3, h.getZ(), 40, 0.7, 0.2, 0.7, 0.15);
+            stage.throwRock(level, h.position().add(0, 0.5, 0), fighters.get(random.nextInt(fighters.size())).position(), 30 + (2 - left) * 10);
+            left--;
+        }
+    }
+
+    /** El ambiente crece con las fases: niebla violeta, luces que fallan y, con la arana, el suelo que tiembla. */
+    private void atmosphere(ServerLevel level, List<ServerPlayer> fighters) {
+        if (phase() >= 2) {
+            if (stateTicks % 8 == 0) for (ServerPlayer p : fighters) {
+                level.sendParticles(ParticleTypes.PORTAL, p.getX(), p.getY() + 0.5, p.getZ(), 14, 7, 0.8, 7, 0.1);
+                level.sendParticles(ParticleTypes.WITCH, p.getX(), p.getY() + 0.3, p.getZ(), 5, 8, 0.3, 8, 0);
+            }
+            if (stateTicks % 300 == 150) stage.flicker(level, center, 60);
+        }
+        if (isSpider() && onGround() && getDeltaMovement().horizontalDistanceSqr() > 0.002 && stateTicks % 12 == 0) {
+            sound(PetelSounds.SLAM, 1.2f, 0.45f);
+            for (ServerPlayer p : fighters)
+                level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.COBBLED_DEEPSLATE.defaultBlockState()),
+                    p.getX(), p.getY() + 0.1, p.getZ(), 10, 2.5, 0.05, 2.5, 0.05);
         }
     }
 
@@ -705,6 +822,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
         zigzag = 0;
         special = Move3.NONE;
         current = null;
+        nextRain = FIRST_RAIN;
         setNoGravity(false);
         entityData.set(ACT, ACT_NONE);
         for (HandEntity h : hands) if (h != null) h.cancel();

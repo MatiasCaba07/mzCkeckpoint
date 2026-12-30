@@ -37,7 +37,7 @@ def quads(m, tex, bones, t, over=None):
                  "west": ((x0,y1,z0),(x0,y1,z1),(x0,y0,z1),.8), "up": ((x0,y1,z0),(x1,y1,z0),(x1,y1,z1),1.0), "down": ((x0,y0,z1),(x1,y0,z1),(x1,y0,z0),.55)}
             for f, (p00, p10, p11, lum) in F.items():
                 if f not in c["uv"]: continue
-                (u, v), (uw, vh) = c["uv"][f]; nu, nv = max(1, min(8, int(uw))), max(1, min(8, int(vh)))
+                (u, v), (uw, vh) = c["uv"][f]; nu, nv = max(1, min(48, int(uw))), max(1, min(48, int(vh)))
                 o = np.array(p00, float); du = (np.array(p10) - o) / nu; dv = (np.array(p11) - np.array(p10)) / nv
                 for i in range(nu):
                     for j in range(nv):
@@ -98,7 +98,12 @@ def hand_world(models, i, anim="idle", t=0.0):
     L = reach * 16 - 3
     ch = an[anim][2].get("root", {}); tx, ry, rz = sample(ch["position"], t) if "position" in ch else (0, 0, 0)
     oy, oz = math.cos(e) * ry + math.sin(e) * rz, -math.sin(e) * ry + math.cos(e) * rz
-    def P(s): return np.array([tx * s, 8 + 16 * sag * math.sin(math.pi * s) - oy * s, 3 + (L - oz) * s])
+    front, right, aim = np.array([0, 0, 1.0]), np.array([-1.0, 0, 0]), np.array([-math.sin(yaw), 0, math.cos(yaw)])
+    side = max(-1, min(1, float(right @ aim) * 3 + (.3 if i < 3 else -.3)))
+    size_ = 16 * min(1, reach / 2)
+    w = right * side * (.5 + 1.3 * max(0, float(front @ aim))) * size_ - front * 1.3 * size_ + np.array([0, .35 * size_, 0])
+    c = np.array([w @ X, w @ Y, w @ (-d / reach)])
+    def P(s): return np.array([tx * s, 8 + 16 * sag * math.sin(math.pi * s) - oy * s, 3 + (L - oz) * s]) + c * 6.75 * s * s * (1 - s)
     N = gen.ARM_SEGMENTS
     for k in range(N):
         a, b = P(k / N), P((k + 1) / N); v = b - a; ln = np.linalg.norm(v); piv = np.array([0, 8, 3 + 4 * k], float)
