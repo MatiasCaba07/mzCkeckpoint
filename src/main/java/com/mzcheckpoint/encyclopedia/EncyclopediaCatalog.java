@@ -53,6 +53,7 @@ public final class EncyclopediaCatalog {
             {"refugio_cartografos", "El Refugio de los Cartógrafos"}, {"casa_de_postas", "La Casa de Postas del Paso Seco"}, {"taller_herbolario", "El Taller del Herbolario"},
             {"gremio_cartografos", "El Gremio de Cartógrafos"}, {"maestros_de_postas", "Los maestros de postas"}, {"enredadera_de_mana", "La enredadera de maná"},
             {"capilla_manantial", "La Capilla del Manantial Olvidado"}, {"mansion_alder", "La Mansión de la Casa Alder"},
+            {"culto_atalaya_ceniza", "Atalaya de la Ceniza"}, {"culto_peaje_camino", "Casa de Peaje del Camino Largo"}, {"culto_convento_silencio", "Convento del Silencio Rojo"}, {"culto_cantera_hundida", "Cantera Hundida de Orvane"}, {"culto_fortaleza_velos", "Fortaleza de los Velos"}, {"culto_catacumbas_ojo", "Catacumbas del Ojo"},
             {"soul_departures", "Las partidas"}, {"od_lagna_gaps", "Lo que no queda anotado"},
             {"wedge_resonance", "Una resonancia"}, {"tree_anomaly", "Lo anotado bajo el árbol"}, {"mist_records", "Registros en la niebla"},
             {"envy_silence", "Un silencio dulce"}, {"others_notice", "Lo que otros notan"}, {"petelgeuse", "El Arzobispo de la Pereza"},

@@ -6985,7 +6985,7 @@
     "Sobre el arco, tallado con otra mano que el resto: 'Aquí se vela, no se reza'. Debajo, una cuenta de unos treinta nombres rayados con una punta.",
     "Los nombres coinciden con los de la peste de hace ochenta años. No pertenecen al Culto."
    ],
-   "encyclopedia": ""
+   "encyclopedia": "history/culto_catacumbas_ojo"
   },
   {
    "id": "diario_enterrador",
@@ -12326,7 +12326,7 @@
    "text": [
     "En el atril de la nave quedó un evangelio con anotaciones de las dos facciones."
    ],
-   "encyclopedia": "",
+   "encyclopedia": "history/culto_catacumbas_ojo",
    "item": {
     "id": "mzcheckpoint:witch_gospel_3",
     "count": 1,
@@ -12340,7 +12340,7 @@
    "text": [
     "Bajo la armadura quedó un registro de depósito con las cuentas de los años en que sirvió."
    ],
-   "encyclopedia": "",
+   "encyclopedia": "history/culto_catacumbas_ojo",
    "item": {
     "id": "mzcheckpoint:cult_ledger",
     "count": 1,
@@ -12354,7 +12354,7 @@
    "text": [
     "Entre las alhajas había un plano de otra instalación."
    ],
-   "encyclopedia": "",
+   "encyclopedia": "history/culto_catacumbas_ojo",
    "item": {
     "id": "mzcheckpoint:cult_map",
     "count": 1,
