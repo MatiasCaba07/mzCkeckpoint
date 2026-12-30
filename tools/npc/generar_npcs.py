@@ -345,6 +345,8 @@ def serah():
         m.add('forearm_' + side, m.box([ax, 12, -2], [3, 4, 4], None, 0.3, around=((0, 1, plate), (1, 3, glove))))
         lx = -2 if side == 'r' else 2
         m.add('shin_' + side, m.box([lx - 2, 0, -2], [4, 5, 4], None, 0.25, around=((0, 1, tabard), (1, 4, boot))))
+    # pecho: misma caja que el de Elsa (tools/npc/skins_3d.py, x_chest: 8 x 5 x 3, engrosada 0,35), filas 2 a 7 del torso, cubierto por la coraza
+    m.bone('bust', 'chest', [0, 20, -2], m.box([-4, 17, -5.07], [8, 5, 3], plate, 0.35, front=((3, 0, 2, 5, tabard),), top=plate))
     # pelo en 3D: capa de la skin, mechones sobre la frente, caidas largas, hebillas rojas y cola abundante
     m.bone('cape', 'chest', [0, 23.5, 2], m.box([-4, 17, 2.4], [8, 7, 1], plate, around=((6, 1, tabard),)))
     m.bone('cape_end', 'cape', [0, 17, 3], m.box([-4, 12, 2.4], [8, 5, 1], plate, around=((3, 1, tabard), (4, 1, GOLD))))
