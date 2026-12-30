@@ -1,3 +1,8 @@
+## Petelgeuse: brazos en curva desde la espalda (30-dic-2026): SIN COMPILAR NI PROBAR
+- Los brazos de las Manos Invisibles salen hacia atrás y rodean al jefe (tipo Doc Ock).
+- Fuera de los golpes las manos no se meten en su cuerpo.
+- Solo se puede apuntar a una mano mientras prepara o recupera un golpe, así no tapa los golpes al jefe.
+
 ## Personajes en 3D: Ram, Rem, Felt, Elsa y Echidna (30-dic-2026): SIN COMPILAR NI PROBAR
 - Ram y Rem: modelos anteriores (mod amigo) reemplazados por skins del usuario con piezas 3D.
 - Felt: skin nueva en 3D y más baja (escala 0,62). Elsa: personaje nuevo (`/summon mzcheckpoint:elsa`), sin diálogo ni IA propia.
