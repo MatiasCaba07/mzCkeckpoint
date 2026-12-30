@@ -2,6 +2,10 @@
 - `/summon mzcheckpoint:rom`: unos 2,8 bloques de alto, torso, brazos y piernas anchos. Por ahora en colores lisos de guía.
 - Para vestirlo: poner la skin de 64x64 en `tools/npc/skin_rom.png` y correr `tools/npc/rom.py`.
 
+## Armaduras de doncella, Emilia y Reinhard como la ropa de Subaru (sin compilar ni probar)
+- Se veían duras al caminar o correr. Ahora las dibuja la armadura normal del juego (`equipment/outfit_*.json`), con texturas generadas por `tools/mod_amigo/generar_armaduras_planas.py`.
+- Se pierde el relieve 3D (vuelo de faldas, faldones, adornos). El código del modelo 3D (`client/outfit`) queda sin usar: para volver a él, registrar `OutfitClient` en `fabric.mod.json`.
+
 ## Panel de misiones y guía (30-dic-2026): SIN COMPILAR NI PROBAR
 - Arriba a la izquierda siempre se ve la misión seguida: qué hacer, distancia y flecha; un rombo marca el lugar en el mundo.
 - Tecla **J** (se cambia en Controles): lista de la principal y las secundarias; al tocar una, se sigue esa.
