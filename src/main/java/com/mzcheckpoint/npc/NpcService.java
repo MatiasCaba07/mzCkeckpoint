@@ -146,6 +146,26 @@ public final class NpcService implements ModInitializer {
                         ? "Arco 2 dado por terminado. Usa /rezero tp lugunica y ve a la entrada sur." : "No se pudo guardar."), false);
                     return 1;
                 }))
+                .then(Commands.literal("ruina").requires(RezeroCommand::allowed).executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    boolean ok = NpcStore.update(ctx.getSource().getServer(), d -> {
+                        d.story(p.getUUID(), 70);
+                        d.loop(p.getUUID(), 0);
+                    });
+                    ctx.getSource().sendSuccess(() -> Component.literal(ok
+                        ? "Arco 3 adelantado al regreso. Al acercarte, Valdoria se destruye." : "No se pudo guardar."), false);
+                    return 1;
+                }))
+                .then(Commands.literal("restaurar").requires(RezeroCommand::allowed).executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    NpcStore.update(ctx.getSource().getServer(), d -> {
+                        if (d.story(p.getUUID()) >= 70) d.story(p.getUUID(), 69);
+                    });
+                    int chunks = ValdoriaRuin.restore(ctx.getSource().getServer());
+                    ctx.getSource().sendSuccess(() -> Component.literal("Valdoria reconstruida en " + chunks
+                        + " chunks cargados. Si falta alguna parte, acércate y repite."), false);
+                    return 1;
+                }))
                 .then(Commands.literal("donde").requires(RezeroCommand::allowed).executes(ctx -> {
                     MinecraftServer server = ctx.getSource().getServer();
                     for (NpcProfile profile : NpcProfiles.ALL) {
@@ -195,6 +215,15 @@ public final class NpcService implements ModInitializer {
         if (data == null) return;
         ServerLevel level = server.overworld();
         for (NpcProfile profile : NpcProfiles.ALL) {
+            // tras la destrucción de Valdoria no queda ningún vecino (Serah reaparece en el Arco 4)
+            if (data.ruined && !NpcSites.isMathers(profile)) {
+                UUID old = data.entities.get(profile.id());
+                if (old != null && level.getEntity(old) instanceof NpcEntity gone) {
+                    NpcStore.update(server, d -> d.entities.remove(profile.id()));
+                    gone.discard();
+                }
+                continue;
+            }
             ValdoriaSite.Site site = NpcSites.of(server, profile);
             if (site == null) continue;
             NpcProfile.Visit visit = profile.visit();

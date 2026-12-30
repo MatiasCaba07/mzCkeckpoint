@@ -1,6 +1,29 @@
-## Rom: cuerpo de gigante (30-dic-2026): SIN COMPILAR NI PROBAR, FALTA SU SKIN
-- `/summon mzcheckpoint:rom`: unos 2,8 bloques de alto, torso, brazos y piernas anchos. Por ahora en colores lisos de guía.
-- Para vestirlo: poner la skin de 64x64 en `tools/npc/skin_rom.png` y correr `tools/npc/rom.py`.
+## Serah: cara y pelo nuevos en 3D (30-dic-2026): SIN COMPILAR NI PROBAR
+- Cabeza y pelo copiados de `tools/npc/skin_serah_cabeza.png` (aportada por el usuario): misma forma y colores, en relieve.
+- Conserva uniforme, lanza y animaciones. Generador: `serah()` en `tools/npc/generar_npcs.py`.
+
+## Ram y Rem: vuelven los modelos del mod amigo (30-dic-2026): SIN COMPILAR NI PROBAR
+- Geometría y textura originales, sin las piezas agregadas después.
+
+## Arco 3, parte F: el regreso a Valdoria (30-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/ValdoriaRuin`: **destrucción real** del pueblo (aprobada por el usuario), humo, fogatas, cinemática, Return by Death a la entrada y cierre del Arco 3 (etapas 70 a 72).
+- Solo se rompe lo que puso Valdoria y sigue igual; quedan lo construido por el jugador y los contenedores. Fogatas en vez de fuego para que no se queme el bosque.
+- Los vecinos desaparecen (según el guion, mueren todos menos Serah, que vuelve en el Arco 4). En multijugador afecta a todo el mundo.
+- Pruebas: `/zeronpc ruina` y acercarse; `/zeronpc restaurar` reconstruye lo cargado. Los diálogos son propuestos.
+
+## Rom (30-dic-2026): SIN COMPILAR NI PROBAR
+- `/summon mzcheckpoint:rom`: gigante encorvado de unos 2,8 bloques, con chaleco, cadena, faja, cejas, patillas y púas en 3D.
+- Hoja nueva (piel sin verde), puños con palma, dedos y pulgar, hombros corregidos y cadena de eslabones.
+- Texturas recortadas de `tools/npc/rom_sheet.png` (aportada por el usuario). Generador: `tools/npc/rom.py`.
+
+## Limpieza de bloques flotantes reactivada y ampliada (30-dic-2026): SIN COMPILAR NI PROBAR
+- `worldgen/FloatingSweep` vuelve a quitar árboles cortados y pedazos sueltos, no solo hojas. Borra un grupo únicamente si es todo natural, chico y no toca construcciones, bloques con datos, bloques del mod ni líquidos.
+- El interior de cada plantilla queda protegido; se limpia su borde (8 columnas) y alrededor. Santuario, cueva y zonas protegidas no se tocan en automático.
+- Automático solo en chunks nuevos; los pendientes se guardan en `mzcheckpoint/limpieza.txt`. Para lo ya generado: `/rezero limpiar [radio]`, `confirmar` y `deshacer` (deshacer solo hasta cerrar el mundo).
+- El Nether no se revisa.
+
+## Armaduras 3D: copian la pose del personaje (sin compilar ni probar)
+- Vuelven los modelos 3D de doncella, Emilia y Reinhard. Como se veían duros al caminar o correr, `OutfitModel` ahora copia la pose del modelo del personaje y no dibuja la armadura de un miembro perdido.
 
 ## Panel de misiones y guía (30-dic-2026): SIN COMPILAR NI PROBAR
 - Arriba a la izquierda siempre se ve la misión seguida: qué hacer, distancia y flecha; un rombo marca el lugar en el mundo.
@@ -1483,3 +1506,6 @@ Paquete nuevo `com.mzcheckpoint.fauna` (+ `client/fauna`). Respaldo previo de `s
 - **Enganche**: ahora es una varilla rígida de 5 bloques entre centros, resuelta cada tick con colisiones (tira y también retrocede si el dragón se acerca). Sigue siendo una regla entre dos entidades, no una unión física.
 - **Asientos**: la altura de asiento es la superficie del cojín; el jugador tiene su punto de anclaje de vehículo a la cadera, así que va sentado sobre el cojín. Sin ajustar en el juego.
 - **Textura del dragón**: escamas superpuestas escalonadas con brillo frío en el borde superior, placas ventrales, cola/patas con escama fina, plumas crema en la cresta y la punta de la cola (la pluma ahora se extiende hacia atrás en lugar de un bloque vertical). Verificado solo con `tools/art/` + un render propio que sigue el horneado de GeckoLib (orden de vértices y UV por cara).
+
+## 2026-12-30 — Sistema del cuerpo reemplazado por el de First Aid (sin compilar ni probar, sin commit)
+Ver `CUERPO_FIRSTAID.md`: vida por parte y reparto del daño de First Aid, vendaje y curita, HUD abajo a la derecha (`/cuerpohud`), eliminación de sangre/sangrado/ventana/torniquete/sutura/kits, textos es_es/en_us, y correcciones visuales (skin del dueño en miembros sueltos, parpadeo de miembros, pose de arrastre en cliente). El mod pasará a GPL-3.0-or-later al distribuirse.

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "mzcheckpoint:item/blood_pack"
+    "layer0": "mzcheckpoint:item/plaster"
   }
 }

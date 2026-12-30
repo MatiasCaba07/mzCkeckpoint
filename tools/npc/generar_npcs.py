@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Genera modelo, textura y animaciones de los cinco vecinos de Valdoria.
 Para reemplazar uno por uno hecho a mano en Blockbench, se sobrescriben sus tres archivos y se quita de aquí."""
+from PIL import Image
+import os
 from comun import Model, anim, breathe, cycle, hold, shade, still, turn, walk
 
 WOOD, IRON, DARK_IRON, GOLD, PAPER = (122, 86, 52), (170, 176, 184), (84, 88, 96), (206, 170, 72), (226, 214, 184)
@@ -284,9 +286,54 @@ def daren():
 
 # ================================================================ Serah, la guardia: rubia de trenza larga, marfil y naranja
 
+def cabeza_de_skin(m):
+    """Cabeza y pelo de tools/npc/skin_serah_cabeza.png (skin aportada por el usuario): cada píxel de la capa de pelo pasa a
+    ser un cubito en relieve, y el pelo que baja por la espalda se copia del torso de la skin."""
+    skin = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'skin_serah_cabeza.png')).convert('RGBA')
+    head = next(b for b in m.bones if b['name'] == 'head')['cubes']
+    m.img.paste(skin.crop((0, 0, 32, 16)), tuple(head[0]['uv']))
+    cara = skin.crop((8, 8, 16, 16))
+    for bone in m.bones:
+        if not bone['name'].startswith('face_'):
+            continue
+        face = cara.copy()
+        if bone['name'] in ('face_blink', 'face_laugh'):
+            for x in (1, 2, 5, 6):
+                for y in (4, 6):
+                    face.putpixel((x, y), cara.getpixel((0, 3)))
+        m.img.paste(face, tuple(bone['cubes'][0]['uv']))
+
+    patches = {}                                     # un parche de textura por color, compartido entre cubitos
+
+    def voxel(origin, color):
+        color = tuple(k // 8 * 8 + 4 for k in color[:3])
+        if color not in patches:
+            u, v = m._place(4, 2)
+            m.fill(u, v, 4, 2, color, grain=False)
+            patches[color] = [u, v]
+        return {'origin': list(origin), 'size': [1, 1, 1], 'uv': patches[color]}
+
+    # (píxel de la skin) -> posición: frente, lado derecho, lado izquierdo y nuca
+    caras = ((40, lambda i, y: (-4 + i, y, -4.7)), (32, lambda i, y: (-4.7, y, 3 - i)),
+             (48, lambda i, y: (3.7, y, -4 + i)), (56, lambda i, y: (3 - i, y, 3.7)))
+    for x0, at in caras:
+        for j in range(8):
+            for i in range(8):
+                p = skin.getpixel((x0 + i, 8 + j))
+                if p[3]:
+                    head.append(voxel(at(i, 31 - j), p))
+    cola = []                                        # la melena: píxeles color pelo de la espalda del torso
+    for j in range(12):
+        for i in range(8):
+            r, g, b, a = skin.getpixel((32 + i, 20 + j))
+            if a and r > 200 and 130 < g < 235 and b < 190 and r - b > 40:
+                cola.append(voxel((3 - i, 23 - j, 3.5), (r, g, b)))
+    m.bone('ponytail', 'head', [0, 27, 4], *cola)
+
+
 def serah():
     m = Model('serah', 41)
-    skin, hair, plate = (238, 196, 164), (238, 202, 98), (234, 230, 220)
+    skin, hair, plate = (250, 204, 164), (232, 178, 72), (234, 230, 220)     # pelo dorado, que contraste con la piel
     tabard, under, boot, glove = (222, 140, 40), (66, 64, 72), (214, 210, 204), (196, 112, 34)
     collar, trim = (164, 44, 48), (248, 244, 232)
     front = ((0, 0, 8, 2, plate), (3, 0, 2, 2, collar), (1, 2, 6, 3, plate), (3, 2, 2, 4, tabard), (0, 5, 8, 1, tabard))
@@ -298,13 +345,7 @@ def serah():
         m.add('forearm_' + side, m.box([ax, 12, -2], [3, 4, 4], None, 0.3, around=((0, 1, plate), (1, 3, glove))))
         lx = -2 if side == 'r' else 2
         m.add('shin_' + side, m.box([lx - 2, 0, -2], [4, 5, 4], None, 0.25, around=((0, 1, tabard), (1, 4, boot))))
-    m.hair(hair, fringe=2, side=9, back=9, volume=0.35)
-    for x0 in (-4.6, 3.6):
-        m.add('head', m.box([x0, 21, -4.6], [1, 7, 1], hair, around=((5, 1, shade(hair, -24)),), hair=hair))
-    m.add('head', m.box([-3, 29, 4.2], [2, 2, 1], collar), m.box([1, 29, 4.2], [2, 2, 1], collar), m.box([-1, 29.5, 4.3], [2, 1, 1], shade(collar, -30)))
-    # trenza larga a la espalda, atada con una cinta naranja
-    m.bone('ponytail', 'head', [0, 27, 4], m.box([-2, 19, 3.8], [4, 8, 2], hair, around=((2, 1, shade(hair, -24)), (5, 1, shade(hair, -24))), hair=hair),
-           m.box([-1.5, 13, 4], [3, 6, 2], hair, around=((2, 1, shade(hair, -24)), (4, 1, tabard)), hair=hair))
+    # pelo en 3D: capa de la skin, mechones sobre la frente, caidas largas, hebillas rojas y cola abundante
     m.bone('cape', 'chest', [0, 23.5, 2], m.box([-4, 17, 2.4], [8, 7, 1], plate, around=((6, 1, tabard),)))
     m.bone('cape_end', 'cape', [0, 17, 3], m.box([-4, 12, 2.4], [8, 5, 1], plate, around=((3, 1, tabard), (4, 1, GOLD))))
     m.bone('tabard_front', 'hips', [0, 12, -2], m.box([-4.5, 6, -2.8], [9, 6, 1], tabard, around=((4, 1, GOLD), (5, 1, trim))))
@@ -312,6 +353,7 @@ def serah():
     for side, x0 in (('r', -4.8), ('l', 3.8)):
         m.add('leg_' + side, m.box([x0, 6, -2.4], [1, 6, 5], tabard, around=((4, 1, GOLD), (5, 1, trim))))
     m.faces(skin, (70, 138, 214), shade(hair, -40), (204, 86, 100))
+    cabeza_de_skin(m)
     x, hy = m.hand_x, 13
     m.bone('spear', 'hand_r', [-x, hy, 0], m.cube([-x - 0.5, hy - 12.5, -3], [1, 30, 1], WOOD, bands=((11, 4, (66, 46, 32)),)),
            m.cube([-x - 1, hy + 17.5, -3.5], [2, 4, 2], IRON, bands=((3, 1, GOLD),)), m.cube([-x - 0.5, hy + 21.5, -3], [1, 2, 1], (228, 234, 242)))

@@ -3,7 +3,7 @@
 Uso (raiz del repo): python3 tools/mod_amigo/generar_npc_layouts.py /tmp/modelos_amigo.json <dir_jar_extraido>"""
 import json, sys, shutil, os
 D = json.load(open(sys.argv[1])); jar = sys.argv[2]
-NPCS = {"emilia": "emilia", "reinhard": "reinhard"}   # Ram y Rem usan skins propias (tools/npc/skins_3d.py)
+NPCS = {"rem": "rem", "ram": "ram", "emilia": "emilia", "reinhard": "reinhard"}
 def f(v): return f"{v:.4f}F"
 L = ["package com.mzcheckpoint.client.npc;", "", "import java.util.Map;", "",
      "/** GENERADO por tools/mod_amigo/generar_npc_layouts.py (no editar a mano): cajas de Emilia y Reinhard tomadas del mod \"Hah! Ueuh~\" de NoiiLive (CREDITOS_MOD_AMIGO.md). */",

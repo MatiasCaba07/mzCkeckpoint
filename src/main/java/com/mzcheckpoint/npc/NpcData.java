@@ -19,6 +19,9 @@ public final class NpcData {
     private final Map<UUID, Integer> patrol = new HashMap<>();
     private final Map<UUID, Long> restDay = new HashMap<>();
     private final Map<UUID, Integer> loop = new HashMap<>();
+    /** Valdoria fue destruida (Arco 3, parte F), y qué chunks ya quedaron en ruinas. Return by Death no lo deshace. */
+    public boolean ruined;
+    public final Set<Long> ruinedChunks = new LinkedHashSet<>();
     public VillageLog log = new VillageLog();
 
     private static String key(String npc, UUID player) { return npc + "." + player; }
@@ -58,6 +61,8 @@ public final class NpcData {
         c.patrol.putAll(patrol);
         c.restDay.putAll(restDay);
         c.loop.putAll(loop);
+        c.ruined = ruined;
+        c.ruinedChunks.addAll(ruinedChunks);
         progress.forEach((k, v) -> c.progress.put(k, v.copy()));
         memories.forEach((k, v) -> c.memories.put(k, new LinkedHashSet<>(v)));
         return c;
@@ -73,6 +78,9 @@ public final class NpcData {
         patrol.forEach((id, state) -> p.setProperty("ronda." + id, Integer.toString(state)));
         restDay.forEach((id, day) -> p.setProperty("descanso." + id, Long.toString(day)));
         loop.forEach((id, n) -> p.setProperty("bucle." + id, Integer.toString(n)));
+        if (ruined) p.setProperty("ruina.estado", "si");
+        if (!ruinedChunks.isEmpty())
+            p.setProperty("ruina.chunks", String.join(",", ruinedChunks.stream().map(String::valueOf).toList()));
         log.write(p);
         return p;
     }
@@ -88,7 +96,10 @@ public final class NpcData {
             else if (key.startsWith("ronda.")) d.patrol.put(UUID.fromString(key.substring(6)), Integer.parseInt(value));
             else if (key.startsWith("descanso.")) d.restDay.put(UUID.fromString(key.substring(9)), Long.parseLong(value));
             else if (key.startsWith("bucle.")) d.loop.put(UUID.fromString(key.substring(6)), Integer.parseInt(value));
-            else if (key.startsWith("progreso.")) {
+            else if (key.equals("ruina.estado")) d.ruined = value.equals("si");
+            else if (key.equals("ruina.chunks")) {
+                for (String o : value.split(",")) if (!o.isEmpty()) d.ruinedChunks.add(Long.parseLong(o));
+            } else if (key.startsWith("progreso.")) {
                 String[] f = value.split(";", -1);
                 if (f.length != 5 && f.length != 6 && f.length != 8) throw new IllegalArgumentException("progreso mal escrito: " + key);
                 NpcProgress n = new NpcProgress();

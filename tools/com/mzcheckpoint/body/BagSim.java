@@ -7,6 +7,8 @@ import java.util.Set;
 
 /** Pruebas de la bolsa: capacidad, entrega parcial, códec versionado, datos ilegibles y conservación de objetos con Return by Death. */
 public class BagSim {
+    /** Destruye una parte con un golpe cortante enorme (la pérdida es inmediata en el modelo de First Aid). */
+    static void lose(BodyState s, BodyPart p) { s.hit(p, 100, 0, true, true, new java.util.ArrayList<>()); }
     static int checks = 0;
     static void ok(boolean c, String m) { checks++; if (!c) throw new AssertionError("FALLA: " + m); }
 
@@ -71,13 +73,13 @@ public class BagSim {
         BodyState s = new BodyState(b);
         ArmorPolicy.Locked l = ArmorPolicy.locked(s, BodyPart.ARM_L);
         ok(!l.leggings() && !l.boots() && !l.offhand(), "cuerpo sano: nada bloqueado");
-        s.damage(BodyPart.LEG_R, 8); for (int i = 0; i < 40; i++) s.tick();
+        lose(s, BodyPart.LEG_R);
         l = ArmorPolicy.locked(s, BodyPart.ARM_L);
         ok(l.leggings() && l.boots() && !l.offhand(), "pierna perdida: grebas y botas");
-        s = new BodyState(b); s.damage(BodyPart.FOOT_L, 4); for (int i = 0; i < 40; i++) s.tick();
+        s = new BodyState(b); lose(s, BodyPart.FOOT_L);
         l = ArmorPolicy.locked(s, BodyPart.ARM_L);
         ok(!l.leggings() && l.boots(), "pie perdido: solo botas");
-        s = new BodyState(b); s.damage(BodyPart.ARM_L, 6); for (int i = 0; i < 40; i++) s.tick();
+        s = new BodyState(b); lose(s, BodyPart.ARM_L);
         l = ArmorPolicy.locked(s, BodyPart.ARM_L);
         ok(l.offhand() && !l.leggings() && !l.boots(), "brazo perdido: mano secundaria, el peto no depende de los brazos");
         ok(!ArmorPolicy.locked(s, BodyPart.ARM_R).offhand(), "otro brazo de mano secundaria: no bloqueado");

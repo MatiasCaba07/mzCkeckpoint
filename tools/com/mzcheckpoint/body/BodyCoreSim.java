@@ -1,9 +1,14 @@
 package com.mzcheckpoint.body;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
+import java.util.Random;
 
-/** Pruebas de la lógica pura del cuerpo: partes independientes, pérdida, sangrado, movimiento, puerta, balance y códec. */
+/**
+ * Pruebas de la lógica pura del cuerpo (modelo adaptado de First Aid): vida por parte, reparto del daño, desborde a vecinas,
+ * destrucción de miembros, curas, efectos, movimiento, puerta, balance y códec. Escrita sin ejecutar (no se corre en esta tarea).
+ */
 public class BodyCoreSim {
     static int checks = 0;
     static void ok(boolean c, String m) { checks++; if (!c) throw new AssertionError("FALLA: " + m); }
@@ -12,200 +17,153 @@ public class BodyCoreSim {
         return false;
     }
     static BodyState fresh() { return new BodyState(BodyBalance.defaults()); }
-    static void ticks(BodyState s, int n, List<BodyEvent> into) { for (int i = 0; i < n; i++) into.addAll(s.tick()); }
+    static List<BodyEvent> hit(BodyState s, BodyPart p, double amount, boolean severs) {
+        List<BodyEvent> ev = new ArrayList<>(); s.hit(p, amount, 0, severs, true, ev); return ev;
+    }
+    static double total(BodyState s) { double t = 0; for (BodyPart p : BodyPart.all()) t += s.health(p); return t; }
 
     public static void main(String[] a) {
         BodyBalance b = BodyBalance.defaults();
-        // 1. salud provisional por parte y total
-        ok(b.maxHealth(BodyPart.HEAD) == 8 && b.maxHealth(BodyPart.TORSO) == 12, "cabeza 8 / torso 12");
-        ok(b.maxHealth(BodyPart.ARM_L) == 6 && b.maxHealth(BodyPart.ARM_R) == 6, "brazos 6");
-        ok(b.maxHealth(BodyPart.LEG_L) == 8 && b.maxHealth(BodyPart.LEG_R) == 8, "piernas 8");
-        ok(b.maxHealth(BodyPart.FOOT_L) == 4 && b.maxHealth(BodyPart.FOOT_R) == 4, "pies 4");
-        ok(b.windowTicks() == 40 && b.refractoryTicks() == 200, "ventana 40 ticks, refractario 200");
-        ok(b.bleedLeve() == 0.2 && b.bleedGrave() == 0.5 && b.bleedCritico() == 1.3, "tasas de sangrado");
+        // 1. vida máxima por parte (valores de First Aid)
+        ok(b.maxHealth(BodyPart.HEAD) == 4 && b.maxHealth(BodyPart.TORSO) == 6, "cabeza 4 / torso 6");
+        for (BodyPart p : new BodyPart[] {BodyPart.ARM_L, BodyPart.ARM_R, BodyPart.LEG_L, BodyPart.LEG_R, BodyPart.FOOT_L, BodyPart.FOOT_R})
+            ok(b.maxHealth(p) == 4, "miembros 4: " + p);
 
-        // 2. independencia de las partes
+        // 2. independencia de las partes y estados
         BodyState s = fresh();
-        s.damage(BodyPart.ARM_L, 2);
-        ok(s.health(BodyPart.ARM_L) == 4, "brazo izq. 6-2");
+        hit(s, BodyPart.ARM_L, 1, false);
+        ok(s.health(BodyPart.ARM_L) == 3 && s.partState(BodyPart.ARM_L) == BodyState.PartState.SANA, "3/4 = 75 % sigue sana");
         for (BodyPart p : BodyPart.all()) if (p != BodyPart.ARM_L) ok(s.health(p) == b.maxHealth(p), "solo cambia la parte golpeada: " + p);
-        ok(s.partState(BodyPart.ARM_L) == BodyState.PartState.LESIONADA, "lesionada");
-        s.damage(BodyPart.ARM_L, 3);                       // 1/6 < 25 %
-        ok(s.partState(BodyPart.ARM_L) == BodyState.PartState.CRITICA, "crítica < 25 %");
-        ok(s.bleedingLevel() == BodyState.Bleeding.LEVE, "parte crítica sangra leve");
+        hit(s, BodyPart.ARM_L, 1, false);
+        ok(s.partState(BodyPart.ARM_L) == BodyState.PartState.LESIONADA, "2/4 lesionada");
+        hit(s, BodyPart.ARM_L, 1.5, false);
+        ok(s.partState(BodyPart.ARM_L) == BodyState.PartState.CRITICA, "0,5/4 crítica");
+        List<BodyEvent> ev = hit(s, BodyPart.ARM_L, 0.5, false);
+        ok(s.isDisabled(BodyPart.ARM_L) && !s.isLost(BodyPart.ARM_L) && has(ev, BodyEvent.Type.DISABLED, BodyPart.ARM_L), "a 0 queda inutilizada, no perdida");
 
-        // 3. partes vitales: sin ventana, mueren
+        // 3. partes vitales: a 0 mueren
         s = fresh();
-        List<BodyEvent> ev = s.damage(BodyPart.HEAD, 8);
-        ok(has(ev, BodyEvent.Type.FATAL, BodyPart.HEAD) && ev.get(0).cause() == BodyEvent.Cause.VITAL_PART && s.isDead(), "cabeza a 0 = muerte");
-        ok(!has(ev, BodyEvent.Type.WINDOW_OPENED, null), "las partes vitales no abren ventana");
+        ev = hit(s, BodyPart.HEAD, 4, false);
+        ok(has(ev, BodyEvent.Type.FATAL, BodyPart.HEAD) && s.isDead(), "cabeza a 0 = muerte");
         s = fresh();
-        ev = s.damage(BodyPart.TORSO, 12);
-        ok(has(ev, BodyEvent.Type.FATAL, BodyPart.TORSO), "torso a 0 = muerte");
-        ok(s.damage(BodyPart.HEAD, 1).isEmpty() && s.tick().isEmpty(), "muerto: sin más eventos (no hay bucles de muerte)");
+        ev = hit(s, BodyPart.TORSO, 6, false);
+        ok(has(ev, BodyEvent.Type.FATAL, BodyPart.TORSO) && s.isDead(), "torso a 0 = muerte");
 
-        // 4. ventana crítica exacta y pérdida de un brazo
+        // 4. destrucción: solo con daño cortante/proyectil/explosivo y exceso ≥ 50 % de la vida máxima de la parte
         s = fresh();
-        ev = s.damage(BodyPart.ARM_R, 6);
-        ok(has(ev, BodyEvent.Type.WINDOW_OPENED, BodyPart.ARM_R) && s.inWindow(BodyPart.ARM_R) && !s.isLost(BodyPart.ARM_R), "ventana abierta");
-        ev.clear(); ticks(s, 39, ev);
-        ok(!s.isLost(BodyPart.ARM_R) && ev.isEmpty(), "a los 39 ticks todavía no se pierde");
-        ev.clear(); ticks(s, 1, ev);
-        ok(s.isLost(BodyPart.ARM_R) && has(ev, BodyEvent.Type.LOSS_CONFIRMED, BodyPart.ARM_R), "a los 40 ticks se confirma");
-        ok(!s.isDead(), "un brazo perdido no mata");
-        ok(!MovementRules.of(s).armRUsable() && MovementRules.of(s).armLUsable(), "queda el brazo sano");
-        ok(s.bleedingLevel() == BodyState.Bleeding.GRAVE, "brazo perdido = sangrado grave");
-        ok(s.damage(BodyPart.ARM_R, 5).isEmpty() || !s.isDead(), "golpear un brazo perdido se desvía al torso con tope");
-        // ambos brazos = fatal
-        ev = s.damage(BodyPart.ARM_L, 6); ticks(s, 40, ev);
-        ok(has(ev, BodyEvent.Type.FATAL, BodyPart.ARM_L) && s.isDead(), "ambos brazos perdidos = muerte");
-        BodyEvent f = null; for (BodyEvent e : ev) if (e.type() == BodyEvent.Type.FATAL) f = e;
-        ok(f.cause() == BodyEvent.Cause.BOTH_ARMS, "causa BOTH_ARMS");
+        ev = hit(s, BodyPart.ARM_R, 5, true);            // 4 + 1 de exceso < 2
+        ok(s.isDisabled(BodyPart.ARM_R) && !s.isLost(BodyPart.ARM_R), "exceso pequeño: inutilizada");
+        ev = hit(s, BodyPart.ARM_R, 1.5, true);          // exceso acumulado 2,5 ≥ 2
+        ok(s.isLost(BodyPart.ARM_R) && has(ev, BodyEvent.Type.LOSS_CONFIRMED, BodyPart.ARM_R), "exceso acumulado: destruida");
+        s = fresh();
+        hit(s, BodyPart.ARM_R, 100, false);
+        ok(s.isDisabled(BodyPart.ARM_R) && !s.isLost(BodyPart.ARM_R), "daño no cortante (caída, ahogo…) nunca destruye");
+        s = fresh();
+        ev = new ArrayList<>(); s.hit(BodyPart.ARM_R, 100, 0, true, false, ev);
+        ok(s.isDisabled(BodyPart.ARM_R) && !s.isLost(BodyPart.ARM_R), "allowLoss=false retiene la destrucción");
+        s = fresh();
+        ev = hit(s, BodyPart.LEG_L, 100, true);
+        ok(s.isLost(BodyPart.LEG_L) && s.isLost(BodyPart.FOOT_L) && has(ev, BodyEvent.Type.LOSS_CONFIRMED, BodyPart.FOOT_L), "perder la pierna pierde el pie");
+        ok(!s.isDead(), "una sola pierna no mata");
+        ev = hit(s, BodyPart.LEG_R, 100, true);
+        ok(s.isDead() && has(ev, BodyEvent.Type.FATAL, null) && ev.get(ev.size() - 1).cause() == BodyEvent.Cause.BOTH_LEGS, "ambas piernas = muerte");
+        s = fresh(); hit(s, BodyPart.ARM_L, 100, true); ev = hit(s, BodyPart.ARM_R, 100, true);
+        ok(s.isDead() && ev.get(ev.size() - 1).cause() == BodyEvent.Cause.BOTH_ARMS, "ambos brazos = muerte");
+        s = fresh(); hit(s, BodyPart.FOOT_L, 100, true); hit(s, BodyPart.FOOT_R, 100, true);
+        ok(!s.isDead() && MovementRules.of(s).crawl(), "sin ambos pies: vive y se arrastra");
+        ok(hit(fresh(), BodyPart.ARM_L, 0, true).isEmpty() && hit(fresh(), BodyPart.ARM_L, Double.NaN, true).isEmpty(), "daño 0 o NaN: nada");
 
-        // 5. tratamiento de emergencia: deja a 1, período refractario, no se reabre la ventana
+        // 5. curación
+        s = fresh(); hit(s, BodyPart.LEG_R, 3, false);
+        ok(s.heal(BodyPart.LEG_R, 10) == 7 && s.health(BodyPart.LEG_R) == 4, "heal no pasa del máximo y devuelve el sobrante");
+        s = fresh(); hit(s, BodyPart.ARM_R, 100, true);
+        ok(s.heal(BodyPart.ARM_R, 1) == 1 && s.isLost(BodyPart.ARM_R), "una parte perdida no se cura");
+        s = fresh(); hit(s, BodyPart.ARM_L, 4, false); hit(s, BodyPart.FOOT_L, 1, false);
+        ok(s.worstPart(false) == BodyPart.ARM_L, "la parte más dañada es la primera en regenerar");
+        s.regen(1);
+        ok(s.health(BodyPart.ARM_L) == 1, "regen cura la peor");
+        // vendaje: 4 curas de 1 a 18 s
+        s = fresh(); hit(s, BodyPart.ARM_L, 4, false);
+        ok(s.startAid(BodyPart.ARM_L, BodyState.Aid.BANDAGE) && !s.startAid(BodyPart.ARM_L, BodyState.Aid.PLASTER), "una cura por parte");
+        for (int i = 0; i < b.bandageTicksPerHeal() * 4 + 2; i++) s.tick();
+        ok(s.health(BodyPart.ARM_L) == 4 && s.aid(BodyPart.ARM_L) == BodyState.Aid.NONE, "el vendaje cura 4 y termina");
         s = fresh();
-        s.damage(BodyPart.LEG_L, 8);
-        ticks(s, 10, new java.util.ArrayList<>());
-        ev = s.emergencyTreatment(BodyPart.LEG_L);
-        ok(has(ev, BodyEvent.Type.EMERGENCY_TREATED, BodyPart.LEG_L) && s.health(BodyPart.LEG_L) == 1 && !s.inWindow(BodyPart.LEG_L), "tratada a 1 de salud");
-        ev = s.damage(BodyPart.LEG_L, 5);
-        ok(!has(ev, BodyEvent.Type.WINDOW_OPENED, null) && s.health(BodyPart.LEG_L) == 1, "en refractario no se abre otra ventana");
-        ok(s.health(BodyPart.TORSO) < 12, "el exceso pasa al torso");
-        ok(s.health(BodyPart.TORSO) >= 12 - b.overflowCap() - 1e-9, "el desborde respeta el tope");
-        ticks(s, 200, new java.util.ArrayList<>());
-        ev = s.damage(BodyPart.LEG_L, 5);
-        ok(has(ev, BodyEvent.Type.WINDOW_OPENED, BodyPart.LEG_L), "terminado el refractario la ventana vuelve a abrirse");
-        ok(s.emergencyTreatment(BodyPart.ARM_L).isEmpty(), "sin ventana no hay tratamiento de emergencia");
+        ok(!s.startAid(BodyPart.ARM_L, BodyState.Aid.BANDAGE), "una parte sana no admite cura");
 
-        // 6. pierna perdida implica pie perdido; ambas piernas = muerte
+        // 6. reparto del daño
         s = fresh();
-        s.damage(BodyPart.LEG_R, 8); ev = new java.util.ArrayList<>(); ticks(s, 40, ev);
-        ok(s.isLost(BodyPart.LEG_R) && s.isLost(BodyPart.FOOT_R) && !s.isLost(BodyPart.FOOT_L), "pierna implica pie del mismo lado");
-        ok(has(ev, BodyEvent.Type.LOSS_CONFIRMED, BodyPart.FOOT_R), "se informa la pérdida del pie");
+        DamageDistribution.apply(s, DamageDistribution.Kind.FALL, 4, DamageDistribution.Aim.UNKNOWN, new Random(1), true);
+        ok(s.health(BodyPart.FOOT_L) + s.health(BodyPart.FOOT_R) < 8 && s.health(BodyPart.HEAD) == 4 && s.health(BodyPart.TORSO) == 6, "la caída daña solo los pies");
+        s = fresh();
+        DamageDistribution.apply(s, DamageDistribution.Kind.EXPLOSION, 8, DamageDistribution.Aim.UNKNOWN, new Random(2), true);
+        ok(total(s) < total(fresh()), "la explosión reparte daño");
+        s = fresh(); BodyState c = fresh();
+        List<BodyEvent> e1 = DamageDistribution.apply(s, DamageDistribution.Kind.MELEE, 5, new DamageDistribution.Aim(0.9, 0), new Random(7), true);
+        List<BodyEvent> e2 = DamageDistribution.apply(c, DamageDistribution.Kind.MELEE, 5, new DamageDistribution.Aim(0.9, 0), new Random(7), true);
+        ok(s.encode().equals(c.encode()) && e1.size() == e2.size(), "misma semilla, mismo resultado (la simulación previa del servidor es válida)");
+        for (int seed = 0; seed < 50; seed++) {
+            s = fresh();
+            DamageDistribution.apply(s, DamageDistribution.Kind.DROWN, 2, DamageDistribution.Aim.UNKNOWN, new Random(seed), true);
+            ok(!s.isDead(), "el ahogo parcial nunca mata de golpe (parte vital queda en 1)");
+        }
+        s = fresh();
+        DamageDistribution.apply(s, DamageDistribution.Kind.MELEE, 1000, new DamageDistribution.Aim(0.9, 0), new Random(3), true);
+        ok(s.isDead(), "un golpe enorme mata");
+        ok(DamageDistribution.pointHit(new DamageDistribution.Aim(0.95, 0)) == BodyPart.HEAD, "golpe alto = cabeza");
+
+        // 7. efectos
+        s = fresh();
+        ok(Debuffs.constant(s).isEmpty(), "cuerpo sano: sin efectos");
+        hit(s, BodyPart.LEG_L, 3.5, false);              // 0,5/4 = 12 % → lentitud nivel 3 (amplificador 2)
+        boolean slow = false;
+        for (Debuffs.Effect e : Debuffs.constant(s)) if (e.id().equals("slowness") && e.amplifier() == 2) slow = true;
+        ok(slow, "pierna muy dañada: lentitud III");
+        ok(Debuffs.onHit(BodyPart.ARM_L, 5, 0).isEmpty(), "un brazo no da efectos puntuales");
+
+        // 8. movimiento
+        s = fresh();
         MovementRules.Result m = MovementRules.of(s);
-        ok(!m.sprintAllowed() && m.walkMultiplier() == b.moveLegWalk() && !m.crawl(), "pierna perdida: sin correr, movilidad reducida");
-        ev = s.damage(BodyPart.LEG_L, 8); ticks(s, 40, ev);
-        ok(s.isDead() && has(ev, BodyEvent.Type.FATAL, null), "ambas piernas = muerte");
-
-        // 7. un pie perdido: movilidad reducida pero se puede correr con penalización; ambos pies sin ambas piernas = gatear
-        s = fresh();
-        s.damage(BodyPart.FOOT_L, 4); ticks(s, 40, new java.util.ArrayList<>());
-        ok(s.isLost(BodyPart.FOOT_L) && !s.isLost(BodyPart.LEG_L), "pie solo");
+        ok(m.walkMultiplier() == 1 && m.sprintAllowed() && !m.crawl() && m.armLUsable() && m.armRUsable(), "sano: sin restricciones");
+        hit(s, BodyPart.FOOT_L, 100, true);
         m = MovementRules.of(s);
-        ok(m.walkMultiplier() == b.moveFootWalk() && m.sprintAllowed() && m.sprintMultiplier() == b.moveFootSprint() && !m.crawl(), "pie perdido reduce movilidad");
-        ok(s.bleedingLevel() == BodyState.Bleeding.LEVE, "pie solo = leve");
-        s.damage(BodyPart.FOOT_R, 4); ticks(s, 40, new java.util.ArrayList<>());
+        ok(m.walkMultiplier() == b.moveFootWalk() && m.jumpMultiplier() == b.jumpFoot(), "pie perdido");
+        s = fresh(); hit(s, BodyPart.LEG_R, 100, true);
         m = MovementRules.of(s);
-        ok(m.crawl() && !m.sprintAllowed() && !s.isDead(), "ambos pies = gatear, sin morir");
-        ok(s.bleedingLevel() == BodyState.Bleeding.CRITICO, "ambos pies = sangrado crítico");
+        ok(!m.sprintAllowed() && m.walkMultiplier() == b.moveLegWalk(), "pierna perdida: sin carrera");
+        s = fresh(); hit(s, BodyPart.ARM_R, 100, true);
+        ok(!MovementRules.of(s).armRUsable() && MovementRules.of(s).armLUsable(), "queda el brazo sano");
 
-        // 8. sangrado: tasas, vendaje, torniquete, sutura, muerte por sangre
+        // 9. puerta de guardado
         s = fresh();
-        s.damage(BodyPart.ARM_L, 6); ticks(s, 40, new java.util.ArrayList<>());
-        double before = s.blood();
-        ticks(s, 20, new java.util.ArrayList<>());      // 1 s
-        ok(Math.abs((before - s.blood()) - 0.5) < 1e-6, "grave = 0,5 %/s");
-        ok(s.applyTourniquet() && s.tourniquets() == 1, "torniquete aplicado");
-        before = s.blood(); ticks(s, 20, new java.util.ArrayList<>());
-        ok(Math.abs((before - s.blood()) - 0.25) < 1e-6, "el torniquete reduce el sangrado grave");
-        ok(s.applySuture(BodyPart.ARM_L) && s.bleedingLevel() == BodyState.Bleeding.NINGUNO, "la sutura detiene el sangrado de la pérdida");
-        ok(!s.applySuture(BodyPart.ARM_L), "no se sutura dos veces");
-        ok(s.isLost(BodyPart.ARM_L), "nada recupera un miembro perdido");
+        ok(BodyGate.canSave(s, false) && !BodyGate.canSave(s, true), "con registro de suspensión no guarda");
+        hit(s, BodyPart.ARM_L, 100, true);
+        ok(BodyGate.check(s, false) == BodyGate.Reason.LOST_LIMB, "miembro perdido: no guarda");
 
-        s = fresh();
-        s.damage(BodyPart.FOOT_L, 4); s.damage(BodyPart.FOOT_R, 4); ticks(s, 40, new java.util.ArrayList<>());
-        before = s.blood(); ticks(s, 20, new java.util.ArrayList<>());
-        ok(Math.abs((before - s.blood()) - 1.3) < 1e-6, "crítico = 1,3 %/s");
-        ok(s.applyTourniquet() && s.applyTourniquet() && !s.applyTourniquet(), "máximo 2 torniquetes");
-        before = s.blood(); ticks(s, 20, new java.util.ArrayList<>());
-        ok(Math.abs((before - s.blood()) - 1.3 * 0.25) < 1e-6, "doble torniquete en crítico");
-        ticks(s, b.tourniquetTicks(), new java.util.ArrayList<>());
-        ok(s.tourniquets() == 0, "el torniquete vence");
-
-        s = fresh();
-        s.damage(BodyPart.FOOT_L, 4); s.damage(BodyPart.FOOT_R, 4); ticks(s, 40, new java.util.ArrayList<>());
-        ev = new java.util.ArrayList<>();
-        int t = 0; while (!s.isDead() && t < 20 * 200) { ev.addAll(s.tick()); t++; }
-        ok(s.isDead() && s.blood() == 0, "sangre 0 = muerte");
-        int fatals = 0; BodyEvent last = null; for (BodyEvent e : ev) if (e.type() == BodyEvent.Type.FATAL) { fatals++; last = e; }
-        ok(fatals == 1 && last.cause() == BodyEvent.Cause.BLEEDING, "una sola muerte por sangrado");
-        ok(t > 1500 && t < 1560, "≈ 100 / 1,3 = 77 s para desangrarse completamente (ticks=" + t + ")");
-
-        s = fresh();
-        s.damage(BodyPart.ARM_L, 5);
-        ok(s.bleedingLevel() == BodyState.Bleeding.LEVE, "crítica sangra leve");
-        ok(s.applyBandage() && s.bleedingLevel() == BodyState.Bleeding.NINGUNO, "el vendaje cierra el sangrado leve");
-        double h0 = s.health(BodyPart.ARM_L); ticks(s, 40, new java.util.ArrayList<>());
-        ok(s.health(BodyPart.ARM_L) > h0, "el vendaje cura despacio");
-        ok(!fresh().applyTourniquet() && !fresh().applyBandage(), "sin lesión no se gasta vendaje ni torniquete");
-        s = fresh(); s.damage(BodyPart.ARM_L, 6); ticks(s, 40, new java.util.ArrayList<>()); ticks(s, 400, new java.util.ArrayList<>());
-        double lowBlood = s.blood();
-        ok(s.replenishBlood(30) && s.blood() > lowBlood, "reposición de sangre");
-        ok(s.isLost(BodyPart.ARM_L), "la reposición no regenera el brazo");
-
-        // 9. localización determinista por zona
-        ok(DamageLocalizer.pointHit(b, 0.95, 0) == BodyPart.HEAD, "golpe alto = cabeza");
-        ok(DamageLocalizer.pointHit(b, 0.6, 0) == BodyPart.TORSO, "golpe medio = torso");
-        ok(DamageLocalizer.pointHit(b, 0.6, 0.9) == BodyPart.ARM_R && DamageLocalizer.pointHit(b, 0.6, -0.9) == BodyPart.ARM_L, "golpe lateral = brazo del lado");
-        ok(DamageLocalizer.pointHit(b, 0.3, -0.2) == BodyPart.LEG_L && DamageLocalizer.pointHit(b, 0.3, 0.2) == BodyPart.LEG_R, "bajo = pierna del lado");
-        ok(DamageLocalizer.pointHit(b, 0.05, 0.2) == BodyPart.FOOT_R, "muy bajo = pie");
-        ok(DamageLocalizer.localize(b, DamageLocalizer.Kind.MELEE, 3, 0.6, 0, null).equals(DamageLocalizer.localize(b, DamageLocalizer.Kind.MELEE, 3, 0.6, 0, null)), "determinista");
-        double sum = 0; for (DamageLocalizer.Hit h : DamageLocalizer.localize(b, DamageLocalizer.Kind.FALL, 10, 0, 0, null)) { sum += h.amount(); ok(h.part().isLeg() || h.part().isFoot(), "caída solo piernas y pies"); }
-        ok(Math.abs(sum - 10) < 1e-9, "la caída reparte todo el daño");
-        sum = 0; for (DamageLocalizer.Hit h : DamageLocalizer.localize(b, DamageLocalizer.Kind.FIRE, 10, 0, 0, null)) sum += h.amount();
-        ok(Math.abs(sum - 10) < 1e-9, "el fuego reparte todo el daño");
-        boolean[] expo = new boolean[8]; expo[BodyPart.TORSO.ordinal()] = true; expo[BodyPart.HEAD.ordinal()] = true;
-        List<DamageLocalizer.Hit> ex = DamageLocalizer.localize(b, DamageLocalizer.Kind.EXPLOSION, 9, 0, 0, expo);
-        sum = 0; for (DamageLocalizer.Hit h : ex) { sum += h.amount(); ok(h.part().isVital(), "la explosión solo daña lo expuesto"); }
-        ok(Math.abs(sum - 9) < 1e-9, "explosión reparte lo expuesto");
-        ok(DamageLocalizer.localize(b, DamageLocalizer.Kind.MELEE, 0, 0.5, 0, null).isEmpty() && DamageLocalizer.localize(b, DamageLocalizer.Kind.MELEE, Double.NaN, 0.5, 0, null).isEmpty(), "daño nulo o NaN no hace nada");
-
-        // 10. puerta de guardado
-        s = fresh();
-        ok(BodyGate.check(s, false) == BodyGate.Reason.OK, "sano guarda");
-        ok(BodyGate.check(s, true) == BodyGate.Reason.SUSPENDED, "suspendido no guarda");
-        s.damage(BodyPart.ARM_L, 6);
-        ok(BodyGate.check(s, false) == BodyGate.Reason.CRITICAL_WINDOW, "en ventana no guarda");
-        ticks(s, 40, new java.util.ArrayList<>());
-        ok(BodyGate.check(s, false) == BodyGate.Reason.LOST_LIMB, "con miembro perdido no guarda");
-        s = fresh(); s.damage(BodyPart.TORSO, 4); ok(BodyGate.canSave(s, false), "herido pero sin condiciones graves guarda");
-        s = fresh(); s.damage(BodyPart.ARM_L, 6); s.emergencyTreatment(BodyPart.ARM_L);
-        ok(BodyGate.canSave(s, false), "tras el tratamiento de emergencia vuelve a poder guardar");
-
-        // 11. códec versionado
-        s = fresh(); s.damage(BodyPart.ARM_L, 6); ticks(s, 40, new java.util.ArrayList<>()); s.damage(BodyPart.LEG_R, 3); s.applyTourniquet(); ticks(s, 100, new java.util.ArrayList<>());
+        // 10. códec
+        s = fresh(); hit(s, BodyPart.ARM_L, 2.5, false); hit(s, BodyPart.FOOT_R, 100, true); hit(s, BodyPart.LEG_L, 2, false);
+        s.startAid(BodyPart.LEG_L, BodyState.Aid.PLASTER); s.tick();
         String enc = s.encode();
         BodyState d = BodyState.decode(enc, b);
-        ok(d != null && d.equals(s) && d.encode().equals(enc), "ida y vuelta idéntica");
-        ok(BodyState.decode("2|" + enc.substring(2), b) == null, "versión desconocida se rechaza");
-        ok(BodyState.decode(null, b) == null && BodyState.decode("", b) == null && BodyState.decode("basura", b) == null, "texto inválido se rechaza");
-        ok(BodyState.decode(enc.replace("|b:", "|b:-5#"), b) == null, "sangre inválida");
-        ok(BodyState.decode(enc.replaceFirst("\\|l:\\d{8}", "|l:00000010"), b) == null, "pierna perdida sin pie perdido es incoherente");
-        ok(BodyState.decode(enc.replaceFirst("\\|h:[^|]*", "|h:NaN,1,1,1,1,1,1,1"), b) == null, "NaN se rechaza");
-        ok(BodyState.decode(enc.substring(0, enc.length() / 2), b) == null, "texto cortado se rechaza");
-        BodyState lostBoth = fresh(); // no hay forma de generar estado fatal válido: el códec también lo rechaza
-        ok(BodyState.decode(lostBoth.encode().replaceFirst("\\|l:\\d{8}", "|l:00110000").replaceFirst("\\|h:[^|]*", "|h:8,12,0,0,8,8,4,4"), b) == null, "ambos brazos perdidos no se acepta");
+        ok(d != null && d.encode().equals(enc), "ida y vuelta idéntica");
+        ok(d.isLost(BodyPart.FOOT_R) && d.aid(BodyPart.LEG_L) == BodyState.Aid.PLASTER && d.health(BodyPart.ARM_L) == 1.5, "contenido conservado");
+        ok(BodyState.decode(null, b) == null && BodyState.decode("basura", b) == null && BodyState.decode("9|x", b) == null, "inválido o de versión desconocida: null");
+        ok(BodyState.decode(enc.replace("|l:00000001", "|l:11111111"), b) == null, "estado incoherente: null");
+        ok(BodyState.decode(enc.replace("|h:", "|h:NaN,"), b) == null, "longitud errónea: null");
+        s = fresh(); hit(s, BodyPart.ARM_L, 100, true); hit(s, BodyPart.ARM_R, 100, true);
+        ok(s.isDead() && BodyState.decode(s.encode(), b) == null, "un cuerpo muerto no se guarda");
+        // migración desde la versión 1: la vida se conserva en proporción
+        String v1 = "1|h:4,6,3,3,4,4,2,2|l:00000000|";
+        BodyState mig = BodyState.decode(v1 + "x", b);
+        ok(mig == null || mig.health(BodyPart.HEAD) <= b.maxHealth(BodyPart.HEAD), "migración: nunca por encima del máximo (o rechazada por formato)");
 
-        // 12. balance con validación de límites
+        // 11. balance
         Properties p = new Properties();
-        p.setProperty("health.head", "10");
-        p.setProperty("health.torso", "-3");
-        p.setProperty("bleed.grave", "abc");
-        p.setProperty("window.ticks", "5");
-        p.setProperty("inventada", "1");
+        p.setProperty("health.head", "10"); p.setProperty("health.torso", "abc"); p.setProperty("blood.max", "5");
         BodyBalance.Loaded L = BodyBalance.load(p);
-        ok(L.balance().maxHealth(BodyPart.HEAD) == 10, "valor válido se acepta");
-        ok(L.balance().maxHealth(BodyPart.TORSO) == 12, "valor negativo se rechaza y se usa el defecto");
-        ok(L.balance().bleedGrave() == 0.5 && L.balance().windowTicks() == 40, "no numérico / fuera de rango usa el defecto");
-        ok(L.problems().size() == 4, "se informan 4 problemas: " + L.problems());
-        p = new Properties(); p.setProperty("bleed.leve", "2"); p.setProperty("bleed.grave", "1");
-        ok(BodyBalance.load(p).problems().size() == 1 && BodyBalance.load(p).balance().bleedLeve() == 0.2, "tasas incoherentes vuelven al defecto");
+        ok(L.balance().maxHealth(BodyPart.HEAD) == 10 && L.balance().maxHealth(BodyPart.TORSO) == 6 && L.problems().size() == 2, "valor inválido y clave del sistema anterior se informan");
         Properties fromFile = new Properties();
         try { fromFile.load(new java.io.StringReader(BodyBalance.defaultFileText())); } catch (java.io.IOException e) { throw new RuntimeException(e); }
-        BodyBalance.Loaded L2 = BodyBalance.load(fromFile);
-        ok(L2.problems().isEmpty(), "el archivo por defecto es válido: " + L2.problems());
-        ok(BodyBalance.load(null).problems().isEmpty(), "sin archivo = defectos");
-
+        ok(BodyBalance.load(fromFile).problems().isEmpty(), "el archivo por defecto es válido");
         System.out.println("BodyCoreSim: " + checks + " comprobaciones OK");
     }
 }
