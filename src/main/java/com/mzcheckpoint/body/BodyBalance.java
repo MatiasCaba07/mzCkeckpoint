@@ -55,7 +55,44 @@ public final class BodyBalance {
     private static final Spec JUMP_FOOT = spec("jump.foot", 0.85, 0, 1);
     private static final Spec JUMP_LEG = spec("jump.leg", 0.4, 0, 1);
 
+    // medicina (First Aid): tiempos de uso en ticks, retardos en segundos, adicción, adrenalina
+    private static final Spec BANDAGE_USE = spec("bandage.use_ticks", 60, 1, 72000);
+    private static final Spec PLASTER_USE = spec("plaster.use_ticks", 40, 1, 72000);
+    private static final Spec PAINKILLER_USE = spec("painkillers.use_ticks", 32, 1, 72000);
+    private static final Spec MORPHINE_USE = spec("morphine.use_ticks", 40, 1, 72000);
+    private static final Spec MORPHINE_INJ_USE = spec("morphine_injector.use_ticks", 40, 1, 72000);
+    private static final Spec ADRENALINE_USE = spec("adrenaline_injector.use_ticks", 40, 1, 72000);
+    private static final Spec PAINKILLER_DELAY = spec("painkillers.delay_seconds", 30, 0, 3600);
+    private static final Spec MORPHINE_DELAY = spec("morphine.delay_seconds", 10, 0, 3600);
+    private static final Spec MORPHINE_ADDICTION = spec("morphine.addiction", 7.8, 0, 100);
+    private static final Spec MORPHINE_INJ_ADDICTION = spec("morphine_injector.addiction", 20.0, 0, 100);
+    private static final Spec ADRENALINE_MAX_LEVEL = spec("adrenaline.max_level", 5, 0, 5);
+    private static final Spec ADRENALINE_ATTACK = spec("adrenaline.attack_gain", 1.0, 0, 2);
+    private static final Spec ADRENALINE_FATIGUE = spec("adrenaline.fatigue", 1, 0, 1);
+    private static final Spec ADRENALINE_FATIGUE_SECONDS = spec("adrenaline.fatigue_threshold_seconds", 60, 1, 3600);
+    private static final Spec ADRENALINE_FATIGUE_RATIO = spec("adrenaline.fatigue_ratio", 0.1, 0, 1);
+    private static final Spec ENCOUNTER_BASE = spec("adrenaline.encounter_base", 0.5, 0, 1);
+    private static final Spec ENCOUNTER_RANGE = spec("adrenaline.encounter_range", 16, 1, 64);
+
     private final Map<String, Double> v;
+
+    public int bandageUseTicks() { return (int) g(BANDAGE_USE); }
+    public int plasterUseTicks() { return (int) g(PLASTER_USE); }
+    public int painkillerUseTicks() { return (int) g(PAINKILLER_USE); }
+    public int morphineUseTicks() { return (int) g(MORPHINE_USE); }
+    public int morphineInjectorUseTicks() { return (int) g(MORPHINE_INJ_USE); }
+    public int adrenalineUseTicks() { return (int) g(ADRENALINE_USE); }
+    public double painkillerDelaySeconds() { return g(PAINKILLER_DELAY); }
+    public double morphineDelaySeconds() { return g(MORPHINE_DELAY); }
+    public double morphineAddiction() { return g(MORPHINE_ADDICTION); }
+    public double morphineInjectorAddiction() { return g(MORPHINE_INJ_ADDICTION); }
+    public int adrenalineMaxLevel() { return (int) g(ADRENALINE_MAX_LEVEL); }
+    public double adrenalineAttackGain() { return g(ADRENALINE_ATTACK); }
+    public boolean adrenalineFatigue() { return g(ADRENALINE_FATIGUE) >= 0.5; }
+    public int adrenalineFatigueThresholdSeconds() { return (int) g(ADRENALINE_FATIGUE_SECONDS); }
+    public double adrenalineFatigueRatio() { return g(ADRENALINE_FATIGUE_RATIO); }
+    public double encounterBase() { return g(ENCOUNTER_BASE); }
+    public double encounterRange() { return g(ENCOUNTER_RANGE); }
 
     private BodyBalance(Map<String, Double> values) { this.v = values; }
 
