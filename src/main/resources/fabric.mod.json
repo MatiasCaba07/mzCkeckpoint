@@ -82,6 +82,7 @@
       "com.mzcheckpoint.client.body.LimbClient",
       "com.mzcheckpoint.client.body.MixinProbeClient",
       "com.mzcheckpoint.client.npc.NpcClient",
+      "com.mzcheckpoint.client.outfit.OutfitClient",
       "com.mzcheckpoint.client.explore.ExploreCineClient",
       "com.mzcheckpoint.client.encyclopedia.EncyclopediaClient",
       "com.mzcheckpoint.client.weapon.WhipClient",

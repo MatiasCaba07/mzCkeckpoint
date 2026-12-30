@@ -30,6 +30,7 @@ final class OutfitLayer extends RenderLayer {
         if (!(state instanceof HumanoidRenderState s) || s.isInvisible) return;
         for (int i = 0; i < 3; i++) {
             if (!models[i].any(s)) continue;
+            models[i].wearer = (net.minecraft.client.model.HumanoidModel<HumanoidRenderState>) (Object) getParentModel();   // OutfitClient only adds this layer to humanoid models
             models[i].setupAnim(s);
             c.order(1).submitModel(models[i], s, ps, RenderTypes.entityCutoutNoCull(textures[i]), light, OverlayTexture.NO_OVERLAY, -1, null, s.outlineColor, null);
         }
