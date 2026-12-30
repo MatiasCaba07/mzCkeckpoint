@@ -96,6 +96,17 @@ def paint(pal, rng, mat, face, i, j, w, h):
     n = rng.randint(-4, 4)
     return tuple(max(0, min(255, k + n)) for k in c) + (255,)
 
+def skin_front(atlas, faces, top):
+    """Pinta la pieza con el diseño del frente del torso de la skin (base mas capa exterior), para que no lo tape."""
+    base_px, over = atlas.crop((20, 20, 28, 32)), atlas.crop((20, 36, 28, 48))
+    base_px.alpha_composite(over)
+    for f, (fx, fy, fw, fh) in faces.items():
+        for i in range(fw):
+            for j in range(fh):
+                col = 0 if f == "east" else 7 if f == "west" else i
+                row = top if f == "up" else top + 4 if f == "down" else top + j
+                atlas.putpixel((fx + i, fy + j), base_px.getpixel((col, max(0, min(11, row)))))
+
 def build(key):
     extras, arm = CHARS[key]
     rng = random.Random(sum(map(ord, key)))
@@ -114,6 +125,7 @@ def build(key):
             for f, (fx, fy, fw, fh) in faces.items():
                 for i in range(fw):
                     for j in range(fh): atlas.putpixel((fx + i, fy + j), paint(PAL[key], rng, mat, f, i, j, fw, fh))
+            if name == "x_chest" and key == "elsa": skin_front(atlas, faces, int(pivot[1] + b))
             done.append(dict(u=u, v=v, x=a, y=b, z=c, w=w, h=h, d=d, g=g))
         out.append((name, parent, pivot, rot, done))
     return base(arm) + out, atlas
