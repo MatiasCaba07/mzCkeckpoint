@@ -1,5 +1,5 @@
 ## Serah: cara y pelo nuevos en 3D (30-dic-2026): SIN COMPILAR NI PROBAR
-- Cabeza tomada de `tools/npc/skin_serah_cabeza.png` (aportada por el usuario), con mechones, hebillas y cola en 3D.
+- Ojos tomados de `tools/npc/skin_serah_cabeza.png` (aportada por el usuario); pelo dorado en 3D con mechones, hebillas y cola.
 - Conserva uniforme, lanza y animaciones. Generador: `serah()` en `tools/npc/generar_npcs.py`.
 
 ## Ram y Rem: vuelven los modelos del mod amigo (30-dic-2026): SIN COMPILAR NI PROBAR
