@@ -1477,3 +1477,9 @@ Paquete nuevo `com.mzcheckpoint.fauna` (+ `client/fauna`). Respaldo previo de `s
 
 ## Cuarta etapa (sin compilar ni probar) — 2026-12-29
 - `DeathContext`: jefes por id y por proximidad (Petelgeuse y manos, integrado contra `main`), marca de maldición de Mabeast (`CurseService.drain`, una línea), ámbitos narrativos preparados (`enterScope/leaveScope`, sin usos). Detalle y tabla de fuentes: `DANO_LOCALIZADO_REVISION_2.md` (cuarta etapa).
+
+### Pendientes del carruaje y textura del dragón (sin compilar, sin probar en el juego)
+- **Recorte en cámara**: `CarriageRenderer` sobrescribe `getBoundingBoxForCulling(T)` (protected, devuelve `AABB`; firma comprobada en mappings.dev 1.21.11) con la hitbox inflada 3 bloques.
+- **Enganche**: ahora es una varilla rígida de 5 bloques entre centros, resuelta cada tick con colisiones (tira y también retrocede si el dragón se acerca). Sigue siendo una regla entre dos entidades, no una unión física.
+- **Asientos**: la altura de asiento es la superficie del cojín; el jugador tiene su punto de anclaje de vehículo a la cadera, así que va sentado sobre el cojín. Sin ajustar en el juego.
+- **Textura del dragón**: escamas superpuestas escalonadas con brillo frío en el borde superior, placas ventrales, cola/patas con escama fina, plumas crema en la cresta y la punta de la cola (la pluma ahora se extiende hacia atrás en lugar de un bloque vertical). Verificado solo con `tools/art/` + un render propio que sigue el horneado de GeckoLib (orden de vértices y UV por cara).

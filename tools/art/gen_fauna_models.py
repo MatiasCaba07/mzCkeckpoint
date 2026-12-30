@@ -87,16 +87,16 @@ M["land_dragon"] = [
     R("head", "neck2", (0, -6, 0), [("scale", -2.5, -2.5, -3, 5, 5, 6), ("scale", -2, -0.5, -8, 4, 2.5, 5), ("scale", -1.5, -0.5, -10.5, 3, 2, 2.5), ("beak", -1, 0.5, -11.5, 2, 1.5, 1),
                                     ("leather", -2.75, -3, -3.25, 5.5, 0.5, 6.5), ("leather", -2.25, -1, -7, 4.5, 3, 0.5), ("brass", -3, -1.5, -2, 0.5, 1.5, 1.5), ("brass", 2.5, -1.5, -2, 0.5, 1.5, 1.5)], (0.7, 0, 0)),
     R("jaw", "head", (0, 1.5, -3), [("snout", -1.75, 0, -5, 3.5, 1.5, 5)]),
-    R("crest", "head", (0, -2.5, 2.5), [("feather", -1.5, -3.5, -0.5, 3, 3.5, 3)], (-0.6, 0, 0)),
-    R("crest_r", "head", (-2.5, -1.5, 1.5), [("feather", -0.5, -2, -0.5, 1, 2.5, 4)], (-0.5, 0, -0.5)), R("crest_l", "head", (2.5, -1.5, 1.5), [("feather", -0.5, -2, -0.5, 1, 2.5, 4)], (-0.5, 0, 0.5)),
+    R("crest", "head", (0, -2.5, 2.5), [("feather2", -1.5, -1.5, 0, 3, 1.5, 6.5), ("feather", -1, -2.5, 0.5, 2, 1, 4)], (-0.6, 0, 0)),
+    R("crest_r", "head", (-2.5, -1.0, 1.5), [("feather2", -0.5, -0.75, 0, 1, 1.5, 5.5)], (-0.5, -0.45, 0)), R("crest_l", "head", (2.5, -1.0, 1.5), [("feather2", -0.5, -0.75, 0, 1, 1.5, 5.5)], (-0.5, 0.45, 0)),
     R("saddle", "body", (0, -4.5, 0), [("leather", -4.5, -1, -4, 9, 1.5, 8), ("saddle", -3.5, -2, -3.5, 7, 1, 7), ("saddle", -1.5, -3.5, -4, 3, 1.5, 1.5), ("saddle", -3, -3.5, 2.5, 6, 1.5, 1.5),
                                        ("leather", -4.5, 0, -1.5, 0.5, 9.5, 2), ("leather", 4, 0, -1.5, 0.5, 9.5, 2), ("leather", -4.5, 9, -1.5, 9, 0.5, 2), ("brass", -5, 3, -1, 0.5, 1.5, 1.5), ("brass", 4.5, 3, -1, 0.5, 1.5, 1.5)]),
     R("tail", "body", (0, -1.5, 9), [("scale", -2.5, -2.5, 0, 5, 5, 8), ("belly", -2, 1.5, 0.5, 4, 1.5, 7.5), ("leather", -3, -3, 3, 6, 6, 1)], (-0.04, 0, 0)),
     R("tail2", "tail", (0, 0, 8), [("scale", -1.75, -1.75, 0, 3.5, 3.5, 8), ("belly", -1.25, 1, 0.5, 2.5, 1, 7.5), ("leather", -2.25, -2.25, 3, 4.5, 4.5, 1)], (0.0, 0, 0)),
     R("tail3", "tail2", (0, 0, 8), [("scale", -1.25, -1.25, 0, 2.5, 2.5, 7), ("leather", -1.75, -1.75, 3, 3.5, 3.5, 1)], (0.0, 0, 0)),
-    R("plume", "tail3", (0, 0, 6.5), [("feather", -0.5, -8, -1, 1, 9, 4), ("feather", -2.5, -6.5, -0.5, 5, 7, 3), ("feather", -1.5, -9, 0, 3, 3, 2.5)], (-0.05, 0, 0)),
+    R("plume", "tail3", (0, 0, 6.5), [("feather2", -0.5, -0.75, 0, 1, 1.5, 9), ("feather2", -3, -0.5, 1.5, 2.5, 1, 6.5), ("feather2", 0.5, -0.5, 1.5, 2.5, 1, 6.5), ("feather", -1, -1.25, 5.5, 2, 0.5, 3)], (0.08, 0, 0)),
 ] + darm("arm_l", -3.5, 0.15) + darm("arm_r", 3.5, -0.15) + dleg_biped("leg_l", -3) + dleg_biped("leg_r", 3)
-PAL["land_dragon"] = {"scale": (62, 66, 74), "belly": (226, 208, 168), "leg": (44, 46, 52), "claw": (206, 196, 176), "snout": (226, 206, 170), "beak": (58, 48, 44), "feather": (82, 66, 60),
+PAL["land_dragon"] = {"scale": (62, 66, 74), "belly": (226, 208, 168), "leg": (44, 46, 52), "claw": (206, 196, 176), "snout": (226, 206, 170), "beak": (58, 48, 44), "feather": (82, 66, 60), "feather2": (216, 198, 152),
                       "leather": (148, 84, 60), "saddle": (176, 112, 74), "brass": (206, 164, 66)}
 
 # ------------------------------------------------------------------ GLINT FROG (tiny, bulging eyes, glowing spots; the glow goes to an emissive overlay)
@@ -144,7 +144,7 @@ PAL["dragon_carriage"] = {"wood": (128, 90, 58), "wood_dk": (84, 58, 40), "cabin
 GLOW["dragon_carriage"] = {"lamp"}
 WID["dragon_carriage"] = 128
 
-NOISY = {"wood", "wood_dk", "cabin", "cabin_dk", "roof", "cloth", "metal", "feather", "leather", "saddle", "fur", "scale", "plume", "skin", "tailfan", "wing", "sock", "leg", "tailtip", "belly", "ear", "snout", "antler", "plate", "horn", "moss", "tail"}
+NOISY = {"wood", "wood_dk", "cabin", "cabin_dk", "roof", "cloth", "metal", "feather", "leather", "saddle", "fur", "scale", "plume", "skin", "tailfan", "wing", "sock", "leg", "tailtip", "belly", "ear", "snout", "antler", "plate", "horn", "moss", "tail", "feather2"}
 def mix(c, k): return tuple(max(0, min(255, int(v * k))) for v in c)
 
 def paint(img, glow, rnd, sp, mat, x, y, w, h, face):
@@ -158,12 +158,23 @@ def paint(img, glow, rnd, sp, mat, x, y, w, h, face):
             if mat in ("wood", "wood_dk", "cabin", "cabin_dk") and j % 4 == 0: t *= .8                                      # planks
             if mat == "metal" and (i * 3 + j) % 7 == 0: t *= 1.3                                                            # rivets
             if mat == "scale" and sp != "land_dragon": t *= 1.0 + (.12 if ((i // 3 + j // 3) % 2 == 0) else -.1)         # scales
-            if mat == "scale" and sp == "land_dragon": t *= 1.0 + (.05 if ((i + j) % 3 == 0) else -.04)                  # fine skin texture
-            if mat == "feather" and (j // 2) % 2 == 0: t *= .78                                                            # feather barbs
+            tint = 0.0
+            if sp == "land_dragon" and mat in ("scale", "leg", "tail"):                                                    # overlapping staggered scales with a cold sheen on the upper rim
+                u = 3 if mat != "leg" else 2; row = j // u; sh = (u // 2 + 1) if row % 2 else 0; col = (i + sh) // u; ci = (i + sh) % u; cj = j % u
+                hsh = ((row * 73856093) ^ (col * 19349663)) % 1000 / 1000.0
+                t *= 0.88 + 0.24 * hsh
+                if cj == u - 1: t *= .66
+                elif cj == 0: t *= 1.1; tint = 0.22
+                if ci == u - 1: t *= .86
+            if sp == "land_dragon" and mat == "belly":                                                                      # ventral plates
+                t *= 0.9 + 0.18 * (((j // 4) * 2654435761) % 1000 / 1000.0)
+                if j % 4 == 3: t *= .72
+                elif j % 4 == 0: t *= 1.07
+            if mat in ("feather", "feather2") and (j // 2) % 2 == 0: t *= .78                                                            # feather barbs
             if mat in ("leather", "saddle") and (i % 5 == 0 or j % 5 == 0): t *= .86                                        # stitched panels
             if mat == "plate" and (i + j) % 4 == 0: t *= .8
             if mat == "tailfan" and (j // 2) % 2 == 0: t *= .8
-            px[j, i] = base * t * shade
+            px[j, i] = base * t * shade + (np.array((46, 92, 104), float) - base * .4) * tint * 0.45
     # ---- markings
     if sp == "forest_deer" and mat == "fur" and face == "top":
         for _ in range(max(2, w * h // 14)): px[rnd.randint(h), rnd.randint(w)] = (238, 226, 200)   # white spots on the back

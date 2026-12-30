@@ -168,9 +168,10 @@ public final class DragonCarriage extends Mob implements GeoEntity, RewindAware 
             setDeltaMovement(Vec3.ZERO);
             return;
         }
-        // The rope: never more than HITCH apart (it pulls, it does not push). The pull is capped per tick so a lag spike cannot fling the carriage, and a bit of
+        // The hitch: a rigid rod of length HITCH between the two centres, solved every tick with collision-checked movement (two entities, no physical joint). The pull is capped per tick so a lag spike cannot fling the carriage, and a bit of
         // downward movement is always sent so it settles on the ground and climbs steps through the step-height attribute.
-        double pull = dist > HITCH ? Math.min(dist - HITCH, 1.5) : 0.0;
+        // rigid rod: it also backs off (up to 1.5 blocks per tick) when the dragon comes closer than HITCH - 0.3, so the pole never ends up inside the dragon
+        double pull = dist > HITCH ? Math.min(dist - HITCH, 1.5) : dist < HITCH - 0.3 ? Math.max(dist - HITCH, -1.5) : 0.0;
         double nx = dist > 1.0E-4 ? dx / dist * pull : 0.0, nz = dist > 1.0E-4 ? dz / dist * pull : 0.0;
         double bx = getX(), bz = getZ();
         move(MoverType.SELF, new Vec3(nx, -0.3, nz));
