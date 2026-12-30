@@ -1,3 +1,12 @@
+## Petelgeuse: pelea más épica (30-dic-2026): SIN COMPILAR NI PROBAR
+- Lluvia de las siete manos (fases I y II): primera a los 25 s de fase, luego cada 35 s; después queda expuesto.
+- Contraataque: golpear una mano en los últimos 0,6 s de su preparación lo arrastra hasta vos y lo deja expuesto.
+- Dedos (fase II): tras quedar expuesto salta a un Dedo vivo y recupera algo de vida; sin Dedos tarda más en reponerse.
+- Rocas: más seguidas, dos en la fase II, con polvo en el suelo.
+- Ambiente: niebla violeta en II y III, luces que fallan y temblor de polvo y sonido con la araña.
+- Return by Death: si volviste peleando contra él, lo comenta, adelanta la lluvia y a veces invierte el lado de sus ataques.
+  Se recuerda mientras el servidor siga abierto.
+
 ## Petelgeuse: brazos en curva desde la espalda (30-dic-2026): SIN COMPILAR NI PROBAR
 - Los brazos de las Manos Invisibles salen hacia atrás y rodean al jefe (tipo Doc Ock).
 - Fuera de los golpes las manos no se meten en su cuerpo.

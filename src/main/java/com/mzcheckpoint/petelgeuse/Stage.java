@@ -364,6 +364,26 @@ final class Stage {
         for (Cultist c : fingers) if (c.getTarget() == null) c.setTarget(fighters.get(c.getRandom().nextInt(fighters.size())));
     }
 
+    boolean hasFingers() {
+        fingers.removeIf(c -> c.isRemoved() || !c.isAlive());
+        return !fingers.isEmpty();
+    }
+
+    /** Quita un Dedo vivo cuyo lugar sirva y devuelve donde estaba; null si no queda ninguno. */
+    Vec3 takeFinger(ServerLevel level, java.util.function.Predicate<Vec3> fits) {
+        if (!hasFingers()) return null;
+        for (int i = 0; i < fingers.size(); i++) {
+            Cultist c = fingers.get(i);
+            Vec3 at = c.position();
+            if (!fits.test(at)) continue;
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y + 1, at.z, 25, 0.3, 0.6, 0.3, 0.02);
+            c.discard();
+            fingers.remove(i);
+            return at;
+        }
+        return null;
+    }
+
     void dismissFingers() {
         for (Cultist c : fingers) if (!c.isRemoved()) c.discard();
         fingers.clear();

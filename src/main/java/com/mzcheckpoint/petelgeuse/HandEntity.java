@@ -382,7 +382,14 @@ public final class HandEntity extends Entity implements GeoEntity {
     /** Golpear una mano durante la preparacion o la recuperacion la interrumpe; nunca la destruye. */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (!(source.getEntity() instanceof ServerPlayer) || owner == null) return false;
+        if (!(source.getEntity() instanceof ServerPlayer attacker) || owner == null) return false;
+        // en el ultimo instante de la preparacion, el golpe es un contraataque
+        if (immune == 0 && state == State.WINDUP && move != null && t >= move.windup() - 12 && owner.counter(attacker)) {
+            immune = IMMUNE_TICKS;
+            sound(PetelSounds.BREAK, 2f, 1.4f);
+            level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 0.5, getZ(), 40, 0.5, 0.5, 0.5, 0.4);
+            return true;
+        }
         boolean window = immune == 0 && (state == State.WINDUP || state == State.RECOVER) && owner.interruptedHands() < 2;
         if (window) {
             state = State.INTERRUPTED;
