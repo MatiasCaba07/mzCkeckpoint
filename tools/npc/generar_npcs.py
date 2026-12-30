@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Genera modelo, textura y animaciones de los cinco vecinos de Valdoria.
 Para reemplazar uno por uno hecho a mano en Blockbench, se sobrescriben sus tres archivos y se quita de aquí."""
+from PIL import Image
+import os
 from comun import Model, anim, breathe, cycle, hold, shade, still, turn, walk
 
 WOOD, IRON, DARK_IRON, GOLD, PAPER = (122, 86, 52), (170, 176, 184), (84, 88, 96), (206, 170, 72), (226, 214, 184)
@@ -284,9 +286,39 @@ def daren():
 
 # ================================================================ Serah, la guardia: rubia de trenza larga, marfil y naranja
 
+def cabeza_de_skin(m, layer_uv):
+    """Cara y pelo de la cabeza tomados de tools/npc/skin_serah_cabeza.png (skin aportada por el usuario)."""
+    skin = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'skin_serah_cabeza.png')).convert('RGBA')
+    head = next(b for b in m.bones if b['name'] == 'head')['cubes']
+    m.img.paste(skin.crop((0, 0, 32, 16)), tuple(head[0]['uv']))                    # cabeza
+    m.img.paste(skin.crop((32, 0, 64, 16)), tuple(layer_uv))                        # capa de pelo
+    base = skin.crop((8, 8, 16, 16))
+    tono, pestana, labio, abierta = (251, 204, 143, 255), (87, 60, 73, 255), (214, 110, 110, 255), (130, 50, 56, 255)
+    for bone in m.bones:
+        if not bone['name'].startswith('face_'):
+            continue
+        name, face = bone['name'][5:], base.copy()
+        put = lambda c, *xy: [face.putpixel(p, c) for p in xy]
+        if name in ('blink', 'laugh'):
+            for y in (4, 5, 6):
+                put(tono, (1, y), (2, y), (5, y), (6, y))
+            put(pestana, (1, 5), (2, 5), (5, 5), (6, 5))
+        if name == 'angry':
+            put(pestana, (2, 3), (5, 3))
+        if name == 'worried':
+            put(pestana, (1, 3), (6, 3))
+        if name == 'happy':
+            put(labio, (3, 7), (4, 7))
+        if name == 'laugh':
+            put(abierta, (3, 7), (4, 7))
+        if name in ('angry', 'worried'):
+            put(labio, (4, 7))
+        m.img.paste(face, tuple(bone['cubes'][0]['uv']))
+
+
 def serah():
     m = Model('serah', 41)
-    skin, hair, plate = (238, 196, 164), (238, 202, 98), (234, 230, 220)
+    skin, hair, plate = (250, 194, 140), (251, 200, 140), (234, 230, 220)    # piel y pelo como la skin de la cabeza
     tabard, under, boot, glove = (222, 140, 40), (66, 64, 72), (214, 210, 204), (196, 112, 34)
     collar, trim = (164, 44, 48), (248, 244, 232)
     front = ((0, 0, 8, 2, plate), (3, 0, 2, 2, collar), (1, 2, 6, 3, plate), (3, 2, 2, 4, tabard), (0, 5, 8, 1, tabard))
@@ -298,13 +330,24 @@ def serah():
         m.add('forearm_' + side, m.box([ax, 12, -2], [3, 4, 4], None, 0.3, around=((0, 1, plate), (1, 3, glove))))
         lx = -2 if side == 'r' else 2
         m.add('shin_' + side, m.box([lx - 2, 0, -2], [4, 5, 4], None, 0.25, around=((0, 1, tabard), (1, 4, boot))))
-    m.hair(hair, fringe=2, side=9, back=9, volume=0.35)
-    for x0 in (-4.6, 3.6):
-        m.add('head', m.box([x0, 21, -4.6], [1, 7, 1], hair, around=((5, 1, shade(hair, -24)),), hair=hair))
-    m.add('head', m.box([-3, 29, 4.2], [2, 2, 1], collar), m.box([1, 29, 4.2], [2, 2, 1], collar), m.box([-1, 29.5, 4.3], [2, 1, 1], shade(collar, -30)))
-    # trenza larga a la espalda, atada con una cinta naranja
-    m.bone('ponytail', 'head', [0, 27, 4], m.box([-2, 19, 3.8], [4, 8, 2], hair, around=((2, 1, shade(hair, -24)), (5, 1, shade(hair, -24))), hair=hair),
-           m.box([-1.5, 13, 4], [3, 6, 2], hair, around=((2, 1, shade(hair, -24)), (4, 1, tabard)), hair=hair))
+    # pelo en 3D: capa de la skin, mechones sobre la frente, caidas largas, hebillas rojas y cola abundante
+    m.add('head', m.box([-4, 24, -4], [8, 8, 8], None, 0.35))
+    capa = m.bones[-1]['cubes'] if m.bones[-1]['name'] == 'head' else next(c for c in m.bones if c['name'] == 'head')['cubes']
+    layer_uv = capa[-1]['uv']
+    dark, light = shade(hair, -26), (253, 222, 164)
+
+    def lock(origin, size):
+        return m.box(origin, size, hair, around=((0, 1, light), (size[1] - 1, 1, light)), top=light, hair=hair)
+
+    m.add('head', lock([-3, 29, -4.9], [2, 3, 1]), lock([-1, 28, -5.0], [2, 4, 1]), lock([1, 29, -4.9], [2, 3, 1]),
+          lock([-4.9, 20, -4.6], [1, 11, 2]), lock([3.9, 20, -4.6], [1, 11, 2]),
+          lock([-5.0, 22, -2.6], [1, 9, 3]), lock([4.0, 22, -2.6], [1, 9, 3]),
+          lock([-4, 31.6, -3], [8, 1, 7]))
+    m.add('head', m.box([-5.2, 29, -4.8], [1, 2, 2], (193, 77, 71)), m.box([4.2, 29, -4.8], [1, 2, 2], (193, 77, 71)))
+    m.bone('ponytail', 'head', [0, 28, 4], m.box([-3, 21, 3.8], [6, 8, 3], hair, around=((2, 1, dark), (5, 1, dark)), top=light, hair=hair),
+           m.box([-2.5, 15, 4.2], [5, 6, 3], hair, around=((2, 1, dark), (5, 1, light)), hair=hair),
+           m.box([-1.5, 11, 4.6], [3, 4, 2], light, around=((1, 1, hair),), hair=hair),
+           m.box([-2, 27.5, 6], [4, 2, 1], (193, 77, 71)))
     m.bone('cape', 'chest', [0, 23.5, 2], m.box([-4, 17, 2.4], [8, 7, 1], plate, around=((6, 1, tabard),)))
     m.bone('cape_end', 'cape', [0, 17, 3], m.box([-4, 12, 2.4], [8, 5, 1], plate, around=((3, 1, tabard), (4, 1, GOLD))))
     m.bone('tabard_front', 'hips', [0, 12, -2], m.box([-4.5, 6, -2.8], [9, 6, 1], tabard, around=((4, 1, GOLD), (5, 1, trim))))
@@ -312,6 +355,7 @@ def serah():
     for side, x0 in (('r', -4.8), ('l', 3.8)):
         m.add('leg_' + side, m.box([x0, 6, -2.4], [1, 6, 5], tabard, around=((4, 1, GOLD), (5, 1, trim))))
     m.faces(skin, (70, 138, 214), shade(hair, -40), (204, 86, 100))
+    cabeza_de_skin(m, layer_uv)
     x, hy = m.hand_x, 13
     m.bone('spear', 'hand_r', [-x, hy, 0], m.cube([-x - 0.5, hy - 12.5, -3], [1, 30, 1], WOOD, bands=((11, 4, (66, 46, 32)),)),
            m.cube([-x - 1, hy + 17.5, -3.5], [2, 4, 2], IRON, bands=((3, 1, GOLD),)), m.cube([-x - 0.5, hy + 21.5, -3], [1, 2, 1], (228, 234, 242)))
