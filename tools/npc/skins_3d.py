@@ -62,7 +62,7 @@ def elsa():
             part("x_arm_right", "right_arm", [C(-2, 5, -2, 3, 4, 4, "sleeve", .5)]), part("x_arm_left", "left_arm", [C(-1, 5, -2, 3, 4, 4, "sleeve", .5)]),
             part("x_boot_right", "right_leg", [C(-2, 9, -2, 4, 3, 4, "shoe", .45)]), part("x_boot_left", "left_leg", [C(-2, 9, -2, 4, 3, 4, "shoe", .45)])]
 
-CHARS = {"ram": (maid(1), 4), "rem": (maid(-1), 4), "felt": (felt(), 3), "elsa": (elsa(), 3)}
+CHARS = {"felt": (felt(), 3), "elsa": (elsa(), 3)}
 
 def base(arm):
     """Distribucion estandar de una skin (la misma que SkinLayout), con brazos de 3 o 4 px."""

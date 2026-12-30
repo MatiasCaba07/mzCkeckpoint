@@ -1,3 +1,6 @@
+## Ram y Rem: vuelven los modelos del mod amigo (30-dic-2026): SIN COMPILAR NI PROBAR
+- Geometría y textura originales, sin las piezas agregadas después.
+
 ## Rom (30-dic-2026): SIN COMPILAR NI PROBAR
 - `/summon mzcheckpoint:rom`: gigante encorvado de unos 2,8 bloques, con chaleco, cadena, faja, cejas, patillas y púas en 3D.
 - Hoja nueva (piel sin verde), puños con palma, dedos y pulgar, hombros corregidos y cadena de eslabones.
