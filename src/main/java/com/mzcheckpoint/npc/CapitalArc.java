@@ -41,6 +41,7 @@ final class CapitalArc {
         ARRIVAL = at(379, 29, 915, 180F), EMILIA_STREET = at(379, 29, 907, 0F), FELT_FROM = at(372, 29, 905, -90F),
         FELT_TO = at(392, 29, 905, -90F), DOOR = at(299, 31, 833, 180F), YOU_INSIDE = at(299, 31, 826, 180F),
         FELT_INSIDE = at(297, 31, 822, 0F), EMILIA_INSIDE = at(300, 31, 828, 180F),
+        ROM_INSIDE = at(303, 31, 822, 0F),
         ELSA_INSIDE = at(302, 31, 829, 90F), KNIGHTS = at(440, 29, 774, 0F),
         REINHARD_FAR = at(446, 34, 800, 180F), FELT_HOUSE = at(356, 29, 838, 180F);
     private static final MathersMansion.Place[] NEIGHBOURS = {at(385, 29, 900, 90F), at(372, 29, 872, 0F), at(350, 29, 850, -90F)};
@@ -169,6 +170,7 @@ final class CapitalArc {
             CharacterNpc early = MathersMansion.find(server, level, "capital_elsa");
             if (early != null) early.discard();
             MathersMansion.place(server, level, site, "capital_felt", "felt", FELT_INSIDE);
+            MathersMansion.place(server, level, site, "capital_rom", "rom", ROM_INSIDE);
             if (near(p, site, DOOR, 4)) {
                 teleport(p, site, YOU_INSIDE);
                 MathersMansion.place(server, level, site, "capital_emilia", "emilia", EMILIA_INSIDE);
@@ -247,6 +249,7 @@ final class CapitalArc {
     private static void tavern(MinecraftServer server, ServerLevel level, ValdoriaSite.Site site, ServerPlayer p) {
         MathersMansion.place(server, level, site, "capital_felt", "felt", FELT_INSIDE);
         MathersMansion.place(server, level, site, "capital_elsa", "elsa", ELSA_INSIDE);
+        MathersMansion.place(server, level, site, "capital_rom", "rom", ROM_INSIDE);
     }
 
     private static void enter(MinecraftServer server, ValdoriaSite.Site site, ServerPlayer p, String[][] lines, int loop) {
@@ -292,7 +295,7 @@ final class CapitalArc {
         NpcStore.update(server, d -> d.loop(p.getUUID(), 0));
         anchored.remove(p.getUUID());
         CheckpointLock.unlock(LOCK);
-        for (String key : new String[] {"capital_emilia", "capital_felt", "capital_elsa", "capital_reinhard"}) {
+        for (String key : new String[] {"capital_emilia", "capital_felt", "capital_elsa", "capital_reinhard", "capital_rom"}) {
             CharacterNpc npc = MathersMansion.find(server, level, key);
             if (npc != null) npc.discard();
         }

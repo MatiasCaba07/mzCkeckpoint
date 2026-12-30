@@ -12,7 +12,7 @@
   Se recuerda mientras el servidor siga abierto.
 
 ## Arco 3, parte A: la capital (30-dic-2026): SIN COMPILAR NI PROBAR
-- `npc/CapitalArc`: llegada por la entrada sur, Emilia y Felt, búsqueda, tres intentos, pelea con Elsa (aguantar 45 s) y rescate de Reinhard; sigue en la mansión.
+- `npc/CapitalArc`: llegada por la entrada sur, Emilia y Felt, búsqueda, tres intentos, pelea con Elsa (aguantar 45 s) y rescate de Reinhard; sigue en la mansión. Rom está en la taberna (sin diálogo; usa su skin provisoria).
 - La taberna de Rom es la casa del techo roto de los barrios bajos, señalada por el usuario. La casa de Felt (casita contigua), la guardia y la entrada son elecciones propuestas.
 - Los diálogos son propuestos. Para probar: `/zeronpc capital` (operador), en supervivencia o aventura.
 - **Revisar en el juego:** posiciones, que Elsa pueda moverse dentro de la taberna y el regreso tras cada muerte.
