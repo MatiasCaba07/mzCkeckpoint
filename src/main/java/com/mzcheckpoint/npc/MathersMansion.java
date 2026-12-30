@@ -82,6 +82,7 @@ public final class MathersMansion {
         missing.clear();
         MathersLoop.reset();
         MathersArc3.reset();
+        CapitalArc.reset();
     }
 
     /** Clic derecho sobre Rem, Ram o Roswaal. true si la historia se hizo cargo. */
@@ -124,11 +125,12 @@ public final class MathersMansion {
         if (data == null) return;
         ServerLevel level = server.overworld();
         ValdoriaSite.Site site = null;
-        boolean placed = false, inside = false;
+        boolean placed = false, inside = false, capital = false;
         for (ServerPlayer p : level.players()) {
             int stage = data.story(p.getUUID());
             inside |= MathersLoop.inside(stage); // también muerto: el regreso sigue bloqueado
-            if (!p.isAlive() || p.isSpectator() || stage < 35 || stage > 50 && !MathersArc3.inside(stage)) {
+            capital |= stage >= 51 && stage <= 56;
+            if (!p.isAlive() || p.isSpectator() || stage < 35 || stage > 56 && !MathersArc3.inside(stage)) {
                 scenes.remove(p.getUUID()); // murió o volvió atrás: la escena se repite cuando toque
                 continue;
             }
@@ -145,6 +147,7 @@ public final class MathersMansion {
                 if (loop != 2) place(server, level, site, "ram", stage == 36 || loop == 1 ? RAM_HALL : stage <= 38 || stage == 49 ? RAM_OFFICE : REM_GATE);
                 place(server, level, site, "roswaal", ROSWAAL);
             }
+            if (CapitalArc.inside(stage)) CapitalArc.tick(server, level, p, stage);
             if (stage >= 60) MathersArc3.tick(server, level, site, p, stage);
             Scene s = scenes.get(p.getUUID());
             if (s == null && stage == 42) watch(server, level, site, p);
@@ -152,6 +155,7 @@ public final class MathersMansion {
             if (stage >= 43 && stage < 50) MathersLoop.tick(server, level, site, p, stage);
         }
         MathersLoop.free(inside);
+        CapitalArc.free(capital);
     }
 
     static double distance(ServerPlayer p, ValdoriaSite.Site site, Place at) {
@@ -159,23 +163,28 @@ public final class MathersMansion {
         return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
-    static CharacterNpc find(MinecraftServer server, ServerLevel level, String key) {
-        UUID id = NpcStore.get(server).entities.get("canon_" + key);
+    static CharacterNpc find(MinecraftServer server, ServerLevel level, String slot) {
+        // "rem" y compañía son los de la mansión; los de la capital traen su propio nombre de hueco
+        UUID id = NpcStore.get(server).entities.get(slot.startsWith("capital_") ? slot : "canon_" + slot);
         return id != null && level.getEntity(id) instanceof CharacterNpc npc && npc.isAlive() ? npc : null;
     }
 
     static void place(MinecraftServer server, ServerLevel level, ValdoriaSite.Site site, String key, Place at) {
+        place(server, level, site, key, key, at);
+    }
+
+    static void place(MinecraftServer server, ServerLevel level, ValdoriaSite.Site site, String slot, String key, Place at) {
         double x = site.x() + at.x() + 0.5, y = site.y() + at.y(), z = site.z() + at.z() + 0.5;
         if (!level.hasChunk((site.x() + at.x()) >> 4, (site.z() + at.z()) >> 4)) return;
-        CharacterNpc npc = find(server, level, key);
+        CharacterNpc npc = find(server, level, slot);
         if (npc != null) {
-            missing.remove(key);
+            missing.remove(slot);
             if (npc.distanceToSqr(x, y, z) > 1.0) npc.teleportTo(x, y, z);
             return;
         }
         // las entidades se cargan después que el chunk: esperar antes de darlo por perdido
-        if (missing.merge(key, 1, Integer::sum) < 4) return;
-        missing.remove(key);
+        if (missing.merge(slot, 1, Integer::sum) < 4) return;
+        missing.remove(slot);
         var type = NpcEntities.TYPES.get(key);
         if (type == null) return;
         CharacterNpc fresh = new CharacterNpc(type, level);
@@ -184,7 +193,7 @@ public final class MathersMansion {
         fresh.setYBodyRot(at.yaw());
         fresh.setYHeadRot(at.yaw());
         UUID id = fresh.getUUID();
-        if (NpcStore.update(server, d -> d.entities.put("canon_" + key, id))) level.addFreshEntity(fresh);
+        if (NpcStore.update(server, d -> d.entities.put(slot.startsWith("capital_") ? slot : "canon_" + slot, id))) level.addFreshEntity(fresh);
     }
 
     private static void arrive(MinecraftServer server, ServerPlayer p, ValdoriaSite.Site site) {
@@ -255,7 +264,7 @@ public final class MathersMansion {
     private static void hint(ServerPlayer p, String text) { p.displayClientMessage(Component.literal(text), true); }
 
     static void say(ServerPlayer p, String who, String text) {
-        String speaker = switch (who) { case "emilia" -> "Emilia"; case "beatrice" -> "Beatrice"; case "rem" -> "Rem"; case "ram" -> "Ram"; case "roswaal" -> "Roswaal"; default -> p.getName().getString(); };
+        String speaker = switch (who) { case "emilia" -> "Emilia"; case "beatrice" -> "Beatrice"; case "felt" -> "Felt"; case "elsa" -> "Elsa"; case "reinhard" -> "Reinhard"; case "rem" -> "Rem"; case "ram" -> "Ram"; case "roswaal" -> "Roswaal"; case "" -> p.getName().getString(); default -> who; };
         if (DialogueNet.hasSubtitles(p)) DialogueNet.subtitle(p, who.isEmpty() ? 1 : 2, speaker, text, 80);
         else p.sendSystemMessage(Component.literal(speaker + ": " + text));
     }

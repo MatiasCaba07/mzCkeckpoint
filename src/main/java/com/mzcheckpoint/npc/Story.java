@@ -14,7 +14,9 @@ package com.mzcheckpoint.npc;
  * 40 habló con Rem. 41 habló con Ram. 42 con ambos. 43 Roswaal quedó observando.
  * Capítulos 3 a 7 ({@link MathersLoop}): 44 la mañana. 45 lleva el té. 46 lo entregó. 47 lleva el libro. 48 lo entregó.
  * 49 en el despacho, de noche. 50 salió de la mansión: fin del Arco 2.
- * Arco 3 ({@link MathersArc3}): 60 despertó. 61 Beatrice lo echó. 62 paseó con Emilia. 63 y 64 tareas. 65 entregadas.
+ * Arco 3, capital ({@link CapitalArc}): 51 llegó. 52 ayuda a Emilia. 53 sabe de la taberna. 54 la guardia se negó.
+ * 55 habló con Felt. 56 pelea con Elsa.
+ * Arco 3, mansión ({@link MathersArc3}): 60 despertó. 61 Beatrice lo echó. 62 paseó con Emilia. 63 y 64 tareas. 65 entregadas.
  * 66 habló con Ram. 67 segunda visita a la biblioteca. 68 cenó. 69 habló con Roswaal. 70 salió con Emilia y Rem.
  */
 public final class Story {
@@ -74,6 +76,7 @@ public final class Story {
             case 36 -> "Capítulo 2 — La residencia Mathers";
             case 43 -> "Arco 2, capítulo 2 completado";
             case 50 -> "Arco 2 completado";
+            case 51 -> "Arco 3 — La capital";
             case 60 -> "Arco 3 — La mansión Mathers";
             case 70 -> "La salida al pueblo";
             default -> null;

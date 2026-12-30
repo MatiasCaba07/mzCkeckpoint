@@ -202,7 +202,7 @@ final class MathersLoop {
     }
 
     /** La muerte, sin mostrarla: pantalla en negro y Return by Death. "loop" es lo que se sabrá al despertar. */
-    private static void fall(MinecraftServer server, ServerPlayer p, int loop) {
+    static void fall(MinecraftServer server, ServerPlayer p, int loop) {
         if (!able(p) || !NpcStore.update(server, d -> d.loop(p.getUUID(), loop))) return;
         SceneScript s = new SceneScript();
         s.add(new SceneScript.Shot(30).cam(p.getX(), p.getEyeY(), p.getZ(), p.getX(), p.getEyeY(), p.getZ())
@@ -234,7 +234,7 @@ final class MathersLoop {
         NpcStore.update(server, d -> d.loop(p.getUUID(), 0));
         anchored.remove(p.getUUID());
         CheckpointLock.unlock(LOCK);
-        hint(p, Story.title(50));
+        hint(p, Story.title(50) + ". El camino sigue hacia la capital.");
         ValdoriaSite.Site site = NpcSites.mathers(server);
         if (site != null) MathersMansion.teleport(p, server, MathersMansion.GATE);
         MathersMansion.start(p, NOTICE, x -> { });

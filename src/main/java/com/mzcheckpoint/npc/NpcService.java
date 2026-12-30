@@ -133,6 +133,16 @@ public final class NpcService implements ModInitializer {
                     if (NpcStore.get(ctx.getSource().getServer()) != null) MathersArc3.start(p, ctx.getSource().getServer());
                     return 1;
                 }))
+                .then(Commands.literal("capital").requires(RezeroCommand::allowed).executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    boolean ok = NpcStore.update(ctx.getSource().getServer(), d -> {
+                        d.story(p.getUUID(), 50);
+                        d.loop(p.getUUID(), 0);
+                    });
+                    ctx.getSource().sendSuccess(() -> Component.literal(ok
+                        ? "Arco 2 dado por terminado. Usa /rezero tp lugunica y ve a la entrada sur." : "No se pudo guardar."), false);
+                    return 1;
+                }))
                 .then(Commands.literal("donde").requires(RezeroCommand::allowed).executes(ctx -> {
                     MinecraftServer server = ctx.getSource().getServer();
                     for (NpcProfile profile : NpcProfiles.ALL) {
