@@ -62,11 +62,11 @@ public final class FaunaLore {
             "Bosques, taiga y montañas, siempre de noche. Marca un territorio y vuelve a él.",
             "Con confianza plena (100 de 100) y sin armas a la vista, puede quedar unido a un solo dueño: lo sigue, lo defiende y, cerca de él, marca con un brillo a los Wolgarm y las Ratas de Alas Negras. Vida 14, daño 3.");
         sheet(s, Species.LAND_DRAGON,
-            "Gran reptil cuadrúpedo de cuello largo, escamas pardas y una cresta de púas. En este mundo es una criatura natural y no un monstruo.",
+            "Gran reptil bípedo y emplumado de cuello largo en S, pico alargado, cresta de plumas en la nuca y cola larga con una pluma en la punta. Pelaje oscuro con el pecho claro. En este mundo es una criatura natural y no un monstruo.",
             "Vive solo y defiende su zona: si te acercas a unos 12 bloques primero gruñe y se endereza; si sigues, ataca. Es lento pero muy fuerte, y recibe los golpes casi sin retroceder.",
             "Pasta; acepta fardos de heno y zanahorias doradas. Alimentarlo seguido puede bajar su recelo, pero nunca olvida un golpe.",
             "Llanuras, sabanas y montañas, de día. Marca una zona grande como suya y no la abandona sin motivo.",
-            "Vida 70, daño 9, armadura alta. Con confianza plena y en calma puede unirse a un solo dueño y defenderlo. Aún no se puede montar.");
+            "Vida 70, daño 9, armadura alta. Con confianza plena y en calma puede unirse a un solo dueño y defenderlo. Su dueño puede ponerle una silla de dragón (clic derecho con ella en la mano) y montarlo con la mano vacía; las tijeras le quitan la silla. Una vez con silla, puede tirar de un carruaje de dragón.");
         sheet(s, Species.GLINT_FROG,
             "Ranita diminuta de piel oscura con manchas y ojos que emiten una luz tenue, como una chispa en la oscuridad. Es una criatura rara.",
             "Huye a saltos de cualquier cosa que se mueva cerca, desde unos 16 bloques. Prefiere quedarse inmóvil junto al agua y sigue activa bajo la lluvia, cuando otras especies se refugian.",

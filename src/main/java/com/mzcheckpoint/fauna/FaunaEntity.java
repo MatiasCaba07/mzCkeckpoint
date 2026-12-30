@@ -44,7 +44,9 @@ import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -70,6 +72,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public final class FaunaEntity extends Animal implements RewindAware, GeoEntity {
     private static final EntityDataAccessor<Integer> MODE = SynchedEntityData.defineId(FaunaEntity.class, EntityDataSerializers.INT);
     /** What the body is doing, for the animation only (synced): idle, head down (grazing/sniffing), resting, alert/warning, sitting (ordered to stay), running (fleeing or chasing). */
+    private static final EntityDataAccessor<Boolean> SADDLED = SynchedEntityData.defineId(FaunaEntity.class, EntityDataSerializers.BOOLEAN);
     public static final int M_IDLE = 0, M_HEAD_DOWN = 1, M_REST = 2, M_ALERT = 3, M_SIT = 4, M_RUN = 5;
 
     public final Species species;
@@ -83,7 +86,7 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     /** Everything Return by Death must give back (immutable). */
-    public record State(int hunger, int trust, UUID trustWith, UUID owner, boolean stay, BlockPos home, int age) {}
+    public record State(int hunger, int trust, UUID trustWith, UUID owner, boolean stay, BlockPos home, int age, boolean saddled) {}
 
     public FaunaEntity(EntityType<? extends Animal> type, Level level, Species species) {
         super(type, level);
@@ -94,7 +97,8 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
     public static AttributeSupplier.Builder attributes(Species sp) {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, sp.health).add(Attributes.MOVEMENT_SPEED, sp.speed).add(Attributes.ATTACK_DAMAGE, Math.max(0.0, sp.damage))
             .add(Attributes.FOLLOW_RANGE, 28.0).add(Attributes.ARMOR, sp == Species.LAND_DRAGON ? 6.0 : 0.0).add(Attributes.KNOCKBACK_RESISTANCE, sp == Species.LAND_DRAGON ? 0.6 : 0.0)
-            .add(Attributes.ATTACK_KNOCKBACK, sp == Species.LAND_DRAGON ? 1.2 : 0.0);
+            .add(Attributes.ATTACK_KNOCKBACK, sp == Species.LAND_DRAGON ? 1.2 : 0.0)
+            .add(Attributes.STEP_HEIGHT, sp == Species.LAND_DRAGON ? 1.1 : 0.6);
     }
 
     private static Species speciesFor(EntityType<?> t) { return Species.of(BuiltInRegistries.ENTITY_TYPE.getKey(t).getPath()); }
@@ -110,6 +114,7 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
     }
     public boolean bonded() { return owner != null; }
     public UUID owner() { return owner; }
+    public boolean saddled() { return entityData.get(SADDLED); }
     public boolean sitting() { return stay && owner != null; }
     public int trust() { return trust; }
     public int hunger() { return hunger; }
@@ -118,6 +123,7 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
     protected void defineSynchedData(SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
         b.define(MODE, M_IDLE);
+        b.define(SADDLED, false);
     }
 
     // ---- goals: the behaviour of each species
@@ -192,6 +198,10 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
     @Override
     public InteractionResult mobInteract(Player p, InteractionHand hand) {
         ItemStack st = p.getItemInHand(hand);
+        if (species == Species.LAND_DRAGON && owner != null && owner.equals(p.getUUID()) && !isBaby()) {
+            InteractionResult r = gearInteract(p, st);
+            if (r != null) return r;
+        }
         boolean gift = species.tame != Species.Tame.NONE && isGift(st);
         boolean toggle = owner != null && owner.equals(p.getUUID()) && st.isEmpty() && p.isShiftKeyDown();
         if (!gift && !toggle) return super.mobInteract(p, hand);
@@ -231,6 +241,70 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
         return InteractionResult.SUCCESS;
     }
 
+    /** Saddle (item, only the bonded owner), shears to take it off, and mounting with an empty hand (sneaking keeps its old meaning: sit / follow). Null = not a gear action. */
+    private InteractionResult gearInteract(Player p, ItemStack st) {
+        boolean client = level().isClientSide();
+        if (!saddled() && st.is(DragonGear.SADDLE)) {
+            if (client) return InteractionResult.SUCCESS;
+            entityData.set(SADDLED, true);
+            if (!p.getAbilities().instabuild) st.shrink(1);
+            playSound(SoundEvents.HORSE_SADDLE, 0.8F, 1.0F);
+            p.displayClientMessage(Component.translatable("message.mzcheckpoint.dragon.saddled", getDisplayName()), true);
+            return InteractionResult.SUCCESS;
+        }
+        if (saddled() && st.is(Items.SHEARS) && !isVehicle()) {
+            if (client) return InteractionResult.SUCCESS;
+            entityData.set(SADDLED, false);
+            if (level() instanceof ServerLevel sl) spawnAtLocation(sl, DragonGear.SADDLE);
+            return InteractionResult.SUCCESS;
+        }
+        if (saddled() && st.isEmpty() && !p.isShiftKeyDown() && !isVehicle()) {
+            if (client) return InteractionResult.SUCCESS;
+            stay = false; getNavigation().stop(); setMode(M_IDLE);
+            p.startRiding(this);
+            return InteractionResult.SUCCESS;
+        }
+        return null;
+    }
+
+    // ---- riding (UNVERIFIED APIs, no Minecraft jars here: getControllingPassenger / getRiddenInput / getRiddenSpeed / tickRidden / canAddPassenger, as in AbstractHorse)
+    @Override
+    public LivingEntity getControllingPassenger() {
+        return saddled() && owner != null && getFirstPassenger() instanceof Player p && p.getUUID().equals(owner) ? p : null;
+    }
+    @Override protected boolean canAddPassenger(Entity e) { return getPassengers().isEmpty() && saddled(); }
+    @Override protected Vec3 getRiddenInput(Player p, Vec3 travel) { return new Vec3(p.xxa * 0.5F, 0.0, p.zza < 0.0F ? p.zza * 0.3F : p.zza); }
+    @Override protected float getRiddenSpeed(Player p) { return (float) getAttributeValue(Attributes.MOVEMENT_SPEED) * (p.isSprinting() ? 1.7F : 1.0F); }
+    @Override
+    protected void tickRidden(Player p, Vec3 travel) {
+        super.tickRidden(p, travel);
+        setRot(p.getYRot(), p.getXRot() * 0.5F);
+        yRotO = yBodyRot = yHeadRot = getYRot();
+    }
+
+    /** Losing the animal loses nothing: the saddle drops. */
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        if (saddled()) spawnAtLocation(level, DragonGear.SADDLE);
+    }
+
+    // ---- being pulled: while the player drives the carriage, the carriage places the dragon ahead of it (AI off, manual collision-checked movement)
+    private int pulledUntil; private boolean pulledNoAi, pullRun;
+    /** Server only. Moves up to 1.2 blocks per tick toward target and faces yaw. */
+    public void pullTo(Vec3 target, float yaw) {
+        if (!pulledNoAi) { pulledNoAi = true; setNoAi(true); }
+        pulledUntil = tickCount + 5;
+        getNavigation().stop();
+        Vec3 d = target.subtract(position());
+        double h = Math.sqrt(d.x * d.x + d.z * d.z), k = h > 1.2 ? 1.2 / h : 1.0;
+        Vec3 step = new Vec3(d.x * k, -0.4, d.z * k);
+        move(MoverType.SELF, step);
+        setDeltaMovement(step.x, 0.0, step.z);
+        pullRun = h * k > 0.35;
+        setYRot(yaw); yRotO = yaw; yBodyRot = yaw; yHeadRot = yaw;
+    }
+
     // ---- damage: hitting an animal costs trust; hitting your own companion can end the bond
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
@@ -261,10 +335,15 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
         if (level().isClientSide() || !(level() instanceof ServerLevel sl)) return;
         if (home == null) home = blockPosition();
         // running = fleeing (the flee goals refresh runUntil) or chasing a target; it starts only once it really moves and ends only when the goals stop (no flicker, few sync packets)
-        boolean running = tickCount < runUntil || getTarget() != null;
+        if (pulledNoAi && tickCount >= pulledUntil) { pulledNoAi = false; setNoAi(false); }
+        boolean pulled = tickCount < pulledUntil;
+        if (getControllingPassenger() != null) { getNavigation().stop(); }
+        boolean ridden = getControllingPassenger() instanceof Player rp && rp.isSprinting() && (rp.zza != 0.0F || rp.xxa != 0.0F);
+        boolean running = pulled ? pullRun : getControllingPassenger() != null ? ridden : (tickCount < runUntil || getTarget() != null);
         if (running && mode() == M_IDLE && getDeltaMovement().horizontalDistanceSqr() > 1.0E-3) setMode(M_RUN); else if (!running && mode() == M_RUN) setMode(M_IDLE);
         if (mode() == M_HEAD_DOWN && tickCount % 35 == 0) voice(FaunaSounds.Ev.EAT, 0.7F);
         if (tickCount % 20 != 0) return;
+        if (isVehicle() && getControllingPassenger() != null) stay = false;
         if (tickCount % FaunaRules.HUNGER_STEP_TICKS == 0) hunger = FaunaRules.hungerAfter(hunger, FaunaRules.HUNGER_STEP_TICKS);
         if (fear > 0 && tickCount % 100 == 0) fear--;
         if (sitting()) { getNavigation().stop(); setMode(M_SIT); }
@@ -377,6 +456,8 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
         out.putString("TrustWith", trustWith == null ? "" : trustWith.toString());
         out.putString("Owner", owner == null ? "" : owner.toString());
         out.putBoolean("Stay", stay);
+        out.putBoolean("Saddled", saddled());
+        if (pulledNoAi) out.putBoolean("NoAI", false);          // NoAI is only a temporary state of being pulled: never saved
         out.putBoolean("HasHome", home != null);
         if (home != null) { out.putInt("HomeX", home.getX()); out.putInt("HomeY", home.getY()); out.putInt("HomeZ", home.getZ()); }
     }
@@ -389,15 +470,17 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
         hunger = in.getIntOr("Hunger", hunger); trust = in.getIntOr("Trust", 0);
         trustWith = uuid(in.getStringOr("TrustWith", "")); owner = uuid(in.getStringOr("Owner", ""));
         stay = in.getBooleanOr("Stay", false);
+        entityData.set(SADDLED, in.getBooleanOr("Saddled", false));
         home = in.getBooleanOr("HasHome", false) ? new BlockPos(in.getIntOr("HomeX", 0), in.getIntOr("HomeY", 0), in.getIntOr("HomeZ", 0)) : null;
     }
 
-    @Override public Object rewindState() { return new State(hunger, trust, trustWith, owner, stay, home, getAge()); }
+    @Override public Object rewindState() { return new State(hunger, trust, trustWith, owner, stay, home, getAge(), saddled()); }
 
     @Override
     public void restoreRewind(Object o) {
         if (!(o instanceof State s)) return;
         hunger = s.hunger(); trust = s.trust(); trustWith = s.trustWith(); owner = s.owner(); stay = s.stay(); home = s.home();
+        entityData.set(SADDLED, s.saddled());
         setAge(s.age());
     }
 

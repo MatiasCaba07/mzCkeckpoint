@@ -64,7 +64,7 @@ public final class FaunaService implements ModInitializer {
 
     private static float[] size(Species s) {
         return switch (s) { case FOREST_DEER -> new float[] {0.8F, 1.5F}; case MOSS_HARE -> new float[] {0.5F, 0.5F}; case STRIPED_PARTRIDGE -> new float[] {0.5F, 0.6F};
-            case ASH_FOX -> new float[] {0.6F, 0.7F}; case LAND_DRAGON -> new float[] {1.7F, 2.1F}; case GLINT_FROG -> new float[] {0.4F, 0.35F}; };
+            case ASH_FOX -> new float[] {0.6F, 0.7F}; case LAND_DRAGON -> new float[] {1.4F, 2.2F}; case GLINT_FROG -> new float[] {0.4F, 0.35F}; };
     }
 
     @Override
@@ -74,8 +74,9 @@ public final class FaunaService implements ModInitializer {
         for (Species sp : Species.values()) {
             ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("mzcheckpoint", sp.id));
             float[] sz = size(sp);
-            EntityType<FaunaEntity> t = Registry.register(BuiltInRegistries.ENTITY_TYPE, key,
-                EntityType.Builder.<FaunaEntity>of((type, level) -> new FaunaEntity(type, level, sp), MobCategory.CREATURE).sized(sz[0], sz[1]).clientTrackingRange(sp == Species.LAND_DRAGON ? 10 : 8).build(key));
+            EntityType.Builder<FaunaEntity> b = EntityType.Builder.<FaunaEntity>of((type, level) -> new FaunaEntity(type, level, sp), MobCategory.CREATURE).sized(sz[0], sz[1]).clientTrackingRange(sp == Species.LAND_DRAGON ? 10 : 8);
+            if (sp == Species.LAND_DRAGON) b.passengerAttachments(DragonGear.SEAT_HEIGHT);       // where the rider sits (top of the saddle); UNVERIFIED API, value from the model
+            EntityType<FaunaEntity> t = Registry.register(BuiltInRegistries.ENTITY_TYPE, key, b.build(key));
             FabricDefaultAttributeRegistry.register(t, FaunaEntity.attributes(sp));
             TYPES.put(sp, t);
         }

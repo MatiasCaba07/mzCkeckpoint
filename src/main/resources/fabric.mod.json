@@ -17,6 +17,7 @@
       "com.mzcheckpoint.weapon.flail.FlailService",
       "com.mzcheckpoint.arsenal.Arsenal",
       "com.mzcheckpoint.arsenal.DragonSword",
+      "com.mzcheckpoint.fauna.DragonGear",
       "com.mzcheckpoint.sloth.SlothService",
       "com.mzcheckpoint.sin.Sins",
       "com.mzcheckpoint.cinematic.RbdService",

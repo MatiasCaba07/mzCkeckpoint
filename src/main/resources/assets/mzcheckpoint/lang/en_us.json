@@ -208,5 +208,15 @@
   "subtitles.mzcheckpoint.fauna.glint_frog.alert": "Glint Frog is alerted",
   "subtitles.mzcheckpoint.fauna.glint_frog.step": "Glint Frog walks",
   "subtitles.mzcheckpoint.fauna.glint_frog.eat": "Glint Frog eats",
-  "subtitles.mzcheckpoint.fauna.glint_frog.rest": "Glint Frog rests"
+  "subtitles.mzcheckpoint.fauna.glint_frog.rest": "Glint Frog rests",
+  "item.mzcheckpoint.dragon_saddle": "Dragon Saddle",
+  "item.mzcheckpoint.dragon_saddle.lore": "Thick leather with buckles. Only a dragon bonded to you accepts it.",
+  "item.mzcheckpoint.dragon_carriage": "Dragon Carriage",
+  "item.mzcheckpoint.dragon_carriage.lore": "Place it on the ground and hitch it with Shift + click to a saddled dragon.",
+  "entity.mzcheckpoint.dragon_carriage": "Dragon Carriage",
+  "message.mzcheckpoint.dragon.saddled": "%s is now saddled.",
+  "message.mzcheckpoint.carriage.hitched": "Carriage hitched to the dragon.",
+  "message.mzcheckpoint.carriage.unhitched": "Carriage unhitched.",
+  "message.mzcheckpoint.carriage.no_dragon": "No saddled dragon of yours within 10 blocks.",
+  "message.mzcheckpoint.carriage.full": "The carriage is full (driver and 4 passengers)."
 }

@@ -208,5 +208,15 @@
   "subtitles.mzcheckpoint.fauna.glint_frog.alert": "Rana Centella se pone alerta",
   "subtitles.mzcheckpoint.fauna.glint_frog.step": "Rana Centella camina",
   "subtitles.mzcheckpoint.fauna.glint_frog.eat": "Rana Centella come",
-  "subtitles.mzcheckpoint.fauna.glint_frog.rest": "Rana Centella descansa"
+  "subtitles.mzcheckpoint.fauna.glint_frog.rest": "Rana Centella descansa",
+  "item.mzcheckpoint.dragon_saddle": "Silla de dragón",
+  "item.mzcheckpoint.dragon_saddle.lore": "Cuero grueso con hebillas. Solo un dragón unido a ti la acepta.",
+  "item.mzcheckpoint.dragon_carriage": "Carruaje de dragón",
+  "item.mzcheckpoint.dragon_carriage.lore": "Se coloca en el suelo y se engancha con Shift + clic a un dragón con silla.",
+  "entity.mzcheckpoint.dragon_carriage": "Carruaje de dragón",
+  "message.mzcheckpoint.dragon.saddled": "%s lleva la silla puesta.",
+  "message.mzcheckpoint.carriage.hitched": "Carruaje enganchado al dragón.",
+  "message.mzcheckpoint.carriage.unhitched": "Carruaje desenganchado.",
+  "message.mzcheckpoint.carriage.no_dragon": "No hay un dragón tuyo con silla cerca (a menos de 10 bloques).",
+  "message.mzcheckpoint.carriage.full": "El carruaje está lleno (conductor y 4 pasajeros)."
 }

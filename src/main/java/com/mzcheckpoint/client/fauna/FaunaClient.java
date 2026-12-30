@@ -1,5 +1,7 @@
 package com.mzcheckpoint.client.fauna;
 
+import com.mzcheckpoint.fauna.DragonCarriage;
+import com.mzcheckpoint.fauna.DragonGear;
 import com.mzcheckpoint.fauna.FaunaEntity;
 import com.mzcheckpoint.fauna.FaunaService;
 import com.mzcheckpoint.fauna.Species;
@@ -30,6 +32,7 @@ public final class FaunaClient implements ClientModInitializer {
         /** Smoothed head angles (degrees, relative to the body): the head eases toward where the entity looks and back to neutral instead of following every tick. */
         static final DataTicket<Float> HEAD_YAW = DataTicket.create("mzcheckpoint_fauna_head_yaw", Float.class);
         static final DataTicket<Float> HEAD_PITCH = DataTicket.create("mzcheckpoint_fauna_head_pitch", Float.class);
+        static final DataTicket<Boolean> SADDLED = DataTicket.create("mzcheckpoint_fauna_saddled", Boolean.class);
         static final DataTicket<Integer> MODE = DataTicket.create("mzcheckpoint_fauna_mode", Integer.class);
 
         private final boolean longNeck;
@@ -51,6 +54,7 @@ public final class FaunaClient implements ClientModInitializer {
         @Override
         public void addRenderData(FaunaEntity f, Void related, R state, float partialTick) {
             state.addGeckolibData(MODE, f.mode());
+            state.addGeckolibData(SADDLED, f.saddled());
             // Frame-rate independent exponential easing (render thread only; the two fields live on the client copy of the entity).
             long now = System.nanoTime(); float dt = f.smoothAt == 0 ? 0f : Math.min(0.1f, (now - f.smoothAt) / 1.0E9f); f.smoothAt = now;
             float k = 1f - (float) Math.exp(-dt * 9.0);
@@ -64,6 +68,9 @@ public final class FaunaClient implements ClientModInitializer {
         @Override
         public void adjustModelBonesForRender(RenderPassInfo<R> info, BoneSnapshots snapshots) {
             R st = info.renderState();
+            // The saddle is a bone of the dragon's model: drawn only while the animal is saddled.
+            boolean saddled = info.getOrDefaultGeckolibData(SADDLED, false);
+            snapshots.get("saddle").ifPresent(b -> { b.skipRender(!saddled); b.skipChildrenRender(!saddled); });
             // The body animation has priority: asleep or sitting the head barely moves, grazing (head down) only turns sideways.
             int mode = info.getOrDefaultGeckolibData(MODE, FaunaEntity.M_IDLE);
             float yawF = mode == FaunaEntity.M_REST || mode == FaunaEntity.M_SIT ? 0.15f : mode == FaunaEntity.M_HEAD_DOWN ? 0.5f : 1f;
@@ -88,8 +95,17 @@ public final class FaunaClient implements ClientModInitializer {
         }
     }
 
+    /** The carriage: model, animation and texture by id (dragon_carriage); the lamps are painted in dragon_carriage_glowmask.png and drawn full-bright. */
+    static final class CarriageRenderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoEntityRenderer<DragonCarriage, R> {
+        CarriageRenderer(EntityRendererProvider.Context ctx, EntityType<DragonCarriage> type) {
+            super(ctx, type);
+            withRenderLayer(new AutoGlowingGeoLayer<>(this));
+        }
+    }
+
     @Override
     public void onInitializeClient() {
+        EntityRendererRegistry.register(DragonGear.CARRIAGE, c -> new CarriageRenderer<>(c, DragonGear.CARRIAGE));
         for (Species sp : Species.values()) {
             EntityType<FaunaEntity> type = FaunaService.TYPES.get(sp);
             boolean glow = sp == Species.GLINT_FROG;
