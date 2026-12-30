@@ -83,6 +83,7 @@ public final class MathersMansion {
         MathersLoop.reset();
         MathersArc3.reset();
         CapitalArc.reset();
+        ValdoriaRuin.reset();
     }
 
     /** Clic derecho sobre Rem, Ram o Roswaal. true si la historia se hizo cargo. */
@@ -125,12 +126,13 @@ public final class MathersMansion {
         if (data == null) return;
         ServerLevel level = server.overworld();
         ValdoriaSite.Site site = null;
-        boolean placed = false, inside = false, capital = false;
+        boolean placed = false, inside = false, capital = false, ruin = false;
         for (ServerPlayer p : level.players()) {
             int stage = data.story(p.getUUID());
             inside |= MathersLoop.inside(stage); // también muerto: el regreso sigue bloqueado
             capital |= stage >= 51 && stage <= 56;
-            if (!p.isAlive() || p.isSpectator() || stage < 35 || stage > 56 && !MathersArc3.inside(stage)) {
+            ruin |= stage == 71;
+            if (!p.isAlive() || p.isSpectator() || stage < 35 || stage > 56 && !MathersArc3.inside(stage) && !ValdoriaRuin.inside(stage)) {
                 scenes.remove(p.getUUID()); // murió o volvió atrás: la escena se repite cuando toque
                 continue;
             }
@@ -148,7 +150,8 @@ public final class MathersMansion {
                 place(server, level, site, "roswaal", ROSWAAL);
             }
             if (CapitalArc.inside(stage)) CapitalArc.tick(server, level, p, stage);
-            if (stage >= 60) MathersArc3.tick(server, level, site, p, stage);
+            if (ValdoriaRuin.inside(stage)) ValdoriaRuin.tick(server, level, p, stage);
+            if (MathersArc3.inside(stage)) MathersArc3.tick(server, level, site, p, stage);
             Scene s = scenes.get(p.getUUID());
             if (s == null && stage == 42) watch(server, level, site, p);
             else if (s != null) play(server, level, site, p, s);
@@ -156,6 +159,7 @@ public final class MathersMansion {
         }
         MathersLoop.free(inside);
         CapitalArc.free(capital);
+        ValdoriaRuin.free(ruin);
     }
 
     static double distance(ServerPlayer p, ValdoriaSite.Site site, Place at) {

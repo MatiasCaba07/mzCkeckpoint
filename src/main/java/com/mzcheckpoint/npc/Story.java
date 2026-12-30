@@ -18,6 +18,7 @@ package com.mzcheckpoint.npc;
  * 55 habló con Felt. 56 pelea con Elsa.
  * Arco 3, mansión ({@link MathersArc3}): 60 despertó. 61 Beatrice lo echó. 62 paseó con Emilia. 63 y 64 tareas. 65 entregadas.
  * 66 habló con Ram. 67 segunda visita a la biblioteca. 68 cenó. 69 habló con Roswaal. 70 salió con Emilia y Rem.
+ * Arco 3, regreso ({@link ValdoriaRuin}): 71 vio Valdoria destruida. 72 lo aceptó: fin del Arco 3.
  */
 public final class Story {
     private Story() {}
@@ -79,6 +80,8 @@ public final class Story {
             case 51 -> "Arco 3 — La capital";
             case 60 -> "Arco 3 — La mansión Mathers";
             case 70 -> "La salida al pueblo";
+            case 71 -> "Arco 3 — El regreso a Valdoria";
+            case 72 -> "Arco 3 completado";
             default -> null;
         };
     }

@@ -1,6 +1,12 @@
 ## Ram y Rem: vuelven los modelos del mod amigo (30-dic-2026): SIN COMPILAR NI PROBAR
 - Geometría y textura originales, sin las piezas agregadas después.
 
+## Arco 3, parte F: el regreso a Valdoria (30-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/ValdoriaRuin`: **destrucción real** del pueblo (aprobada por el usuario), humo, fogatas, cinemática, Return by Death a la entrada y cierre del Arco 3 (etapas 70 a 72).
+- Solo se rompe lo que puso Valdoria y sigue igual; quedan lo construido por el jugador y los contenedores. Fogatas en vez de fuego para que no se queme el bosque.
+- Los vecinos desaparecen (según el guion, mueren todos menos Serah, que vuelve en el Arco 4). En multijugador afecta a todo el mundo.
+- Pruebas: `/zeronpc ruina` y acercarse; `/zeronpc restaurar` reconstruye lo cargado. Los diálogos son propuestos.
+
 ## Rom (30-dic-2026): SIN COMPILAR NI PROBAR
 - `/summon mzcheckpoint:rom`: gigante encorvado de unos 2,8 bloques, con chaleco, cadena, faja, cejas, patillas y púas en 3D.
 - Hoja nueva (piel sin verde), puños con palma, dedos y pulgar, hombros corregidos y cadena de eslabones.

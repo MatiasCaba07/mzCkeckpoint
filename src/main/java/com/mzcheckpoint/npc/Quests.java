@@ -66,7 +66,8 @@ final class Quests {
         if (stage <= 22) return "Arco 1 — Valdoria";
         if (stage <= 50) return "Arco 2 — El territorio Mathers";
         if (stage <= 56) return "Arco 3 — La capital";
-        return "Arco 3 — La mansión Mathers";
+        if (stage <= 69) return "Arco 3 — La mansión Mathers";
+        return "Arco 3 — El regreso a Valdoria";
     }
 
     // ------------------------------------------------------------------ misión principal
@@ -136,6 +137,8 @@ final class Quests {
             case 67 -> mansion(server, MathersArc3.DINING, "Cena en el comedor, al anochecer.");
             case 68 -> character(server, "roswaal", MathersMansion.ROSWAAL, "Habla con Roswaal en su despacho.");
             case 69 -> character(server, "emilia", MathersArc3.CORRIDOR, "Habla con Emilia, de día.");
+            case 70 -> valdoria(server, 0, 1, 8, "Visita Valdoria, tu primer hogar.");
+            case 71 -> valdoria(server, 0, 1, 8, "Camina hasta la plaza de Valdoria.");
             default -> new Goal("Por ahora no hay más historia. Continuará.", null);
         };
     }
@@ -157,7 +160,7 @@ final class Quests {
     // ------------------------------------------------------------------ secundarias
 
     private static void secondary(MinecraftServer server, NpcData data, ServerPlayer p, int stage, List<QuestPayload.Entry> out) {
-        if (ValdoriaSite.get(server) == null) return;
+        if (ValdoriaSite.get(server) == null || data.ruined) return;
         for (NpcProfile profile : NpcProfiles.MAIN) {
             if (stage <= 1 && profile.id().equals("alden")) continue; // ya es la principal
             NpcProgress progress = data.progress(profile.id(), p.getUUID());
