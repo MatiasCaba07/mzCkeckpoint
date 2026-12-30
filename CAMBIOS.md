@@ -1528,3 +1528,7 @@ Ver `CUERPO_FIRSTAID.md`: vida por parte y reparto del daño de First Aid, venda
 - Hueso nuevo `bust` (hijo de `chest`) en `serah()` de `tools/npc/generar_npcs.py`: misma caja que `x_chest` de Elsa en `tools/npc/skins_3d.py` (8 × 5 × 3, engrosada 0,35, filas 2 a 7 del torso), cubierto por la coraza con la franja del tabardo. Sigue la respiración del torso.
 - A diferencia de Elsa, la caja no va inclinada 22,5°: no pude verificar el signo de la rotación en el formato de los vecinos. Si se quiere la inclinación, se prueba en el juego.
 - Regenerados `npc/serah.geo.json` y `textures/entity/npc/serah.png` (el atlas se reordena, por eso el diff del geo es grande). Revisado solo con `tools/npc/vista.py`.
+
+## Elsa: pecho sin inclinar (como Serah) — SIN COMPILAR NI PROBAR
+- `tools/npc/skins_3d.py`: `x_chest` de Elsa pasa de rotación (−0,3927, 0, 0) a (0, 0, 0); misma caja que el `bust` de Serah. Regenerado `SkinnedLayouts.java` (solo cambia esa rotación; la textura queda igual). Para volver atrás, restaurar −0,3927.
+- No hay vista previa: `tools/npc/vista.py` solo lee `npc/*.geo.json` y Elsa es un modelo con skin. Falta verla en el juego.
