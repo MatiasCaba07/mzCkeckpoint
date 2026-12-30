@@ -287,16 +287,48 @@ def daren():
 # ================================================================ Serah, la guardia: rubia de trenza larga, marfil y naranja
 
 def cabeza_de_skin(m):
-    """Los ojos de tools/npc/skin_serah_cabeza.png (skin aportada por el usuario) sobre las fichas de cara."""
+    """Cabeza y pelo de tools/npc/skin_serah_cabeza.png (skin aportada por el usuario): cada píxel de la capa de pelo pasa a
+    ser un cubito en relieve, y el pelo que baja por la espalda se copia del torso de la skin."""
     skin = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'skin_serah_cabeza.png')).convert('RGBA')
-    ojos = skin.crop((8, 8, 16, 16))
+    head = next(b for b in m.bones if b['name'] == 'head')['cubes']
+    m.img.paste(skin.crop((0, 0, 32, 16)), tuple(head[0]['uv']))
+    cara = skin.crop((8, 8, 16, 16))
     for bone in m.bones:
-        if not bone['name'].startswith('face_') or bone['name'] in ('face_blink', 'face_laugh'):
+        if not bone['name'].startswith('face_'):
             continue
-        u, v = bone['cubes'][0]['uv']
-        for x in (1, 2, 5, 6):
-            for y in (4, 5, 6):
-                m.img.putpixel((u + x, v + y), ojos.getpixel((x, y)))
+        face = cara.copy()
+        if bone['name'] in ('face_blink', 'face_laugh'):
+            for x in (1, 2, 5, 6):
+                for y in (4, 6):
+                    face.putpixel((x, y), cara.getpixel((0, 3)))
+        m.img.paste(face, tuple(bone['cubes'][0]['uv']))
+
+    patches = {}                                     # un parche de textura por color, compartido entre cubitos
+
+    def voxel(origin, color):
+        color = tuple(k // 8 * 8 + 4 for k in color[:3])
+        if color not in patches:
+            u, v = m._place(4, 2)
+            m.fill(u, v, 4, 2, color, grain=False)
+            patches[color] = [u, v]
+        return {'origin': list(origin), 'size': [1, 1, 1], 'uv': patches[color]}
+
+    # (píxel de la skin) -> posición: frente, lado derecho, lado izquierdo y nuca
+    caras = ((40, lambda i, y: (-4 + i, y, -4.7)), (32, lambda i, y: (-4.7, y, 3 - i)),
+             (48, lambda i, y: (3.7, y, -4 + i)), (56, lambda i, y: (3 - i, y, 3.7)))
+    for x0, at in caras:
+        for j in range(8):
+            for i in range(8):
+                p = skin.getpixel((x0 + i, 8 + j))
+                if p[3]:
+                    head.append(voxel(at(i, 31 - j), p))
+    cola = []                                        # la melena: píxeles color pelo de la espalda del torso
+    for j in range(12):
+        for i in range(8):
+            r, g, b, a = skin.getpixel((32 + i, 20 + j))
+            if a and r > 200 and 130 < g < 235 and b < 190 and r - b > 40:
+                cola.append(voxel((3 - i, 23 - j, 3.5), (r, g, b)))
+    m.bone('ponytail', 'head', [0, 27, 4], *cola)
 
 
 def serah():
@@ -314,20 +346,6 @@ def serah():
         lx = -2 if side == 'r' else 2
         m.add('shin_' + side, m.box([lx - 2, 0, -2], [4, 5, 4], None, 0.25, around=((0, 1, tabard), (1, 4, boot))))
     # pelo en 3D: capa de la skin, mechones sobre la frente, caidas largas, hebillas rojas y cola abundante
-    m.hair(hair, fringe=2, side=8, back=8, volume=0.35)
-    dark, light = shade(hair, -30), shade(hair, 28)
-
-    def lock(origin, size):
-        return m.box(origin, size, hair, around=((size[1] - 1, 1, dark),), top=light, hair=hair)
-
-    m.add('head', lock([-4, 29, -4.7], [3, 3, 1]), lock([1, 29, -4.7], [3, 3, 1]),
-          lock([-4.9, 20, -4.6], [1, 11, 2]), lock([3.9, 20, -4.6], [1, 11, 2]),
-          )
-    m.add('head', m.box([-5.2, 29, -4.8], [1, 2, 2], (193, 77, 71)), m.box([4.2, 29, -4.8], [1, 2, 2], (193, 77, 71)))
-    m.bone('ponytail', 'head', [0, 28, 4], m.box([-3, 21, 3.8], [6, 8, 3], hair, around=((2, 1, dark), (5, 1, dark)), top=light, hair=hair),
-           m.box([-2.5, 15, 4.2], [5, 6, 3], hair, around=((2, 1, dark), (5, 1, light)), hair=hair),
-           m.box([-1.5, 11, 4.6], [3, 4, 2], hair, around=((1, 1, dark),), hair=hair),
-           m.box([-2, 27.5, 6], [4, 2, 1], (193, 77, 71)))
     m.bone('cape', 'chest', [0, 23.5, 2], m.box([-4, 17, 2.4], [8, 7, 1], plate, around=((6, 1, tabard),)))
     m.bone('cape_end', 'cape', [0, 17, 3], m.box([-4, 12, 2.4], [8, 5, 1], plate, around=((3, 1, tabard), (4, 1, GOLD))))
     m.bone('tabard_front', 'hips', [0, 12, -2], m.box([-4.5, 6, -2.8], [9, 6, 1], tabard, around=((4, 1, GOLD), (5, 1, trim))))
