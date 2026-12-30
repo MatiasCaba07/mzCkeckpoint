@@ -41,8 +41,11 @@ import net.minecraft.world.level.storage.LevelResource;
 public final class PlacementService {
     private PlacementService() { }
 
-    public static final int APPROACH = 96, SEARCH = 48, STEP = 8, MAX_CHECKS = 6;
+    public static final int APPROACH = 96, SEARCH = 48, STEP = 8, MAX_CHECKS = 6, SEARCH_BIG = 112, MAX_CHECKS_BIG = 10;
+    /** terrain() result when a sampled chunk is not loaded yet (the spot is neither good nor bad). */
+    private static final int NOT_LOADED = Integer.MIN_VALUE;
     private static int ticks;
+    private static boolean exclusionAdded;
 
     public static void register() {
         ServerLifecycleEvents.SERVER_STARTED.register(PlacementService::start);
@@ -66,6 +69,19 @@ public final class PlacementService {
                 PlacementStore.add(s, e.getKey(), new Inst(State.BUILT, e.getValue().x(), e.getValue().y(), e.getValue().z(), false, true, ""));
         }
         if (manual(s)) predefined(s); else reserveUniques(s);
+        if (!exclusionAdded) { exclusionAdded = true; com.mzcheckpoint.cult.CultService.addExclusion(PlacementService::occupied); }   // the Witch Cult's own camps never grow over a site (built or reserved)
+    }
+
+    /** True if (x, z) lies inside a built or reserved site (with a margin). Reserved ones count their whole search area, so a camp cannot be built where a complex will go. */
+    public static boolean occupied(BlockPos pos) {
+        for (var e : PlacementStore.all().entrySet()) {
+            Inst i = e.getValue();
+            if (i.state() == State.BLOCKED) continue;
+            SiteDef d = ExploreService.SITES.get(ExploreWorld.siteOf(e.getKey())); if (d == null) continue;
+            var ex = d.extent(); int m = i.state() == State.RESERVED && !i.exact() ? SEARCH_BIG + 24 : 24;
+            if (pos.getX() >= i.x() + ex.x1() - m && pos.getX() <= i.x() + ex.x2() + m && pos.getZ() >= i.z() + ex.z1() - m && pos.getZ() <= i.z() + ex.z2() + m) return true;
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------ reservations
@@ -141,9 +157,11 @@ public final class PlacementService {
                 if (!man) reserveRepeatables(s, lv, p);
                 for (var e : PlacementStore.all().entrySet()) {
                     Inst i = e.getValue();
-                    if (i.state() != State.RESERVED || Math.hypot(i.x() - p.getX(), i.z() - p.getZ()) > APPROACH) continue;
+                    if (i.state() != State.RESERVED) continue;
                     SiteDef d = ExploreService.SITES.get(ExploreWorld.siteOf(e.getKey()));
                     if (d == null) continue;
+                    var ex = d.extent();                                              // the approach is measured to the CENTRE of the site: big complexes need all their chunks loaded
+                    if (Math.hypot(i.x() + (ex.x1() + ex.x2()) / 2.0 - p.getX(), i.z() + (ex.z1() + ex.z2()) / 2.0 - p.getZ()) > APPROACH) continue;
                     evaluate(s, lv, e.getKey(), i, d);
                     return;                                                           // one evaluation per pass keeps the tick cheap
                 }
@@ -161,18 +179,20 @@ public final class PlacementService {
         }
         if (d.placement == null) { PlacementStore.put(s, id, i.with(State.BLOCKED, i.x(), i.y(), i.z(), "El sitio no declara colocación automática.")); return; }
         String last = "No se encontró un terreno que cumpla lo que pide el sitio."; int checks = 0; boolean unloaded = false;
-        for (int[] c : candidates()) {
+        var ex = d.extent(); boolean big = Math.max(ex.x2() - ex.x1(), ex.z2() - ex.z1()) > 80;      // big complexes search a wider area and try more spots
+        for (int[] c : candidates(big)) {
             int x = i.x() + c[0], z = i.z() + c[1];
             Integer y = terrain(lv, d, x, z);
             if (y == null) continue;
-            if (checks++ >= MAX_CHECKS) break;
+            if (y.intValue() == Integer.MIN_VALUE) { unloaded = true; continue; }
+            if (checks++ >= (big ? MAX_CHECKS_BIG : MAX_CHECKS)) break;
             var a = new ExploreWorld.Anchor(x, y, z);
             var r = SiteBuilder.build(lv, d, a, true, variant);
             if (r.ok()) { finish(s, lv, id, i, d, a, r); return; }
             if (r.message().startsWith(SiteBuilder.UNLOADED)) { unloaded = true; continue; }
             last = r.message();
         }
-        if (unloaded) return;                                                          // some chunk is not ready: keep RESERVED and retry
+        if (unloaded) return;                                                          // some chunk is not ready: keep RESERVED and retry when the player is closer
         PlacementStore.put(s, id, i.with(State.BLOCKED, i.x(), i.y(), i.z(), last));  // doubt or no valid place: cancelled for good, never retried
         System.out.println("[mzcheckpoint] exploración: " + id + " cancelado: " + last);
     }
@@ -190,9 +210,9 @@ public final class PlacementService {
     }
 
     /** Offsets around the reserved point, nearest first (deterministic). */
-    private static List<int[]> candidates() {
-        List<int[]> l = new ArrayList<>();
-        for (int dx = -SEARCH; dx <= SEARCH; dx += STEP) for (int dz = -SEARCH; dz <= SEARCH; dz += STEP) l.add(new int[]{dx, dz});
+    private static List<int[]> candidates(boolean big) {
+        List<int[]> l = new ArrayList<>(); int r = big ? SEARCH_BIG : SEARCH, st = big ? 16 : STEP;
+        for (int dx = -r; dx <= r; dx += st) for (int dz = -r; dz <= r; dz += st) l.add(new int[]{dx, dz});
         l.sort((a, b) -> Integer.compare(a[0] * a[0] + a[1] * a[1], b[0] * b[0] + b[1] * b[1]));
         return l;
     }
@@ -205,7 +225,7 @@ public final class PlacementService {
         int[] h = new int[pts.length]; int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
         for (int k = 0; k < pts.length; k++) {
             BlockPos col = new BlockPos(pts[k][0], 0, pts[k][1]);
-            if (!lv.hasChunkAt(col)) return null;
+            if (!lv.hasChunkAt(col)) return NOT_LOADED;
             if (SiteBuilder.protectedColumn(lv, pts[k][0], pts[k][1], 16)) return null;
             h[k] = lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pts[k][0], pts[k][1]);
             var top = lv.getBlockState(new BlockPos(pts[k][0], h[k] - 1, pts[k][1]));

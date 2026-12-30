@@ -44,7 +44,12 @@ public final class SiteDef {
     public record Event(String id, String room, String when, int cooldownSeconds, List<String> requires, List<Effect> effects) { }
     /** Architecture detail applied after the rooms are carved: op 'fill' (pillars, arches, balconies, rubble, wells' rims) or 'carve' (air: windows, skylights, shafts, collapsed passages). */
     /** A creature that lives in a room for a stated reason (no creature without a reason). entity: wagpig | black_winged_rat. Spawns the first time somebody enters the room in a loop. */
-    public record Creature(String id, String entity, Pos pos, String room, String reason) { }
+    public record Creature(String id, String entity, Pos pos, String room, String reason, String activity, Pos look) { }
+    /** Entities that exist today: the two Mabeasts and the four ranks of the Witch Cult (spawned through CultService, so they keep their AI, weapons and drops). */
+    public static final Set<String> CREATURES = Set.of("wagpig", "black_winged_rat", "cultist", "cultist_adept", "cultist_leader", "cultist_champion");
+    public static boolean isCult(String entity) { return entity.startsWith("cultist"); }
+    /** A chest with Witch Cult loot (the existing tiers: 1 camp, 2 cellar, 3 meeting/archive/boss), placed on the floor facing north|south|east|west. */
+    public record Chest(Pos pos, String facing, int tier) { }
     /** Palette variant for repeated copies of a site (so copies are not identical). */
     public record Palette(String wall, String floor, String ceiling) { }
     /**
@@ -73,6 +78,7 @@ public final class SiteDef {
     public final List<Event> events = new ArrayList<>();
     public final List<Feature> features = new ArrayList<>();
     public final List<Creature> creatures = new ArrayList<>();
+    public final List<Chest> chests = new ArrayList<>();
     public Placement placement;   // null = manual only
     public final List<Reward> rewards = new ArrayList<>();
 
@@ -117,7 +123,8 @@ public final class SiteDef {
             int[] ent = null; if (o.has("entrance")) { JsonArray ea = o.getAsJsonArray("entrance"); ent = new int[] {ea.get(0).getAsInt(), ea.get(1).getAsInt()}; }
             d.placement = new Placement(s(o, "rarity", ""), b(o, "unique", false), i(o, "max_instances", 1), i(o, "cell", 0), i(o, "chance", 0), i(o, "min_dist", 800), i(o, "max_dist", 4000), list(o, "biomes"), i(o, "max_slope", 3), i(o, "sink", 0), ent, List.copyOf(pal2));
         }
-        for (JsonObject o : objs(j, "creatures")) d.creatures.add(new Creature(s(o, "id", ""), s(o, "entity", ""), Pos.of(o.getAsJsonArray("pos")), s(o, "room", ""), s(o, "reason", "")));
+        for (JsonObject o : objs(j, "creatures")) d.creatures.add(new Creature(s(o, "id", ""), s(o, "entity", ""), Pos.of(o.getAsJsonArray("pos")), s(o, "room", ""), s(o, "reason", ""), s(o, "activity", "guard"), o.has("look") ? Pos.of(o.getAsJsonArray("look")) : null));
+        for (JsonObject o : objs(j, "chests")) d.chests.add(new Chest(Pos.of(o.getAsJsonArray("pos")), s(o, "facing", "south"), i(o, "tier", 1)));
         for (JsonObject o : objs(j, "features")) d.features.add(new Feature(s(o, "op", "fill"), Box.of(o.getAsJsonArray("box")), s(o, "block", "minecraft:stone_bricks")));
         for (JsonObject o : objs(j, "rewards")) {
             JsonObject it = o.has("item") ? o.getAsJsonObject("item") : null;
@@ -166,10 +173,16 @@ public final class SiteDef {
             for (Effect f : v.effects()) if (!Set.of("sound", "particles", "actionbar", "effect", "whisper", "open_door", "cinematic").contains(f.type())) e.add(id + ": efecto desconocido " + f.type());
         }
         for (Creature c : creatures) {
-            if (!Set.of("wagpig", "black_winged_rat").contains(c.entity())) e.add(id + ": criatura desconocida " + c.entity());
+            if (!CREATURES.contains(c.entity())) e.add(id + ": criatura desconocida " + c.entity());
+            if (isCult(c.entity()) && !Set.of("guard", "read", "meet", "warm", "wander").contains(c.activity())) e.add(id + ": criatura " + c.id() + " con actividad desconocida " + c.activity());
             if (!room.containsKey(c.room())) e.add(id + ": criatura " + c.id() + " en sala inexistente");
             else if (!room.get(c.room()).contains(c.pos().x(), c.pos().y(), c.pos().z())) e.add(id + ": criatura " + c.id() + " fuera de su sala");
             if (c.reason().isBlank()) e.add(id + ": criatura " + c.id() + " sin motivo para estar ahí");
+        }
+        for (Chest c : chests) {
+            if (c.tier() < 1 || c.tier() > 3) e.add(id + ": cofre con nivel fuera de 1..3");
+            if (!Set.of("north", "south", "east", "west").contains(c.facing())) e.add(id + ": cofre con orientación inválida " + c.facing());
+            if (roomAt(c.pos().x(), c.pos().y(), c.pos().z()) == null) e.add(id + ": cofre fuera de toda sala en " + c.pos());
         }
         if (placement != null) {
             Placement p = placement;

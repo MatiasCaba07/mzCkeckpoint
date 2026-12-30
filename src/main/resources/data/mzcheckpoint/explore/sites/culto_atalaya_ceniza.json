@@ -1,0 +1,1740 @@
+{
+ "id": "culto_atalaya_ceniza",
+ "name": "Atalaya de la Ceniza",
+ "origin": "original",
+ "story": {
+  "who": "El Culto de la Bruja la levantó sobre un cruce de caminos, con piedra de una cantera cercana y madera de abeto.",
+  "purpose": "Vigilar el cruce, anotar quién pasa y retener a quien el Guía considere útil o peligroso. La torre es la parte visible; el cuartel y el calabozo están bajo el patio.",
+  "lived": "Una guardia de seguidores comunes, una adepta que llevaba las cuentas y un Guía, Teodor Hasp, que firmaba las órdenes.",
+  "happened": "Una cautiva desapareció del calabozo y el puesto se llenó de acusaciones. Cada papel cuenta una versión distinta de quién abrió la reja.",
+  "why": "Reunir el libro de guardias, el registro del calabozo y la carta de la adepta muestra quién fue y a dónde lo mandaron; el hilo lleva a una instalación mayor."
+ },
+ "palette": {
+  "wall": "minecraft:stone_bricks",
+  "floor": "minecraft:cobbled_deepslate",
+  "ceiling": "minecraft:spruce_planks"
+ },
+ "rooms": [
+  {
+   "id": "patio",
+   "name": "Patio de armas",
+   "floor": 0,
+   "box": [
+    6,
+    0,
+    10,
+    27,
+    3,
+    26
+   ]
+  },
+  {
+   "id": "torre",
+   "name": "Atalaya",
+   "floor": 0,
+   "box": [
+    13,
+    0,
+    1,
+    20,
+    11,
+    8
+   ]
+  },
+  {
+   "id": "guardia",
+   "name": "Cuerpo de guardia",
+   "floor": 0,
+   "box": [
+    0,
+    0,
+    12,
+    3,
+    3,
+    20
+   ]
+  },
+  {
+   "id": "deposito",
+   "name": "Depósito del camino",
+   "floor": 0,
+   "box": [
+    30,
+    0,
+    12,
+    33,
+    3,
+    22
+   ]
+  },
+  {
+   "id": "cuartel",
+   "name": "Cuartel subterráneo",
+   "floor": 1,
+   "box": [
+    12,
+    -8,
+    12,
+    23,
+    -5,
+    23
+   ]
+  },
+  {
+   "id": "arsenal",
+   "name": "Armería",
+   "floor": 1,
+   "box": [
+    26,
+    -8,
+    14,
+    32,
+    -5,
+    22
+   ]
+  },
+  {
+   "id": "calabozo",
+   "name": "Calabozo",
+   "floor": 1,
+   "box": [
+    10,
+    -8,
+    1,
+    23,
+    -5,
+    8
+   ]
+  },
+  {
+   "id": "ordenes",
+   "name": "Sala de órdenes",
+   "floor": 1,
+   "box": [
+    26,
+    -8,
+    1,
+    32,
+    -5,
+    8
+   ]
+  }
+ ],
+ "links": [
+  {
+   "a": "torre",
+   "b": "patio",
+   "box": [
+    15,
+    0,
+    9,
+    17,
+    2,
+    9
+   ]
+  },
+  {
+   "a": "guardia",
+   "b": "patio",
+   "box": [
+    4,
+    0,
+    15,
+    5,
+    2,
+    17
+   ]
+  },
+  {
+   "a": "deposito",
+   "b": "patio",
+   "box": [
+    28,
+    0,
+    15,
+    29,
+    2,
+    17
+   ]
+  },
+  {
+   "a": "patio",
+   "b": "cuartel",
+   "box": [
+    7,
+    0,
+    12,
+    9,
+    2,
+    12
+   ],
+   "step": true
+  },
+  {
+   "a": "patio",
+   "b": "cuartel",
+   "box": [
+    7,
+    -1,
+    13,
+    9,
+    1,
+    13
+   ],
+   "step": true
+  },
+  {
+   "a": "patio",
+   "b": "cuartel",
+   "box": [
+    7,
+    -2,
+    14,
+    9,
+    0,
+    14
+   ],
+   "step": true
+  },
+  {
+   "a": "patio",
+   "b": "cuartel",
+   "box": [
+    7,
+    -3,
+    15,
+    9,
+    -1,
+    15
+   ],
+   "step": true
+  },
+  {
+   "a": "patio",
+   "b": "cuartel",
+   "box": [
+    7,
+    -4,
+    16,
+    9,
+    -2,
+    16
+   ],
+   "step": true
+  },
+  {
+   "a": "patio",
+   "b": "cuartel",
+   "box": [
+    7,
+    -5,
+    17,
+    9,
+    -3,
+    17
+   ],
+   "step": true
+  },
+  {
+   "a": "patio",
+   "b": "cuartel",
+   "box": [
+    7,
+    -6,
+    18,
+    9,
+    -4,
+    18
+   ],
+   "step": true
+  },
+  {
+   "a": "patio",
+   "b": "cuartel",
+   "box": [
+    7,
+    -7,
+    19,
+    9,
+    -5,
+    19
+   ],
+   "step": true
+  },
+  {
+   "a": "patio",
+   "b": "cuartel",
+   "box": [
+    7,
+    -8,
+    20,
+    15,
+    -6,
+    22
+   ]
+  },
+  {
+   "a": "cuartel",
+   "b": "arsenal",
+   "box": [
+    21,
+    -8,
+    17,
+    29,
+    -6,
+    19
+   ]
+  },
+  {
+   "a": "calabozo",
+   "b": "cuartel",
+   "box": [
+    15,
+    -8,
+    5,
+    17,
+    -6,
+    15
+   ]
+  }
+ ],
+ "doors": [
+  {
+   "id": "puerta_ordenes",
+   "box": [
+    24,
+    -8,
+    4,
+    25,
+    -6,
+    6
+   ],
+   "block": "minecraft:cracked_stone_bricks",
+   "requires": [
+    "secret:relevo_nocturno"
+   ],
+   "hint": "Entre los ladrillos hay una juntura demasiado recta. Alguien conocía el relevo para abrirla.",
+   "secret": true
+  }
+ ],
+ "props": [
+  {
+   "pos": [
+    26,
+    0,
+    11
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    26,
+    1,
+    11
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    26,
+    2,
+    11
+   ],
+   "block": "minecraft:lantern"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    25
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    7,
+    1,
+    25
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    7,
+    2,
+    25
+   ],
+   "block": "minecraft:lantern"
+  },
+  {
+   "pos": [
+    26,
+    0,
+    25
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    26,
+    1,
+    25
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    26,
+    2,
+    25
+   ],
+   "block": "minecraft:lantern"
+  },
+  {
+   "pos": [
+    13,
+    0,
+    26
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    13,
+    1,
+    26
+   ],
+   "block": "minecraft:carved_pumpkin"
+  },
+  {
+   "pos": [
+    20,
+    0,
+    26
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    20,
+    1,
+    26
+   ],
+   "block": "minecraft:carved_pumpkin"
+  },
+  {
+   "pos": [
+    27,
+    0,
+    19
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    19
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    19,
+    0,
+    10
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    16,
+    0,
+    1
+   ],
+   "block": "minecraft:ladder@south"
+  },
+  {
+   "pos": [
+    16,
+    1,
+    1
+   ],
+   "block": "minecraft:ladder@south"
+  },
+  {
+   "pos": [
+    16,
+    2,
+    1
+   ],
+   "block": "minecraft:ladder@south"
+  },
+  {
+   "pos": [
+    16,
+    3,
+    1
+   ],
+   "block": "minecraft:ladder@south"
+  },
+  {
+   "pos": [
+    16,
+    4,
+    1
+   ],
+   "block": "minecraft:ladder@south"
+  },
+  {
+   "pos": [
+    16,
+    5,
+    1
+   ],
+   "block": "minecraft:ladder@south"
+  },
+  {
+   "pos": [
+    16,
+    6,
+    1
+   ],
+   "block": "minecraft:ladder@south"
+  },
+  {
+   "pos": [
+    16,
+    7,
+    1
+   ],
+   "block": "minecraft:ladder@south"
+  },
+  {
+   "pos": [
+    19,
+    8,
+    7
+   ],
+   "block": "minecraft:lantern"
+  },
+  {
+   "pos": [
+    1,
+    0,
+    12
+   ],
+   "block": "minecraft:smoker@south"
+  },
+  {
+   "pos": [
+    2,
+    0,
+    12
+   ],
+   "block": "minecraft:furnace@south"
+  },
+  {
+   "pos": [
+    1,
+    0,
+    20
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    2,
+    0,
+    20
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    1,
+    0,
+    16
+   ],
+   "block": "minecraft:spruce_planks"
+  },
+  {
+   "pos": [
+    1,
+    1,
+    16
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    1,
+    3,
+    16
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    31,
+    0,
+    12
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    31,
+    0,
+    22
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    31,
+    3,
+    17
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    19,
+    -8,
+    12
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    20,
+    -8,
+    12
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "pos": [
+    19,
+    -8,
+    23
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    20,
+    -8,
+    23
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "pos": [
+    23,
+    -8,
+    15
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    12,
+    -8,
+    18
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    17,
+    -5,
+    17
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    27,
+    -8,
+    14
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    29,
+    -8,
+    14
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    31,
+    -8,
+    14
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    28,
+    -8,
+    14
+   ],
+   "block": "minecraft:grindstone@south"
+  },
+  {
+   "pos": [
+    30,
+    -8,
+    14
+   ],
+   "block": "minecraft:smithing_table"
+  },
+  {
+   "pos": [
+    27,
+    -8,
+    22
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    27,
+    -7,
+    22
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    29,
+    -8,
+    22
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    29,
+    -7,
+    22
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    31,
+    -8,
+    22
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    31,
+    -7,
+    22
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    29,
+    -8,
+    18
+   ],
+   "block": "minecraft:anvil"
+  },
+  {
+   "pos": [
+    29,
+    -5,
+    18
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    11,
+    -8,
+    2
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    10,
+    -8,
+    2
+   ],
+   "block": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    16,
+    -5,
+    4
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    27,
+    -7,
+    4
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    29,
+    -7,
+    4
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    31,
+    -7,
+    4
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    27,
+    -8,
+    3
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    27,
+    -8,
+    5
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    28,
+    -8,
+    3
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    28,
+    -8,
+    5
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    29,
+    -8,
+    3
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    29,
+    -8,
+    5
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    30,
+    -8,
+    3
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    30,
+    -8,
+    5
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    31,
+    -8,
+    3
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    31,
+    -8,
+    5
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    26,
+    -8,
+    4
+   ],
+   "block": "minecraft:spruce_stairs@east"
+  },
+  {
+   "pos": [
+    27,
+    -8,
+    1
+   ],
+   "block": "minecraft:soul_lantern"
+  },
+  {
+   "pos": [
+    31,
+    -8,
+    1
+   ],
+   "block": "minecraft:soul_lantern"
+  }
+ ],
+ "clues": [
+  {
+   "id": "libro_guardias",
+   "pos": [
+    3,
+    0,
+    13
+   ],
+   "block": "minecraft:lectern@west",
+   "kind": "document",
+   "room": "guardia",
+   "title": "Libro de guardias",
+   "text": [
+    "Última página legible: 'Noche sin novedad. La cautiva intentó forzar la reja y lo consiguió mientras hacíamos la ronda. Se fue por el camino del este. Firmo: Guía T. Hasp.'",
+    "La letra de la firma es firme; la de la anotación, apurada. Alguien la escribió después de los hechos."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "orden_fuego",
+   "pos": [
+    21,
+    -8,
+    12
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "cuartel",
+   "title": "Orden de la noche",
+   "text": [
+    "'Ningún fuego al descubierto después del ocaso. Los que vigilan el cruce no deben ver humo. Quien encienda uno responde ante mí.'",
+    "Debajo, otra mano: 'Relevo de la tercera vela: tres golpes lentos, uno rápido. Sin eso nadie baja a órdenes.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "carta_maren",
+   "pos": [
+    17,
+    -8,
+    23
+   ],
+   "block": "minecraft:lectern@north",
+   "kind": "document",
+   "room": "cuartel",
+   "title": "Carta que no se envió",
+   "text": [
+    "'Hermano Nils: la reja no estaba forzada, tú tenías la llave. El Guía dice que ella escapó; yo anoté en las cuentas que se la llevó alguien con permiso.'",
+    "'Pedí que te trasladaran a Velos antes de que el Guía lo supiera. Quema esto.' La carta está sin quemar."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "registro_huespedes",
+   "pos": [
+    20,
+    -8,
+    1
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "calabozo",
+   "title": "Registro de huéspedes",
+   "text": [
+    "Tres entradas con fecha. La última: 'Mujer, edad media, sin sigilo. Ingresó con las manos atadas. Reja cerrada con llave. Llave: colgador de la guardia.'",
+    "Al margen, sin fecha: 'Llave no aparece en el colgador desde la tercera vela.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "marcas_pared",
+   "pos": [
+    19,
+    -8,
+    8
+   ],
+   "block": "minecraft:skeleton_skull",
+   "kind": "remains",
+   "room": "calabozo",
+   "title": "Marcas en la pared de la celda",
+   "text": [
+    "Rayas contadas de a cinco: cuarenta y una. La última raya está sin cerrar. En el suelo, un trozo de pan sin tocar.",
+    "Nadie quebró la reja desde adentro: los barrotes están enteros y el cerrojo, intacto."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "recuento_armas",
+   "pos": [
+    30,
+    -8,
+    22
+   ],
+   "block": "minecraft:lectern@north",
+   "kind": "document",
+   "room": "arsenal",
+   "title": "Recuento de hojas",
+   "text": [
+    "Veinte dagas, seis espadas de empuñadura dorada, un cajón con ropa de guardia. Falta una llave de calabozo anotada dos veces con distinta letra.",
+    "El inventario está firmado por la adepta Maren. Quien contó primero dejó la hoja sin firma."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "orden_traslado",
+   "pos": [
+    29,
+    -8,
+    1
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "ordenes",
+   "title": "Orden de traslado",
+   "text": [
+    "'Nils Brandt, común: traslado inmediato a la fortaleza de los Velos. Motivo: ninguno que deba anotarse. El Guía lo recomienda por su buena conducta.'",
+    "La firma de Hasp está dos veces sobre el sello, como si hubiera dudado."
+   ],
+   "encyclopedia": ""
+  }
+ ],
+ "switches": [],
+ "plates": [],
+ "sequences": [],
+ "secrets": [
+  {
+   "id": "relevo_nocturno",
+   "requires": [
+    "clue:orden_fuego",
+    "clue:libro_guardias"
+   ],
+   "at_least": 2,
+   "text": [
+    "Los tres golpes lentos y uno rápido eran el relevo de la tercera vela. Con él se abre la sala de órdenes, que el Guía mantenía fuera del libro de guardias."
+   ],
+   "encyclopedia": "",
+   "opens": "puerta_ordenes"
+  },
+  {
+   "id": "quien_abrio",
+   "requires": [
+    "clue:libro_guardias",
+    "clue:registro_huespedes",
+    "clue:carta_maren",
+    "clue:marcas_pared"
+   ],
+   "at_least": 3,
+   "text": [
+    "La cautiva no escapó: la reja estaba entera y alguien con la llave la abrió. El Guía anotó una fuga para tapar a su guardia y mandó a Nils Brandt a los Velos para que no hablara.",
+    "La adepta Maren lo sabía y no se atrevió a decirlo. En los Velos todavía hay alguien que conoce la verdad."
+   ],
+   "encyclopedia": "",
+   "opens": ""
+  }
+ ],
+ "events": [
+  {
+   "id": "viento_torre",
+   "room": "torre",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 240,
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:entity.phantom.ambient",
+     "volume": 0.4,
+     "pitch": 0.6
+    },
+    {
+     "type": "actionbar",
+     "text": "Desde arriba se ve todo el cruce. Desde el cruce se te ve a ti."
+    }
+   ]
+  },
+  {
+   "id": "humo_viejo",
+   "room": "cuartel",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 300,
+   "effects": [
+    {
+     "type": "whisper",
+     "text": "Huele a cera derretida y a humo viejo. Aquí nadie encendía fuego, pero alguien lo hacía igual."
+    }
+   ]
+  },
+  {
+   "id": "celda_fria",
+   "room": "calabozo",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 300,
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:ambient.cave",
+     "volume": 0.6,
+     "pitch": 0.7
+    },
+    {
+     "type": "effect",
+     "id": "darkness",
+     "ticks": 60,
+     "amplifier": 0
+    }
+   ]
+  },
+  {
+   "id": "pared_falsa",
+   "room": "ordenes",
+   "when": "secret:relevo_nocturno",
+   "requires": [],
+   "cooldown_s": 0,
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:block.amethyst_block.resonate",
+     "volume": 0.6,
+     "pitch": 0.6
+    }
+   ]
+  }
+ ],
+ "features": [
+  {
+   "op": "fill",
+   "box": [
+    6,
+    -1,
+    10,
+    27,
+    -1,
+    10
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    6,
+    -1,
+    11,
+    27,
+    -1,
+    11
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    6,
+    -1,
+    12,
+    27,
+    -1,
+    12
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    6,
+    -1,
+    13,
+    6,
+    -1,
+    13
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    10,
+    -1,
+    13,
+    27,
+    -1,
+    13
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    6,
+    -1,
+    14,
+    6,
+    -1,
+    14
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    10,
+    -1,
+    14,
+    27,
+    -1,
+    14
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    6,
+    -1,
+    15,
+    6,
+    -1,
+    15
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    10,
+    -1,
+    15,
+    27,
+    -1,
+    15
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    6,
+    -1,
+    16,
+    27,
+    -1,
+    16
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    6,
+    -1,
+    17,
+    27,
+    -1,
+    17
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    6,
+    -1,
+    18,
+    27,
+    -1,
+    18
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    6,
+    -1,
+    19,
+    27,
+    -1,
+    19
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    6,
+    -1,
+    20,
+    27,
+    -1,
+    20
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    6,
+    -1,
+    21,
+    27,
+    -1,
+    21
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    6,
+    -1,
+    22,
+    27,
+    -1,
+    22
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    6,
+    -1,
+    23,
+    27,
+    -1,
+    23
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    6,
+    -1,
+    24,
+    27,
+    -1,
+    24
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    6,
+    -1,
+    25,
+    27,
+    -1,
+    25
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    6,
+    -1,
+    26,
+    27,
+    -1,
+    26
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "carve",
+   "box": [
+    6,
+    4,
+    10,
+    27,
+    4,
+    26
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    13,
+    7,
+    1,
+    20,
+    7,
+    8
+   ],
+   "block": "minecraft:spruce_planks"
+  },
+  {
+   "op": "carve",
+   "box": [
+    16,
+    7,
+    1,
+    16,
+    7,
+    2
+   ],
+   "block": ""
+  },
+  {
+   "op": "carve",
+   "box": [
+    12,
+    9,
+    4,
+    12,
+    9,
+    4
+   ],
+   "block": ""
+  },
+  {
+   "op": "carve",
+   "box": [
+    21,
+    9,
+    4,
+    21,
+    9,
+    4
+   ],
+   "block": ""
+  },
+  {
+   "op": "carve",
+   "box": [
+    18,
+    9,
+    9,
+    18,
+    9,
+    9
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    13,
+    -8,
+    1,
+    13,
+    -6,
+    3
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    10,
+    -8,
+    4,
+    12,
+    -6,
+    4
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    11,
+    -8,
+    4,
+    11,
+    -7,
+    4
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    27,
+    -8,
+    4,
+    31,
+    -8,
+    4
+   ],
+   "block": "minecraft:dark_oak_planks"
+  }
+ ],
+ "creatures": [
+  {
+   "id": "f1_torre",
+   "entity": "cultist",
+   "pos": [
+    19,
+    8,
+    8
+   ],
+   "room": "torre",
+   "reason": "Vigía del cruce: anota a cada viajero en el libro de guardias.",
+   "activity": "guard",
+   "look": [
+    16,
+    8,
+    30
+   ]
+  },
+  {
+   "id": "f2_patio",
+   "entity": "cultist",
+   "pos": [
+    13,
+    0,
+    10
+   ],
+   "room": "patio",
+   "reason": "Hace la ronda del patio y vigila el pozo de la escalera.",
+   "activity": "guard",
+   "look": [
+    8,
+    0,
+    14
+   ]
+  },
+  {
+   "id": "f3_patio",
+   "entity": "cultist",
+   "pos": [
+    21,
+    0,
+    26
+   ],
+   "room": "patio",
+   "reason": "Libre de guardia: practica con los muñecos de paja.",
+   "activity": "wander"
+  },
+  {
+   "id": "f4_cuartel",
+   "entity": "cultist",
+   "pos": [
+    12,
+    -8,
+    17
+   ],
+   "room": "cuartel",
+   "reason": "Descansa en su litera; en el cuartel no hay fuego, solo cera.",
+   "activity": "warm"
+  },
+  {
+   "id": "f5_cuartel",
+   "entity": "cultist",
+   "pos": [
+    23,
+    -8,
+    14
+   ],
+   "room": "cuartel",
+   "reason": "Custodia la escalera hacia el patio.",
+   "activity": "guard",
+   "look": [
+    8,
+    -8,
+    21
+   ]
+  },
+  {
+   "id": "f6_cuartel",
+   "entity": "cultist_adept",
+   "pos": [
+    22,
+    -8,
+    12
+   ],
+   "room": "cuartel",
+   "reason": "La adepta Maren lleva las cuentas del puesto y relee su propia carta.",
+   "activity": "read"
+  },
+  {
+   "id": "f7_arsenal",
+   "entity": "cultist",
+   "pos": [
+    28,
+    -8,
+    22
+   ],
+   "room": "arsenal",
+   "reason": "Custodia la armería porque la llave falta y nadie quiere responder por ella.",
+   "activity": "guard"
+  },
+  {
+   "id": "f8_calabozo",
+   "entity": "cultist_adept",
+   "pos": [
+    17,
+    -8,
+    1
+   ],
+   "room": "calabozo",
+   "reason": "Vigila una celda vacía desde la noche de la fuga.",
+   "activity": "guard"
+  },
+  {
+   "id": "f9_ordenes",
+   "entity": "cultist_leader",
+   "pos": [
+    30,
+    -8,
+    1
+   ],
+   "room": "ordenes",
+   "reason": "El Guía Hasp pasa las noches aquí reescribiendo el libro de guardias.",
+   "activity": "read"
+  }
+ ],
+ "chests": [
+  {
+   "pos": [
+    3,
+    0,
+    19
+   ],
+   "facing": "west",
+   "tier": 1
+  },
+  {
+   "pos": [
+    33,
+    0,
+    17
+   ],
+   "facing": "west",
+   "tier": 1
+  },
+  {
+   "pos": [
+    30,
+    0,
+    19
+   ],
+   "facing": "east",
+   "tier": 1
+  },
+  {
+   "pos": [
+    23,
+    -8,
+    21
+   ],
+   "facing": "west",
+   "tier": 1
+  },
+  {
+   "pos": [
+    32,
+    -8,
+    17
+   ],
+   "facing": "west",
+   "tier": 2
+  },
+  {
+   "pos": [
+    26,
+    -8,
+    21
+   ],
+   "facing": "east",
+   "tier": 2
+  }
+ ],
+ "rewards": [
+  {
+   "on": "secret:quien_abrio",
+   "text": [
+    "Entre los papeles hay un libro de cuentas con la letra de Maren, el único sin firma del Guía."
+   ],
+   "encyclopedia": "",
+   "item": {
+    "id": "mzcheckpoint:cult_ledger",
+    "count": 1,
+    "lore": [
+     "Anotado a escondidas por una adepta.",
+     "Menciona la fortaleza de los Velos."
+    ]
+   }
+  },
+  {
+   "on": "secret:relevo_nocturno",
+   "text": [
+    "Detrás de la pared quedó una orden sin quemar."
+   ],
+   "encyclopedia": "",
+   "item": {
+    "id": "mzcheckpoint:cult_orders",
+    "count": 1,
+    "lore": [
+     "Mantenidas fuera del libro de guardias."
+    ]
+   }
+  }
+ ],
+ "placement": {
+  "rarity": "menor",
+  "unique": false,
+  "max_instances": 3,
+  "cell": 1000,
+  "chance": 40,
+  "min_dist": 500,
+  "max_slope": 3,
+  "biomes": [
+   "#minecraft:is_forest",
+   "#minecraft:is_taiga",
+   "minecraft:plains",
+   "minecraft:meadow"
+  ],
+  "palettes": [
+   {
+    "wall": "minecraft:stone_bricks",
+    "floor": "minecraft:cobbled_deepslate",
+    "ceiling": "minecraft:spruce_planks"
+   },
+   {
+    "wall": "minecraft:mossy_stone_bricks",
+    "floor": "minecraft:stone",
+    "ceiling": "minecraft:dark_oak_planks"
+   }
+  ]
+ }
+}
