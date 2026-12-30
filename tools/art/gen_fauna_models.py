@@ -71,7 +71,7 @@ PAL["ash_fox"] = {"fur": (122, 120, 126), "belly": (214, 210, 206), "tailtip": (
 # thigh -0.55 (knee forward), shin +1.05 (net +0.5, back), metatarsus -0.9 (net -0.4, forward), foot +0.4 (net 0, flat). Hip pivot y=8 puts the toes on the ground (y=24).
 ABS.clear()
 def dleg_biped(n, x):
-    return [P(n, "", (x, 8, 4), [("scale", -1.75, -1, -2, 3.5, 7, 4)], (-0.55, 0, 0)),
+    return [P(n, "", (x, 8, 4), [("scale", -1.75, -1, -2, 3.5, 7, 4), ("scale", -2.5, -1.5, -2.75, 5, 5, 5.5), ("feather2", -2, 3, 2.75, 4, 3, 1)], (-0.55, 0, 0)),
             R(n + "_low", n, (0, 6, 0), [("scale", -1.25, 0, -1.25, 2.5, 7, 2.5)], (1.05, 0, 0)),
             R(n + "_meta", n + "_low", (0, 7, 0), [("leg", -1, 0, -1, 2, 5, 2), ("leather", -1.5, 0.5, -1.5, 3, 1.5, 3), ("brass", -1.5, 1, -2, 3, 0.5, 0.5)], (-0.9, 0, 0)),
             R(n + "_foot", n + "_meta", (0, 5, 0), [("leg", -2.25, -1.5, -4.5, 1.5, 1.5, 4.5), ("leg", -0.75, -1.5, -4.5, 1.5, 1.5, 4.5), ("leg", 0.75, -1.5, -4.5, 1.5, 1.5, 4.5),
@@ -80,7 +80,7 @@ def darm(n, x, rz):
     return [R(n, "body", (x, -3.5, -6.5), [("scale", -1, 0, -1, 2, 4, 2)], (-0.7, 0, rz)),
             R(n + "_low", n, (0, 4, 0), [("scale", -0.75, 0, -0.75, 1.5, 4, 1.5), ("claw", -1.25, 3.5, -1.25, 0.5, 2.5, 0.5), ("claw", -0.25, 3.5, -1.25, 0.5, 2.5, 0.5), ("claw", 0.75, 3.5, -1.25, 0.5, 2.5, 0.5)], (-1.0, 0, 0))]
 M["land_dragon"] = [
-    P("body", "", (0, 6.5, 0), [("scale", -4, -4.5, -9, 8, 9, 18), ("belly", -3.5, 3.5, -8.5, 7, 1.5, 17), ("belly", -2.5, -1, -9.5, 5, 5.5, 0.5)]),
+    P("body", "", (0, 6.5, 0), [("scale", -4, -4.5, -9, 8, 9, 18), ("belly", -3.5, 3.5, -8.5, 7, 1.5, 17), ("belly", -2.5, -1, -9.5, 5, 5.5, 0.5), ("feather2", -3.5, -2.5, -10.5, 7, 6, 1.5), ("scale", -4.5, -5, -5, 9, 1.5, 11)]),
     R("mane", "body", (0, -4.5, 5), [("feather", -2.5, -2.5, -1.5, 5, 3, 4)], (-0.3, 0, 0)),
     R("neck", "body", (0, -2.5, -8), [("scale", -1.75, -7, -1.75, 3.5, 7, 3.5), ("belly", -1, -6.5, -2.25, 2, 6.5, 0.5), ("leather", -2.25, -2, -2.25, 4.5, 1, 4.5), ("leather", -2.25, -6.5, -1.5, 0.5, 4.5, 1), ("leather", 1.75, -6.5, -1.5, 0.5, 4.5, 1)], (0.5, 0, 0)),
     R("neck2", "neck", (0, -7, 0), [("scale", -1.5, -6, -1.5, 3, 6, 3), ("belly", -0.75, -5.5, -2, 1.5, 5.5, 0.5)], (-0.35, 0, 0)),
@@ -96,7 +96,7 @@ M["land_dragon"] = [
     R("tail3", "tail2", (0, 0, 8), [("scale", -1.25, -1.25, 0, 2.5, 2.5, 7), ("leather", -1.75, -1.75, 3, 3.5, 3.5, 1)], (0.0, 0, 0)),
     R("plume", "tail3", (0, 0, 6.5), [("feather2", -0.5, -0.75, 0, 1, 1.5, 9), ("feather2", -3, -0.5, 1.5, 2.5, 1, 6.5), ("feather2", 0.5, -0.5, 1.5, 2.5, 1, 6.5), ("feather", -1, -1.25, 5.5, 2, 0.5, 3)], (0.08, 0, 0)),
 ] + darm("arm_l", -3.5, 0.15) + darm("arm_r", 3.5, -0.15) + dleg_biped("leg_l", -3) + dleg_biped("leg_r", 3)
-PAL["land_dragon"] = {"scale": (62, 66, 74), "belly": (226, 208, 168), "leg": (44, 46, 52), "claw": (206, 196, 176), "snout": (226, 206, 170), "beak": (58, 48, 44), "feather": (82, 66, 60), "feather2": (216, 198, 152),
+PAL["land_dragon"] = {"scale": (92, 82, 80), "belly": (226, 208, 168), "leg": (44, 46, 52), "claw": (206, 196, 176), "snout": (226, 206, 170), "beak": (58, 48, 44), "feather": (82, 66, 60), "feather2": (216, 198, 152),
                       "leather": (148, 84, 60), "saddle": (176, 112, 74), "brass": (206, 164, 66)}
 
 # ------------------------------------------------------------------ GLINT FROG (tiny, bulging eyes, glowing spots; the glow goes to an emissive overlay)
@@ -144,7 +144,7 @@ PAL["dragon_carriage"] = {"wood": (128, 90, 58), "wood_dk": (84, 58, 40), "cabin
 GLOW["dragon_carriage"] = {"lamp"}
 WID["dragon_carriage"] = 128
 
-NOISY = {"wood", "wood_dk", "cabin", "cabin_dk", "roof", "cloth", "metal", "feather", "leather", "saddle", "fur", "scale", "plume", "skin", "tailfan", "wing", "sock", "leg", "tailtip", "belly", "ear", "snout", "antler", "plate", "horn", "moss", "tail", "feather2"}
+NOISY = {"wood", "wood_dk", "cabin", "cabin_dk", "roof", "cloth", "metal", "feather", "leather", "saddle", "fur", "scale", "plume", "skin", "tailfan", "wing", "sock", "leg", "tailtip", "belly", "ear", "snout", "antler", "plate", "horn", "moss", "tail", "feather2"} - {"scale"}
 def mix(c, k): return tuple(max(0, min(255, int(v * k))) for v in c)
 
 def paint(img, glow, rnd, sp, mat, x, y, w, h, face):
@@ -159,13 +159,21 @@ def paint(img, glow, rnd, sp, mat, x, y, w, h, face):
             if mat == "metal" and (i * 3 + j) % 7 == 0: t *= 1.3                                                            # rivets
             if mat == "scale" and sp != "land_dragon": t *= 1.0 + (.12 if ((i // 3 + j // 3) % 2 == 0) else -.1)         # scales
             tint = 0.0
-            if sp == "land_dragon" and mat in ("scale", "leg", "tail"):                                                    # overlapping staggered scales with a cold sheen on the upper rim
-                u = 3 if mat != "leg" else 2; row = j // u; sh = (u // 2 + 1) if row % 2 else 0; col = (i + sh) // u; ci = (i + sh) % u; cj = j % u
-                hsh = ((row * 73856093) ^ (col * 19349663)) % 1000 / 1000.0
-                t *= 0.88 + 0.24 * hsh
-                if cj == u - 1: t *= .66
-                elif cj == 0: t *= 1.1; tint = 0.22
-                if ci == u - 1: t *= .86
+            if sp == "land_dragon" and mat in ("scale", "tail"):                                                          # plumage: staggered rounded feathers with a light central shaft, warm/cold variation per feather
+                cw, ch = 6, 4; row = j // ch; sh = cw // 2 if row % 2 else 0; col = (i + sh) // cw; ci = (i + sh) % cw; cj = j % ch
+                h1 = ((row * 73856093) ^ (col * 19349663)) % 1000 / 1000.0; h2 = ((row * 83492791) ^ (col * 2654435761)) % 1000 / 1000.0
+                c = base * (0.82 + 0.34 * h1)
+                c = c * (1 - 0.34 * h2) + np.array((104, 80, 66), float) * (0.34 * h2) if h2 > .55 else c * (1 - 0.18) + np.array((58, 92, 104), float) * 0.18
+                rim = cj + abs(ci - (cw - 1) / 2.0) * 0.9                                                              # distance from the feather tip curve
+                if rim > ch - 0.4: c = c * .66                                                                          # shadow under the overlapping feather
+                elif rim > ch - 1.5: c = c * 1.3 + np.array((26, 20, 12), float) * (1.0 if h1 > .45 else .4)             # light feather tip
+                elif ci in (2, 3) and cj == 0: c = c * 1.15                                                        # shaft highlight
+                elif cj == 0: c = c * 1.08
+                px[j, i] = np.clip(c * shade, 0, 255); continue
+            if sp == "land_dragon" and mat == "leg":
+                u = 2; row = j // u; hsh = ((row * 73856093) ^ ((i // u) * 19349663)) % 1000 / 1000.0
+                t *= 0.88 + 0.22 * hsh
+                if j % u == u - 1: t *= .78
             if sp == "land_dragon" and mat == "belly":                                                                      # ventral plates
                 t *= 0.9 + 0.18 * (((j // 4) * 2654435761) % 1000 / 1000.0)
                 if j % 4 == 3: t *= .72

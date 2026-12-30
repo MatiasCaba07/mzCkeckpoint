@@ -1509,3 +1509,4 @@ Paquete nuevo `com.mzcheckpoint.fauna` (+ `client/fauna`). Respaldo previo de `s
 
 ## 2026-12-30 — Sistema del cuerpo reemplazado por el de First Aid (sin compilar ni probar, sin commit)
 Ver `CUERPO_FIRSTAID.md`: vida por parte y reparto del daño de First Aid, vendaje y curita, HUD abajo a la derecha (`/cuerpohud`), eliminación de sangre/sangrado/ventana/torniquete/sutura/kits, textos es_es/en_us, y correcciones visuales (skin del dueño en miembros sueltos, parpadeo de miembros, pose de arrastre en cliente). El mod pasará a GPL-3.0-or-later al distribuirse.
+- **Textura del dragón, 2.ª pasada** (se veía de piedra): plumaje de plumas redondeadas escalonadas de 3 × 2 px, con punta clara y sombra bajo la pluma superpuesta, variación cálida/fría por pluma y sin el ruido de grano; tono base pardo-carbón. Muslos "emplumados", gorguera crema en el pecho y manto sobre el lomo. Revisado solo con el render propio (`d3d`), no en el juego.
