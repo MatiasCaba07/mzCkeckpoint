@@ -2,6 +2,12 @@
 - `/summon mzcheckpoint:rom`: gigante encorvado de unos 2,8 bloques, con chaleco, cadena, faja, cejas, patillas y púas en 3D.
 - Texturas recortadas de `tools/npc/rom_sheet.png` (aportada por el usuario). Generador: `tools/npc/rom.py`.
 
+## Limpieza de bloques flotantes reactivada y ampliada (30-dic-2026): SIN COMPILAR NI PROBAR
+- `worldgen/FloatingSweep` vuelve a quitar árboles cortados y pedazos sueltos, no solo hojas. Borra un grupo únicamente si es todo natural, chico y no toca construcciones, bloques con datos, bloques del mod ni líquidos.
+- El interior de cada plantilla queda protegido; se limpia su borde (8 columnas) y alrededor. Santuario, cueva y zonas protegidas no se tocan en automático.
+- Automático solo en chunks nuevos; los pendientes se guardan en `mzcheckpoint/limpieza.txt`. Para lo ya generado: `/rezero limpiar [radio]`, `confirmar` y `deshacer` (deshacer solo hasta cerrar el mundo).
+- El Nether no se revisa.
+
 ## Armaduras 3D: copian la pose del personaje (sin compilar ni probar)
 - Vuelven los modelos 3D de doncella, Emilia y Reinhard. Como se veían duros al caminar o correr, `OutfitModel` ahora copia la pose del modelo del personaje y no dibuja la armadura de un miembro perdido.
 
