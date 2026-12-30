@@ -2,6 +2,7 @@
 """Rom: gigante encorvado con chaleco, cadena y faja en 3D. Las texturas salen de recortes de tools/npc/rom_sheet.png
 (hoja aportada por el usuario; no tiene formato de skin). Genera textures/entity/npc_rom_3d.png y client/npc/RomLayout.java."""
 import os
+import random
 from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "../..")
@@ -38,6 +39,17 @@ def solid(im):
                 o[x, y] = mean
     return out
 
+def white(*box):
+    """Solo lo blanco del recorte (cejas, patillas, puas)."""
+    im = cut(*box)
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, _ = px[x, y]
+            if min(r, g, b) < 165:
+                px[x, y] = (0, 0, 0, 0)
+    return im
+
 def six(front, back=None, right=None, left=None, top=None, bottom=None):
     side = right or front
     return [top or front.crop((0, 0, front.width, max(1, front.height // 8))), bottom or front.crop((0, front.height * 7 // 8, front.width, front.height)),
@@ -51,29 +63,73 @@ CHEST = six(solid(cut(360, 352, 512, 512)), solid(cut(592, 352, 744, 512)), soli
 WAIST = six(solid(cut(512, 832, 768, 900)), solid(cut(512, 600, 768, 668)))
 THIGH_R = six(solid(cut(512, 866, 640, 962)), solid(cut(512, 640, 640, 730)))
 THIGH_L = six(solid(cut(640, 866, 768, 962)), solid(cut(640, 640, 768, 730)))
-FOOT = six(solid(cut(570, 968, 710, 1006)))
-UPPER_R = six(solid(cut(154, 674, 240, 812)), right=solid(cut(26, 674, 122, 812)))
-UPPER_L = six(solid(cut(266, 674, 360, 812)), left=solid(cut(386, 674, 482, 812)))
-FORE_R = six(solid(cut(154, 812, 240, 998)), right=solid(cut(26, 812, 122, 998)), bottom=solid(cut(150, 960, 244, 998)))
-FORE_L = six(solid(cut(266, 812, 360, 998)), left=solid(cut(390, 812, 482, 998)), bottom=solid(cut(264, 960, 362, 998)))
-VEST_R = six(keyed(590, 82, 664, 244))
-VEST_L = six(keyed(718, 82, 792, 244))
-VEST_BACK = six(keyed(852, 106, 1012, 228))
-VEST_TOP = six(solid(cut(530, 112, 590, 190)))
-CHAIN = six(keyed(794, 534, 978, 626))
+FOOT = six(solid(cut(570, 968, 710, 1006)), top=solid(cut(170, 690, 220, 730)))
+# hombros: solo la zona de musculo (sin el verde de mas abajo); puntas y costados del mismo recorte
+def muscle(front, outer, side):
+    cap = solid(cut(front, 682, front + 86, 722))
+    f, o = solid(cut(front, 676, front + 86, 768)), solid(cut(outer, 676, outer + 96, 768))
+    return six(f, right=o if side < 0 else f, left=o if side > 0 else f, top=cap, bottom=cap)
+
+SHOULDER_R, SHOULDER_L = muscle(154, 26, -1), muscle(266, 386, 1)
+UPPER_R = six(solid(cut(154, 738, 240, 806)), right=solid(cut(26, 738, 122, 806)))
+UPPER_L = six(solid(cut(266, 738, 360, 806)), left=solid(cut(386, 738, 482, 806)))
+# antebrazo sin la mano dibujada: la mano va aparte, en 3D
+FORE_R = six(solid(cut(154, 814, 240, 938)), right=solid(cut(28, 814, 122, 938)))
+FORE_L = six(solid(cut(266, 814, 360, 938)), left=solid(cut(388, 814, 482, 938)))
+PALM_R = six(solid(cut(154, 940, 240, 975)), right=solid(cut(28, 936, 100, 978)))
+PALM_L = six(solid(cut(266, 940, 360, 975)), left=solid(cut(410, 936, 482, 978)))
+FINGERS = six(solid(cut(156, 964, 240, 996)))
+THUMB = six(solid(cut(100, 932, 136, 972)))
+
+def noisy(box, w, h, seed, teeth=0, stripe=None):
+    """Tela con los colores de la hoja; teeth = borde inferior roto; stripe = 'left'/'right' para la vuelta azul."""
+    rnd, src = random.Random(seed), solid(cut(*box))
+    im = Image.new("RGBA", (w, h))
+    px = im.load()
+    for x in range(w):
+        drop = rnd.randrange(teeth + 1) if teeth else 0
+        for y in range(h):
+            if y >= h - drop: continue
+            px[x, y] = src.getpixel((rnd.randrange(src.width), rnd.randrange(src.height)))
+    if stripe:
+        for y in range(h):
+            for k in range(w // 4):
+                x = w - 1 - k if stripe == "right" else k
+                if px[x, y][3]: px[x, y] = ((52, 104, 156, 255), (44, 90, 138, 255))[rnd.randrange(2)]
+    return im
+
+DARK = (884, 140, 940, 190)
+VEST_R = six(noisy(DARK, 14, 24, 1, 3, "right"), noisy(DARK, 14, 24, 2, 3), right=noisy(DARK, 4, 24, 3, 3))
+VEST_L = six(noisy(DARK, 14, 24, 4, 3, "left"), noisy(DARK, 14, 24, 5, 3), right=noisy(DARK, 4, 24, 6, 3))
+VEST_BACK = six(noisy(DARK, 42, 26, 7, 5), right=noisy(DARK, 4, 26, 8, 5))
+VEST_SIDE = six(noisy(DARK, 20, 20, 9, 5))
+VEST_TOP = six(noisy(DARK, 14, 6, 10, 2), top=noisy(DARK, 14, 20, 11), right=noisy(DARK, 20, 6, 12, 2))
+
+def link(w, h):
+    """Eslabon de metal: aro con hueco (o de canto si es fino)."""
+    im = Image.new("RGBA", (w * 4, h * 4))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, w * 4 - 1, h * 4 - 1), fill=(70, 72, 78, 255))
+    d.rectangle((1, 1, w * 4 - 2, h * 4 - 2), fill=(150, 154, 162, 255))
+    if w > 1 and h > 1: d.rectangle((3, 3, w * 4 - 4, h * 4 - 4), fill=(0, 0, 0, 0))
+    return im
+
+def chevrons(flip):
+    """Tres puas en V sobre fondo transparente."""
+    im = Image.new("RGBA", (32, 44))
+    d = ImageDraw.Draw(im)
+    for y in (4, 17, 30):
+        d.line((5, y, 16, y + 8), fill=(236, 230, 214, 255), width=5)
+        d.line((16, y + 8, 27, y), fill=(206, 196, 176, 255), width=5)
+    return im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im
+
+CHEVRON_R, CHEVRON_L = six(chevrons(False)), six(chevrons(True))
+RING = six(link(3, 2), top=link(3, 1), right=link(1, 2))
+EDGE = six(link(3, 1), top=link(3, 1), right=link(1, 1))
+HEM = six(noisy(DARK, 16, 8, 13, 4))
+SKIN = six(solid(cut(170, 690, 220, 730)))
 SASH = six(solid(cut(794, 647, 920, 674)))
 KNOT = six(keyed(924, 646, 986, 748))
-
-def white(*box):
-    """Solo lo blanco del recorte (cejas, patillas, puas)."""
-    im = cut(*box)
-    px = im.load()
-    for y in range(im.height):
-        for x in range(im.width):
-            r, g, b, _ = px[x, y]
-            if min(r, g, b) < 165:
-                px[x, y] = (0, 0, 0, 0)
-    return im
 
 BROW_R = six(white(112, 156, 182, 192))
 BROW_L = six(white(202, 156, 266, 192))
@@ -85,26 +141,46 @@ SPIKE = six(Image.new("RGBA", (8, 8), (232, 228, 214, 255)))
 def c(x, y, z, w, h, d, tex, g=0):
     return (x, y, z, w, h, d, g, tex)
 
-def spikes(side):
-    return [c(side * 5 - (0 if side > 0 else 1), y, -1, 1, 2, 3, SPIKE) for y in (2, 5, 8)]
+def links(x0, x1, y, z):
+    """Fila de eslabones alternados, de x0 a x1."""
+    return [c(x, y - (1 if i % 2 == 0 else .5), z, 3, 2 if i % 2 == 0 else 1, 1, RING if i % 2 == 0 else EDGE) for i, x in enumerate(range(x0, x1, 2))]
+
+def arm(side, shoulder, upper, fore, palm, chevron):
+    """side -1 = derecha del personaje, 1 = izquierda. Hombro, biceps, antebrazo y puno (palma, dedos y pulgar)."""
+    name = "right" if side < 0 else "left"
+    out = 5 if side > 0 else -6
+    inner = -5 if side > 0 else 1
+    return [
+        (name + "_arm", "body", (11 * side, -12, -2), (0, 0, -.14 * side), [c(-5 + side, -4, -5.5, 10, 8, 11, shoulder), c(-4 + side, 4, -4, 8, 6, 8, upper)]),
+        (name + "_fore", name + "_arm", (1.5 * side, 9, 0), (-.2, 0, .1 * side), [
+            c(-5, -1, -5, 10, 13, 10, fore), c(-4.5, 12, -5.5, 9, 4, 9, palm), c(-4.5, 15, -6, 9, 3, 4, FINGERS),
+            c(inner, 12, -7, 4, 5, 3, THUMB), c(out, 0, -4, 1, 11, 8, chevron)]),
+    ]
 
 # (nombre, padre, pivote, giro, cubos). Frente = -Z, derecha del personaje = -X.
 PARTS = [
     ("body", "", (0, 12, 0), (0, 0, 0), []),
     ("waist", "body", (0, 0, 0), (0, 0, 0), [c(-6, -4, -4, 12, 4, 8, WAIST), c(-7, -4, -4, 14, 2, 8, SASH, .4)]),
-    ("knot", "body", (0, 0, 0), (0, 0, 0), [c(1, -3, -6, 5, 9, 1, KNOT)]),
+    ("knot", "body", (0, 0, 0), (0, 0, 0), [c(1.5, -4.5, -6, 4, 3, 2, SASH)]),
+    ("tails", "body", (3, -2, -6), (-.08, 0, -.06), [c(-2.5, 0, 0, 5, 8, 1, KNOT)]),
     ("torso", "body", (0, -4, 0), (.22, 0, 0), [c(-9, -11, -5, 18, 11, 10, CHEST)]),
-    ("vest", "torso", (0, 0, 0), (0, 0, 0), [c(-10, -12, -6, 6, 11, 1, VEST_R), c(4, -12, -6, 6, 11, 1, VEST_L), c(-10, -13, 5, 20, 13, 1, VEST_BACK),
-                                             c(-10, -12, -5, 7, 1, 10, VEST_TOP, .2), c(3, -12, -5, 7, 1, 10, VEST_TOP, .2)]),
-    ("chain", "body", (0, -4, -8), (.22, 0, -.55), [c(-9, -2, 0, 18, 4, 1, CHAIN)]),
-    ("head", "body", (0, -13, -5), (0, 0, 0), [c(-4, -8, -6, 8, 8, 8, HEAD), c(-5, -7, -7, 5, 2, 1, BROW_R), c(0, -7, -7, 5, 2, 1, BROW_L),
-                                               c(-5, -3, -7, 2, 4, 1, BURN_R), c(3, -3, -7, 2, 4, 1, BURN_L), c(4, -3, -5, 1, 5, 1, BEADS)]),
-    ("right_arm", "body", (-11, -12, -2), (0, 0, .12), [c(-7, -3, -5, 9, 11, 9, UPPER_R)]),
-    ("right_fore", "right_arm", (-2.5, 8, 0), (-.18, 0, -.08), [c(-5, -1, -5, 10, 15, 10, FORE_R)] + spikes(-1)),
-    ("left_arm", "body", (11, -12, -2), (0, 0, -.12), [c(-2, -3, -5, 9, 11, 9, UPPER_L)]),
-    ("left_fore", "left_arm", (2.5, 8, 0), (-.18, 0, .08), [c(-5, -1, -5, 10, 15, 10, FORE_L)] + spikes(1)),
-    ("right_leg", "body", (-4.5, 0, 0), (0, 0, 0), [c(-3.5, 0, -3.5, 7, 9, 7, THIGH_R), c(-4, 9, -6, 8, 3, 10, FOOT)]),
-    ("left_leg", "body", (4.5, 0, 0), (0, 0, 0), [c(-3.5, 0, -3.5, 7, 9, 7, THIGH_L), c(-4, 9, -6, 8, 3, 10, FOOT)]),
+    ("vest", "torso", (0, 0, 0), (0, 0, 0), [
+        c(-9.5, -11, -6.5, 5, 11, 2, VEST_R), c(4.5, -11, -6.5, 5, 11, 2, VEST_L), c(-10.5, -13, 4.5, 21, 13, 2, VEST_BACK),
+        c(-10.5, -11, -4.5, 1, 10, 9, VEST_SIDE), c(9.5, -11, -4.5, 1, 10, 9, VEST_SIDE),
+        c(-9.5, -12.5, -6, 5, 2, 12, VEST_TOP, .1), c(4.5, -12.5, -6, 5, 2, 12, VEST_TOP, .1)]),
+    ("chain", "body", (0, -7.5, -8.6), (.16, 0, -.62), links(-10, 9, 0, 0)),
+    ("chain_waist", "body", (0, -2.5, -5.2), (0, 0, 0), links(-8, -1, 0, -.5)),
+    ("head", "body", (0, -13, -5), (0, 0, 0), [
+        c(-4, -8, -6, 8, 8, 8, HEAD), c(-5, -6.5, -6.8, 5, 2, 1, BROW_R), c(0, -6.5, -6.8, 5, 2, 1, BROW_L),
+        c(-1, -4.5, -7, 2, 2, 1, SKIN), c(-4.5, -3.5, -6.8, 2, 5, 1, BURN_R), c(2.5, -3.5, -6.8, 2, 5, 1, BURN_L),
+        c(-5, -5, -3, 1, 3, 2, SKIN), c(4, -5, -3, 1, 3, 2, SKIN), c(4.2, -2, -4, 1, 5, 1, BEADS)]),
+    *arm(-1, SHOULDER_R, UPPER_R, FORE_R, PALM_R, CHEVRON_R),
+    *arm(1, SHOULDER_L, UPPER_L, FORE_L, PALM_L, CHEVRON_L),
+] + [
+    (name, "body", (4.8 * side, 0, 0), (0, 0, 0), [
+        c(-3.5, 0, -3.5, 7, 9, 7, tex), c(-4, 5, -4, 8, 4, 8, HEM), c(-4, 9, -5.5, 8, 3, 9, FOOT),
+        c(-3.8, 10.5, -6.5, 2, 1, 1, SKIN), c(-1, 10.5, -6.5, 2, 1, 1, SKIN), c(1.8, 10.5, -6.5, 2, 1, 1, SKIN)])
+    for name, side, tex in (("right_leg", -1, THIGH_R), ("left_leg", 1, THIGH_L))
 ]
 
 def faces(u, v, w, h, d):
