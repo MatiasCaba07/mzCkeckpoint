@@ -1,6 +1,6 @@
 # Cueva del Culto: Petelgeuse
 
-**Sin compilar ni probar.** Inspirada en la cueva del episodio 15; túneles, sector del Culto y arena son ampliaciones propias.
+**Compila en CI (`9c4b3a9`, 29-dic-2026); sin probar en el juego.** Inspirada en la cueva del episodio 15; túneles, sector del Culto y arena son ampliaciones propias.
 
 ## Dónde
 En el mundo normal de Minecraft y en RezeroMap (no en el prototipo del templo). Bosque o taiga con la entrada a 68 o más de altura: en regiones, en el lugar válido más cercano al territorio de Mathers (ningún punto de la cueva a menos de 96 bloques, para que sus laderas no la tapen); en otros mundos, desde 200 bloques del centro (0, 0). Si cerca no hay terreno sin generar, busca más lejos. `/rezero cueva` muestra las coordenadas.
@@ -38,4 +38,4 @@ Sectores propios, agregados a la cueva sin cambiar su ubicación, lo ya construi
 - Cultistas (1 guía, 1 adepto, 4 comunes) y botín de 4 cofres: una sola vez, al acercarse un jugador.
 
 ## Pendiente
-Compilar y probar; Petelgeuse como personaje y jefe; cinemática; límites de combate y fases; ficha de enciclopedia; ajustar fidelidad con capturas del episodio.
+Compilar y probar (jefe y cinemáticas: ver PETELGEUSE.md); ficha de enciclopedia; ajustar fidelidad con capturas del episodio.

@@ -28,7 +28,7 @@ final class ShadowFigureRenderer extends LivingEntityRenderer<ShadowFigure, Shad
         addLayer(new Glow(this));
     }
 
-    /** Extra height factor: Satella is tall (~2.2 blocks, per the reference sheet). */
+    /** Size factor. The Satella model taken from the friend's mod (CREDITOS_MOD_AMIGO.md) is ~3.2 blocks tall at 1.0; the entity hitbox (0.9x2.4) is not used for hits (it is invulnerable). */
     static final float SIZE = 1.0F;
 
     /**

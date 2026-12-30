@@ -109,6 +109,9 @@ public final class CurseService {
     public static boolean isCursed(UUID player) { if (server == null) return false; for (CurseBook.Curse c : book.all()) if (c.player.equals(player) && c.bound()) return true; return false; }
 
     /** Shared-world Return by Death: this player's curses laid after that moment never happened. */
+    /** True once one of the player's curses has activated (before that the victim does not feel anything). For the soul system. */
+    public static boolean isCurseActive(UUID player) { return server != null && !book.activeFor(player, now()).isEmpty(); }
+
     public static void forgetSince(UUID player, long gameTime) { if (server != null) book.forgetSince(player, gameTime); }
 
     public static boolean isCaster(UUID wolgarm) { return server != null && book.isCaster(wolgarm); }
@@ -134,6 +137,7 @@ public final class CurseService {
         ServerLevel lv = (ServerLevel) p.level();
         p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, DRAIN_TICKS + 40, 0, false, false, true));
         p.addEffect(new MobEffectInstance(MobEffects.HUNGER, DRAIN_TICKS + 40, 0, false, false, true));
+        com.mzcheckpoint.cinematic.DeathContext.markCurse(p);   // solo etiqueta este daño para la cinemática de muerte; no cambia la maldición
         p.hurtServer(lv, lv.damageSources().magic(), DAMAGE_PER_CURSE * Math.min(MAX_DAMAGING, active.size()));
         remember(p, lv);
         // the caster's distant howl, from where it is (only loaded casters in the same dimension, within hearing range)

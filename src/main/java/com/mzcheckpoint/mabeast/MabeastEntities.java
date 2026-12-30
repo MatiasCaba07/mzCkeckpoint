@@ -40,6 +40,7 @@ public final class MabeastEntities implements ModInitializer {
     public static EntityType<Wolgarm> WOLGARM;
     public static EntityType<BlackWingedRat> RAT;
     public static EntityType<Wagpig> WAGPIG;
+    public static EntityType<BarkBeast> BARK_BEAST;
 
     private static <T extends Mob> EntityType<T> reg(String id, EntityType.Builder<T> b) {
         ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("mzcheckpoint", id));
@@ -55,6 +56,9 @@ public final class MabeastEntities implements ModInitializer {
         WOLGARM = reg("wolgarm", EntityType.Builder.of(Wolgarm::new, MobCategory.MONSTER).sized(0.7F, 0.95F).clientTrackingRange(8));
         RAT = reg("black_winged_rat", EntityType.Builder.of(BlackWingedRat::new, MobCategory.AMBIENT).sized(0.4F, 0.4F).clientTrackingRange(8));
         WAGPIG = reg("wagpig", EntityType.Builder.of(Wagpig::new, MobCategory.CREATURE).sized(1.0F, 1.0F).clientTrackingRange(8));
+        // de la historia: no aparece sola en el mundo
+        BARK_BEAST = reg("bark_beast", EntityType.Builder.of(BarkBeast::new, MobCategory.MONSTER).sized(1.4F, 1.4F).clientTrackingRange(10));
+        FabricDefaultAttributeRegistry.register(BARK_BEAST, BarkBeast.attributes());
         FabricDefaultAttributeRegistry.register(WOLGARM, Wolgarm.attributes());
         FabricDefaultAttributeRegistry.register(RAT, BlackWingedRat.attributes());
         FabricDefaultAttributeRegistry.register(WAGPIG, Wagpig.attributes());

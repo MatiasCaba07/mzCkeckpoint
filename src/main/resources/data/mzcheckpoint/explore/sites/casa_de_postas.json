@@ -1,0 +1,753 @@
+{
+ "id": "casa_de_postas",
+ "name": "Casa de Postas del Paso Seco",
+ "origin": "original",
+ "story": {
+  "who": "Una familia de posaderos con licencia del reino para cambiar caballos y recibir correo en el camino del Paso Seco.",
+  "purpose": "Relevo de mensajeros y depósito de correspondencia entre las aldeas del paso, con una bodega firme para las cartas selladas.",
+  "lived": "El posadero Aldric Moth, su esposa y el maestro de postas, Bram Hollis, que llevaba el libro de correos.",
+  "happened": "Los mensajeros dejaron de llegar. La posada se vació en una noche sin dejar cuerpos. El libro de correos tiene páginas arrancadas y el establo quedó cerrado desde dentro.",
+  "why": "Las cartas sin entregar de la bodega explican por qué cesó el correo y qué escondió el maestro de postas para conservar su licencia."
+ },
+ "palette": {
+  "wall": "minecraft:stone_bricks",
+  "floor": "minecraft:spruce_planks",
+  "ceiling": "minecraft:stone_bricks"
+ },
+ "rooms": [
+  {
+   "id": "sala_comun",
+   "name": "Sala común",
+   "floor": 0,
+   "box": [
+    0,
+    0,
+    0,
+    12,
+    3,
+    8
+   ],
+   "extra": [
+    [
+     13,
+     0,
+     6,
+     13,
+     2,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "cocina",
+   "name": "Cocina",
+   "floor": 0,
+   "box": [
+    14,
+    0,
+    0,
+    20,
+    3,
+    8
+   ]
+  },
+  {
+   "id": "establo",
+   "name": "Establo",
+   "floor": 0,
+   "box": [
+    0,
+    0,
+    12,
+    12,
+    3,
+    20
+   ],
+   "extra": [
+    [
+     13,
+     0,
+     15,
+     13,
+     2,
+     17
+    ]
+   ]
+  },
+  {
+   "id": "oficina",
+   "name": "Oficina de correos",
+   "floor": 0,
+   "box": [
+    14,
+    0,
+    12,
+    20,
+    3,
+    18
+   ]
+  },
+  {
+   "id": "bodega",
+   "name": "Bodega",
+   "floor": -1,
+   "box": [
+    28,
+    -6,
+    0,
+    38,
+    -3,
+    8
+   ],
+   "extra": [
+    [
+     39,
+     -6,
+     2,
+     41,
+     -4,
+     6
+    ]
+   ]
+  },
+  {
+   "id": "camara",
+   "name": "Cámara de las cartas",
+   "floor": -1,
+   "box": [
+    28,
+    -6,
+    12,
+    38,
+    -3,
+    18
+   ]
+  }
+ ],
+ "links": [
+  {
+   "a": "sala_comun",
+   "b": "cocina",
+   "box": [
+    13,
+    0,
+    3,
+    13,
+    2,
+    5
+   ]
+  },
+  {
+   "a": "sala_comun",
+   "b": "establo",
+   "box": [
+    5,
+    0,
+    9,
+    7,
+    2,
+    11
+   ]
+  },
+  {
+   "a": "cocina",
+   "b": "oficina",
+   "box": [
+    16,
+    0,
+    9,
+    18,
+    2,
+    11
+   ]
+  },
+  {
+   "a": "bodega",
+   "b": "camara",
+   "box": [
+    32,
+    -6,
+    9,
+    34,
+    -4,
+    11
+   ]
+  },
+  {
+   "a": "cocina",
+   "b": "bodega",
+   "step": true,
+   "box": [
+    21,
+    0,
+    3,
+    21,
+    2,
+    5
+   ]
+  },
+  {
+   "a": "cocina",
+   "b": "bodega",
+   "step": true,
+   "box": [
+    22,
+    -1,
+    3,
+    22,
+    1,
+    5
+   ]
+  },
+  {
+   "a": "cocina",
+   "b": "bodega",
+   "step": true,
+   "box": [
+    23,
+    -2,
+    3,
+    23,
+    0,
+    5
+   ]
+  },
+  {
+   "a": "cocina",
+   "b": "bodega",
+   "step": true,
+   "box": [
+    24,
+    -3,
+    3,
+    24,
+    -1,
+    5
+   ]
+  },
+  {
+   "a": "cocina",
+   "b": "bodega",
+   "step": true,
+   "box": [
+    25,
+    -4,
+    3,
+    25,
+    -2,
+    5
+   ]
+  },
+  {
+   "a": "cocina",
+   "b": "bodega",
+   "step": true,
+   "box": [
+    26,
+    -5,
+    3,
+    26,
+    -3,
+    5
+   ]
+  },
+  {
+   "a": "cocina",
+   "b": "bodega",
+   "step": true,
+   "box": [
+    27,
+    -6,
+    3,
+    27,
+    -4,
+    5
+   ]
+  }
+ ],
+ "doors": [
+  {
+   "id": "puerta_bodega",
+   "box": [
+    28,
+    -6,
+    3,
+    28,
+    -4,
+    5
+   ],
+   "block": "minecraft:spruce_planks",
+   "requires": [],
+   "hint": "Las tablas de la bodega no ceden. Algo en el establo, del lado del camino, debe soltarlas.",
+   "secret": false
+  },
+  {
+   "id": "puerta_camara",
+   "box": [
+    32,
+    -6,
+    9,
+    34,
+    -4,
+    11
+   ],
+   "block": "minecraft:iron_bars",
+   "requires": [
+    "secret:licencia_ocultada"
+   ],
+   "hint": "Un cerrojo de bronce con el sello del correo real. Necesitas saber qué se oculta aquí abajo.",
+   "secret": true
+  }
+ ],
+ "props": [
+  {
+   "pos": [
+    2,
+    3,
+    3
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    17,
+    3,
+    4
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    13
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    13
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    19,
+    0,
+    1
+   ],
+   "block": "minecraft:furnace@west"
+  },
+  {
+   "pos": [
+    33,
+    -3,
+    3
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    33,
+    -3,
+    15
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    30,
+    -6,
+    15
+   ],
+   "block": "minecraft:barrel"
+  }
+ ],
+ "clues": [
+  {
+   "id": "libro_de_cuentas",
+   "pos": [
+    1,
+    0,
+    6
+   ],
+   "block": "minecraft:lectern@east",
+   "kind": "document",
+   "room": "sala_comun",
+   "title": "Libro de cuentas",
+   "text": [
+    "Las últimas anotaciones son de aldric: 'Sin mensajeros no hay cobre. Bram dice que el camino está cerrado por las mabestias. Yo vi el camino abierto esta mañana.'"
+   ],
+   "encyclopedia": "history/maestros_de_postas"
+  },
+  {
+   "id": "registro_correos",
+   "pos": [
+    15,
+    0,
+    13
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "oficina",
+   "title": "Registro de correos",
+   "text": [
+    "Seis mensajeros salieron hacia el vado en una semana. Ninguno figura de regreso. Las tres últimas páginas fueron arrancadas.",
+    "El sello de licencia al pie exige 'un mínimo de dos entregas completas por temporada'."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "herraduras",
+   "pos": [
+    3,
+    0,
+    18
+   ],
+   "block": "minecraft:anvil@north",
+   "kind": "object",
+   "room": "establo",
+   "title": "Herraduras en el suelo",
+   "text": [
+    "Seis juegos de herraduras apilados, sin usar, y marcas de cascos que se detienen en la puerta trasera.",
+    "Los caballos no querían pasar. Alguien los dejó dentro por la noche."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "nota_cocina",
+   "pos": [
+    15,
+    0,
+    1
+   ],
+   "block": "minecraft:barrel",
+   "kind": "object",
+   "room": "cocina",
+   "title": "Nota para la cocina",
+   "text": [
+    "'No pongan más cubiertos para los de la mañana. Bram dice que ya no vienen.' Debajo, con otra letra: 'No vuelvan al vado.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "carta_sin_entregar",
+   "pos": [
+    36,
+    -6,
+    1
+   ],
+   "block": "minecraft:lectern@west",
+   "kind": "document",
+   "room": "bodega",
+   "title": "Carta sin entregar",
+   "text": [
+    "Una carta de un mensajero a su madre: 'El agua del vado ya no se mueve. Los caballos se echan atrás. Voy igualmente, no hay otra paga.'",
+    "Sin fecha de salida. Sin sello de entrega."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "correo_retenido",
+   "pos": [
+    30,
+    -6,
+    16
+   ],
+   "block": "minecraft:lectern@north",
+   "kind": "document",
+   "room": "camara",
+   "title": "Correo retenido",
+   "text": [
+    "Cuarenta y dos cartas ordenadas por destino, ninguna abierta. Una nota del maestro de postas: 'No las mando. Mientras estén aquí, cuentan como pendientes y no como perdidas.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "cinta_de_vado",
+   "pos": [
+    36,
+    -6,
+    13
+   ],
+   "block": "minecraft:cobweb",
+   "kind": "remains",
+   "room": "camara",
+   "title": "Cinta del mensajero",
+   "text": [
+    "Una cinta azul de mensajero, húmeda aunque el aire está seco. Apesta a agua estancada."
+   ],
+   "encyclopedia": ""
+  }
+ ],
+ "switches": [],
+ "plates": [
+  {
+   "id": "placa_establo",
+   "pos": [
+    6,
+    0,
+    19
+   ],
+   "opens": "puerta_bodega"
+  }
+ ],
+ "sequences": [],
+ "secrets": [
+  {
+   "id": "licencia_ocultada",
+   "requires": [
+    "clue:libro_de_cuentas",
+    "clue:registro_correos",
+    "clue:nota_cocina"
+   ],
+   "at_least": 3,
+   "text": [
+    "El maestro de postas dejó de enviar mensajeros al vado después de que seis no volvieron y retuvo el correo para conservar la licencia. La posada no se vació por las bestias: se vació por una mentira que ya no podía sostenerse."
+   ],
+   "encyclopedia": "history/casa_de_postas",
+   "opens": "puerta_camara"
+  },
+  {
+   "id": "el_vado",
+   "requires": [
+    "clue:herraduras",
+    "clue:carta_sin_entregar",
+    "clue:cinta_de_vado"
+   ],
+   "at_least": 2,
+   "text": [
+    "El vado es el verdadero peligro: algo en el agua detiene a los caballos y se lleva a los jinetes. El maestro de postas lo supo antes que nadie y lo calló."
+   ],
+   "encyclopedia": "",
+   "opens": ""
+  }
+ ],
+ "events": [
+  {
+   "id": "establo_inquieto",
+   "room": "establo",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 180,
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:entity.horse.breathe",
+     "volume": 0.6,
+     "pitch": 0.6
+    },
+    {
+     "type": "actionbar",
+     "text": "Se oye resoplar a un caballo que no está."
+    }
+   ]
+  },
+  {
+   "id": "agua_en_la_camara",
+   "room": "camara",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 300,
+   "effects": [
+    {
+     "type": "particles",
+     "id": "minecraft:falling_water",
+     "count": 14
+    },
+    {
+     "type": "sound",
+     "id": "minecraft:block.water.ambient",
+     "volume": 0.7,
+     "pitch": 0.6
+    }
+   ]
+  },
+  {
+   "id": "vado_descubierto",
+   "room": "",
+   "when": "secret:el_vado",
+   "requires": [],
+   "cooldown_s": 0,
+   "effects": [
+    {
+     "type": "whisper",
+     "text": "Un frío húmedo te sube por los tobillos, como si el vado estuviera más cerca de lo que debería."
+    }
+   ]
+  },
+  {
+   "id": "cerrado_desde_dentro",
+   "room": "establo",
+   "when": "enter",
+   "cooldown_s": 900,
+   "requires": [
+    "clue:registro_correos"
+   ],
+   "effects": [
+    {
+     "type": "whisper",
+     "text": "La barra de la puerta trasera está puesta desde dentro. Quien la puso no salió por ahí."
+    }
+   ]
+  }
+ ],
+ "rewards": [
+  {
+   "on": "secret:licencia_ocultada",
+   "encyclopedia": "history/casa_de_postas",
+   "item": {
+    "id": "minecraft:paper",
+    "count": 1,
+    "name": "Registro de correos retenidos",
+    "lore": [
+     "Cuarenta y dos cartas que nunca salieron."
+    ]
+   },
+   "text": [
+    "Tomas el registro de las cartas retenidas."
+   ]
+  },
+  {
+   "on": "secret:el_vado",
+   "encyclopedia": "",
+   "item": {
+    "id": "",
+    "count": 0,
+    "name": "",
+    "lore": []
+   },
+   "text": [
+    "Anotas mentalmente el nombre del vado: lo evitarás hasta saber qué hay en el agua."
+   ]
+  }
+ ],
+ "features": [
+  {
+   "op": "fill",
+   "box": [
+    3,
+    3,
+    3,
+    9,
+    3,
+    3
+   ],
+   "block": "minecraft:dark_oak_planks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    3,
+    0,
+    3,
+    3,
+    2,
+    3
+   ],
+   "block": "minecraft:oak_log"
+  },
+  {
+   "op": "fill",
+   "box": [
+    9,
+    0,
+    3,
+    9,
+    2,
+    3
+   ],
+   "block": "minecraft:oak_log"
+  },
+  {
+   "op": "fill",
+   "box": [
+    1,
+    0,
+    1,
+    2,
+    0,
+    2
+   ],
+   "block": "minecraft:spruce_slab"
+  },
+  {
+   "op": "fill",
+   "box": [
+    8,
+    0,
+    15,
+    11,
+    2,
+    19
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    8,
+    0,
+    15,
+    9,
+    1,
+    16
+   ],
+   "block": "minecraft:oak_planks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    29,
+    -6,
+    6,
+    31,
+    -6,
+    7
+   ],
+   "block": "minecraft:oak_planks"
+  }
+ ],
+ "creatures": [
+  {
+   "id": "animal_asilvestrado",
+   "entity": "wagpig",
+   "pos": [
+    6,
+    0,
+    15
+   ],
+   "room": "establo",
+   "reason": "Un animal de granja que quedó encerrado cuando cerraron la puerta trasera y se asilvestró en el establo vacío."
+  }
+ ],
+ "placement": {
+  "rarity": "secundario",
+  "unique": false,
+  "max_instances": 2,
+  "cell": 1500,
+  "chance": 35,
+  "min_dist": 600,
+  "max_slope": 3,
+  "biomes": [
+   "minecraft:plains",
+   "minecraft:meadow",
+   "minecraft:savanna",
+   "#minecraft:is_forest"
+  ],
+  "palettes": [
+   {
+    "wall": "minecraft:stone_bricks",
+    "floor": "minecraft:spruce_planks",
+    "ceiling": "minecraft:spruce_planks"
+   },
+   {
+    "wall": "minecraft:cobblestone",
+    "floor": "minecraft:oak_planks",
+    "ceiling": "minecraft:oak_planks"
+   }
+  ]
+ }
+}

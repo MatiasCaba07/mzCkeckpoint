@@ -7,7 +7,8 @@
                    "AttackTickerMixin",
                    "StructureKeepOutMixin",
                    "MultiNoiseParametersAccessor",
-                   "SharedDeathDropsMixin"
+                   "SharedDeathDropsMixin",
+                   "PlayerPoseMixin"
                ],
     "client":  [
                    "GameRendererMemoryMixin",
@@ -23,7 +24,15 @@
                    "DirectorFovMixin",
                    "DirectorHandMixin",
                    "GardenVideoCameraMixin",
-                   "GardenVideoCaptureMixin"
+                   "GardenVideoCaptureMixin",
+                   "BodyRenderStateMixin",
+                   "BodyExtractMixin",
+                   "BodyModelMixin",
+                   "BodyFirstPersonMixin",
+                   "BodyPlayerModelMixin",
+                   "BodySubmitMixin",
+                   "DeathScreenHideMixin",
+                   "PetelHidePlayersMixin"
                ],
     "injectors":  {
                       "defaultRequire":  1

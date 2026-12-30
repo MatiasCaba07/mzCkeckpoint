@@ -1,3 +1,175 @@
+## Rom: cuerpo de gigante (30-dic-2026): SIN COMPILAR NI PROBAR, FALTA SU SKIN
+- `/summon mzcheckpoint:rom`: unos 2,8 bloques de alto, torso, brazos y piernas anchos. Por ahora en colores lisos de guía.
+- Para vestirlo: poner la skin de 64x64 en `tools/npc/skin_rom.png` y correr `tools/npc/rom.py`.
+
+## Panel de misiones y guía (30-dic-2026): SIN COMPILAR NI PROBAR
+- Arriba a la izquierda siempre se ve la misión seguida: qué hacer, distancia y flecha; un rombo marca el lugar en el mundo.
+- Tecla **J** (se cambia en Controles): lista de la principal y las secundarias; al tocar una, se sigue esa.
+- Servidor: `npc/Quests` y `npc/QuestPayload`; cliente: `client/QuestClient`. Solo lee el progreso.
+
+## Petelgeuse: pelea más épica (30-dic-2026): SIN COMPILAR NI PROBAR
+- Lluvia de las siete manos (fases I y II): primera a los 25 s de fase, luego cada 35 s; después queda expuesto.
+- Contraataque: golpear una mano en los últimos 0,6 s de su preparación lo arrastra hasta vos y lo deja expuesto.
+- Dedos (fase II): tras quedar expuesto salta a un Dedo vivo y recupera algo de vida; sin Dedos tarda más en reponerse.
+- Rocas: más seguidas, dos en la fase II, con polvo en el suelo.
+- Ambiente: niebla violeta en II y III, luces que fallan y temblor de polvo y sonido con la araña.
+- Return by Death: si volviste peleando contra él, lo comenta, adelanta la lluvia y a veces invierte el lado de sus ataques.
+  Se recuerda mientras el servidor siga abierto.
+
+## Arco 3, parte A: la capital (30-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/CapitalArc`: llegada por la entrada sur, Emilia y Felt, búsqueda, tres intentos, pelea con Elsa (aguantar 45 s) y rescate de Reinhard; sigue en la mansión. Rom está en la taberna (sin diálogo; usa su skin provisoria).
+- La taberna de Rom es la casa del techo roto de los barrios bajos, señalada por el usuario. La casa de Felt (casita contigua), la guardia y la entrada son elecciones propuestas.
+- Los diálogos son propuestos. Para probar: `/zeronpc capital` (operador), en supervivencia o aventura.
+- **Revisar en el juego:** posiciones, que Elsa pueda moverse dentro de la taberna y el regreso tras cada muerte.
+
+## Petelgeuse: brazos en curva desde la espalda (30-dic-2026): SIN COMPILAR NI PROBAR
+- Los brazos de las Manos Invisibles salen hacia atrás y rodean al jefe (tipo Doc Ock).
+- Fuera de los golpes las manos no se meten en su cuerpo.
+- Solo se puede apuntar a una mano mientras prepara o recupera un golpe, así no tapa los golpes al jefe.
+
+## Personajes en 3D: Ram, Rem, Felt, Elsa y Echidna (30-dic-2026): SIN COMPILAR NI PROBAR
+- Ram y Rem: modelos anteriores (mod amigo) reemplazados por skins del usuario con piezas 3D.
+- Felt: skin nueva en 3D y más baja (escala 0,62). Elsa: personaje nuevo (`/summon mzcheckpoint:elsa`), sin diálogo ni IA propia.
+- Echidna: silueta más delgada. Pecho más grande en Echidna y Elsa (adultas).
+- Generadores: `tools/npc/skins_3d.py` y `tools/npc/chicas_3d.py`.
+
+## Exploración: colocación por tipo de mundo (29-dic-2026): SIN COMPILAR NI PROBAR
+- Nuevo `explore/PlacementService` + `PlacementStore`: modo MANUAL en REZERO MAP, presets del mod y Priestella (solo ubicaciones definidas por un administrador: `construir`, `reservar`, `exploracion_ubicaciones.properties`); modo AUTOMÁTICO en mundos normales (únicos reservados con la semilla, repetibles en celdas con baja probabilidad).
+- Estados RESERVED / BUILT / BLOCKED + "descubierto", persistidos en `<mundo>/mzcheckpoint/exploracion_colocacion.properties`. Ante la duda se cancela; un sitio construido no se modifica.
+- `SiteBuilder`: modo estricto (bloques con datos, chunks habitados), cimientos, pozo con escalera para sitios enterrados, paletas por instancia. `SiteDef`: bloque `placement`. Los 5 sitios lo declaran (`tools/exploracion/agregar_colocacion.py`).
+- `ExploreService`: las anclas se indexan por instancia (`sitio` o `sitio#x_z`); comandos nuevos `/zeroexplorar reservar` y `colocacion`; `fabric.mod.json` no cambia (se registra desde `ExploreService`).
+- No se tocaron Santuario, regiones, Priestella, Ballena, Garden ni cinemáticas. Detalle: `EXPLORACION.md` §9.
+
+## Rem, Ram, Emilia y Echidna en 3D (29-dic-2026): SIN COMPILAR NI PROBAR
+- Volumen sobre sus modelos actuales: pelo, flequillo, adornos, mangas, calzado; lazo y cofia (Rem y Ram), flor (Emilia), falda, mariposa y forma del pecho (Echidna; Rem, Ram y Emilia ya la tenían). Generado por `tools/npc/chicas_3d.py`; las texturas originales no se modifican.
+- La falda de Echidna se oculta cuando está sentada.
+
+## Roswaal en 3D (29-dic-2026): SIN COMPILAR NI PROBAR
+- Pelo largo, cuello alto, chorrera, hombreras, puños, faldones del abrigo y botas con volumen sobre su skin (`tools/npc/roswaal_3d.py` genera `npc_roswaal_3d.png` y `RoswaalLayout.java`). La skin original no se modifica; si se cambia, hay que volver a correr el script.
+- Los faldones pueden atravesarse un poco con las piernas al caminar.
+
+## Petelgeuse: skin nueva con una variante por fase (29-dic-2026): SIN COMPILAR NI PROBAR
+- Modelo humano con capa exterior completa; piel propia en fase II; cabeza y torso de la araña con la skin. Detalle en `PETELGEUSE.md`.
+
+## Felt: entidad preparada, más baja (29-dic-2026): SIN COMPILAR NI PROBAR
+- `mzcheckpoint:felt` (solo con `/summon`), a escala 0,75 y con la distribución de skin de brazos finos.
+- Su skin llegó el 30-dic-2026 (ver la entrada de arriba; ahora escala 0,62).
+
+## Arco 1, capítulos 1 y 2 (28-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/Story`: etapa de la historia por jugador (`historia.<uuid>` en `npc.properties`); retrocede con Return by Death.
+- Capítulo 1: al decirle a Alden que no tienes dónde dormir, te ofrece habitación y comida a cambio de trabajo, con la escena «Un lugar donde quedarse».
+- Capítulo 2: con las mesas limpias, Alden manda «Comida para Daren» (pan con ese nombre; si se pierde, da otro). Daren muestra el taller y propone enseñar.
+- Pendiente: dormir en la habitación y aprender tareas en la forja todavía no son jugables; capítulos 3 a 6.
+
+## Arco 3, partes B a E: la mansión (29-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/MathersArc3`: despertar, biblioteca de Beatrice, jardín, tareas, Ram, segunda visita, cena, charla nocturna y salida al pueblo.
+- Beatrice usa el modelo que ya existía; Emilia, Rem y Ram, los suyos. La biblioteca es el pabellón este.
+- Los diálogos que no están en el guion son propuestos. La frase de Roswaal es la aprobada.
+- **Solo se entra con `/zeronpc arco3`** (operador): falta la parte A (la capital), que es la que llevaría hasta aquí.
+- Falta la parte F (Valdoria destruida).
+
+## Arco 2, capítulos 3 a 7: la mansión y los tres reinicios (29-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/MathersLoop`: día en la mansión (té, libro, preguntas), invitación nocturna y muerte; puerta (Rem); huida (Ram, al alejarse 170 bloques); comerciante y despedida.
+- El punto de regreso queda en la habitación la mañana del capítulo 3 y no se guardan otros puntos hasta terminar el arco. Las muertes no muestran detalles.
+- El capítulo 3 no estaba detallado en el guion: las tareas y diálogos son propuestos. Las líneas de las muertes también.
+- No ocurre en creativo, espectador ni extremo.
+- **Revisar en el juego (importante):** que el regreso devuelva a la habitación y que, tras cerrar y abrir el mundo a mitad del arco, siga habiendo punto de regreso.
+
+## Arco 2, capítulo 2: «La residencia Mathers» (29-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/MathersMansion`: llegada, puerta (Rem y Ram), despacho de Roswaal, habitación, charlas con las hermanas y Roswaal observando.
+- Los tres se colocan solos en la mansión; clic derecho para hablar. Los traslados al despacho y a la habitación son con fundido.
+- Despacho: sala central este del tercer piso. Habitación: pabellón oeste. Se pueden cambiar.
+- Los diálogos que no figuran en el guion son propuestos. Para probar: `/zeronpc mansion` (operador).
+- **Revisar en el juego:** posiciones, que la habitación permita bajar a la entrada y que el personaje quede bien tras cada traslado.
+
+## Arco 2, capítulo 1: «Un día más en el pueblo» (29-dic-2026): SIN COMPILAR NI PROBAR
+- Pueblo del territorio Mathers (dentro de la región): 7 vecinos sin nombre propio, con modelos originales.
+- Llegada, pregunta por la maldición, mañana, provisiones a tres casas, rumores sobre Roswaal, ovejas perdidas, cena y partida. Cuatro cinemáticas.
+- Empieza al acercarse a la plaza con el Arco 1 terminado. Para probar: `/zeronpc arco2` (operador).
+- `mzcheckpoint:roswaal` usa la skin aportada por el usuario (brazos finos).
+- **Revisar en el juego:** los puestos de los vecinos (medidos sobre la estructura, no vistos en el juego), la subida hasta la pastora, que las ovejas sigan al jugador y que la mansión se vea en la última toma según la distancia de dibujado.
+- Rem, Ram y Roswaal aparecen recién en el capítulo 2.
+
+## Roswaal: entidad preparada para una skin propia (29-dic-2026): SIN COMPILAR NI PROBAR
+- `mzcheckpoint:roswaal` (solo con `/summon`), con la distribución estándar de skin 64x64.
+- La skin es la que aportó el usuario (`textures/entity/npc_roswaal.png`).
+
+## Arco 1, capítulo 3 (28-dic-2026): SIN COMPILAR NI PROBAR
+- Con el capítulo 2 hecho, Alden te manda a la casa de Liria con «Suministros para Liria» (un frasco; si se pierde, da otro).
+- Liria pide tres flores pequeñas (etiqueta `small_flowers`) y ordenar dos remedios desde el menú; al terminar entrega «Remedio de Liria» (botella de miel) y sube su confianza.
+- **Decisiones aprobadas:** Alden es quien envía con Liria. En el Arco 3 mueren todos los habitantes secundarios; Serah es la única sobreviviente (guion). El Arco 3 todavía no está implementado.
+
+## Arco 1, capítulos 4 a 6 (28-dic-2026): SIN COMPILAR NI PROBAR
+- Capítulo 4: Serah advierte sobre los caminos; ronda opcional (90 s a su lado, sube su confianza).
+- Capítulo 5: ordenar dos piezas en la biblioteca y consultar el libro sobre la memoria (el del reino es opcional). No revela nada del protagonista.
+- Capítulo 6: Alden invita a la reunión; los vecinos (no los viajeros) van a la plaza, con cámara y charla entre los cinco (`npc/StoryEvents`).
+- **Pendiente de decisión** antes de la amenaza de la Mabeastia: final del Arco 1, cuántas muertes tiene y cómo es la criatura.
+
+## Arco 1, la amenaza y el cierre (28-dic-2026): SIN COMPILAR NI PROBAR
+- **Aprobado:** cierre propuesto por el guion, sin muertes obligatorias y criatura de corteza y hueso.
+- Serah avisa del rastro → huellas en el camino del oeste (partículas) → Maelis no reconoce la especie → Daren pide 8 troncos y entrega 6 «Brea de Daren» → combate.
+- `mabeast/BarkBeast` (modelo generado por `tools/npc/generar_bestia.py`): la corteza reduce el daño al 10 %; fuego o brea la abren 12 s. No rompe bloques ni aparece sola.
+- `npc/ThreatFight`: checkpoint antes del combate, escena de aparición, vecinos a resguardo, guardia al frente. Si mueres o te alejas, se reinicia.
+- Al vencer, Alden te ofrece quedarte: «Arco 1 completado». La reconstrucción es solo narrada.
+- **Revisar en el juego:** el punto del combate (x -80, z 6 respecto de la plaza) puede tener árboles que traben a la bestia.
+
+## Serah y mansión (29-dic-2026)
+- Modelo nuevo de Serah (rubia de trenza larga, marfil y naranja), diseño propio. SIN PROBAR en juego.
+- `MANSION_MATHERS.md`: levantamiento de la mansión. No se modificó ningún bloque; la integración espera aprobación.
+
+## Prólogo: la primera muerte (28-dic-2026): SIN COMPILAR NI PROBAR
+- `campaign/Prologue`: tras despertar, al alejarse 45–90 bloques (o a los 2 minutos, si sigue cerca), tres Wolgarm rodean al jugador en una escena de 15 s (cámara por planos de `SceneCamPayload`, aullidos, latidos) y muere. Sin sangre ni detalles.
+- Antes de la escena el punto de regreso se fija en el despertar (`ZeroCheckpoint.anchor`) y se bloquean los checkpoints hasta la muerte. Al volver, cuatro pensamientos; no se explica nada más.
+- Una vez por jugador (`mzcheckpoint/prologo.properties`). No ocurre en creativo, espectador, pacífico, extremo ni si ya llegó a Valdoria. `/zeroprologo repetir` (operador) permite volver a verlo.
+- Pendiente: música propia y la cinemática «Despertar» del comienzo.
+
+## Habitantes de Valdoria (28-dic-2026): SIN COMPILAR NI PROBAR
+- **15 habitantes** (nombres y voces propuestos): Benita, Rufo, Tadeo, Marga, Petra, Elvira, Bruno, Iker, Anselmo, Nilo, Ada (niñez), Hugo y Nadia (guardia), Ciro y Lena (viajeros, vienen cada 3 días). Misma entidad y sistema de diálogo que los cinco; datos en `npc/Residents.java`, voces en `ResidentScript`, modelos con `tools/npc/generar_habitantes.py`.
+- **Conocimiento propio:** la crónica guarda quién presenció cada hecho y quién se lo contó. Cada vecino (también los cinco) habla solo de lo que sabe. Las noticias pasan al charlar (`TownLife`).
+- **Alarma por cercanía:** la oyen quienes están a menos de 40 bloques; se refugian y después se juntan en la plaza. Los niños se quedan en casa si saben de una amenaza reciente.
+- Ningún habitante muere ni desaparece por la historia todavía; el destino de cada uno en el Arco 3 está pendiente.
+
+## Los cinco vecinos de Valdoria (28-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/` y `client/npc/`: Alden, Liria, Daren, Serah y Maelis, cada uno con guion (`TownScript` pone las reglas comunes), rutina con varios puestos, encargo y reacciones (arma, golpe, alarma, Return by Death). `npc.properties`, comandos `/zeronpc pick` y `donde`.
+- Modelos, texturas y animaciones en formato Bedrock (`assets/mzcheckpoint/npc/`), generados por `tools/npc/generar_npcs.py`; `tools/npc/vista.py` los dibuja fuera del juego. No pasaron por Blockbench. Estilo como el de Echidna: proporciones de skin de Minecraft, pixel art plano y ropa en capas.
+- `FloatingSweep` reescrito y registrado: solo hojas vanilla no persistentes y totalmente aisladas, en chunks recién generados, en columnas donde el generador pudo recortar árboles o hasta 64 bloques fuera de las construcciones. El Santuario completo, Priestella, Valdoria y la cueva quedan fuera. Reemplaza el barrido anterior descrito más abajo.
+- `ArcService`/`ArcFiles`: algunos métodos ahora son públicos para los NPCs.
+- **Pueblo vivo (crónica, `VillageLog`; ver arriba quién sabe qué):** se anota solo lo que de verdad pasa (llegada del jugador, encargos cumplidos, amenazas vistas, flores nuevas en el jardín, pedidos entregados) y cada vecino lo cuenta a su manera en el tema de novedades. Alden saluda a quien entra en la posada, Daren fabrica pedidos (lista al día siguiente), Serah da la alarma, Liria detecta flores nuevas y Maelis lo registra. En un jugador, Return by Death borra lo anotado después del punto de control. La campaña puede sumar hechos con `NpcService.record`, indicando quién los presenció. Sin compilar ni probar.
+
+## Petelgeuse: pulido, barra propia y revisión estática (29-dic-2026): SIN COMPILAR NI PROBAR
+- Barra de jefe propia (no se tocó la de la Ballena), reacciones fuera de los ataques, gestos coordinados de las manos y animaciones nuevas.
+- Revisión: patas y brazos delanteros con cinemática inversa, y arreglos en manos, diálogos, arena y barra. Detalle en `PETELGEUSE.md`.
+
+## Jefe Petelgeuse en la cueva (28-dic-2026): SIN COMPILAR NI PROBAR
+- Nuevo paquete `petelgeuse/`: cuatro fases, forma humana y arácnida, siete Manos Invisibles propias, tres cinemáticas y sonidos originales. Detalle en `PETELGEUSE.md`.
+- Dependencia obligatoria nueva: GeckoLib 5.4.4 (`build.gradle`, `gradle.properties`, `fabric.mod.json`).
+- Forma arácnida agrandada, con las patas hechas de Manos Invisibles.
+- Agregados a `lang/` y `sounds.json`; comentario en `CaveService` y línea en `CUEVA_PETELGEUSE.md`.
+
+## Control de calidad estático (sin compilar ni probar)
+- Nuevo `tools/analisis_estatico.py` y `QA.md` (cómo revisar y riesgos pendientes).
+- Corregido: la ficha `history/echidna_notes_3` tenía una pestaña de 8 caracteres y habría hecho fallar `EncyclopediaSim`.
+- Corregido: tras Return by Death, una caída de la Ballena deshecha no podía volver a anotarse en Od Lagna durante 10 minutos.
+- Corregido: `PriestellaBuildSim` daba 40 casas sin acceso porque su recorrido empezaba justo sobre una farola; ahora la rodea. La ciudad no se cambió.
+- Corregido: `tools/verificar_proyecto.py` marcaba como no declaradas las músicas de la Ballena (nombres con dígitos y puntos).
+
+## Arco 1: inicio de campaña y llegada a Valdoria (27-dic-2026): SIN COMPILAR NI PROBAR
+- Nuevo paquete `campaign/`: procedencia del mundo (`origen.properties`), una campaña por mundo, despertar y llegada a Valdoria por jugador (`arco1.properties`).
+- Comandos `/zeroarco start`, `recuperar`, `migrar [confirmar]` e `info`.
+- `RbdProbe` lee Return by Death por reflexión (provisional). Sin cambios en `valdoria/` ni en Return by Death. Modificados `RezeroCommand` (`allowed` público) y `fabric.mod.json`.
+- Detalle en `docs/arco1/INICIO_CAMPANA.md`.
+- `FloatingSweep` desactivado (sin registro en `fabric.mod.json`): podía borrar construcciones. La clase se conserva.
+
+## Restos flotando alrededor de las construcciones (27-dic-2026): SIN COMPILAR NI PROBAR
+- Nuevo `worldgen/FloatingSweep`: en chunks recién generados junto a regiones, Priestella, cueva o Valdoria quita copas y troncos cortados (también de mods de biomas) y pedazos sueltos de hasta 8.000 bloques.
+- No toca cofres, bloques del mod ni hojas persistentes. Los chunks ya generados no cambian.
+
+## Port de hahueuh, bloque 10: lo que había quedado simplificado (27-dic-2026) — SIN COMPILAR
+- Sonidos en magia, Pereza y Codicia: los de hahueuh, salvo los de origen ajeno, reemplazados por sintetizados propios (`tools/generar_sonidos_port.py`).
+- Seis atributos entrenables (`/zerostats`); las protecciones prestan niveles; Entrenamiento e Instrucción doblan el progreso.
+- Mobs con poder (aldeanos, brujas, illagers y Culto): magia (5 %), protecciones (15 %), manos invisibles (campeón y algunos líderes) y Corazón de León (1 %).
+- Finger Grant (Manos invisibles presta golpe y agarre).
+- Sigue sin portar: Fénix y Domain (chocan con Return by Death), envejecimiento, miasma y maná del ambiente, pantallas de gestión y del libro, alcance con la rueda, espíritus de mobs, y los modelos y animaciones de hechizos.
 ## Valdoria y el Gran Bosque (27-dic-2026): SIN COMPILAR NI PROBAR
 - Nuevo paquete `valdoria/`, comando `/rezero valdoria` y punto de aparición en los árboles gigantes para mundos nuevos. Detalle en `VALDORIA.md`.
 - Modificados `NaturalWorldgen` (aldeas fuera de Valdoria), `RezeroCommand` y `fabric.mod.json`.
@@ -23,6 +195,44 @@
 
 ## Arco 1: documentos de diseño, Etapa 1 (26-dic-2026)
 - Solo documentación: `AUDITORIA_ARCO_1.md` y `docs/arco1/`. No se modificó código ni recursos; nada compilado ni probado.
+
+## Port de hahueuh, bloque 9: espíritus (27-dic-2026) — SIN COMPILAR
+Adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor. La geometría y texturas de Puck y Beatrice son de hahueuh; el resto del código es propio.
+- Comunión (54/25/10/1 %), hasta 6 contratos, invocar, contrato temporal y artes; seis atributos; los espíritus suben de rango a los 15, 40 y 80 golpes.
+- Se despiertan con Atraer espíritus o `/zeroespiritu despertar`. Puck y Beatrice: uno por mundo, solo con `/zeroespiritu contrato <nombre>`; Beatrice enseña Cruce de puertas, E.M.M. y E.M.T.
+- Simplificado: los espíritus menores son solo partículas; sin nombres propios, niveles finos, gestión por pantallas, anclas, conversación ni espíritus de mobs.
+
+## Port de hahueuh, bloque 8: protecciones divinas (27-dic-2026) — SIN COMPILAR
+Las 54 protecciones de hahueuh 2.6.3 (NoiiLive) sin Fénix, adaptadas con código propio.
+- Créditos del port: hahueuh es de NoiiLive; Re:Zero es de Tappei Nagatsuki.
+- Sorteo al entrar por primera vez (25 %), rarezas 15/5/3/1, únicas por mundo. `/zerobendicion otorgar|quitar|azar`.
+- El Santo de la Espada entrega a Reid; Hechicería enseña los 16 hechizos; afinidad Yin abarata la magia.
+- Simplificadas: el mod no tiene los atributos entrenables del original, así que esos bonos son daño y dureza vanilla; Entrenamiento e Instrucción dan experiencia; Niebla quita ceguera y oscuridad; Razonamiento de la sal muestra el valor de la comida; Interrogar lee las protecciones; Arena solo ayuda en nieve polvo. Sin protecciones para mobs. Las afinidades de fuego, agua, tierra, viento y yang y Atraer espíritus dependen de los espíritus.
+
+## Port de hahueuh, bloque 7: magia (27-dic-2026) — SIN COMPILAR
+Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
+- Maná (se regenera; más rápido agachado y quieto), Od (agachado, cubre el maná que falta), desgaste de la puerta, tiempo de conjuro e interrupción por daño.
+- 16 hechizos Yin. 1 de cada 4 jugadores nace con Shamak, Minya y Murak; los demás niveles se aprenden a los 15, 40 y 80 conjuros. `/zeromagia aprender <hechizo|todos>`, `/zeromagia sanar`.
+- Cruce de puertas usa una dimensión nueva y vacía (`mzcheckpoint:pocket`) con una sala por jugador.
+- Los agujeros negros y cráteres solo rompen bloques con `/zerosin destruccion true`, nunca en zonas protegidas.
+- Simplificado respecto al original: efectos con partículas y efectos vanilla (sin entidades ni sonidos propios), Al Shamak retiene 15 s en vez de guardar a la criatura, sin magia de mobs, sin miasma ni maná del ambiente.
+
+## Port de hahueuh, bloque 6: Codicia (26-dic-2026, rama `feature/hahueuh-completo`)
+Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
+- Tres formas (30/65/5): Corazón de León (Corazón, Pequeño Rey, Fase material, Congelar objetos), Cor Leonis (marcar aliado, Cambio de base, Segundo cambio) y Echidna (Memorias del Mundo, Sobrecarga mental, Visiones). `/zerocodicia <forma>` o `/zerosin otorgar greed`. El libro no crea otra Echidna ni toca el Jardín.
+- El campeón del Culto suelta el factor de Pereza si nadie lo tiene; si ya lo tiene alguien, el de Codicia (decisión propia).
+- Return by Death restaura corazones implantados y aliados y apaga lo que esté activo.
+- Simplificado: sin aumento de compatibilidad ni uso por mobs; Congelar objetos usa el objeto real en vuelo; las visiones se muestran con partículas (solo para quien lee); sin pantalla de vinculación del libro ni copias.
+- Prueba `GreedRulesSim`. Sin probar en el juego.
+
+## Port de hahueuh, bloque 5: Pereza (26-dic-2026)
+- Manos invisibles en sus tres variantes (55/40/5), golpe y agarre rápidos, Factor de Bruja (un pecado por jugador) y Caja del Sabio. `/zerosin`.
+- Sekhmet solo rompe plantas salvo `/zerosin destruccion true`; nunca toca zonas protegidas ni bloques con datos.
+- Sin portar: cambio de alcance con la rueda, Finger Grant, uso de las manos por Petelgeuse o el Culto. Prueba `SlothRulesSim`. Sin probar en el juego.
+
+## Port de hahueuh, bloque 4: armas y equipamiento (26-dic-2026)
+- Espada del dragón Reid (requiere la protección del Santo de la Espada), kukri, hojas blanca y negra, garrote con pinchos, chándal, glintstone y sus menas (solo chunks nuevos), sal y doble empuñadura.
+- Sin probar en el juego.
 
 ## Port de hahueuh, bloque 3: Morningstar (26-dic-2026)
 Comportamiento adaptado de hahueuh 2.6.3 (NoiiLive), con permiso del autor; el código es propio.
@@ -1179,3 +1389,91 @@ Paquete nuevo `com.mzcheckpoint.fauna` (+ `client/fauna`). Respaldo previo de `s
 - **Dragón**: gorro de cuero ahora una banda fina; cola de reposo casi horizontal (≈ -2° y -3° en el archivo).
 - **Sin corregir**: el recorte en cámara cuando solo se ve la lanza (no se pudo verificar el método de la caja de culling; la hitbox más alta lo reduce). Sonidos de fauna: ver abajo.
 - **Sonidos de fauna**: no se encontró ningún fallo estático (44 eventos, 94 .ogg mono vorbis 32 kHz, sin archivos faltantes, volumen -12 dB medio, registro igual que MabeastSounds, sounds.json válido). Para ubicar la causa en el juego: `/playsound mzcheckpoint:fauna.forest_deer.ambient master @s`; si suena, el fallo está en cuándo se llama (el sonido ambiente vanilla es poco frecuente, ~1 vez cada varios segundos); si no suena, revisar `latest.log` por "Unable to play unknown soundEvent" o por errores de lectura del .ogg.
+## Satella: modelo del mod del amigo (28-12-2026)
+- A pedido del usuario se descarta la Satella propia (cubos/voxel) y se usa el modelo y la textura de la Satella de "Hah! Ueuh~" (NoiiLive). Ver CREDITOS_MOD_AMIGO.md (licencia All Rights Reserved: falta permiso para distribuir).
+- `SatellaLayout.java` (generado por `tools/mod_amigo/generar_satella_layout.py`) ahora guarda partes con varias cajas, pose con rotacion, inflado y espejo; `SatellaModel.java` reescrito para ese formato; `satella.png` (128x128) y `satella_glow.png` (solo las joyas del pecho) reemplazados. El renderizador no cambia salvo un comentario.
+- Animacion: cabeza sigue la mirada; brazos con la formula del mod original (completa al cruzar, leve sway en reposo); flotacion lenta.
+- NO compilado ni probado en Minecraft (sin Gradle por pedido; el layout si se compilo suelto con javac). `tools/exportar_bbmodel.py` y `tools/generar_satella.py` quedan obsoletos para este modelo.
+- Extraccion de Rem, Ram, Emilia, Reinhard, Subaru, armaduras, sonidos e items a `extraido_mod_amigo/` (sin registrar como entidades/items).
+- Respaldo previo en /home/claude/respaldo_satella_20261227_2155. Trabajo sin commit ni push.
+
+## NPC: Rem, Ram, Emilia y Reinhard (28-12-2026)
+- Entidades `mzcheckpoint:rem`, `:ram`, `:emilia`, `:reinhard` (una sola clase `npc/CharacterNpc`, registro en `npc/NpcEntities`). **No aparecen solas**: no hay reglas de spawn ni huevo, solo `/summon mzcheckpoint:rem` (etc.). Quedan quietas, miran a los jugadores, son invulnerables, silenciosas y no desaparecen. Sin dialogo todavia.
+- Cliente (`client/npc`): `NpcLayouts` (generado por `tools/mod_amigo/generar_npc_layouts.py`), `NpcModel`, `NpcRenderer` (escalas del mod original: Rem/Ram 0,85, Emilia 0,9, Reinhard 1,0), `NpcClient`. Texturas `entity/npc_<nombre>.png`.
+- Animacion: la del mod original (cabeza sigue la mirada, brazos y piernas oscilan al caminar). Nombres agregados a `en_us.json` y `es_es.json`; entrypoints agregados a `fabric.mod.json` (solo adiciones).
+- Sin compilar ni probar en Minecraft; las APIs usadas son las mismas que en MabeastModel/CultModel/EchidnaRenderer.
+- Se eliminaron de `extraido_mod_amigo/` los sonidos `hahh` y `ueuh` (pedido del usuario).
+
+## Armaduras de Rem/Ram, Emilia y Reinhard (portadas de "Hah! Ueuh~")
+- Ítems nuevos (pestaña Combate): `maid_headband/dress/leggings/shoes` (doncella, la usan Rem y Ram), `emilia_rose/top/boots`, `reinhard_coat/pants/shoes`. Subaru no se toca (ya existe `subaru_tracksuit`).
+- Son armaduras normales (se equipan, protegen, se desgastan). Valores de protección PROPIOS, no los del mod original (no se pudieron recuperar): doncella y Emilia tipo hierro, Reinhard tipo diamante.
+- Capa vanilla invisible (`equipment/outfit_invisible.json`); el modelo 3D original se dibuja con `client/outfit/OutfitLayer` sobre cualquier humanoide. Archivos nuevos: `outfit/OutfitItems`, `client/outfit/{OutfitModel,OutfitLayer,OutfitClient,OutfitLayouts}`, generador `tools/mod_amigo/generar_outfits.py`.
+- Aditivo en `fabric.mod.json` (2 entrypoints) y en tags `head/chest/leg/foot_armor`.
+- SIN VERIFICAR en el juego (ni compilación hasta correr `compile-check`). APIs de render supuestas: `LivingEntityFeatureRendererRegistrationCallback`, `RenderTypes.entityCutoutNoCull`, campos `*Equipment` del estado.
+
+## Petelgeuse: rediseño en tres fases (28-12-2026, sin compilar ni probar en el juego)
+- Arreglado: las patas de la araña se veían como cajas violetas (el renderizador no descartaba caras traseras).
+- Tres fases en lugar de cuatro, ritmo más lento, ventanas de contraataque y remate propio por fase.
+- La araña ya no usa manos voladoras: ataca con sus patas; animaciones nuevas.
+- Escombros temporales, piedras que caen, Dedos, música por fase y carteles (`Stage.java`).
+- Cinemática nueva de posesión, final más largo y jugadores ocultos durante las cinemáticas.
+- Derrumbe con huecos nuevos (se restaura al reiniciar), parpadeo de luces, rocas arrojadas, araña en paredes y manos desde las paredes en la fase III.
+
+## Od Lagna y almas, primera base (28-12-2026) — sin compilar ni probar
+- Paquete nuevo `soul/`: naturaleza de cada alma por tipo de entidad, perfil persistente por jugador (marcas de regresos, residuo de Factor, observaciones), registro de Od Lagna por mundo (`mzcheckpoint/soul/od_lagna.txt`) y `SoulService` como única puerta para otros sistemas (`natureOf`, `isExceptional`, `reading`, `disturb`, `observe`).
+- Protagonista: el primer jugador que entra al mundo (`/zeroalma protagonista` lo cambia). Ningún texto revela su identidad.
+- Return by Death no se modificó: el residuo se registra en `Rewind.PLAYER_STATE` (retrocede con el punto de control), las marcas del alma no, y lo que Od Lagna recibió después del punto de control se deshace.
+- Factor de Bruja: el Campeón del Culto perturba el alma; no se transfiere ni se absorbe.
+- Echidna: tema nuevo «¿Qué ves en mi alma?» (texto y subtítulos, sin voz). Enciclopedia: 5 fichas que se desbloquean por observación. Leer un documento del Culto cuenta como observación.
+- No hay sistema de magia, maná ni Autoridades (se eliminó antes): la Puerta solo se describe.
+
+## Od Lagna y almas, expansión (28-12-2026) — sin compilar ni probar
+- Naturalezas, estados, alteraciones que se disipan y marcas permanentes que cambian lo que se percibe.
+- Fuentes de alteración: Campeón del Culto, maldición (ahora solo se nota al activarse, salvo que ya hayas cortado una), Evangelio en la mano, colgante y cristal (calman), Santuario, sitios del Culto, bruma, Jardín, tumba de un ciclo anterior, miradas del Culto.
+- Od Lagna registra partidas, liberación de Factores (borrosa), caída de la Ballena y ataduras rotas, con lugar; muestra rastros. No anota al protagonista.
+- Echidna: investigación por etapas (una por té y con datos nuevos) y una decisión del jugador.
+- 7 fichas nuevas en la Enciclopedia. Detalle y pendientes en `OD_LAGNA.md`.
+- `CurseService.isCurseActive` es el único cambio en `mabeast/`.
+
+## Od Lagna: Cuña, Gran Árbol, niebla, Satella y personajes (28-12-2026) — sin compilar ni probar
+- Anomalías distintas y por etapas para la Cuña de Resonancia y el Gran Árbol.
+- La niebla de la Ballena distorsiona registros de Od Lagna sin borrarlos; Return by Death también deshace esas distorsiones.
+- Reacciones sutiles de Satella, sin palabras ni revelaciones.
+- Reacciones de Puck, Beatrice, Emilia, Rem, Ram y Reinhard; ellos las olvidan al volver atrás.
+- Petelgeuse cuenta como portador de Factor. 5 fichas nuevas. Return by Death no cambió. Detalle en `OD_LAGNA.md`.
+
+## Sistema de exploración, estructuras y mazmorras (sin compilar ni probar)
+- Código nuevo en `explore/`: `SiteDef`, `SiteBuilder`, `ExploreWorld`, `ExploreState`, `ExploreService`, `ExploreListener`. Datos en `data/mzcheckpoint/explore/` (índice y 5 sitios originales: refugio de cartógrafos, casa de postas, taller del herbolario, capilla del manantial, mansión Alder).
+- Reutilizado: enciclopedia (+8 entradas de historia, aditivo), `BlockJournal`, `Rewind.PLAYER_STATE`, `MapZones`, `ValdoriaSite`, `CaveSite`, `StructureService`. `fabric.mod.json`: un entrypoint añadido.
+- Herramientas: `tools/exploracion/planos.py` (planos desde arriba en `docs/exploracion/planos/`) y los generadores de datos de ejemplo.
+- Documentación completa en `EXPLORACION.md`. NO implementado: criaturas por sitio, cinemáticas, generación automática, misiones. SIN VERIFICAR: compilación y todo el comportamiento en el juego.
+
+### Exploración: criaturas y cinemáticas cortas (sin compilar)
+- `creatures` en los sitios (con motivo obligatorio): rata de alas negras en el túnel del refugio y wagpig asilvestrado en el establo de la casa de postas. Reaparecen tras Return by Death; no se duplican.
+- Efecto `cinematic`: `ExploreCinePayload` + `client/explore/ExploreCineClient` reutilizan `DirectorClient.play` (motor sin cambios). Usado en la capilla y la mansión Alder. `fabric.mod.json`: un entrypoint de cliente añadido.
+
+## Daño localizado — implementación (rama feature/dano-localizado-implementacion)
+- Nuevo paquete puro `com.mzcheckpoint.body` (8 partes, balance validado, ventana crítica, pérdida, sangrado, tratamientos, bolsa con política A11, registro de suspensión en disco, clasificación COMPLETA/DEGRADADA/FALLIDA, jugadores simulados) con pruebas `tools/com/mzcheckpoint/body/*Sim.java` y `PlayerStateRegistrySim`.
+- `PlayerStateRegistry`: métodos aditivos (`captureReporting`, `restoreReporting`, `restoreOnly`); los existentes no cambian.
+- Conexión con Minecraft (SIN compilar ni probar; CI pendiente): `body/mc/BodyService`, `body/mc/McItemCodec`, ganchos en `ZeroCheckpoint` (puerta de guardado, `SafePoint` con cuerpo, registro y verificación en `sendRestoreDone`, jugadores simulados fuera del conteo), entrada en `fabric.mod.json`, claves de idioma.
+- Detalle, límites y lo no hecho: `DANO_LOCALIZADO_IMPLEMENTACION.md`.
+- Segunda pasada: brazo principal por `getMainArm`, daño desde `AFTER_DAMAGE`, tope de salud vainilla por cuerpo, gateo (PlayerPoseMixin), cojera, partículas de sangrado, objetos de tratamiento (`BodyItems` + texturas/modelos/recetas/idioma). Sin compilar ni probar.
+- Tercera pasada: representación visual (sincronización `BodySyncPayload`, `BodyVisualClient`, mixins `BodyRenderStateMixin`, `BodyExtractMixin`, `BodyModelMixin`, `BodyFirstPersonMixin`). Sin compilar ni probar.
+
+## Cinemáticas de muerte y pérdida de miembros (sin compilar ni probar) — 2026-12-28
+- Muerte: `DeathScene`, `DeathContext`, `DeathPosePayload`, fase `SCENE` en `ReviveCinematic`, `RbdPayload` con categoría; `DirectorClient.play(..., surviveDeath, hurtGraceS)`.
+- Miembro desprendido: `DetachedLimb`, `LimbEntities`, `LimbLossPayload`, `LimbClient/LimbRenderer/LimbModel/LimbLossScene`; marcha y equipo en `BodyModelMixin`.
+- Detalle y pendientes: `DANO_LOCALIZADO_IMPLEMENTACION.md` §8.
+
+## Segunda revisión estática del daño localizado y las cinemáticas de muerte (sin compilar ni probar) — 2026-12-29
+- Errores corregidos: salto de escena, pantalla de muerte, mixins (sin `@Shadow`, descriptores explícitos), mangas/pantalones, objeto de mano, fugas del cliente.
+- Nuevo: reacción al perder un miembro, armadura en el miembro desprendido, sonidos propios (`tools/generar_sonidos_muerte.py`).
+- Informe y riesgos: `DANO_LOCALIZADO_REVISION_2.md`. Sin commit (pedido del usuario).
+
+## Tercera revisión (sin compilar ni probar) — 2026-12-29
+- Implementación: la Ballena cuenta como jefe por participación (`DeathContext`), una escena por muerte, `MixinProbe` + `/cuerpodiag`, brazos delgados y escala en el miembro desprendido, reacción con inclinación, fundido de salida, sonidos nivelados.
+- Revisión estática: firmas de 1.21.11 confirmadas con fuentes públicas (NeoForge, Fabric API) donde fue posible.
+- Verificación pendiente y lo no integrado (Lobo, Petelgeuse, arcos, maldición): `DANO_LOCALIZADO_REVISION_2.md`.
+
+## Cuarta etapa (sin compilar ni probar) — 2026-12-29
+- `DeathContext`: jefes por id y por proximidad (Petelgeuse y manos, integrado contra `main`), marca de maldición de Mabeast (`CurseService.drain`, una línea), ámbitos narrativos preparados (`enterScope/leaveScope`, sin usos). Detalle y tabla de fuentes: `DANO_LOCALIZADO_REVISION_2.md` (cuarta etapa).

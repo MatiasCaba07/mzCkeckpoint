@@ -35,7 +35,7 @@ public final class EncyclopediaCatalog {
         for (String[] e : new String[][] {
             {"whale_wedge", "Cuña de Resonancia de Flugel"}, {"guiltywhip", "Guiltywhip"}, {"garden_pendant", "Colgante de cristal"}, {"protection_crystal", "Cristal de Protección"},
             {"witch_gospel_1", "Evangelio de la Ceniza"}, {"witch_gospel_2", "Evangelio de los Caminos"}, {"witch_gospel_3", "Evangelio de los Que Velan"}, {"cult_orders", "Orden de marcha"}, {"cult_ledger", "Registro de depósito"},
-            {"cult_map", "Plano tosco"}, {"sages_box", "Caja del Sabio"} }) l.add(new Entry("item/" + e[0], Category.ITEMS, e[1]));
+            {"cult_map", "Plano tosco"}}) l.add(new Entry("item/" + e[0], Category.ITEMS, e[1]));
         // crafting: the two real recipes in data/mzcheckpoint/recipe
         l.add(new Entry("recipe/garden_pendant", Category.CRAFTING, "Colgante de cristal"));
         l.add(new Entry("recipe/protection_crystal", Category.CRAFTING, "Cristal de Protección"));
@@ -45,9 +45,18 @@ public final class EncyclopediaCatalog {
             {"territory_mathers", "Territorio de Mathers"}, {"augria_desert", "Desierto de Augria"} }) l.add(new Entry("place/" + e[0], Category.PLACES, e[1]));
         // magic and authorities / history and records: systems that exist in the code
         for (String[] e : new String[][] {
-            {"return_by_death", "Retorno por Muerte"}, {"scent", "Olor de la Bruja"}, {"witch_factors", "Factores de Bruja"}, {"sloth", "Autoridad de la Pereza"},
-            {"powers", "Habilidades y ranuras"}, {"wolgarm_curse", "Maldición del Wolgarm"} }) l.add(new Entry("magic/" + e[0], Category.MAGIC, e[1]));
-        for (String[] e : new String[][] { {"memories", "Registro de Memorias"}, {"cult", "Culto de la Bruja"}, {"witch_envy", "La Bruja de la Envidia"} }) l.add(new Entry("history/" + e[0], Category.HISTORY, e[1]));
+            {"return_by_death", "Retorno por Muerte"}, {"scent", "Olor de la Bruja"},
+            {"wolgarm_curse", "Maldición del Wolgarm"},
+            {"soul", "El alma"}, {"od", "El Od"}, {"od_lagna", "Od Lagna"}, {"gate", "La Puerta y el maná"}, {"witch_factor", "Factores de Bruja"},
+            {"soul_marks", "Marcas del alma"}, {"lesser_spirits", "Espíritus menores"} }) l.add(new Entry("magic/" + e[0], Category.MAGIC, e[1]));
+        for (String[] e : new String[][] { {"memories", "Registro de Memorias"}, {"cult", "Culto de la Bruja"}, {"witch_envy", "La Bruja de la Envidia"},
+            {"refugio_cartografos", "El Refugio de los Cartógrafos"}, {"casa_de_postas", "La Casa de Postas del Paso Seco"}, {"taller_herbolario", "El Taller del Herbolario"},
+            {"gremio_cartografos", "El Gremio de Cartógrafos"}, {"maestros_de_postas", "Los maestros de postas"}, {"enredadera_de_mana", "La enredadera de maná"},
+            {"capilla_manantial", "La Capilla del Manantial Olvidado"}, {"mansion_alder", "La Mansión de la Casa Alder"},
+            {"soul_departures", "Las partidas"}, {"od_lagna_gaps", "Lo que no queda anotado"},
+            {"wedge_resonance", "Una resonancia"}, {"tree_anomaly", "Lo anotado bajo el árbol"}, {"mist_records", "Registros en la niebla"},
+            {"envy_silence", "Un silencio dulce"}, {"others_notice", "Lo que otros notan"}, {"petelgeuse", "El Arzobispo de la Pereza"},
+            {"echidna_notes_1", "Notas de Echidna: observación"}, {"echidna_notes_2", "Notas de Echidna: hipótesis"}, {"echidna_notes_3", "Notas de Echidna: contradicción"} }) l.add(new Entry("history/" + e[0], Category.HISTORY, e[1]));
         ALL = List.copyOf(l);
     }
 

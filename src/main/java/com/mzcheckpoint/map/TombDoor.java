@@ -77,12 +77,12 @@ public final class TombDoor implements ModInitializer {
         p.displayClientMessage(Component.literal("La puerta de la tumba se abre."), true);
     }
 
-    /** REAL blocks (visible and solid for everybody, no packet trick): the doorway is CLOSED by default and is opened only while a player who has the right (came back from the Garden, or creative) is within 4 blocks of it. Ungranted players that reach the open doorway are still pushed back by the check in tick. Only chiseled deepslate is ever removed. */
+    /** REAL blocks (visible and solid for everybody, no packet trick): the doorway is CLOSED by default and is opened only while a player who has the right (came back from the Garden, or spectator) is within 4 blocks of it. Ungranted players that reach the open doorway are still pushed back by the check in tick. Only chiseled deepslate is ever removed. */
     private static void realDoor(ServerLevel ow) {
         boolean open = false;
         for (ServerPlayer p : ow.players()) {
             if (!p.isAlive() || !p.level().dimension().equals(Level.OVERWORLD)) continue;
-            if ((granted.contains(p.getUUID()) || p.isCreative() || p.isSpectator()) && Math.abs(p.getX() - MapSanctuary.TOMB_X) < 4.5 && Math.abs(p.getZ() - (MapSanctuary.TOMB_Z0 + 0.5)) < 4.5 && p.getY() > MapSanctuary.FLOOR_Y - 2 && p.getY() < MapSanctuary.FLOOR_Y + 6) { open = true; break; }
+            if ((granted.contains(p.getUUID()) || p.isSpectator()) && Math.abs(p.getX() - MapSanctuary.TOMB_X) < 4.5 && Math.abs(p.getZ() - (MapSanctuary.TOMB_Z0 + 0.5)) < 4.5 && p.getY() > MapSanctuary.FLOOR_Y - 2 && p.getY() < MapSanctuary.FLOOR_Y + 6) { open = true; break; }
         }
         if (!ow.hasChunkAt(new BlockPos(MapSanctuary.TOMB_X, MapSanctuary.TOMB_Y0, MapSanctuary.TOMB_Z0))) return;   // never load or generate the room just for its door
         for (int[] c : MapSanctuary.tombDoorCells()) {
@@ -109,7 +109,9 @@ public final class TombDoor implements ModInitializer {
         for (ServerPlayer p : ow.players()) {
             if (!p.level().dimension().equals(Level.OVERWORLD)) continue;
             boolean near = Math.abs(p.getX() - MapSanctuary.TOMB_X) < 48 && Math.abs(p.getZ() - (MapSanctuary.TOMB_Z0 + 0.5)) < 48;
-            boolean free = granted.contains(p.getUUID()) || p.isCreative() || p.isSpectator();
+            if (granted.contains(p.getUUID()) && !p.isSpectator() && p.getX() < MapSanctuary.TOMB_X - 1.0 && p.getZ() > MapSanctuary.TOMB_Z0 - 4 && p.getZ() < MapSanctuary.TOMB_Z1 + 5
+                && p.getY() >= MapSanctuary.FLOOR_Y - 1 && p.getY() < MapSanctuary.TOMB_Y1 + 4) com.mzcheckpoint.encyclopedia.Encyclopedia.giveBookOnce(p);   // inside the room that opens after the Garden: the Encyclopedia, once
+            boolean free = granted.contains(p.getUUID()) || p.isSpectator();            // creative players follow the same rule as everybody (they can still break the seal by hand)
             if (!near || free) { if (shownSealed.contains(p.getUUID()) && (free || near)) show(p, false); continue; }
             show(p, true);                                                       // refreshed: chunk resends would otherwise show the open doorway
             if (p.getX() < MapSanctuary.TOMB_X + 0.6 && p.getX() > MapSanctuary.TOMB_X - 2.0 && p.getZ() > MapSanctuary.TOMB_Z0 - 0.3

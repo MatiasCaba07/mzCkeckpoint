@@ -1729,14 +1729,73 @@
       }
     ]
   },
-  "weapon.whip_crack": {"subtitle": "subtitles.mzcheckpoint.whip_crack", "sounds": ["mzcheckpoint:weapon/whip_crack"]},
-  "weapon.whip_grab": {"subtitle": "subtitles.mzcheckpoint.whip_grab", "sounds": ["mzcheckpoint:weapon/whip_grab"]},
-  "weapon.flail_swoosh": {"subtitle": "subtitles.mzcheckpoint.flail_swoosh", "sounds": ["mzcheckpoint:weapon/flail_swoosh"]},
-  "weapon.flail_spin": {"subtitle": "subtitles.mzcheckpoint.flail_spin", "sounds": ["mzcheckpoint:weapon/flail_spin"]},
-  "weapon.flail_throw": {"subtitle": "subtitles.mzcheckpoint.flail_throw", "sounds": ["mzcheckpoint:weapon/flail_throw"]},
-  "weapon.flail_hit": {"subtitle": "subtitles.mzcheckpoint.flail_hit", "sounds": ["mzcheckpoint:weapon/flail_hit"]},
-  "weapon.flail_head_rattle": {"subtitle": "subtitles.mzcheckpoint.flail_head_rattle", "sounds": ["mzcheckpoint:weapon/flail_head_rattle"]},
-  "weapon.flail_chain_rattle": {"subtitle": "subtitles.mzcheckpoint.flail_chain_rattle", "sounds": ["mzcheckpoint:weapon/flail_chain_rattle"]},
+  "cine.death_combat": {"sounds": ["mzcheckpoint:cine/death_combat"]},
+  "cine.death_creature": {"sounds": ["mzcheckpoint:cine/death_creature"]},
+  "cine.death_accident": {"sounds": ["mzcheckpoint:cine/death_accident"]},
+  "cine.death_narrative": {"sounds": ["mzcheckpoint:cine/death_narrative"]},
+  "cine.death_cinematic": {"sounds": ["mzcheckpoint:cine/death_cinematic"]},
+  "cine.death_boss": {"sounds": ["mzcheckpoint:cine/death_boss"]},
+  "cine.limb_loss": {"sounds": ["mzcheckpoint:cine/limb_loss"]},
+  "weapon.whip_crack": {
+    "subtitle": "subtitles.mzcheckpoint.whip_crack",
+    "sounds": [
+      "mzcheckpoint:weapon/whip_crack"
+    ]
+  },
+  "weapon.whip_grab": {
+    "subtitle": "subtitles.mzcheckpoint.whip_grab",
+    "sounds": [
+      "mzcheckpoint:weapon/whip_grab"
+    ]
+  },
+  "weapon.flail_swoosh": {
+    "subtitle": "subtitles.mzcheckpoint.flail_swoosh",
+    "sounds": [
+      "mzcheckpoint:weapon/flail_swoosh"
+    ]
+  },
+  "weapon.flail_spin": {
+    "subtitle": "subtitles.mzcheckpoint.flail_spin",
+    "sounds": [
+      "mzcheckpoint:weapon/flail_spin"
+    ]
+  },
+  "weapon.flail_throw": {
+    "subtitle": "subtitles.mzcheckpoint.flail_throw",
+    "sounds": [
+      "mzcheckpoint:weapon/flail_throw"
+    ]
+  },
+  "weapon.flail_hit": {
+    "subtitle": "subtitles.mzcheckpoint.flail_hit",
+    "sounds": [
+      "mzcheckpoint:weapon/flail_hit"
+    ]
+  },
+  "weapon.flail_head_rattle": {
+    "subtitle": "subtitles.mzcheckpoint.flail_head_rattle",
+    "sounds": [
+      "mzcheckpoint:weapon/flail_head_rattle"
+    ]
+  },
+  "weapon.flail_chain_rattle": {
+    "subtitle": "subtitles.mzcheckpoint.flail_chain_rattle",
+    "sounds": [
+      "mzcheckpoint:weapon/flail_chain_rattle"
+    ]
+  },
+  "petel.laugh": {"subtitle": "subtitles.mzcheckpoint.petel.laugh", "sounds": ["mzcheckpoint:petelgeuse/laugh"]},
+  "petel.murmur": {"subtitle": "subtitles.mzcheckpoint.petel.murmur", "sounds": ["mzcheckpoint:petelgeuse/murmur"]},
+  "petel.scream": {"subtitle": "subtitles.mzcheckpoint.petel.scream", "sounds": ["mzcheckpoint:petelgeuse/scream"]},
+  "petel.roar": {"subtitle": "subtitles.mzcheckpoint.petel.roar", "sounds": ["mzcheckpoint:petelgeuse/roar"]},
+  "petel.crack": {"subtitle": "subtitles.mzcheckpoint.petel.crack", "sounds": ["mzcheckpoint:petelgeuse/crack"]},
+  "petel.hand_whoosh": {"subtitle": "subtitles.mzcheckpoint.petel.hand_whoosh", "sounds": ["mzcheckpoint:petelgeuse/hand_whoosh"]},
+  "petel.hand_slam": {"subtitle": "subtitles.mzcheckpoint.petel.hand_slam", "sounds": ["mzcheckpoint:petelgeuse/hand_slam"]},
+  "petel.hand_appear": {"subtitle": "subtitles.mzcheckpoint.petel.hand_appear", "sounds": ["mzcheckpoint:petelgeuse/hand_appear"]},
+  "petel.hand_break": {"subtitle": "subtitles.mzcheckpoint.petel.hand_break", "sounds": ["mzcheckpoint:petelgeuse/hand_break"]},
+  "petel.music_1": {"sounds": [{"name": "mzcheckpoint:petelgeuse/music_1", "stream": true}]},
+  "petel.music_2": {"sounds": [{"name": "mzcheckpoint:petelgeuse/music_2", "stream": true}]},
+  "petel.music_3": {"sounds": [{"name": "mzcheckpoint:petelgeuse/music_3", "stream": true}]},
   "fauna.forest_deer.ambient": {"subtitle": "subtitles.mzcheckpoint.fauna.forest_deer.ambient", "sounds": [{"name": "mzcheckpoint:fauna/forest_deer_ambient_1", "stream": false, "attenuation_distance": 16, "volume": 1.0}, {"name": "mzcheckpoint:fauna/forest_deer_ambient_2", "stream": false, "attenuation_distance": 16, "volume": 1.0}, {"name": "mzcheckpoint:fauna/forest_deer_ambient_3", "stream": false, "attenuation_distance": 16, "volume": 1.0}]},
   "fauna.forest_deer.hurt": {"subtitle": "subtitles.mzcheckpoint.fauna.forest_deer.hurt", "sounds": [{"name": "mzcheckpoint:fauna/forest_deer_hurt_1", "stream": false, "attenuation_distance": 16, "volume": 1.0}, {"name": "mzcheckpoint:fauna/forest_deer_hurt_2", "stream": false, "attenuation_distance": 16, "volume": 1.0}]},
   "fauna.forest_deer.death": {"subtitle": "subtitles.mzcheckpoint.fauna.forest_deer.death", "sounds": [{"name": "mzcheckpoint:fauna/forest_deer_death_1", "stream": false, "attenuation_distance": 16, "volume": 1.0}]},

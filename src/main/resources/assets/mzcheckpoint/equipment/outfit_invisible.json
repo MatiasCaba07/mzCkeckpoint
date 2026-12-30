@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mzcheckpoint:outfit_invisible"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mzcheckpoint:outfit_invisible"
+      }
+    ]
+  }
+}

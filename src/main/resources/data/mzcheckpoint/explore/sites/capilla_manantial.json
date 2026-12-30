@@ -1,0 +1,823 @@
+{
+ "id": "capilla_manantial",
+ "name": "Capilla del Manantial Olvidado",
+ "origin": "original",
+ "story": {
+  "who": "Peregrinos de una aldea de las tierras altas, hace unos trescientos años, sobre un manantial al que llamaban 'el que presta'.",
+  "purpose": "Honrar y regular el manantial: un sello de piedra y ofrendas estacionales mantenían el caudal estable para los cultivos.",
+  "lived": "Un sacerdote custodio, Maren Teodel, y las familias de la aldea que traían las ofrendas.",
+  "happened": "Las ofrendas cesaron. El manantial se secó y luego volvió sin que nadie lo pidiera. La aldea se fue sin decidir de quién era la culpa; el sacerdote selló el nivel inferior.",
+  "why": "El sello no es una prisión sino un acuerdo con el agua. Entender las ofrendas explica por qué la aldea se fue y qué sigue esperando abajo."
+ },
+ "palette": {
+  "wall": "minecraft:smooth_sandstone",
+  "floor": "minecraft:polished_diorite",
+  "ceiling": "minecraft:cut_sandstone"
+ },
+ "rooms": [
+  {
+   "id": "vestibulo",
+   "name": "Vestíbulo de peregrinos",
+   "floor": 0,
+   "box": [
+    0,
+    0,
+    4,
+    6,
+    3,
+    8
+   ]
+  },
+  {
+   "id": "nave",
+   "name": "Nave del manantial",
+   "floor": 0,
+   "box": [
+    8,
+    0,
+    0,
+    26,
+    9,
+    12
+   ],
+   "extra": [
+    [
+     27,
+     0,
+     3,
+     31,
+     6,
+     9
+    ]
+   ]
+  },
+  {
+   "id": "sacristia",
+   "name": "Sacristía",
+   "floor": 0,
+   "box": [
+    8,
+    0,
+    16,
+    16,
+    3,
+    22
+   ]
+  },
+  {
+   "id": "biblioteca",
+   "name": "Biblioteca votiva",
+   "floor": 0,
+   "box": [
+    18,
+    0,
+    16,
+    26,
+    4,
+    22
+   ]
+  },
+  {
+   "id": "manantial",
+   "name": "Cámara del manantial",
+   "floor": -1,
+   "box": [
+    14,
+    -7,
+    30,
+    26,
+    -4,
+    38
+   ]
+  }
+ ],
+ "links": [
+  {
+   "a": "vestibulo",
+   "b": "nave",
+   "box": [
+    7,
+    0,
+    5,
+    7,
+    2,
+    7
+   ]
+  },
+  {
+   "a": "nave",
+   "b": "sacristia",
+   "box": [
+    11,
+    0,
+    13,
+    13,
+    2,
+    15
+   ]
+  },
+  {
+   "a": "sacristia",
+   "b": "biblioteca",
+   "box": [
+    17,
+    0,
+    18,
+    17,
+    2,
+    20
+   ]
+  },
+  {
+   "a": "biblioteca",
+   "b": "manantial",
+   "box": [
+    19,
+    0,
+    22,
+    21,
+    2,
+    22
+   ]
+  },
+  {
+   "a": "biblioteca",
+   "b": "manantial",
+   "step": true,
+   "box": [
+    19,
+    0,
+    23,
+    21,
+    2,
+    23
+   ]
+  },
+  {
+   "a": "biblioteca",
+   "b": "manantial",
+   "step": true,
+   "box": [
+    19,
+    -1,
+    24,
+    21,
+    1,
+    24
+   ]
+  },
+  {
+   "a": "biblioteca",
+   "b": "manantial",
+   "step": true,
+   "box": [
+    19,
+    -2,
+    25,
+    21,
+    0,
+    25
+   ]
+  },
+  {
+   "a": "biblioteca",
+   "b": "manantial",
+   "step": true,
+   "box": [
+    19,
+    -3,
+    26,
+    21,
+    -1,
+    26
+   ]
+  },
+  {
+   "a": "biblioteca",
+   "b": "manantial",
+   "step": true,
+   "box": [
+    19,
+    -4,
+    27,
+    21,
+    -2,
+    27
+   ]
+  },
+  {
+   "a": "biblioteca",
+   "b": "manantial",
+   "step": true,
+   "box": [
+    19,
+    -5,
+    28,
+    21,
+    -3,
+    28
+   ]
+  },
+  {
+   "a": "biblioteca",
+   "b": "manantial",
+   "step": true,
+   "box": [
+    19,
+    -6,
+    29,
+    21,
+    -4,
+    29
+   ]
+  }
+ ],
+ "doors": [
+  {
+   "id": "puerta_votiva",
+   "box": [
+    17,
+    0,
+    18,
+    17,
+    2,
+    20
+   ],
+   "block": "minecraft:iron_bars",
+   "requires": [],
+   "hint": "La reja votiva está trabada. Tres cuencos en la nave parecen formar parte del cierre.",
+   "secret": false
+  },
+  {
+   "id": "reja_manantial",
+   "box": [
+    19,
+    0,
+    22,
+    21,
+    2,
+    22
+   ],
+   "block": "minecraft:iron_bars",
+   "requires": [
+    "secret:sello_acuerdo"
+   ],
+   "hint": "Un sello de piedra tallada cierra el descenso. Ninguna ofrenda lo abre: hay que entender qué sella.",
+   "secret": true
+  }
+ ],
+ "props": [
+  {
+   "pos": [
+    17,
+    9,
+    6
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    22,
+    9,
+    6
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    12,
+    9,
+    6
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    29,
+    0,
+    6
+   ],
+   "block": "minecraft:lectern@west"
+  },
+  {
+   "pos": [
+    3,
+    3,
+    6
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    12,
+    3,
+    19
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    22,
+    4,
+    19
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    16,
+    -4,
+    34
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    24,
+    -4,
+    34
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    2
+   ],
+   "block": "minecraft:cauldron"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    6
+   ],
+   "block": "minecraft:cauldron"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    10
+   ],
+   "block": "minecraft:cauldron"
+  }
+ ],
+ "features": [
+  {
+   "op": "fill",
+   "box": [
+    12,
+    0,
+    2,
+    12,
+    8,
+    2
+   ],
+   "block": "minecraft:cut_sandstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    12,
+    0,
+    10,
+    12,
+    8,
+    10
+   ],
+   "block": "minecraft:cut_sandstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    0,
+    2,
+    22,
+    8,
+    2
+   ],
+   "block": "minecraft:cut_sandstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    0,
+    10,
+    22,
+    8,
+    10
+   ],
+   "block": "minecraft:cut_sandstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    12,
+    8,
+    2,
+    22,
+    8,
+    2
+   ],
+   "block": "minecraft:cut_sandstone_slab"
+  },
+  {
+   "op": "fill",
+   "box": [
+    12,
+    8,
+    10,
+    22,
+    8,
+    10
+   ],
+   "block": "minecraft:cut_sandstone_slab"
+  },
+  {
+   "op": "fill",
+   "box": [
+    14,
+    -1,
+    5,
+    20,
+    -1,
+    7
+   ],
+   "block": "minecraft:water"
+  },
+  {
+   "op": "fill",
+   "box": [
+    27,
+    0,
+    3,
+    31,
+    0,
+    3
+   ],
+   "block": "minecraft:chiseled_sandstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    29,
+    0,
+    5,
+    29,
+    0,
+    7
+   ],
+   "block": "minecraft:chiseled_sandstone"
+  },
+  {
+   "op": "carve",
+   "box": [
+    17,
+    9,
+    5,
+    17,
+    9,
+    7
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    16,
+    -8,
+    32,
+    24,
+    -8,
+    36
+   ],
+   "block": "minecraft:water"
+  },
+  {
+   "op": "fill",
+   "box": [
+    18,
+    -7,
+    33,
+    22,
+    -7,
+    35
+   ],
+   "block": "minecraft:amethyst_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    19,
+    -6,
+    34,
+    21,
+    -6,
+    34
+   ],
+   "block": "minecraft:amethyst_cluster"
+  }
+ ],
+ "clues": [
+  {
+   "id": "liturgia",
+   "pos": [
+    29,
+    0,
+    6
+   ],
+   "block": "",
+   "kind": "document",
+   "room": "nave",
+   "title": "Libro de liturgia",
+   "text": [
+    "Las ofrendas siguen el curso del agua: 'Primero el invierno, que guarda. Luego la primavera, que suelta. Al final el verano, que seca y pide'.",
+    "Una nota al margen, de otra mano: 'El orden no es de respeto, es de caudal'."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "carta_aldeana",
+   "pos": [
+    1,
+    0,
+    5
+   ],
+   "block": "minecraft:lectern@east",
+   "kind": "document",
+   "room": "vestibulo",
+   "title": "Carta de una aldeana",
+   "text": [
+    "'Padre Maren: dejamos de traer las ofrendas porque cada vez que la hacíamos el manantial bajaba. Usted insiste en que el sello lo cuida. Yo creo que el sello lo ahoga.'",
+    "'Mi marido dice que la capilla nos protege. Yo digo que la capilla nos cobra.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "diario_sacerdote",
+   "pos": [
+    9,
+    0,
+    17
+   ],
+   "block": "minecraft:lectern@east",
+   "kind": "document",
+   "room": "sacristia",
+   "title": "Diario del padre Maren Teodel",
+   "text": [
+    "'El sello no encierra nada. Regula. Quitarlo sería peor que cualquier descuido de la aldea. Pero nadie me escucha cuando digo que las ofrendas deben ser exactas.'",
+    "'Si el nivel baja, dejo la reja cerrada. Si sube, también. El agua decide; yo solo mido.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "registro_ofrendas",
+   "pos": [
+    19,
+    0,
+    17
+   ],
+   "block": "minecraft:lectern@east",
+   "kind": "document",
+   "room": "biblioteca",
+   "title": "Registro de ofrendas",
+   "text": [
+    "Tres columnas: invierno, primavera, verano. Las últimas catorce temporadas están marcadas con una cruz: 'ofrenda fuera de orden'. La cruz se repite en todas.",
+    "Debajo de la última, escrito con prisa: 'Ya no importa el orden: lo hicimos mal tantas veces que el agua dejó de esperar'."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "estantes_vacios",
+   "pos": [
+    24,
+    0,
+    21
+   ],
+   "block": "minecraft:chiseled_bookshelf",
+   "kind": "object",
+   "room": "biblioteca",
+   "title": "Estantes vaciados",
+   "text": [
+    "Faltan tomos en tres estantes. En los huecos, polvo sin marcar: los retiraron hace muchos años, no cuando huyeron.",
+    "Alguien dejó un solo volumen del lado equivocado, con un marcapáginas de tela azul."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "cuenco_de_monedas",
+   "pos": [
+    16,
+    -7,
+    31
+   ],
+   "block": "minecraft:decorated_pot",
+   "kind": "object",
+   "room": "manantial",
+   "title": "Cuenco de monedas",
+   "text": [
+    "Monedas de tres épocas distintas en el fondo de un cuenco seco. La más reciente tiene una fecha anterior a la fuga de la aldea.",
+    "Alguien siguió ofreciendo después de que todos se fueron."
+   ],
+   "encyclopedia": ""
+  }
+ ],
+ "switches": [
+  {
+   "id": "cuenco_primavera",
+   "pos": [
+    10,
+    0,
+    2
+   ],
+   "block": "",
+   "requires": [],
+   "opens": "",
+   "hidden": false,
+   "hint": ""
+  },
+  {
+   "id": "cuenco_verano",
+   "pos": [
+    10,
+    0,
+    6
+   ],
+   "block": "",
+   "requires": [],
+   "opens": "",
+   "hidden": false,
+   "hint": ""
+  },
+  {
+   "id": "cuenco_invierno",
+   "pos": [
+    10,
+    0,
+    10
+   ],
+   "block": "",
+   "requires": [],
+   "opens": "",
+   "hidden": false,
+   "hint": ""
+  }
+ ],
+ "plates": [],
+ "sequences": [
+  {
+   "id": "orden_ofrendas",
+   "order": [
+    "cuenco_invierno",
+    "cuenco_primavera",
+    "cuenco_verano"
+   ],
+   "opens": "puerta_votiva",
+   "hint": "Los cuencos se vacían con un sonido de agua que se retira. El orden no es el correcto."
+  }
+ ],
+ "secrets": [
+  {
+   "id": "sello_acuerdo",
+   "requires": [
+    "clue:diario_sacerdote",
+    "clue:carta_aldeana",
+    "clue:registro_ofrendas"
+   ],
+   "at_least": 3,
+   "text": [
+    "El sello no encierra nada: regula el caudal a cambio de ofrendas exactas. La aldea dejó de ofrendar en orden, el manantial dejó de ser estable, y cada bando culpó al otro. Nadie mintió; todos tenían parte de razón."
+   ],
+   "encyclopedia": "history/capilla_manantial",
+   "opens": "reja_manantial"
+  },
+  {
+   "id": "visitantes_tardios",
+   "requires": [
+    "clue:cuenco_de_monedas",
+    "clue:estantes_vacios",
+    "clue:liturgia"
+   ],
+   "at_least": 2,
+   "text": [
+    "Alguien siguió ofreciendo en secreto después de la fuga y retiró libros de la biblioteca antes de que el polvo se asentara. Quien fuera, sabía lo que esto era."
+   ],
+   "encyclopedia": "",
+   "opens": ""
+  }
+ ],
+ "events": [
+  {
+   "id": "campana_lejana",
+   "room": "nave",
+   "when": "enter",
+   "cooldown_s": 300,
+   "requires": [],
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:block.bell.resonate",
+     "volume": 0.5,
+     "pitch": 0.5
+    },
+    {
+     "type": "particles",
+     "id": "minecraft:end_rod",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "id": "agua_quieta",
+   "room": "manantial",
+   "when": "enter",
+   "cooldown_s": 600,
+   "requires": [],
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:block.water.ambient",
+     "volume": 0.7,
+     "pitch": 0.5
+    },
+    {
+     "type": "whisper",
+     "text": "El agua no hace ruido. Es lo más extraño del lugar."
+    }
+   ]
+  },
+  {
+   "id": "agua_reconoce",
+   "room": "manantial",
+   "when": "enter",
+   "cooldown_s": 900,
+   "requires": [
+    "deaths>=1"
+   ],
+   "effects": [
+    {
+     "type": "whisper",
+     "text": "La superficie se aquieta cuando te acercas, como si esperara algo que todavía no has dicho."
+    }
+   ]
+  },
+  {
+   "id": "reja_cede",
+   "room": "",
+   "when": "secret:sello_acuerdo",
+   "cooldown_s": 0,
+   "requires": [],
+   "effects": [
+    {
+     "type": "cinematic",
+     "id": "reja_manantial",
+     "ticks": 80
+    },
+    {
+     "type": "sound",
+     "id": "minecraft:block.amethyst_block.resonate",
+     "volume": 0.7,
+     "pitch": 0.5
+    }
+   ]
+  }
+ ],
+ "rewards": [
+  {
+   "on": "secret:sello_acuerdo",
+   "encyclopedia": "history/capilla_manantial",
+   "item": {
+    "id": "minecraft:bowl",
+    "count": 1,
+    "name": "Cuenco de las ofrendas",
+    "lore": [
+     "Tallado en piedra del manantial.",
+     "Quien ofrece en orden, no pierde."
+    ]
+   },
+   "text": [
+    "Bajo el sello encuentras un cuenco igual a los de la nave. Parece esperar tu ofrenda."
+   ]
+  }
+ ],
+ "placement": {
+  "rarity": "narrativo",
+  "unique": true,
+  "min_dist": 1200,
+  "max_dist": 4000,
+  "max_slope": 4,
+  "biomes": [
+   "#minecraft:is_forest",
+   "#minecraft:is_taiga",
+   "minecraft:plains",
+   "minecraft:meadow",
+   "minecraft:grove",
+   "#minecraft:is_hill",
+   "#minecraft:is_mountain"
+  ]
+ }
+}

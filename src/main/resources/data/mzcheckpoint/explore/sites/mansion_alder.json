@@ -1,0 +1,758 @@
+{
+ "id": "mansion_alder",
+ "name": "Mansión de la Casa Alder",
+ "origin": "original",
+ "story": {
+  "who": "La Casa Alder, una familia noble menor de provincia, la levantó hace tres generaciones con piedra de cantera local.",
+  "purpose": "Residencia de la casa y sede de sus recepciones; sus salones debían mostrar una prosperidad que la casa ya no tenía.",
+  "lived": "El señor Hector Alder, su hijo Edric, el servicio de cocina y una dama de compañía que figura solo con su inicial.",
+  "happened": "Una noche se preparó una cena de compromiso con doce lugares. Nadie la sirvió: el servicio salió por la puerta trasera y el señor se encerró en su estudio. A la mañana, la mansión estaba vacía.",
+  "why": "Cada habitación conserva su versión de esa noche. Ninguna coincide, y la que falta es la del estudio."
+ },
+ "palette": {
+  "wall": "minecraft:stone_bricks",
+  "floor": "minecraft:dark_oak_planks",
+  "ceiling": "minecraft:dark_oak_planks"
+ },
+ "rooms": [
+  {
+   "id": "recibidor",
+   "name": "Recibidor",
+   "floor": 0,
+   "box": [
+    0,
+    0,
+    0,
+    8,
+    4,
+    6
+   ]
+  },
+  {
+   "id": "dormitorio",
+   "name": "Dormitorio del heredero",
+   "floor": 0,
+   "box": [
+    0,
+    0,
+    10,
+    8,
+    3,
+    18
+   ]
+  },
+  {
+   "id": "comedor",
+   "name": "Comedor",
+   "floor": 0,
+   "box": [
+    10,
+    0,
+    0,
+    22,
+    4,
+    10
+   ]
+  },
+  {
+   "id": "salon",
+   "name": "Salón",
+   "floor": 0,
+   "box": [
+    10,
+    0,
+    14,
+    20,
+    6,
+    22
+   ],
+   "extra": [
+    [
+     21,
+     0,
+     17,
+     22,
+     3,
+     19
+    ]
+   ]
+  },
+  {
+   "id": "cocina",
+   "name": "Cocina",
+   "floor": 0,
+   "box": [
+    24,
+    0,
+    0,
+    32,
+    3,
+    8
+   ]
+  },
+  {
+   "id": "estudio",
+   "name": "Estudio del señor",
+   "floor": 0,
+   "box": [
+    24,
+    0,
+    14,
+    32,
+    4,
+    22
+   ]
+  }
+ ],
+ "links": [
+  {
+   "a": "recibidor",
+   "b": "dormitorio",
+   "box": [
+    3,
+    0,
+    7,
+    5,
+    2,
+    9
+   ]
+  },
+  {
+   "a": "recibidor",
+   "b": "comedor",
+   "box": [
+    9,
+    0,
+    2,
+    9,
+    2,
+    4
+   ]
+  },
+  {
+   "a": "comedor",
+   "b": "cocina",
+   "box": [
+    23,
+    0,
+    3,
+    23,
+    2,
+    5
+   ]
+  },
+  {
+   "a": "comedor",
+   "b": "salon",
+   "box": [
+    14,
+    0,
+    11,
+    16,
+    2,
+    13
+   ]
+  },
+  {
+   "a": "salon",
+   "b": "estudio",
+   "box": [
+    21,
+    0,
+    15,
+    23,
+    2,
+    16
+   ]
+  },
+  {
+   "a": "cocina",
+   "b": "estudio",
+   "box": [
+    28,
+    0,
+    9,
+    30,
+    2,
+    13
+   ]
+  }
+ ],
+ "doors": [
+  {
+   "id": "puerta_estudio",
+   "box": [
+    21,
+    0,
+    15,
+    23,
+    2,
+    16
+   ],
+   "block": "minecraft:dark_oak_planks",
+   "requires": [],
+   "hint": "Está atrancada desde adentro. Se oye el crujido de una barra de madera al empujar.",
+   "secret": false
+  },
+  {
+   "id": "pasaje_servicio",
+   "box": [
+    28,
+    0,
+    10,
+    30,
+    2,
+    12
+   ],
+   "block": "minecraft:stone_bricks",
+   "requires": [],
+   "hint": "",
+   "secret": true
+  }
+ ],
+ "props": [
+  {
+   "pos": [
+    3,
+    4,
+    3
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    16,
+    4,
+    5
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    15,
+    6,
+    18
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    28,
+    3,
+    4
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    28,
+    4,
+    18
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    12
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "pos": [
+    14,
+    1,
+    5
+   ],
+   "block": "minecraft:white_candle"
+  },
+  {
+   "pos": [
+    18,
+    1,
+    5
+   ],
+   "block": "minecraft:white_candle"
+  },
+  {
+   "pos": [
+    16,
+    1,
+    6
+   ],
+   "block": "minecraft:white_candle"
+  },
+  {
+   "pos": [
+    25,
+    0,
+    3
+   ],
+   "block": "minecraft:furnace@east"
+  },
+  {
+   "pos": [
+    31,
+    0,
+    1
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    30,
+    0,
+    7
+   ],
+   "block": "minecraft:bell"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    15
+   ],
+   "block": "minecraft:dark_oak_stairs@east"
+  },
+  {
+   "pos": [
+    12,
+    1,
+    15
+   ],
+   "block": "minecraft:dark_oak_stairs@east"
+  },
+  {
+   "pos": [
+    13,
+    2,
+    15
+   ],
+   "block": "minecraft:dark_oak_stairs@east"
+  }
+ ],
+ "features": [
+  {
+   "op": "fill",
+   "box": [
+    12,
+    0,
+    1,
+    20,
+    0,
+    1
+   ],
+   "block": "minecraft:dark_oak_slab"
+  },
+  {
+   "op": "fill",
+   "box": [
+    12,
+    0,
+    9,
+    20,
+    0,
+    9
+   ],
+   "block": "minecraft:dark_oak_slab"
+  },
+  {
+   "op": "fill",
+   "box": [
+    13,
+    0,
+    4,
+    19,
+    0,
+    6
+   ],
+   "block": "minecraft:dark_oak_planks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    12,
+    2,
+    1,
+    12,
+    3,
+    1
+   ],
+   "block": "minecraft:stone_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    20,
+    2,
+    1,
+    20,
+    3,
+    1
+   ],
+   "block": "minecraft:stone_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    12,
+    0,
+    15,
+    12,
+    0,
+    15
+   ],
+   "block": "minecraft:dark_oak_planks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    13,
+    0,
+    15,
+    13,
+    1,
+    15
+   ],
+   "block": "minecraft:dark_oak_planks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    14,
+    3,
+    15,
+    19,
+    3,
+    16
+   ],
+   "block": "minecraft:dark_oak_planks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    14,
+    4,
+    16,
+    19,
+    4,
+    16
+   ],
+   "block": "minecraft:dark_oak_fence"
+  },
+  {
+   "op": "fill",
+   "box": [
+    10,
+    0,
+    21,
+    12,
+    1,
+    22
+   ],
+   "block": "minecraft:cobweb"
+  },
+  {
+   "op": "fill",
+   "box": [
+    27,
+    0,
+    15,
+    27,
+    3,
+    21
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "op": "fill",
+   "box": [
+    26,
+    0,
+    17,
+    26,
+    0,
+    18
+   ],
+   "block": "minecraft:dark_oak_slab"
+  },
+  {
+   "op": "carve",
+   "box": [
+    4,
+    3,
+    12,
+    4,
+    3,
+    12
+   ],
+   "block": ""
+  }
+ ],
+ "clues": [
+  {
+   "id": "libro_visitas",
+   "pos": [
+    1,
+    0,
+    1
+   ],
+   "block": "minecraft:lectern@east",
+   "kind": "document",
+   "room": "recibidor",
+   "title": "Libro de visitas",
+   "text": [
+    "Doce renglones para la noche de la cena. Once firmas legibles. La duodécima fue tachada con tinta tan densa que traspasó el papel.",
+    "Debajo, a lápiz: 'No se recibe a nadie más'."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "invitacion",
+   "pos": [
+    10,
+    0,
+    19
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "salon",
+   "title": "Invitación de compromiso",
+   "text": [
+    "'La casa Alder tiene el honor de convidar a la cena de compromiso de su heredero, la noche del cierre de la cosecha. Se ruega puntualidad: la casa recibirá a un visitante de la oficina del registro.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "mesa_servida",
+   "pos": [
+    16,
+    1,
+    5
+   ],
+   "block": "minecraft:cake",
+   "kind": "object",
+   "room": "comedor",
+   "title": "Mesa servida",
+   "text": [
+    "Doce puestos, once platos usados solo por el polvo. El duodécimo puesto tiene la silla caída y el plato apilado en la cocina.",
+    "Las velas se consumieron hasta la base: ardieron toda la noche, aunque nadie comió."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "cuaderno_cocinera",
+   "pos": [
+    31,
+    0,
+    6
+   ],
+   "block": "minecraft:lectern@west",
+   "kind": "document",
+   "room": "cocina",
+   "title": "Cuaderno de la cocinera",
+   "text": [
+    "'El señor mandó servir aunque nadie vino. Que las velas ardan, dijo, que se vea desde el camino. Nos fuimos antes del amanecer: la casa no es lugar para quedarse a ver qué pasa.'",
+    "'Cuenten lo que quieran. Yo digo que la casa estaba maldita desde esa noche. El señor no salía.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "diario_heredero",
+   "pos": [
+    1,
+    0,
+    11
+   ],
+   "block": "minecraft:lectern@east",
+   "kind": "document",
+   "room": "dormitorio",
+   "title": "Diario de Edric Alder",
+   "text": [
+    "'Padre dice que la cena salvará el apellido. Yo digo que nadie se casa para salvar un apellido, y me niego. Hoy se enteró de que le mentí: escribí al registro por mi cuenta.'",
+    "'No sé qué contestó. No me dejó salir de la habitación hasta la mañana, y para entonces la casa estaba vacía.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "carta_unica",
+   "pos": [
+    25,
+    0,
+    17
+   ],
+   "block": "minecraft:lectern@east",
+   "kind": "document",
+   "room": "estudio",
+   "title": "La única carta que queda",
+   "text": [
+    "Aviso de la oficina del registro: 'Por deuda acumulada, la Casa Alder pierde el título menor a partir del cierre de la cosecha. El visitante no acudirá a la cena.'",
+    "Todas las demás cartas fueron retiradas del escritorio. Esta quedó sobre el secante, doblada en cuatro, con los dobleces gastados de tanto abrirla."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "campana_servicio",
+   "pos": [
+    30,
+    0,
+    7
+   ],
+   "block": "",
+   "kind": "object",
+   "room": "cocina",
+   "title": "Campana de servicio",
+   "text": [
+    "Una campana de bronce con un cordón raído. En la pared, una lista de los toques: 'dos, para el comedor; tres, para el estudio; uno solo, para pedir silencio'."
+   ],
+   "encyclopedia": ""
+  }
+ ],
+ "switches": [
+  {
+   "id": "cordon_estudio",
+   "pos": [
+    31,
+    0,
+    7
+   ],
+   "block": "minecraft:tripwire_hook@west",
+   "requires": [
+    "clue:campana_servicio"
+   ],
+   "opens": "pasaje_servicio",
+   "hidden": true,
+   "hint": "Un cordón cuelga detrás de la campana, pero no sabes en qué orden se tira."
+  }
+ ],
+ "plates": [],
+ "sequences": [],
+ "secrets": [
+  {
+   "id": "sin_tragedia",
+   "requires": [
+    "clue:invitacion",
+    "clue:diario_heredero",
+    "clue:cuaderno_cocinera",
+    "clue:carta_unica"
+   ],
+   "at_least": 4,
+   "text": [
+    "No hubo tragedia ni maldición: la casa perdió el título la misma noche de la cena, el señor sirvió una mesa para nadie y los demás huyeron de una casa que ya no era suya. Los testimonios se contradicen porque cada uno vio solo una parte."
+   ],
+   "encyclopedia": "history/mansion_alder",
+   "opens": "puerta_estudio"
+  },
+  {
+   "id": "duodecimo_invitado",
+   "requires": [
+    "clue:libro_visitas",
+    "clue:mesa_servida",
+    "clue:invitacion"
+   ],
+   "at_least": 2,
+   "text": [
+    "El duodécimo puesto era para el visitante del registro. Que su nombre se tachara del libro dice que el señor sabía que no vendría y no quiso que nadie lo leyera."
+   ],
+   "encyclopedia": "",
+   "opens": ""
+  }
+ ],
+ "events": [
+  {
+   "id": "silla_cae",
+   "room": "comedor",
+   "when": "enter",
+   "cooldown_s": 600,
+   "requires": [],
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:block.wood.fall",
+     "volume": 0.7,
+     "pitch": 0.7
+    },
+    {
+     "type": "actionbar",
+     "text": "Una silla cae en alguna parte de la casa."
+    }
+   ]
+  },
+  {
+   "id": "pasos_arriba",
+   "room": "salon",
+   "when": "enter",
+   "cooldown_s": 400,
+   "requires": [],
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:block.wood.step",
+     "volume": 0.7,
+     "pitch": 0.6
+    }
+   ]
+  },
+  {
+   "id": "barra_cae",
+   "room": "",
+   "when": "secret:sin_tragedia",
+   "cooldown_s": 0,
+   "requires": [],
+   "effects": [
+    {
+     "type": "open_door",
+     "id": "puerta_estudio"
+    },
+    {
+     "type": "cinematic",
+     "id": "puerta_estudio",
+     "ticks": 80
+    },
+    {
+     "type": "sound",
+     "id": "minecraft:block.wooden_door.open",
+     "volume": 0.8,
+     "pitch": 0.6
+    },
+    {
+     "type": "actionbar",
+     "text": "Del otro lado de la casa, una barra de madera cae al suelo."
+    }
+   ]
+  }
+ ],
+ "rewards": [
+  {
+   "on": "secret:sin_tragedia",
+   "encyclopedia": "history/mansion_alder",
+   "item": {
+    "id": "minecraft:paper",
+    "count": 1,
+    "name": "Aviso del registro",
+    "lore": [
+     "Doblado en cuatro, gastado en los pliegues.",
+     "La última carta de la Casa Alder."
+    ]
+   },
+   "text": [
+    "Te llevas el aviso. Es lo único que el señor quiso conservar."
+   ]
+  }
+ ],
+ "placement": {
+  "rarity": "narrativo",
+  "unique": true,
+  "min_dist": 1500,
+  "max_dist": 4500,
+  "max_slope": 3,
+  "biomes": [
+   "#minecraft:is_forest",
+   "#minecraft:is_taiga",
+   "minecraft:plains",
+   "minecraft:meadow",
+   "minecraft:grove"
+  ]
+ }
+}

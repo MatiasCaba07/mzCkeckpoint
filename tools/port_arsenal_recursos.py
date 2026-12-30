@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Convierte a formato 1.21.11 los recursos de armas y equipo del JAR de hahueuh (autorizados por su autor, NoiiLive).
 Uso: python3 -I tools/port_arsenal_recursos.py <carpeta del JAR extraido>"""
-import json, os, shutil, sys
+import json, os, shutil, subprocess, sys
 
 SRC = sys.argv[1]
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src/main/resources')
@@ -67,8 +67,8 @@ write(f'{A}/items/dragon_sword_reid.json', {"model": {"type": "minecraft:conditi
       "on_true": reid('drawn'), "on_false": reid('sheathed')}})
 
 # ropa puesta
-for layer in ('humanoid', 'humanoid_leggings'):
-    copy(f'{SA}/textures/armor/subaru_tracksuit.png', f'{A}/textures/entity/equipment/{layer}/subaru_tracksuit.png')
+subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'convertir_ropa_subaru.py'),
+                f'{SA}/textures/armor/subaru_tracksuit.png'], check=True)
 write(f'{A}/equipment/subaru_tracksuit.json', {"layers": {k: [{"texture": "mzcheckpoint:subaru_tracksuit"}] for k in ('humanoid', 'humanoid_leggings')}})
 
 # menas

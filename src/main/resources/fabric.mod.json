@@ -12,14 +12,15 @@
   "entrypoints": {
     "main": [
       "com.mzcheckpoint.ZeroCheckpoint",
-      "com.mzcheckpoint.power.PowerService",
+      "com.mzcheckpoint.body.mc.BodyService",
+      "com.mzcheckpoint.body.mc.BodyItems",
+      "com.mzcheckpoint.body.mc.LimbEntities",
       "com.mzcheckpoint.weapon.whip.WhipService",
       "com.mzcheckpoint.weapon.flail.FlailService",
       "com.mzcheckpoint.arsenal.Arsenal",
       "com.mzcheckpoint.arsenal.DragonSword",
       "com.mzcheckpoint.fauna.DragonGear",
-      "com.mzcheckpoint.sloth.SlothService",
-      "com.mzcheckpoint.sin.Sins",
+      "com.mzcheckpoint.spirit.SpiritService",
       "com.mzcheckpoint.cinematic.RbdService",
       "com.mzcheckpoint.map.RezeroMap",
       "com.mzcheckpoint.map.TombDoor",
@@ -29,6 +30,7 @@
       "com.mzcheckpoint.map.MapTreeFall",
       "com.mzcheckpoint.leviathan.WhaleFinale",
       "com.mzcheckpoint.memory.MemoryService",
+      "com.mzcheckpoint.soul.SoulService",
       "com.mzcheckpoint.witch.WitchService",
       "com.mzcheckpoint.divergence.DivergenceService",
       "com.mzcheckpoint.sanctuary.SanctuaryService",
@@ -44,11 +46,13 @@
       "com.mzcheckpoint.garden.GardenService",
       "com.mzcheckpoint.garden.GardenIntro",
       "com.mzcheckpoint.echidna.EchidnaEntities",
+      "com.mzcheckpoint.npc.NpcEntities",
+      "com.mzcheckpoint.outfit.OutfitItems",
+      "com.mzcheckpoint.explore.ExploreService",
       "com.mzcheckpoint.echidna.TeaCeremony",
       "com.mzcheckpoint.mabeast.MabeastEntities",
       "com.mzcheckpoint.ecosystem.EcoBlocks",
       "com.mzcheckpoint.ecosystem.EcosystemService",
-      "com.mzcheckpoint.fauna.FaunaService",
       "com.mzcheckpoint.crystal.CrystalBlocks",
       "com.mzcheckpoint.crystal.CrystalService",
       "com.mzcheckpoint.cult.CultItems",
@@ -63,15 +67,27 @@
       "com.mzcheckpoint.CreativeTab",
       "com.mzcheckpoint.cave.CaveService",
       "com.mzcheckpoint.valdoria.ValdoriaService",
+      "com.mzcheckpoint.campaign.ArcService",
+      "com.mzcheckpoint.campaign.Prologue",
+      "com.mzcheckpoint.npc.NpcService",
+      "com.mzcheckpoint.worldgen.FloatingSweep",
+      "com.mzcheckpoint.petelgeuse.PetelEntities",
       "com.mzcheckpoint.encyclopedia.Encyclopedia"
     ],
     "client": [
       "com.mzcheckpoint.client.RestoreDoneClient",
+      "com.mzcheckpoint.client.npc.VillagerClient",
+      "com.mzcheckpoint.client.body.BodyVisualClient",
+      "com.mzcheckpoint.client.body.DeathPoseClient",
+      "com.mzcheckpoint.client.body.LimbClient",
+      "com.mzcheckpoint.client.body.MixinProbeClient",
+      "com.mzcheckpoint.client.npc.NpcClient",
+      "com.mzcheckpoint.client.outfit.OutfitClient",
+      "com.mzcheckpoint.client.explore.ExploreCineClient",
       "com.mzcheckpoint.client.encyclopedia.EncyclopediaClient",
-      "com.mzcheckpoint.client.power.PowerClient",
       "com.mzcheckpoint.client.weapon.WhipClient",
       "com.mzcheckpoint.client.weapon.FlailClient",
-      "com.mzcheckpoint.client.sloth.SlothClient",
+      "com.mzcheckpoint.client.spirit.SpiritClient",
       "com.mzcheckpoint.client.MemoryFrameRecorder",
       "com.mzcheckpoint.client.cinematic.CinematicClient",
       "com.mzcheckpoint.client.sanctuary.SanctuaryClient",
@@ -80,10 +96,10 @@
       "com.mzcheckpoint.client.cinematic.GardenExitClient",
       "com.mzcheckpoint.client.SubtitleClient",
       "com.mzcheckpoint.client.DialogueMenuClient",
+      "com.mzcheckpoint.client.QuestClient",
       "com.mzcheckpoint.client.direct.DirectorClient",
       "com.mzcheckpoint.client.echidna.EchidnaClient",
       "com.mzcheckpoint.client.mabeast.MabeastClient",
-      "com.mzcheckpoint.client.fauna.FaunaClient",
       "com.mzcheckpoint.client.cult.CultClient",
       "com.mzcheckpoint.client.leviathan.LeviathanClient",
       "com.mzcheckpoint.client.lifaus.LifausClient",
@@ -93,7 +109,8 @@
       "com.mzcheckpoint.client.leviathan.WhaleParticlesClient",
       "com.mzcheckpoint.client.leviathan.LeviathanRideClient",
       "com.mzcheckpoint.client.witch.WitchClient",
-      "com.mzcheckpoint.client.video.GardenVideoClient"
+      "com.mzcheckpoint.client.video.GardenVideoClient",
+      "com.mzcheckpoint.client.petelgeuse.PetelClient"
     ]
   },
   "depends": {
@@ -101,13 +118,16 @@
     "minecraft": "1.21.11",
     "java": ">=21",
     "fabric-api": "*",
-    "geckolib": ">=5.4"
+    "geckolib": ">=5.4.4"
   },
   "suggests": {
     "respawnrecap": "*"
   },
   "mixins": [
     "mzcheckpoint.mixins.json",
-    {"config": "mzcheckpoint.lifaus.mixins.json", "environment": "client"}
+    {
+      "config": "mzcheckpoint.lifaus.mixins.json",
+      "environment": "client"
+    }
   ]
 }

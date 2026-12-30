@@ -53,7 +53,7 @@ if ws is None:
         if os.path.isfile(q): ws = open(q, encoding='utf8').read()
 check(ws is not None, 'WhaleSounds.java existe')
 if ws:
-    ids = re.findall(r'(\w+) = reg\("(whale\.[a-z_]+)"\)', ws)
+    ids = re.findall(r'(\w+) = reg\("(whale\.[a-z0-9_.]+)"\)', ws)
     check(len(ids) >= 18, f'WhaleSounds registra {len(ids)} eventos (>=18)')
     for const, ev in ids:
         check(ev in sj, f'sounds.json tiene {ev}')
@@ -63,7 +63,7 @@ if ws:
         for dp, _, fs in os.walk(j):
             for f in fs:
                 if f.endswith('.java'):
-                    used |= set(re.findall(r'WhaleSounds\.([A-Z_]+)', open(os.path.join(dp, f), encoding='utf8').read()))
+                    used |= set(re.findall(r'WhaleSounds\.([A-Z0-9_]+)', open(os.path.join(dp, f), encoding='utf8').read()))
     declared = {c for c, _ in ids}
     check(used <= declared, 'todo WhaleSounds.X usado esta declarado: ' + str(used - declared))
     check(declared <= used, 'todo sonido declarado se usa en alguna escena (no hay sonidos huerfanos): ' + str(declared - used))

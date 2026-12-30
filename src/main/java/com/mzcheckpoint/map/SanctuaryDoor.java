@@ -49,7 +49,7 @@ public final class SanctuaryDoor implements ModInitializer {
         if (!lv.hasChunkAt(new BlockPos(X, Y0, Z0))) return;                        // never load or generate the room just to look at its door
         java.util.Set<java.util.UUID> now = new java.util.HashSet<>();
         for (ServerPlayer p : lv.players()) {
-            if (!p.isAlive() || p.isCreative() || p.isSpectator()) continue;
+            if (!p.isAlive() || p.isSpectator()) continue;                                  // creative players are treated like everybody else
             if (p.getX() > MapSanctuary.ROOM_X0 && p.getX() < MapSanctuary.ROOM_X1 - 1.0 && p.getZ() > MapSanctuary.ROOM_Z0 && p.getZ() < MapSanctuary.ROOM_Z1 + 1.0
                 && p.getY() >= MapSanctuary.FLOOR_Y - 0.5 && p.getY() < MapSanctuary.FLOOR_Y + 10 && GardenPendant.has(p)) now.add(p.getUUID());
         }
@@ -58,7 +58,7 @@ public final class SanctuaryDoor implements ModInitializer {
             if (p != null && p.getX() > MapSanctuary.ROOM_X1 - 6.0) armed.add(id);       // came in through the east door (not teleported to the middle of the room)
         }
         armed.retainAll(now); inside.clear(); inside.addAll(now);
-        boolean want = !armed.isEmpty() && com.mzcheckpoint.structure.GardenGateService.activating();   // the door shuts when the lit place is ACTIVATED, not on entering
+        boolean want = (!armed.isEmpty() || !now.isEmpty()) && com.mzcheckpoint.structure.GardenGateService.activating();   // any pendant carrier inside while the room is activated (activation needs an authorised player inside)   // the door shuts when the lit place is ACTIVATED, not on entering
         if (!want) { released = false; sealedAt = -1; }
         else if (sealedAt >= 0 && s.getTickCount() - sealedAt > RELEASE_TICKS) released = true;
         boolean close = want && !released;

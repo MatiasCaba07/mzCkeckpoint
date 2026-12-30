@@ -61,6 +61,14 @@ public final class Encyclopedia implements ModInitializer {
         return true;
     }
 
+    /** Hands out the book once per player (persistent marker; kept if they lose it, a new one is then only available by command). Used by the room that opens after the Garden. */
+    public static void giveBookOnce(ServerPlayer p) {
+        if (BOOK == null || !state(p).mark("libro_entregado")) return;
+        ItemStack st = new ItemStack(BOOK);
+        if (!p.getInventory().add(st)) p.drop(st, false);
+        p.displayClientMessage(Component.literal("Encuentras la Enciclopedia de ZeroCheckpoint."), false);
+    }
+
     @Override
     public void onInitialize() {
         STATE = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(MOD_ID, "encyclopedia"), b -> b.persistent(EncyclopediaState.CODEC).copyOnDeath().initializer(EncyclopediaState::new));

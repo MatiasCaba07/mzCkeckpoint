@@ -205,7 +205,7 @@ public final class Village {
             set(x + 1, 1, z, "spruce_stairs[facing=east]");
         }
         for (int x = 22; x <= 30; x++) set(x, 1, -19, "barrel[facing=up]");
-        set(33, 1, -19, "crafting_table"); set(34, 1, -19, "smoker[facing=south]"); set(35, 1, -18, "water_cauldron[level=3]");
+        set(31, 1, -19, "crafting_table"); set(32, 1, -19, "smoker[facing=south]"); set(33, 1, -19, "water_cauldron[level=3]");   // libre el paso a la escalera
         set(23, 2, -19, "potted_allium"); set(28, 2, -19, "candle[candles=3,lit=true]");
         // chimenea del salon
         fill(34, 1, -9, 35, 3, -8, "bricks"); set(34, 1, -9, "campfire"); set(34, 2, -9, "air"); chimney(35, -8, 19);
@@ -213,7 +213,7 @@ public final class Village {
         for (int f = 1; f <= 2; f++) {
             int y = f * 4 + 1;
             for (int x = 22; x <= 32; x += 5) {
-                fill(x + 3, y, -20, x + 3, y + 2, -16, "spruce_planks");
+                if (x + 3 < x0 + w - 2) fill(x + 3, y, -20, x + 3, y + 2, -16, "spruce_planks");   // sin tapar la escalera (x0 + w - 2)
                 bed(x, y, -18, f == 1 ? "red" : "blue");
                 set(x + 1, y, -19, "barrel[facing=up]"); set(x + 1, y + 1, -19, "candle[candles=2,lit=true]");
                 bed(x, y, -8, f == 1 ? "red" : "blue");
@@ -294,7 +294,7 @@ public final class Village {
                 }
         set(x0 + 3, 1, z0, "spruce_door[facing=south,half=lower]"); set(x0 + 3, 2, z0, "spruce_door[facing=south,half=upper]");
         fill(x0 - 1, 15, z0 - 1, x0 + 7, 15, z0 + 7, "spruce_planks");
-        for (int y = 1; y <= 15; y++) set(x0 + 5, y, z0 + 3, "ladder[facing=west]");
+        for (int y = 1; y <= 15; y++) set(x0 + 5, y, z0 + 2, "ladder[facing=west]");
         fence(x0 - 1, z0 - 1, x0 + 7, z0 + 7, "spruce_fence", 16);
         for (int x : new int[] {x0, x0 + 6}) for (int z : new int[] {z0, z0 + 6}) fill(x, 16, z, x, 18, z, "spruce_fence");
         for (int i = 0; i <= 4; i++) fill(x0 - 1 + i, 19 + i, z0 - 1 + i, x0 + 7 - i, 19 + i, z0 + 7 - i, "dark_oak_planks");
@@ -320,7 +320,7 @@ public final class Village {
             set(x + 2, 1, z + d - 2, "barrel[facing=up]");
             set(x + w - 2, 1, z + d - 2, i % 2 == 0 ? "bookshelf" : "composter");
             set(x + w - 2, 2, z + d - 2, "potted_cornflower");
-            if (i % 3 != 2) chimney(x + w - 3, z + 1, floors * 4 + Math.min(w, d) / 2 + 2);
+            if (i % 3 != 2) chimney(x + w - 4, z + 1, floors * 4 + Math.min(w, d) / 2 + 2);
             for (int k = 1; k < w - 1; k += 3) { set(x + k, 1, z - 1, "oak_leaves[persistent=true]"); }
         }
     }
