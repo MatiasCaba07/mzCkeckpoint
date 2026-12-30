@@ -87,8 +87,8 @@ M["land_dragon"] = [
     R("head", "neck2", (0, -6, 0), [("scale", -2.5, -2.5, -3, 5, 5, 6), ("scale", -2, -0.5, -8, 4, 2.5, 5), ("scale", -1.5, -0.5, -10.5, 3, 2, 2.5), ("beak", -1, 0.5, -11.5, 2, 1.5, 1),
                                     ("leather", -2.25, -1, -7, 4.5, 3, 0.5), ("leather", -2.75, -1.5, -2.5, 0.5, 1, 3), ("leather", 2.25, -1.5, -2.5, 0.5, 1, 3), ("brass", -3, -1.5, -2, 0.5, 1.5, 1.5), ("brass", 2.5, -1.5, -2, 0.5, 1.5, 1.5)], (0.7, 0, 0)),
     R("jaw", "head", (0, 1.5, -3), [("snout", -1.75, 0, -5, 3.5, 1.5, 5)]),
-    R("crest", "head", (0, -2.5, 2.5), [("feather2", -1.5, -1.5, 0, 3, 1.5, 6.5), ("feather", -1, -2.5, 0.5, 2, 1, 4)], (-0.6, 0, 0)),
-    R("crest_r", "head", (-2.5, -1.0, 1.5), [("feather2", -0.5, -0.75, 0, 1, 1.5, 5.5)], (-0.5, -0.45, 0)), R("crest_l", "head", (2.5, -1.0, 1.5), [("feather2", -0.5, -0.75, 0, 1, 1.5, 5.5)], (-0.5, 0.45, 0)),
+    R("crest", "head", (0, -2.5, 2.5), [("feather2", -1.5, -1, 0, 3, 1.5, 6.5)], (-0.6, 0, 0)),
+    R("crest_r", "head", (-2.5, -0.5, 1.5), [("feather2", -0.5, 0, 0, 1, 1.5, 3.5)], (-0.45, -0.15, 0)), R("crest_l", "head", (2.5, -0.5, 1.5), [("feather2", -0.5, 0, 0, 1, 1.5, 3.5)], (-0.45, 0.15, 0)),
     R("saddle", "body", (0, -4.5, 0), [("leather", -4.5, -1, -4, 9, 1.5, 8), ("saddle", -3.5, -2, -3.5, 7, 1, 7), ("saddle", -1.5, -3.5, -4, 3, 1.5, 1.5), ("saddle", -3, -3.5, 2.5, 6, 1.5, 1.5),
                                        ("leather", -4.5, 0, -1.5, 0.5, 9.5, 2), ("leather", 4, 0, -1.5, 0.5, 9.5, 2), ("leather", -4.5, 9, -1.5, 9, 0.5, 2), ("brass", -5, 3, -1, 0.5, 1.5, 1.5), ("brass", 4.5, 3, -1, 0.5, 1.5, 1.5)]),
     R("tail", "body", (0, -1.5, 9), [("scale", -2.5, -2.5, 0, 5, 5, 8), ("belly", -2, 1.5, 0.5, 4, 1.5, 7.5), ("leather", -3, -3, 3, 6, 6, 1), ("feather", -3, -3, 1.5, 6, 1, 6.5)], (-0.04, 0, 0)),
@@ -148,7 +148,7 @@ NOISY = {"wood", "wood_dk", "cabin", "cabin_dk", "roof", "cloth", "metal", "feat
 def mix(c, k): return tuple(max(0, min(255, int(v * k))) for v in c)
 
 def paint(img, glow, rnd, sp, mat, x, y, w, h, face):
-    w *= S; h *= S; x *= S; y *= S
+    w = max(1, int(round(w * S))); h = max(1, int(round(h * S))); x *= S; y *= S      # at least one texel: zero-width faces (see build) still need their texel
     base = np.array(PAL[sp][mat], float); shade = {"top": 1.15, "bot": .65, "front": 1.0, "back": .9, "r": .88, "l": .88}[face]
     px = np.zeros((h, w, 3)); gl = np.zeros((h, w), bool)
     for j in range(h):
@@ -217,18 +217,18 @@ def build(sp):
             cubes.append((pn, c))
     x = y = rowh = 0; pos = []
     for pn, c in cubes:
-        w, h, d = c[4], c[5], c[6]; cw = math.ceil(2 * (d + w)); ch = math.ceil(d + h)
+        w, h, d = math.floor(c[4]), math.floor(c[5]), math.floor(c[6]); cw = 2 * (d + w) + 1; ch = d + h + 1     # GeckoLib floors the box-UV sizes (BakedModelFactory#buildQuad)
         if x + cw > W: x = 0; y += rowh; rowh = 0
         pos.append((x, y)); x += cw; rowh = max(rowh, ch)
     H = max(32, (y + rowh + 7) // 8 * 8)
     img = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); gimg = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); rnd = np.random.RandomState(sum(map(ord, sp)) * 7919 % 100000)
     for (pn, c), (u, v) in zip(cubes, pos):
-        mat, w, h, d = c[0], c[4], c[5], c[6]
+        mat, w, h, d = c[0], math.floor(c[4]), math.floor(c[5]), math.floor(c[6])      # same floored sizes the engine uses to locate each face
         faces = {"top": (u + d, v, w, d), "bot": (u + d + w, v, w, d), "r": (u, v + d, d, h), "front": (u + d, v + d, w, h), "l": (u + d + w, v + d, d, h), "back": (u + 2 * d + w, v + d, w, h)}
         for f, (a, b, cw, ch) in faces.items():
-            cw, ch = max(1, int(round(cw))), max(1, int(round(ch))); px, gl = paint(img, gimg, rnd, sp, mat, 0, 0, cw, ch, f)
+            px, gl = paint(img, gimg, rnd, sp, mat, 0, 0, cw, ch, f)
             if pn == "head" and mat in ("fur", "scale", "plume", "skin") and (sp != "land_dragon" or c[6] == 6): eyes(px, sp, f, px.shape[1], px.shape[0])
-            ox, oy = int(round(a)) * S, int(round(b)) * S
+            ox, oy = int(a) * S, int(b) * S
             for j in range(px.shape[0]):
                 for i in range(px.shape[1]):
                     col = tuple(int(max(0, min(255, q))) for q in px[j, i]) + (255,)
