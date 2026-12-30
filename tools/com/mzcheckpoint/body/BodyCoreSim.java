@@ -93,7 +93,7 @@ public class BodyCoreSim {
         // 6. reparto del daño
         s = fresh();
         DamageDistribution.apply(s, DamageDistribution.Kind.FALL, 4, DamageDistribution.Aim.UNKNOWN, new Random(1), true);
-        ok(s.health(BodyPart.FOOT_L) < 4 && s.health(BodyPart.FOOT_R) < 4 && s.health(BodyPart.HEAD) == 4, "la caída daña los pies");
+        ok(s.health(BodyPart.FOOT_L) + s.health(BodyPart.FOOT_R) < 8 && s.health(BodyPart.HEAD) == 4 && s.health(BodyPart.TORSO) == 6, "la caída daña solo los pies");
         s = fresh();
         DamageDistribution.apply(s, DamageDistribution.Kind.EXPLOSION, 8, DamageDistribution.Aim.UNKNOWN, new Random(2), true);
         ok(total(s) < total(fresh()), "la explosión reparte daño");
