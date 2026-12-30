@@ -1,7 +1,7 @@
 ## Personajes en 3D: Ram, Rem, Felt, Elsa y Echidna (30-dic-2026): SIN COMPILAR NI PROBAR
 - Ram y Rem: modelos anteriores (mod amigo) reemplazados por skins del usuario con piezas 3D.
 - Felt: skin nueva en 3D y más baja (escala 0,62). Elsa: personaje nuevo (`/summon mzcheckpoint:elsa`), sin diálogo ni IA propia.
-- Echidna: silueta más delgada.
+- Echidna: silueta más delgada. Pecho más grande en Echidna y Elsa (adultas).
 - Generadores: `tools/npc/skins_3d.py` y `tools/npc/chicas_3d.py`.
 
 ## Exploración: colocación por tipo de mundo (29-dic-2026): SIN COMPILAR NI PROBAR

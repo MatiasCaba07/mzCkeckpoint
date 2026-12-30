@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Volumen en 3D para Emilia y Echidna, ENCIMA de sus modelos actuales (no modifica las texturas originales).
 Genera npc_emilia_3d.png (256x256), echidna_3d.png (128x128), client/npc/NpcExtras.java y client/echidna/EchidnaExtras.java.
-El pecho de Emilia ya viene en su modelo (pieza torso_r1); a Echidna se le agrega uno discreto, cubierto por el vestido.
+El pecho de Emilia ya viene en su modelo (pieza torso_r1); a Echidna se le agrega uno, cubierto por el vestido.
 Coordenadas de modelo Java: Y hacia abajo, frente en -Z, derecha del personaje en -X."""
 import os, random
 from PIL import Image
@@ -47,7 +47,7 @@ def echidna():
         C(5, -8, -2.5, 1, 3, 2, "cloth"), C(5, -8, .5, 1, 3, 2, "cloth"), C(5.1, -7, -.5, 1, 1, 1, "gem")]
     return [part("x_head", "head", head),
             part("x_hair_long", "body", [C(-3.5, -6, 2.6, 2, 9, 1, "hair"), C(-1, -6, 2.6, 2, 11, 1, "hair"), C(1.5, -6, 2.6, 2, 8, 1, "hair")]),
-            part("x_chest", "body", [C(-3, -5, -2, 6, 3, 2, "cloth", .2)], (0, -6.6, -2.07), (-0.3927, 0, 0)),
+            part("x_chest", "body", [C(-4, -5, -3, 8, 4, 3, "cloth", .25)], (0, -6.6, -2.07), (-0.3927, 0, 0)),
             part("x_collar", "body", [C(-2, -12, -2.8, 4, 1, 1, "lace"), C(-.5, -11, -3.4, 1, 1, 1, "gem")]),
             # vestido ceñido: apenas mas ancho que las piernas y abierto solo abajo
             part("x_skirt", "body", [C(-4, -1, -2, 8, 4, 4, "skirt", .3), C(-4, 3, -2, 8, 4, 4, "skirt", .5), C(-4.5, 7, -2.5, 9, 4, 5, "skirt", .2)]),

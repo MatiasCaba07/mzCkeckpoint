@@ -55,7 +55,7 @@ def elsa():
     return [part("x_head", "head", head),
             part("x_back_hair", "torso", [C(-4.5, 0, 2.6, 9, 6, 1, "hair"), C(-4, 6, 2.8, 3, 5, 1, "hair"), C(-.5, 6, 2.8, 2, 7, 1, "hair"), C(2, 6, 2.8, 2, 4, 1, "hair")]),
             part("x_braid", "torso", braid),
-            part("x_chest", "torso", [C(-4, -5, -2, 8, 4, 2, "cloth", .26)], (0, 5.38, -2.07), (-0.3927, 0, 0)),
+            part("x_chest", "torso", [C(-4, -5, -3, 8, 5, 3, "cloth", .35)], (0, 5.38, -2.07), (-0.3927, 0, 0)),
             part("x_cape", "torso", [C(-4.5, 0, 0, 9, 12, 1, "skirt")], (0, 9, 2.4), (0.22, 0, 0)),
             part("x_tail_right", "torso", [C(-1, 0, -2, 1, 9, 4, "skirt")], (-4.3, 10, 0), (0, 0, 0.08)),
             part("x_tail_left", "torso", [C(0, 0, -2, 1, 9, 4, "skirt")], (4.3, 10, 0), (0, 0, -0.08)),

@@ -28,12 +28,12 @@ final class EchidnaExtras {
             .texOffs(114, 18).addBox(-1.0000F, -6.0000F, 2.6000F, 2.0000F, 11.0000F, 1.0000F, new CubeDeformation(0.0000F))
             .texOffs(120, 18).addBox(1.5000F, -6.0000F, 2.6000F, 2.0000F, 8.0000F, 1.0000F, new CubeDeformation(0.0000F)), PartPose.offsetAndRotation(0.0000F, 0.0000F, 0.0000F, 0.0000F, 0.0000F, 0.0000F));
         body.addOrReplaceChild("x_chest", CubeListBuilder.create()
-            .texOffs(64, 31).addBox(-3.0000F, -5.0000F, -2.0000F, 6.0000F, 3.0000F, 2.0000F, new CubeDeformation(0.2000F)), PartPose.offsetAndRotation(0.0000F, -6.6000F, -2.0700F, -0.3927F, 0.0000F, 0.0000F));
+            .texOffs(64, 31).addBox(-4.0000F, -5.0000F, -3.0000F, 8.0000F, 4.0000F, 3.0000F, new CubeDeformation(0.2500F)), PartPose.offsetAndRotation(0.0000F, -6.6000F, -2.0700F, -0.3927F, 0.0000F, 0.0000F));
         body.addOrReplaceChild("x_collar", CubeListBuilder.create()
-            .texOffs(80, 31).addBox(-2.0000F, -12.0000F, -2.8000F, 4.0000F, 1.0000F, 1.0000F, new CubeDeformation(0.0000F))
-            .texOffs(90, 31).addBox(-0.5000F, -11.0000F, -3.4000F, 1.0000F, 1.0000F, 1.0000F, new CubeDeformation(0.0000F)), PartPose.offsetAndRotation(0.0000F, 0.0000F, 0.0000F, 0.0000F, 0.0000F, 0.0000F));
+            .texOffs(86, 31).addBox(-2.0000F, -12.0000F, -2.8000F, 4.0000F, 1.0000F, 1.0000F, new CubeDeformation(0.0000F))
+            .texOffs(96, 31).addBox(-0.5000F, -11.0000F, -3.4000F, 1.0000F, 1.0000F, 1.0000F, new CubeDeformation(0.0000F)), PartPose.offsetAndRotation(0.0000F, 0.0000F, 0.0000F, 0.0000F, 0.0000F, 0.0000F));
         body.addOrReplaceChild("x_skirt", CubeListBuilder.create()
-            .texOffs(94, 31).addBox(-4.0000F, -1.0000F, -2.0000F, 8.0000F, 4.0000F, 4.0000F, new CubeDeformation(0.3000F))
+            .texOffs(100, 31).addBox(-4.0000F, -1.0000F, -2.0000F, 8.0000F, 4.0000F, 4.0000F, new CubeDeformation(0.3000F))
             .texOffs(64, 39).addBox(-4.0000F, 3.0000F, -2.0000F, 8.0000F, 4.0000F, 4.0000F, new CubeDeformation(0.5000F))
             .texOffs(88, 39).addBox(-4.5000F, 7.0000F, -2.5000F, 9.0000F, 4.0000F, 5.0000F, new CubeDeformation(0.2000F)), PartPose.offsetAndRotation(0.0000F, 0.0000F, 0.0000F, 0.0000F, 0.0000F, 0.0000F));
         armR.addOrReplaceChild("x_sleeve_right", CubeListBuilder.create()
