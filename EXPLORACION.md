@@ -87,3 +87,9 @@ Diseño y decisiones: `docs/exploracion/DISENO_COLOCACION.md`. Código: `Placeme
 - Misiones (no existe el sistema).
 - Más sitios y más variantes estructurales (hoy solo cambian materiales); rotación de sitios.
 - Pruebas: ninguna escrita ni ejecutada, por indicación.
+
+## 11. Complejos del Culto de la Bruja (SIN COMPILAR NI PROBAR)
+- 6 sitios grandes generados con `tools/exploracion/culto_complejos.py` (ver `CAMBIOS.md`): atalaya (36x28), peaje (45x33), convento (64x57), cantera hundida (75x79), fortaleza de los Velos (122x95) y catacumbas del Ojo (145x128). Planos en `docs/exploracion/planos/culto_*.png`.
+- Campos JSON nuevos: `chests: [{pos, facing, tier}]`; criaturas del Culto con `activity` y `look`; modificadores de bloque `@top`, `@x`, `@z`.
+- Colocación: menores y secundarios repetibles en celdas; fortaleza y catacumbas únicos (narrativos). Sitios >80 usan búsqueda ampliada. Modo estricto rechaza chunks habitados y zonas cercanas a sitios del Culto.
+- Para regenerar: editar `culto_sitios_*.py`, correr `culto_complejos.py` desde la carpeta `explore` y luego `tools/exploracion/planos.py`.
