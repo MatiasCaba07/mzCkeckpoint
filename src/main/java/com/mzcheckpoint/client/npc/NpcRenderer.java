@@ -17,8 +17,8 @@ final class NpcRenderer extends LivingEntityRenderer<CharacterNpc, NpcRenderer.S
 
     NpcRenderer(EntityRendererProvider.Context ctx, String key) {
         super(ctx, new NpcModel(ctx.bakeLayer(NpcModel.layer(key)), NpcModel.parts(key)), 0.4F);
-        this.texture = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/npc_" + key + (key.equals("roswaal") || NpcExtras.ALL.containsKey(key) || SkinnedLayouts.ALL.containsKey(key) ? "_3d" : "") + ".png");   // con piezas 3D (tools/npc/)
-        this.scale = switch (key) { case "rem", "ram" -> 0.85F; case "emilia" -> 0.9F; case "felt" -> 0.62F; default -> 1.0F; };   // Felt es bajita
+        this.texture = Identifier.fromNamespaceAndPath("mzcheckpoint", "textures/entity/npc_" + key + (key.equals("roswaal") || key.equals("rom") || NpcExtras.ALL.containsKey(key) || SkinnedLayouts.ALL.containsKey(key) ? "_3d" : "") + ".png");   // con piezas 3D (tools/npc/)
+        this.scale = switch (key) { case "rem", "ram" -> 0.85F; case "emilia" -> 0.9F; case "felt" -> 0.62F; case "rom" -> 1.35F; default -> 1.0F; };   // Felt es bajita
     }
 
     @Override protected void scale(State s, PoseStack ps) { ps.scale(scale, scale, scale); }

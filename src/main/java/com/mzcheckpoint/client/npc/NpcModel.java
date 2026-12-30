@@ -29,6 +29,7 @@ final class NpcModel extends EntityModel<NpcRenderer.State> {
     /** Los que no tienen modelo propio usan la distribución estándar de una skin. */
     static NpcLayouts.Part[] parts(String key) {
         if (key.equals("roswaal")) return RoswaalLayout.PARTS;
+        if (key.equals("rom")) return RomLayout.PARTS;
         if (SkinnedLayouts.ALL.containsKey(key)) return SkinnedLayouts.ALL.get(key);       // skin propia + volumen (tools/npc/skins_3d.py)
         NpcLayouts.Part[] base = NpcLayouts.ALL.getOrDefault(key, SkinLayout.PARTS), extra = NpcExtras.ALL.get(key);
         if (extra == null) return base;
@@ -52,7 +53,7 @@ final class NpcModel extends EntityModel<NpcRenderer.State> {
             for (NpcLayouts.Cube c : q.cubes()) cl.texOffs(c.u(), c.v()).mirror(c.mirror()).addBox(c.x(), c.y(), c.z(), c.w(), c.h(), c.d(), new CubeDeformation(c.g()));
             defs.put(q.name(), defs.get(q.parent()).addOrReplaceChild(q.name(), cl, PartPose.offsetAndRotation(q.px(), q.py(), q.pz(), q.rx(), q.ry(), q.rz())));
         }
-        int tex = key.equals("roswaal") ? RoswaalLayout.TEX : SkinnedLayouts.ALL.containsKey(key) ? SkinnedLayouts.TEX : NpcExtras.ALL.containsKey(key) ? NpcExtras.TEX : NpcLayouts.ALL.containsKey(key) ? NpcLayouts.TEX : SkinLayout.TEX;
+        int tex = key.equals("roswaal") ? RoswaalLayout.TEX : key.equals("rom") ? RomLayout.TEX : SkinnedLayouts.ALL.containsKey(key) ? SkinnedLayouts.TEX : NpcExtras.ALL.containsKey(key) ? NpcExtras.TEX : NpcLayouts.ALL.containsKey(key) ? NpcLayouts.TEX : SkinLayout.TEX;
         return LayerDefinition.create(mesh, tex, tex);
     }
 

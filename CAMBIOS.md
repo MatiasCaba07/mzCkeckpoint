@@ -1,3 +1,7 @@
+## Rom: cuerpo de gigante (30-dic-2026): SIN COMPILAR NI PROBAR, FALTA SU SKIN
+- `/summon mzcheckpoint:rom`: unos 2,8 bloques de alto, torso, brazos y piernas anchos. Por ahora en colores lisos de guía.
+- Para vestirlo: poner la skin de 64x64 en `tools/npc/skin_rom.png` y correr `tools/npc/rom.py`.
+
 ## Petelgeuse: pelea más épica (30-dic-2026): SIN COMPILAR NI PROBAR
 - Lluvia de las siete manos (fases I y II): primera a los 25 s de fase, luego cada 35 s; después queda expuesto.
 - Contraataque: golpear una mano en los últimos 0,6 s de su preparación lo arrastra hasta vos y lo deja expuesto.
