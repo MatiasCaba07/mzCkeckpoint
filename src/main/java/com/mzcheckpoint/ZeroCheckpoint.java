@@ -296,7 +296,7 @@ public class ZeroCheckpoint implements ModInitializer {
         // while a restore is still putting blocks back the world is half-way between two states: a checkpoint
         // taken now would freeze that inconsistent world as if it were a good one
         if (jobs.containsKey(p.getUUID()) || CheckpointLock.locked()) return;
-        // a body with a lost limb, a critical wound, a suspension record or severe bleeding never overwrites the last valid checkpoint
+        // a body with a lost limb, a suspension record never overwrites the last valid checkpoint
         if (com.mzcheckpoint.body.mc.BodyService.isSimulated(p) || !com.mzcheckpoint.body.mc.BodyService.mayCheckpoint(p)) return;
         ServerLevel level = (ServerLevel) p.level();
         if (shared) {

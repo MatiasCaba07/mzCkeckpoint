@@ -66,7 +66,7 @@ public final class SuspensionStore {
     public boolean deleteIfHealed(UUID id, BodyState current) {
         ReadResult rr = read(id);
         if (rr.status() != ReadStatus.LEGIBLE || rr.record().phase != SuspensionRecord.Phase.SUSPENDIDO) return false;
-        if (current.anyLost() || current.anyWindow() || current.isDead()) return false;
+        if (current.anyLost() || current.isDead()) return false;
         return delete(id);
     }
 

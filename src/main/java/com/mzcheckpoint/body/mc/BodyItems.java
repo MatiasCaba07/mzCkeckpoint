@@ -23,12 +23,12 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 /**
- * Treatment items for the localized-damage system (design §10.2): bandage, tourniquet, suture kit, emergency kit and blood pack. Right click
- * uses them on yourself (needs a usable hand: a lost arm cannot use items, see BodyService). Same registration pattern as GardenPendant.
+ * Treatment items of the body system (taken from First Aid): bandage (4 heals, one every 18 s) and plaster (2 heals, one every 22 s) heal the most injured
+ * part slowly. Right click uses them on yourself (needs a usable hand: a lost arm cannot use items, see BodyService). Same registration pattern as GardenPendant.
  * UNVERIFIED APIs: Item#use(Level, Player, InteractionHand) returning InteractionResult, Player#getAbilities().instabuild.
  */
 public final class BodyItems implements ModInitializer {
-    public static Item BANDAGE, TOURNIQUET, SUTURE, EMERGENCY, BLOOD;
+    public static Item BANDAGE, PLASTER;
 
     private static final class TreatmentItem extends Item {
         private final BodyService.Treatment kind;
@@ -54,12 +54,9 @@ public final class BodyItems implements ModInitializer {
     @Override
     public void onInitialize() {
         BANDAGE = register("bandage", BodyService.Treatment.BANDAGE, Rarity.COMMON);
-        TOURNIQUET = register("tourniquet", BodyService.Treatment.TOURNIQUET, Rarity.COMMON);
-        SUTURE = register("suture_kit", BodyService.Treatment.SUTURE, Rarity.UNCOMMON);
-        EMERGENCY = register("emergency_kit", BodyService.Treatment.EMERGENCY, Rarity.UNCOMMON);
-        BLOOD = register("blood_pack", BodyService.Treatment.BLOOD, Rarity.UNCOMMON);
+        PLASTER = register("plaster", BodyService.Treatment.PLASTER, Rarity.COMMON);
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(e -> {
-            e.accept(BANDAGE); e.accept(TOURNIQUET); e.accept(SUTURE); e.accept(EMERGENCY); e.accept(BLOOD);
+            e.accept(BANDAGE); e.accept(PLASTER);
         });
     }
 }

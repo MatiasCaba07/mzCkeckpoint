@@ -21,9 +21,6 @@ public final class MovementRules {
         } else if (footL || footR) {
             walk = b.moveFootWalk(); sprint = b.moveFootSprint(); jump = b.jumpFoot();
         }
-        double blood = s.blood();
-        if (blood < 20) walk *= b.bloodSlowBelow20();
-        else if (blood < 40) walk *= b.bloodSlowBelow40();
         return new Result(walk, sprintOk, sprint, jump, crawl,
             !s.isLost(BodyPart.ARM_L), !s.isLost(BodyPart.ARM_R));
     }

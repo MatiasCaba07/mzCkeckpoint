@@ -1297,3 +1297,7 @@ Audio de la presencia de la Bruja: 3 sonidos originales sintetizados, `WitchSoun
 
 ## Cuarta etapa (sin compilar ni probar) — 2026-12-29
 - `DeathContext`: jefes por id y por proximidad (Petelgeuse y manos, integrado contra `main`), marca de maldición de Mabeast (`CurseService.drain`, una línea), ámbitos narrativos preparados (`enterScope/leaveScope`, sin usos). Detalle y tabla de fuentes: `DANO_LOCALIZADO_REVISION_2.md` (cuarta etapa).
+
+
+## 2026-12-30 — Sistema del cuerpo reemplazado por el de First Aid (sin compilar ni probar, sin commit)
+Ver `CUERPO_FIRSTAID.md`: vida por parte y reparto del daño de First Aid, vendaje y curita, HUD abajo a la derecha (`/cuerpohud`), eliminación de sangre/sangrado/ventana/torniquete/sutura/kits, textos es_es/en_us, y correcciones visuales (skin del dueño en miembros sueltos, parpadeo de miembros, pose de arrastre en cliente). El mod pasará a GPL-3.0-or-later al distribuirse.

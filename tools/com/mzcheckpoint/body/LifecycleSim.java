@@ -40,13 +40,18 @@ public class LifecycleSim {
         }
         void tick(Player p, int n) {
             for (int i = 0; i < n; i++) {
-                for (BodyPart part : BodyPart.all()) if (p.body.windowTicksLeft(part) == 1 && store.read(p.id).status() == SuspensionStore.ReadStatus.AUSENTE) p.body.emergencyTreatment(part);
-                for (BodyEvent e : p.body.tick()) if (e.type() == BodyEvent.Type.WINDOW_OPENED) openRecord(p);
+                p.body.tick();
                 if (i % 10 == 0) maintain(p);
             }
         }
+        /** Como BodyService: se simula el golpe en una copia; si destruiría un miembro, el registro se escribe ANTES; si no se pudo, la pérdida se retiene. */
         void hit(Player p, BodyPart part, double amount) {
-            for (BodyEvent e : p.body.damage(part, amount)) if (e.type() == BodyEvent.Type.WINDOW_OPENED) openRecord(p);
+            List<BodyEvent> sim = new ArrayList<>();
+            p.body.copy().hit(part, amount, 0, true, true, sim);
+            boolean loss = sim.stream().anyMatch(e -> e.type() == BodyEvent.Type.LOSS_CONFIRMED);
+            boolean allow = true;
+            if (loss) { openRecord(p); allow = store.read(p.id).status() == SuspensionStore.ReadStatus.LEGIBLE; }
+            p.body.hit(part, amount, 0, true, allow, new ArrayList<>());
         }
         void openRecord(Player p) {
             Cp c = history.get(p.id);
@@ -82,7 +87,7 @@ public class LifecycleSim {
             Plan plan = RestoreOutcome.plan(full ? Scope.COMPLETO : Scope.PERSONAL, !full, full, true, true, false);
             Map<Layer, Status> rep = new EnumMap<>(Layer.class);
             for (Layer l : Layer.values()) rep.put(l, Status.RESTAURADA);
-            Verification v = new Verification(bodyOk, !p.body.anyLost() && !p.body.anyWindow(), true);
+            Verification v = new Verification(bodyOk, !p.body.anyLost(), true);
             Classified out = RestoreOutcome.classify(plan, started, rep, v, false);
             store.deleteVerified(p.id, out);
             maintain(p);
@@ -99,10 +104,10 @@ public class LifecycleSim {
         Server s = new Server(Files.createTempDirectory("mzc_life"));
         Player p = new Player();
         ok(s.save(p), "guarda sano");
-        s.hit(p, BodyPart.LEG_L, 8);
+        s.hit(p, BodyPart.LEG_L, 100);
         ok(s.store.read(p.id).status() == SuspensionStore.ReadStatus.LEGIBLE, "el registro existe ANTES de confirmar la pérdida");
-        ok(!p.body.isLost(BodyPart.LEG_L), "aún no se perdió");
-        ok(!s.save(p), "en ventana crítica no guarda");
+        ok(p.body.isLost(BodyPart.LEG_L), "la pierna se destruyó");
+        ok(!s.save(p), "con el miembro perdido no guarda");
         s.tick(p, 40);
         ok(p.body.isLost(BodyPart.LEG_L) && p.body.isLost(BodyPart.FOOT_L), "pierna y pie perdidos");
         s.tick(p, 20);
@@ -114,14 +119,14 @@ public class LifecycleSim {
         ok(!s.save(p) && s.history.get(p.id) == last, "ni pasado el tiempo, mientras el miembro siga perdido");
         Classified out = s.die(p, true, false);
         ok(out.result() == Result.COMPLETA && s.store.read(p.id).status() == SuspensionStore.ReadStatus.AUSENTE, "COMPLETA y registro borrado");
-        ok(!p.body.anyLost() && p.body.blood() == 100, "cuerpo exacto del checkpoint");
+        ok(!p.body.anyLost() && p.body.healthFraction() == 1.0, "cuerpo exacto del checkpoint");
         allOnce(p, "tras restaurar");
         ok(p.inv.contains("grebas") && p.bag.isEmpty(), "las lesiones posteriores se revirtieron");
         ok(s.save(p), "tras verificar, el guardado se reanuda");
 
         // B) reinicio del servidor entre la pérdida y la muerte: retorno PERSONAL, sin tocar el inventario
         s = new Server(Files.createTempDirectory("mzc_life")); p = new Player();
-        s.save(p); s.hit(p, BodyPart.FOOT_R, 4); s.tick(p, 40); s.tick(p, 20);
+        s.save(p); s.hit(p, BodyPart.FOOT_R, 100); s.tick(p, 40); s.tick(p, 20);
         ok(p.body.isLost(BodyPart.FOOT_R) && p.bag.contains(BagSource.ARMOR_BOOTS), "pie perdido, botas en la bolsa");
         s = s.restart();
         ok(s.store.read(p.id).status() == SuspensionStore.ReadStatus.LEGIBLE && s.history.isEmpty(), "el registro sobrevive al reinicio; el historial no");
@@ -134,7 +139,7 @@ public class LifecycleSim {
 
         // C) restauración interrumpida: muere, el servidor cae antes de verificar, reinicio, se reanuda
         s = new Server(Files.createTempDirectory("mzc_life")); p = new Player();
-        s.save(p); s.hit(p, BodyPart.ARM_L, 6); s.tick(p, 40); s.tick(p, 20);
+        s.save(p); s.hit(p, BodyPart.ARM_L, 100); s.tick(p, 40); s.tick(p, 20);
         ok(p.body.isLost(BodyPart.ARM_L) && p.bag.contains(BagSource.OFFHAND_ARM_LOSS), "brazo perdido, escudo en la bolsa");
         ok(s.die(p, false, true) == null, "caída antes de verificar");
         ok(s.store.read(p.id).record().phase == SuspensionRecord.Phase.RESTAURANDO, "quedó en RESTAURANDO en disco");
@@ -146,41 +151,35 @@ public class LifecycleSim {
 
         // D) registro corrupto: el guardado sigue cerrado y el archivo no se toca
         s = new Server(Files.createTempDirectory("mzc_life")); p = new Player();
-        s.save(p); s.hit(p, BodyPart.ARM_R, 6);
+        s.save(p); s.hit(p, BodyPart.ARM_R, 100);
         Path f = s.dir.resolve(p.id.toString()).resolve("registro.txt");
         Files.writeString(f, "basura");
         s.tick(p, 5);
         ok(s.store.read(p.id).status() == SuspensionStore.ReadStatus.ILEGIBLE && !s.save(p), "ilegible: guardado cerrado");
         ok(Files.readString(f).equals("basura"), "el archivo ilegible no se modifica");
 
-        // E) la ventana termina con tratamiento de emergencia: el registro se borra al quedar sano y se reanuda el guardado
+        // E) daño que no destruye (cabe en la parte): sin pérdida, sin registro, el guardado sigue abierto
         s = new Server(Files.createTempDirectory("mzc_life")); p = new Player();
-        s.save(p); s.hit(p, BodyPart.ARM_R, 6); s.tick(p, 10);
-        s.openRecord(p);
-        p.body.emergencyTreatment(BodyPart.ARM_R);
-        ok(s.store.deleteIfHealed(p.id, p.body), "sano y en SUSPENDIDO: se borra");
-        ok(s.save(p), "y vuelve a guardar");
+        s.save(p); s.hit(p, BodyPart.ARM_R, 5);
+        ok(!p.body.isLost(BodyPart.ARM_R) && p.body.isDisabled(BodyPart.ARM_R), "brazo inutilizado pero no perdido");
+        ok(s.store.read(p.id).status() == SuspensionStore.ReadStatus.AUSENTE, "no se creó registro");
+        ok(s.save(p), "el guardado sigue abierto");
+        p.body.startAid(BodyPart.ARM_R, BodyState.Aid.BANDAGE);
+        s.tick(p, 20 * 18 * 4 + 5);
+        ok(p.body.healthFraction() == 1.0 || p.body.fraction(BodyPart.ARM_R) > 0, "la venda cura el brazo");
 
-        // F) si el registro no se puede escribir, la pérdida no se confirma (emergencia automática)
+        // F) si el registro no se puede escribir, la pérdida se retiene (queda inutilizada, no destruida)
         s = new Server(Files.createTempDirectory("mzc_life")); p = new Player();
         s.save(p);
         Files.createDirectories(s.dir.resolve(p.id.toString()).resolve("registro.txt"));   // un directorio en lugar del archivo: la escritura falla
-        p.body.damage(BodyPart.ARM_L, 6);
-        ok(s.store.create(p.id, new SuspensionRecord(SuspensionRecord.Phase.SUSPENDIDO, Scope.PERSONAL, "", "", "")) != SuspensionStore.Write.CREADO, "no se pudo escribir");
-        // la lógica del servidor: sin registro disponible ⇒ tratamiento de emergencia antes de la última tick de la ventana
-        boolean noRecord = s.store.read(p.id).status() != SuspensionStore.ReadStatus.LEGIBLE;
-        ok(noRecord, "sin registro legible");
-        for (int i = 0; i < 39; i++) p.body.tick();
-        ok(p.body.windowTicksLeft(BodyPart.ARM_L) == 1, "queda un tick de ventana");
-        p.body.emergencyTreatment(BodyPart.ARM_L);
-        p.body.tick();
-        ok(!p.body.isLost(BodyPart.ARM_L), "la pérdida no se confirmó");
+        s.hit(p, BodyPart.ARM_L, 100);
+        ok(!p.body.isLost(BodyPart.ARM_L) && p.body.isDisabled(BodyPart.ARM_L), "sin registro la pérdida no se confirma");
 
         // G) varios jugadores con cuerpos independientes
         Player x = new Player(), y = new Player();
         s = new Server(Files.createTempDirectory("mzc_life"));
         s.save(x); s.save(y);
-        s.hit(x, BodyPart.ARM_L, 6); s.tick(x, 40);
+        s.hit(x, BodyPart.ARM_L, 100); s.tick(x, 40);
         ok(x.body.isLost(BodyPart.ARM_L) && !y.body.anyLost() && s.save(y) && !s.save(x), "el cuerpo de un jugador no afecta al otro ni a su guardado");
 
         System.out.println("LifecycleSim: " + checks + " comprobaciones OK");

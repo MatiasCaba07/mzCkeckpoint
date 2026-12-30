@@ -1,3 +1,5 @@
+> **OBSOLETO en lo relativo a vida por parte, sangre, ventana crítica y tratamientos: ver `CUERPO_FIRSTAID.md`.** Lo demás (Return by Death, bolsa, registro de suspensión) sigue vigente.
+
 # Daño localizado — implementación (rama `feature/dano-localizado-implementacion`)
 
 Diseño de referencia: `DANO_LOCALIZADO_ETAPA1.md` rev. 3.9. Este documento describe **lo que realmente existe en el código**, qué se comprobó y qué no.

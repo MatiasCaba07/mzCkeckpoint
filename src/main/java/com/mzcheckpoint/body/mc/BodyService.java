@@ -33,15 +33,14 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -88,6 +87,8 @@ public final class BodyService implements ModInitializer {
         BodyState state;         // null = the stored text could not be read: kept untouched, nothing is applied
         String written;          // last text written to the attachment
         int sentMask;            // lost-parts mask last sent to the clients
+        BodyHudPayload sentHud;  // last indicator state sent to the owner
+        float lastVanilla;       // vanilla health at the last sync with the body
     }
 
     private static final Identifier MOVE_ID = Identifier.fromNamespaceAndPath("mzcheckpoint", "body_move");
@@ -102,6 +103,7 @@ public final class BodyService implements ModInitializer {
         configDir = FabricLoader.getInstance().getConfigDir();
         PayloadTypeRegistry.playS2C().register(BodySyncPayload.TYPE, BodySyncPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(LimbLossPayload.TYPE, LimbLossPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(BodyHudPayload.TYPE, BodyHudPayload.CODEC);
         // a player that starts to be tracked (comes into view, or joins) gets the current lost parts of the tracked player
         EntityTrackingEvents.START_TRACKING.register((tracked, observer) -> {
             if (tracked instanceof ServerPlayer tp && !isSimulated(tp)) {
@@ -255,54 +257,84 @@ public final class BodyService implements ModInitializer {
         String key = "mzcheckpoint.cuerpo.sin_punto." + r.name().toLowerCase(Locale.ROOT);
         String fb = switch (r) {
             case LOST_LIMB -> "No puedes guardar un punto de control con un miembro perdido.";
-            case CRITICAL_WINDOW -> "No puedes guardar un punto de control en medio de una herida crítica.";
             case SUSPENDED -> "Tu último punto de control válido se conserva hasta que el cuerpo se restaure.";
-            case LOW_BLOOD -> "Pierdes demasiada sangre para guardar un punto de control.";
-            case SEVERE_BLEEDING -> "No puedes guardar un punto de control mientras sangras gravemente.";
             default -> "";
         };
         return Component.translatableWithFallback(key, fb);
     }
 
-    // ------------------------------------------------------------------ damage
+    // ------------------------------------------------------------------ damage (reparto de First Aid sobre el daño que Minecraft ya aplicó)
 
-    private static DamageLocalizer.Kind kindOf(DamageSource s) {
+    private static DamageDistribution.Kind kindOf(DamageSource s) {
         if (s.is(DamageTypes.GENERIC_KILL)) return null;
-        if (s.is(DamageTypeTags.IS_FALL)) return DamageLocalizer.Kind.FALL;
-        if (s.is(DamageTypeTags.IS_EXPLOSION)) return DamageLocalizer.Kind.EXPLOSION;
-        if (s.is(DamageTypeTags.IS_FIRE)) return DamageLocalizer.Kind.FIRE;
-        if (s.is(DamageTypeTags.IS_DROWNING)) return DamageLocalizer.Kind.DROWN;
-        if (s.is(DamageTypes.MAGIC) || s.is(DamageTypes.INDIRECT_MAGIC)) return DamageLocalizer.Kind.MAGIC;
-        if (s.is(DamageTypeTags.IS_PROJECTILE)) return DamageLocalizer.Kind.PROJECTILE;
-        if (s.getEntity() != null || s.getDirectEntity() != null) return DamageLocalizer.Kind.MELEE;
-        return DamageLocalizer.Kind.OTHER;
+        if (s.is(DamageTypeTags.IS_FALL)) return DamageDistribution.Kind.FALL;
+        if (s.is(DamageTypeTags.IS_EXPLOSION)) return DamageDistribution.Kind.EXPLOSION;
+        if (s.is(DamageTypes.LIGHTNING_BOLT)) return DamageDistribution.Kind.LIGHTNING;
+        if (s.is(DamageTypeTags.IS_DROWNING) || s.is(DamageTypes.STARVE) || s.is(DamageTypes.CRAMMING) || s.is(DamageTypes.IN_WALL)) return DamageDistribution.Kind.DROWN;
+        if (s.is(DamageTypes.MAGIC) || s.is(DamageTypes.INDIRECT_MAGIC)) return DamageDistribution.Kind.MAGIC;
+        if (s.is(DamageTypeTags.IS_PROJECTILE)) return DamageDistribution.Kind.PROJECTILE;
+        if (s.getEntity() != null || s.getDirectEntity() != null) return DamageDistribution.Kind.MELEE;
+        return DamageDistribution.Kind.OTHER;
     }
 
     private static void onDamage(ServerPlayer p, DamageSource src, float amount) {
-        if (isSimulated(p) || p.isCreative() || p.isSpectator() || !(amount > 0)) return;
-        DamageLocalizer.Kind k = kindOf(src);
+        if (isSimulated(p) || !p.isAlive() || p.isCreative() || p.isSpectator() || !(amount > 0)) return;
+        DamageDistribution.Kind k = kindOf(src);
         if (k == null) return;
         Holder h = holder(p);
         if (h.state == null || h.state.isDead()) return;
-        double height = 0.5, lateral = 0;
+        DamageDistribution.Aim aim = DamageDistribution.Aim.UNKNOWN;
         Entity hitter = src.getDirectEntity() != null ? src.getDirectEntity() : src.getEntity();
-        if (hitter != null && (k == DamageLocalizer.Kind.MELEE || k == DamageLocalizer.Kind.PROJECTILE)) {
+        if (hitter != null && (k == DamageDistribution.Kind.MELEE || k == DamageDistribution.Kind.PROJECTILE)) {
             AABB box = p.getBoundingBox();
-            Vec3 from = k == DamageLocalizer.Kind.MELEE ? hitter.getEyePosition() : hitter.position();
-            Vec3 dir = k == DamageLocalizer.Kind.MELEE ? hitter.getLookAngle() : hitter.getDeltaMovement();
+            Vec3 from = k == DamageDistribution.Kind.MELEE ? hitter.getEyePosition() : hitter.position();
+            Vec3 dir = k == DamageDistribution.Kind.MELEE ? hitter.getLookAngle() : hitter.getDeltaMovement();
             Vec3 hit = null;
             if (dir.lengthSqr() > 1e-8) hit = box.clip(from, from.add(dir.normalize().scale(8))).orElse(null);
             if (hit == null) hit = box.getCenter();
-            height = (hit.y - p.getY()) / Math.max(0.1, p.getBbHeight());
+            double height = (hit.y - p.getY()) / Math.max(0.1, p.getBbHeight());
             double yaw = Math.toRadians(p.getYRot());
             Vec3 c = box.getCenter();
-            lateral = ((hit.x - c.x) * -Math.cos(yaw) + (hit.z - c.z) * -Math.sin(yaw)) / Math.max(0.1, p.getBbWidth() / 2.0);
+            double lateral = ((hit.x - c.x) * -Math.cos(yaw) + (hit.z - c.z) * -Math.sin(yaw)) / Math.max(0.1, p.getBbWidth() / 2.0);
+            aim = new DamageDistribution.Aim(height, lateral);
         }
-        boolean[] exposed = null;   // explosions: every part counts as exposed (line-of-sight attenuation not implemented)
-        List<BodyEvent> ev = new ArrayList<>();
-        for (DamageLocalizer.Hit hit : DamageLocalizer.localize(balance, k, amount, height, lateral, exposed)) ev.addAll(h.state.damage(hit.part(), hit.amount()));
+        // the same seed gives the same distribution: it is simulated first, so that the suspension record exists BEFORE a limb can be destroyed
+        long seed = p.getRandom().nextLong();
+        boolean loses = false;
+        for (BodyEvent e : DamageDistribution.apply(h.state.copy(), k, amount, aim, new Random(seed), true)) if (e.type() == BodyEvent.Type.LOSS_CONFIRMED) loses = true;
+        boolean allow = true;
+        if (loses && !ensureRecordOrNoPoint(p, h)) {
+            allow = false;
+            log("registro de suspensión no disponible: se retiene la destrucción de un miembro de " + p.getName().getString() + " (queda inutilizado)");
+        }
+        double[] before = new double[BodyPart.COUNT];
+        for (BodyPart part : BodyPart.all()) before[part.ordinal()] = h.state.health(part);
+        List<BodyEvent> ev = DamageDistribution.apply(h.state, k, amount, aim, new Random(seed), allow);
+        onHitEffects(p, h.state, before);
         handle(p, h, ev);
         persist(p, h);
+        if (!h.state.isDead()) syncVanillaHealth(p, h, true);
+    }
+
+    /** Efectos puntuales de First Aid por un golpe en la cabeza o el torso (ceguera, oscuridad, fatiga, lentitud). */
+    private static void onHitEffects(ServerPlayer p, BodyState s, double[] before) {
+        for (BodyPart part : new BodyPart[] {BodyPart.HEAD, BodyPart.TORSO}) {
+            double dmg = before[part.ordinal()] - s.health(part);
+            if (dmg <= 0) continue;
+            for (Debuffs.Effect e : Debuffs.onHit(part, dmg, s.fraction(part))) applyEffect(p, e);
+        }
+    }
+
+    private static void applyEffect(ServerPlayer p, Debuffs.Effect e) {
+        net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> eff = switch (e.id()) {
+            case "slowness" -> MobEffects.SLOWNESS;
+            case "mining_fatigue" -> MobEffects.MINING_FATIGUE;
+            case "weakness" -> MobEffects.WEAKNESS;
+            case "blindness" -> MobEffects.BLINDNESS;
+            case "darkness" -> MobEffects.DARKNESS;
+            default -> null;
+        };
+        if (eff != null) p.addEffect(new MobEffectInstance(eff, e.durationTicks(), e.amplifier(), false, false, true));
     }
 
     // ------------------------------------------------------------------ events -> consequences
@@ -310,16 +342,12 @@ public final class BodyService implements ModInitializer {
     private static void handle(ServerPlayer p, Holder h, List<BodyEvent> events) {
         for (BodyEvent e : events) {
             switch (e.type()) {
-                case WINDOW_OPENED -> {
-                    ensureRecord(p, h);
-                    p.sendSystemMessage(Component.translatableWithFallback("mzcheckpoint.cuerpo.ventana", "¡Herida crítica! Necesitas tratamiento de emergencia."));
-                }
+                case DISABLED -> p.sendSystemMessage(Component.translatableWithFallback("mzcheckpoint.cuerpo.inutilizada." + e.part().key(), "Una parte de tu cuerpo quedó inutilizada."));
                 case LOSS_CONFIRMED -> {
-                    p.sendSystemMessage(Component.translatableWithFallback("mzcheckpoint.cuerpo.perdida." + e.part().key(), "Has perdido: " + e.part().key()));
+                    p.sendSystemMessage(Component.translatableWithFallback("mzcheckpoint.cuerpo.perdida." + e.part().key(), "Has perdido una parte del cuerpo."));
                     applyDerived(p, h.state);
                     limbLost(p, e.part());
                 }
-                case EMERGENCY_TREATED -> applyDerived(p, h.state);
                 case FATAL -> {
                     log(p.getName().getString() + " muere por el cuerpo: " + e.cause() + " (" + e.part() + ")");
                     p.kill((ServerLevel) p.level());
@@ -346,7 +374,7 @@ public final class BodyService implements ModInitializer {
         } catch (Throwable t) { log("pérdida de miembro: efecto visual falló: " + t); }
     }
 
-    /** The record is written when the window opens, i.e. BEFORE any loss can be confirmed. */
+    /** The record is written BEFORE any loss can be confirmed (onDamage simulates the blow first). */
     private static boolean ensureRecord(ServerPlayer p, Holder h) {
         if (store == null) return false;
         UUID id = p.getUUID();
@@ -377,24 +405,17 @@ public final class BodyService implements ModInitializer {
         Holder h = holder(p);
         BodyState s = h.state;
         if (s == null || s.isDead()) return;
-        // if the record could not be written, a window must not end in a loss (the loss would be unrecoverable)
-        for (BodyPart part : BodyPart.all()) {
-            if (s.windowTicksLeft(part) == 1 && !ensureRecordOrNoPoint(p, h)) {
-                log("registro de suspensión no disponible: se evita la pérdida de " + part.key() + " (tratamiento de emergencia automático)");
-                handle(p, h, s.emergencyTreatment(part));
-            }
-        }
-        List<BodyEvent> ev = s.tick();
-        handle(p, h, ev);
+        handle(p, h, s.tick());
         persist(p, h);
         if (s.isDead()) return;
         boolean limping = !MovementRules.of(s).crawl() && (s.isLost(BodyPart.FOOT_L) || s.isLost(BodyPart.FOOT_R));
         if (limping ? slow % 3 == 0 : slow % 5 == 0) applyDerived(p, s);
         if (CRAWLING.contains(p)) p.setPose(Pose.SWIMMING);   // fallback for the pose mixin (PlayerPoseMixin)
-        if (slow % 20 == 0) syncVanillaHealth(p, s);
-        if (slow % 8 == 0) bloodParticles(p, s);
+        if (slow % 10 == 0) syncVanillaHealth(p, h, false);
+        if (slow % 20 == 0) for (Debuffs.Effect e : Debuffs.constant(s)) applyEffect(p, e);
         if (slow % 10 == 0) bagMaintenance(p, s);
-        if (slow % 40 == 0) { statusLine(p, s); housekeeping(p, h); }
+        if (slow % 40 == 0) housekeeping(p, h);
+        sendHud(p, h);
     }
 
     /** true when there is a record, or when there is no return point at all (nothing to protect then). */
@@ -407,20 +428,16 @@ public final class BodyService implements ModInitializer {
 
     private static void housekeeping(ServerPlayer p, Holder h) {
         if (store == null) return;
-        store.deleteIfHealed(p.getUUID(), h.state);   // window ended in emergency treatment and the body is whole again
+        store.deleteIfHealed(p.getUUID(), h.state);   // the body is whole again (restored)
     }
 
-    private static void statusLine(ServerPlayer p, BodyState s) {
-        boolean any = s.anyLost() || s.anyWindow() || s.blood() < 100 || s.bleedingLevel() != BodyState.Bleeding.NINGUNO;
-        if (!any) return;
-        StringBuilder b = new StringBuilder();
-        for (BodyPart part : BodyPart.all()) {
-            BodyState.PartState ps = s.partState(part);
-            if (ps != BodyState.PartState.SANA) b.append(part.key()).append(':').append(ps.name().toLowerCase(Locale.ROOT)).append(' ');
-        }
-        b.append("| sangre ").append((int) s.blood()).append('%');
-        if (s.bleedingLevel() != BodyState.Bleeding.NINGUNO) b.append(" | sangrado ").append(s.bleedingLevel().name().toLowerCase(Locale.ROOT));
-        p.displayClientMessage(Component.literal(b.toString()), true);
+    /** The owner's on-screen indicator: sent only when something changed. */
+    private static void sendHud(ServerPlayer p, Holder h) {
+        if (h.state == null || !ServerPlayNetworking.canSend(p, BodyHudPayload.TYPE)) return;
+        BodyHudPayload pl = BodyHudPayload.of(h.state);
+        if (pl.sameAs(h.sentHud)) return;
+        h.sentHud = pl;
+        ServerPlayNetworking.send(p, pl);
     }
 
     // ------------------------------------------------------------------ derived effects
@@ -456,52 +473,34 @@ public final class BodyService implements ModInitializer {
     }
 
     /**
-     * Vanilla health follows the body: it can never be above the share of the body that is still whole (it is only ever lowered here;
-     * healing the body, by bandage or by Return by Death, raises the cap and vanilla regeneration fills it again).
+     * Vanilla health follows the body (First Aid: the vanilla bar is the share of the body that is whole). A rise of vanilla health since the last
+     * sync (natural regeneration, golden apples, potions) is passed to the body parts, most injured first; then vanilla health is set to the body's share.
      */
-    private static void syncVanillaHealth(ServerPlayer p, BodyState s) {
-        float cap = Math.max(1.0F, (float) (p.getMaxHealth() * s.healthFraction()));
-        if (p.getHealth() > cap + 0.01F) p.setHealth(cap);
-    }
-
-    /** Cubic red particles where the body bleeds, visible to every player (and to clients without the mod). */
-    private static void bloodParticles(ServerPlayer p, BodyState s) {
-        if (!(p.level() instanceof ServerLevel sl)) return;
-        BodyState.Bleeding b = s.bleedingLevel();
-        double yaw = Math.toRadians(p.getYRot());
-        double rx = -Math.cos(yaw), rz = -Math.sin(yaw);   // the player's right
-        BlockParticleOption red = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState());
-        for (BodyPart part : BodyPart.all()) {
-            boolean show = (s.isLost(part) && !s.isSutured(part) && b != BodyState.Bleeding.NINGUNO) || (!s.isLost(part) && s.partState(part) == BodyState.PartState.CRITICA);
-            if (!show) continue;
-            double h = switch (part) { case HEAD -> 1.55; case TORSO -> 1.1; case ARM_L, ARM_R -> 1.1; case LEG_L, LEG_R -> 0.55; default -> 0.1; };
-            double side = part.side() * (part.isArm() ? 0.4 : part.isLeg() || part.isFoot() ? 0.15 : 0);
-            int n = b == BodyState.Bleeding.CRITICO ? 4 : b == BodyState.Bleeding.GRAVE ? 2 : 1;
-            sl.sendParticles(red, p.getX() + rx * side, p.getY() + h, p.getZ() + rz * side, n, 0.05, 0.05, 0.05, 0.02);
+    private static void syncVanillaHealth(ServerPlayer p, Holder h, boolean afterDamage) {
+        BodyState s = h.state;
+        if (s == null) return;
+        float max = p.getMaxHealth();
+        if (!afterDamage && h.lastVanilla > 0 && p.getHealth() > h.lastVanilla + 0.05F && !s.isDead()) {
+            double gain = (p.getHealth() - h.lastVanilla) * balance.regenScale() * (balance.totalMaxHealth() / Math.max(1.0, max));
+            s.regen(gain);
+            persist(p, h);
         }
+        float expected = Math.max(0.5F, (float) (max * s.healthFraction()));
+        if (Math.abs(p.getHealth() - expected) > 0.01F) p.setHealth(expected);
+        h.lastVanilla = p.getHealth();
     }
 
-    // ------------------------------------------------------------------ treatment items
+    // ------------------------------------------------------------------ treatment items (First Aid: bandage and plaster)
 
-    public enum Treatment { BANDAGE, TOURNIQUET, SUTURE, EMERGENCY, BLOOD }
+    public enum Treatment { BANDAGE, PLASTER }
 
-    /** Applies a treatment item's effect. Returns true when something was done (the item is then consumed). Server side only. */
+    /** Applies a treatment item's effect to the most injured part that has no cure running. Returns true when something was done (the item is then consumed). Server side only. */
     public static boolean treat(ServerPlayer p, Treatment kind) {
         Holder h = holder(p);
         if (h.state == null || h.state.isDead()) return false;
-        BodyState s = h.state;
-        List<BodyEvent> ev = new ArrayList<>();
-        boolean done = false;
-        switch (kind) {
-            case BANDAGE -> done = s.applyBandage();
-            case TOURNIQUET -> done = s.applyTourniquet();
-            case BLOOD -> done = s.replenishBlood(30);
-            case SUTURE -> { for (BodyPart part : BodyPart.all()) if (!done && s.isLost(part) && !s.isSutured(part) && (part.isArm() || part.isLeg() || part.isFoot())) done = s.applySuture(part); }
-            case EMERGENCY -> { for (BodyPart part : BodyPart.all()) if (!done && s.inWindow(part)) { List<BodyEvent> e2 = s.emergencyTreatment(part); ev.addAll(e2); done = !e2.isEmpty(); } }
-        }
-        handle(p, h, ev);
+        BodyPart target = h.state.worstPart(true);
+        boolean done = target != null && h.state.startAid(target, kind == Treatment.BANDAGE ? BodyState.Aid.BANDAGE : BodyState.Aid.PLASTER);
         persist(p, h);
-        applyDerived(p, s);
         String key = done ? "mzcheckpoint.tratamiento.ok" : "mzcheckpoint.tratamiento.sin_efecto";
         p.displayClientMessage(Component.translatableWithFallback(key, done ? "Tratamiento aplicado." : "No hay nada que tratar con esto."), true);
         return done;
@@ -597,7 +596,7 @@ public final class BodyService implements ModInitializer {
         // a degradation of those layers is NOT detectable yet (see notes).
         for (RestoreOutcome.Layer l : RestoreOutcome.Layer.values()) rep.put(l, success ? RestoreOutcome.Status.RESTAURADA : RestoreOutcome.Status.FALLIDA);
         rep.put(RestoreOutcome.Layer.CUERPO, bodyOk ? RestoreOutcome.Status.RESTAURADA : RestoreOutcome.Status.FALLIDA);
-        boolean noLost = h.state != null && !h.state.anyLost() && !h.state.anyWindow();
+        boolean noLost = h.state != null && !h.state.anyLost();
         RestoreOutcome.Verification v = new RestoreOutcome.Verification(bodyOk, noLost, p.isAlive());
         RestoreOutcome.Classified c = RestoreOutcome.classify(plan, started, rep, v, false);
         log("restauración de " + p.getName().getString() + ": " + c.result() + " " + c.notes());
@@ -619,8 +618,9 @@ public final class BodyService implements ModInitializer {
                 .executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     Holder h = holder(p);
-                    if (h.state == null) { c.getSource().sendFailure(Component.literal("Tu estado corporal no se pudo leer; se conserva sin cambios.")); return 0; }
-                    c.getSource().sendSuccess(() -> Component.literal(describe(h.state)), false);
+                    if (h.state == null) { c.getSource().sendFailure(Component.translatableWithFallback("mzcheckpoint.cuerpo.sin_estado", "Tu estado corporal no se pudo leer; se conserva sin cambios.")); return 0; }
+                    Component msg = describe(h.state);
+                    c.getSource().sendSuccess(() -> msg, false);
                     return 1;
                 })
                 .then(Commands.literal("admin").requires(RezeroMap::admin)
@@ -628,57 +628,55 @@ public final class BodyService implements ModInitializer {
                         .then(Commands.argument("parte", StringArgumentType.word())
                             .then(Commands.argument("n", DoubleArgumentType.doubleArg(0.1, 1000)).executes(c -> admin(c, "dano")))))
                     .then(Commands.literal("tratar")
-                        .then(Commands.argument("tipo", StringArgumentType.word()).executes(c -> admin(c, "tratar"))
-                            .then(Commands.argument("parte", StringArgumentType.word()).executes(c -> admin(c, "tratar")))))
-                    .then(Commands.literal("sangre")
-                        .then(Commands.argument("n", DoubleArgumentType.doubleArg(1, 100)).executes(c -> admin(c, "sangre")))))));
+                        .then(Commands.argument("tipo", StringArgumentType.word()).executes(c -> admin(c, "tratar")))))));
     }
 
     private static int admin(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, String what) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer p = c.getSource().getPlayerOrException();
         Holder h = holder(p);
-        if (h.state == null) { c.getSource().sendFailure(Component.literal("Estado ilegible: no se modifica.")); return 0; }
+        if (h.state == null) { c.getSource().sendFailure(Component.translatableWithFallback("mzcheckpoint.cuerpo.admin.ilegible", "Estado ilegible: no se modifica.")); return 0; }
         List<BodyEvent> ev = new ArrayList<>();
-        String msg = "ok";
         try {
             switch (what) {
                 case "dano" -> {
                     BodyPart part = BodyPart.fromKey(StringArgumentType.getString(c, "parte"));
-                    if (part == null) { c.getSource().sendFailure(Component.literal("Parte desconocida. Usa: head torso arm_l arm_r leg_l leg_r foot_l foot_r")); return 0; }
-                    ev.addAll(h.state.damage(part, DoubleArgumentType.getDouble(c, "n")));
+                    if (part == null) { c.getSource().sendFailure(Component.translatableWithFallback("mzcheckpoint.cuerpo.admin.parte_desconocida", "Parte desconocida.")); return 0; }
+                    double n = DoubleArgumentType.getDouble(c, "n");
+                    BodyState sim = h.state.copy();
+                    List<BodyEvent> e0 = new ArrayList<>();
+                    sim.hit(part, n, 0, true, true, e0);
+                    boolean loses = e0.stream().anyMatch(e -> e.type() == BodyEvent.Type.LOSS_CONFIRMED);
+                    boolean allow = !loses || ensureRecordOrNoPoint(p, h);
+                    h.state.hit(part, n, 0, true, allow, ev);          // directo sobre esa parte (sin reparto ni desborde): para pruebas de administración
                 }
                 case "tratar" -> {
                     String t = StringArgumentType.getString(c, "tipo");
-                    BodyPart part = null;
-                    try { part = BodyPart.fromKey(StringArgumentType.getString(c, "parte")); } catch (IllegalArgumentException ignored) { }
-                    boolean done = switch (t) {
-                        case "vendaje" -> h.state.applyBandage();
-                        case "torniquete" -> h.state.applyTourniquet();
-                        case "sutura" -> part != null && h.state.applySuture(part);
-                        case "emergencia" -> { if (part == null) yield false; List<BodyEvent> e2 = h.state.emergencyTreatment(part); ev.addAll(e2); yield !e2.isEmpty(); }
-                        default -> false;
-                    };
-                    msg = done ? "tratamiento aplicado" : "no se pudo aplicar (tipo: vendaje|torniquete|sutura|emergencia; sutura/emergencia piden parte)";
+                    if (t.equals("vendaje") || t.equals("bandage")) treat(p, Treatment.BANDAGE);
+                    else if (t.equals("curita") || t.equals("plaster")) treat(p, Treatment.PLASTER);
+                    else { c.getSource().sendFailure(Component.translatableWithFallback("mzcheckpoint.cuerpo.admin.tipo", "Tipo desconocido (vendaje|curita).")); return 0; }
                 }
-                case "sangre" -> msg = h.state.replenishBlood(DoubleArgumentType.getDouble(c, "n")) ? "sangre repuesta" : "sin efecto";
             }
         } finally {
             handle(p, h, ev);
             persist(p, h);
             applyDerived(p, h.state);
+            if (!h.state.isDead()) syncVanillaHealth(p, h, true);
         }
-        String out = msg;
-        c.getSource().sendSuccess(() -> Component.literal(out), false);
+        c.getSource().sendSuccess(() -> Component.translatableWithFallback("mzcheckpoint.cuerpo.admin.ok", "Listo."), false);
         return 1;
     }
 
-    private static String describe(BodyState s) {
-        StringBuilder b = new StringBuilder();
+    /** Estado de cada parte, con textos traducibles (nombre de la parte y de su estado). */
+    private static Component describe(BodyState s) {
+        net.minecraft.network.chat.MutableComponent out = Component.translatable("mzcheckpoint.cuerpo.cabecera", p0(s));
         for (BodyPart p : BodyPart.all()) {
-            b.append(p.key()).append(": ").append(String.format(Locale.ROOT, "%.1f", s.health(p))).append('/').append((int) balance.maxHealth(p))
-             .append(" ").append(s.partState(p).name().toLowerCase(Locale.ROOT)).append('\n');
+            net.minecraft.network.chat.MutableComponent state = Component.translatable("mzcheckpoint.cuerpo.estado." + s.partState(p).name().toLowerCase(Locale.ROOT));
+            if (s.aid(p) != BodyState.Aid.NONE) state.append(" · ").append(Component.translatable("mzcheckpoint.cuerpo.cura"));
+            out.append("\n").append(Component.translatable("mzcheckpoint.cuerpo.linea", Component.translatable("mzcheckpoint.cuerpo.parte." + p.key()),
+                String.format(Locale.ROOT, "%.1f", s.health(p)), (int) balance.maxHealth(p), state));
         }
-        b.append("sangre ").append(String.format(Locale.ROOT, "%.1f", s.blood())).append("% | sangrado ").append(s.bleedingLevel().name().toLowerCase(Locale.ROOT));
-        return b.toString();
+        return out;
     }
+
+    private static String p0(BodyState s) { return String.format(Locale.ROOT, "%d %%", Math.round(s.healthFraction() * 100)); }
 }

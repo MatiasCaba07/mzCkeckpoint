@@ -73,6 +73,7 @@
     "client": [
       "com.mzcheckpoint.client.RestoreDoneClient",
       "com.mzcheckpoint.client.body.BodyVisualClient",
+      "com.mzcheckpoint.client.body.BodyHudClient",
       "com.mzcheckpoint.client.body.DeathPoseClient",
       "com.mzcheckpoint.client.body.LimbClient",
       "com.mzcheckpoint.client.body.MixinProbeClient",

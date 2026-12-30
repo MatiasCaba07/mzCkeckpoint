@@ -26,7 +26,7 @@ public enum BodyPart {
 
     /** Clave estable para archivos de configuración y mensajes (no cambia aunque cambie el nombre del enum). */
     public String key() { return key; }
-    /** Cabeza y torso: a 0 el jugador muere, sin ventana crítica. */
+    /** Cabeza y torso: a 0 el jugador muere. */
     public boolean isVital() { return vital; }
     public boolean isLimb() { return !vital; }
     /** -1 izquierda, 1 derecha, 0 sin lado. */
@@ -59,6 +59,49 @@ public enum BodyPart {
             case FOOT_L: return FOOT_R;
             case FOOT_R: return FOOT_L;
             default: throw new IllegalStateException(this + " no tiene lado opuesto");
+        }
+    }
+
+    /** Ranura de equipo a la que pertenece la parte (misma agrupación que First Aid: cabeza, pecho, piernas, pies). */
+    public enum Slot { HEAD, CHEST, LEGS, FEET }
+
+    public Slot slot() {
+        switch (this) {
+            case HEAD: return Slot.HEAD;
+            case LEG_L: case LEG_R: return Slot.LEGS;
+            case FOOT_L: case FOOT_R: return Slot.FEET;
+            default: return Slot.CHEST;
+        }
+    }
+
+    /** Partes de una ranura. Pecho: torso y los dos brazos. */
+    public static java.util.List<BodyPart> inSlot(Slot s) {
+        java.util.List<BodyPart> out = new java.util.ArrayList<>(3);
+        for (BodyPart p : ALL) if (p.slot() == s) out.add(p);
+        return out;
+    }
+
+    /**
+     * Adonde pasa el daño que una parte ya no puede absorber (adaptado de First Aid, EnumPlayerPart#getOverflowTargets):
+     * cabeza, brazos y piernas desbordan al torso; un pie, a su pierna; el torso, al resto del cuerpo.
+     */
+    public java.util.List<BodyPart> overflowTargets() {
+        switch (this) {
+            case HEAD: case ARM_L: case ARM_R: case LEG_L: case LEG_R: return java.util.List.of(TORSO);
+            case FOOT_L: return java.util.List.of(LEG_L);
+            case FOOT_R: return java.util.List.of(LEG_R);
+            default: return java.util.List.of(ARM_L, ARM_R, LEG_L, LEG_R, FOOT_L, FOOT_R, HEAD);
+        }
+    }
+
+    /** Fracción del daño sobrante que atraviesa esta parte hacia sus vecinas (valores de First Aid). */
+    public double overflowTransfer() {
+        switch (this) {
+            case HEAD: return 0.35;
+            case ARM_L: case ARM_R: return 0.55;
+            case LEG_L: case LEG_R: return 0.65;
+            case FOOT_L: case FOOT_R: return 0.8;
+            default: return 0.45;
         }
     }
 

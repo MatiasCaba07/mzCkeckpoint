@@ -17,7 +17,7 @@ import org.joml.Quaternionf;
 /**
  * Draws a {@link DetachedLimb} with the skin of the player it came from (same texture as his model, so it matches his skin; his armor and held items are NOT drawn on it).
  * Falls tumbling and lies flat once on the ground. Call shapes copied from LeviathanGlowLayer / WhaleRayRenderer (submitModel 10 args, submit(State, PoseStack, SubmitNodeCollector, CameraRenderState));
- * UNVERIFIED: RenderTypes.entityCutoutNoCull / armorCutoutNoCull(Identifier) with a model submit, EntityRenderState#lightCoords / outlineColor, the skin lookup (by reflection below).
+ * UNVERIFIED: RenderTypes.entityCutoutNoCull / armorCutoutNoCull(Identifier) with a model submit, EntityRenderState#lightCoords / outlineColor, PlayerSkin#body().texturePath() / #model().
  */
 public final class LimbRenderer extends EntityRenderer<DetachedLimb, LimbRenderer.State> {
     public static final class State extends EntityRenderState { public int part; public boolean ground; public float spin, rest; public Identifier skin = FALLBACK; public Identifier armorA, armorB; public boolean leggingsA, slim; public float scale = 1f; }
@@ -70,29 +70,39 @@ public final class LimbRenderer extends EntityRenderer<DetachedLimb, LimbRendere
 
     private static final java.util.Map<Integer, Boolean> SLIMS = new java.util.HashMap<>();
 
-    /** True when the owner uses the slim (3-wide arm) skin model: PlayerSkin#model() by reflection, compared by name; remembered per owner id. */
-    private static boolean slimOf(DetachedLimb e) {
-        try {
-            Entity o = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(e.ownerId());
-            if (o == null) return SLIMS.getOrDefault(e.ownerId(), false);
-            Object skin = o.getClass().getMethod("getSkin").invoke(o);
-            Object model = skin.getClass().getMethod("model").invoke(skin);
-            boolean slim = model != null && String.valueOf(model).toUpperCase(java.util.Locale.ROOT).contains("SLIM");
-            SLIMS.put(e.ownerId(), slim);
-            return slim;
-        } catch (Throwable t) { return false; }
+    /** Forgets the remembered skins (called when leaving a world: entity ids are only meaningful inside one connection). */
+    public static void clearCaches() { SKINS.clear(); SLIMS.clear(); }
+
+    /**
+     * The owner's skin, read with the game's own classes (NOT by reflection: reflection by Mojang names fails in a normal launcher, where the game
+     * runs with intermediary names, and that made every limb use the Steve skin). Remembered per owner so that the limb keeps the skin when the owner leaves or respawns.
+     */
+    private static net.minecraft.world.entity.player.PlayerSkin ownerSkin(DetachedLimb e) {
+        Minecraft mc = Minecraft.getInstance();
+        Entity o = mc.level == null ? null : mc.level.getEntity(e.ownerId());
+        return o instanceof net.minecraft.client.player.AbstractClientPlayer p ? p.getSkin() : null;
     }
 
-    /** Skin texture of the owner (looked up by reflection: PlayerSkin#body().texturePath(), names UNVERIFIED); the default skin when anything is missing. */
+    /** True when the owner uses the slim (3-wide arm) skin model; remembered per owner id. */
+    private static boolean slimOf(DetachedLimb e) {
+        try {
+            net.minecraft.world.entity.player.PlayerSkin sk = ownerSkin(e);
+            if (sk == null) return SLIMS.getOrDefault(e.ownerId(), false);
+            boolean slim = String.valueOf(sk.model()).toUpperCase(java.util.Locale.ROOT).contains("SLIM");
+            SLIMS.put(e.ownerId(), slim);
+            return slim;
+        } catch (Throwable t) { return SLIMS.getOrDefault(e.ownerId(), false); }
+    }
+
+    /** Skin texture of the owner; the last one seen when the owner is not around, the default skin only if it was never seen. */
     private static Identifier skinOf(DetachedLimb e) {
         try {
-            Entity o = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(e.ownerId());
-            if (o == null) return SKINS.getOrDefault(e.ownerId(), FALLBACK);                 // owner gone (respawned, left): the skin seen last
-            Object skin = o.getClass().getMethod("getSkin").invoke(o);
-            Object body = skin.getClass().getMethod("body").invoke(skin);
-            Object path = body.getClass().getMethod("texturePath").invoke(body);
-            if (path instanceof Identifier id) { SKINS.put(e.ownerId(), id); return id; }
-            return FALLBACK;
-        } catch (Throwable t) { return FALLBACK; }
+            net.minecraft.world.entity.player.PlayerSkin sk = ownerSkin(e);
+            if (sk == null) return SKINS.getOrDefault(e.ownerId(), FALLBACK);
+            Identifier id = sk.body().texturePath();
+            if (id == null) return SKINS.getOrDefault(e.ownerId(), FALLBACK);
+            SKINS.put(e.ownerId(), id);
+            return id;
+        } catch (Throwable t) { return SKINS.getOrDefault(e.ownerId(), FALLBACK); }
     }
 }

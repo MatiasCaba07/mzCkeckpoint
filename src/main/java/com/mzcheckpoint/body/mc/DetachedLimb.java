@@ -38,7 +38,10 @@ public final class DetachedLimb extends Entity {
     private UUID owner;
     private int life = LIFE;
 
-    public DetachedLimb(EntityType<?> type, Level level) { super(type, level); }
+    public DetachedLimb(EntityType<?> type, Level level) {
+        super(type, level);
+        this.noCulling = true;   // the hit box (0.5) is smaller than the drawn piece: never let the frustum test make it blink at the edge of the screen
+    }
 
     public BodyPart part() { BodyPart[] v = BodyPart.values(); return v[Math.floorMod(entityData.get(PART), v.length)]; }
     public float scale() { return entityData.get(SCALE); }
@@ -71,7 +74,7 @@ public final class DetachedLimb extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide()) return;
+        // the same physics runs on the client: between the server's position updates the limb keeps falling smoothly (and "on the ground" is known without waiting for a packet)
         Vec3 v = getDeltaMovement();
         if (!onGround()) v = v.add(0, -0.04, 0);
         setDeltaMovement(v);
@@ -79,6 +82,7 @@ public final class DetachedLimb extends Entity {
         Vec3 a = getDeltaMovement();
         double f = onGround() ? 0.5 : 0.98;
         setDeltaMovement(a.x * f, onGround() ? 0 : a.y * 0.98, a.z * f);
+        if (level().isClientSide()) return;
         if (--life <= 0) { discard(); return; }
         if (tickCount % 20 == 0 && owner != null && level() instanceof ServerLevel sl) {
             Player o = sl.getPlayerByUUID(owner);
