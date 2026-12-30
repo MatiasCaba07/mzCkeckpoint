@@ -14,7 +14,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 
 /**
- * Registers {@code mzcheckpoint:rem}, {@code :ram}, {@code :emilia} and {@code :reinhard} (models/textures from the mod "Hah! Ueuh~" by NoiiLive, see CREDITOS_MOD_AMIGO.md).
+ * Registers the character NPCs. Emilia and Reinhard use models/textures from the mod "Hah! Ueuh~" by NoiiLive (see CREDITOS_MOD_AMIGO.md); the rest use skins given by the user.
  * No spawn rules and no spawn egg are registered, so they only appear with {@code /summon}.
  * UNVERIFIED APIs: EntityType.Builder#build(ResourceKey), FabricDefaultAttributeRegistry.register.
  */
@@ -28,7 +28,8 @@ public final class NpcEntities implements ModInitializer {
         register("ram", 0.55F, 1.7F);
         register("emilia", 0.55F, 1.8F);
         register("reinhard", 0.6F, 2.0F);
-        register("felt", 0.45F, 1.45F);   // skin del usuario: textures/entity/npc_felt.png (64x64)
+        register("felt", 0.4F, 1.2F);     // skin del usuario: tools/npc/skin_felt.png
+        register("elsa", 0.6F, 1.8F);     // skin del usuario: tools/npc/skin_elsa.png
         register("roswaal", 0.6F, 1.8F);   // textura aportada por el usuario: textures/entity/npc_roswaal.png (skin 64x64)
     }
 

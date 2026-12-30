@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Volumen en 3D para Rem, Ram, Emilia y Echidna, ENCIMA de sus modelos actuales (no modifica las texturas originales).
-Genera npc_{rem,ram,emilia}_3d.png (256x256), echidna_3d.png (128x128), client/npc/NpcExtras.java y client/echidna/EchidnaExtras.java.
-El pecho de Rem, Ram y Emilia ya viene en su modelo (pieza torso_r1); a Echidna se le agrega la misma, cubierta por el vestido.
+"""Volumen en 3D para Emilia y Echidna, ENCIMA de sus modelos actuales (no modifica las texturas originales).
+Genera npc_emilia_3d.png (256x256), echidna_3d.png (128x128), client/npc/NpcExtras.java y client/echidna/EchidnaExtras.java.
+El pecho de Emilia ya viene en su modelo (pieza torso_r1); a Echidna se le agrega uno discreto, cubierto por el vestido.
 Coordenadas de modelo Java: Y hacia abajo, frente en -Z, derecha del personaje en -X."""
 import os, random
 from PIL import Image
@@ -28,20 +28,6 @@ def sleeves(head_parent_right, head_parent_left):
     return [part("x_sleeve_right", head_parent_right, [C(-3, -3, -3, 5, 4, 6, "cloth"), C(-2.5, 7, -2.5, 4, 2, 5, "cuff", .4)]),
             part("x_sleeve_left", head_parent_left, [C(-2, -3, -3, 5, 4, 6, "cloth"), C(-1.5, 7, -2.5, 4, 2, 5, "cuff", .4)])]
 
-def maid(long_side):
-    """Rem y Ram: melena corta con volumen, flequillo mas largo de un lado, broche, cofia, lazo del delantal y zapatos."""
-    s = long_side                              # -1 = lado derecho del personaje, 1 = izquierdo
-    fr = [C(-4.5 + i * 1.8, -9, -5.5, 2, h, 1, "hair") for i, h in enumerate((4, 3, 2, 2, 2) if s < 0 else (2, 2, 2, 3, 4))]
-    clip = 3.6 if s < 0 else -5.6              # el broche va del otro lado
-    head = dome() + fr + [C(-5.5, -7, -4, 1, 8, 8, "hair"), C(4.5, -7, -4, 1, 8, 8, "hair"), C(-5, -7, 4.5, 10, 8, 1, "hair"),
-        C(clip, -6.5, -6, 2, 1, 1, "gem"), C(clip + .5, -7, -6, 1, 2, 1, "gem"),
-        C(-4.5, -11, -2.5, 9, 1, 2, "lace"), C(-3.5, -12, -2.5, 1, 1, 1, "lace"), C(-.5, -12, -2.5, 1, 1, 1, "lace"), C(2.5, -12, -2.5, 1, 1, 1, "lace")]
-    return [part("x_head", "head", head),
-            part("x_bow", "torso", [C(-3.5, 8, 3, 3, 3, 1, "lace"), C(.5, 8, 3, 3, 3, 1, "lace"), C(-.5, 8.5, 3.2, 1, 2, 1, "lace"),
-                                    C(-2.5, 11, 3.4, 1, 6, 1, "lace"), C(1.5, 11, 3.4, 1, 6, 1, "lace")]),
-            *sleeves("right_arm", "left_arm"),
-            part("x_shoe_right", "right_leg", [C(-2, 10, -2.5, 4, 2, 5, "shoe", .3)]), part("x_shoe_left", "left_leg", [C(-2, 10, -2.5, 4, 2, 5, "shoe", .3)])]
-
 def emilia():
     head = dome() + [C(-4.5, -9, -5.5, 2, 3, 1, "hair"), C(-2.5, -9, -5.5, 2, 2, 1, "hair"), C(-.5, -9, -5.5, 1, 4, 1, "hair"), C(.5, -9, -5.5, 2, 2, 1, "hair"), C(2.5, -9, -5.5, 2, 3, 1, "hair"),
         C(-5.5, -7, -4, 1, 14, 2, "hair"), C(4.5, -7, -4, 1, 14, 2, "hair"),
@@ -54,17 +40,18 @@ def emilia():
             part("x_boot_right", "right_leg", [C(-2, 9, -2, 4, 3, 4, "cuff", .45)]), part("x_boot_left", "left_leg", [C(-2, 9, -2, 4, 3, 4, "cuff", .45)])]
 
 def echidna():
-    """Partes para EchidnaModel: el cuerpo tiene el eje en la cadera (el cuello queda en y = -12)."""
-    head = dome() + [C(-5.5, -8.5, -3.5, 1, 13, 7, "hair"), C(4.5, -8.5, -3.5, 1, 13, 7, "hair"), C(-5, -8, -5.5, 1, 14, 1, "hair"), C(4, -8, -5.5, 1, 14, 1, "hair"),
-        C(-4, -9, -5.5, 2, 3, 1, "hair"), C(-2, -9, -5.5, 2, 2, 1, "hair"), C(0, -9, -5.5, 2, 2, 1, "hair"), C(2, -9, -5.5, 2, 3, 1, "hair"),
+    """Partes para EchidnaModel: el cuerpo tiene el eje en la cadera (el cuello queda en y = -12). Silueta delgada."""
+    head = [C(-4, -9, -4, 8, 1, 8, "hair"), C(-5, -8, -2.5, 1, 12, 6, "hair"), C(4, -8, -2.5, 1, 12, 6, "hair"), C(-4.6, -8, -5, 1, 12, 1, "hair"), C(3.6, -8, -5, 1, 12, 1, "hair"),
+        C(-4, -9, -5, 2, 3, 1, "hair"), C(-2, -9, -5, 2, 2, 1, "hair"), C(0, -9, -5, 2, 2, 1, "hair"), C(2, -9, -5, 2, 3, 1, "hair"),
         # mariposa negra con gema, en el costado izquierdo
-        C(5.5, -8, -3, 1, 3, 2, "cloth"), C(5.5, -8, 0, 1, 3, 2, "cloth"), C(5.6, -7, -1, 1, 1, 1, "gem")]
+        C(5, -8, -2.5, 1, 3, 2, "cloth"), C(5, -8, .5, 1, 3, 2, "cloth"), C(5.1, -7, -.5, 1, 1, 1, "gem")]
     return [part("x_head", "head", head),
-            part("x_hair_long", "body", [C(-4.5, -6, 2.7, 3, 9, 1, "hair"), C(-1.5, -6, 2.7, 3, 11, 1, "hair"), C(1.5, -6, 2.7, 3, 8, 1, "hair")]),
-            part("x_chest", "body", [C(-4, -5, -2, 8, 4, 2, "cloth", .26)], (0, -6.6, -2.07), (-0.3927, 0, 0)),
-            part("x_collar", "body", [C(-2, -12, -3, 4, 1, 1, "lace"), C(-.5, -11, -4.2, 1, 1, 1, "gem")]),
-            part("x_skirt", "body", [C(-4.5, -1, -2.5, 9, 4, 5, "skirt", .1), C(-5, 3, -3, 10, 4, 6, "skirt", .1), C(-5.5, 7, -3.5, 11, 3, 7, "skirt")]),
-            part("x_sleeve_right", "arm_r", [C(-3, 5, -3, 5, 4, 6, "sleeve")]), part("x_sleeve_left", "arm_l", [C(-2, 5, -3, 5, 4, 6, "sleeve")])]
+            part("x_hair_long", "body", [C(-3.5, -6, 2.6, 2, 9, 1, "hair"), C(-1, -6, 2.6, 2, 11, 1, "hair"), C(1.5, -6, 2.6, 2, 8, 1, "hair")]),
+            part("x_chest", "body", [C(-3, -5, -2, 6, 3, 2, "cloth", .2)], (0, -6.6, -2.07), (-0.3927, 0, 0)),
+            part("x_collar", "body", [C(-2, -12, -2.8, 4, 1, 1, "lace"), C(-.5, -11, -3.4, 1, 1, 1, "gem")]),
+            # vestido ceñido: apenas mas ancho que las piernas y abierto solo abajo
+            part("x_skirt", "body", [C(-4, -1, -2, 8, 4, 4, "skirt", .3), C(-4, 3, -2, 8, 4, 4, "skirt", .5), C(-4.5, 7, -2.5, 9, 4, 5, "skirt", .2)]),
+            part("x_sleeve_right", "arm_r", [C(-2, 6, -2, 3, 3, 4, "sleeve", .4)]), part("x_sleeve_left", "arm_l", [C(-1, 6, -2, 3, 3, 4, "sleeve", .4)])]
 
 # ---------------------------------------------------------------- pintura
 def paint(pal, rng, mat, face, i, j, w, h):
@@ -104,7 +91,7 @@ def build(name, parts, base, size, x0):
     return out, atlas
 
 def all_parts():
-    r = {k: build(k, p, f"npc_{k}.png", 256, 128) for k, p in (("rem", maid(-1)), ("ram", maid(1)), ("emilia", emilia()))}
+    r = {k: build(k, p, f"npc_{k}.png", 256, 128) for k, p in (("emilia", emilia()),)}
     r["echidna"] = build("echidna", echidna(), "echidna.png", 128, 64)
     return r
 
@@ -112,15 +99,15 @@ f = lambda v: f"{v:.4f}F"
 
 def npc_java(r):
     L = ["package com.mzcheckpoint.client.npc;", "", "import java.util.Map;", "",
-         "/** GENERADO por tools/npc/chicas_3d.py (no editar a mano): piezas en 3D que se suman a los modelos de Rem, Ram y Emilia. */",
+         "/** GENERADO por tools/npc/chicas_3d.py (no editar a mano): piezas en 3D que se suman al modelo de Emilia. */",
          "final class NpcExtras {", "    private NpcExtras() {}", "    static final int TEX = 256;", ""]
-    for k in ("rem", "ram", "emilia"):
+    for k in ("emilia",):
         L.append(f"    private static final NpcLayouts.Part[] {k.upper()} = {{")
         for name, parent, pivot, rot, cubes in r[k][0]:
             cs = ", ".join(f"new NpcLayouts.Cube({c['u']}, {c['v']}, " + ", ".join(f(c[n]) for n in ("x", "y", "z", "w", "h", "d", "g")) + ", false)" for c in cubes)
             L.append(f'        new NpcLayouts.Part("{name}", "{parent}", ' + ", ".join(map(f, tuple(pivot) + tuple(rot))) + f", new NpcLayouts.Cube[] {{{cs}}}),")
         L.append("    };")
-    L += ['    static final Map<String, NpcLayouts.Part[]> ALL = Map.of("rem", REM, "ram", RAM, "emilia", EMILIA);', "}", ""]
+    L += ['    static final Map<String, NpcLayouts.Part[]> ALL = Map.of("emilia", EMILIA);', "}", ""]
     return "\n".join(L)
 
 def echidna_java(parts):

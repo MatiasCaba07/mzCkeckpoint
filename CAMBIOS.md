@@ -1,3 +1,9 @@
+## Personajes en 3D: Ram, Rem, Felt, Elsa y Echidna (30-dic-2026): SIN COMPILAR NI PROBAR
+- Ram y Rem: modelos anteriores (mod amigo) reemplazados por skins del usuario con piezas 3D.
+- Felt: skin nueva en 3D y más baja (escala 0,62). Elsa: personaje nuevo (`/summon mzcheckpoint:elsa`), sin diálogo ni IA propia.
+- Echidna: silueta más delgada.
+- Generadores: `tools/npc/skins_3d.py` y `tools/npc/chicas_3d.py`.
+
 ## Exploración: colocación por tipo de mundo (29-dic-2026): SIN COMPILAR NI PROBAR
 - Nuevo `explore/PlacementService` + `PlacementStore`: modo MANUAL en REZERO MAP, presets del mod y Priestella (solo ubicaciones definidas por un administrador: `construir`, `reservar`, `exploracion_ubicaciones.properties`); modo AUTOMÁTICO en mundos normales (únicos reservados con la semilla, repetibles en celdas con baja probabilidad).
 - Estados RESERVED / BUILT / BLOCKED + "descubierto", persistidos en `<mundo>/mzcheckpoint/exploracion_colocacion.properties`. Ante la duda se cancela; un sitio construido no se modifica.
@@ -18,7 +24,7 @@
 
 ## Felt: entidad preparada, más baja (29-dic-2026): SIN COMPILAR NI PROBAR
 - `mzcheckpoint:felt` (solo con `/summon`), a escala 0,75 y con la distribución de skin de brazos finos.
-- Falta su skin de 64x64 (`textures/entity/npc_felt.png`); sin ella se ve en magenta y negro. El relieve se hará a partir de ese archivo.
+- Su skin llegó el 30-dic-2026 (ver la entrada de arriba; ahora escala 0,62).
 
 ## Arco 1, capítulos 1 y 2 (28-dic-2026): SIN COMPILAR NI PROBAR
 - `npc/Story`: etapa de la historia por jugador (`historia.<uuid>` en `npc.properties`); retrocede con Return by Death.
