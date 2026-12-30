@@ -267,7 +267,8 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
         return null;
     }
 
-    // ---- riding (UNVERIFIED APIs, no Minecraft jars here: getControllingPassenger / getRiddenInput / getRiddenSpeed / tickRidden / canAddPassenger, as in AbstractHorse)
+    // ---- riding. Signatures checked in the Yarn 1.21.11 javadocs (Mojang names in brackets): LivingEntity#getControlledMovementInput(PlayerEntity, Vec3d) [getRiddenInput], getSaddledSpeed(PlayerEntity) [getRiddenSpeed],
+    // tickControlled(PlayerEntity, Vec3d) [tickRidden], Entity#getControllingPassenger() -> LivingEntity, canAddPassenger(Entity), LivingEntity#dropEquipment(ServerWorld, DamageSource, boolean) [dropCustomDeathLoot].
     @Override
     public LivingEntity getControllingPassenger() {
         return saddled() && owner != null && getFirstPassenger() instanceof Player p && p.getUUID().equals(owner) ? p : null;
@@ -337,7 +338,7 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
         // running = fleeing (the flee goals refresh runUntil) or chasing a target; it starts only once it really moves and ends only when the goals stop (no flicker, few sync packets)
         if (pulledNoAi && tickCount >= pulledUntil) { pulledNoAi = false; setNoAi(false); }
         boolean pulled = tickCount < pulledUntil;
-        if (getControllingPassenger() != null) { getNavigation().stop(); }
+        if (getControllingPassenger() != null) { getNavigation().stop(); setTarget(null); }          // a rider overrides the AI: no path, no target of its own
         boolean ridden = getControllingPassenger() instanceof Player rp && rp.isSprinting() && (rp.zza != 0.0F || rp.xxa != 0.0F);
         boolean running = pulled ? pullRun : getControllingPassenger() != null ? ridden : (tickCount < runUntil || getTarget() != null);
         if (running && mode() == M_IDLE && getDeltaMovement().horizontalDistanceSqr() > 1.0E-3) setMode(M_RUN); else if (!running && mode() == M_RUN) setMode(M_IDLE);

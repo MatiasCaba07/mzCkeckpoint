@@ -68,7 +68,7 @@ public final class DragonGear implements ModInitializer {
 
         ResourceKey<EntityType<?>> ek = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("mzcheckpoint", "dragon_carriage"));
         CARRIAGE = Registry.register(BuiltInRegistries.ENTITY_TYPE, ek,
-            EntityType.Builder.<DragonCarriage>of(DragonCarriage::new, MobCategory.MISC).sized(1.7F, 2.0F).clientTrackingRange(10).build(ek));
+            EntityType.Builder.<DragonCarriage>of(DragonCarriage::new, MobCategory.MISC).sized(1.7F, 2.7F).clientTrackingRange(10).build(ek));
         FabricDefaultAttributeRegistry.register(CARRIAGE, DragonCarriage.attributes());
     }
 }

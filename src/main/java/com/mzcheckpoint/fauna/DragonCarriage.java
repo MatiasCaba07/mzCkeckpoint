@@ -41,22 +41,23 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * With nobody driving, it follows the dragon (which follows its owner by its own goals).
  * Known limitations: the hitch is a distance rule between two separate entities (the pole tip is not a physical joint); the model sticks out of the hitbox
  * (pole), so it can be culled when only the pole is on screen; seat heights are derived from the model and not tuned in game.
- * UNVERIFIED APIs (no Minecraft jars here): Entity#getPassengerAttachmentPoint(Entity, EntityDimensions, float), LivingEntity#getRiddenInput/getRiddenSpeed/tickRidden,
- * Entity#canAddPassenger, Mob#mobInteract, Entity#hurtServer, ServerLevel#getEntity(UUID), Vec3#directionFromRotation.
+ * Verified against the Yarn 1.21.11 javadocs (names mapped to Mojang's: getPassengerAttachmentPos = getPassengerAttachmentPoint, getControlledMovementInput = getRiddenInput, getSaddledSpeed = getRiddenSpeed, tickControlled = tickRidden): signatures of those four, canAddPassenger, getControllingPassenger.
+ * Not verifiable here (existing repo usage or memory): Mob#mobInteract, Entity#hurtServer, Entity#ejectPassengers, Entity#setPos, ServerLevel#getEntity(UUID).
  */
 public final class DragonCarriage extends Mob implements GeoEntity, RewindAware {
     /** Distance between the dragon's centre and the carriage's centre: the dragon's tail (~2 blocks) fits between them; the pole tip is 2.7 blocks ahead of the carriage centre. */
     static final double HITCH = 5.0;
     static final int MAX_OCCUPANTS = 5;
-    /** Seats in the carriage's frame: x = right, y = seat surface height, z = forward (the model's -z). Measured on dragon_carriage.geo.json (box cushion top 20 px, cabin floor ~13.5 px). */
+    /** Seats in the carriage's frame: x = right, y = seat surface height, z = forward (the model's -z). Measured on dragon_carriage.geo.json: box cushion top 20 px, front bench cushion (top 14 px) centred at model z=4 px, rear bench at z=17 px; the cabin has open windows so seated passengers are visible. */
     private static final Vec3 BOX_SEAT = new Vec3(0.0, 1.25, 0.62);
-    private static final Vec3[] CABIN_SEATS = { new Vec3(-0.35, 0.85, -0.15), new Vec3(0.35, 0.85, -0.15), new Vec3(-0.35, 0.85, -0.65), new Vec3(0.35, 0.85, -0.65) };
+    private static final Vec3[] CABIN_SEATS = { new Vec3(-0.33, 0.875, -0.25), new Vec3(0.33, 0.875, -0.25), new Vec3(-0.33, 0.875, -1.06), new Vec3(0.33, 0.875, -1.06) };
 
     private UUID owner, dragonId, driverId;
     private boolean hitched;
+    private int stuck;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
-    public record State(UUID owner, UUID dragonId, boolean hitched) {}
+    public record State(UUID owner, UUID dragonId, boolean hitched, UUID driverId) {}
 
     public DragonCarriage(EntityType<? extends Mob> type, Level level) {
         super(type, level);
@@ -73,6 +74,9 @@ public final class DragonCarriage extends Mob implements GeoEntity, RewindAware 
     @Override public boolean removeWhenFarAway(double d) { return false; }
 
     // ---- who is who
+    /** Horizontal unit vector the carriage faces (Minecraft convention: yaw 0 = +z, yaw 90 = -x). */
+    private static Vec3 forward(float yawDeg) { float r = yawDeg * Mth.DEG_TO_RAD; return new Vec3(-Mth.sin(r), 0.0, Mth.cos(r)); }
+
     private boolean isOwner(Player p) { return owner != null && owner.equals(p.getUUID()); }
     private Entity driverEntity() { if (driverId == null) return null; for (Entity e : getPassengers()) if (e.getUUID().equals(driverId)) return e; return null; }
 
@@ -146,29 +150,37 @@ public final class DragonCarriage extends Mob implements GeoEntity, RewindAware 
     public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel sl)) return;
+        if (tickCount % 20 == 0 && driverId != null && driverEntity() == null) driverId = null;      // the driver left (or was lost to Return by Death): the box is free again
         FaunaEntity d = dragon(sl);
         if (d == null) return;
         boolean driven = getControllingPassenger() != null;
         if (driven && !d.isVehicle()) {
             // mode B: the player drives the carriage; the dragon is placed ahead of it
-            Vec3 f = Vec3.directionFromRotation(0.0F, getYRot());
+            Vec3 f = forward(getYRot());
             d.pullTo(position().add(f.scale(HITCH)), getYRot());
             return;
         }
         // mode A / C: the carriage trails the dragon (rope constraint)
         double dx = d.getX() - getX(), dz = d.getZ() - getZ(), dist = Math.sqrt(dx * dx + dz * dz);
         if (dist > 24.0) {                                                                 // lost behind (unloaded chunks, teleport): put it back behind the dragon
-            Vec3 f = Vec3.directionFromRotation(0.0F, d.getYRot());
-            teleportTo(d.getX() - f.x * HITCH, d.getY(), d.getZ() - f.z * HITCH);
+            Vec3 f = forward(d.getYRot());
+            setPos(d.getX() - f.x * HITCH, d.getY(), d.getZ() - f.z * HITCH);
+            setDeltaMovement(Vec3.ZERO);
             return;
         }
-        if (dist > HITCH) {
-            double pull = Math.min(dist - HITCH, 1.0);
-            move(MoverType.SELF, new Vec3(dx / dist * pull, -0.3, dz / dist * pull));
-        }
-        if (dist > 0.5) {
+        // The rope: never more than HITCH apart (it pulls, it does not push). The pull is capped per tick so a lag spike cannot fling the carriage, and a bit of
+        // downward movement is always sent so it settles on the ground and climbs steps through the step-height attribute.
+        double pull = dist > HITCH ? Math.min(dist - HITCH, 1.5) : 0.0;
+        double nx = dist > 1.0E-4 ? dx / dist * pull : 0.0, nz = dist > 1.0E-4 ? dz / dist * pull : 0.0;
+        double bx = getX(), bz = getZ();
+        move(MoverType.SELF, new Vec3(nx, -0.3, nz));
+        // stuck behind a wall while the dragon walks on: after 20 ticks over 8 blocks, put it back behind the dragon instead of leaving the rope stretched
+        stuck = pull > 0.2 && Math.hypot(getX() - bx, getZ() - bz) < pull * 0.3 && dist > 8.0 ? stuck + 1 : 0;
+        if (stuck > 20) { stuck = 0; Vec3 f = forward(d.getYRot()); setPos(d.getX() - f.x * HITCH, d.getY(), d.getZ() - f.z * HITCH); setDeltaMovement(Vec3.ZERO); return; }
+        if (dist > 1.5) {
             float target = (float) (Mth.atan2(-dx, dz) * Mth.RAD_TO_DEG);
-            setYRot(Mth.approachDegrees(getYRot(), target, 8.0F));
+            float diff = Mth.wrapDegrees(target - getYRot());
+            setYRot(getYRot() + Mth.clamp(diff, -8.0F, 8.0F));
             yRotO = getYRot(); yBodyRot = getYRot(); yHeadRot = getYRot();
         }
     }
@@ -222,10 +234,10 @@ public final class DragonCarriage extends Mob implements GeoEntity, RewindAware 
         hitched = in.getBooleanOr("Hitched", false);
     }
 
-    @Override public Object rewindState() { return new State(owner, dragonId, hitched); }
+    @Override public Object rewindState() { return new State(owner, dragonId, hitched, driverId); }
 
     @Override
     public void restoreRewind(Object o) {
-        if (o instanceof State s) { owner = s.owner(); dragonId = s.dragonId(); hitched = s.hitched(); }
+        if (o instanceof State s) { owner = s.owner(); dragonId = s.dragonId(); hitched = s.hitched(); driverId = s.driverId(); }
     }
 }
