@@ -150,6 +150,7 @@ public final class FaunaService implements ModInitializer {
         if (p.isSpectator() || now - joined.getOrDefault(p.getUUID(), 0L) < FaunaRules.QUIET_AFTER_JOIN_TICKS) return;
         cull(lv, p);
         populate(lv, p);
+        AmbientDragons.tick(server, lv, p);
     }
 
     private static int count(ServerLevel lv, BlockPos c, int r, Species sp) { return lv.getEntitiesOfClass(FaunaEntity.class, new AABB(c).inflate(r), f -> f.species == sp && f.isAlive()).size(); }
@@ -212,7 +213,7 @@ public final class FaunaService implements ModInitializer {
             int extra = mine.size() - allowed;
             for (FaunaEntity f : mine) {
                 if (extra <= 0) break;
-                if (f.bonded() || f.hasCustomName() || f.distanceToSqr(p) < 48 * 48) continue;
+                if (f.bonded() || f.passive() || f.hasCustomName() || f.distanceToSqr(p) < 48 * 48) continue;
                 f.discard(); extra--;
             }
         }

@@ -223,7 +223,7 @@ final class FaunaGoals {
                 if (p.blockPosition().distSqr(f.home) < 30 * 30) return p;
             return null;
         }
-        @Override public boolean canUse() { return f.tickCount % 10 == 0 && f.getTarget() == null && !f.isBaby() && intruder() != null; }
+        @Override public boolean canUse() { return !f.passive && f.tickCount % 10 == 0 && f.getTarget() == null && !f.isBaby() && intruder() != null; }
         @Override public void start() { warn = 0; f.setMode(FaunaEntity.M_ALERT); f.getNavigation().stop(); }
         @Override public boolean canContinueToUse() { Player p = intruder(); return p != null && f.getTarget() == null; }
         @Override public void tick() {

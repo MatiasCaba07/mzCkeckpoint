@@ -20,6 +20,12 @@ import net.minecraft.world.level.Level;
  * UNVERIFIED APIs: LookAtPlayerGoal(Mob,Class,float), RandomLookAroundGoal(Mob), Mob#setPersistenceRequired, Entity#setInvulnerable, Entity#setSilent.
  */
 public final class CharacterNpc extends PathfinderMob {
+    private static final String[] GUARD_LINES = {
+        "Guardia Real: Bienvenido a la capital. Circule con tranquilidad.",
+        "Guardia Real: Los dragones de la entrada son mansos. No los moleste y no le harán nada.",
+        "Guardia Real: Todo en orden por aquí. Que tenga buen día.",
+        "Guardia Real: Si busca a alguien, pregunte en la ciudad. Yo debo seguir de ronda."};
+
     public CharacterNpc(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         setInvulnerable(true);
@@ -41,6 +47,10 @@ public final class CharacterNpc extends PathfinderMob {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!level().isClientSide() && player instanceof ServerPlayer p && hand == InteractionHand.MAIN_HAND && MathersMansion.talk(p, this))
             return InteractionResult.SUCCESS;
+        if (key().equals("royal_guard") && hand == InteractionHand.MAIN_HAND) {                      // guardia de la entrada: una frase al azar
+            if (!level().isClientSide()) player.displayClientMessage(net.minecraft.network.chat.Component.literal(GUARD_LINES[random.nextInt(GUARD_LINES.length)]), false);
+            return InteractionResult.SUCCESS;
+        }
         return super.mobInteract(player, hand);
     }
 

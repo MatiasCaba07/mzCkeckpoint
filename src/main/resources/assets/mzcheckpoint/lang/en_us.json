@@ -269,6 +269,7 @@
   "entity.mzcheckpoint.ash_fox": "Ash Fox",
   "entity.mzcheckpoint.land_dragon": "Land Dragon",
   "entity.mzcheckpoint.water_dragon": "Water Dragon",
+  "entity.mzcheckpoint.royal_guard": "Royal Guard",
   "entity.mzcheckpoint.glint_frog": "Glint Frog",
   "message.mzcheckpoint.fauna.stay": "%s stays put.",
   "message.mzcheckpoint.fauna.follow": "%s follows you.",
