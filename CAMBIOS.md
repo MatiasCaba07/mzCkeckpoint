@@ -2,6 +2,9 @@
 - Cabeza y pelo copiados de `tools/npc/skin_serah_cabeza.png` (aportada por el usuario): misma forma y colores, en relieve.
 - Conserva uniforme, lanza y animaciones. Generador: `serah()` en `tools/npc/generar_npcs.py`.
 
+## Pantalla negra al entrar (sin probar en el juego)
+- El modelo de las armaduras 3D creaba la parte `hat` suelta en vez de dentro de `head`; al cargar fallaba ("Can't find part hat") y Minecraft quedaba en negro.
+
 ## Ram y Rem: vuelven los modelos del mod amigo (30-dic-2026): SIN COMPILAR NI PROBAR
 - Geometría y textura originales, sin las piezas agregadas después.
 

@@ -49,8 +49,10 @@ final class OutfitModel extends HumanoidModel<HumanoidRenderState> {
             for (OutfitLayouts.Cube c : q.cubes()) cl.texOffs(c.u(), c.v()).mirror(c.mirror()).addBox(c.x(), c.y(), c.z(), c.w(), c.h(), c.d(), new CubeDeformation(c.g()));
             defs.put(q.name(), defs.get(q.parent()).addOrReplaceChild(q.name(), cl, PartPose.offsetAndRotation(q.px(), q.py(), q.pz(), q.rx(), q.ry(), q.rz())));
         }
-        for (String n : new String[] {"head", "hat", "body", "right_arm", "left_arm", "right_leg", "left_leg"})   // HumanoidModel needs all of them
-            if (!defs.containsKey(n)) root.addOrReplaceChild(n, CubeListBuilder.create(), PartPose.ZERO);
+        for (String n : new String[] {"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"})   // HumanoidModel needs all of them
+            if (!defs.containsKey(n)) defs.put(n, root.addOrReplaceChild(n, CubeListBuilder.create(), PartPose.ZERO));
+        // 1.21.11: the hat is a child of the head, not of the root (otherwise "Can't find part hat" breaks the whole resource reload)
+        if (!defs.containsKey("hat")) defs.get("head").addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
         return LayerDefinition.create(mesh, OutfitLayouts.TEX, OutfitLayouts.TEX);
     }
 
