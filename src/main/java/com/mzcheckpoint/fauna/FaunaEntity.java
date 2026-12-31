@@ -79,6 +79,8 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
     int hunger = 20, trust = 0, fear = 0, forageFails = 0;
     UUID trustWith, owner;
     boolean stay;
+    /** Ambient dragons of the cities (see AmbientDragons): never target anyone, never warn, never fight back. Saved and handed to Return by Death. */
+    boolean passive;
     BlockPos home;
     private int nextTrust, nextBreed, nextEgg, nextScout, runUntil;
     /** Client-only render smoothing of the head (see FaunaClient.FaunaRenderer#addRenderData); never read or saved on the server. */
@@ -86,7 +88,7 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     /** Everything Return by Death must give back (immutable). */
-    public record State(int hunger, int trust, UUID trustWith, UUID owner, boolean stay, BlockPos home, int age, boolean saddled) {}
+    public record State(int hunger, int trust, UUID trustWith, UUID owner, boolean stay, BlockPos home, int age, boolean saddled, boolean passive) {}
 
     public FaunaEntity(EntityType<? extends Animal> type, Level level, Species species) {
         super(type, level);
@@ -115,6 +117,12 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
     public boolean bonded() { return owner != null; }
     public UUID owner() { return owner; }
     public boolean saddled() { return entityData.get(SADDLED); }
+    public boolean passive() { return passive; }
+    /** Server only: puts a saddle on it (city dragons that carry a guard). */
+    public void equipSaddle() { entityData.set(SADDLED, true); }
+    /** Server only: makes it a calm, persistent city animal (no target ever, no territory warning). */
+    public void makePassive() { passive = true; setTarget(null); }
+    @Override public void setTarget(LivingEntity t) { super.setTarget(passive ? null : t); }   // Mob#setTarget(LivingEntity), public; also stops DefendOwner/HurtByTarget
     public boolean sitting() { return stay && owner != null; }
     public int trust() { return trust; }
     public int hunger() { return hunger; }
@@ -294,7 +302,7 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
-        if (saddled()) spawnAtLocation(level, DragonGear.SADDLE);
+        if (saddled() && !passive) spawnAtLocation(level, DragonGear.SADDLE);
     }
 
     // ---- being pulled: while the player drives the carriage, the carriage places the dragon ahead of it (AI off, manual collision-checked movement)
@@ -471,6 +479,7 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
         out.putString("Owner", owner == null ? "" : owner.toString());
         out.putBoolean("Stay", stay);
         out.putBoolean("Saddled", saddled());
+        out.putBoolean("Passive", passive);
         if (pulledNoAi) out.putBoolean("NoAI", false);          // NoAI is only a temporary state of being pulled: never saved
         out.putBoolean("HasHome", home != null);
         if (home != null) { out.putInt("HomeX", home.getX()); out.putInt("HomeY", home.getY()); out.putInt("HomeZ", home.getZ()); }
@@ -485,16 +494,17 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
         trustWith = uuid(in.getStringOr("TrustWith", "")); owner = uuid(in.getStringOr("Owner", ""));
         stay = in.getBooleanOr("Stay", false);
         entityData.set(SADDLED, in.getBooleanOr("Saddled", false));
+        passive = in.getBooleanOr("Passive", false);
         home = in.getBooleanOr("HasHome", false) ? new BlockPos(in.getIntOr("HomeX", 0), in.getIntOr("HomeY", 0), in.getIntOr("HomeZ", 0)) : null;
     }
 
-    @Override public Object rewindState() { return new State(hunger, trust, trustWith, owner, stay, home, getAge(), saddled()); }
+    @Override public Object rewindState() { return new State(hunger, trust, trustWith, owner, stay, home, getAge(), saddled(), passive); }
 
     @Override
     public void restoreRewind(Object o) {
         if (!(o instanceof State s)) return;
         hunger = s.hunger(); trust = s.trust(); trustWith = s.trustWith(); owner = s.owner(); stay = s.stay(); home = s.home();
-        entityData.set(SADDLED, s.saddled());
+        entityData.set(SADDLED, s.saddled()); passive = s.passive();
         setAge(s.age());
     }
 

@@ -269,6 +269,7 @@
   "entity.mzcheckpoint.ash_fox": "Zorro de Ceniza",
   "entity.mzcheckpoint.land_dragon": "Dragón Terrestre",
   "entity.mzcheckpoint.water_dragon": "Dragón Acuático",
+  "entity.mzcheckpoint.royal_guard": "Guardia Real",
   "entity.mzcheckpoint.glint_frog": "Rana Centella",
   "message.mzcheckpoint.fauna.stay": "%s se queda quieto.",
   "message.mzcheckpoint.fauna.follow": "%s te sigue.",

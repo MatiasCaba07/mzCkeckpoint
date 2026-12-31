@@ -31,6 +31,7 @@ public final class NpcEntities implements ModInitializer {
         register("felt", 0.4F, 1.2F);     // skin del usuario: tools/npc/skin_felt.png
         register("elsa", 0.6F, 1.8F);     // skin del usuario: tools/npc/skin_elsa.png
         register("rom", 1.8F, 2.8F);       // gigante; textura del usuario: tools/npc/rom_sheet.png
+        register("royal_guard", 0.6F, 1.8F);   // guardia montada en los dragones de la entrada de la capital (fauna/AmbientDragons); skin dibujada por tools/npc/skin_guardia_real.py
         register("roswaal", 0.6F, 1.8F);   // textura aportada por el usuario: textures/entity/npc_roswaal.png (skin 64x64)
     }
 
