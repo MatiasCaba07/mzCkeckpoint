@@ -58,3 +58,6 @@ Vendas, curitas, analgésicos, morfina, inyectores de morfina y de adrenalina co
 
 ## Pantalla del cuerpo (etapa 4)
 Tecla H (configurable): `BodyScreen` muestra la vida de cada parte; con venda o curita en la mano principal, un clic en una parte la trata (`BodyTreatPayload`, el servidor valida y gasta el ítem). Incluye ajustes del indicador (visible, posición, tamaño). Sin verificar en juego. Los textos de los ítems ya llevan su descripción (lore).
+
+## Comandos de administración del cuerpo
+`/cuerpo admin dano <parte> <n>` (daño directo), `/cuerpo admin cortar <parte> [jugador]` (daña el miembro hasta cortarlo; cabeza y torso no), `/cuerpo admin reset [jugador]` (cuerpo nuevo y sano, sin derribo ni dolor), `/cuerpo admin tratar <vendaje|curita>`. Partes: las claves de `BodyPart` (p. ej. `arm_l`, `leg_r`, `foot_l`). Sin verificar en juego.

@@ -507,5 +507,10 @@
   "subtitles.mzcheckpoint.beast.misfortune_bird.attack": "Ave del infortunio ataca",
   "subtitles.mzcheckpoint.beast.misfortune_bird.hurt": "Ave del infortunio se queja",
   "subtitles.mzcheckpoint.beast.misfortune_bird.death": "Ave del infortunio muere",
-  "subtitles.mzcheckpoint.beast.misfortune_bird.step": "Ave del infortunio camina"
+  "subtitles.mzcheckpoint.beast.misfortune_bird.step": "Ave del infortunio camina",
+  "mzcheckpoint.cuerpo.admin.no_cortable": "La cabeza y el torso no se cortan.",
+  "mzcheckpoint.cuerpo.admin.ya_cortada": "Esa parte ya está cortada.",
+  "mzcheckpoint.cuerpo.admin.cortada": "%s de %s cortada.",
+  "mzcheckpoint.cuerpo.admin.no_se_corto": "No se pudo cortar %s de %s.",
+  "mzcheckpoint.cuerpo.admin.reseteado": "Cuerpo de %s restablecido."
 }

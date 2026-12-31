@@ -723,8 +723,56 @@ public final class BodyService implements ModInitializer {
                     .then(Commands.literal("dano")
                         .then(Commands.argument("parte", StringArgumentType.word())
                             .then(Commands.argument("n", DoubleArgumentType.doubleArg(0.1, 1000)).executes(c -> admin(c, "dano")))))
+                    .then(Commands.literal("cortar")
+                        .then(Commands.argument("parte", StringArgumentType.word())
+                            .executes(c -> cut(c, c.getSource().getPlayerOrException()))
+                            .then(Commands.argument("jugador", net.minecraft.commands.arguments.EntityArgument.player())
+                                .executes(c -> cut(c, net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "jugador"))))))
+                    .then(Commands.literal("reset")
+                        .executes(c -> resetBody(c, c.getSource().getPlayerOrException()))
+                        .then(Commands.argument("jugador", net.minecraft.commands.arguments.EntityArgument.player())
+                            .executes(c -> resetBody(c, net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "jugador")))))
                     .then(Commands.literal("tratar")
                         .then(Commands.argument("tipo", StringArgumentType.word()).executes(c -> admin(c, "tratar")))))));
+    }
+
+    /** Administración: daña la parte (miembro) una y otra vez hasta que se corta. Cabeza y torso no se cortan. */
+    private static int cut(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, ServerPlayer p) {
+        BodyPart part = BodyPart.fromKey(StringArgumentType.getString(c, "parte"));
+        if (part == null) { c.getSource().sendFailure(Component.translatableWithFallback("mzcheckpoint.cuerpo.admin.parte_desconocida", "Parte desconocida.")); return 0; }
+        if (part.isVital()) { c.getSource().sendFailure(Component.translatable("mzcheckpoint.cuerpo.admin.no_cortable")); return 0; }
+        Holder h = holder(p);
+        if (h.state == null || h.state.isDead()) { c.getSource().sendFailure(Component.translatableWithFallback("mzcheckpoint.cuerpo.admin.ilegible", "Estado ilegible: no se modifica.")); return 0; }
+        if (h.state.isLost(part)) { c.getSource().sendFailure(Component.translatable("mzcheckpoint.cuerpo.admin.ya_cortada")); return 0; }
+        List<BodyEvent> ev = new ArrayList<>();
+        try {
+            for (int i = 0; i < 20 && !h.state.isLost(part) && !h.state.isDead(); i++) {
+                List<BodyEvent> e = new ArrayList<>();
+                h.state.hit(part, balance.maxHealth(part) * 2, 0, true, ensureRecordOrNoPoint(p, h), e);
+                ev.addAll(e);
+            }
+        } finally {
+            handle(p, h, ev);
+            persist(p, h);
+            applyDerived(p, h.state);
+            if (!h.state.isDead()) syncVanillaHealth(p, h, true);
+        }
+        boolean lost = h.state.isLost(part);
+        c.getSource().sendSuccess(() -> Component.translatable(lost ? "mzcheckpoint.cuerpo.admin.cortada" : "mzcheckpoint.cuerpo.admin.no_se_corto", Component.translatable("mzcheckpoint.cuerpo.parte." + part.key()), p.getName()), true);
+        return lost ? 1 : 0;
+    }
+
+    /** Administración: cuerpo nuevo y sano (miembros enteros, sin derribo, sin curas ni dolor). */
+    private static int resetBody(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, ServerPlayer p) {
+        Holder h = new Holder(); h.state = new BodyState(balance); h.sentMask = 0;
+        HOLDERS.put(p, h);
+        persist(p, h);
+        applyDerived(p, h.state);
+        syncVanillaHealth(p, h, true);
+        BodyMedicine.onDeathOrRestore(p);
+        p.removeEffect(MobEffects.DARKNESS); p.removeEffect(MobEffects.SLOWNESS); p.removeEffect(MobEffects.BLINDNESS);
+        c.getSource().sendSuccess(() -> Component.translatable("mzcheckpoint.cuerpo.admin.reseteado", p.getName()), true);
+        return 1;
     }
 
     private static int admin(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, String what) throws com.mojang.brigadier.exceptions.CommandSyntaxException {

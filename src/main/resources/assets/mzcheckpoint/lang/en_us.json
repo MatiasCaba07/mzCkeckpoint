@@ -507,5 +507,10 @@
   "subtitles.mzcheckpoint.beast.misfortune_bird.attack": "Misfortune Bird attacks",
   "subtitles.mzcheckpoint.beast.misfortune_bird.hurt": "Misfortune Bird is hurt",
   "subtitles.mzcheckpoint.beast.misfortune_bird.death": "Misfortune Bird dies",
-  "subtitles.mzcheckpoint.beast.misfortune_bird.step": "Misfortune Bird steps"
+  "subtitles.mzcheckpoint.beast.misfortune_bird.step": "Misfortune Bird steps",
+  "mzcheckpoint.cuerpo.admin.no_cortable": "The head and torso cannot be severed.",
+  "mzcheckpoint.cuerpo.admin.ya_cortada": "That part is already severed.",
+  "mzcheckpoint.cuerpo.admin.cortada": "%s of %s severed.",
+  "mzcheckpoint.cuerpo.admin.no_se_corto": "Could not sever %s of %s.",
+  "mzcheckpoint.cuerpo.admin.reseteado": "%s's body was reset."
 }
