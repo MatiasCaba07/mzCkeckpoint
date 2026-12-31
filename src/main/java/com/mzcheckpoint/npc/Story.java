@@ -61,6 +61,32 @@ public final class Story {
         return stage;
     }
 
+    /** Color de una opción de diálogo. */
+    public static final int TALK = 0, MAIN = 1, SIDE = 2;
+
+    /**
+     * Qué función cumple esa opción en este momento: hace avanzar la historia principal, un encargo secundario, o es solo
+     * charla. En las preguntas con dos respuestas, ambas son de la misión, para no delatar la correcta.
+     */
+    public static int kind(String npc, String node, int stage) {
+        if (after(node, stage) != stage) return MAIN;
+        boolean main = switch (node) {
+            case "errand_lost", "errand_liria_lost" -> true;
+            case "shelf1_bad" -> stage == 10;
+            case "shelf2_bad" -> stage == 11;
+            case "sort1_bad" -> stage == 6;
+            case "sort2_bad" -> stage == 7;
+            case "barricades_ask" -> stage == 18;
+            case "pitch" -> stage == 20;
+            case "mz_lost" -> stage >= 26 && stage <= 28;
+            // el primer encargo de Alden es parte del capítulo de llegada
+            case "help", "thanks" -> npc.equals("alden") && stage <= 1;
+            default -> false;
+        };
+        if (main) return MAIN;
+        return node.equals("help") || node.equals("thanks") || node.equals("patrol") ? SIDE : TALK;
+    }
+
     /** El aviso en pantalla al pasar a una etapa, o null. */
     public static String title(int stage) {
         return switch (stage) {

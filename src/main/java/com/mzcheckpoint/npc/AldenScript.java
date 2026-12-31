@@ -9,21 +9,28 @@ public final class AldenScript extends TownScript {
         super("El posadero", "Alden", List.of(new int[] {21, 1, -17}, new int[] {26, 1, -17}, new int[] {31, 1, -17},
             new int[] {21, 1, -11}, new int[] {26, 1, -11}, new int[] {31, 1, -11}), 0, new Reward("minecraft:bread", 3));
 
-        node("first", "worried", "wave", "Vaya, no pareces de por aquí. ¿Estás perdido?");
-        node("first_known", "happy", "wave", "Así que eres la cara nueva de la que me hablaron.", "Soy Alden. Esta es mi posada.");
+        node("first", "worried", "wave", "Pasa, pasa, que entra frío.", "Vaya, no pareces de por aquí. ¿Estás perdido?");
+        node("first_known", "happy", "wave", "Así que eres la cara nueva de la que me hablaron.", "Pasa. Aquí se habla mejor sentado.");
+        node("unnamed", "happy", "nod", "Otra vez por aquí. Buena señal.", "Con las prisas ni nos presentamos.");
         label("first_lost", "Creo que sí.");
-        node("first_lost", "happy", "nod", "Bueno, sea cual sea tu historia, primero necesitas descansar.", "Soy Alden. Esta es mi posada.");
+        node("first_lost", "happy", "nod", "Pues llegaste a buen sitio para estarlo.", "Sea cual sea tu historia, primero necesitas descansar.");
         label("first_here", "Depende de dónde sea «aquí».");
-        node("first_here", "neutral", "gesture", "Valdoria. Si el nombre no te dice nada, con más razón: siéntate.", "Soy Alden.");
+        node("first_here", "neutral", "gesture", "Valdoria. Si el nombre no te dice nada, con más razón: siéntate.");
         label("first_rude", "No te importa.");
-        node("first_rude", "neutral", "", "Puede ser. La sopa igual está caliente.", "Me llamo Alden, por si cambias de idea.");
+        node("first_rude", "neutral", "", "Puede ser. La sopa igual está caliente.");
+        label("name", "¿Cómo te llamas?");
+        node("name", "happy", "serve", "Alden. Posadero, cocinero y, cuando hace falta, el que separa las peleas.",
+            "Esta es mi posada. Pregunta lo que quieras sobre ella, o sobre Valdoria.");
+        node("name_rude", "neutral", "nod", "Mira, ahora sí preguntas. Alden.", "Esta es mi posada. Aquí los modales se perdonan una vez.");
         label("again", "Ya me lo dijiste, Alden.");
         node("again", "worried", "", "*Alden deja el trapo y te mira un largo rato.", "¿Cómo sabes mi nombre? No te había visto en mi vida.", "...Siéntate. Estás pálido.");
 
         node("back", "worried", "react", "*Alden frunce el ceño, como si buscara algo que se le escapa.",
             "Qué raro. Juraría que esta mañana ya habíamos tenido esta charla.", "Será el sueño. Tienes cara de no haber dormido nada.");
         node("alarm", "worried", "armed", "¡Adentro, rápido! Cuando Serah grita, no se discute.");
-        node("armed", "worried", "armed", "Dentro de la posada no hace falta eso en la mano.");
+        node("armed", "worried", "armed", "Eso no te hace falta para hablar conmigo. Guárdalo, ¿sí?");
+        node("victory", "happy", "gesture", "Todavía huele a humo, pero el pueblo sigue en pie.",
+            "Se cuenta que estuviste en el camino cuando cayó esa cosa.", "Hoy la casa invita.");
         node("ready", "happy", "nod", "Huele a madera limpia. ¿Fuiste tú?");
         node("after", "happy", "laugh", "Desde que limpiaste las mesas, los clientes preguntan qué pasó.", "Les digo que contraté ayuda. No me creen.");
         node("village", "happy", "gesture", "En un pueblo chico todo se sabe.", "Ya me contaron que anduviste dando una mano por ahí.");
@@ -43,9 +50,12 @@ public final class AldenScript extends TownScript {
         label("rumor", "¿Se comenta algo raro?");
         node("rumor0", "worried", "", "Un viajero pagó tres noches y durmió una.", "Su mochila sigue arriba.");
         node("rumor1", "worried", "gesture", "Serah dice que por las noches el bosque está demasiado callado.", "Y a Serah no la asusta el silencio así nomás.");
-        node("rumor2", "worried", "point", "Ya conoces a medio pueblo, así que te lo digo.", "Si algo pasa, esta posada es de paredes gruesas. Vengan todos aquí.");
-        label("help", "¿Puedo ayudarte?");
-        node("help", "happy", "nod", "Siempre. Empieza por las mesas.", "Las seis del salón. El trapo está donde lo dejes.");
+        node("rumor2", "worried", "point", "Ya conoces a medio pueblo, así que te lo digo.", "Si algo pasa, esta posada tiene paredes gruesas. Que vengan todos aquí.");
+        node("rumor3", "neutral", "gesture", "Ahora se habla de una sola cosa.",
+            "De dónde salió esa bestia, nadie lo sabe. Y prefieren no preguntarlo con la boca llena.");
+        label("help", "¿Por dónde empiezo a ayudarte?");
+        node("help", "happy", "nod", "Por las mesas, que es por donde empecé yo.",
+            "Las seis del salón, una por una. El trapo está donde lo dejes.");
         label("remind", "¿Qué tenía que hacer?");
         node("remind", "neutral", "point", "Las seis mesas del salón. Con clic derecho, una por una.");
         label("thanks", "Las mesas están listas.");
@@ -111,6 +121,9 @@ public final class AldenScript extends TownScript {
         if (c.story() == 21) return List.of("stay");
         return c.story() == 4 && !c.parcel() ? List.of("errand_liria_lost") : List.of();
     }
+
+    /** Alden pide ayuda recién cuando ya le dio techo. */
+    @Override protected boolean offersHelp(Context c) { return c.story() >= 1; }
 
     @Override public String struck() { return "¡Eh! En mi posada no. Eso no se olvida tan fácil."; }
 }

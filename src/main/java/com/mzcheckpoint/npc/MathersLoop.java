@@ -101,6 +101,7 @@ final class MathersLoop {
             if (loop == 3 && key.equals("roswaal")) MathersMansion.start(p, MERCHANT, x -> leave(server, x));
             else if (key.equals("rem")) MathersMansion.say(p, "rem", "Buenos días. El señor toma té a primera hora.");
             else if (key.equals("ram")) MathersMansion.say(p, "ram", "¿Qué miras así? Parece que viste un fantasma.");
+            else MathersMansion.idle(p, key, stage);
             return;
         }
         if (stage == 44 && key.equals("rem")) MathersMansion.start(p, MORNING, x -> {
@@ -120,7 +121,7 @@ final class MathersLoop {
         else if (stage == 48 && key.equals("rem")) {
             if (server.overworld().getDayTime() % 24000L < 13000L) MathersMansion.start(p, WAIT, x -> { });
             else if (able(p)) MathersMansion.start(p, INVITE, x -> invitation(server, x));
-        }
+        } else MathersMansion.idle(p, key, stage);
     }
 
     /** Una vez por segundo, por cada jugador entre las etapas 43 y 49. */

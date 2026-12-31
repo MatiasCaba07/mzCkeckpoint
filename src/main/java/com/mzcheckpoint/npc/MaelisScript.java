@@ -10,13 +10,19 @@ public final class MaelisScript extends TownScript {
             new Reward("minecraft:writable_book", 1));
 
         node("first", "neutral", "react", "Oh. Un ejemplar sin catalogar.", "Perdón: una persona. Paso demasiado tiempo aquí.");
-        node("first_known", "happy", "gesture", "¡Tú! El rumor con piernas.", "Soy Maelis. Tengo unas catorce preguntas.");
+        node("first_known", "happy", "gesture", "¡Tú! El rumor con piernas.", "Tengo unas catorce preguntas.");
+        node("unnamed", "happy", "write", "Volviste. Te anoté como «visitante sin nombre, ida y vuelta».",
+            "Y yo tampoco te di el mío. Imperdonable para alguien que cataloga.");
         label("first_lost", "No recuerdo de dónde vengo.");
-        node("first_lost", "happy", "gesture", "Qué terrible. Y qué interesante, si me permites.", "Soy Maelis. Lo investigaremos con método.");
+        node("first_lost", "happy", "gesture", "Qué terrible. Y qué interesante, si me permites.", "Lo investigaremos con método.");
         label("first_here", "¿Tienen mapas?");
-        node("first_here", "happy", "point", "Tenemos tres, y dos se contradicen.", "Soy Maelis. Alguien que pide mapas me cae bien.");
+        node("first_here", "happy", "point", "Tenemos tres, y dos se contradicen.", "Alguien que pide mapas me cae bien.");
         label("first_rude", "No vine a charlar.");
-        node("first_rude", "neutral", "nod", "Excelente, es una biblioteca.", "Maelis. Por si la necesidad de charlar te sorprende.");
+        node("first_rude", "neutral", "nod", "Excelente: es una biblioteca.");
+        label("name", "¿Cómo te llamas?");
+        node("name", "happy", "gesture", "Maelis. Bibliotecaria, cronista y la única que corrige los carteles del pueblo.",
+            "Pregúntame por lo que se guarda aquí. Es mi tema favorito.");
+        node("name_rude", "neutral", "nod", "Maelis. Por si la necesidad de charlar te sorprende.");
         label("again", "Ya me preguntaste eso, Maelis.");
         node("again", "worried", "react", "*Maelis deja la pluma sin mirar dónde cae.", "Fascinante. Yo anoto a cada visitante y tu nombre no figura.",
             "O falla mi registro, o falla algo mucho más grande.");
@@ -25,6 +31,8 @@ public final class MaelisScript extends TownScript {
             "¿A ti te pasa algo parecido?");
         node("alarm", "worried", "armed", "La campana. Cierra la puerta, por favor, y aléjate de las velas.");
         node("armed", "worried", "armed", "Entre libros, los filos se guardan. Es la regla más antigua que acabo de inventar.");
+        node("victory", "happy", "write", "Estoy escribiendo la crónica de esa noche.",
+            "Intento no exagerar. Es difícil: la verdad ya suena exagerada.", "Tu parte la dejé tal como fue.");
         node("ready", "happy", "nod", "Tienes polvo de estante en los dedos. Buena señal.");
         node("after", "happy", "give", "El catálogo cuadra por primera vez en once años.", "Estoy considerando enmarcarlo.");
         node("village", "happy", "gesture", "He empezado una crónica de tu estadía.", "Hasta ahora eres un personaje bastante servicial.");
@@ -53,6 +61,8 @@ public final class MaelisScript extends TownScript {
         node("remind", "neutral", "point", "Muro oeste, estante interior del este y muro del fondo. Planta baja.");
         label("thanks", "Los estantes están revisados.");
         node("thanks", "happy", "give", "Impecable. Toma un libro en blanco.", "Escribe lo que recuerdes. Sobre todo lo que nadie más recuerde.");
+        node("rumor3", "worried", "read", "Ahora la bestia sí está en un acta. La mía.",
+            "Lo que no encuentro es ninguna anterior. No sé si eso me tranquiliza.");
         label("books", "¿Necesitas ayuda con los libros?");
         node("books", "happy", "shelve", "Siempre. Hay tres pilas: registros, correspondencia y poesía mala.",
             "Primero: un acta con el recuento de una cosecha. ¿Dónde va?");
@@ -72,7 +82,8 @@ public final class MaelisScript extends TownScript {
         label("book_memory", "El libro sobre la memoria.");
         node("book_memory", "worried", "read", "Recoge casos de gente que olvidó quién era.",
             "Algunos recuperaron algo con un olor, un nombre, un lugar. Otros nunca.",
-            "El autor no promete nada. Yo tampoco.", "Pero si algo te resulta familiar, ven y lo anotamos juntos.");
+            "El autor no promete nada. Yo tampoco.", "Pero si algo te resulta familiar, ven y lo anotamos juntos.",
+            "Ah, y deberías pasar por la posada. Alden está preparando algo y finge que no.");
 
         label("report", "Encontramos huellas enormes.");
         node("report", "worried", "read", "Descríbelas. Despacio.", "*Maelis pasa páginas cada vez más rápido.",

@@ -3,6 +3,15 @@
 - Corregido: tras Return by Death quedaban hasta 20 s de invulnerabilidad cuando el control volvía antes de terminar la restauración. Ahora se puede recibir daño apenas vuelve el control.
 - No cubre las cinemáticas que solo existen en el cliente.
 
+## Revisión del sistema de diálogos (31-dic-2026): SIN COMPILAR NI PROBAR
+- Presentaciones: los cinco vecinos principales ya no dicen su nombre solos; primero se reacciona a su saludo y después se pregunta. Los del pueblo Mathers también se presentan antes de ofrecer su tema. Hasta entonces se los ve por su oficio (cartel, subtítulos y panel de misiones).
+- El trabajo se ofrece con contexto: Alden después de dar techo; los demás después de contar a qué se dedican.
+- Colores de las opciones según su función: amarillo (historia principal), celeste (encargo secundario), blanco (charla). `Story.kind`.
+- Ritmo: frases más cortas en pantalla, sin pausa larga tras hablar el jugador, clic derecho para pasar. Las escenas de la mansión, capital, Arcos 4 y 5 y la reunión ya no usan 4 s fijos por frase.
+- Movimiento bloqueado durante la charla (`dialogue/TalkPayload`): agacharse la corta; también se corta si atacan al jugador, suena la alarma o el vecino desaparece. Caduca solo a los 2 s sin aviso del servidor.
+- Coherencia: comentarios tras caer la Mabeastia, personajes de la mansión y la capital responden fuera de su turno, desconocidos sin nombre en los subtítulos, pistas para llegar de un vecino al siguiente.
+- Pendiente: la conversación de Echidna y las frases de combate no se tocaron.
+
 ## Petelgeuse: huida de la cueva y final con el Evangelio (31-dic-2026): SIN COMPILAR NI PROBAR
 - Al agotar la vida en la fase III la cueva se derrumba y la araña persigue a los participantes de la arena a la boca, por los túneles reales de la cueva (unos 45 s).
 - QTE con las teclas normales (saltar, izquierda, derecha, agacharse) para esquivar rocas. Cada fallo quita vida (nunca mata) y acerca a la araña; al tercero los atrapa y la huida se repite.

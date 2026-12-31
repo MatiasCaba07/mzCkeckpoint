@@ -19,8 +19,13 @@ public record DialogueMenuPayload(String prompt, List<Entry> options, double ax,
         this(prompt, options, ax, ay, az, "zerotea pick");
     }
 
-    /** {@code seen}: the player already talked about this topic (shown dimmed). */
-    public record Entry(String id, String label, boolean seen) {}
+    /**
+     * {@code seen}: the player already talked about this topic (shown dimmed). {@code kind}: 0 normal talk (white),
+     * 1 main quest (yellow), 2 side quest (light blue).
+     */
+    public record Entry(String id, String label, boolean seen, int kind) {
+        public Entry(String id, String label, boolean seen) { this(id, label, seen, 0); }
+    }
 
     public static final Type<DialogueMenuPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath("mzcheckpoint", "dialogue_menu"));
 
@@ -28,7 +33,7 @@ public record DialogueMenuPayload(String prompt, List<Entry> options, double ax,
         (buf, p) -> {
             buf.writeUtf(p.prompt(), 200);
             buf.writeVarInt(p.options().size());
-            for (Entry e : p.options()) { buf.writeUtf(e.id(), 32); buf.writeUtf(e.label(), 120); buf.writeBoolean(e.seen()); }
+            for (Entry e : p.options()) { buf.writeUtf(e.id(), 32); buf.writeUtf(e.label(), 120); buf.writeBoolean(e.seen()); buf.writeByte(e.kind()); }
             buf.writeDouble(p.ax()); buf.writeDouble(p.ay()); buf.writeDouble(p.az());
             buf.writeUtf(p.command(), 64);
         },
@@ -36,7 +41,7 @@ public record DialogueMenuPayload(String prompt, List<Entry> options, double ax,
             String prompt = buf.readUtf(200);
             int n = Math.min(16, buf.readVarInt());
             List<Entry> l = new ArrayList<>();
-            for (int i = 0; i < n; i++) l.add(new Entry(buf.readUtf(32), buf.readUtf(120), buf.readBoolean()));
+            for (int i = 0; i < n; i++) l.add(new Entry(buf.readUtf(32), buf.readUtf(120), buf.readBoolean(), buf.readByte()));
             return new DialogueMenuPayload(prompt, l, buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readUtf(64));
         });
 

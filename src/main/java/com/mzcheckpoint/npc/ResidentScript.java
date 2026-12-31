@@ -25,6 +25,28 @@ public final class ResidentScript implements NpcScript {
         this.voice = voice;
     }
 
+    /** Cada uno se despide a su manera. */
+    private String farewell() {
+        return switch (name) {
+            case "Benita" -> "Vuelve cuando quieras. El puesto no se mueve.";
+            case "Rufo" -> "Cierra bien al salir.";
+            case "Tadeo" -> "Ve por el borde, no por los surcos.";
+            case "Marga" -> "Adiós. Y si ves a mis chicos, mándalos a casa.";
+            case "Petra" -> "La tranquera, no la olvides.";
+            case "Elvira" -> "Anda. Y la próxima trae ese cuello, que lo coso.";
+            case "Bruno" -> "Si algo cruje, ya sabes a quién buscar.";
+            case "Iker" -> "¡Nos vemos! Si tardo en saludar, es que voy corriendo.";
+            case "Anselmo" -> "Anda, anda. Yo de aquí no me muevo.";
+            case "Nilo" -> "¡Chau! ¡No le digas a mi mamá dónde estoy!";
+            case "Ada" -> "Chau. Si ves una hoja rara, me la guardas.";
+            case "Hugo" -> "Vaya por lo iluminado.";
+            case "Nadia" -> "Buen camino. Voy a estar mirando.";
+            case "Ciro" -> "Hasta la próxima vuelta, amigo.";
+            case "Lena" -> "Que llegues adonde vas.";
+            default -> "Hasta luego.";
+        };
+    }
+
     private String greetingFor(Context c) {
         if (!c.progress().met) return "first";
         if (c.returned()) return "back";
@@ -73,7 +95,7 @@ public final class ResidentScript implements NpcScript {
                     case "self" -> say(voice.self());
                     case "work" -> say(voice.work());
                     case "news" -> news(context.get());
-                    case "bye" -> new Conversation.Node(List.of(Conversation.Line.npc("Hasta luego.")), END);
+                    case "bye" -> new Conversation.Node(List.of(Conversation.Line.npc(farewell())), END);
                     default -> null;
                 };
             }
@@ -85,7 +107,7 @@ public final class ResidentScript implements NpcScript {
                 Context c = context.get();
                 List<Conversation.Choice> out = new ArrayList<>();
                 if (!c.progress().met) {
-                    out.add(new Conversation.Choice("hello", "Hola. No soy de por aquí."));
+                    out.add(new Conversation.Choice("hello", "Hola, no soy de por aquí. ¿Cómo te llamas?"));
                     if (!c.remembered().isEmpty()) out.add(new Conversation.Choice("again", "Hola otra vez, " + name + "."));
                 } else {
                     out.add(new Conversation.Choice("news", "¿Te enteraste de algo?"));

@@ -241,7 +241,7 @@ final class AshesArc {
         serahMissing = 0;
         NpcEntity npc = new NpcEntity(NpcService.TYPES.get("serah"), level, "serah");
         npc.setPos(x, y, z);
-        npc.setCustomName(Component.literal("Serah"));
+        npc.setCustomName(Component.literal("Guardia"));
         UUID id = npc.getUUID();
         if (NpcStore.update(server, d -> d.entities.put("serah", id))) level.addFreshEntity(npc);
     }

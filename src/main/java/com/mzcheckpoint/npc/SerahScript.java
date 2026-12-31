@@ -9,14 +9,18 @@ public final class SerahScript extends TownScript {
         super("La guardia", "Serah", List.of(new int[] {-69, 1, 6}, new int[] {6, 1, -68}, new int[] {70, 1, -13},
             new int[] {13, 1, 68}), 0, new Reward("minecraft:shield", 1));
 
-        node("first", "neutral", "react", "Alto. Nombre y procedencia.", "*Espera. No tienes respuesta que darle.", "Anotado: desconocido. Se queda a la vista.");
-        node("first_known", "neutral", "nod", "Me informaron de su llegada.", "Serah, guardia de Valdoria.");
+        node("first", "neutral", "react", "Alto. Nombre y procedencia.", "*Espera. No tienes una respuesta que darle.", "Anotado: desconocido. Se queda a la vista.");
+        node("first_known", "neutral", "nod", "Me informaron de su llegada.");
+        node("unnamed", "neutral", "look", "El desconocido de nuevo.", "Sigue en mi registro sin más datos. El suyo y el mío.");
         label("first_lost", "No sé cómo llegué.");
-        node("first_lost", "worried", "nod", "Eso es un parte honesto. Lo prefiero a una buena mentira.", "Soy Serah. Duerma en la posada.");
+        node("first_lost", "worried", "nod", "Eso es un parte honesto. Lo prefiero a una buena mentira.", "Esta noche duerma en la posada.");
         label("first_here", "Vengo en paz.");
-        node("first_here", "neutral", "nod", "Todos dicen eso. Algunos lo cumplen.", "Serah, guardia.");
+        node("first_here", "neutral", "nod", "Todos dicen eso. Algunos lo cumplen.");
         label("first_rude", "¿Y tú quién eres?");
-        node("first_rude", "angry", "point", "La que decide si cruza esa plaza.", "Serah. Modere el tono.");
+        node("first_rude", "angry", "point", "La que decide si cruza esta plaza.", "Modere el tono.");
+        label("name", "¿Con quién tengo el gusto?");
+        node("name", "neutral", "nod", "Serah, guardia de Valdoria.", "Si ve algo raro, me lo dice a mí antes que a nadie.");
+        node("name_rude", "neutral", "nod", "Serah. Guardia.", "Ahora que pregunta bien, respondo bien.");
         label("again", "Ya me diste el alto, Serah.");
         node("again", "angry", "armed", "*La lanza baja apenas un dedo, apuntando hacia ti.", "No he registrado ese encuentro. Y yo registro todo.",
             "Lo tendré presente.");
@@ -24,6 +28,8 @@ public final class SerahScript extends TownScript {
         node("back", "worried", "look", "Un momento.", "Tengo la sensación de haber hecho ya esta ronda.", "Usted me mira como si supiera algo. No se aleje.");
         node("alarm", "angry", "point", "¡Bajo techo, ahora! Las preguntas después.");
         node("armed", "neutral", "armed", "Arma a la vista dentro del pueblo. Envaine.");
+        node("victory", "neutral", "nod", "Conté a los vecinos tres veces al amanecer.", "No falta nadie.",
+            "Usted tuvo parte en eso. Queda registrado, y esta vez lo digo con gusto.");
         node("ready", "happy", "nod", "Viene de los cruces. ¿Informe?");
         node("after", "happy", "nod", "Anoche se vio cada camino desde la torre.", "Buen trabajo. No lo digo seguido.");
         node("village", "neutral", "nod", "Los vecinos hablan bien de usted. Sigo atenta, pero menos.");
@@ -54,7 +60,10 @@ public final class SerahScript extends TownScript {
         label("roads", "¿Qué caminos conviene evitar?");
         node("roads", "neutral", "point", "El bosque del norte, siempre que pueda. El oeste, pasado el campamento abandonado, nunca solo.",
             "De noche, ningún camino sin farol.", "Si oye aullidos, no investigue. Vuelva y avise.",
-            "La guardia no es valentía. Es contar quién falta.");
+            "La guardia no es valentía. Es contar quién falta.",
+            "Si busca saber qué había antes de estos caminos, pregunte a la bibliotecaria. Maelis guarda los registros.");
+        node("rumor3", "neutral", "look", "Sin rastros nuevos al oeste.",
+            "Igual sigo la ronda. Una cosa que nadie conoce puede no venir sola.");
         label("patrol", "¿Puedo acompañarte en la ronda?");
         node("patrol", "neutral", "nod", "Puede. A mi lado, no adelante.", "Si me detengo, usted también.");
 

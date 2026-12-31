@@ -1,5 +1,6 @@
 package com.mzcheckpoint.npc;
 
+import com.mzcheckpoint.dialogue.Conversation;
 import com.mzcheckpoint.dialogue.DialogueNet;
 import com.mzcheckpoint.leviathan.SceneCamPayload;
 import com.mzcheckpoint.leviathan.SceneScript;
@@ -29,19 +30,18 @@ public final class MathersMansion {
         RAM_OFFICE = new Place(59, 24, -370, 0F), YOU_OFFICE = new Place(61, 24, -369, 215F), YOU_ROOM = new Place(-58, 10, -325, -90F),
         REM_ROOM = new Place(-56, 10, -325, 90F);
 
-    private static final int EVERY = 4;
-
     /** {quién, qué dice}; "" es el protagonista. */
     private static final String[][] DOOR = {
-        {"rem", "Buenos días. ¿Tiene una cita?"},
+        {"rem", "Buenos días. Soy Rem, sirvienta de esta casa. ¿Tiene una cita?"},
         {"", "No. Necesito hablar con Roswaal. Busco ayuda para quitarme una maldición."},
         {"rem", "Rem va a comunicar su llegada."},
-        {"ram", "¿Quién es este? ¿Y por qué lo dejaron entrar sin saber quién es?"},
+        {"ram", "Ram es la hermana mayor y quiere saber quién es este. ¿Y por qué lo dejaron entrar sin saberlo?"},
         {"", "Estoy aquí mismo. Pueden preguntarme a mí."},
         {"ram", "Ram ya te preguntó todo lo que le interesaba. Nada."},
         {"rem", "Disculpe a mi hermana. Por aquí, por favor. Rem lo lleva al despacho."}};
     private static final String[][] OFFICE = {
         {"roswaal", "Una visita. Pasa, pasa. Los papeles pueden esperar."},
+        {"roswaal", "Soy Roswaal L. Mathers, el señor de esta casa. Ahora, dime qué te trae."},
         {"", "No recuerdo mi pasado. Y necesito ayuda para quitarme una maldición."},
         {"roswaal", "¿Una maldición, dices? Qué interesante…"},
         {"", "Otras personas también notaron algo extraño en mí."},
@@ -69,7 +69,9 @@ public final class MathersMansion {
 
     private static final class Scene {
         String[][] lines;
-        int line, second, end;
+        int line, end;
+        /** Ticks que faltan para la frase siguiente, y cuántos lleva en pantalla la actual. */
+        int wait, shown;
         /** Si está, reemplaza al avance de etapa al terminar. */
         java.util.function.Consumer<ServerPlayer> then;
     }
@@ -92,7 +94,12 @@ public final class MathersMansion {
     static boolean talk(ServerPlayer p, CharacterNpc npc) {
         MinecraftServer server = p.level().getServer();
         NpcData data = NpcStore.get(server);
-        if (data == null || p.isSpectator() || !npc.getUUID().equals(data.entities.get("canon_" + npc.key()))) return false;
+        if (data == null || p.isSpectator()) return false;
+        if (npc.getUUID().equals(data.entities.get("capital_" + npc.key()))) {
+            if (!scenes.containsKey(p.getUUID())) idle(p, npc.key(), data.story(p.getUUID()));
+            return true;
+        }
+        if (!npc.getUUID().equals(data.entities.get("canon_" + npc.key()))) return false;
         if (scenes.containsKey(p.getUUID())) return true;
         int stage = data.story(p.getUUID());
         String key = npc.key();
@@ -105,7 +112,35 @@ public final class MathersMansion {
             start(p, ROOM, 39);
         } else if ((stage == 39 || stage == 41) && key.equals("rem")) start(p, ASK_REM, stage == 39 ? 40 : 42);
         else if ((stage == 39 || stage == 40) && key.equals("ram")) start(p, ASK_RAM, stage == 39 ? 41 : 42);
+        else idle(p, key, stage);
         return true;
+    }
+
+    /** Lo que responde un personaje cuando no tiene nada pendiente con el jugador, según el momento. */
+    static void idle(ServerPlayer p, String key, int stage) {
+        boolean capital = stage >= 50 && stage <= 56, early = stage <= 43, day = stage >= 44 && stage <= 50;
+        String line = switch (key) {
+            case "rem" -> stage == 37 ? "El señor lo espera. Rem no lo haría esperar."
+                : stage == 68 ? "El señor lo espera en su despacho."
+                : early ? "Rem tiene trabajo. Si necesita algo concreto, pídalo."
+                : "Rem está ocupada con la casa. Lo atiende en un momento.";
+            case "ram" -> stage == 36 ? "Habla con Rem. Ram no anuncia visitas."
+                : early ? "Si no traes nada útil, al menos no estorbes."
+                : "Ram está trabajando. Intenta imitarla en otra parte.";
+            case "roswaal" -> early ? "Las respuestas llegan a quien sabe esperarlas. Por ahora, disfruta de mi casa."
+                : day ? "¿Cómodo en la casa? Me alegra. Hablaremos a su debido tiempo."
+                : stage >= 69 ? "Por hoy ya conversamos bastante."
+                : "Descansa primero. Ya tendremos tiempo de conversar.";
+            case "emilia" -> capital ? "Sigamos buscando. No puede haber ido muy lejos."
+                : stage >= 70 ? "Gracias por acompañarnos hoy."
+                : "Descansa cuando puedas. Todavía tienes mala cara.";
+            case "beatrice" -> stage >= 67 ? "Betty ya respondió todo lo que pensaba responder."
+                : "¿Otra vez tú? La puerta está detrás. Úsala.";
+            case "felt" -> "¿Qué miras? Si no vas a ofrecer nada, circula.";
+            case "rom" -> "Aquí se bebe o se negocia. Lo demás, afuera.";
+            default -> null;
+        };
+        if (line != null) say(p, key, line);
     }
 
     static void start(ServerPlayer p, String[][] lines, java.util.function.Consumer<ServerPlayer> then) {
@@ -120,6 +155,26 @@ public final class MathersMansion {
         s.lines = lines;
         s.end = end;
         scenes.put(p.getUUID(), s);
+    }
+
+    /** Clic derecho durante una escena: pasa a la frase siguiente. */
+    static boolean skip(ServerPlayer p) {
+        Scene s = scenes.get(p.getUUID());
+        if (s == null) return false;
+        if (s.shown >= 6) s.wait = 0;
+        return true;
+    }
+
+    /** Cada tick: las frases avanzan según su largo, sin esperas fijas, y el jugador se queda quieto mientras dura. */
+    static void playScenes(MinecraftServer server) {
+        if (scenes.isEmpty()) return;
+        for (UUID id : java.util.List.copyOf(scenes.keySet())) {
+            Scene s = scenes.get(id);
+            ServerPlayer p = server.getPlayerList().getPlayer(id);
+            if (s == null) continue;
+            if (p == null) { scenes.remove(id); continue; } // se desconectó: la escena se repite cuando toque
+            if (p.isAlive() && !p.isSpectator()) play(server, p, s);
+        }
     }
 
     /** Se llama una vez por segundo. */
@@ -137,7 +192,7 @@ public final class MathersMansion {
             whale |= stage == 84;
             if (!p.isAlive() || p.isSpectator() || stage < 35 || stage > 56 && !MathersArc3.inside(stage) && !ValdoriaRuin.inside(stage)
                 && !AshesArc.inside(stage) && !LifausArc.inside(stage)) {
-                scenes.remove(p.getUUID()); // murió o volvió atrás: la escena se repite cuando toque
+                if (scenes.remove(p.getUUID()) != null) DialogueNet.release(p); // murió o volvió atrás: se repite cuando toque
                 continue;
             }
             if (site == null && (site = NpcSites.mathers(server)) == null) return;
@@ -160,7 +215,6 @@ public final class MathersMansion {
             if (MathersArc3.inside(stage)) MathersArc3.tick(server, level, site, p, stage);
             Scene s = scenes.get(p.getUUID());
             if (s == null && stage == 42) watch(server, level, site, p);
-            else if (s != null) play(server, level, site, p, s);
             if (stage >= 43 && stage < 50) MathersLoop.tick(server, level, site, p, stage);
         }
         MathersLoop.free(inside);
@@ -218,14 +272,20 @@ public final class MathersMansion {
         hint(p, Story.title(36));
     }
 
-    private static void play(MinecraftServer server, ServerLevel level, ValdoriaSite.Site site, ServerPlayer p, Scene s) {
-        com.mzcheckpoint.cinematic.SceneShield.on(p, 30); // tampoco durante el diálogo
-        if (s.second++ % EVERY != 0) return;
+    private static void play(MinecraftServer server, ServerPlayer p, Scene s) {
+        if (s.shown++ % 10 == 0) {
+            com.mzcheckpoint.cinematic.SceneShield.on(p, 30); // tampoco durante el diálogo
+            DialogueNet.hold(p, 40, false);
+        }
+        if (s.wait > 0) { s.wait--; return; }
         if (s.line < s.lines.length) {
             String[] line = s.lines[s.line++];
             say(p, line[0], line[1]);
+            s.wait = Conversation.holdFor(line[1]);
+            s.shown = 1;
             return;
         }
+        DialogueNet.release(p);
         if (s.then != null) {
             scenes.remove(p.getUUID());
             s.then.accept(p); // puede empezar otra escena
@@ -278,8 +338,8 @@ public final class MathersMansion {
     private static void hint(ServerPlayer p, String text) { p.displayClientMessage(Component.literal(text), true); }
 
     static void say(ServerPlayer p, String who, String text) {
-        String speaker = switch (who) { case "emilia" -> "Emilia"; case "beatrice" -> "Beatrice"; case "felt" -> "Felt"; case "elsa" -> "Elsa"; case "reinhard" -> "Reinhard"; case "rem" -> "Rem"; case "ram" -> "Ram"; case "roswaal" -> "Roswaal"; case "" -> p.getName().getString(); default -> who; };
-        if (DialogueNet.hasSubtitles(p)) DialogueNet.subtitle(p, who.isEmpty() ? 1 : 2, speaker, text, 80);
+        String speaker = switch (who) { case "emilia" -> "Emilia"; case "beatrice" -> "Beatrice"; case "felt" -> "Felt"; case "elsa" -> "Elsa"; case "reinhard" -> "Reinhard"; case "rem" -> "Rem"; case "ram" -> "Ram"; case "rom" -> "Rom"; case "mujer" -> "Mujer de negro"; case "pelirrojo" -> "Joven pelirrojo"; case "chica" -> "Chica de cabello plateado"; case "roswaal" -> "Roswaal"; case "" -> p.getName().getString(); default -> who; };
+        if (DialogueNet.hasSubtitles(p)) DialogueNet.subtitle(p, who.isEmpty() ? 1 : 2, speaker, text, Conversation.holdFor(text));
         else p.sendSystemMessage(Component.literal(speaker + ": " + text));
     }
 }
