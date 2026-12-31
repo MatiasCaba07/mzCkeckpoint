@@ -127,7 +127,7 @@ public final class FaunaService implements ModInitializer {
     }
 
     /** Villagers close by, or wooden building blocks / paths in a sampled grid at the surface: a place somebody built; the fauna keeps away from it. */
-    private static boolean humanMade(ServerLevel lv, BlockPos g) {
+    public static boolean humanMade(ServerLevel lv, BlockPos g) {
         if (!lv.getEntitiesOfClass(Villager.class, new AABB(g).inflate(48)).isEmpty()) return true;
         for (int dx = -8; dx <= 8; dx += 4) for (int dz = -8; dz <= 8; dz += 4) {
             BlockPos q = g.offset(dx, 0, dz);

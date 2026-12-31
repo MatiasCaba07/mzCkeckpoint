@@ -1,0 +1,372 @@
+package com.mzcheckpoint.mabeast;
+
+import java.util.EnumSet;
+
+import com.mzcheckpoint.RewindAware;
+import com.mzcheckpoint.crystal.CrystalService;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
+/**
+ * Guiltylowe (ambusher), Orthrus (pursuer) and Snow Blight (territorial). The server decides a synced {@code mode} that the client only animates;
+ * one-shot animations go through GeckoLib's triggerAnim. No behaviour here places or breaks blocks.
+ */
+public final class Beast extends Monster implements GeoEntity, RewindAware {
+    public static final int M_NORMAL = 0, M_STALK = 1, M_ALERT = 2, M_REST = 3, M_EAT = 4, M_RUN = 5;
+    private static final EntityDataAccessor<Integer> MODE = SynchedEntityData.defineId(Beast.class, EntityDataSerializers.INT);
+    /** Snow Blight never leaves this distance from home while chasing. */
+    private static final int LEASH = 24;
+
+    private final BeastKind kind;
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private BlockPos home;
+    private int eatTicks, restTicks, alertTicks, retreatTicks, chaseTicks, bites, hungryAt = 2400;
+
+    public Beast(EntityType<? extends Monster> type, Level level, BeastKind kind) {
+        super(type, level);
+        this.kind = kind;
+        // registerGoals() runs inside the Mob constructor, before "kind" exists: the goals that depend on it are added here.
+        if (!level.isClientSide()) addKindGoals();
+    }
+
+    public BeastKind kind() { return kind; }
+    public int mode() { return entityData.get(MODE); }
+    private void mode(int m) { if (mode() != m) entityData.set(MODE, m); }
+
+    public static AttributeSupplier.Builder attributes(BeastKind k) {
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, k.health).add(Attributes.MOVEMENT_SPEED, k.speed)
+            .add(Attributes.ATTACK_DAMAGE, k.damage).add(Attributes.ARMOR, k.armor).add(Attributes.KNOCKBACK_RESISTANCE, k.knockbackResistance)
+            .add(Attributes.FOLLOW_RANGE, k.follow).add(Attributes.STEP_HEIGHT, 1.1);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(MODE, M_NORMAL);
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(0, new MabeastGoals.AvoidPerimeter(this));
+        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.6));
+        goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12.0F));
+        goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        targetSelector.addGoal(1, new HurtByTargetGoal(this));
+    }
+
+    private void addKindGoals() {
+        switch (kind) {
+            case GUILTYLOWE -> {
+                goalSelector.addGoal(2, new Ambush());
+                targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+                targetSelector.addGoal(3, new HungryHunt());
+            }
+            case ORTHRUS -> {
+                goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.25, true));
+                targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+                targetSelector.addGoal(3, new HungryHunt());
+            }
+            case SNOW_BLIGHT -> {
+                goalSelector.addGoal(2, new ThrowSnow());
+                goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.3, true));
+            }
+        }
+    }
+
+    /** Predators hunt farm and wild animals only when hungry. */
+    private final class HungryHunt extends NearestAttackableTargetGoal<Animal> {
+        HungryHunt() { super(Beast.this, Animal.class, true); }
+        @Override public boolean canUse() { return tickCount >= hungryAt && super.canUse(); }
+    }
+
+    /** Guiltylowe: creeps while unwatched, freezes when looked at, pounces up close, strikes once and pulls away. */
+    private final class Ambush extends Goal {
+        private int cooldown, patience;
+        Ambush() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override public boolean canUse() { return getTarget() != null && getTarget().isAlive(); }
+        @Override public boolean requiresUpdateEveryTick() { return true; }
+        @Override public void start() { patience = 0; }
+        @Override public void stop() { getNavigation().stop(); }
+
+        @Override public void tick() {
+            LivingEntity t = getTarget();
+            if (t == null) return;
+            getLookControl().setLookAt(t, 30, 30);
+            double d = distanceTo(t);
+            if (cooldown > 0) cooldown--;
+            if (retreatTicks > 0) {
+                mode(M_RUN);
+                if (getNavigation().isDone()) {
+                    Vec3 away = position().subtract(t.position()).multiply(1, 0, 1).normalize().scale(10).add(position());
+                    getNavigation().moveTo(away.x, away.y, away.z, 1.35);
+                }
+                return;
+            }
+            boolean watched = t instanceof Player p && watches(p);
+            boolean exposed = d < 4.0 || hurtTime > 0 || patience > 300;        // cornered, wounded or tired of waiting: open fight
+            if (!exposed && d > 7.0) {
+                mode(M_STALK);
+                patience++;
+                if (watched) getNavigation().stop(); else getNavigation().moveTo(t, 0.55);
+                return;
+            }
+            if (cooldown == 0 && d <= 7.0 && d > 3.0 && onGround() && hasLineOfSight(t)) {
+                Vec3 v = t.position().subtract(position()).multiply(1, 0, 1).normalize().scale(0.95);
+                setDeltaMovement(v.x, 0.45, v.z);
+                triggerAnim("action", "attack");
+                sound("attack");
+                cooldown = 40;
+                return;
+            }
+            mode(M_RUN);
+            getNavigation().moveTo(t, 1.25);
+            if (isWithinMeleeAttackRange(t) && cooldown <= 25 && level() instanceof ServerLevel sl) {
+                doHurtTarget(sl, t);
+                cooldown = 40;
+                retreatTicks = 60;
+                patience = 0;
+                getNavigation().stop();
+            }
+        }
+
+        private boolean watches(Player p) {
+            Vec3 to = getEyePosition().subtract(p.getEyePosition()).normalize();
+            return p.getViewVector(1.0F).dot(to) > 0.8 && p.hasLineOfSight(Beast.this);
+        }
+    }
+
+    /** Snow Blight: scoops snow and lobs it at a spot; the spot is telegraphed, so stepping out of it avoids the hit. */
+    private final class ThrowSnow extends Goal {
+        private int time, cooldown;
+        private Vec3 from, to;
+        ThrowSnow() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override public boolean canUse() {
+            LivingEntity t = getTarget();
+            if (cooldown > 0) { cooldown--; return false; }
+            return t != null && t.isAlive() && distanceToSqr(t) > 49 && distanceToSqr(t) < 484 && hasLineOfSight(t);
+        }
+        @Override public boolean canContinueToUse() { return time < 36 && getTarget() != null; }
+        @Override public boolean requiresUpdateEveryTick() { return true; }
+        @Override public void start() { time = 0; getNavigation().stop(); triggerAnim("action", "throw"); sound("throw"); }
+        @Override public void stop() { cooldown = 60 + random.nextInt(30); }      // canUse is polled every other tick: 6-9 s
+
+        @Override public void tick() {
+            LivingEntity t = getTarget();
+            if (t == null || !(level() instanceof ServerLevel sl)) return;
+            time++;
+            if (time <= 18) {
+                getLookControl().setLookAt(t, 60, 30);
+                from = position().add(0, getBbHeight() * 0.9, 0);
+                to = t.position();
+                return;
+            }
+            if (to == null) return;
+            float a = (time - 18) / 16.0F;
+            if (time < 34) {
+                Vec3 p = from.lerp(to, a).add(0, Mth.sin(a * Mth.PI) * 2.5, 0);
+                sl.sendParticles(ParticleTypes.ITEM_SNOWBALL, p.x, p.y, p.z, 14, 0.35, 0.35, 0.35, 0.02);
+                sl.sendParticles(ParticleTypes.SNOWFLAKE, to.x, to.y + 0.1, to.z, 6, 0.9, 0.05, 0.9, 0.0);
+            } else if (time == 34) {
+                sl.sendParticles(ParticleTypes.SNOWFLAKE, to.x, to.y + 0.3, to.z, 80, 1.0, 0.6, 1.0, 0.08);
+                for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, getBoundingBox().move(to.subtract(position())).inflate(0.5, 0, 0.5))) {
+                    if (e instanceof Beast || e.distanceToSqr(to) > 4.0) continue;
+                    e.hurtServer(sl, damageSources().mobAttack(Beast.this), 6.0F);
+                    e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), Beast.this);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!(level() instanceof ServerLevel sl) || !isAlive()) return;
+        if (home == null) home = blockPosition();
+        LivingEntity t = getTarget();
+        if (retreatTicks > 0) retreatTicks--;
+        if (t != null && !t.isAlive()) {                                  // the kill feeds it
+            if (t instanceof Animal) hungryAt = tickCount + 6000;
+            eatTicks = 100;
+            setTarget(null);
+            t = null;
+        }
+        if (t != null) { restTicks = 0; eatTicks = 0; }
+        switch (kind) {
+            case ORTHRUS -> {                                             // gives up a chase that leads nowhere
+                chaseTicks = t == null ? 0 : chaseTicks + 1;
+                if (t != null && (chaseTicks > 900 || distanceToSqr(t) > 1600)) { setTarget(null); t = null; }
+            }
+            case SNOW_BLIGHT -> territory(sl, t);
+            case GUILTYLOWE -> { }
+        }
+        if (t != null) {
+            if (kind != BeastKind.GUILTYLOWE) mode(M_RUN);
+        } else if (eatTicks > 0) {
+            eatTicks--;
+            getNavigation().stop();
+            mode(M_EAT);
+        } else if (alertTicks > 0) {
+            mode(M_ALERT);
+        } else {
+            if (restTicks > 0) restTicks--;
+            else if (tickCount % 100 == 0 && getNavigation().isDone() && random.nextInt(4) == 0) restTicks = 200 + random.nextInt(200);
+            if (restTicks > 0) getNavigation().stop();
+            mode(restTicks > 0 ? M_REST : M_NORMAL);
+        }
+    }
+
+    /** Warns first (chest beating), attacks whoever stays, and returns home. */
+    private void territory(ServerLevel sl, LivingEntity t) {
+        double fromHome = distanceToSqr(Vec3.atBottomCenterOf(home));
+        if (t != null) {
+            if (fromHome > (double) LEASH * LEASH) { setTarget(null); getNavigation().moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 1.0); }
+            return;
+        }
+        if (alertTicks > 0) alertTicks--;
+        if (tickCount % 10 != 0) return;
+        Player p = sl.getNearestPlayer(getX(), getY(), getZ(), 14.0, true);     // true: ignores creative and spectator
+        if (p == null || !hasLineOfSight(p)) return;
+        getLookControl().setLookAt(p, 60, 30);
+        if (distanceToSqr(p) < 64 && fromHome <= (double) LEASH * LEASH) setTarget(p);
+        else if (alertTicks == 0) { alertTicks = 120; getNavigation().stop(); sound("alert"); }
+    }
+
+    @Override
+    public void setTarget(LivingEntity target) {
+        if (target instanceof Animal a && a.hasCustomName()) return;          // never a named animal
+        boolean had = getTarget() != null;
+        super.setTarget(target);
+        if (!had && target != null && !level().isClientSide() && kind != BeastKind.GUILTYLOWE) sound("alert");
+    }
+
+    @Override
+    public boolean doHurtTarget(ServerLevel level, Entity target) {
+        boolean hit = super.doHurtTarget(level, target);
+        String anim = "attack";
+        if (kind == BeastKind.ORTHRUS) {                                      // left head, right head, then the claw
+            anim = switch (bites++ % 3) { case 1 -> "attack2"; case 2 -> "attack3"; default -> "attack"; };
+            if (hit && anim.equals("attack3") && target instanceof LivingEntity le) le.knockback(1.2, getX() - le.getX(), getZ() - le.getZ());
+        }
+        triggerAnim("action", anim);
+        sound("attack");
+        chaseTicks = 0;
+        return hit;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && isAlive()) {
+            triggerAnim("action", "hurt");
+            restTicks = 0; eatTicks = 0; alertTicks = 0;
+        }
+        return hurt;
+    }
+
+    // ---- animation -------------------------------------------------------------------------------------
+    private RawAnimation loop(String state) { return RawAnimation.begin().thenLoop("animation." + kind.id + "." + state); }
+    private RawAnimation once(String state) { return RawAnimation.begin().thenPlay("animation." + kind.id + "." + state); }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<Beast>("body", 5, test -> {
+            Beast b = test.animatable();
+            if (b.isDeadOrDying()) return test.setAndContinue(RawAnimation.begin().thenPlayAndHold("animation." + kind.id + ".death"));
+            float speed = 1.0F;
+            String state = switch (b.mode()) {
+                case M_REST -> "rest";
+                case M_EAT -> "eat";
+                case M_ALERT -> "alert";
+                case M_STALK -> test.isMoving() ? "walk" : "stalk";
+                case M_RUN -> test.isMoving() ? "run" : "idle";
+                default -> test.isMoving() ? "walk" : "idle";
+            };
+            if (state.equals("stalk") && kind != BeastKind.GUILTYLOWE) state = "idle";
+            if (state.equals("walk")) speed = Mth.clamp(0.6F + b.walkAnimation.speed() * 1.2F, 0.6F, 1.5F);
+            test.setControllerSpeed(speed);
+            return test.setAndContinue(loop(state));
+        }));
+        AnimationController<Beast> action = new AnimationController<>("action", 3, test -> PlayState.STOP);
+        action.triggerableAnim("attack", once("attack"));
+        action.triggerableAnim("hurt", once("hurt"));
+        if (kind == BeastKind.ORTHRUS) { action.triggerableAnim("attack2", once("attack2")); action.triggerableAnim("attack3", once("attack3")); }
+        if (kind == BeastKind.SNOW_BLIGHT) action.triggerableAnim("throw", once("throw"));
+        controllers.add(action);
+    }
+
+    @Override public AnimatableInstanceCache getAnimatableInstanceCache() { return geoCache; }
+
+    // ---- sounds ----------------------------------------------------------------------------------------
+    private void sound(String ev) {
+        SoundEvent s = BeastService.sound(kind, ev);
+        if (s != null && !level().isClientSide()) level().playSound(null, getX(), getY(), getZ(), s, getSoundSource(), 1.0F, 0.9F + random.nextFloat() * 0.2F);
+    }
+    @Override protected SoundEvent getAmbientSound() { return mode() == M_STALK ? null : BeastService.sound(kind, "ambient"); }
+    @Override protected SoundEvent getHurtSound(DamageSource s) { return BeastService.sound(kind, "hurt"); }
+    @Override protected SoundEvent getDeathSound() { return BeastService.sound(kind, "death"); }
+    @Override protected void playStepSound(BlockPos pos, BlockState state) {
+        SoundEvent s = BeastService.sound(kind, "step");
+        if (s != null) playSound(s, mode() == M_STALK ? 0.15F : 0.7F, 1.0F);
+    }
+
+    // ---- world rules -----------------------------------------------------------------------------------
+    @Override
+    public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level, net.minecraft.world.entity.EntitySpawnReason reason) {
+        return CrystalService.spawnAllowed(level, reason, blockPosition()) && super.checkSpawnRules(level, reason);
+    }
+    @Override
+    public void move(net.minecraft.world.entity.MoverType type, Vec3 movement) { super.move(type, MabeastGoals.keepOut((Mob) this, movement)); }
+
+    @Override
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) {
+        super.addAdditionalSaveData(out);
+        out.putBoolean("HasHome", home != null);
+        if (home != null) { out.putInt("HomeX", home.getX()); out.putInt("HomeY", home.getY()); out.putInt("HomeZ", home.getZ()); }
+    }
+    @Override
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
+        super.readAdditionalSaveData(in);
+        home = in.getBooleanOr("HasHome", false) ? new BlockPos(in.getIntOr("HomeX", 0), in.getIntOr("HomeY", 0), in.getIntOr("HomeZ", 0)) : null;
+    }
+    @Override public Object rewindState() { return home; }
+    @Override public void restoreRewind(Object o) { if (o instanceof BlockPos b) home = b; }
+}

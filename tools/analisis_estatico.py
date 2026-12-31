@@ -478,7 +478,7 @@ import json
 with open(os.path.join(ROOT, "src/main/resources/fabric.mod.json"), encoding="utf-8") as fh:
     listed = {e if isinstance(e, str) else e.get("value") for v in json.load(fh)["entrypoints"].values() for e in v}
 for u in units:
-    m = re.search(r"class\s+(\w+)[^{]*\bimplements\b[^{]*\b(?:Client|DedicatedServer)?(?:Mod)Initializer\b", text(u.root))
+    m = re.search(r"^(?:public\s+)?(?:final\s+)?class\s+(\w+)[^{]*\bimplements\b[^{]*\b(?:Client|DedicatedServer)?(?:Mod)Initializer\b", text(u.root), re.M)
     if m and u.package + "." + m.group(1) not in listed:
         report(u, u.root, f"{m.group(1)} implementa un inicializador pero no esta en fabric.mod.json")
 

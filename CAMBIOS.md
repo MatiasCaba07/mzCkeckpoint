@@ -6,6 +6,16 @@
 - El giro de vista al llegar los clones (sin quitar el control) no cambia. La barra de la Ballena no se tocó.
 - Sin verificar: encuadres en el juego (ballena dentro de cuadro, cámara contra bloques) y las pruebas de `tools/` de las escenas.
 
+## Bestiario, lote 1: Guiltylowe, Orthrus y Snow Blight (sin compilar ni probar en el juego)
+- `mabeast/Beast`, `BeastKind`, `BeastService` y `client/mabeast/BeastClient`: modelos GeckoLib propios con ojos brillantes, animaciones y sonidos sintetizados (`tools/art/gen_beast_models.py`, `gen_beast_sounds.py`).
+- Guiltylowe: emboscada (acecha si no lo miras, salta, muerde y se retira). Bosque oscuro y taiga antigua.
+- Orthrus: persecución; alterna las dos cabezas y un zarpazo. Taiga nevada y arboleda.
+- Snow Blight: territorial; advierte, golpea y lanza nieve esquivable. Regiones nevadas. No pone ni rompe bloques.
+- Rasgos canónicos (apariencia): otakumode.com/otapedia (Demon Beasts 2). Diferencias: el prompt pedía cuerpo equino para Guiltylowe y la fuente dice de cabra (se usó cabra); el Orthrus canónico mide unos 4 m y acá mide unos 3 bloques. Números y tácticas son originales del mod.
+- Botín y recetas: colmillo (8 flechas), cuerno (9 harinas de hueso), piel (4 cueros). Fichas en la Enciclopedia.
+- Arreglo: las 6 tablas de botín de la fauna usaban `looting_enchant`, que no existe en 1.21; ahora `enchanted_count_increase`.
+- Return by Death: cada bestia guarda su punto de origen (`RewindAware`).
+
 ## Cinemáticas protegidas y sin invulnerabilidad al reaparecer (31-dic-2026): SIN COMPILAR NI PROBAR
 - `cinematic/SceneShield`: durante las cinemáticas con cámara y los diálogos de la historia las criaturas no hacen daño, y los monstruos comunes a 24 bloques desaparecen.
 - Corregido: tras Return by Death quedaban hasta 20 s de invulnerabilidad cuando el control volvía antes de terminar la restauración. Ahora se puede recibir daño apenas vuelve el control.

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mzcheckpoint:guiltylowe_fang",
+    "minecraft:stick",
+    "minecraft:feather"
+  ],
+  "result": {
+    "id": "minecraft:arrow",
+    "count": 8
+  }
+}

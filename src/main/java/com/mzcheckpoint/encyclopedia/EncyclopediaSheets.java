@@ -38,6 +38,24 @@ public final class EncyclopediaSheets {
             "Bosques y taiga en grupos de 2 a 4. En el bosque oscuro es más frecuente (grupos de 3 a 5). Solo aparece en lugares oscuros y lejos de aldeas.",
             "Mordisco que roba prana (Hambre) cuando tiene hambre. Te nota desde más lejos cuanto más olor de la Bruja lleves; con olor 3 o más sigue tu rastro.",
             "Vida 22 · Daño 4 · Velocidad 0,33 · Rango de seguimiento 52. Botín: no tiene botín propio definido.");
+        put("bestiary/guiltylowe", "guiltylowe", 28,
+            "Mabeast del tamaño de un caballo: cabeza de león de ojos rojos, cuerpo de cabra y una serpiente por cola. Cazadora sigilosa.",
+            "Acecha agazapada mientras no la miras y se queda inmóvil si la observas. De cerca salta encima, muerde una vez, se retira y vuelve a acechar.",
+            "Bosques profundos: bosque oscuro y taiga de árboles gigantes. Solo aparece en la oscuridad y lejos de lo construido. Sola.",
+            "Salto de emboscada a unos 7 bloques. Se puede cortar el acecho sin quitarle la vista de encima.",
+            "Vida 45 · Daño 7 · Armadura 2. Botín: colmillo de Guiltylowe (flechas) y cuero.");
+        put("bestiary/orthrus", "orthrus", 36,
+            "Perro demoníaco de dos cabezas, pelaje negro, cuernos y garras largas. Un depredador de élite.",
+            "Cada cabeza vigila por su lado. Aúlla al fijar una presa y la persigue de frente. Si la caza se alarga sin alcanzarte, desiste.",
+            "Taiga nevada y arboledas de montaña, en la oscuridad. Nunca más de uno cerca.",
+            "Muerde con una cabeza y luego con la otra; el tercer golpe es un zarpazo que te lanza hacia atrás.",
+            "Vida 90 · Daño 9 · Armadura 4. Botín: cuerno de Orthrus (harina de hueso) y huesos.");
+        put("bestiary/snow_blight", "snow_blight", 36,
+            "Simio demoníaco blanco y pardo, de ojos amarillos y un cuerno en la frente. Se enfurece con facilidad.",
+            "Defiende su territorio: primero se golpea el pecho como advertencia. Si te quedas cerca o lo hieres, ataca. No se aleja de su zona.",
+            "Regiones nevadas, en la oscuridad. Solo.",
+            "Golpe con los dos puños y bolas de nieve que caen donde estabas: apártate de los copos. El impacto te frena unos segundos. No daña bloques.",
+            "Vida 80 · Daño 10 · Armadura 6. Botín: piel de Snow Blight (cuero) y bolas de nieve.");
         put("bestiary/black_winged_rat", "black_winged_rat", 24,
             "Rata diminuta con alas de murciélago. Inofensiva: nunca ataca.",
             "Huye de los jugadores que se acercan (8 bloques) y de los Wolgarm (10). Entra en pánico si la hieren. Con olor de la Bruja nivel 2 o más, la curiosidad la acerca a ti desde lejos.",

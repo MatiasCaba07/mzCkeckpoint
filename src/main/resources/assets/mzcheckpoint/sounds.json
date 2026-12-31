@@ -3272,5 +3272,264 @@
     "sounds": [
       "mzcheckpoint:body/take_pills"
     ]
+  },
+  "beast.guiltylowe.ambient": {
+    "subtitle": "subtitles.mzcheckpoint.beast.guiltylowe.ambient",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/guiltylowe_ambient_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/guiltylowe_ambient_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/guiltylowe_ambient_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.guiltylowe.alert": {
+    "subtitle": "subtitles.mzcheckpoint.beast.guiltylowe.alert",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/guiltylowe_alert_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "mzcheckpoint:beast/guiltylowe_alert_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.guiltylowe.attack": {
+    "subtitle": "subtitles.mzcheckpoint.beast.guiltylowe.attack",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/guiltylowe_attack_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/guiltylowe_attack_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.guiltylowe.hurt": {
+    "subtitle": "subtitles.mzcheckpoint.beast.guiltylowe.hurt",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/guiltylowe_hurt_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/guiltylowe_hurt_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.guiltylowe.death": {
+    "subtitle": "subtitles.mzcheckpoint.beast.guiltylowe.death",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/guiltylowe_death_1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.guiltylowe.step": {
+    "subtitle": "subtitles.mzcheckpoint.beast.guiltylowe.step",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/guiltylowe_step_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/guiltylowe_step_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/guiltylowe_step_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.orthrus.ambient": {
+    "subtitle": "subtitles.mzcheckpoint.beast.orthrus.ambient",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/orthrus_ambient_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/orthrus_ambient_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/orthrus_ambient_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.orthrus.alert": {
+    "subtitle": "subtitles.mzcheckpoint.beast.orthrus.alert",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/orthrus_alert_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "mzcheckpoint:beast/orthrus_alert_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.orthrus.attack": {
+    "subtitle": "subtitles.mzcheckpoint.beast.orthrus.attack",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/orthrus_attack_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/orthrus_attack_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.orthrus.hurt": {
+    "subtitle": "subtitles.mzcheckpoint.beast.orthrus.hurt",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/orthrus_hurt_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/orthrus_hurt_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.orthrus.death": {
+    "subtitle": "subtitles.mzcheckpoint.beast.orthrus.death",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/orthrus_death_1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.orthrus.step": {
+    "subtitle": "subtitles.mzcheckpoint.beast.orthrus.step",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/orthrus_step_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/orthrus_step_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/orthrus_step_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.snow_blight.ambient": {
+    "subtitle": "subtitles.mzcheckpoint.beast.snow_blight.ambient",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/snow_blight_ambient_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/snow_blight_ambient_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/snow_blight_ambient_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.snow_blight.alert": {
+    "subtitle": "subtitles.mzcheckpoint.beast.snow_blight.alert",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/snow_blight_alert_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "mzcheckpoint:beast/snow_blight_alert_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.snow_blight.attack": {
+    "subtitle": "subtitles.mzcheckpoint.beast.snow_blight.attack",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/snow_blight_attack_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/snow_blight_attack_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.snow_blight.hurt": {
+    "subtitle": "subtitles.mzcheckpoint.beast.snow_blight.hurt",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/snow_blight_hurt_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/snow_blight_hurt_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.snow_blight.death": {
+    "subtitle": "subtitles.mzcheckpoint.beast.snow_blight.death",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/snow_blight_death_1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.snow_blight.step": {
+    "subtitle": "subtitles.mzcheckpoint.beast.snow_blight.step",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/snow_blight_step_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/snow_blight_step_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/snow_blight_step_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.snow_blight.throw": {
+    "subtitle": "subtitles.mzcheckpoint.beast.snow_blight.throw",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/snow_blight_throw_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/snow_blight_throw_2",
+        "attenuation_distance": 20
+      }
+    ]
   }
 }
