@@ -31,13 +31,13 @@ final class AshesArc {
         {"", "¿Serah? Soy yo... ¿No me reconoces?"},
         {"Serah", "Ese olor... Es el mismo... ¡Es el mismo olor que tenían ellos!"},
         {"", "¿Quiénes? Serah, soy yo."},
-        {"Serah", "No te acerques. Ni un paso más."}};
+        {"Serah", "No se acerque. Ni un paso más."}};
     private static final String[][] CALM = {
         {"", "Está bien. Me quedo aquí. No voy a acercarme."},
         {"Serah", "..."},
-        {"Serah", "Hueles igual. Pero ellos no se habrían detenido."},
+        {"Serah", "Huele igual. Pero ellos no se habrían detenido."},
         {"", "Aquí no es seguro. El campamento viejo, al oeste. Puedes ir delante o detrás, como quieras."},
-        {"Serah", "Detrás. Quiero verte las manos."}};
+        {"Serah", "Detrás. Quiero verle las manos."}};
     private static final String[][] FRAGMENTS = {
         {"Serah", "No eran bandidos."},
         {"Serah", "Los bandidos se llevan comida, monedas, herramientas. Estos no se llevaron nada."},
@@ -67,15 +67,15 @@ final class AshesArc {
         {"Nota", "Si alguna vez aparece alguien con el mismo olor, no permitas que llegue al árbol."},
         {"Serah", "..."},
         {"", "Habla de mí."},
-        {"Serah", "Habla de alguien que huele como tú. Como ellos."},
+        {"Serah", "Habla de alguien que huele como usted. Como ellos."},
         {"", "No sé quién soy, Serah. No sé qué hay en ese árbol."},
         {"Serah", "Volvamos al campamento. Necesito pensar."}};
     private static final String[][] DECISION = {
         {"Serah", "Voy a ir a las Llanuras de Lifaus."},
         {"", "¿Conmigo?"},
-        {"Serah", "Cerca de ti. No es lo mismo."},
+        {"Serah", "Cerca de usted. No es lo mismo."},
         {"Serah", "Quiero saber quién destruyó mi pueblo y qué pasó con mis amigos."},
-        {"Serah", "Si la respuesta eres tú, voy a estar ahí."},
+        {"Serah", "Si la respuesta es usted, voy a estar ahí."},
         {"", "Me parece justo."},
         {"Serah", "No. Nada de esto es justo. Vamos."}};
 
@@ -126,7 +126,7 @@ final class AshesArc {
                     double dx = serah.getX() - p.getX(), dz = serah.getZ() - p.getZ(), len = Math.max(0.1, Math.hypot(dx, dz));
                     order(serah, site, serah.getX() + dx / len * 4, serah.getY(), serah.getZ() + dz / len * 4);
                     waiting.remove(p.getUUID());
-                    MathersMansion.say(p, "Serah", "¡Dije que no te acerques!");
+                    MathersMansion.say(p, "Serah", "¡Dije que no se acerque!");
                     return;
                 }
                 order(serah, site, serah.getX(), serah.getY(), serah.getZ());
@@ -172,7 +172,9 @@ final class AshesArc {
                 follow(server, level, site, p);
                 if (!busy && MathersMansion.distance(p, site, CAMP) <= 8 && near(server, level, p)) {
                     view(p, site, CAMP, 9, 5, 9, site.x() + CAMP.x() + 0.5, site.y() + 2, site.z() + CAMP.z() + 0.5);
-                    MathersMansion.start(p, DECISION, x -> advance(server, x, 79, 80));
+                    MathersMansion.start(p, DECISION, x -> {
+                        if (advance(server, x, 79, 80)) MathersArc3.keep(x);
+                    });
                 }
             }
             default -> { }
@@ -182,11 +184,11 @@ final class AshesArc {
     /** Clic derecho sobre Serah después de la destrucción. */
     static void talk(ServerPlayer p, NpcData data) {
         int stage = data.story(p.getUUID());
-        String line = stage <= 74 ? "No te acerques."
-            : stage <= 76 ? "Camina. Yo te sigo."
-            : stage <= 79 ? "No me preguntes si estoy bien."
-            : stage <= 85 ? "Sigue. No te estoy quitando los ojos de encima."
-            : "Todavía no confío en ti. Pero sigo aquí.";
+        String line = stage <= 74 ? "No se acerque."
+            : stage <= 76 ? "Camine. Lo sigo."
+            : stage <= 79 ? "No me pregunte si estoy bien."
+            : stage <= 85 ? "Siga. No le quito los ojos de encima."
+            : "Todavía no confío en usted. Pero sigo aquí.";
         if (!MathersMansion.busy(p)) MathersMansion.say(p, "Serah", line);
     }
 

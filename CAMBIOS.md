@@ -1,6 +1,11 @@
+## Revisión general de la campaña (31-dic-2026): SIN COMPILAR NI PROBAR
+- Punto de regreso fijado al cerrar el día en la mansión, al llegar a la mansión en el Arco 3 y al terminar los Arcos 3 y 4: morir ya no devuelve al tramo anterior.
+- Arco 5: el combate es en el propio Gran Árbol (así está armado el mod); se quitó el viaje a otras llanuras. Si la Ballena ya cayó, la historia avanza sola.
+- Serah trata de usted en los Arcos 4 y 5, como en el Arco 1. Emilia avisa si se le pide salir de noche.
+
 ## Arcos 4 y 5: las cenizas, el Gran Árbol y la Ballena (31-dic-2026): SIN COMPILAR NI PROBAR
 - `npc/AshesArc` (etapas 73 a 80): reencuentro con Serah, campamento, cuaderno de Maelis, ruinas, medallón, nota y decisión. Serah sigue al jugador.
-- `npc/LifausArc` (etapas 80 a 86): viaje al Gran Árbol, silueta, tres pistas, Llanuras de Lifaus y combate con la Ballena Blanca que ya existía. Return by Death vuelve antes del combate.
+- `npc/LifausArc` (etapas 80 a 86): viaje al Gran Árbol (en las Llanuras de Lifaus), silueta, tres pistas y combate con la Ballena Blanca que ya existía. Return by Death vuelve antes del combate.
 - PROPUESTA (no confirmado en el guion): las ruinas del oeste hacen de «cabaña de investigación»; todos los diálogos salvo las frases textuales del guion; las escenas del Arco 5 y el orden árbol y después Ballena.
 - No se revela quién atacó, quién es el visitante ni qué guarda el árbol. No modifica bloques.
 - Pendiente: misiones secundarias y eventos espontáneos del viaje; capítulos finales de los Arcos 1 y 2.

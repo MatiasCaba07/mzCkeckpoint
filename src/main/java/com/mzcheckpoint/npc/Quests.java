@@ -154,7 +154,7 @@ final class Quests {
             case 81 -> new Goal("Acércate al Gran Árbol.", LifausArc.tree(server));
             case 82 -> new Goal("Busca pistas alrededor del tronco.", LifausArc.clue(server, p.getUUID()));
             case 83 -> new Goal(LifausService.centre() == null ? "Las llanuras todavía se están preparando. Espera un momento."
-                : "Cruza las Llanuras de Lifaus.", LifausService.centre());
+                : "Quédate junto al Gran Árbol, en las Llanuras de Lifaus.", LifausService.centre());
             case 84 -> new Goal("Derrota a la Ballena Blanca.", LifausService.centre());
             case 85 -> new Goal("Reúnete con Serah.", null);
             default -> new Goal("Por ahora no hay más historia. Continuará.", null);

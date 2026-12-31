@@ -6,12 +6,9 @@ import com.mzcheckpoint.leviathan.LeviathanEntities;
 import com.mzcheckpoint.leviathan.LeviathanEntity;
 import com.mzcheckpoint.leviathan.LeviathanIntro;
 import com.mzcheckpoint.leviathan.SceneScript;
+import com.mzcheckpoint.lifaus.LifausData;
 import com.mzcheckpoint.lifaus.LifausService;
-import com.mzcheckpoint.map.MapFrame;
-import com.mzcheckpoint.map.RezeroMap;
 import com.mzcheckpoint.valdoria.ValdoriaSite;
-import com.mzcheckpoint.worldgen.RegionLayout;
-import com.mzcheckpoint.worldgen.RegionPlanner;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -32,9 +29,6 @@ final class LifausArc {
     private LifausArc() {}
 
     private static final String LOCK = "ballena";
-    /** Tronco de la estructura «great_tree», medido sobre sus troncos: desplazamiento desde su origen. */
-    private static final int TRUNK_X = 72, TRUNK_Y = 20, TRUNK_Z = 101;
-
     private static final String[][] SILHOUETTE = {
         {"", "Ahí está. Se ve entre la bruma, más alto que cualquier cosa."},
         {"Serah", "El mapa de Maelis terminaba aquí."},
@@ -58,20 +52,28 @@ final class LifausArc {
     private static final int[][] CLUE_AT = {{30, 0}, {-30, 10}, {0, -32}};
     private static final String[][] LEAVE = {
         {"Serah", "El árbol no nos va a contestar hoy."},
-        {"", "Las notas hablan de las llanuras. Hay algo que no deja pasar a nadie."},
+        {"", "Las notas hablan de estas llanuras. Hay algo que no deja que nadie se quede."},
         {"Serah", "La Ballena Blanca. Los comerciantes bajan la voz cuando la nombran."}};
     private static final String[][] BEFORE = {
         {"Serah", "Esta niebla no es normal."},
         {"", "Si algo sale mal, puedo volver a intentarlo. Tú no lo vas a recordar."},
-        {"Serah", "¿De qué hablas?"},
+        {"Serah", "¿De qué habla?"},
         {"", "De nada. Quédate atrás."},
-        {"Serah", "Vuelve entero. Todavía me debes respuestas."}};
+        {"Serah", "Vuelva entero. Todavía me debe respuestas."}};
     private static final String[][] AFTER = {
         {"Serah", "Cayó... De verdad cayó."},
         {"", "No sé cómo lo hicimos."},
-        {"Serah", "Te vi moverte antes de que atacara. Como si ya lo supieras."},
+        {"Serah", "Lo vi moverse antes de que atacara. Como si ya lo supiera."},
         {"", "..."},
-        {"Serah", "Algún día vas a tener que contármelo."},
+        {"Serah", "Algún día va a tener que contármelo."},
+        {"", "Algún día. Primero quiero saber quién soy."}};
+    /** El combate puede terminar con el árbol derribado sobre la Ballena. */
+    private static final String[][] AFTER_FALL = {
+        {"Serah", "El árbol... Cayó encima de ella."},
+        {"", "Lo que guardaba quedó ahí debajo. O ya no está."},
+        {"Serah", "Lo vi moverse antes de que atacara. Como si ya lo supiera."},
+        {"", "..."},
+        {"Serah", "Algún día va a tener que contármelo."},
         {"", "Algún día. Primero quiero saber quién soy."}};
 
     private static final Map<UUID, Integer> heard = new HashMap<>(), calm = new HashMap<>();
@@ -88,13 +90,11 @@ final class LifausArc {
         if (!fighting) CheckpointLock.unlock(LOCK);
     }
 
-    /** El Gran Árbol: el del mapa, o la estructura colocada en este mundo. null si no hay ninguno. */
-    static BlockPos tree(MinecraftServer server) {
-        if (RezeroMap.active() && MapFrame.treeOn()) return LifausService.centre();
-        RegionPlanner.Placement placed = RegionLayout.placement("great_tree");
-        if (placed == null || placed.y().get("great_tree") == null) return LifausService.centre();
-        return new BlockPos(placed.x() + TRUNK_X, placed.y().get("great_tree") + TRUNK_Y, placed.z() + TRUNK_Z);
-    }
+    /**
+     * El Gran Árbol. En los mundos por regiones {@link com.mzcheckpoint.map.MapFrame} lo ubica en la estructura «great_tree» y
+     * el encuentro de la Ballena ocurre ahí mismo: es el centro de {@link LifausService}. null si todavía no está listo.
+     */
+    static BlockPos tree(MinecraftServer server) { return LifausService.centre(); }
 
     /** La próxima pista sin revisar; sirve también para señalarla. */
     static BlockPos clue(MinecraftServer server, UUID player) {
@@ -151,16 +151,16 @@ final class LifausArc {
                 }
             }
             case 83 -> {
-                if (lair == null || busy) return;
-                double d = flat(p, lair);
+                if (lair == null || busy || flat(p, lair) > 220) return;
+                if (fallen()) { // la Ballena ya había caído en este mundo
+                    AshesArc.advance(server, p, 83, 85);
+                    return;
+                }
                 int mask = heard.getOrDefault(id, 0);
-                if (d <= 600 && (mask & 8) == 0) {
+                if ((mask & 8) == 0) {
                     heard.put(id, mask | 8);
-                    MathersMansion.say(p, "Serah", "No hay huellas recientes. Nadie usa este paso.");
-                } else if (d <= 420 && (mask & 16) == 0) {
-                    heard.put(id, mask | 16);
                     MathersMansion.say(p, "", "Algo rugió muy arriba. Dentro de la niebla.");
-                } else if (d <= 220 && p.onGround()) {
+                } else if (p.onGround()) {
                     if (!CheckpointLock.locked() && !ZeroCheckpoint.anchor(p, p.getX(), p.getY(), p.getZ(), p.getYRot(), 0.0F)) return;
                     MathersMansion.start(p, BEFORE, q -> {
                         if (AshesArc.advance(server, q, 83, 84)) calm.put(q.getUUID(), 8);
@@ -177,6 +177,10 @@ final class LifausArc {
                     calm.remove(id);
                     return;
                 }
+                if (fallen()) {
+                    AshesArc.advance(server, p, 84, 85);
+                    return;
+                }
                 if (calm.merge(id, 1, Integer::sum) < 10) return;
                 calm.remove(id);
                 String refused = LeviathanIntro.start(level, whales, true);
@@ -184,20 +188,24 @@ final class LifausArc {
             }
             case 85 -> {
                 if (busy || !AshesArc.near(server, level, p)) return;
-                MathersMansion.start(p, AFTER, q -> AshesArc.advance(server, q, 85, 86));
+                MathersMansion.start(p, fallen() ? AFTER_FALL : AFTER, q -> AshesArc.advance(server, q, 85, 86));
             }
             default -> { }
         }
+    }
+
+    private static boolean fallen() {
+        LifausData data = LifausService.data();
+        return data != null && data.isFallen();
     }
 
     /** La Ballena murió: avanza quien estaba en el combate. */
     static void whaleDied(ServerLevel level) {
         MinecraftServer server = level.getServer();
         NpcData data = NpcStore.get(server);
-        BlockPos lair = LifausService.centre();
-        if (data == null || lair == null) return;
+        if (data == null) return;
         for (ServerPlayer p : level.players())
-            if (data.story(p.getUUID()) == 84 && flat(p, lair) <= LifausService.ENCOUNTER_RADIUS * 2) {
+            if (data.story(p.getUUID()) == 84) {
                 AshesArc.advance(server, p, 84, 85);
                 CheckpointLock.unlock(LOCK);
             }

@@ -115,6 +115,7 @@ final class ValdoriaRuin {
             })) return;
             anchored.remove(x.getUUID());
             CheckpointLock.unlock(LOCK);
+            MathersArc3.keep(x);
             hint(x, Story.title(72));
         });
     }

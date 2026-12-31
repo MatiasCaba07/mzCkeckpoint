@@ -237,6 +237,7 @@ final class MathersLoop {
         hint(p, Story.title(50) + ". El camino sigue hacia la capital.");
         ValdoriaSite.Site site = NpcSites.mathers(server);
         if (site != null) MathersMansion.teleport(p, server, MathersMansion.GATE);
+        MathersArc3.keep(p); // morir camino a la capital no debe devolver al día en la mansión
         MathersMansion.start(p, NOTICE, x -> { });
     }
 
