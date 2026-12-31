@@ -391,6 +391,8 @@ public final class ExploreService implements ModInitializer {
                 .executes(c -> remove(c.getSource(), StringArgumentType.getString(c, "sitio")))))
             .then(Commands.literal("reservar").then(site.executes(c -> reserve(c.getSource(), StringArgumentType.getString(c, "sitio")))))
             .then(Commands.literal("colocacion").executes(c -> placement(c.getSource())))
+            .then(Commands.literal("ir").then(Commands.argument("instancia", StringArgumentType.string()).suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(SITES.keySet().stream(), ExploreWorld.all().keySet().stream()).distinct().toList(), b))
+                .executes(c -> goTo(c.getSource(), StringArgumentType.getString(c, "instancia")))))
             .then(Commands.literal("estado").executes(c -> status(c.getSource())));
     }
 
@@ -401,7 +403,51 @@ public final class ExploreService implements ModInitializer {
             String where = a == null ? "sin construir" : "en " + a.x() + " " + a.y() + " " + a.z();
             s.sendSuccess(() -> Component.literal(d.name + " [" + d.id + "] (" + d.origin + "): " + where), false);
         }
+        ExploreWorld.all().forEach((key, a) -> { if (key.indexOf('#') >= 0) s.sendSuccess(() -> Component.literal("  copia [" + key + "]: en " + a.x() + " " + a.y() + " " + a.z()), false); });
         return SITES.size();
+    }
+
+    /**
+     * Teletransporta al punto de entrada de un sitio. Si todavía no está construido (solo la clave base de un sitio, p. ej. culto_fortaleza_velos),
+     * busca un lugar de tierra firme lejos del jugador y de otros sitios, lo construye sin comprobación estricta (como /zeroexplorar construir)
+     * y te lleva. Es una orden de administrador: no respeta la colocación normal y las claves con copias llevan '#', por eso el argumento es string.
+     */
+    private static int goTo(CommandSourceStack s, String key) {
+        if (!(s.getEntity() instanceof ServerPlayer p)) { s.sendFailure(Component.literal("Solo para jugadores.")); return 0; }
+        ServerLevel lv = ExploreWorld.level(s.getServer());
+        if (p.level() != lv) { s.sendFailure(Component.literal("Ve al Overworld primero.")); return 0; }
+        ExploreWorld.load(s.getServer());
+        var a = ExploreWorld.all().get(key);
+        if (a == null) {
+            SiteDef d = SITES.get(key);
+            if (d == null) { s.sendFailure(Component.literal("Sitio desconocido: " + key)); return 0; }
+            SiteDef.Box ext = d.extent();
+            int reach = Math.max(ext.x2() - ext.x1(), ext.z2() - ext.z1()) + 1;
+            var all = ExploreWorld.all().values();
+            BlockPos from = p.blockPosition();
+            ExploreWorld.Anchor found = null;
+            for (int k = 0; k < 24 && found == null; k++) {
+                double ang = Math.toRadians(k * 137.5);                               // ángulo áureo: cubre las direcciones sin repetir
+                int dist = 60 + reach + 40 * (k / 4);
+                int x = from.getX() + (int) Math.round(Math.cos(ang) * dist), z = from.getZ() + (int) Math.round(Math.sin(ang) * dist);
+                int y = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);     // carga el chunk
+                if (y <= lv.getMinY() + 5 || !lv.getBlockState(new BlockPos(x, y - 1, z)).getFluidState().isEmpty()) continue;   // vacío o agua
+                boolean near = false;
+                for (var o : all) if (Math.abs(o.x() - x) < reach + 140 && Math.abs(o.z() - z) < reach + 140) { near = true; break; }
+                if (!near) found = new ExploreWorld.Anchor(x, y, z);
+            }
+            if (found == null) { s.sendFailure(Component.literal("No encontré un lugar de tierra firme cerca; muévete a otra zona y repite.")); return 0; }
+            var r = SiteBuilder.build(lv, d, found, false, -1);
+            if (!r.ok()) { s.sendFailure(Component.literal(r.message())); return 0; }
+            try { ExploreWorld.setAnchor(s.getServer(), key, found); } catch (IOException e) { s.sendFailure(Component.literal("Se construyó, pero no se pudo guardar el ancla: " + e.getMessage())); return 0; }
+            PlacementStore.put(s.getServer(), key, new PlacementStore.Inst(PlacementStore.State.BUILT, found.x(), found.y(), found.z(), false, true, ""));
+            s.sendSuccess(() -> Component.literal(r.message()), true);
+            a = found;
+        }
+        p.teleportTo(a.x() + 0.5, a.y() + 1, a.z() + 0.5);
+        var at = a;
+        s.sendSuccess(() -> Component.literal("Estás en la entrada de " + key + " (" + at.x() + " " + at.y() + " " + at.z() + ")."), false);
+        return 1;
     }
 
     private static int validate(CommandSourceStack s) {
