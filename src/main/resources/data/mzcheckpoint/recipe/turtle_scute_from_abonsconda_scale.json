@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mzcheckpoint:abonsconda_scale",
+    "mzcheckpoint:abonsconda_scale",
+    "mzcheckpoint:abonsconda_scale"
+  ],
+  "result": {
+    "id": "minecraft:turtle_scute",
+    "count": 1
+  }
+}

@@ -22,7 +22,7 @@ public final class EncyclopediaSheets {
     public record Sheet(String model, int radius, List<String> tabNames, String[] tabs) { }
 
     private static final Map<String, Sheet> S = new LinkedHashMap<>();
-    private static void put(String id, String model, int radius, String resumen, String conducta, String habitat, String habilidades, String datos) { S.put(id, new Sheet(model, radius, TABS, new String[] {resumen, conducta, habitat, habilidades, datos})); }
+    static void put(String id, String model, int radius, String resumen, String conducta, String habitat, String habilidades, String datos) { S.put(id, new Sheet(model, radius, TABS, new String[] {resumen, conducta, habitat, habilidades, datos})); }
     private static void putItem(String id, String item, String a, String b, String c, String d, String e) { S.put("item/" + id, new Sheet(item, 0, ITEM_TABS, new String[] {a, b, c, d, e})); }
     /** {@code size}: footprint "WxD" in blocks for the plan drawing (null = no known footprint). */
     private static void putPlace(String id, String size, String a, String b, String c, String d, String e) { S.put("place/" + id, new Sheet(size, 0, PLACE_TABS, new String[] {a, b, c, d, e})); }
@@ -32,6 +32,7 @@ public final class EncyclopediaSheets {
     private static void putRecipe(String id, String result, String a, String b, String c) { S.put("recipe/" + id, new Sheet(result, 0, RECIPE_TABS, new String[] {a, b, c})); }
 
     static {
+        BeastSheets.register();
         put("bestiary/wolgarm", "wolgarm", 32,
             "Mabeast con forma de lobo negro (cerca de 1 m), ojos rojos y un cuerno amarillo. Es hostil.",
             "Caza en manadas. Un lobo de cada manada es el líder: crece 1,45 veces, no pelea, observa a 16-26 bloques, aúlla para pedir refuerzos, huye si te acercas a menos de 10 y se vuelve desesperado (x1,5 de daño) si lo acorralan. Si el líder muere, la manada se retira. Huye cuando le queda menos del 35 % de vida y de un Wagpig sano.",

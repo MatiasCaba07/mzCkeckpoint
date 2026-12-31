@@ -417,11 +417,14 @@ for name, n in collections.Counter(attachments).items():
         problems.append(f"attachment repetido: {name}")
 
 cat = next((v for k, v in sources.items() if k.endswith("EncyclopediaCatalog.java")), "")
-sheets = next((v for k, v in sources.items() if k.endswith("EncyclopediaSheets.java")), "")
+sheets = "\n".join(v for k, v in sources.items() if k.endswith(("EncyclopediaSheets.java", "BeastSheets.java")))
+# las fichas de la fauna se arman en tiempo de ejecucion (FaunaLore): se toman las especies del enum
+fauna = next((v for k, v in sources.items() if k.endswith("fauna/Species.java")), "")
+sheets += "".join(f'\nput("bestiary/{i}"' for i in re.findall(r'^\s*[A-Z_]+\("([a-z_]+)",', fauna, re.M))
 if cat and sheets:
     put = {"put": "bestiary", "putItem": "item", "putPlace": "place", "putMagic": "magic", "putHistory": "history", "putRecipe": "recipe"}
     have = []
-    for kind, ident in re.findall(r"^\s*(put\w*)\(\"([^\"]+)\"", sheets, re.M):
+    for kind, ident in re.findall(r"^\s*(?:EncyclopediaSheets\.)?(put\w*)\(\"([^\"]+)\"", sheets, re.M):
         have.append(ident if "/" in ident else put.get(kind, "?") + "/" + ident)
     ids = set(have)
     ids_cat = set(re.findall(r"new Entry\(\"(recipe/[^\"]+)\"", cat))

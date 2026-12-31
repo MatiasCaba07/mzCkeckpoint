@@ -345,22 +345,213 @@ def write_anims(name, table, bones):
         n = max(10, int(length * 14)); tracks = {}
         for i in range(n + 1):
             t = i / n; time = f"{round(t * length, 4)}"
-            for bone, (rx, ry, rz, dy) in fn(t).items():
+            for bone, val in fn(t).items():
+                rx, ry, rz, dy = val[:4]; sc_ = val[4] if len(val) > 4 else 1.0
                 assert bone in known, f"{name}.{state}: hueso {bone}"
-                e = tracks.setdefault(bone, {"rotation": {}, "position": {}})
+                e = tracks.setdefault(bone, {"rotation": {}, "position": {}, "scale": {}})
+                e["scale"][time] = [round(sc_, 3)] * 3
                 e["rotation"][time] = [round(rx, 2) + 0.0, round(ry, 2) + 0.0, round(rz, 2) + 0.0]
                 e["position"][time] = [0, round(dy, 2) + 0.0, 0]
         for bone, e in tracks.items():
-            for ch in ("rotation", "position"):
-                if all(v == [0, 0, 0] for v in e[ch].values()):
+            for ch in ("rotation", "position", "scale"):
+                if all(v == ([1, 1, 1] if ch == "scale" else [0, 0, 0]) for v in e[ch].values()):
                     del e[ch]
                 else:
                     e[ch] = {k: {"vector": v, "easing": "catmullrom"} for k, v in e[ch].items()}
         out[f"animation.{name}.{state}"] = {"loop": loop, "animation_length": length, "bones": {b: e for b, e in tracks.items() if e}}
     json.dump({"format_version": "1.8.0", "animations": out}, open(f"{A}/geckolib/animations/entity/{name}.animation.json", "w"), separators=(",", ":"))
 
+# ------------------------------------------------------------------ small and forest Mabeasts
+def quad_model(body, head, legs, extra=(), pivot_y=6, neck_z=-4, leg_x=3, leg_z=(-3, 4), leg_h=4, leg_w=2, mat="leg", paw="paw"):
+    """Generic four-legged frame with its own cubes: bones body, head, jaw and leg_(f|b)_(r|l)(_low)."""
+    bones = [B("root", None, (0, 0, 0)), B("body", "root", (0, pivot_y, 0), body), B("head", "body", (0, pivot_y + 1, neck_z), head)]
+    for z, f in ((leg_z[0], "f"), (leg_z[1], "b")):
+        for side, sf in ((-1, "_r"), (1, "_l")):
+            n = "leg_" + f + sf; half = leg_h // 2
+            x0 = leg_x * side - leg_w // 2
+            bones.append(B(n, "body", (leg_x * side, leg_h, z), [C(mat, x0, half, z - leg_w // 2, leg_w, leg_h - half, leg_w)]))
+            bones.append(B(n + "_low", n, (leg_x * side, half, z), [C(mat, x0, 1, z - leg_w // 2, leg_w, half - 1 if half > 1 else 1, leg_w), C(paw, x0, 0, z - leg_w // 2 - 1, leg_w, 1, leg_w + 1)]))
+    return bones + list(extra)
+
+def horned_mouse():
+    bones = quad_model([C("fur", -3, 2, -3, 6, 5, 7), C("belly", -2, 1, -2, 4, 1, 5)],
+        [C("fur", -2, 4, -7, 4, 4, 4), C("snout", -1, 4, -9, 2, 2, 2), C("nose", 0, 5, -10, 1, 1, 1), C("eye", -3, 6, -6, 1, 1, 1), C("eye", 2, 6, -6, 1, 1, 1),
+         C("horn", 0, 8, -6, 1, 3, 1), C("ear", -4, 7, -5, 2, 3, 1), C("ear", 2, 7, -5, 2, 3, 1)], None, leg_x=2, leg_z=(-2, 3), leg_h=2, leg_w=1,
+        extra=[B("tail1", "body", (0, 4, 4), [C("tail", 0, 3, 4, 1, 1, 4)], (15, 0, 0)), B("tail2", "tail1", (0, 4, 8), [C("tail", 0, 3, 8, 1, 1, 4)], (10, 0, 0))])
+    pal = {"fur": (132, 104, 82), "belly": (206, 188, 164), "snout": (170, 140, 116), "nose": (210, 110, 110), "eye": (230, 40, 40), "horn": (222, 196, 100),
+           "ear": (196, 140, 130), "leg": (112, 86, 68), "paw": (204, 150, 140), "tail": (190, 138, 126)}
+    return bones, pal, {"eye"}
+
+def possum():
+    bones = quad_model([C("fur", -4, 3, -4, 8, 7, 9), C("belly", -3, 2, -3, 6, 1, 7), C("stripe", -1, 10, -4, 2, 1, 9)],
+        [C("face", -3, 4, -9, 6, 5, 5), C("snout", -1, 4, -11, 2, 2, 2), C("nose", -1, 5, -12, 2, 1, 1), C("eye", -3, 7, -10, 2, 1, 1), C("eye", 1, 7, -10, 2, 1, 1),
+         C("horn", 0, 9, -8, 1, 3, 1), C("stripe", -4, 9, -7, 2, 3, 1), C("stripe", 2, 9, -7, 2, 3, 1)], None, leg_x=3, leg_z=(-3, 4), leg_h=3,
+        extra=[B("tail1", "body", (0, 5, 5), [C("tail", -1, 4, 5, 2, 2, 5)], (30, 0, 0)), B("tail2", "tail1", (0, 5, 10), [C("tail", 0, 4, 10, 1, 1, 5)], (25, 0, 0))])
+    pal = {"fur": (150, 146, 150), "belly": (224, 218, 208), "stripe": (60, 56, 64), "face": (222, 218, 214), "snout": (232, 224, 218), "nose": (216, 120, 130),
+           "eye": (255, 80, 60), "horn": (216, 190, 120), "leg": (74, 70, 78), "paw": (214, 160, 150), "tail": (200, 150, 144)}
+    return bones, pal, {"eye"}
+
+def benescy():
+    bones = [B("root", None, (0, 0, 0)), B("body", "root", (0, 6, 0), [C("hide", -5, 3, -5, 10, 8, 10), C("hide", -4, 11, -4, 8, 2, 8), C("glow", -6, 5, -2, 1, 2, 2),
+             C("glow", 5, 7, 1, 1, 2, 2), C("glow", -2, 7, 5, 2, 2, 1), C("glow", 1, 13, -1, 2, 1, 2), C("spine", -3, 13, 2, 1, 3, 1), C("spine", 2, 13, -3, 1, 3, 1), C("spine", 0, 13, 1, 1, 4, 1)]),
+             B("head", "body", (0, 7, -5), [C("face", -3, 4, -8, 6, 5, 3), C("eye", -3, 7, -9, 1, 1, 1), C("eye", 2, 7, -9, 1, 1, 1), C("horn", -1, 9, -8, 2, 3, 2), C("tooth", -2, 4, -9, 1, 1, 1), C("tooth", 1, 4, -9, 1, 1, 1)])]
+    for z, f in ((-3, "f"), (3, "b")):
+        for side, sf in ((-1, "_r"), (1, "_l")):
+            n = "leg_" + f + sf
+            bones.append(B(n, "body", (4 * side, 3, z), [C("face", 4 * side - 1, 1, z - 1, 2, 3, 2)]))
+            bones.append(B(n + "_low", n, (4 * side, 1, z), [C("tooth", 4 * side - 1, 0, z - 2, 2, 1, 3)]))
+    pal = {"hide": (112, 66, 62), "face": (72, 44, 46), "glow": (255, 150, 40), "spine": (54, 34, 36), "eye": (255, 220, 70), "horn": (208, 184, 130), "tooth": (226, 214, 190)}
+    return bones, pal, {"eye", "glow"}
+
+def courtesan_bear():
+    flowers = []
+    rnd = random.Random(5)
+    for x, y, z in ((-6, 16, -5), (2, 16, -2), (-3, 16, 3), (4, 16, 5), (-7, 13, 1), (6, 12, -3), (-2, 17, -1), (1, 16, 7), (-6, 14, 6), (5, 14, 2)):
+        flowers += [C(rnd.choice(("petal", "petal2")), x, y, z, 3, 1, 3), C("pollen", x + 1, y + 1, z + 1, 1, 1, 1)]
+    bones = quad_model([C("fur", -6, 7, -7, 12, 9, 15), C("fur", -5, 16, -6, 10, 1, 8), C("vine", -7, 12, -4, 1, 1, 9), C("vine", 6, 10, -2, 1, 1, 8)] + flowers,
+        [C("fur", -4, 8, -13, 8, 7, 6), C("muzzle", -2, 8, -16, 4, 3, 3), C("nose", -1, 10, -17, 2, 1, 1), C("eye", -3, 12, -14, 1, 1, 1), C("eye", 2, 12, -14, 1, 1, 1),
+         C("horn", 0, 15, -11, 1, 2, 1), C("fur", -5, 14, -10, 2, 3, 2), C("fur", 3, 14, -10, 2, 3, 2), C("petal", 1, 15, -9, 3, 1, 3), C("pollen", 2, 16, -8, 1, 1, 1),
+         C("tooth", -2, 7, -16, 1, 1, 1), C("tooth", 1, 7, -16, 1, 1, 1)], None, pivot_y=11, neck_z=-7, leg_x=5, leg_z=(-4, 5), leg_h=8, leg_w=4, mat="fur", paw="claw")
+    for b in bones:      # mace-like claws
+        if b["name"].endswith("_low") and b["name"].startswith("leg_f"):
+            x = -7 if "_r" in b["name"] else 3
+            b["cubes"].append(C("claw", x, 0, -8, 4, 3, 3))
+    pal = {"fur": (34, 30, 34), "muzzle": (86, 70, 66), "nose": (16, 12, 14), "eye": (255, 70, 60), "horn": (214, 190, 120), "petal": (232, 108, 162), "petal2": (240, 226, 240),
+           "pollen": (250, 204, 60), "vine": (72, 118, 54), "claw": (168, 158, 140), "tooth": (232, 224, 200)}
+    return bones, pal, {"eye"}
+
+def abonsconda():
+    bones = [B("root", None, (0, 0, 0)), B("body", "root", (0, 3, 0), [C("scale", -3, 0, -3, 6, 5, 6), C("belly", -2, 0, -3, 4, 1, 6), C("band", -3, 5, -1, 6, 1, 2)])]
+    prev = "body"; z = 3
+    for i in range(1, 6):
+        w = 6 - i; bones.append(B(f"tail{i}", prev, (0, 2, z), [C("scale", -(w // 2), 0, z, w, max(1, w - 1), 5), C("band", -(w // 2), max(1, w - 1), z + 1, w, 1, 1)])); prev = f"tail{i}"; z += 5
+    for side, sf in ((-1, "_r"), (1, "_l")):
+        def c(mat, x, y, z_, w, h, d):
+            return sc(side, C(mat, x, y, z_, w, h, d))
+        bones += [B("neck" + sf, "body", (2 * side, 4, -3), [c("scale", -4, 2, -8, 3, 4, 5)], (-22, -16 * side, 0)),
+                  B("neck2" + sf, "neck" + sf, (2.5 * side, 4, -8), [c("scale", -4, 2, -13, 3, 3, 5), c("belly", -4, 1, -13, 3, 1, 5)], (-16, 0, 0)),
+                  B("head" + sf, "neck2" + sf, (2.5 * side, 4, -13), [c("scale", -5, 3, -19, 5, 3, 6), c("eye", -5, 5, -18, 1, 1, 1), c("eye", -1, 5, -18, 1, 1, 1),
+                    c("horn", -3, 6, -16, 1, 2, 1), c("tooth", -4, 1, -19, 1, 2, 1), c("tooth", -2, 1, -19, 1, 2, 1)], (34, 0, 0)),
+                  B("jaw" + sf, "head" + sf, (2.5 * side, 3, -14), [c("belly", -4, 2, -18, 3, 1, 5), c("tongue", -3, 2, -21, 1, 1, 3)])]
+    pal = {"scale": (58, 84, 76), "belly": (172, 164, 120), "band": (30, 40, 44), "eye": (255, 196, 30), "horn": (200, 180, 120), "tooth": (232, 226, 204), "tongue": (180, 36, 60)}
+    return bones, pal, {"eye"}
+
+def misfortune_bird():
+    bones = [B("root", None, (0, 0, 0)), B("body", "root", (0, 8, 0), [C("feather", -3, 5, -3, 6, 6, 8), C("breast", -2, 4, -3, 4, 2, 5)]),
+             B("head", "body", (0, 11, -3), [C("feather", -2, 10, -6, 4, 4, 4), C("beak", -1, 10, -10, 2, 2, 4), C("eye", -3, 12, -5, 1, 1, 1), C("eye", 2, 12, -5, 1, 1, 1),
+               C("crest", 0, 14, -5, 1, 3, 1), C("crest", 0, 14, -3, 1, 2, 2)]),
+             B("tail1", "body", (0, 8, 5), [C("dark", -2, 7, 5, 4, 1, 6), C("eyespot", -1, 8, 8, 2, 1, 2)], (12, 0, 0))]
+    for side, sf in ((-1, "_r"), (1, "_l")):
+        bones += [B("wing" + sf, "body", (3 * side, 10, -1), [sc(side, C("feather", -9, 9, -3, 6, 1, 7))], (0, 0, -62 * -side)),
+                  B("wing2" + sf, "wing" + sf, (9 * side, 10, -1), [sc(side, C("dark", -16, 9, -2, 7, 1, 6))], (0, 0, 8 * -side)),
+                  B("leg" + sf, "body", (2 * side, 5, 1), [sc(side, C("beak", -2, 1, 0, 1, 4, 1))]),
+                  B("foot" + sf, "leg" + sf, (2 * side, 1, 1), [sc(side, C("beak", -3, 0, -2, 3, 1, 3))])]
+    pal = {"feather": (50, 40, 66), "breast": (108, 92, 124), "dark": (24, 18, 34), "beak": (196, 170, 88), "eye": (255, 60, 50), "crest": (146, 46, 70), "eyespot": (214, 214, 224)}
+    return bones, pal, {"eye"}
+
+# ------------------------------------------------------------------ generic animations by anatomy
+def a_quad(tails=(), heavy=False, puff=False):
+    T = lambda t, amp: tail(t, amp, list(tails))
+    def table():
+        def idle(t):
+            return {"body": (0, 0, 0, 0.2 * S(t)), "head": (3 * S(t), 10 * S(t + .3), 0, 0), **T(t, 14)}
+        def walk(t):
+            return {**quad(t, 26, 26), "body": (0, 0, 2 * S(t) if heavy else 0, 0.3 * abs(CO(t))), "head": (3 * S(2 * t), 0, 0, 0), **T(t, 12)}
+        def run(t):
+            return {**gallop(t, 44, 38), "body": (7 * S(t), 0, 0, 1.2 * max(0.0, S(t))), "head": (-6 * S(t), 0, 0, 0), **T(t, 8)}
+        def stalk(t):                               # perfectly still, curled: only breathing
+            return {"body": (0, 0, 0, -2.5 + 0.1 * S(t)), "head": (24, 0, 0, 0), "leg_f_r": (-55, 0, 0, 0), "leg_f_l": (-55, 0, 0, 0), "leg_b_r": (55, 0, 0, 0), "leg_b_l": (55, 0, 0, 0)}
+        def rest(t):
+            return {"body": (0, 0, 0, -2 + 0.25 * S(t)), "head": (18, 20, 0, 0), "leg_f_r": (-70, 0, 0, 0), "leg_f_l": (-70, 0, 0, 0), "leg_b_r": (70, 0, 0, 0), "leg_b_l": (70, 0, 0, 0), **T(t, 4)}
+        def eat(t):
+            return {"head": (30 + 9 * S(4 * t), 6 * S(t), 0, 0), "body": (6, 0, 0, 0), **T(t, 10)}
+        def alert(t):
+            if puff:                                # inflates, trembling: the warning before the burst
+                k = 1 + 0.55 * ramp(t, .8) + 0.04 * S(10 * t)
+                return {"body": (0, 0, 0, 0.6 * ramp(t), k), "head": (-8, 0, 3 * S(9 * t), 0, 1 / (1 + 0.2 * ramp(t))), **T(t, 25)}
+            return {"body": (-10, 0, 0, 0), "head": (-14, 14 * S(t), 0, 0), **T(t, 24)}
+        def attack(t):
+            k = bump(t)
+            return {"body": (-14 * bump(t, 0, .5) + 9 * bump(t, .4, 1), 0, 0, 2 * k), "head": (-18 * bump(t, 0, .5) + 20 * bump(t, .45, 1), 0, 0, 0),
+                    "leg_f_r": (-65 * k, 0, 0, 0), "leg_f_l": (-40 * k, 0, 0, 0)}
+        def hurt(t):
+            k = bump(t); return {"body": (-7 * k, 0, 8 * k, 0), "head": (-18 * k, 12 * k, 0, 0)}
+        def death(t):
+            k = ramp(t, .6)
+            return {"body": (0, 0, 22 * k, -2 * k), "head": (24 * k, 0, 14 * k, 0), "leg_f_r": (-55 * k, 0, 0, 0), "leg_f_l": (-40 * k, 0, 0, 0), "leg_b_r": (55 * k, 0, 0, 0), "leg_b_l": (42 * k, 0, 0, 0)}
+        return {"idle": (3.5, True, idle), "walk": (1.0, True, walk), "run": (0.5, True, run), "stalk": (4.0, True, stalk), "rest": (5.0, True, rest), "eat": (1.8, True, eat),
+                "alert": (1.6, True, alert), "attack": (0.6, False, attack), "hurt": (0.3, False, hurt), "death": (0.9, "hold_on_last_frame", death)}
+    return table
+
+def a_serpent(names, heads=("_r", "_l"), neck="neck", segs=5):
+    """Slithering chain tail1..tailN with one or two necks."""
+    TL = [f"tail{i}" for i in range(1, segs + 1)]
+    def table():
+        def wave(t, amp):
+            return {n: (0, amp * S(t - i * 0.17), 0, 0) for i, n in enumerate(TL)}
+        def head(fn):
+            out = {}
+            for i, h in enumerate(heads):
+                out.update(fn(h, i * 0.37))
+            return out
+        def idle(t):
+            return {**wave(t, 7), **head(lambda h, p: {neck + h: (3 * S(t + p), 8 * S(t + p), 0, 0), "head" + h: (0, 10 * S(2 * t + p), 0, 0), "jaw" + h: (8 * max(0, S(3 * t + p)), 0, 0, 0)})}
+        def walk(t):
+            return {**wave(t, 22), "body": (0, 10 * S(t + .2), 0, 0), **head(lambda h, p: {neck + h: (0, -9 * S(t + p), 0, 0)})}
+        def run(t):
+            return {**wave(t, 34), "body": (0, 14 * S(t + .2), 0, 0), **head(lambda h, p: {neck + h: (10, -12 * S(t + p), 0, 0), "jaw" + h: (14, 0, 0, 0)})}
+        def stalk(t):
+            return {**wave(t, 3), **head(lambda h, p: {neck + h: (30, 0, 0, 0), "head" + h: (-24, 8 * S(t + p), 0, 0)})}
+        def rest(t):
+            out = {n: (0, 42, 0, 0) for n in TL}
+            out.update(head(lambda h, p: {neck + h: (26 + S(t), 0, 0, 0), "head" + h: (-22, 0, 0, 0)})); return out
+        def alert(t):
+            return {**wave(t, 12), **head(lambda h, p: {neck + h: (-18 * ramp(t), 6 * S(3 * t + p), 0, 0), "jaw" + h: (30 * ramp(t), 0, 0, 0)})}
+        def strike(t):
+            k = bump(t)
+            return head(lambda h, p: {neck + h: (30 * k, 0, 0, 0), "head" + h: (-24 * bump(t, 0, .5) + 12 * bump(t, .5, 1), 0, 0, 0), "jaw" + h: (48 * bump(t, 0, .7), 0, 0, 0)})
+        def hurt(t):
+            return {**wave(t, 20 * bump(t)), "body": (0, 0, 12 * bump(t), 0)}
+        def death(t):
+            k = ramp(t, .7); out = {n: (0, 30 * k * (1 if i % 2 else -1), 0, 0) for i, n in enumerate(TL)}
+            out["body"] = (0, 0, 60 * k, 0); out.update(head(lambda h, p: {neck + h: (34 * k, 0, 0, 0), "jaw" + h: (24 * k, 0, 0, 0)})); return out
+        return {"idle": (4.0, True, idle), "walk": (1.2, True, walk), "run": (0.6, True, run), "stalk": (3.0, True, stalk), "rest": (5.0, True, rest), "eat": (2.0, True, idle),
+                "alert": (1.6, True, alert), "attack": (0.6, False, strike), "hurt": (0.35, False, hurt), "death": (1.0, "hold_on_last_frame", death)}
+    return table
+
+def a_bird():
+    def wings(a, b):
+        return {"wing_r": (0, 0, -a, 0), "wing_l": (0, 0, a, 0), "wing2_r": (0, 0, -b, 0), "wing2_l": (0, 0, b, 0)}
+    def table():
+        def idle(t):
+            return {"head": (6 * S(2 * t), 30 * S(t), 0, 0), "body": (0, 0, 0, 0.2 * S(t)), "tail1": (5 * S(t), 0, 0, 0)}
+        def walk(t):
+            return {"leg_r": (30 * S(t), 0, 0, 0), "leg_l": (-30 * S(t), 0, 0, 0), "head": (10 * S(2 * t), 0, 0, 0), "body": (0, 0, 4 * S(t), 0.4 * abs(CO(t)))}
+        def run(t):                                  # flight: wings open and flap, legs tucked
+            return {**wings(-60 + 45 * S(t), -8 + 35 * S(t - .15)), "leg_r": (60, 0, 0, 0), "leg_l": (60, 0, 0, 0), "body": (8, 0, 0, 1.2 * S(t)), "head": (-8, 0, 0, 0), "tail1": (-10, 0, 0, 0)}
+        def rest(t):
+            return {"body": (0, 0, 0, -3 + 0.2 * S(t)), "head": (22, 100, 0, 0), "leg_r": (-70, 0, 0, 0), "leg_l": (-70, 0, 0, 0)}
+        def eat(t):
+            return {"body": (20, 0, 0, 0), "head": (28 + 18 * abs(S(3 * t)), 0, 0, 0)}
+        def alert(t):
+            return {**wings(-30 * ramp(t) + 10 * S(6 * t), 0), "head": (-18 + 10 * S(5 * t), 0, 0, 0), "tail1": (-24, 0, 0, 0)}
+        def attack(t):
+            k = bump(t); return {**wings(-55 * k, -20 * k), "head": (36 * k, 0, 0, 0), "body": (12 * k, 0, 0, 2 * k)}
+        def hurt(t):
+            k = bump(t); return {**wings(-35 * k, 0), "body": (-10 * k, 0, 10 * k, 0)}
+        def death(t):
+            k = ramp(t, .6); return {**wings(-20 * k, 20 * k), "body": (0, 0, 75 * k, -3 * k), "head": (30 * k, 0, 0, 0)}
+        return {"idle": (4.0, True, idle), "walk": (0.7, True, walk), "run": (0.45, True, run), "rest": (5.0, True, rest), "eat": (1.6, True, eat),
+                "alert": (1.4, True, alert), "attack": (0.5, False, attack), "hurt": (0.3, False, hurt), "death": (0.8, "hold_on_last_frame", death)}
+    return table
+
+LOT2 = [("horned_mouse", horned_mouse, a_quad(("tail1", "tail2"))), ("possum", possum, a_quad(("tail1", "tail2"), puff=True)),
+        ("benescy", benescy, a_quad(puff=True)), ("courtesan_bear", courtesan_bear, a_quad(heavy=True)),
+        ("abonsconda", abonsconda, a_serpent(None)), ("misfortune_bird", misfortune_bird, a_bird())]
+MODELS = [("guiltylowe", guiltylowe, a_guiltylowe), ("orthrus", orthrus, a_orthrus), ("snow_blight", snow_blight, a_snow_blight)] + LOT2
+
 if __name__ == "__main__":
-    for name, model, anims in (("guiltylowe", guiltylowe, a_guiltylowe), ("orthrus", orthrus, a_orthrus), ("snow_blight", snow_blight, a_snow_blight)):
+    for name, model, anims in MODELS:
         bones, pal, glows = model()
         th, n = build(name, bones, pal, glows)
         write_anims(name, anims(), bones)

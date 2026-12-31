@@ -3531,5 +3531,497 @@
         "attenuation_distance": 20
       }
     ]
+  },
+  "beast.horned_mouse.ambient": {
+    "subtitle": "subtitles.mzcheckpoint.beast.horned_mouse.ambient",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/horned_mouse_ambient_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/horned_mouse_ambient_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/horned_mouse_ambient_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.horned_mouse.alert": {
+    "subtitle": "subtitles.mzcheckpoint.beast.horned_mouse.alert",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/horned_mouse_alert_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "mzcheckpoint:beast/horned_mouse_alert_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.horned_mouse.attack": {
+    "subtitle": "subtitles.mzcheckpoint.beast.horned_mouse.attack",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/horned_mouse_attack_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/horned_mouse_attack_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.horned_mouse.hurt": {
+    "subtitle": "subtitles.mzcheckpoint.beast.horned_mouse.hurt",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/horned_mouse_hurt_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/horned_mouse_hurt_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.horned_mouse.death": {
+    "subtitle": "subtitles.mzcheckpoint.beast.horned_mouse.death",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/horned_mouse_death_1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.horned_mouse.step": {
+    "subtitle": "subtitles.mzcheckpoint.beast.horned_mouse.step",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/horned_mouse_step_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/horned_mouse_step_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/horned_mouse_step_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.possum.ambient": {
+    "subtitle": "subtitles.mzcheckpoint.beast.possum.ambient",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/possum_ambient_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/possum_ambient_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/possum_ambient_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.possum.alert": {
+    "subtitle": "subtitles.mzcheckpoint.beast.possum.alert",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/possum_alert_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "mzcheckpoint:beast/possum_alert_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.possum.attack": {
+    "subtitle": "subtitles.mzcheckpoint.beast.possum.attack",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/possum_attack_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/possum_attack_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.possum.hurt": {
+    "subtitle": "subtitles.mzcheckpoint.beast.possum.hurt",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/possum_hurt_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/possum_hurt_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.possum.death": {
+    "subtitle": "subtitles.mzcheckpoint.beast.possum.death",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/possum_death_1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.possum.step": {
+    "subtitle": "subtitles.mzcheckpoint.beast.possum.step",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/possum_step_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/possum_step_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/possum_step_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.benescy.ambient": {
+    "subtitle": "subtitles.mzcheckpoint.beast.benescy.ambient",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/benescy_ambient_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/benescy_ambient_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/benescy_ambient_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.benescy.alert": {
+    "subtitle": "subtitles.mzcheckpoint.beast.benescy.alert",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/benescy_alert_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "mzcheckpoint:beast/benescy_alert_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.benescy.attack": {
+    "subtitle": "subtitles.mzcheckpoint.beast.benescy.attack",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/benescy_attack_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/benescy_attack_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.benescy.hurt": {
+    "subtitle": "subtitles.mzcheckpoint.beast.benescy.hurt",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/benescy_hurt_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/benescy_hurt_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.benescy.death": {
+    "subtitle": "subtitles.mzcheckpoint.beast.benescy.death",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/benescy_death_1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.benescy.step": {
+    "subtitle": "subtitles.mzcheckpoint.beast.benescy.step",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/benescy_step_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/benescy_step_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/benescy_step_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.courtesan_bear.ambient": {
+    "subtitle": "subtitles.mzcheckpoint.beast.courtesan_bear.ambient",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/courtesan_bear_ambient_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/courtesan_bear_ambient_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/courtesan_bear_ambient_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.courtesan_bear.alert": {
+    "subtitle": "subtitles.mzcheckpoint.beast.courtesan_bear.alert",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/courtesan_bear_alert_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "mzcheckpoint:beast/courtesan_bear_alert_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.courtesan_bear.attack": {
+    "subtitle": "subtitles.mzcheckpoint.beast.courtesan_bear.attack",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/courtesan_bear_attack_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/courtesan_bear_attack_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.courtesan_bear.hurt": {
+    "subtitle": "subtitles.mzcheckpoint.beast.courtesan_bear.hurt",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/courtesan_bear_hurt_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/courtesan_bear_hurt_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.courtesan_bear.death": {
+    "subtitle": "subtitles.mzcheckpoint.beast.courtesan_bear.death",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/courtesan_bear_death_1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.courtesan_bear.step": {
+    "subtitle": "subtitles.mzcheckpoint.beast.courtesan_bear.step",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/courtesan_bear_step_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/courtesan_bear_step_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/courtesan_bear_step_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.abonsconda.ambient": {
+    "subtitle": "subtitles.mzcheckpoint.beast.abonsconda.ambient",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/abonsconda_ambient_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/abonsconda_ambient_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/abonsconda_ambient_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.abonsconda.alert": {
+    "subtitle": "subtitles.mzcheckpoint.beast.abonsconda.alert",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/abonsconda_alert_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "mzcheckpoint:beast/abonsconda_alert_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.abonsconda.attack": {
+    "subtitle": "subtitles.mzcheckpoint.beast.abonsconda.attack",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/abonsconda_attack_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/abonsconda_attack_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.abonsconda.hurt": {
+    "subtitle": "subtitles.mzcheckpoint.beast.abonsconda.hurt",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/abonsconda_hurt_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/abonsconda_hurt_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.abonsconda.death": {
+    "subtitle": "subtitles.mzcheckpoint.beast.abonsconda.death",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/abonsconda_death_1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.abonsconda.step": {
+    "subtitle": "subtitles.mzcheckpoint.beast.abonsconda.step",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/abonsconda_step_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/abonsconda_step_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/abonsconda_step_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.misfortune_bird.ambient": {
+    "subtitle": "subtitles.mzcheckpoint.beast.misfortune_bird.ambient",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/misfortune_bird_ambient_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/misfortune_bird_ambient_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/misfortune_bird_ambient_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.misfortune_bird.alert": {
+    "subtitle": "subtitles.mzcheckpoint.beast.misfortune_bird.alert",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/misfortune_bird_alert_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "mzcheckpoint:beast/misfortune_bird_alert_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.misfortune_bird.attack": {
+    "subtitle": "subtitles.mzcheckpoint.beast.misfortune_bird.attack",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/misfortune_bird_attack_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/misfortune_bird_attack_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.misfortune_bird.hurt": {
+    "subtitle": "subtitles.mzcheckpoint.beast.misfortune_bird.hurt",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/misfortune_bird_hurt_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/misfortune_bird_hurt_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.misfortune_bird.death": {
+    "subtitle": "subtitles.mzcheckpoint.beast.misfortune_bird.death",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/misfortune_bird_death_1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.misfortune_bird.step": {
+    "subtitle": "subtitles.mzcheckpoint.beast.misfortune_bird.step",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/misfortune_bird_step_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/misfortune_bird_step_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/misfortune_bird_step_3",
+        "attenuation_distance": 20
+      }
+    ]
   }
 }

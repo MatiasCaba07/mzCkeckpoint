@@ -19,11 +19,8 @@ import software.bernie.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 /** GeckoLib renderers of the large Mabeasts: glowing eyes (_glowmask) and heads that follow the target. */
 public final class BeastClient implements ClientModInitializer {
     static final class Renderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoEntityRenderer<Beast, R> {
-        private final BeastKind kind;
-
-        Renderer(EntityRendererProvider.Context ctx, EntityType<Beast> type, BeastKind kind) {
+        Renderer(EntityRendererProvider.Context ctx, EntityType<Beast> type) {
             super(ctx, type);
-            this.kind = kind;
             withRenderLayer(new AutoGlowingGeoLayer<>(this));
         }
 
@@ -31,8 +28,8 @@ public final class BeastClient implements ClientModInitializer {
         public void adjustModelBonesForRender(RenderPassInfo<R> info, BoneSnapshots snapshots) {
             R st = info.renderState();
             float yaw = Mth.clamp(st.yRot, -40F, 40F), pitch = Mth.clamp(st.xRot, -30F, 30F);
-            if (kind == BeastKind.ORTHRUS) { turn(snapshots, "head_r", yaw, pitch); turn(snapshots, "head_l", yaw, pitch); }
-            else turn(snapshots, "head", yaw, pitch);
+            // two-headed creatures have head_r/head_l, the rest "head": absent bones are skipped
+            turn(snapshots, "head_r", yaw, pitch); turn(snapshots, "head_l", yaw, pitch); turn(snapshots, "head", yaw, pitch);
         }
 
         private static void turn(BoneSnapshots snapshots, String bone, float yaw, float pitch) {
@@ -47,7 +44,7 @@ public final class BeastClient implements ClientModInitializer {
     public void onInitializeClient() {
         for (BeastKind k : BeastKind.values()) {
             EntityType<Beast> type = BeastService.TYPES.get(k);
-            EntityRendererRegistry.register(type, c -> new Renderer<>(c, type, k));
+            EntityRendererRegistry.register(type, c -> new Renderer<>(c, type));
         }
     }
 }

@@ -22,7 +22,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
@@ -46,7 +48,7 @@ import software.bernie.geckolib.animation.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
- * Guiltylowe (ambusher), Orthrus (pursuer) and Snow Blight (territorial). The server decides a synced {@code mode} that the client only animates;
+ * One entity class for the GeckoLib Mabeasts; behaviour follows {@link BeastKind.Temper}. The server decides a synced {@code mode} that the client only animates;
  * one-shot animations go through GeckoLib's triggerAnim. No behaviour here places or breaks blocks.
  */
 public final class Beast extends Monster implements GeoEntity, RewindAware {
@@ -58,6 +60,8 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
     private final BeastKind kind;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private BlockPos home;
+    private Vec3 flightDir = Vec3.ZERO;
+    private int puffTicks, puffWait, airTicks;
     private int eatTicks, restTicks, alertTicks, retreatTicks, chaseTicks, bites, hungryAt = 2400;
 
     public Beast(EntityType<? extends Monster> type, Level level, BeastKind kind) {
@@ -94,20 +98,29 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
     }
 
     private void addKindGoals() {
-        switch (kind) {
-            case GUILTYLOWE -> {
+        BeastKind.Temper temper = kind.temper;
+        switch (temper) {
+            case AMBUSH -> {
                 goalSelector.addGoal(2, new Ambush());
                 targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
                 targetSelector.addGoal(3, new HungryHunt());
             }
-            case ORTHRUS -> {
+            case PURSUIT, HUNTER -> {
                 goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.25, true));
                 targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
                 targetSelector.addGoal(3, new HungryHunt());
             }
-            case SNOW_BLIGHT -> {
-                goalSelector.addGoal(2, new ThrowSnow());
+            case TERRITORIAL -> {
+                if (kind == BeastKind.SNOW_BLIGHT) goalSelector.addGoal(2, new ThrowSnow());
                 goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.3, true));
+            }
+            case CAMOUFLAGE -> goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.3, true));
+            case SKITTISH, FLYER, PUFF, BOMB -> {
+                goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Wolgarm.class, 10.0F, 1.1, 1.4));
+                if (temper == BeastKind.Temper.SKITTISH || temper == BeastKind.Temper.FLYER) {
+                    goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, 8.0F, 1.1, 1.4));
+                    goalSelector.addGoal(3, new PanicGoal(this, 1.5));
+                }
             }
         }
     }
@@ -230,28 +243,93 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
             t = null;
         }
         if (t != null) { restTicks = 0; eatTicks = 0; }
-        switch (kind) {
-            case ORTHRUS -> {                                             // gives up a chase that leads nowhere
+        switch (kind.temper) {
+            case PURSUIT -> {                                             // gives up a chase that leads nowhere
                 chaseTicks = t == null ? 0 : chaseTicks + 1;
                 if (t != null && (chaseTicks > 900 || distanceToSqr(t) > 1600)) { setTarget(null); t = null; }
             }
-            case SNOW_BLIGHT -> territory(sl, t);
-            case GUILTYLOWE -> { }
+            case TERRITORIAL -> territory(sl, t);
+            case CAMOUFLAGE -> camouflage(sl, t);
+            case PUFF, BOMB -> puff(sl);
+            case FLYER -> fly(sl);
+            default -> { }
         }
         if (t != null) {
-            if (kind != BeastKind.GUILTYLOWE) mode(M_RUN);
+            if (kind.temper != BeastKind.Temper.AMBUSH) mode(M_RUN);
         } else if (eatTicks > 0) {
             eatTicks--;
             getNavigation().stop();
             mode(M_EAT);
-        } else if (alertTicks > 0) {
+        } else if (alertTicks > 0 || puffTicks > 0) {
             mode(M_ALERT);
+        } else if (kind.temper == BeastKind.Temper.CAMOUFLAGE) {
+            getNavigation().stop();
+            mode(M_STALK);
+        } else if (airTicks > 0 || kind.harmless() && getNavigation().isInProgress() && getDeltaMovement().horizontalDistanceSqr() > 0.012) {
+            mode(M_RUN);
         } else {
             if (restTicks > 0) restTicks--;
             else if (tickCount % 100 == 0 && getNavigation().isDone() && random.nextInt(4) == 0) restTicks = 200 + random.nextInt(200);
             if (restTicks > 0) getNavigation().stop();
             mode(restTicks > 0 ? M_REST : M_NORMAL);
         }
+    }
+
+    /** Stays curled among the flowers until somebody comes close. */
+    private void camouflage(ServerLevel sl, LivingEntity t) {
+        if (t != null) { if (distanceToSqr(t) > 400) setTarget(null); return; }
+        if (tickCount % 10 != 0) return;
+        Player p = sl.getNearestPlayer(getX(), getY(), getZ(), 5.0, true);
+        if (p != null && hasLineOfSight(p)) setTarget(p);
+    }
+
+    /** Possum: inflates as a warning and bursts with air (small damage, pushes away). Benescy: hisses and explodes; stepping back calms it. No block is ever touched. */
+    private void puff(ServerLevel sl) {
+        boolean bomb = kind.temper == BeastKind.Temper.BOMB;
+        if (puffWait > 0) { puffWait--; return; }
+        Player p = sl.getNearestPlayer(getX(), getY(), getZ(), 7.0, true);
+        if (puffTicks == 0) {
+            if (p != null && distanceToSqr(p) < 16 && hasLineOfSight(p)) { puffTicks = 1; sound("alert"); }
+            return;
+        }
+        if (p == null || distanceToSqr(p) > 36) { puffTicks = 0; return; }
+        getNavigation().stop();
+        getLookControl().setLookAt(p, 30, 30);
+        if (bomb) sl.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.9, getZ(), 2, 0.2, 0.2, 0.2, 0.01);
+        if (++puffTicks < 40) return;
+        puffTicks = 0;
+        puffWait = 100;
+        double radius = bomb ? 3.0 : 2.5;
+        for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius))) {
+            if (e == this || e instanceof Beast || e.distanceToSqr(this) > radius * radius) continue;
+            e.hurtServer(sl, damageSources().mobAttack(this), (float) kind.damage);
+            e.knockback(bomb ? 1.0 : 0.8, getX() - e.getX(), getZ() - e.getZ());
+        }
+        sl.sendParticles(bomb ? ParticleTypes.EXPLOSION : ParticleTypes.POOF, getX(), getY() + 0.5, getZ(), bomb ? 4 : 30, 0.6, 0.4, 0.6, 0.05);
+        sound("attack");
+        if (bomb) discard();
+    }
+
+    /** Short flights: flaps away from a close player or after being hurt, then glides down. */
+    private void fly(ServerLevel sl) {
+        if (airTicks == 0 && tickCount % 5 == 0) {
+            Player p = sl.getNearestPlayer(getX(), getY(), getZ(), 9.0, true);
+            if (hurtTime > 0 || p != null && hasLineOfSight(p)) {
+                airTicks = 60;
+                Vec3 from = p != null ? p.position() : position().subtract(getViewVector(1.0F));
+                flightDir = position().subtract(from).multiply(1, 0, 1).normalize();
+                sound("alert");
+            }
+        }
+        Vec3 v = getDeltaMovement();
+        if (airTicks > 0) {
+            airTicks--;
+            double up = airTicks > 30 && airTicks % 8 == 0 ? 0.32 : Math.max(v.y, -0.08);
+            setDeltaMovement(flightDir.x * 0.32, up, flightDir.z * 0.32);
+            setYRot((float) (Mth.atan2(flightDir.z, flightDir.x) * Mth.RAD_TO_DEG) - 90.0F);
+            yBodyRot = getYRot();
+        } else if (!onGround() && v.y < -0.08) setDeltaMovement(v.x, -0.08, v.z);
+        resetFallDistance();
     }
 
     /** Warns first (chest beating), attacks whoever stays, and returns home. */
@@ -272,10 +350,11 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
 
     @Override
     public void setTarget(LivingEntity target) {
+        if (target != null && kind != null && kind.harmless()) return;
         if (target instanceof Animal a && a.hasCustomName()) return;          // never a named animal
         boolean had = getTarget() != null;
         super.setTarget(target);
-        if (!had && target != null && !level().isClientSide() && kind != BeastKind.GUILTYLOWE) sound("alert");
+        if (!had && target != null && !level().isClientSide() && kind.temper != BeastKind.Temper.AMBUSH) sound("alert");
     }
 
     @Override
@@ -320,7 +399,7 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
                 case M_RUN -> test.isMoving() ? "run" : "idle";
                 default -> test.isMoving() ? "walk" : "idle";
             };
-            if (state.equals("stalk") && kind != BeastKind.GUILTYLOWE) state = "idle";
+            if (state.equals("stalk") && kind.temper != BeastKind.Temper.AMBUSH && kind.temper != BeastKind.Temper.CAMOUFLAGE) state = "idle";
             if (state.equals("walk")) speed = Mth.clamp(0.6F + b.walkAnimation.speed() * 1.2F, 0.6F, 1.5F);
             test.setControllerSpeed(speed);
             return test.setAndContinue(loop(state));

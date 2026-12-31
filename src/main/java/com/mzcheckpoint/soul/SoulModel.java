@@ -69,7 +69,7 @@ public final class SoulModel {
             case "cultist_champion", "petelgeuse", "petelgeuse_spider" -> Nature.FACTOR_BEARER;
             case "echidna" -> Nature.BODILESS;
             case "puck", "beatrice" -> Nature.SPIRIT;
-            case "wolgarm", "wagpig", "black_winged_rat", "guiltylowe", "orthrus", "snow_blight" -> Nature.MABEAST;
+            case "wolgarm", "wagpig", "black_winged_rat", "guiltylowe", "orthrus", "snow_blight", "misfortune_bird", "abonsconda", "courtesan_bear", "benescy", "possum", "horned_mouse" -> Nature.MABEAST;
             case "leviathan" -> Nature.GREAT_BEAST;
             default -> Nature.NONE;
         };

@@ -6,6 +6,12 @@
 - El giro de vista al llegar los clones (sin quitar el control) no cambia. La barra de la Ballena no se tocó.
 - Sin verificar: encuadres en el juego (ballena dentro de cuadro, cámara contra bloques) y las pruebas de `tools/` de las escenas.
 
+## Bestiario, lote 2: criaturas chicas y de bosque (sin compilar ni probar en el juego)
+- Ratón de un cuerno (huye), Possum (se infla y suelta aire), Benescy (se hincha y explota sin romper bloques), Oso cortesano/Oiranguma (camuflaje), Abonsconda (dos cabezas, emboscada), Ave del infortunio (vuelo corto y alarma).
+- El comportamiento sale de `BeastKind.Temper`; los datos (botín, ítems, recetas, textos, fichas) de `tools/art/gen_beast_data.py`.
+- Canon: Oiranguma según otakumode (Demon Beasts 2). Possum, Benescy, Abonsconda, Ave del infortunio y ratón: comportamiento según el pedido, sin fuente verificada.
+- El analizador ahora ve las fichas generadas y las de la fauna (ya no da falsos avisos).
+
 ## Bestiario, lote 1: Guiltylowe, Orthrus y Snow Blight (sin compilar ni probar en el juego)
 - `mabeast/Beast`, `BeastKind`, `BeastService` y `client/mabeast/BeastClient`: modelos GeckoLib propios con ojos brillantes, animaciones y sonidos sintetizados (`tools/art/gen_beast_models.py`, `gen_beast_sounds.py`).
 - Guiltylowe: emboscada (acecha si no lo miras, salta, muerde y se retira). Bosque oscuro y taiga antigua.

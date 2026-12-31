@@ -73,8 +73,22 @@ def snow_blight(ev):
     if ev == "throw": return env(filt(rng.standard_normal(int(0.6 * SR)), [300, 1800], "bandpass"), 0.3, 0.25)
     return mix((0, thud(0.25, j(58))), (0.02, filt(rng.standard_normal(int(0.12 * SR)), [1500, 5000], "bandpass") * 0.3))   # step on snow
 
-SPECIES = {"guiltylowe": guiltylowe, "orthrus": orthrus, "snow_blight": snow_blight}
-NAMES = {"guiltylowe": "Guiltylowe", "orthrus": "Orthrus", "snow_blight": "Snow Blight"}
+def small(base, rough, hi, step=110.0, breathy=0.25, long=1.0):
+    """Voice family of a smaller creature: base pitch (Hz), roughness, brightness."""
+    def f(ev):
+        if ev == "ambient": return v(0.35 * long, [base, base * 1.25, base * 0.9], rough, base * 0.6, hi, breathy)
+        if ev == "alert": return mix((0, v(0.3 * long, [base * 1.4, base * 2], rough, base, hi, breathy)), (0.34 * long, v(0.35 * long, [base * 1.6, base * 2.2, base * 1.3], rough, base, hi, breathy)))
+        if ev == "attack": return mix((0, v(0.3 * long, [base * 1.8, base * 2.4, base], rough * 1.4, base, hi, 0.5)), (0.04, thud(0.2, base * 0.4)))
+        if ev == "hurt": return v(0.25 * long, [base * 2.2, base * 1.5], rough, base, hi, breathy, a=0.01, r=0.08)
+        if ev == "death": return v(1.0 * long, [base * 1.8, base, base * 0.5], rough * 0.7, base * 0.4, hi, breathy, r=0.5)
+        return thud(0.12, j(step))
+    return f
+
+SPECIES = {"guiltylowe": guiltylowe, "orthrus": orthrus, "snow_blight": snow_blight,
+           "horned_mouse": small(900, 30, 7000, 220, 0.3, 0.6), "possum": small(420, 45, 4500, 170, 0.6), "benescy": small(190, 55, 2400, 120, 0.8),
+           "courtesan_bear": small(95, 20, 1600, 70, 0.3, 1.8), "abonsconda": small(330, 70, 8000, 140, 1.6, 1.3), "misfortune_bird": small(620, 18, 6500, 200, 0.2, 1.1)}
+NAMES = {"guiltylowe": "Guiltylowe", "orthrus": "Orthrus", "snow_blight": "Snow Blight", "horned_mouse": "Ratón de un cuerno", "possum": "Possum",
+         "benescy": "Benescy", "courtesan_bear": "Oso cortesano", "abonsconda": "Abonsconda", "misfortune_bird": "Ave del infortunio"}
 SUB = {"ambient": "gruñe", "alert": "amenaza", "attack": "ataca", "hurt": "se queja", "death": "muere", "step": "camina", "throw": "arroja nieve"}
 VARIANTS = {"ambient": 3, "alert": 2, "attack": 2, "hurt": 2, "death": 1, "step": 3, "throw": 2}
 

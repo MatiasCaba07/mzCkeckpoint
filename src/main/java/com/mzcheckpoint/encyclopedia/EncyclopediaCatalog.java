@@ -27,7 +27,7 @@ public final class EncyclopediaCatalog {
         // bestiary: entity types registered by the mod (names as in es_es.json)
         for (String[] e : new String[][] {
             {"leviathan", "Ballena Blanca"}, {"wolgarm", "Wolgarm"}, {"black_winged_rat", "Rata de Alas Negras"}, {"wagpig", "Wagpig"}, {"echidna", "Echidna"},
-            {"guiltylowe", "Guiltylowe"}, {"orthrus", "Orthrus"}, {"snow_blight", "Snow Blight"},
+            {"guiltylowe", "Guiltylowe"}, {"orthrus", "Orthrus"}, {"snow_blight", "Snow Blight"}, {"misfortune_bird", "Ave del infortunio"}, {"abonsconda", "Abonsconda"}, {"courtesan_bear", "Oso cortesano (Oiranguma)"}, {"benescy", "Benescy"}, {"possum", "Possum"}, {"horned_mouse", "Ratón de un cuerno"},
             {"shadow_figure", "Silueta de sombra"}, {"cultist", "Cultista de la Bruja"}, {"cultist_adept", "Adepto del Culto de la Bruja"}, {"cultist_leader", "Guía del Culto de la Bruja"},
             {"cultist_champion", "Campeón de Seis Brazos del Culto de la Bruja"},
             {"forest_deer", "Ciervo de Hojarasca"}, {"moss_hare", "Liebre de Musgo"}, {"striped_partridge", "Perdiz Rayada"}, {"ash_fox", "Zorro de Ceniza"},

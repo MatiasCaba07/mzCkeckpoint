@@ -549,7 +549,7 @@ public final class NpcService implements ModInitializer {
             case "witch" -> "una bruja";
             case "pillager", "vindicator", "evoker" -> "un saqueador";
             case "enderman" -> "un enderman";
-            case "wolgarm", "wagpig", "guiltylowe", "orthrus", "snow_blight" -> "una Mabeastia";
+            case "wolgarm", "wagpig", "guiltylowe", "orthrus", "snow_blight", "misfortune_bird", "abonsconda", "courtesan_bear", "benescy", "possum", "horned_mouse" -> "una Mabeastia";
             default -> threat instanceof Cultist ? "a alguien encapuchado" : "una criatura hostil";
         }, witnesses(npc));
     }
