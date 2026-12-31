@@ -52,6 +52,8 @@ public final class SceneClient implements ClientModInitializer {
     }
 
     public static boolean active() { return script != null && age >= 0; }
+    /** En las escenas de la Ballena no se dibuja a los jugadores (ver PetelHidePlayersMixin). */
+    public static boolean hidingPlayers() { return active() && script.cine; }
 
     @Override
     public void onInitializeClient() {
@@ -131,11 +133,11 @@ public final class SceneClient implements ClientModInitializer {
             float u = (float) (s.linear ? Mth.clamp(loc[0] / s.dur, 0, 1) : SceneScript.smooth(loc[0] / s.dur));
             double yaw = SceneScript.yawTo(lx - cx, lz - cz), pitch = SceneScript.pitchTo(lx - cx, ly - cy, lz - cz);
             boolean eng = false; double engFov = 1.0, engRoll = 0.0;
-            if (com.mzcheckpoint.client.direct.WhaleSceneEngine.enabled() && !s.toPlayer) {          // cinematic-engine camera (opt-in, /zerocine ballena motor); the hand-back keeps the classic blend
+            if (script.cine && !s.toPlayer) {          // whale scenes: cinematic-engine camera; the hand-back keeps the classic blend
                 try {
                     double[] ev = new double[7];
                     if (com.mzcheckpoint.client.direct.WhaleSceneEngine.sample(script, wx, wy, wz, t, mc.options.fov().get(), ev)) { cx = ev[0]; cy = ev[1]; cz = ev[2]; yaw = ev[3]; pitch = ev[4]; engFov = ev[5]; engRoll = ev[6]; eng = true; }
-                } catch (Throwable ex) { System.err.println("[ZeroCheckpoint] camara de la Ballena con el motor, vuelve a la clasica: " + ex); com.mzcheckpoint.client.direct.WhaleSceneEngine.setEnabled(false); }
+                } catch (Throwable ex) { System.err.println("[ZeroCheckpoint] camara de la Ballena con el motor, vuelve a la clasica: " + ex); script.cine = false; }
             }
             if (s.toPlayer) {                                                // hand-back: slide to the player's own view
                 Vec3 eye = mc.player.getEyePosition(partial); float py = mc.player.getViewYRot(partial), pp = mc.player.getViewXRot(partial);
@@ -187,7 +189,7 @@ public final class SceneClient implements ClientModInitializer {
             int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
             var g = new net.minecraft.client.gui.GuiGraphics(mc, state, 0, 0);
             double t = age, k = Mth.clamp(Math.min(t / 12.0, (total - t) / 12.0), 0.0, 1.0); k = k * k * (3 - 2 * k);
-            int bar = (int) (h * 0.085f * k);
+            int bar = (int) (h * (script.cine ? 0.11f : 0.085f) * k);
             if (bar > 0) { g.fill(0, 0, w, bar, 0xFF000000); g.fill(0, h - bar, w, h, 0xFF000000); }
             SceneOverlay.vignette(g, w, h, (float) (0.45 * k));
             double[] loc = new double[1]; int i = locate(t, loc); Shot s = script.shots.get(i);

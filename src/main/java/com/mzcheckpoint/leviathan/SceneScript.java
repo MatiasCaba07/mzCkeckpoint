@@ -15,7 +15,7 @@ public final class SceneScript {
 
     public static final class Shot {
         public int dur;
-        public boolean rel, cont, toPlayer, linear;
+        public boolean rel, cont, toPlayer, linear, morph;
         public final double[] cam = new double[6], look = new double[6];   // from xyz, to xyz
         public float fade0, fade1, shake, shake1 = -1F, flash0, flash1, fov0 = 1F, fov1 = 1F, roll0, roll1;
         public Shot(int dur) { this.dur = Math.max(1, dur); }
@@ -41,6 +41,8 @@ public final class SceneScript {
     public final List<Shot> shots = new ArrayList<>();
     public String title = "", sub = "";
     public int titleAt, titleLen;
+    /** Se rueda con el motor de camara (escenas de la Ballena). */
+    public boolean cine;
 
     public SceneScript add(Shot s) { if (shots.size() < MAX_SHOTS) shots.add(s); return this; }
     public SceneScript title(String t, String s, int at, int len) { title = t == null ? "" : t; sub = s == null ? "" : s; titleAt = at; titleLen = len; return this; }

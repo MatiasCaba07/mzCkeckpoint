@@ -89,7 +89,7 @@ public final class WhaleScenes implements ModInitializer {
                 if (p == null || !p.isAlive() || skipped(p) || !ServerPlayNetworking.canSend(p, SceneCamPayload.TYPE)) continue;
                 SceneScript s = f.apply(p);
                 if (s == null || s.shots.isEmpty()) continue;
-                SceneStyle.trailer(s);
+                if (!s.cine) SceneStyle.trailer(s);                 // las de la Ballena ya vienen dirigidas
                 ServerPlayNetworking.send(p, new SceneCamPayload(s)); n++;
                 com.mzcheckpoint.cinematic.SceneShield.on(p, s.total());
                 if (lock && srv != null) { LeviathanIntro.lock(p, true); lockUntil.put(p.getUUID(), (long) srv.getTickCount() + s.total() + 5); }
