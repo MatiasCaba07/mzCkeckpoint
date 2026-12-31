@@ -288,7 +288,7 @@ def daren():
 
 def cabeza_de_skin(m):
     """Cabeza y pelo de tools/npc/skin_serah_cabeza.png (skin aportada por el usuario): cada píxel de la capa de pelo pasa a
-    ser un cubito en relieve, y el pelo que baja por la espalda se copia del torso de la skin."""
+    ser un cubito en relieve."""
     skin = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'skin_serah_cabeza.png')).convert('RGBA')
     head = next(b for b in m.bones if b['name'] == 'head')['cubes']
     m.img.paste(skin.crop((0, 0, 32, 16)), tuple(head[0]['uv']))
@@ -322,13 +322,6 @@ def cabeza_de_skin(m):
                 p = skin.getpixel((x0 + i, 8 + j))
                 if p[3]:
                     head.append(voxel(at(i, 31 - j), p))
-    cola = []                                        # la melena: píxeles color pelo de la espalda del torso
-    for j in range(12):
-        for i in range(8):
-            r, g, b, a = skin.getpixel((32 + i, 20 + j))
-            if a and r > 200 and 130 < g < 235 and b < 190 and r - b > 40:
-                cola.append(voxel((3 - i, 23 - j, 3.5), (r, g, b)))
-    m.bone('ponytail', 'head', [0, 27, 4], *cola)
 
 
 def serah():
@@ -348,8 +341,6 @@ def serah():
     # pecho: misma caja que el de Elsa (tools/npc/skins_3d.py, x_chest: 8 x 5 x 3, engrosada 0,35), filas 2 a 7 del torso, cubierto por la coraza
     m.bone('bust', 'chest', [0, 20, -2], m.box([-4, 17, -5.07], [8, 5, 3], plate, 0.35, front=((3, 0, 2, 5, tabard),), top=plate))
     # pelo en 3D: capa de la skin, mechones sobre la frente, caidas largas, hebillas rojas y cola abundante
-    m.bone('cape', 'chest', [0, 23.5, 2], m.box([-4, 17, 2.4], [8, 7, 1], plate, around=((6, 1, tabard),)))
-    m.bone('cape_end', 'cape', [0, 17, 3], m.box([-4, 12, 2.4], [8, 5, 1], plate, around=((3, 1, tabard), (4, 1, GOLD))))
     m.bone('tabard_front', 'hips', [0, 12, -2], m.box([-4.5, 6, -2.8], [9, 6, 1], tabard, around=((4, 1, GOLD), (5, 1, trim))))
     m.bone('tabard_back', 'hips', [0, 12, 2], m.box([-4.5, 6, 1.8], [9, 6, 1], tabard, around=((4, 1, GOLD), (5, 1, trim))))
     for side, x0 in (('r', -4.8), ('l', 3.8)):
@@ -370,16 +361,14 @@ def serah():
 
     w = walk(1.05, 30, 44, 24, 30, 0.5, sway=3, lean=2, arms=('l',))
     w['bones'].update(anim(1.05, True, arm_r=cycle(1.05, grip_a, (-6, 0, 8)), forearm_r=still(1.05, grip_f), spear=still(1.05, level),
-                           cape=cycle(1.05, (14, 0, 2), (22, 0, -2)), cape_end=cycle(1.05, (8, 0, 0), (16, 0, 0)),
                            tabard_front=cycle(1.05, (-24, 0, 0), (-6, 0, 0), (-24, 0, 0), (-6, 0, 0)),
-                           tabard_back=cycle(1.05, (20, 0, 0), (6, 0, 0), (20, 0, 0), (6, 0, 0)),
-                           ponytail=cycle(1.05, (10, 0, -8), (14, 0, 8)))['bones'])
+                           tabard_back=cycle(1.05, (20, 0, 0), (6, 0, 0), (20, 0, 0), (6, 0, 0)))['bones'])
     a = {
         'breathe': breathe(3.8, 0.2, 1.8, 1),
         'idle': anim(6.0, True, arm_r=still(6.0, grip_a), forearm_r=still(6.0, grip_f), spear=still(6.0, level),
                      arm_l=cycle(6.0, (4, 0, -7), (5, 0, -8)), forearm_l=still(6.0, (-12, 0, 0)),
                      leg_r=still(6.0, (0, 0, 2)), leg_l=still(6.0, (0, 0, -2)),
-                     head=cycle(6.0, (0, 0, 0), (0, 6, 0), (0, 0, 0), (0, -6, 0)), cape=cycle(6.0, (2, 0, 0), (4, 0, 1))),
+                     head=cycle(6.0, (0, 0, 0), (0, 6, 0), (0, 0, 0), (0, -6, 0))),
         'walk': w,
         'turn': turn(0.65, 20, 3),
         'talk': anim(2.6, True, spear(still(2.6, grip_a), still(2.6, grip_f))['arm_r'] and {} or {}) if False else anim(2.6, True,
@@ -425,7 +414,7 @@ def serah():
                       leg_r=still(2.0, (18, 0, 6)), shin_r=still(2.0, (16, 0, 0)), body=still(2.0, (10, 0, 0)),
                       chest=cycle(2.0, (4, -18, 0), (6, -14, 0)), head=cycle(2.0, (-6, 14, 0), (-6, 20, 0)),
                       arm_r=cycle(2.0, (-44, 0, 10), (-48, 0, 10)), forearm_r=still(2.0, (-34, 0, 0)), spear=still(2.0, (120, 0, 0)),
-                      arm_l=cycle(2.0, (-62, 30, -4), (-66, 30, -4)), forearm_l=still(2.0, (-30, 0, 0)), cape=still(2.0, (10, 0, 0))),
+                      arm_l=cycle(2.0, (-62, 30, -4), (-66, 30, -4)), forearm_l=still(2.0, (-30, 0, 0))),
     }
     m.save(a)
 
