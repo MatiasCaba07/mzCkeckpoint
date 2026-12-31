@@ -19,7 +19,7 @@
 - Posesión: tres tramos de pared se derrumban y abren huecos nuevos.
 - Fase III: también trepa a las paredes y salta desde ahí; manos que salen de las paredes (no de su espalda) y escombros cierran el paso antes de embestir.
 - La cueva vuelve a su estado original al reiniciarse el combate (huida, muerte, Return by Death, `/zeropetel reiniciar`). Si se gana, el derrumbe queda. No se tocan cofres ni otros bloques con datos, roca irrompible ni bordes de agua o lava.
-- Cinemáticas: entrada, posesión, transformación y final. Los jugadores no se dibujan mientras duran (solo en el cliente).
+- Cinemáticas: entrada, posesión, transformación y huida final. Los jugadores no se dibujan mientras duran (solo en el cliente).
 - Música: tres bucles sintéticos, uno por fase.
 
 ## Segunda etapa: pulido (29-12-2026, sin compilar)
@@ -73,7 +73,7 @@ Seis patas y dos brazos delanteros con el mismo diseño que las Manos Invisibles
 
 ## Return by Death
 Al empezar se crea un checkpoint y se bloquean los nuevos. Al restaurar, o si no queda nadie 10 s, el combate vuelve al inicio.
-A 1 de vida queda derribado y hay un final de 11 s: no muere ni entrega recompensas. El desenlace definitivo sigue sin decidirse.
+Al agotar la vida de la fase III empieza la huida de la cueva (rocas con QTE) y en la salida se le lanza su Evangelio en llamas; queda derribado en la arena: no muere ni entrega recompensas. El desenlace definitivo sigue sin decidirse.
 
 ## Modelos y sonidos
 `tools/petelgeuse/blockbench/*.bbmodel`. `gen.py` genera modelos, texturas y animaciones y **sobrescribe** lo editado a mano.
