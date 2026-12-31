@@ -396,5 +396,14 @@
   "mzcheckpoint.derribo.rendido": "You gave up.",
   "mzcheckpoint.derribo.vencido": "You lost consciousness for good.",
   "mzcheckpoint.derribo.no_derribado": "You are not knocked down.",
-  "mzcheckpoint.derribo.ocupado": "You cannot do that while unconscious."
+  "mzcheckpoint.derribo.ocupado": "You cannot do that while unconscious.",
+  "key.mzcheckpoint.cuerpo": "Body screen",
+  "mzcheckpoint.pantalla.cuerpo": "Your body",
+  "mzcheckpoint.pantalla.hud_si": "Indicator: on",
+  "mzcheckpoint.pantalla.hud_no": "Indicator: off",
+  "mzcheckpoint.pantalla.cerrar": "Close",
+  "mzcheckpoint.pantalla.sin_datos": "No body data yet.",
+  "mzcheckpoint.pantalla.vida": "%s: %s / %s",
+  "mzcheckpoint.pantalla.ayuda": "Hold a bandage or plaster and click a part to treat it.",
+  "mzcheckpoint.tratamiento.sin_objeto": "You need a bandage or plaster in your main hand."
 }

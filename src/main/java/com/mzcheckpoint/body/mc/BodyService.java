@@ -46,6 +46,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.AABB;
@@ -107,6 +108,8 @@ public final class BodyService implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(BodySyncPayload.TYPE, BodySyncPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(LimbLossPayload.TYPE, LimbLossPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(BodyHudPayload.TYPE, BodyHudPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(BodyTreatPayload.TYPE, BodyTreatPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(BodyTreatPayload.TYPE, (pl, ctx) -> ctx.server().execute(() -> treatPart(ctx.player(), pl.part())));
         // a player that starts to be tracked (comes into view, or joins) gets the current lost parts of the tracked player
         EntityTrackingEvents.START_TRACKING.register((tracked, observer) -> {
             if (tracked instanceof ServerPlayer tp && !isSimulated(tp)) {
@@ -545,6 +548,20 @@ public final class BodyService implements ModInitializer {
         Holder h = holder(p);
         if (h.state == null || h.state.isDead()) return false;
         return BodyMedicine.use(p, k, balance);
+    }
+
+    /** Pantalla del cuerpo: trata la parte elegida con la venda o la curita de la mano principal (el servidor lo comprueba todo). */
+    static void treatPart(ServerPlayer p, int partIndex) {
+        if (partIndex < 0 || partIndex >= BodyPart.COUNT || !p.isAlive() || p.isSpectator()) return;
+        Holder h = holder(p);
+        if (h.state == null || h.state.isDead() || h.state.isDowned()) return;
+        Item it = p.getMainHandItem().getItem();
+        BodyState.Aid kind = it == BodyItems.BANDAGE ? BodyState.Aid.BANDAGE : it == BodyItems.PLASTER ? BodyState.Aid.PLASTER : null;
+        if (kind == null || handLost(p, InteractionHand.MAIN_HAND)) { p.displayClientMessage(Component.translatable("mzcheckpoint.tratamiento.sin_objeto"), true); return; }
+        boolean done = h.state.startAid(BodyPart.all()[partIndex], kind);
+        persist(p, h);
+        p.displayClientMessage(Component.translatable(done ? "mzcheckpoint.tratamiento.ok" : "mzcheckpoint.tratamiento.sin_efecto"), true);
+        if (done && !p.getAbilities().instabuild) p.getMainHandItem().shrink(1);
     }
 
     public enum Treatment { BANDAGE, PLASTER }
