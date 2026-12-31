@@ -1,0 +1,5511 @@
+{
+ "id": "culto_convento_silencio",
+ "name": "Convento del Silencio Rojo",
+ "origin": "original",
+ "story": {
+  "who": "Las Hermanas del Silencio, una orden de ermitañas, lo levantaron con piedra de río y madera oscura. Hace treinta años el Culto de la Bruja lo tomó sin quemar nada: conservó la fachada y llenó los subsuelos.",
+  "purpose": "Convertido en casa de capítulo del Culto: la capilla sigue abierta a los peregrinos, y bajo el claustro hay una cripta ritual, calabozos, un archivo y un laboratorio.",
+  "lived": "La abadesa Ysolde, una docena de adeptas, una novicia llamada Aldara y, mientras duró, las hermanas originales de la orden.",
+  "happened": "Las crónicas dicen que las hermanas abrazaron la fe por su voluntad. El diario de la novicia y la lista de los calabozos dicen otra cosa.",
+  "why": "Hay que reunir la crónica, el diario, la lista de las hermanas y los registros del calabozo para saber qué pasó con las que no aparecen en el refectorio; el campanario guarda una entrada que no figura en ningún plano."
+ },
+ "palette": {
+  "wall": "minecraft:mossy_stone_bricks",
+  "floor": "minecraft:polished_andesite",
+  "ceiling": "minecraft:dark_oak_planks"
+ },
+ "rooms": [
+  {
+   "id": "capilla",
+   "name": "Capilla",
+   "floor": 0,
+   "box": [
+    22,
+    0,
+    2,
+    47,
+    7,
+    14
+   ]
+  },
+  {
+   "id": "claustro",
+   "name": "Claustro",
+   "floor": 0,
+   "box": [
+    22,
+    0,
+    16,
+    47,
+    4,
+    41
+   ]
+  },
+  {
+   "id": "escritorio",
+   "name": "Escritorio de copistas",
+   "floor": 0,
+   "box": [
+    4,
+    0,
+    16,
+    18,
+    4,
+    30
+   ]
+  },
+  {
+   "id": "refectorio",
+   "name": "Refectorio",
+   "floor": 0,
+   "box": [
+    51,
+    0,
+    16,
+    65,
+    4,
+    30
+   ]
+  },
+  {
+   "id": "cocina",
+   "name": "Cocina del convento",
+   "floor": 0,
+   "box": [
+    4,
+    0,
+    34,
+    18,
+    4,
+    42
+   ]
+  },
+  {
+   "id": "dormitorio",
+   "name": "Celdas de las hermanas",
+   "floor": 0,
+   "box": [
+    22,
+    0,
+    45,
+    47,
+    4,
+    55
+   ]
+  },
+  {
+   "id": "campanario",
+   "name": "Campanario",
+   "floor": 0,
+   "box": [
+    53,
+    0,
+    2,
+    60,
+    13,
+    9
+   ]
+  },
+  {
+   "id": "cripta",
+   "name": "Cripta ritual",
+   "floor": 1,
+   "box": [
+    26,
+    -9,
+    22,
+    43,
+    -5,
+    38
+   ]
+  },
+  {
+   "id": "archivo_negro",
+   "name": "Archivo negro",
+   "floor": 1,
+   "box": [
+    4,
+    -9,
+    16,
+    18,
+    -6,
+    30
+   ]
+  },
+  {
+   "id": "laboratorio",
+   "name": "Laboratorio de ceniza",
+   "floor": 1,
+   "box": [
+    51,
+    -9,
+    16,
+    65,
+    -6,
+    26
+   ]
+  },
+  {
+   "id": "capitulo",
+   "name": "Sala de capítulo",
+   "floor": 1,
+   "box": [
+    51,
+    -9,
+    34,
+    65,
+    -6,
+    44
+   ]
+  },
+  {
+   "id": "calabozos",
+   "name": "Calabozos de las hermanas",
+   "floor": 1,
+   "box": [
+    4,
+    -9,
+    46,
+    18,
+    -6,
+    56
+   ]
+  },
+  {
+   "id": "tesoro",
+   "name": "Cámara del tesoro",
+   "floor": 1,
+   "box": [
+    26,
+    -9,
+    44,
+    43,
+    -6,
+    52
+   ]
+  }
+ ],
+ "links": [
+  {
+   "a": "capilla",
+   "b": "claustro",
+   "box": [
+    33,
+    0,
+    15,
+    36,
+    2,
+    15
+   ]
+  },
+  {
+   "a": "escritorio",
+   "b": "claustro",
+   "box": [
+    19,
+    0,
+    22,
+    21,
+    2,
+    24
+   ]
+  },
+  {
+   "a": "refectorio",
+   "b": "claustro",
+   "box": [
+    48,
+    0,
+    22,
+    50,
+    2,
+    24
+   ]
+  },
+  {
+   "a": "cocina",
+   "b": "claustro",
+   "box": [
+    19,
+    0,
+    36,
+    21,
+    2,
+    38
+   ]
+  },
+  {
+   "a": "dormitorio",
+   "b": "claustro",
+   "box": [
+    33,
+    0,
+    42,
+    36,
+    2,
+    44
+   ]
+  },
+  {
+   "a": "campanario",
+   "b": "capilla",
+   "box": [
+    48,
+    0,
+    5,
+    52,
+    2,
+    7
+   ]
+  },
+  {
+   "a": "claustro",
+   "b": "cripta",
+   "box": [
+    22,
+    0,
+    20,
+    24,
+    2,
+    20
+   ],
+   "step": true
+  },
+  {
+   "a": "claustro",
+   "b": "cripta",
+   "box": [
+    22,
+    -1,
+    21,
+    24,
+    1,
+    21
+   ],
+   "step": true
+  },
+  {
+   "a": "claustro",
+   "b": "cripta",
+   "box": [
+    22,
+    -2,
+    22,
+    24,
+    0,
+    22
+   ],
+   "step": true
+  },
+  {
+   "a": "claustro",
+   "b": "cripta",
+   "box": [
+    22,
+    -3,
+    23,
+    24,
+    -1,
+    23
+   ],
+   "step": true
+  },
+  {
+   "a": "claustro",
+   "b": "cripta",
+   "box": [
+    22,
+    -4,
+    24,
+    24,
+    -2,
+    24
+   ],
+   "step": true
+  },
+  {
+   "a": "claustro",
+   "b": "cripta",
+   "box": [
+    22,
+    -5,
+    25,
+    24,
+    -3,
+    25
+   ],
+   "step": true
+  },
+  {
+   "a": "claustro",
+   "b": "cripta",
+   "box": [
+    22,
+    -6,
+    26,
+    24,
+    -4,
+    26
+   ],
+   "step": true
+  },
+  {
+   "a": "claustro",
+   "b": "cripta",
+   "box": [
+    22,
+    -7,
+    27,
+    24,
+    -5,
+    27
+   ],
+   "step": true
+  },
+  {
+   "a": "claustro",
+   "b": "cripta",
+   "box": [
+    22,
+    -8,
+    28,
+    24,
+    -6,
+    28
+   ],
+   "step": true
+  },
+  {
+   "a": "claustro",
+   "b": "cripta",
+   "box": [
+    22,
+    -9,
+    29,
+    24,
+    -7,
+    29
+   ],
+   "step": true
+  },
+  {
+   "a": "claustro",
+   "b": "cripta",
+   "box": [
+    22,
+    -9,
+    29,
+    29,
+    -7,
+    31
+   ]
+  },
+  {
+   "a": "cripta",
+   "b": "archivo_negro",
+   "box": [
+    9,
+    -9,
+    21,
+    29,
+    -7,
+    23
+   ]
+  },
+  {
+   "a": "cripta",
+   "b": "laboratorio",
+   "box": [
+    40,
+    -9,
+    23,
+    57,
+    -7,
+    25
+   ]
+  },
+  {
+   "a": "cripta",
+   "b": "capitulo",
+   "box": [
+    40,
+    -9,
+    35,
+    57,
+    -7,
+    37
+   ]
+  },
+  {
+   "a": "cocina",
+   "b": "calabozos",
+   "box": [
+    10,
+    0,
+    37,
+    12,
+    2,
+    37
+   ],
+   "step": true
+  },
+  {
+   "a": "cocina",
+   "b": "calabozos",
+   "box": [
+    10,
+    -1,
+    38,
+    12,
+    1,
+    38
+   ],
+   "step": true
+  },
+  {
+   "a": "cocina",
+   "b": "calabozos",
+   "box": [
+    10,
+    -2,
+    39,
+    12,
+    0,
+    39
+   ],
+   "step": true
+  },
+  {
+   "a": "cocina",
+   "b": "calabozos",
+   "box": [
+    10,
+    -3,
+    40,
+    12,
+    -1,
+    40
+   ],
+   "step": true
+  },
+  {
+   "a": "cocina",
+   "b": "calabozos",
+   "box": [
+    10,
+    -4,
+    41,
+    12,
+    -2,
+    41
+   ],
+   "step": true
+  },
+  {
+   "a": "cocina",
+   "b": "calabozos",
+   "box": [
+    10,
+    -5,
+    42,
+    12,
+    -3,
+    42
+   ],
+   "step": true
+  },
+  {
+   "a": "cocina",
+   "b": "calabozos",
+   "box": [
+    10,
+    -6,
+    43,
+    12,
+    -4,
+    43
+   ],
+   "step": true
+  },
+  {
+   "a": "cocina",
+   "b": "calabozos",
+   "box": [
+    10,
+    -7,
+    44,
+    12,
+    -5,
+    44
+   ],
+   "step": true
+  },
+  {
+   "a": "cocina",
+   "b": "calabozos",
+   "box": [
+    10,
+    -8,
+    45,
+    12,
+    -6,
+    45
+   ],
+   "step": true
+  },
+  {
+   "a": "cocina",
+   "b": "calabozos",
+   "box": [
+    10,
+    -9,
+    46,
+    12,
+    -7,
+    46
+   ],
+   "step": true
+  },
+  {
+   "a": "cripta",
+   "b": "calabozos",
+   "box": [
+    14,
+    -9,
+    35,
+    28,
+    -7,
+    37
+   ]
+  },
+  {
+   "a": "cripta",
+   "b": "calabozos",
+   "box": [
+    14,
+    -9,
+    35,
+    16,
+    -7,
+    51
+   ]
+  },
+  {
+   "a": "campanario",
+   "b": "laboratorio",
+   "box": [
+    57,
+    0,
+    3,
+    59,
+    2,
+    3
+   ],
+   "step": true
+  },
+  {
+   "a": "campanario",
+   "b": "laboratorio",
+   "box": [
+    57,
+    -1,
+    4,
+    59,
+    1,
+    4
+   ],
+   "step": true
+  },
+  {
+   "a": "campanario",
+   "b": "laboratorio",
+   "box": [
+    57,
+    -2,
+    5,
+    59,
+    0,
+    5
+   ],
+   "step": true
+  },
+  {
+   "a": "campanario",
+   "b": "laboratorio",
+   "box": [
+    57,
+    -3,
+    6,
+    59,
+    -1,
+    6
+   ],
+   "step": true
+  },
+  {
+   "a": "campanario",
+   "b": "laboratorio",
+   "box": [
+    57,
+    -4,
+    7,
+    59,
+    -2,
+    7
+   ],
+   "step": true
+  },
+  {
+   "a": "campanario",
+   "b": "laboratorio",
+   "box": [
+    57,
+    -5,
+    8,
+    59,
+    -3,
+    8
+   ],
+   "step": true
+  },
+  {
+   "a": "campanario",
+   "b": "laboratorio",
+   "box": [
+    57,
+    -6,
+    9,
+    59,
+    -4,
+    9
+   ],
+   "step": true
+  },
+  {
+   "a": "campanario",
+   "b": "laboratorio",
+   "box": [
+    57,
+    -7,
+    10,
+    59,
+    -5,
+    10
+   ],
+   "step": true
+  },
+  {
+   "a": "campanario",
+   "b": "laboratorio",
+   "box": [
+    57,
+    -8,
+    11,
+    59,
+    -6,
+    11
+   ],
+   "step": true
+  },
+  {
+   "a": "campanario",
+   "b": "laboratorio",
+   "box": [
+    57,
+    -9,
+    12,
+    59,
+    -7,
+    12
+   ],
+   "step": true
+  },
+  {
+   "a": "campanario",
+   "b": "laboratorio",
+   "box": [
+    57,
+    -9,
+    12,
+    59,
+    -7,
+    20
+   ]
+  }
+ ],
+ "doors": [
+  {
+   "id": "puerta_campanario",
+   "box": [
+    57,
+    0,
+    3,
+    59,
+    2,
+    3
+   ],
+   "block": "minecraft:barrel",
+   "requires": [
+    "secret:senal_campana"
+   ],
+   "hint": "Los barriles están alineados demasiado bien para un depósito. Algo detrás respira aire más frío.",
+   "secret": true
+  },
+  {
+   "id": "puerta_tesoro",
+   "box": [
+    34,
+    -9,
+    39,
+    36,
+    -7,
+    43
+   ],
+   "block": "minecraft:chiseled_stone_bricks",
+   "requires": [
+    "secret:verso_oculto"
+   ],
+   "hint": "El muro tiene un relieve que repite el signo del libro de horas. Falta el verso que lo acompaña.",
+   "secret": true
+  }
+ ],
+ "props": [
+  {
+   "pos": [
+    32,
+    0,
+    6
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    36,
+    0,
+    6
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    31,
+    0,
+    6
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    37,
+    0,
+    6
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    32,
+    0,
+    8
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    36,
+    0,
+    8
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    31,
+    0,
+    8
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    37,
+    0,
+    8
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    32,
+    0,
+    10
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    36,
+    0,
+    10
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    31,
+    0,
+    10
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    37,
+    0,
+    10
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    32,
+    0,
+    12
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    36,
+    0,
+    12
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    31,
+    0,
+    12
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    37,
+    0,
+    12
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    34,
+    1,
+    3
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    33,
+    1,
+    3
+   ],
+   "block": "minecraft:soul_lantern"
+  },
+  {
+   "pos": [
+    35,
+    1,
+    3
+   ],
+   "block": "minecraft:soul_lantern"
+  },
+  {
+   "pos": [
+    22,
+    0,
+    5
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    47,
+    0,
+    3
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    22,
+    0,
+    8
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    47,
+    0,
+    9
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    22,
+    0,
+    11
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    47,
+    0,
+    11
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    23,
+    0,
+    17
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    23,
+    1,
+    17
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    23,
+    2,
+    17
+   ],
+   "block": "minecraft:lantern"
+  },
+  {
+   "pos": [
+    46,
+    0,
+    17
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    46,
+    1,
+    17
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    46,
+    2,
+    17
+   ],
+   "block": "minecraft:lantern"
+  },
+  {
+   "pos": [
+    23,
+    0,
+    40
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    23,
+    1,
+    40
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    23,
+    2,
+    40
+   ],
+   "block": "minecraft:lantern"
+  },
+  {
+   "pos": [
+    46,
+    0,
+    40
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    46,
+    1,
+    40
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    46,
+    2,
+    40
+   ],
+   "block": "minecraft:lantern"
+  },
+  {
+   "pos": [
+    47,
+    0,
+    29
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    22,
+    0,
+    29
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    38,
+    0,
+    16
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    5,
+    1,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    5,
+    2,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    6,
+    1,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    6,
+    2,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    7,
+    1,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    7,
+    2,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    9,
+    1,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    9,
+    2,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    10,
+    1,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    10,
+    2,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    11,
+    1,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    11,
+    2,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    13,
+    0,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    13,
+    1,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    13,
+    2,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    14,
+    0,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    14,
+    1,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    14,
+    2,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    15,
+    0,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    15,
+    1,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    15,
+    2,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    0,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    1,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    2,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    5,
+    1,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    5,
+    2,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    6,
+    1,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    6,
+    2,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    7,
+    1,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    7,
+    2,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    9,
+    1,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    9,
+    2,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    10,
+    1,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    10,
+    2,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    11,
+    1,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    11,
+    2,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    13,
+    0,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    13,
+    1,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    13,
+    2,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    14,
+    0,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    14,
+    1,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    14,
+    2,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    15,
+    0,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    15,
+    1,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    15,
+    2,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    0,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    1,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    2,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    11,
+    4,
+    23
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    53,
+    1,
+    20
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    56,
+    1,
+    20
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    59,
+    1,
+    20
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    62,
+    1,
+    20
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    53,
+    0,
+    19
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    53,
+    0,
+    21
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    54,
+    0,
+    19
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    54,
+    0,
+    21
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    55,
+    0,
+    19
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    55,
+    0,
+    21
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    56,
+    0,
+    19
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    56,
+    0,
+    21
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    57,
+    0,
+    19
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    57,
+    0,
+    21
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    58,
+    0,
+    19
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    58,
+    0,
+    21
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    59,
+    0,
+    19
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    59,
+    0,
+    21
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    60,
+    0,
+    19
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    60,
+    0,
+    21
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    61,
+    0,
+    19
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    61,
+    0,
+    21
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    62,
+    0,
+    19
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    62,
+    0,
+    21
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    63,
+    0,
+    19
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    63,
+    0,
+    21
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    53,
+    1,
+    26
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    56,
+    1,
+    26
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    59,
+    1,
+    26
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    62,
+    1,
+    26
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    53,
+    0,
+    25
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    53,
+    0,
+    27
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    54,
+    0,
+    25
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    54,
+    0,
+    27
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    55,
+    0,
+    25
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    55,
+    0,
+    27
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    56,
+    0,
+    25
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    56,
+    0,
+    27
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    57,
+    0,
+    25
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    57,
+    0,
+    27
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    58,
+    0,
+    25
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    58,
+    0,
+    27
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    59,
+    0,
+    25
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    59,
+    0,
+    27
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    60,
+    0,
+    25
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    60,
+    0,
+    27
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    61,
+    0,
+    25
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    61,
+    0,
+    27
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    62,
+    0,
+    25
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    62,
+    0,
+    27
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    63,
+    0,
+    25
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    63,
+    0,
+    27
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    58,
+    0,
+    16
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    58,
+    4,
+    23
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    34
+   ],
+   "block": "minecraft:smoker@south"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    34
+   ],
+   "block": "minecraft:furnace@south"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    34
+   ],
+   "block": "minecraft:cauldron"
+  },
+  {
+   "pos": [
+    15,
+    0,
+    34
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    42
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    42
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    15,
+    0,
+    42
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    38
+   ],
+   "block": "minecraft:spruce_planks"
+  },
+  {
+   "pos": [
+    11,
+    1,
+    38
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    11,
+    4,
+    38
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    23,
+    0,
+    45
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    24,
+    0,
+    45
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "pos": [
+    26,
+    0,
+    45
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    27,
+    0,
+    45
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "pos": [
+    29,
+    0,
+    45
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    30,
+    0,
+    45
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "pos": [
+    38,
+    0,
+    45
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    39,
+    0,
+    45
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "pos": [
+    41,
+    0,
+    45
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    42,
+    0,
+    45
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "pos": [
+    44,
+    0,
+    45
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    45,
+    0,
+    45
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "pos": [
+    23,
+    0,
+    55
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    24,
+    0,
+    55
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "pos": [
+    26,
+    0,
+    55
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    27,
+    0,
+    55
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "pos": [
+    29,
+    0,
+    55
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    30,
+    0,
+    55
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "pos": [
+    32,
+    0,
+    55
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    33,
+    0,
+    55
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "pos": [
+    35,
+    0,
+    55
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    36,
+    0,
+    55
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "pos": [
+    38,
+    0,
+    55
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    39,
+    0,
+    55
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "pos": [
+    41,
+    0,
+    55
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    42,
+    0,
+    55
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "pos": [
+    44,
+    0,
+    55
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    45,
+    0,
+    55
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "pos": [
+    47,
+    0,
+    48
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    22,
+    0,
+    52
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    34,
+    4,
+    50
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    56,
+    0,
+    2
+   ],
+   "block": "minecraft:ladder@south"
+  },
+  {
+   "pos": [
+    56,
+    1,
+    2
+   ],
+   "block": "minecraft:ladder@south"
+  },
+  {
+   "pos": [
+    56,
+    2,
+    2
+   ],
+   "block": "minecraft:ladder@south"
+  },
+  {
+   "pos": [
+    56,
+    3,
+    2
+   ],
+   "block": "minecraft:ladder@south"
+  },
+  {
+   "pos": [
+    56,
+    4,
+    2
+   ],
+   "block": "minecraft:ladder@south"
+  },
+  {
+   "pos": [
+    56,
+    5,
+    2
+   ],
+   "block": "minecraft:ladder@south"
+  },
+  {
+   "pos": [
+    56,
+    6,
+    2
+   ],
+   "block": "minecraft:ladder@south"
+  },
+  {
+   "pos": [
+    56,
+    7,
+    2
+   ],
+   "block": "minecraft:ladder@south"
+  },
+  {
+   "pos": [
+    56,
+    8,
+    2
+   ],
+   "block": "minecraft:ladder@south"
+  },
+  {
+   "pos": [
+    56,
+    9,
+    2
+   ],
+   "block": "minecraft:ladder@south"
+  },
+  {
+   "pos": [
+    59,
+    10,
+    8
+   ],
+   "block": "minecraft:lantern"
+  },
+  {
+   "pos": [
+    38,
+    -9,
+    30
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    37,
+    -9,
+    33
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    34,
+    -9,
+    34
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    31,
+    -9,
+    33
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    30,
+    -9,
+    30
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    31,
+    -9,
+    27
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    34,
+    -9,
+    26
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    37,
+    -9,
+    27
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    34,
+    -9,
+    30
+   ],
+   "block": "minecraft:soul_lantern"
+  },
+  {
+   "pos": [
+    5,
+    -9,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    5,
+    -8,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    5,
+    -7,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    6,
+    -9,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    6,
+    -8,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    6,
+    -7,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    7,
+    -9,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    7,
+    -8,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    7,
+    -7,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    9,
+    -9,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    9,
+    -8,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    9,
+    -7,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    10,
+    -9,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    10,
+    -8,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    10,
+    -7,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    11,
+    -9,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    11,
+    -8,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    11,
+    -7,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    13,
+    -9,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    13,
+    -8,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    13,
+    -7,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    14,
+    -9,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    14,
+    -8,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    14,
+    -7,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    15,
+    -9,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    15,
+    -8,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    15,
+    -7,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    -9,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    -8,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    -7,
+    16
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    5,
+    -9,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    5,
+    -8,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    5,
+    -7,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    6,
+    -9,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    6,
+    -8,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    6,
+    -7,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    7,
+    -9,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    7,
+    -8,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    7,
+    -7,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    9,
+    -9,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    9,
+    -8,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    9,
+    -7,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    10,
+    -9,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    10,
+    -8,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    10,
+    -7,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    11,
+    -9,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    11,
+    -8,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    11,
+    -7,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    13,
+    -9,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    13,
+    -8,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    13,
+    -7,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    14,
+    -9,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    14,
+    -8,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    14,
+    -7,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    15,
+    -9,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    15,
+    -8,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    15,
+    -7,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    -9,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    -8,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    -7,
+    30
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    11,
+    -6,
+    23
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    53,
+    -9,
+    16
+   ],
+   "block": "minecraft:brewing_stand"
+  },
+  {
+   "pos": [
+    55,
+    -9,
+    16
+   ],
+   "block": "minecraft:cauldron"
+  },
+  {
+   "pos": [
+    61,
+    -9,
+    16
+   ],
+   "block": "minecraft:crafting_table"
+  },
+  {
+   "pos": [
+    62,
+    -9,
+    16
+   ],
+   "block": "minecraft:composter"
+  },
+  {
+   "pos": [
+    63,
+    -9,
+    16
+   ],
+   "block": "minecraft:brewing_stand"
+  },
+  {
+   "pos": [
+    59,
+    -9,
+    26
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    59,
+    -8,
+    26
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    60,
+    -9,
+    26
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    60,
+    -8,
+    26
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    61,
+    -9,
+    26
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    61,
+    -8,
+    26
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    62,
+    -9,
+    26
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    62,
+    -8,
+    26
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    63,
+    -9,
+    26
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    63,
+    -8,
+    26
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    64,
+    -9,
+    26
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    64,
+    -8,
+    26
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    58,
+    -9,
+    21
+   ],
+   "block": "minecraft:crafting_table"
+  },
+  {
+   "pos": [
+    59,
+    -9,
+    21
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    58,
+    -6,
+    21
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    54,
+    -8,
+    39
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    56,
+    -8,
+    39
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    58,
+    -8,
+    39
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    60,
+    -8,
+    39
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    62,
+    -8,
+    39
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    54,
+    -9,
+    38
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    54,
+    -9,
+    40
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    55,
+    -9,
+    38
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    55,
+    -9,
+    40
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    56,
+    -9,
+    38
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    56,
+    -9,
+    40
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    57,
+    -9,
+    38
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    57,
+    -9,
+    40
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    58,
+    -9,
+    38
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    58,
+    -9,
+    40
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    59,
+    -9,
+    38
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    59,
+    -9,
+    40
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    60,
+    -9,
+    38
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    60,
+    -9,
+    40
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    61,
+    -9,
+    38
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    61,
+    -9,
+    40
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    62,
+    -9,
+    38
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    62,
+    -9,
+    40
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    53,
+    -9,
+    39
+   ],
+   "block": "minecraft:spruce_stairs@east"
+  },
+  {
+   "pos": [
+    59,
+    -9,
+    34
+   ],
+   "block": "minecraft:soul_lantern"
+  },
+  {
+   "pos": [
+    63,
+    -9,
+    34
+   ],
+   "block": "minecraft:soul_lantern"
+  },
+  {
+   "pos": [
+    5,
+    -9,
+    47
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    4,
+    -9,
+    47
+   ],
+   "block": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    5,
+    -9,
+    55
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "pos": [
+    6,
+    -9,
+    55
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    9,
+    -9,
+    55
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    13,
+    -9,
+    55
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    12,
+    -9,
+    55
+   ],
+   "block": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    17,
+    -9,
+    55
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "pos": [
+    18,
+    -9,
+    55
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    11,
+    -6,
+    51
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    27,
+    -9,
+    44
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    29,
+    -9,
+    44
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    31,
+    -9,
+    44
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    32,
+    -9,
+    44
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    38,
+    -9,
+    44
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    39,
+    -9,
+    44
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    40,
+    -9,
+    44
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    41,
+    -9,
+    44
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    27,
+    -9,
+    52
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    29,
+    -9,
+    52
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    31,
+    -9,
+    52
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    33,
+    -9,
+    52
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    35,
+    -9,
+    52
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    37,
+    -9,
+    52
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    39,
+    -9,
+    52
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    41,
+    -9,
+    52
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    34,
+    -6,
+    48
+   ],
+   "block": "minecraft:lantern@hanging"
+  }
+ ],
+ "clues": [
+  {
+   "id": "cronica_abadesa",
+   "pos": [
+    12,
+    0,
+    16
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "escritorio",
+   "title": "Crónica de la abadesa Ysolde",
+   "text": [
+    "'Las hermanas bajaron a la cripta por su voluntad el día de la Ceniza. Cada una pidió el silencio y se lo concedimos con gratitud. Nadie fue obligada.'",
+    "Al final, dos renglones tachados con tinta fresca: 'a campana. Dos largos, tres cortos. Solo así se abre lo que está bajo la torre.'"
+   ],
+   "encyclopedia": "history/culto_convento_silencio"
+  },
+  {
+   "id": "diario_novicia",
+   "pos": [
+    31,
+    0,
+    45
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "dormitorio",
+   "title": "Diario de la novicia Aldara",
+   "text": [
+    "'Nos dijeron que el silencio era un don. Nos dieron un vaso con ceniza y quien lo bebía dejaba de hablar. A las que no lo bebieron las bajaron a otras celdas.'",
+    "'La abadesa me pidió que escribiera lo contrario. Escribo esto debajo del colchón y la crónica arriba, para que cada papel tenga su dueño.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "lista_hermanas",
+   "pos": [
+    59,
+    0,
+    16
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "refectorio",
+   "title": "Lista del refectorio",
+   "text": [
+    "Veintidós nombres de hermanas de la orden. Nueve tienen una marca de asistencia en la semana; trece, no.",
+    "Al pie: 'Las ausentes están en la cripta, en capítulo.' La cripta no tiene sitio para capítulos: tiene sitio para un círculo."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "libro_horas",
+   "pos": [
+    22,
+    0,
+    9
+   ],
+   "block": "minecraft:lectern@east",
+   "kind": "document",
+   "room": "capilla",
+   "title": "Libro de horas con una página añadida",
+   "text": [
+    "Los salmos de las hermanas, copiados a mano. Una página es de otra letra: un verso que cierra con un sigilo igual al del muro de la cripta.",
+    "El verso dice: 'Lo que se calla se guarda; lo que se guarda tiene puerta'."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "receta_ceniza",
+   "pos": [
+    54,
+    -9,
+    16
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "laboratorio",
+   "title": "Receta de la ceniza callada",
+   "text": [
+    "Hierbas amargas, ceniza de pino y una resina que adormece la lengua. 'Una dosis cada tres días mantiene en calma.'",
+    "Una anotación posterior, del adepto que la mezclaba: 'Con la dosis doble no vuelven a hablar. La abadesa pidió la doble.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "registro_calabozo",
+   "pos": [
+    8,
+    -9,
+    46
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "calabozos",
+   "title": "Registro de los calabozos",
+   "text": [
+    "Trece nombres de hermanas con fecha y una sola palabra: 'resistió'. Siete tienen una cruz; seis, una fecha de traslado a la cripta.",
+    "Sin firma. Los papeles de la abadesa dicen que no hay calabozos; los de este cuarto dicen que nunca estuvieron vacíos."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "hermana_calabozo",
+   "pos": [
+    18,
+    -9,
+    50
+   ],
+   "block": "minecraft:skeleton_skull",
+   "kind": "remains",
+   "room": "calabozos",
+   "title": "Una hermana en la celda del fondo",
+   "text": [
+    "Restos envueltos en el hábito gris de la orden. Entre las manos, un rosario de cuentas de madera con una cuenta roja agregada.",
+    "Quienquiera que la dejó allí le cerró las manos con cuidado."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "notas_campanario",
+   "pos": [
+    60,
+    0,
+    7
+   ],
+   "block": "minecraft:lectern@west",
+   "kind": "document",
+   "room": "campanario",
+   "title": "Apuntes del campanero",
+   "text": [
+    "'Toque de la aurora: tres largos. Toque de la ceniza: dos largos, tres cortos. Quien conozca este último puede mover los barriles sin que la abadesa se entere.'",
+    "Una flecha apunta hacia abajo. Debajo, un croquis de una escalera."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "plano_cripta",
+   "pos": [
+    12,
+    -9,
+    16
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "archivo_negro",
+   "title": "Plano de la cripta",
+   "text": [
+    "Dibujo de la cripta con el círculo en el centro y una cámara hacia el sur marcada 'donde se guarda lo que no se debe nombrar'.",
+    "La entrada a la cámara está dibujada como un muro liso con un relieve. Alguien anotó: 'se abre con el verso del libro de horas'."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "sermon_capitulo",
+   "pos": [
+    60,
+    -9,
+    34
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "capitulo",
+   "title": "Sermón de capítulo",
+   "text": [
+    "'Dijimos que el silencio es un don. Lo es: el don de que nadie hable de lo que pasó aquí. Que la Bruja nos perdone por habérselo regalado a quien no lo pidió.'",
+    "Firmado por un Guía cuyo nombre fue raspado. El resto del sermón elogia la obediencia."
+   ],
+   "encyclopedia": ""
+  }
+ ],
+ "switches": [],
+ "plates": [],
+ "sequences": [],
+ "secrets": [
+  {
+   "id": "senal_campana",
+   "requires": [
+    "clue:cronica_abadesa",
+    "clue:notas_campanario"
+   ],
+   "at_least": 2,
+   "text": [
+    "La abadesa tachó la señal, pero el campanero la dejó escrita: dos largos y tres cortos. Con ella los barriles del campanario ceden y la escalera baja directo al laboratorio, sin pasar por el claustro."
+   ],
+   "encyclopedia": "",
+   "opens": "puerta_campanario"
+  },
+  {
+   "id": "verso_oculto",
+   "requires": [
+    "clue:libro_horas",
+    "clue:plano_cripta"
+   ],
+   "at_least": 2,
+   "text": [
+    "El verso añadido al libro de horas es la llave del relieve de la cripta: quien lo lee en voz baja ante el muro abre la cámara del tesoro."
+   ],
+   "encyclopedia": "",
+   "opens": "puerta_tesoro"
+  },
+  {
+   "id": "silencio_impuesto",
+   "requires": [
+    "clue:cronica_abadesa",
+    "clue:diario_novicia",
+    "clue:lista_hermanas",
+    "clue:registro_calabozo",
+    "clue:receta_ceniza"
+   ],
+   "at_least": 4,
+   "text": [
+    "Las hermanas no entregaron su silencio: se lo dieron a la fuerza con ceniza en dosis doble. La crónica de la abadesa y el diario de la novicia se contradicen porque cada una escribió para quien iba a leerlo.",
+    "Trece hermanas no volvieron al refectorio. Siete murieron en los calabozos y seis fueron al círculo de la cripta. La Bruja no pidió nada de esto: lo pidió la abadesa."
+   ],
+   "encyclopedia": "",
+   "opens": ""
+  }
+ ],
+ "events": [
+  {
+   "id": "campana",
+   "room": "campanario",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 400,
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:block.bell.use",
+     "volume": 0.7,
+     "pitch": 0.6
+    },
+    {
+     "type": "actionbar",
+     "text": "Una campana suena en alguna parte, aunque está quieta."
+    }
+   ]
+  },
+  {
+   "id": "silencio_claustro",
+   "room": "claustro",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 600,
+   "effects": [
+    {
+     "type": "whisper",
+     "text": "Ni un pájaro. El claustro guarda un silencio que no es natural."
+    }
+   ]
+  },
+  {
+   "id": "capilla_velas",
+   "room": "capilla",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 400,
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:block.candle.ambient",
+     "volume": 0.7,
+     "pitch": 0.8
+    },
+    {
+     "type": "actionbar",
+     "text": "Las velas arden todas de un lado, como si el aire se llevara algo."
+    }
+   ]
+  },
+  {
+   "id": "cripta_frio",
+   "room": "cripta",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 300,
+   "effects": [
+    {
+     "type": "effect",
+     "id": "darkness",
+     "ticks": 80,
+     "amplifier": 0
+    },
+    {
+     "type": "sound",
+     "id": "minecraft:ambient.cave",
+     "volume": 0.7,
+     "pitch": 0.6
+    }
+   ]
+  },
+  {
+   "id": "calabozo_susurro",
+   "room": "calabozos",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 360,
+   "effects": [
+    {
+     "type": "whisper",
+     "text": "Tras las rejas queda un rumor de personas que ya no hablan."
+    }
+   ]
+  },
+  {
+   "id": "tesoro_abierto",
+   "room": "tesoro",
+   "when": "secret:verso_oculto",
+   "requires": [],
+   "cooldown_s": 0,
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:block.amethyst_block.resonate",
+     "volume": 0.7,
+     "pitch": 0.5
+    }
+   ]
+  }
+ ],
+ "features": [
+  {
+   "op": "fill",
+   "box": [
+    34,
+    0,
+    5,
+    34,
+    0,
+    13
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "op": "fill",
+   "box": [
+    33,
+    0,
+    3,
+    35,
+    0,
+    3
+   ],
+   "block": "minecraft:polished_blackstone_slab"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    16,
+    47,
+    -1,
+    16
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    17,
+    47,
+    -1,
+    17
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    18,
+    47,
+    -1,
+    18
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    19,
+    47,
+    -1,
+    19
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    20,
+    47,
+    -1,
+    20
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    25,
+    -1,
+    21,
+    47,
+    -1,
+    21
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    25,
+    -1,
+    22,
+    47,
+    -1,
+    22
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    25,
+    -1,
+    23,
+    47,
+    -1,
+    23
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    24,
+    47,
+    -1,
+    24
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    25,
+    47,
+    -1,
+    25
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    26,
+    47,
+    -1,
+    26
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    27,
+    47,
+    -1,
+    27
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    28,
+    47,
+    -1,
+    28
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    29,
+    47,
+    -1,
+    29
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    30,
+    47,
+    -1,
+    30
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    31,
+    47,
+    -1,
+    31
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    32,
+    47,
+    -1,
+    32
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    33,
+    47,
+    -1,
+    33
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    34,
+    47,
+    -1,
+    34
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    35,
+    47,
+    -1,
+    35
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    36,
+    47,
+    -1,
+    36
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    37,
+    47,
+    -1,
+    37
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    38,
+    47,
+    -1,
+    38
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    39,
+    47,
+    -1,
+    39
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    40,
+    47,
+    -1,
+    40
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    22,
+    -1,
+    41,
+    47,
+    -1,
+    41
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "op": "carve",
+   "box": [
+    22,
+    5,
+    16,
+    47,
+    5,
+    41
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    8,
+    0,
+    19,
+    14,
+    1,
+    19
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "op": "fill",
+   "box": [
+    8,
+    0,
+    22,
+    14,
+    1,
+    22
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "op": "fill",
+   "box": [
+    8,
+    0,
+    25,
+    14,
+    1,
+    25
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "op": "fill",
+   "box": [
+    53,
+    0,
+    20,
+    63,
+    0,
+    20
+   ],
+   "block": "minecraft:spruce_planks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    53,
+    0,
+    26,
+    63,
+    0,
+    26
+   ],
+   "block": "minecraft:spruce_planks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    53,
+    9,
+    2,
+    60,
+    9,
+    9
+   ],
+   "block": "minecraft:spruce_planks"
+  },
+  {
+   "op": "carve",
+   "box": [
+    56,
+    9,
+    2,
+    56,
+    9,
+    3
+   ],
+   "block": ""
+  },
+  {
+   "op": "carve",
+   "box": [
+    52,
+    11,
+    5,
+    52,
+    11,
+    5
+   ],
+   "block": ""
+  },
+  {
+   "op": "carve",
+   "box": [
+    61,
+    11,
+    5,
+    61,
+    11,
+    5
+   ],
+   "block": ""
+  },
+  {
+   "op": "carve",
+   "box": [
+    58,
+    11,
+    10,
+    58,
+    11,
+    10
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    28,
+    -10,
+    30,
+    28,
+    -10,
+    30
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    29,
+    -10,
+    27,
+    29,
+    -10,
+    27
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    29,
+    -10,
+    28,
+    29,
+    -10,
+    28
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    29,
+    -10,
+    29,
+    29,
+    -10,
+    29
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    29,
+    -10,
+    30,
+    29,
+    -10,
+    30
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    29,
+    -10,
+    31,
+    29,
+    -10,
+    31
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    29,
+    -10,
+    32,
+    29,
+    -10,
+    32
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    29,
+    -10,
+    33,
+    29,
+    -10,
+    33
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    30,
+    -10,
+    26,
+    30,
+    -10,
+    26
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    30,
+    -10,
+    27,
+    30,
+    -10,
+    27
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    30,
+    -10,
+    33,
+    30,
+    -10,
+    33
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    30,
+    -10,
+    34,
+    30,
+    -10,
+    34
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    31,
+    -10,
+    25,
+    31,
+    -10,
+    25
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    31,
+    -10,
+    26,
+    31,
+    -10,
+    26
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    31,
+    -10,
+    34,
+    31,
+    -10,
+    34
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    31,
+    -10,
+    35,
+    31,
+    -10,
+    35
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    32,
+    -10,
+    25,
+    32,
+    -10,
+    25
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    32,
+    -10,
+    35,
+    32,
+    -10,
+    35
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    33,
+    -10,
+    25,
+    33,
+    -10,
+    25
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    33,
+    -10,
+    35,
+    33,
+    -10,
+    35
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    34,
+    -10,
+    24,
+    34,
+    -10,
+    24
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    34,
+    -10,
+    25,
+    34,
+    -10,
+    25
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    34,
+    -10,
+    35,
+    34,
+    -10,
+    35
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    34,
+    -10,
+    36,
+    34,
+    -10,
+    36
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    35,
+    -10,
+    25,
+    35,
+    -10,
+    25
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    35,
+    -10,
+    35,
+    35,
+    -10,
+    35
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    36,
+    -10,
+    25,
+    36,
+    -10,
+    25
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    36,
+    -10,
+    35,
+    36,
+    -10,
+    35
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    37,
+    -10,
+    25,
+    37,
+    -10,
+    25
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    37,
+    -10,
+    26,
+    37,
+    -10,
+    26
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    37,
+    -10,
+    34,
+    37,
+    -10,
+    34
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    37,
+    -10,
+    35,
+    37,
+    -10,
+    35
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    38,
+    -10,
+    26,
+    38,
+    -10,
+    26
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    38,
+    -10,
+    27,
+    38,
+    -10,
+    27
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    38,
+    -10,
+    33,
+    38,
+    -10,
+    33
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    38,
+    -10,
+    34,
+    38,
+    -10,
+    34
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    39,
+    -10,
+    27,
+    39,
+    -10,
+    27
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    39,
+    -10,
+    28,
+    39,
+    -10,
+    28
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    39,
+    -10,
+    29,
+    39,
+    -10,
+    29
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    39,
+    -10,
+    30,
+    39,
+    -10,
+    30
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    39,
+    -10,
+    31,
+    39,
+    -10,
+    31
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    39,
+    -10,
+    32,
+    39,
+    -10,
+    32
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    39,
+    -10,
+    33,
+    39,
+    -10,
+    33
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    40,
+    -10,
+    30,
+    40,
+    -10,
+    30
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    33,
+    -10,
+    29,
+    35,
+    -10,
+    31
+   ],
+   "block": "minecraft:chiseled_polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    34,
+    -10,
+    24,
+    34,
+    -10,
+    36
+   ],
+   "block": "minecraft:chiseled_polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    28,
+    -10,
+    30,
+    40,
+    -10,
+    30
+   ],
+   "block": "minecraft:chiseled_polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    8,
+    -9,
+    19,
+    14,
+    -8,
+    19
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "op": "fill",
+   "box": [
+    8,
+    -9,
+    22,
+    14,
+    -8,
+    22
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "op": "fill",
+   "box": [
+    8,
+    -9,
+    25,
+    14,
+    -8,
+    25
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "op": "fill",
+   "box": [
+    54,
+    -9,
+    39,
+    62,
+    -9,
+    39
+   ],
+   "block": "minecraft:dark_oak_planks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    7,
+    -9,
+    46,
+    7,
+    -7,
+    48
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    4,
+    -9,
+    49,
+    6,
+    -7,
+    49
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    5,
+    -9,
+    49,
+    5,
+    -8,
+    49
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    7,
+    -9,
+    54,
+    7,
+    -7,
+    56
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    4,
+    -9,
+    53,
+    6,
+    -7,
+    53
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    5,
+    -9,
+    53,
+    5,
+    -8,
+    53
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    11,
+    -9,
+    54,
+    11,
+    -7,
+    56
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    8,
+    -9,
+    53,
+    10,
+    -7,
+    53
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    9,
+    -9,
+    53,
+    9,
+    -8,
+    53
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    15,
+    -9,
+    54,
+    15,
+    -7,
+    56
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    12,
+    -9,
+    53,
+    14,
+    -7,
+    53
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    13,
+    -9,
+    53,
+    13,
+    -8,
+    53
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    16,
+    -9,
+    53,
+    18,
+    -7,
+    53
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    17,
+    -9,
+    53,
+    17,
+    -8,
+    53
+   ],
+   "block": ""
+  }
+ ],
+ "creatures": [
+  {
+   "id": "f1_capilla",
+   "entity": "cultist_adept",
+   "pos": [
+    30,
+    0,
+    2
+   ],
+   "room": "capilla",
+   "reason": "Reza el oficio de la tarde ante el altar.",
+   "activity": "read",
+   "look": [
+    34,
+    0,
+    3
+   ]
+  },
+  {
+   "id": "f2_capilla",
+   "entity": "cultist",
+   "pos": [
+    47,
+    0,
+    10
+   ],
+   "room": "capilla",
+   "reason": "Vigila la puerta del campanario.",
+   "activity": "guard",
+   "look": [
+    52,
+    0,
+    6
+   ]
+  },
+  {
+   "id": "f3_claustro",
+   "entity": "cultist",
+   "pos": [
+    30,
+    0,
+    16
+   ],
+   "room": "claustro",
+   "reason": "Pasea el claustro sin hablar.",
+   "activity": "wander"
+  },
+  {
+   "id": "f4_claustro",
+   "entity": "cultist",
+   "pos": [
+    39,
+    0,
+    41
+   ],
+   "room": "claustro",
+   "reason": "Barre las hojas del claustro; es lo único que hace en voz alta.",
+   "activity": "wander"
+  },
+  {
+   "id": "f5_escritorio",
+   "entity": "cultist_adept",
+   "pos": [
+    12,
+    0,
+    30
+   ],
+   "room": "escritorio",
+   "reason": "Copia la crónica oficial que la abadesa dicta.",
+   "activity": "read"
+  },
+  {
+   "id": "f6_refectorio",
+   "entity": "cultist",
+   "pos": [
+    58,
+    0,
+    30
+   ],
+   "room": "refectorio",
+   "reason": "Cuenta a las que se sientan a comer cada día.",
+   "activity": "guard"
+  },
+  {
+   "id": "f7_cocina",
+   "entity": "cultist",
+   "pos": [
+    12,
+    0,
+    34
+   ],
+   "room": "cocina",
+   "reason": "Cocina para los de arriba y para los de abajo.",
+   "activity": "warm"
+  },
+  {
+   "id": "f8_dormitorio",
+   "entity": "cultist",
+   "pos": [
+    28,
+    0,
+    45
+   ],
+   "room": "dormitorio",
+   "reason": "Duerme de guardia en la celda de la novicia.",
+   "activity": "warm"
+  },
+  {
+   "id": "f9_dormitorio",
+   "entity": "cultist",
+   "pos": [
+    40,
+    0,
+    55
+   ],
+   "room": "dormitorio",
+   "reason": "Vigila a la novicia Aldara en las noches de silencio.",
+   "activity": "guard",
+   "look": [
+    30,
+    0,
+    47
+   ]
+  },
+  {
+   "id": "f10_campanario",
+   "entity": "cultist",
+   "pos": [
+    56,
+    10,
+    9
+   ],
+   "room": "campanario",
+   "reason": "Toca la campana de la aurora.",
+   "activity": "guard",
+   "look": [
+    56,
+    10,
+    12
+   ]
+  },
+  {
+   "id": "f11_cripta",
+   "entity": "cultist_adept",
+   "pos": [
+    31,
+    -9,
+    22
+   ],
+   "room": "cripta",
+   "reason": "Prepara el círculo para el capítulo de la noche.",
+   "activity": "meet"
+  },
+  {
+   "id": "f12_cripta",
+   "entity": "cultist_adept",
+   "pos": [
+    31,
+    -9,
+    38
+   ],
+   "room": "cripta",
+   "reason": "Mantiene las velas del círculo encendidas.",
+   "activity": "meet"
+  },
+  {
+   "id": "f13_cripta",
+   "entity": "cultist_leader",
+   "pos": [
+    43,
+    -9,
+    30
+   ],
+   "room": "cripta",
+   "reason": "Guía de la cripta: nadie baja sin que él lo sepa.",
+   "activity": "guard",
+   "look": [
+    30,
+    -9,
+    26
+   ]
+  },
+  {
+   "id": "f14_archivo_negro",
+   "entity": "cultist_adept",
+   "pos": [
+    16,
+    -9,
+    16
+   ],
+   "room": "archivo_negro",
+   "reason": "Archivera: copia lo que los demás papeles no deben decir.",
+   "activity": "read"
+  },
+  {
+   "id": "f15_laboratorio",
+   "entity": "cultist_adept",
+   "pos": [
+    64,
+    -9,
+    16
+   ],
+   "room": "laboratorio",
+   "reason": "Mezcla la ceniza; sabe que la dosis doble es de la abadesa.",
+   "activity": "read"
+  },
+  {
+   "id": "f16_calabozos",
+   "entity": "cultist",
+   "pos": [
+    18,
+    -9,
+    51
+   ],
+   "room": "calabozos",
+   "reason": "Custodia las celdas de las hermanas.",
+   "activity": "guard"
+  },
+  {
+   "id": "f17_calabozos",
+   "entity": "cultist",
+   "pos": [
+    18,
+    -9,
+    52
+   ],
+   "room": "calabozos",
+   "reason": "Cumple el turno de noche sin cruzar palabra.",
+   "activity": "guard"
+  },
+  {
+   "id": "f18_capitulo",
+   "entity": "cultist_leader",
+   "pos": [
+    61,
+    -9,
+    34
+   ],
+   "room": "capitulo",
+   "reason": "La abadesa Ysolde, Guía del convento, corrige el sermón que raspó.",
+   "activity": "read"
+  },
+  {
+   "id": "f19_capitulo",
+   "entity": "cultist",
+   "pos": [
+    65,
+    -9,
+    39
+   ],
+   "room": "capitulo",
+   "reason": "Guardia personal de la abadesa.",
+   "activity": "guard",
+   "look": [
+    55,
+    -9,
+    38
+   ]
+  }
+ ],
+ "chests": [
+  {
+   "pos": [
+    18,
+    0,
+    40
+   ],
+   "facing": "west",
+   "tier": 1
+  },
+  {
+   "pos": [
+    47,
+    0,
+    52
+   ],
+   "facing": "west",
+   "tier": 1
+  },
+  {
+   "pos": [
+    65,
+    -9,
+    21
+   ],
+   "facing": "west",
+   "tier": 2
+  },
+  {
+   "pos": [
+    43,
+    -9,
+    48
+   ],
+   "facing": "west",
+   "tier": 3
+  },
+  {
+   "pos": [
+    26,
+    -9,
+    48
+   ],
+   "facing": "east",
+   "tier": 1
+  }
+ ],
+ "rewards": [
+  {
+   "on": "secret:silencio_impuesto",
+   "text": [
+    "Una de las hermanas había dejado un evangelio bajo el hábito, apartado de la orden."
+   ],
+   "encyclopedia": "history/culto_convento_silencio",
+   "item": {
+    "id": "mzcheckpoint:witch_gospel_2",
+    "count": 1,
+    "lore": [
+     "Copiado a mano. La letra cambia a la mitad de cada página."
+    ]
+   }
+  },
+  {
+   "on": "secret:verso_oculto",
+   "text": [
+    "En la cámara quedaron papeles del capítulo guardados bajo llave."
+   ],
+   "encyclopedia": "history/culto_convento_silencio",
+   "item": {
+    "id": "mzcheckpoint:cult_orders",
+    "count": 1,
+    "lore": [
+     "Selladas con cera roja."
+    ]
+   }
+  }
+ ],
+ "placement": {
+  "rarity": "secundario",
+  "unique": false,
+  "max_instances": 2,
+  "cell": 2200,
+  "chance": 30,
+  "min_dist": 800,
+  "max_slope": 4,
+  "biomes": [
+   "#minecraft:is_forest",
+   "#minecraft:is_taiga",
+   "minecraft:plains",
+   "minecraft:meadow",
+   "#minecraft:is_hill"
+  ],
+  "palettes": [
+   {
+    "wall": "minecraft:mossy_stone_bricks",
+    "floor": "minecraft:polished_andesite",
+    "ceiling": "minecraft:dark_oak_planks"
+   },
+   {
+    "wall": "minecraft:stone_bricks",
+    "floor": "minecraft:polished_diorite",
+    "ceiling": "minecraft:spruce_planks"
+   }
+  ]
+ }
+}

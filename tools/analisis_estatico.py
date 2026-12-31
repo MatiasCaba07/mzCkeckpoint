@@ -472,5 +472,15 @@ for u in units:
                 if v is not None and len(v) > 230:
                     report(u, n, f"linea de dialogo demasiado larga ({len(v)} caracteres)")
 
+
+# ---- todo inicializador tiene que figurar en fabric.mod.json (un merge puede borrar la linea y nada falla al compilar)
+import json
+with open(os.path.join(ROOT, "src/main/resources/fabric.mod.json"), encoding="utf-8") as fh:
+    listed = {e if isinstance(e, str) else e.get("value") for v in json.load(fh)["entrypoints"].values() for e in v}
+for u in units:
+    m = re.search(r"class\s+(\w+)[^{]*\bimplements\b[^{]*\b(?:Client|DedicatedServer)?(?:Mod)Initializer\b", text(u.root))
+    if m and u.package + "." + m.group(1) not in listed:
+        report(u, u.root, f"{m.group(1)} implementa un inicializador pero no esta en fabric.mod.json")
+
 print(f"\n{len(units)} archivos, {len(types)} tipos, {len(set(problems))} hallazgos")
 sys.exit(1 if problems else 0)

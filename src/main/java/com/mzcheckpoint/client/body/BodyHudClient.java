@@ -89,6 +89,8 @@ public final class BodyHudClient implements ClientModInitializer {
         boolean right = position.endsWith("derecha"), bottom = position.startsWith("abajo");
         int x0 = right ? sw - MARGIN - w : MARGIN;
         int y0 = bottom ? sh - MARGIN - h : MARGIN;
+        vignette(g, p, sw, sh);
+        statusLines(g, mc, p, right, bottom, x0, y0, w, h);
         g.pose().pushMatrix();
         g.pose().translate(x0, y0);
         g.pose().scale(s, s);
@@ -102,6 +104,44 @@ public final class BodyHudClient implements ClientModInitializer {
         part(g, p, BodyPart.FOOT_R, 4, 26, 4, 6);
         part(g, p, BodyPart.FOOT_L, 8, 26, 4, 6);
         g.pose().popMatrix();
+    }
+
+    /** Red edges of the screen that grow with the pain (First Aid uses a shader; plain gradients here). Nothing while a painkiller or morphine suppresses it. */
+    private static void vignette(GuiGraphics g, BodyHudPayload p, int sw, int sh) {
+        if (p.pain() < 2 || (p.flags() & 1) != 0 || p.morphineTicks() > 0) return;
+        int alpha = Math.min(110, 18 * (p.pain() - 1));
+        int edge = Math.max(24, sh / 7);
+        int c0 = (alpha << 24) | 0x8A0A0A, c1 = 0x008A0A0A;
+        g.fillGradient(0, 0, sw, edge, c0, c1);
+        g.fillGradient(0, sh - edge, sw, sh, c1, c0);
+    }
+
+    /** Text lines with the medical state (pain, painkiller, morphine, adrenaline, addiction), stacked next to the figure. */
+    private static void statusLines(GuiGraphics g, Minecraft mc, BodyHudPayload p, boolean right, boolean bottom, int x0, int y0, int w, int h) {
+        java.util.List<Component> lines = new java.util.ArrayList<>();
+        java.util.List<Integer> colors = new java.util.ArrayList<>();
+        if (p.pain() > 0) {
+            boolean sup = (p.flags() & 1) != 0 || p.morphineTicks() > 0;
+            lines.add(sup ? Component.translatable("mzcheckpoint.hud.dolor_suprimido") : Component.translatable("mzcheckpoint.hud.dolor", Component.translatable("mzcheckpoint.hud.dolor." + Math.min(5, p.pain()))));
+            colors.add(sup ? 0x9FD0FF : 0xFF8A70);
+        }
+        if ((p.flags() & 1) != 0) { lines.add(Component.translatable("mzcheckpoint.hud.analgesico")); colors.add(0x8DA6FF); }
+        if (p.morphineTicks() >= 20) { lines.add(Component.translatable("mzcheckpoint.hud.morfina", String.format(java.util.Locale.ROOT, "%d:%02d", p.morphineTicks() / 1200, (p.morphineTicks() / 20) % 60))); colors.add(0xFFFFFF); }
+        if (p.adrenaline() > 0) { lines.add(Component.translatable("mzcheckpoint.hud.adrenalina", Component.translatable("mzcheckpoint.hud.adrenalina." + (p.adrenaline() <= 1 ? "bajo" : p.adrenaline() == 2 ? "medio" : "alto")))); colors.add(0xC0E86A); }
+        String[] ep = {"dolor", "oscuridad", "nauseas", "debilidad", "lentitud"};
+        for (int i = 0; i < ep.length; i++) if ((p.flags() & (1 << (i + 1))) != 0) { lines.add(Component.translatable("mzcheckpoint.hud.abstinencia." + ep[i])); colors.add(0xE0A0FF); }
+        if ((p.flags() & (1 << 6)) != 0) { lines.add(Component.translatable("mzcheckpoint.hud.adiccion.sube")); colors.add(0xE8A020); }
+        if ((p.flags() & (1 << 7)) != 0) { lines.add(Component.translatable("mzcheckpoint.hud.adiccion.sube_mucho")); colors.add(0xFF6A2A); }
+        if ((p.flags() & (1 << 8)) != 0) { lines.add(Component.translatable("mzcheckpoint.hud.adiccion.baja")); colors.add(0x90E070); }
+        if (lines.isEmpty()) return;
+        int lh = mc.font.lineHeight + 1;
+        int y = bottom ? y0 - 3 - lines.size() * lh : y0 + h + 3;
+        for (int i = 0; i < lines.size(); i++) {
+            Component c = lines.get(i);
+            int tw = mc.font.width(c);
+            int x = right ? x0 + w - tw : x0;
+            g.drawString(mc.font, c, x, y + i * lh, 0xFF000000 | colors.get(i), true);
+        }
     }
 
     private static void part(GuiGraphics g, BodyHudPayload p, BodyPart part, int x, int y, int w, int h) {

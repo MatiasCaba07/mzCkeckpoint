@@ -163,6 +163,7 @@ public final class ExploreService implements ModInitializer {
         SiteDef.Knowledge k = knowledge(p, d);
         if (st.add("site:" + d.id)) for (var l : LISTENERS) l.onSiteEntered(p, d);
         PlacementService.markDiscovered(server, inst);
+        spawnCult(lv, p, d, a);
         SiteDef.Room room = d.roomAt(lx, ly, lz);
         String key = inst + ":" + (room == null ? "" : room.id());
         if (!key.equals(ROOM.put(p.getUUID(), key)) && room != null) {
@@ -183,10 +184,31 @@ public final class ExploreService implements ModInitializer {
         return key;
     }
 
+    /**
+     * Witch Cult followers of a site (entity cultist / cultist_adept / cultist_leader / cultist_champion) are placed at their posts when a player comes within 30 blocks, NOT when the player
+     * enters their room, so nobody pops up in front of the player. They are made by {@link com.mzcheckpoint.cult.CultService#spawnAtPost} (own AI, weapons and drops, persistent).
+     * Not duplicated: a post is skipped if the cultists already standing within 16 blocks reach the number this site defines there. Like every creature here they may return after a
+     * Return by Death or a restart (the mark is memory only).
+     */
+    private static void spawnCult(ServerLevel lv, ServerPlayer p, SiteDef d, ExploreWorld.Anchor a) {
+        for (var c : d.creatures) {
+            if (!SiteDef.isCult(c.entity())) continue;
+            BlockPos at = a.at(c.pos());
+            if (at.distSqr(p.blockPosition()) > 30 * 30 || !SPAWNED.add(a.x() + "_" + a.y() + "_" + a.z() + "|" + d.id + "|" + c.id())) continue;
+            int expected = 0;
+            for (var o : d.creatures) if (SiteDef.isCult(o.entity()) && a.at(o.pos()).distSqr(at) <= 16 * 16) expected++;
+            var near = lv.getEntitiesOfClass(com.mzcheckpoint.cult.Cultist.class, new net.minecraft.world.phys.AABB(at).inflate(16), m -> m.isAlive());
+            if (near.size() >= expected) continue;
+            var rank = switch (c.entity()) { case "cultist_adept" -> com.mzcheckpoint.cult.CultRules.Rank.ADEPT; case "cultist_leader" -> com.mzcheckpoint.cult.CultRules.Rank.LEADER; case "cultist_champion" -> com.mzcheckpoint.cult.CultRules.Rank.CHAMPION; default -> com.mzcheckpoint.cult.CultRules.Rank.COMMON; };
+            var act = switch (c.activity()) { case "read" -> com.mzcheckpoint.cult.CultRules.Activity.READ; case "meet" -> com.mzcheckpoint.cult.CultRules.Activity.MEET; case "warm" -> com.mzcheckpoint.cult.CultRules.Activity.WARM; case "wander" -> com.mzcheckpoint.cult.CultRules.Activity.WANDER; default -> com.mzcheckpoint.cult.CultRules.Activity.GUARD; };
+            com.mzcheckpoint.cult.CultService.spawnAtPost(lv, rank, at, c.look() == null ? at : a.at(c.look()), act, at);
+        }
+    }
+
     /** Places the creatures of a room the first time somebody enters it in this loop; one per creature, found again by its tag so none is duplicated. */
     private static void spawnCreatures(ServerLevel lv, SiteDef d, ExploreWorld.Anchor a, SiteDef.Room room) {
         for (var c : d.creatures) {
-            if (!c.room().equals(room.id()) || !SPAWNED.add(a.x() + "_" + a.y() + "_" + a.z() + "|" + d.id + "|" + c.id())) continue;
+            if (SiteDef.isCult(c.entity()) || !c.room().equals(room.id()) || !SPAWNED.add(a.x() + "_" + a.y() + "_" + a.z() + "|" + d.id + "|" + c.id())) continue;
             String tag = "zc_creature:" + d.id + ":" + c.id() + ":" + a.x() + "_" + a.z();
             BlockPos at = a.at(c.pos());
             if (!lv.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(at).inflate(40), m -> m.getTags().contains(tag)).isEmpty()) continue;

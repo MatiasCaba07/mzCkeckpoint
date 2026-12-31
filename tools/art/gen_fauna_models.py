@@ -71,32 +71,32 @@ PAL["ash_fox"] = {"fur": (122, 120, 126), "belly": (214, 210, 206), "tailtip": (
 # thigh -0.55 (knee forward), shin +1.05 (net +0.5, back), metatarsus -0.9 (net -0.4, forward), foot +0.4 (net 0, flat). Hip pivot y=8 puts the toes on the ground (y=24).
 ABS.clear()
 def dleg_biped(n, x):
-    return [P(n, "", (x, 8, 4), [("scale", -1.75, -1, -2, 3.5, 7, 4)], (-0.55, 0, 0)),
+    return [P(n, "", (x, 8, 4), [("scale", -1.75, -1, -2, 3.5, 7, 4), ("scale", -2.5, -1.5, -2.75, 5, 5, 5.5), ("feather2", -2, 3, 2.75, 4, 3, 1)], (-0.55, 0, 0)),
             R(n + "_low", n, (0, 6, 0), [("scale", -1.25, 0, -1.25, 2.5, 7, 2.5)], (1.05, 0, 0)),
             R(n + "_meta", n + "_low", (0, 7, 0), [("leg", -1, 0, -1, 2, 5, 2), ("leather", -1.5, 0.5, -1.5, 3, 1.5, 3), ("brass", -1.5, 1, -2, 3, 0.5, 0.5)], (-0.9, 0, 0)),
             R(n + "_foot", n + "_meta", (0, 5, 0), [("leg", -2.25, -1.5, -4.5, 1.5, 1.5, 4.5), ("leg", -0.75, -1.5, -4.5, 1.5, 1.5, 4.5), ("leg", 0.75, -1.5, -4.5, 1.5, 1.5, 4.5),
                                                   ("claw", -2.25, -1, -5.5, 1.5, 1, 1), ("claw", -0.75, -1, -5.5, 1.5, 1, 1), ("claw", 0.75, -1, -5.5, 1.5, 1, 1), ("claw", -0.5, -1.5, 0, 1, 2, 1)], (0.4, 0, 0))]
 def darm(n, x, rz):
-    return [R(n, "body", (x, -3.5, -6.5), [("scale", -1, 0, -1, 2, 4, 2)], (-0.7, 0, rz)),
+    return [R(n, "body", (x, -3.5, -6.5), [("scale", -1, 0, -1, 2, 4, 2), ("feather", -0.5, 0.5, 1, 1, 3.5, 3.5), ("feather2", -0.5, 3.5, 1, 1, 1.5, 3.5)], (-0.7, 0, rz)),
             R(n + "_low", n, (0, 4, 0), [("scale", -0.75, 0, -0.75, 1.5, 4, 1.5), ("claw", -1.25, 3.5, -1.25, 0.5, 2.5, 0.5), ("claw", -0.25, 3.5, -1.25, 0.5, 2.5, 0.5), ("claw", 0.75, 3.5, -1.25, 0.5, 2.5, 0.5)], (-1.0, 0, 0))]
 M["land_dragon"] = [
-    P("body", "", (0, 6.5, 0), [("scale", -4, -4.5, -9, 8, 9, 18), ("belly", -3.5, 3.5, -8.5, 7, 1.5, 17), ("belly", -2.5, -1, -9.5, 5, 5.5, 0.5)]),
+    P("body", "", (0, 6.5, 0), [("scale", -4, -4.5, -9, 8, 9, 18), ("belly", -3.5, 3.5, -8.5, 7, 1.5, 17), ("belly", -2.5, -1, -9.5, 5, 5.5, 0.5), ("feather2", -3.5, -2.5, -10.5, 7, 6, 1.5), ("scale", -4.5, -5, -5, 9, 1.5, 11), ("scale", -3, -3, -11.5, 6, 5, 2.5), ("scale", -3.5, -4.5, 8.5, 7, 7, 2)]),
     R("mane", "body", (0, -4.5, 5), [("feather", -2.5, -2.5, -1.5, 5, 3, 4)], (-0.3, 0, 0)),
-    R("neck", "body", (0, -2.5, -8), [("scale", -1.75, -7, -1.75, 3.5, 7, 3.5), ("belly", -1, -6.5, -2.25, 2, 6.5, 0.5), ("leather", -2.25, -2, -2.25, 4.5, 1, 4.5), ("leather", -2.25, -6.5, -1.5, 0.5, 4.5, 1), ("leather", 1.75, -6.5, -1.5, 0.5, 4.5, 1)], (0.5, 0, 0)),
+    R("neck", "body", (0, -2.5, -8), [("scale", -1.75, -7, -1.75, 3.5, 7, 3.5), ("belly", -1, -6.5, -2.25, 2, 6.5, 0.5), ("scale", -2.5, -4, -2.5, 5, 3, 5), ("feather2", -2.5, -1.5, -2.75, 5, 1.5, 5.5), ("leather", -2.25, -2, -2.25, 4.5, 1, 4.5), ("leather", -2.25, -6.5, -1.5, 0.5, 4.5, 1), ("leather", 1.75, -6.5, -1.5, 0.5, 4.5, 1)], (0.5, 0, 0)),
     R("neck2", "neck", (0, -7, 0), [("scale", -1.5, -6, -1.5, 3, 6, 3), ("belly", -0.75, -5.5, -2, 1.5, 5.5, 0.5)], (-0.35, 0, 0)),
     R("head", "neck2", (0, -6, 0), [("scale", -2.5, -2.5, -3, 5, 5, 6), ("scale", -2, -0.5, -8, 4, 2.5, 5), ("scale", -1.5, -0.5, -10.5, 3, 2, 2.5), ("beak", -1, 0.5, -11.5, 2, 1.5, 1),
-                                    ("leather", -2.75, -3, -3.25, 5.5, 0.5, 6.5), ("leather", -2.25, -1, -7, 4.5, 3, 0.5), ("brass", -3, -1.5, -2, 0.5, 1.5, 1.5), ("brass", 2.5, -1.5, -2, 0.5, 1.5, 1.5)], (0.7, 0, 0)),
+                                    ("leather", -2.25, -1, -7, 4.5, 3, 0.5), ("leather", -2.75, -1.5, -2.5, 0.5, 1, 3), ("leather", 2.25, -1.5, -2.5, 0.5, 1, 3), ("brass", -3, -1.5, -2, 0.5, 1.5, 1.5), ("brass", 2.5, -1.5, -2, 0.5, 1.5, 1.5)], (0.7, 0, 0)),
     R("jaw", "head", (0, 1.5, -3), [("snout", -1.75, 0, -5, 3.5, 1.5, 5)]),
-    R("crest", "head", (0, -2.5, 2.5), [("feather", -1.5, -3.5, -0.5, 3, 3.5, 3)], (-0.6, 0, 0)),
-    R("crest_r", "head", (-2.5, -1.5, 1.5), [("feather", -0.5, -2, -0.5, 1, 2.5, 4)], (-0.5, 0, -0.5)), R("crest_l", "head", (2.5, -1.5, 1.5), [("feather", -0.5, -2, -0.5, 1, 2.5, 4)], (-0.5, 0, 0.5)),
+    R("crest", "head", (0, -2.5, 2.5), [("feather2", -1.5, -1, 0, 3, 1.5, 6.5)], (-0.6, 0, 0)),
+    R("crest_r", "head", (-2.5, -0.5, 1.5), [("feather2", -0.5, 0, 0, 1, 1.5, 3.5)], (-0.45, -0.15, 0)), R("crest_l", "head", (2.5, -0.5, 1.5), [("feather2", -0.5, 0, 0, 1, 1.5, 3.5)], (-0.45, 0.15, 0)),
     R("saddle", "body", (0, -4.5, 0), [("leather", -4.5, -1, -4, 9, 1.5, 8), ("saddle", -3.5, -2, -3.5, 7, 1, 7), ("saddle", -1.5, -3.5, -4, 3, 1.5, 1.5), ("saddle", -3, -3.5, 2.5, 6, 1.5, 1.5),
                                        ("leather", -4.5, 0, -1.5, 0.5, 9.5, 2), ("leather", 4, 0, -1.5, 0.5, 9.5, 2), ("leather", -4.5, 9, -1.5, 9, 0.5, 2), ("brass", -5, 3, -1, 0.5, 1.5, 1.5), ("brass", 4.5, 3, -1, 0.5, 1.5, 1.5)]),
-    R("tail", "body", (0, -1.5, 9), [("scale", -2.5, -2.5, 0, 5, 5, 8), ("belly", -2, 1.5, 0.5, 4, 1.5, 7.5), ("leather", -3, -3, 3, 6, 6, 1)], (-0.04, 0, 0)),
-    R("tail2", "tail", (0, 0, 8), [("scale", -1.75, -1.75, 0, 3.5, 3.5, 8), ("belly", -1.25, 1, 0.5, 2.5, 1, 7.5), ("leather", -2.25, -2.25, 3, 4.5, 4.5, 1)], (0.0, 0, 0)),
+    R("tail", "body", (0, -1.5, 9), [("scale", -2.5, -2.5, 0, 5, 5, 8), ("belly", -2, 1.5, 0.5, 4, 1.5, 7.5), ("leather", -3, -3, 3, 6, 6, 1), ("feather", -3, -3, 1.5, 6, 1, 6.5)], (-0.04, 0, 0)),
+    R("tail2", "tail", (0, 0, 8), [("scale", -1.75, -1.75, 0, 3.5, 3.5, 8), ("belly", -1.25, 1, 0.5, 2.5, 1, 7.5), ("leather", -2.25, -2.25, 3, 4.5, 4.5, 1), ("feather", -2, -2.5, 1, 4, 0.5, 6.5)], (0.0, 0, 0)),
     R("tail3", "tail2", (0, 0, 8), [("scale", -1.25, -1.25, 0, 2.5, 2.5, 7), ("leather", -1.75, -1.75, 3, 3.5, 3.5, 1)], (0.0, 0, 0)),
-    R("plume", "tail3", (0, 0, 6.5), [("feather", -0.5, -8, -1, 1, 9, 4), ("feather", -2.5, -6.5, -0.5, 5, 7, 3), ("feather", -1.5, -9, 0, 3, 3, 2.5)], (-0.05, 0, 0)),
+    R("plume", "tail3", (0, 0, 6.5), [("feather2", -0.5, -0.75, 0, 1, 1.5, 9), ("feather2", -3, -0.5, 1.5, 2.5, 1, 6.5), ("feather2", 0.5, -0.5, 1.5, 2.5, 1, 6.5), ("feather", -1, -1.25, 5.5, 2, 0.5, 3)], (0.08, 0, 0)),
 ] + darm("arm_l", -3.5, 0.15) + darm("arm_r", 3.5, -0.15) + dleg_biped("leg_l", -3) + dleg_biped("leg_r", 3)
-PAL["land_dragon"] = {"scale": (62, 66, 74), "belly": (226, 208, 168), "leg": (44, 46, 52), "claw": (206, 196, 176), "snout": (226, 206, 170), "beak": (58, 48, 44), "feather": (82, 66, 60),
+PAL["land_dragon"] = {"scale": (92, 82, 80), "belly": (226, 208, 168), "leg": (44, 46, 52), "claw": (206, 196, 176), "snout": (226, 206, 170), "beak": (58, 48, 44), "feather": (82, 66, 60), "feather2": (216, 198, 152),
                       "leather": (148, 84, 60), "saddle": (176, 112, 74), "brass": (206, 164, 66)}
 
 # ------------------------------------------------------------------ GLINT FROG (tiny, bulging eyes, glowing spots; the glow goes to an emissive overlay)
@@ -144,11 +144,11 @@ PAL["dragon_carriage"] = {"wood": (128, 90, 58), "wood_dk": (84, 58, 40), "cabin
 GLOW["dragon_carriage"] = {"lamp"}
 WID["dragon_carriage"] = 128
 
-NOISY = {"wood", "wood_dk", "cabin", "cabin_dk", "roof", "cloth", "metal", "feather", "leather", "saddle", "fur", "scale", "plume", "skin", "tailfan", "wing", "sock", "leg", "tailtip", "belly", "ear", "snout", "antler", "plate", "horn", "moss", "tail"}
+NOISY = {"wood", "wood_dk", "cabin", "cabin_dk", "roof", "cloth", "metal", "feather", "leather", "saddle", "fur", "scale", "plume", "skin", "tailfan", "wing", "sock", "leg", "tailtip", "belly", "ear", "snout", "antler", "plate", "horn", "moss", "tail", "feather2"} - {"scale"}
 def mix(c, k): return tuple(max(0, min(255, int(v * k))) for v in c)
 
 def paint(img, glow, rnd, sp, mat, x, y, w, h, face):
-    w *= S; h *= S; x *= S; y *= S
+    w = max(1, int(round(w * S))); h = max(1, int(round(h * S))); x *= S; y *= S      # at least one texel: zero-width faces (see build) still need their texel
     base = np.array(PAL[sp][mat], float); shade = {"top": 1.15, "bot": .65, "front": 1.0, "back": .9, "r": .88, "l": .88}[face]
     px = np.zeros((h, w, 3)); gl = np.zeros((h, w), bool)
     for j in range(h):
@@ -158,12 +158,31 @@ def paint(img, glow, rnd, sp, mat, x, y, w, h, face):
             if mat in ("wood", "wood_dk", "cabin", "cabin_dk") and j % 4 == 0: t *= .8                                      # planks
             if mat == "metal" and (i * 3 + j) % 7 == 0: t *= 1.3                                                            # rivets
             if mat == "scale" and sp != "land_dragon": t *= 1.0 + (.12 if ((i // 3 + j // 3) % 2 == 0) else -.1)         # scales
-            if mat == "scale" and sp == "land_dragon": t *= 1.0 + (.05 if ((i + j) % 3 == 0) else -.04)                  # fine skin texture
-            if mat == "feather" and (j // 2) % 2 == 0: t *= .78                                                            # feather barbs
+            tint = 0.0
+            if sp == "land_dragon" and mat in ("scale", "tail"):                                                          # plumage: staggered rounded feathers with a light central shaft, warm/cold variation per feather
+                cw, ch = 6, 4; row = j // ch; sh = cw // 2 if row % 2 else 0; col = (i + sh) // cw; ci = (i + sh) % cw; cj = j % ch
+                h1 = ((row * 73856093) ^ (col * 19349663)) % 1000 / 1000.0; h2 = ((row * 83492791) ^ (col * 2654435761)) % 1000 / 1000.0
+                c = base * (0.82 + 0.34 * h1)
+                c = c * (1 - 0.34 * h2) + np.array((104, 80, 66), float) * (0.34 * h2) if h2 > .55 else c * (1 - 0.18) + np.array((58, 92, 104), float) * 0.18
+                rim = cj + abs(ci - (cw - 1) / 2.0) * 0.9                                                              # distance from the feather tip curve
+                if rim > ch - 0.4: c = c * .66                                                                          # shadow under the overlapping feather
+                elif rim > ch - 1.5: c = c * 1.3 + np.array((26, 20, 12), float) * (1.0 if h1 > .45 else .4)             # light feather tip
+                elif ci in (2, 3) and cj == 0: c = c * 1.15                                                        # shaft highlight
+                elif cj == 0: c = c * 1.08
+                px[j, i] = np.clip(c * shade, 0, 255); continue
+            if sp == "land_dragon" and mat == "leg":
+                u = 2; row = j // u; hsh = ((row * 73856093) ^ ((i // u) * 19349663)) % 1000 / 1000.0
+                t *= 0.88 + 0.22 * hsh
+                if j % u == u - 1: t *= .78
+            if sp == "land_dragon" and mat == "belly":                                                                      # ventral plates
+                t *= 0.9 + 0.18 * (((j // 4) * 2654435761) % 1000 / 1000.0)
+                if j % 4 == 3: t *= .72
+                elif j % 4 == 0: t *= 1.07
+            if mat in ("feather", "feather2") and (j // 2) % 2 == 0: t *= .78                                                            # feather barbs
             if mat in ("leather", "saddle") and (i % 5 == 0 or j % 5 == 0): t *= .86                                        # stitched panels
             if mat == "plate" and (i + j) % 4 == 0: t *= .8
             if mat == "tailfan" and (j // 2) % 2 == 0: t *= .8
-            px[j, i] = base * t * shade
+            px[j, i] = base * t * shade + (np.array((46, 92, 104), float) - base * .4) * tint * 0.45
     # ---- markings
     if sp == "forest_deer" and mat == "fur" and face == "top":
         for _ in range(max(2, w * h // 14)): px[rnd.randint(h), rnd.randint(w)] = (238, 226, 200)   # white spots on the back
@@ -198,18 +217,18 @@ def build(sp):
             cubes.append((pn, c))
     x = y = rowh = 0; pos = []
     for pn, c in cubes:
-        w, h, d = c[4], c[5], c[6]; cw = math.ceil(2 * (d + w)); ch = math.ceil(d + h)
+        w, h, d = math.floor(c[4]), math.floor(c[5]), math.floor(c[6]); cw = 2 * (d + w) + 1; ch = d + h + 1     # GeckoLib floors the box-UV sizes (BakedModelFactory#buildQuad)
         if x + cw > W: x = 0; y += rowh; rowh = 0
         pos.append((x, y)); x += cw; rowh = max(rowh, ch)
     H = max(32, (y + rowh + 7) // 8 * 8)
     img = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); gimg = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); rnd = np.random.RandomState(sum(map(ord, sp)) * 7919 % 100000)
     for (pn, c), (u, v) in zip(cubes, pos):
-        mat, w, h, d = c[0], c[4], c[5], c[6]
+        mat, w, h, d = c[0], math.floor(c[4]), math.floor(c[5]), math.floor(c[6])      # same floored sizes the engine uses to locate each face
         faces = {"top": (u + d, v, w, d), "bot": (u + d + w, v, w, d), "r": (u, v + d, d, h), "front": (u + d, v + d, w, h), "l": (u + d + w, v + d, d, h), "back": (u + 2 * d + w, v + d, w, h)}
         for f, (a, b, cw, ch) in faces.items():
-            cw, ch = max(1, int(round(cw))), max(1, int(round(ch))); px, gl = paint(img, gimg, rnd, sp, mat, 0, 0, cw, ch, f)
+            px, gl = paint(img, gimg, rnd, sp, mat, 0, 0, cw, ch, f)
             if pn == "head" and mat in ("fur", "scale", "plume", "skin") and (sp != "land_dragon" or c[6] == 6): eyes(px, sp, f, px.shape[1], px.shape[0])
-            ox, oy = int(round(a)) * S, int(round(b)) * S
+            ox, oy = int(a) * S, int(b) * S
             for j in range(px.shape[0]):
                 for i in range(px.shape[1]):
                     col = tuple(int(max(0, min(255, q))) for q in px[j, i]) + (255,)

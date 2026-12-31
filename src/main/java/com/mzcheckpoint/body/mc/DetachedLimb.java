@@ -40,7 +40,6 @@ public final class DetachedLimb extends Entity {
 
     public DetachedLimb(EntityType<?> type, Level level) {
         super(type, level);
-        this.noCulling = true;   // the hit box (0.5) is smaller than the drawn piece: never let the frustum test make it blink at the edge of the screen
     }
 
     public BodyPart part() { BodyPart[] v = BodyPart.values(); return v[Math.floorMod(entityData.get(PART), v.length)]; }

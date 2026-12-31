@@ -9,6 +9,7 @@ import com.mzcheckpoint.fauna.Species;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
@@ -100,6 +101,13 @@ public final class FaunaClient implements ClientModInitializer {
         CarriageRenderer(EntityRendererProvider.Context ctx, EntityType<DragonCarriage> type) {
             super(ctx, type);
             withRenderLayer(new AutoGlowingGeoLayer<>(this));
+        }
+
+        /** The model (pole 2.7 blocks ahead, trunk behind) sticks out of the 1.7-wide hitbox: widen the box used for frustum culling so it is not culled when only the pole is on screen.
+         *  Signature checked on mappings.dev 1.21.11: EntityRenderer#getBoundingBoxForCulling(T) is protected and returns AABB. */
+        @Override
+        protected AABB getBoundingBoxForCulling(DragonCarriage entity) {
+            return entity.getBoundingBox().inflate(3.0);
         }
     }
 

@@ -1,0 +1,1525 @@
+{
+ "id": "culto_peaje_camino",
+ "name": "Casa de Peaje del Camino Largo",
+ "origin": "original",
+ "story": {
+  "who": "Una cofradía de la Bruja que se hacía pasar por cobradores de la corona. Levantó la casa de peaje con vigas de abeto sobre una ruta de carretas.",
+  "purpose": "Cobrar el diezmo a los viajeros, mirar quién trae libros o medallones y apartar a quien llevara cosas que el Culto buscaba.",
+  "lived": "Cuatro cobradores falsos, un adepto contador y un Guía que se hacía llamar Alguacil.",
+  "happened": "Un día dejaron de cobrar y la barrera quedó abierta. En el sótano quedan celdas, tarifas y un libro de quienes no siguieron camino.",
+  "why": "La tarifa pública, el libro secreto y las órdenes del Alguacil se contradicen: leerlos juntos dice qué buscaban y por qué se fueron sin llevarse los libros."
+ },
+ "palette": {
+  "wall": "minecraft:spruce_planks",
+  "floor": "minecraft:coarse_dirt",
+  "ceiling": "minecraft:dark_oak_planks"
+ },
+ "rooms": [
+  {
+   "id": "camino",
+   "name": "Cobertizo del camino",
+   "floor": 0,
+   "box": [
+    10,
+    0,
+    1,
+    22,
+    3,
+    7
+   ]
+  },
+  {
+   "id": "casa",
+   "name": "Casa del cobrador",
+   "floor": 0,
+   "box": [
+    10,
+    0,
+    11,
+    22,
+    4,
+    21
+   ]
+  },
+  {
+   "id": "establo",
+   "name": "Establo de relevo",
+   "floor": 0,
+   "box": [
+    0,
+    0,
+    12,
+    6,
+    3,
+    20
+   ]
+  },
+  {
+   "id": "porche",
+   "name": "Porche de la barrera",
+   "floor": 0,
+   "box": [
+    26,
+    0,
+    12,
+    33,
+    3,
+    20
+   ]
+  },
+  {
+   "id": "sotano",
+   "name": "Sótano de cuentas",
+   "floor": 1,
+   "box": [
+    14,
+    -6,
+    11,
+    30,
+    -3,
+    21
+   ]
+  },
+  {
+   "id": "celdas",
+   "name": "Celdas de retención",
+   "floor": 1,
+   "box": [
+    32,
+    -6,
+    4,
+    42,
+    -3,
+    9
+   ]
+  },
+  {
+   "id": "contaduria",
+   "name": "Contaduría oculta",
+   "floor": 1,
+   "box": [
+    16,
+    -6,
+    25,
+    26,
+    -3,
+    31
+   ]
+  }
+ ],
+ "links": [
+  {
+   "a": "camino",
+   "b": "casa",
+   "box": [
+    15,
+    0,
+    8,
+    17,
+    2,
+    10
+   ]
+  },
+  {
+   "a": "establo",
+   "b": "casa",
+   "box": [
+    7,
+    0,
+    15,
+    9,
+    2,
+    17
+   ]
+  },
+  {
+   "a": "casa",
+   "b": "porche",
+   "box": [
+    23,
+    0,
+    15,
+    25,
+    2,
+    17
+   ]
+  },
+  {
+   "a": "casa",
+   "b": "sotano",
+   "box": [
+    11,
+    0,
+    13,
+    13,
+    2,
+    13
+   ],
+   "step": true
+  },
+  {
+   "a": "casa",
+   "b": "sotano",
+   "box": [
+    11,
+    -1,
+    14,
+    13,
+    1,
+    14
+   ],
+   "step": true
+  },
+  {
+   "a": "casa",
+   "b": "sotano",
+   "box": [
+    11,
+    -2,
+    15,
+    13,
+    0,
+    15
+   ],
+   "step": true
+  },
+  {
+   "a": "casa",
+   "b": "sotano",
+   "box": [
+    11,
+    -3,
+    16,
+    13,
+    -1,
+    16
+   ],
+   "step": true
+  },
+  {
+   "a": "casa",
+   "b": "sotano",
+   "box": [
+    11,
+    -4,
+    17,
+    13,
+    -2,
+    17
+   ],
+   "step": true
+  },
+  {
+   "a": "casa",
+   "b": "sotano",
+   "box": [
+    11,
+    -5,
+    18,
+    13,
+    -3,
+    18
+   ],
+   "step": true
+  },
+  {
+   "a": "sotano",
+   "b": "celdas",
+   "box": [
+    27,
+    -6,
+    15,
+    37,
+    -4,
+    17
+   ]
+  },
+  {
+   "a": "sotano",
+   "b": "celdas",
+   "box": [
+    35,
+    -6,
+    6,
+    37,
+    -4,
+    17
+   ]
+  },
+  {
+   "a": "casa",
+   "b": "sotano",
+   "box": [
+    10,
+    -6,
+    19,
+    18,
+    -4,
+    21
+   ]
+  }
+ ],
+ "doors": [
+  {
+   "id": "puerta_contaduria",
+   "box": [
+    20,
+    -6,
+    22,
+    22,
+    -4,
+    24
+   ],
+   "block": "minecraft:bookshelf",
+   "requires": [
+    "secret:cinta_roja"
+   ],
+   "hint": "Una estantería sin libros dignos de ese nombre; los lomos están pintados. Quien sabe el signo del camino la abre.",
+   "secret": true
+  }
+ ],
+ "props": [
+  {
+   "pos": [
+    16,
+    0,
+    1
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    16,
+    3,
+    4
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    12,
+    0,
+    11
+   ],
+   "block": "minecraft:smoker@south"
+  },
+  {
+   "pos": [
+    13,
+    0,
+    11
+   ],
+   "block": "minecraft:furnace@south"
+  },
+  {
+   "pos": [
+    19,
+    0,
+    11
+   ],
+   "block": "minecraft:cauldron"
+  },
+  {
+   "pos": [
+    20,
+    0,
+    11
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    13,
+    0,
+    21
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    16,
+    0,
+    21
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    19,
+    0,
+    21
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    16,
+    0,
+    16
+   ],
+   "block": "minecraft:spruce_planks"
+  },
+  {
+   "pos": [
+    16,
+    1,
+    16
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    16,
+    4,
+    16
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    1,
+    0,
+    12
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    3,
+    0,
+    12
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    12
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    1,
+    0,
+    20
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    3,
+    0,
+    20
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    20
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    3,
+    3,
+    16
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    27,
+    0,
+    13
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    27,
+    1,
+    13
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    27,
+    2,
+    13
+   ],
+   "block": "minecraft:lantern"
+  },
+  {
+   "pos": [
+    32,
+    0,
+    13
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    32,
+    1,
+    13
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    32,
+    2,
+    13
+   ],
+   "block": "minecraft:lantern"
+  },
+  {
+   "pos": [
+    27,
+    0,
+    19
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    27,
+    1,
+    19
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    27,
+    2,
+    19
+   ],
+   "block": "minecraft:lantern"
+  },
+  {
+   "pos": [
+    32,
+    0,
+    19
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    32,
+    1,
+    19
+   ],
+   "block": "minecraft:spruce_fence"
+  },
+  {
+   "pos": [
+    32,
+    2,
+    19
+   ],
+   "block": "minecraft:lantern"
+  },
+  {
+   "pos": [
+    33,
+    0,
+    16
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    26,
+    0,
+    19
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    29,
+    0,
+    12
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    15,
+    -6,
+    11
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    17,
+    -6,
+    11
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    19,
+    -6,
+    11
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    21,
+    -6,
+    11
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    23,
+    -6,
+    11
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    25,
+    -6,
+    11
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    27,
+    -6,
+    11
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    29,
+    -6,
+    11
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    24,
+    -6,
+    21
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    25,
+    -6,
+    21
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    26,
+    -6,
+    21
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    27,
+    -6,
+    21
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    28,
+    -6,
+    21
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    29,
+    -6,
+    21
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    22,
+    -3,
+    16
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    41,
+    -6,
+    5
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    40,
+    -6,
+    5
+   ],
+   "block": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    37,
+    -3,
+    6
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    17,
+    -6,
+    25
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    -5,
+    25
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    -4,
+    25
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    18,
+    -6,
+    25
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    18,
+    -5,
+    25
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    18,
+    -4,
+    25
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    24,
+    -6,
+    25
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    24,
+    -5,
+    25
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    24,
+    -4,
+    25
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    25,
+    -6,
+    25
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    25,
+    -5,
+    25
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    25,
+    -4,
+    25
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    -6,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    -5,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    -4,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    18,
+    -6,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    18,
+    -5,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    18,
+    -4,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    19,
+    -6,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    19,
+    -5,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    19,
+    -4,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    21,
+    -6,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    21,
+    -5,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    21,
+    -4,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    22,
+    -6,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    22,
+    -5,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    22,
+    -4,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    23,
+    -6,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    23,
+    -5,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    23,
+    -4,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    25,
+    -6,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    25,
+    -5,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    25,
+    -4,
+    31
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    21,
+    -3,
+    28
+   ],
+   "block": "minecraft:lantern@hanging"
+  }
+ ],
+ "clues": [
+  {
+   "id": "tarifa_publica",
+   "pos": [
+    17,
+    0,
+    1
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "camino",
+   "title": "Tarifa del camino",
+   "text": [
+    "'Carreta con carga: dos monedas. Jinete: una. Peregrino con cinta roja en el brazo: nada, y que pase sin preguntas.'",
+    "La tinta es reciente y la tabla está clavada a la vista de todos. Es la única regla que el Culto quería que los viajeros leyeran."
+   ],
+   "encyclopedia": "history/culto_peaje_camino"
+  },
+  {
+   "id": "orden_alguacil",
+   "pos": [
+    21,
+    0,
+    11
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "casa",
+   "title": "Orden del Alguacil",
+   "text": [
+    "'Quien lleve libros encuadernados en cuero rojo, retenerlo. Quien lleve la cinta roja, dejarlo pasar aunque cargue lo que cargue.'",
+    "Está firmada con un sello de cera sin símbolo: el Alguacil no quería que lo rastrearan hasta el Culto."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "libro_secreto",
+   "pos": [
+    20,
+    -6,
+    31
+   ],
+   "block": "minecraft:lectern@north",
+   "kind": "document",
+   "room": "contaduria",
+   "title": "Libro de los que no siguieron",
+   "text": [
+    "Veintisiete nombres, un día y un destino: 'a los Velos' o 'a la tierra'. Siete de los destinos están tachados con la misma tinta que la tarifa pública.",
+    "Al final: 'Cobramos para que nadie notara quién faltaba. Funcionó hasta que alguien notó que faltaban los cobradores.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "queja_adepto",
+   "pos": [
+    22,
+    -6,
+    11
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "sotano",
+   "title": "Queja del adepto contador",
+   "text": [
+    "'Si la cinta roja pasa gratis, ¿quién paga la casa? El Alguacil dice que la Bruja. Yo digo que la Bruja no firma recibos.'",
+    "En el margen alguien dibujó un nudo de cinta con tres vueltas."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "cinta_celda",
+   "pos": [
+    37,
+    -6,
+    4
+   ],
+   "block": "minecraft:red_carpet",
+   "kind": "object",
+   "room": "celdas",
+   "title": "Cinta roja en una celda",
+   "text": [
+    "Una cinta roja anudada con tres vueltas, tirada junto a una celda abierta. No es una prisionera del Culto: es una peregrina que la llevaba y fue retenida igual.",
+    "El Alguacil dio la orden de dejarla pasar. Alguien en la casa no la acató."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "contador_viajeros",
+   "pos": [
+    4,
+    0,
+    12
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "establo",
+   "title": "Cuenta del establo",
+   "text": [
+    "Veintisiete caballos anotados, ninguno devuelto. Los dueños pasaron la barrera y no volvieron a verse.",
+    "Es la misma cifra del libro secreto. El establo y la contaduría llevan cuentas que coinciden en lo que el camino calla."
+   ],
+   "encyclopedia": ""
+  }
+ ],
+ "switches": [],
+ "plates": [],
+ "sequences": [],
+ "secrets": [
+  {
+   "id": "cinta_roja",
+   "requires": [
+    "clue:tarifa_publica",
+    "clue:orden_alguacil"
+   ],
+   "at_least": 2,
+   "text": [
+    "La cinta roja de tres vueltas era la contraseña del camino. Quien la conocía pasaba, y la estantería de los lomos pintados se abre ante el que sabe leer el signo."
+   ],
+   "encyclopedia": "",
+   "opens": "puerta_contaduria"
+  },
+  {
+   "id": "retenidos_a_proposito",
+   "requires": [
+    "clue:libro_secreto",
+    "clue:cinta_celda",
+    "clue:contador_viajeros",
+    "clue:queja_adepto"
+   ],
+   "at_least": 3,
+   "text": [
+    "La tarifa decía que la cinta roja pasaba libre y una peregrina con cinta acabó en la celda: alguien de la casa retenía a viajeros por su cuenta y lo anotaba como si fueran del Culto.",
+    "El Alguacil no mandó a retener a nadie con cinta. El adepto contador sí, para quedarse con lo que llevaban, y lo escondió en el mismo libro que debía probarlo."
+   ],
+   "encyclopedia": "",
+   "opens": ""
+  }
+ ],
+ "events": [
+  {
+   "id": "viento_cobertizo",
+   "room": "camino",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 300,
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:block.wood.step",
+     "volume": 0.5,
+     "pitch": 0.6
+    },
+    {
+     "type": "actionbar",
+     "text": "Una cadena de carreta se mueve sola en el tejado."
+    }
+   ]
+  },
+  {
+   "id": "sotano_olor",
+   "room": "sotano",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 300,
+   "effects": [
+    {
+     "type": "whisper",
+     "text": "Huele a cuero húmedo, aceite de lámpara y algo más."
+    }
+   ]
+  },
+  {
+   "id": "celda_silencio",
+   "room": "celdas",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 300,
+   "effects": [
+    {
+     "type": "effect",
+     "id": "slowness",
+     "ticks": 60,
+     "amplifier": 0
+    },
+    {
+     "type": "sound",
+     "id": "minecraft:ambient.cave",
+     "volume": 0.6,
+     "pitch": 0.7
+    }
+   ]
+  },
+  {
+   "id": "estanteria",
+   "room": "contaduria",
+   "when": "secret:cinta_roja",
+   "requires": [],
+   "cooldown_s": 0,
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:block.amethyst_block.resonate",
+     "volume": 0.6,
+     "pitch": 0.6
+    }
+   ]
+  }
+ ],
+ "features": [
+  {
+   "op": "fill",
+   "box": [
+    26,
+    -1,
+    12,
+    33,
+    -1,
+    12
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    26,
+    -1,
+    13,
+    33,
+    -1,
+    13
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    26,
+    -1,
+    14,
+    33,
+    -1,
+    14
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    26,
+    -1,
+    15,
+    33,
+    -1,
+    15
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    26,
+    -1,
+    16,
+    33,
+    -1,
+    16
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    26,
+    -1,
+    17,
+    33,
+    -1,
+    17
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    26,
+    -1,
+    18,
+    33,
+    -1,
+    18
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    26,
+    -1,
+    19,
+    33,
+    -1,
+    19
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "fill",
+   "box": [
+    26,
+    -1,
+    20,
+    33,
+    -1,
+    20
+   ],
+   "block": "minecraft:gravel"
+  },
+  {
+   "op": "carve",
+   "box": [
+    26,
+    4,
+    12,
+    33,
+    4,
+    20
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    40,
+    -6,
+    7,
+    42,
+    -4,
+    7
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    41,
+    -6,
+    7,
+    41,
+    -5,
+    7
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    20,
+    -6,
+    28,
+    22,
+    -5,
+    28
+   ],
+   "block": "minecraft:bookshelf"
+  }
+ ],
+ "creatures": [
+  {
+   "id": "f1_camino",
+   "entity": "cultist",
+   "pos": [
+    14,
+    0,
+    1
+   ],
+   "room": "camino",
+   "reason": "Cobrador falso: cuida la tarifa y mira a quién lleva cinta roja.",
+   "activity": "guard",
+   "look": [
+    16,
+    0,
+    14
+   ]
+  },
+  {
+   "id": "f2_porche",
+   "entity": "cultist",
+   "pos": [
+    30,
+    0,
+    12
+   ],
+   "room": "porche",
+   "reason": "Cobra en la barrera y no deja pasar a quien no pague.",
+   "activity": "guard",
+   "look": [
+    30,
+    0,
+    30
+   ]
+  },
+  {
+   "id": "f3_casa",
+   "entity": "cultist",
+   "pos": [
+    17,
+    0,
+    21
+   ],
+   "room": "casa",
+   "reason": "Descansa junto a la cocina entre turno y turno.",
+   "activity": "warm"
+  },
+  {
+   "id": "f4_establo",
+   "entity": "cultist",
+   "pos": [
+    2,
+    0,
+    12
+   ],
+   "room": "establo",
+   "reason": "Cuida los caballos que nadie vino a buscar.",
+   "activity": "wander"
+  },
+  {
+   "id": "f5_sotano",
+   "entity": "cultist_adept",
+   "pos": [
+    26,
+    -6,
+    11
+   ],
+   "room": "sotano",
+   "reason": "El adepto contador relee sus cuentas y sospecha del Alguacil.",
+   "activity": "read"
+  },
+  {
+   "id": "f6_celdas",
+   "entity": "cultist",
+   "pos": [
+    38,
+    -6,
+    4
+   ],
+   "room": "celdas",
+   "reason": "Vigila a quienes retuvieron aunque la orden dijera lo contrario.",
+   "activity": "guard"
+  },
+  {
+   "id": "f7_contaduria",
+   "entity": "cultist_leader",
+   "pos": [
+    24,
+    -6,
+    31
+   ],
+   "room": "contaduria",
+   "reason": "El Alguacil se encierra aquí a corregir el libro que lo acusa.",
+   "activity": "read"
+  }
+ ],
+ "chests": [
+  {
+   "pos": [
+    22,
+    0,
+    19
+   ],
+   "facing": "west",
+   "tier": 1
+  },
+  {
+   "pos": [
+    6,
+    0,
+    19
+   ],
+   "facing": "west",
+   "tier": 1
+  },
+  {
+   "pos": [
+    0,
+    0,
+    16
+   ],
+   "facing": "east",
+   "tier": 1
+  },
+  {
+   "pos": [
+    30,
+    -6,
+    19
+   ],
+   "facing": "west",
+   "tier": 2
+  },
+  {
+   "pos": [
+    14,
+    -6,
+    14
+   ],
+   "facing": "east",
+   "tier": 1
+  }
+ ],
+ "rewards": [
+  {
+   "on": "secret:retenidos_a_proposito",
+   "text": [
+    "Entre las cuentas del adepto quedó una página de ruta hacia otra instalación."
+   ],
+   "encyclopedia": "history/culto_peaje_camino",
+   "item": {
+    "id": "mzcheckpoint:cult_map",
+    "count": 1,
+    "lore": [
+     "Nombres, fechas y un destino repetido.",
+     "Todas las rutas terminan lejos del camino."
+    ]
+   }
+  }
+ ],
+ "placement": {
+  "rarity": "menor",
+  "unique": false,
+  "max_instances": 3,
+  "cell": 1100,
+  "chance": 35,
+  "min_dist": 500,
+  "max_slope": 3,
+  "biomes": [
+   "minecraft:plains",
+   "minecraft:meadow",
+   "minecraft:savanna",
+   "#minecraft:is_forest",
+   "#minecraft:is_taiga"
+  ],
+  "palettes": [
+   {
+    "wall": "minecraft:spruce_planks",
+    "floor": "minecraft:coarse_dirt",
+    "ceiling": "minecraft:dark_oak_planks"
+   },
+   {
+    "wall": "minecraft:oak_planks",
+    "floor": "minecraft:gravel",
+    "ceiling": "minecraft:spruce_planks"
+   }
+  ]
+ }
+}

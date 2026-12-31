@@ -51,3 +51,6 @@ Campamento ocupado, escondite protegido y reunión = población de sitios.
 - Arzobispos/Autoridades/magia: no implementados. `CultRules.Rank` es el sitio para añadir un rango.
 - Comando de prueba (un jugador u OP): `/zerocult info|sites|tp|patrol|transport|site <camp|meeting|cellar|archive>|repopulate|clear`.
 - Estado de IA/puestos no se guarda: tras recargar, un seguidor de sitio vuelve a su sitio más cercano y deambula; un seguidor re-creado por Return by Death pierde puesto pero conserva grupo/jerarquía (por proximidad).
+
+## Complejos grandes (30-dic-2026, SIN COMPILAR NI PROBAR)
+Auditoría: campamento (~15x15), reunión (~17x17), bodega (~19x14) y archivo (~25x19) se conservan como encuentros pequeños, sin cambios. Encima se añaden 6 complejos como sitios de exploración (`culto_atalaya_ceniza`, `culto_peaje_camino`, `culto_convento_silencio`, `culto_cantera_hundida`, `culto_fortaleza_velos`, `culto_catacumbas_ojo`). Usan las entidades `Cultist` (común, adepto, guía, campeón), cofres con `CultService.stockChest` y los documentos canónicos (`witch_gospel_1/2/3`, `cult_orders`, `cult_ledger`, `cult_map`). Dependen de `ExploreService`/`PlacementService`. Detalle en `EXPLORACION.md` §11.

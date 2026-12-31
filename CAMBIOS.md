@@ -6,9 +6,19 @@
 - Pendiente: misiones secundarias y eventos espontáneos del viaje; capítulos finales de los Arcos 1 y 2.
 - Pruebas: `/zeronpc arco4` y `/zeronpc arco5`.
 
+## Serah: sin coleta ni capa (31-dic-2026): SIN COMPILAR NI PROBAR
+- Se quitaron la melena trasera y la capa, con sus animaciones. El pelo de la cabeza sigue igual.
+
 ## Serah: cara y pelo nuevos en 3D (30-dic-2026): SIN COMPILAR NI PROBAR
-- Cabeza tomada de `tools/npc/skin_serah_cabeza.png` (aportada por el usuario), con mechones, hebillas y cola en 3D.
+- Cabeza y pelo copiados de `tools/npc/skin_serah_cabeza.png` (aportada por el usuario): misma forma y colores, en relieve.
 - Conserva uniforme, lanza y animaciones. Generador: `serah()` en `tools/npc/generar_npcs.py`.
+
+## Crash al invocar el carruaje o abrir un mundo con fauna (sin probar en el juego)
+- El merge `071e8ca` había borrado `FaunaService` y `FaunaClient` de `fabric.mod.json`: el carruaje quedaba sin modelo y el juego se cerraba al dibujarlo. Entradas restauradas.
+- El analizador ahora avisa si un inicializador no figura en `fabric.mod.json`.
+
+## Pantalla negra al entrar (sin probar en el juego)
+- El modelo de las armaduras 3D creaba la parte `hat` suelta en vez de dentro de `head`; al cargar fallaba ("Can't find part hat") y Minecraft quedaba en negro.
 
 ## Ram y Rem: vuelven los modelos del mod amigo (30-dic-2026): SIN COMPILAR NI PROBAR
 - Geometría y textura originales, sin las piezas agregadas después.
@@ -63,6 +73,18 @@
 - Felt: skin nueva en 3D y más baja (escala 0,62). Elsa: personaje nuevo (`/summon mzcheckpoint:elsa`), sin diálogo ni IA propia.
 - Echidna: silueta más delgada. Pecho más grande en Echidna y Elsa (adultas).
 - Generadores: `tools/npc/skins_3d.py` y `tools/npc/chicas_3d.py`.
+## Culto de la Bruja: complejos grandes (30-dic-2026): SIN COMPILAR, SIN PROBAR, SIN COMMIT
+Respaldo previo en `/home/claude/respaldo_culto_2026-12-30/` (SiteDef, SiteBuilder, ExploreService, PlacementService, CultService, index.json y los .md).
+- **Auditoría**: los sitios del Culto existentes (campamento ~15x15, reunión ~17x17, bodega ~19x14, archivo ~25x19) se CONSERVAN sin cambios como puntos de encuentro pequeños. No se quitó nada de `cult/`.
+- **6 complejos nuevos** (sitios de exploración en `explore/sites/culto_*.json`, ids añadidos a `explore/index.json`): `culto_atalaya_ceniza` (36x28, avanzada), `culto_peaje_camino` (45x33, avanzada), `culto_convento_silencio` (64x57, secundario), `culto_cantera_hundida` (75x79, enterrado), `culto_fortaleza_velos` (122x95, principal, 2 niveles), `culto_catacumbas_ojo` (145x128, enterrado, principal). Cada uno con historia, documentos contradictorios, secretos (>=2 pistas), eventos, cofres, recompensas con objetos canónicos del Culto y hilos entre sitios.
+- **Generador**: `tools/exploracion/culto_lib.py`, `culto_sitios_1/2/3.py`, `culto_complejos.py` (ejecutar desde `src/main/resources/data/mzcheckpoint/explore`). Verifica conectividad, paredes, pasos de escalera, pistas/secretos y volumen. `planos.py` ajustado (escala adaptable, rombos de seguidores, cofres). Planos en `docs/exploracion/planos/culto_*.png`.
+- `SiteDef`: criaturas del Culto (`cultist`, `cultist_adept`, `cultist_leader`, `cultist_champion`) con `activity` (`guard|read|meet|warm|wander`) y `look`; lista `chests` (`pos`, `facing`, `tier` 1..3).
+- `SiteBuilder`: modificadores `@top/@x/@z`; comprobación estricta por chunk y rechazo si hay un sitio del Culto cerca (`CultService.nearSite`); protección Valdoria/Cueva solo si ya fueron elegidas (`cached()`); orden de construcción con excavación al final; cofres con botín (`CultService.stockChest`); pozo de entrada por la fila norte.
+- `ExploreService`: los seguidores aparecen al acercarse un jugador (30 bloques) vía `CultService.spawnAtPost`, sin duplicar.
+- `PlacementService`: distancia al centro del sitio, `occupied()` registrado como exclusión del Culto (los campamentos no se generan encima), búsqueda ampliada (112, paso 16, 10 pruebas) para sitios >80, y chunks sin cargar mantienen RESERVED (reintenta, no bloquea).
+- No se tocaron Santuario, regiones, Priestella, Ballena, Garden, cinemáticas ni diálogos.
+- (Seguimiento, SIN COMPILAR NI PROBAR) Enciclopedia: 6 entradas `history/culto_*` en `EncyclopediaCatalog` y `EncyclopediaSheets` (solo añadidas); se descubren al leer el primer documento de cada sitio o al recibir una recompensa (`culto_complejos.py` rellena `encyclopedia`). `planos.py`: las etiquetas de sala se recortan al ancho de la sala y llevan contorno. Vínculo con Od Lagna y misiones NO hecho: el canon de Od Lagna no se menciona en ningún documento de los sitios y no quise inventar uno.
+- **Riesgos sin verificar**: ninguna API nueva se compiló (`getValue(Identifier)`, `Heightmap.Types.MOTION_BLOCKING_NO_LEAVES`, `HALF/SLAB_TYPE/AXIS`, firmas de `CultService`); construir 300k+ bloques en un tick puede dar lag; el terreno se mide con 9 muestras (cimientos de 6); BLOCKED es definitivo; instancias repetidas comparten pistas por id de sitio; los seguidores pueden reaparecer tras reinicio o Return by Death (memoria solo en RAM); sin entradas de enciclopedia ni vínculo con Od Lagna/misiones.
 
 ## Exploración: colocación por tipo de mundo (29-dic-2026): SIN COMPILAR NI PROBAR
 - Nuevo `explore/PlacementService` + `PlacementStore`: modo MANUAL en REZERO MAP, presets del mod y Priestella (solo ubicaciones definidas por un administrador: `construir`, `reservar`, `exploracion_ubicaciones.properties`); modo AUTOMÁTICO en mundos normales (únicos reservados con la semilla, repetibles en celdas con baja probabilidad).
@@ -1509,6 +1531,23 @@ Paquete nuevo `com.mzcheckpoint.fauna` (+ `client/fauna`). Respaldo previo de `s
 ## Cuarta etapa (sin compilar ni probar) — 2026-12-29
 - `DeathContext`: jefes por id y por proximidad (Petelgeuse y manos, integrado contra `main`), marca de maldición de Mabeast (`CurseService.drain`, una línea), ámbitos narrativos preparados (`enterScope/leaveScope`, sin usos). Detalle y tabla de fuentes: `DANO_LOCALIZADO_REVISION_2.md` (cuarta etapa).
 
+### Pendientes del carruaje y textura del dragón (sin compilar, sin probar en el juego)
+- **Recorte en cámara**: `CarriageRenderer` sobrescribe `getBoundingBoxForCulling(T)` (protected, devuelve `AABB`; firma comprobada en mappings.dev 1.21.11) con la hitbox inflada 3 bloques.
+- **Enganche**: ahora es una varilla rígida de 5 bloques entre centros, resuelta cada tick con colisiones (tira y también retrocede si el dragón se acerca). Sigue siendo una regla entre dos entidades, no una unión física.
+- **Asientos**: la altura de asiento es la superficie del cojín; el jugador tiene su punto de anclaje de vehículo a la cadera, así que va sentado sobre el cojín. Sin ajustar en el juego.
+- **Textura del dragón**: escamas superpuestas escalonadas con brillo frío en el borde superior, placas ventrales, cola/patas con escama fina, plumas crema en la cresta y la punta de la cola (la pluma ahora se extiende hacia atrás en lugar de un bloque vertical). Verificado solo con `tools/art/` + un render propio que sigue el horneado de GeckoLib (orden de vértices y UV por cara).
 
 ## 2026-12-30 — Sistema del cuerpo reemplazado por el de First Aid (sin compilar ni probar, sin commit)
 Ver `CUERPO_FIRSTAID.md`: vida por parte y reparto del daño de First Aid, vendaje y curita, HUD abajo a la derecha (`/cuerpohud`), eliminación de sangre/sangrado/ventana/torniquete/sutura/kits, textos es_es/en_us, y correcciones visuales (skin del dueño en miembros sueltos, parpadeo de miembros, pose de arrastre en cliente). El mod pasará a GPL-3.0-or-later al distribuirse.
+- **Textura del dragón, 2.ª pasada** (se veía de piedra): plumaje de plumas redondeadas escalonadas de 3 × 2 px, con punta clara y sombra bajo la pluma superpuesta, variación cálida/fría por pluma y sin el ruido de grano; tono base pardo-carbón. Muslos "emplumados", gorguera crema en el pecho y manto sobre el lomo. Revisado solo con el render propio (`d3d`), no en el juego.
+- **Dragón, 3.ª pasada**: quitado el "gorro" de cuero (quedan solo las correas de mejilla y las argollas), gorguera en el cuello, plumas colgando de los brazos y de la cola, pecho y grupa más anchos. Mismos huesos que antes (animaciones sin cambios). Solo verificado con el render propio.
+- **Corrección importante de texturas (todas las especies y el carruaje)**: GeckoLib calcula las caras de cada cubo con el tamaño REDONDEADO HACIA ABAJO (`BakedModelFactory#buildQuad`, `Math.floor`), pero el generador pintaba y colocaba las regiones con el tamaño real. En cubos con medidas .5 (correas, plumas, bandas) varias caras caían en zonas sin pintar, es decir transparentes: el "trozo flotando" de la cabeza del dragón. Antes quedaban sin pintar 109 de 576 caras del dragón, 51 de 468 del carruaje y 25 de 150 del ciervo. `tools/art/gen_fauna_models.py` ahora coloca y pinta con los tamaños redondeados (mínimo un texel para caras de ancho 0) y una comprobación sobre las 1.572 caras de los 7 modelos da 0 incompletas. Cambia el atlas de todos los modelos (las animaciones no cambian). Verificado leyendo el archivo de textura, no en el juego.
+
+## Serah: pecho como el de Elsa (30-dic-2026): SIN COMPILAR NI PROBAR
+- Hueso nuevo `bust` (hijo de `chest`) en `serah()` de `tools/npc/generar_npcs.py`: misma caja que `x_chest` de Elsa en `tools/npc/skins_3d.py` (8 × 5 × 3, engrosada 0,35, filas 2 a 7 del torso), cubierto por la coraza con la franja del tabardo. Sigue la respiración del torso.
+- A diferencia de Elsa, la caja no va inclinada 22,5°: no pude verificar el signo de la rotación en el formato de los vecinos. Si se quiere la inclinación, se prueba en el juego.
+- Regenerados `npc/serah.geo.json` y `textures/entity/npc/serah.png` (el atlas se reordena, por eso el diff del geo es grande). Revisado solo con `tools/npc/vista.py`.
+
+## Elsa: pecho sin inclinar (como Serah) — SIN COMPILAR NI PROBAR
+- `tools/npc/skins_3d.py`: `x_chest` de Elsa pasa de rotación (−0,3927, 0, 0) a (0, 0, 0); misma caja que el `bust` de Serah. Regenerado `SkinnedLayouts.java` (solo cambia esa rotación; la textura queda igual). Para volver atrás, restaurar −0,3927.
+- No hay vista previa: `tools/npc/vista.py` solo lee `npc/*.geo.json` y Elsa es un modelo con skin. Falta verla en el juego.

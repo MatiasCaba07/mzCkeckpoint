@@ -76,6 +76,15 @@ public final class FaunaLore {
     }
 
     private static void sheet(java.util.Map<String, EncyclopediaSheets.Sheet> s, Species sp, String... t) {
+        // TABS has 6 names (Encuentro, Observación, Conducta, …) but the species were written with 5 texts: tab 5 ("Especial") had no text and the sheet check failed.
+        // The "Observación" tab gets a neutral line (no invented facts) until each species gets its own.
+        if (t.length == TABS.size() - 1) {
+            String[] six = new String[TABS.size()];
+            six[0] = t[0];
+            six[1] = "Observarla con calma, sin asustarla, deja ver cómo se desplaza y cómo reacciona a lo que la rodea.";
+            System.arraycopy(t, 1, six, 2, t.length - 1);
+            t = six;
+        }
         s.put("bestiary/" + sp.id, new EncyclopediaSheets.Sheet(sp.id, 24, TABS, t));
     }
 }

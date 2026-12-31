@@ -248,7 +248,7 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
             if (client) return InteractionResult.SUCCESS;
             entityData.set(SADDLED, true);
             if (!p.getAbilities().instabuild) st.shrink(1);
-            playSound(SoundEvents.HORSE_SADDLE, 0.8F, 1.0F);
+            playSound(SoundEvents.HORSE_SADDLE.value(), 0.8F, 1.0F);
             p.displayClientMessage(Component.translatable("message.mzcheckpoint.dragon.saddled", getDisplayName()), true);
             return InteractionResult.SUCCESS;
         }

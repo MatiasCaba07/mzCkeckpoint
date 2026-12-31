@@ -1,0 +1,12385 @@
+{
+ "id": "culto_catacumbas_ojo",
+ "name": "Catacumbas del Ojo",
+ "origin": "original",
+ "story": {
+  "who": "Galerías funerarias de un pueblo que desapareció por una peste hace ochenta años. El Culto de la Bruja las ocupó y las amplió hasta convertirlas en el mayor complejo subterráneo de la región.",
+  "purpose": "Un archivo, celdas de penitencia y, en el fondo, la nave del Ojo: un círculo inmenso donde el Culto dice vigilar algo. Una sola escalera baja desde una capilla enterrada.",
+  "lived": "Penitentes, adeptos archiveros, Guías de celdas y la Campeona Hodra, trasladada aquí cuando los Velos dejaron de necesitarla.",
+  "happened": "Dos facciones se acusaron de lo mismo: unos dicen que el Ojo vigila, otros que es el Culto el que debe vigilarlo. Ninguna probó nada y las catacumbas quedaron con los papeles de las dos.",
+  "why": "El tratado, el sermón, el grabado de la nave y la última acta muestran que el Ojo no vigila nada; el cuaderno del carcelero abre un camino que no pasa por la nave."
+ },
+ "palette": {
+  "wall": "minecraft:deepslate_bricks",
+  "floor": "minecraft:polished_deepslate",
+  "ceiling": "minecraft:deepslate_tiles"
+ },
+ "rooms": [
+  {
+   "id": "vestibulo",
+   "name": "Vestíbulo del osario",
+   "floor": 0,
+   "box": [
+    66,
+    0,
+    2,
+    82,
+    4,
+    12
+   ]
+  },
+  {
+   "id": "galeria_norte",
+   "name": "Galería de los nichos",
+   "floor": 0,
+   "box": [
+    20,
+    0,
+    18,
+    129,
+    4,
+    30
+   ]
+  },
+  {
+   "id": "osario_oeste",
+   "name": "Osario oeste",
+   "floor": 0,
+   "box": [
+    8,
+    0,
+    40,
+    48,
+    4,
+    70
+   ]
+  },
+  {
+   "id": "scriptorium",
+   "name": "Scriptorium del Ojo",
+   "floor": 0,
+   "box": [
+    52,
+    0,
+    40,
+    96,
+    4,
+    60
+   ]
+  },
+  {
+   "id": "osario_este",
+   "name": "Osario este",
+   "floor": 0,
+   "box": [
+    100,
+    0,
+    40,
+    140,
+    4,
+    70
+   ]
+  },
+  {
+   "id": "capilla",
+   "name": "Capilla de las cenizas",
+   "floor": 0,
+   "box": [
+    52,
+    0,
+    66,
+    96,
+    8,
+    100
+   ]
+  },
+  {
+   "id": "penitencia",
+   "name": "Celdas de penitencia",
+   "floor": 0,
+   "box": [
+    8,
+    0,
+    76,
+    48,
+    4,
+    100
+   ]
+  },
+  {
+   "id": "refectorio",
+   "name": "Refectorio ciego",
+   "floor": 0,
+   "box": [
+    100,
+    0,
+    76,
+    140,
+    4,
+    100
+   ]
+  },
+  {
+   "id": "nave",
+   "name": "Nave del Ojo",
+   "floor": 1,
+   "box": [
+    40,
+    -10,
+    40,
+    110,
+    -4,
+    100
+   ]
+  },
+  {
+   "id": "laboratorio",
+   "name": "Laboratorio hondo",
+   "floor": 1,
+   "box": [
+    4,
+    -10,
+    40,
+    24,
+    -5,
+    70
+   ]
+  },
+  {
+   "id": "carceles",
+   "name": "Cárceles hondas",
+   "floor": 1,
+   "box": [
+    4,
+    -10,
+    80,
+    34,
+    -5,
+    110
+   ]
+  },
+  {
+   "id": "armeria",
+   "name": "Armería de la Campeona",
+   "floor": 1,
+   "box": [
+    116,
+    -10,
+    40,
+    146,
+    -5,
+    70
+   ]
+  },
+  {
+   "id": "tesoro",
+   "name": "Tesoro del Ojo",
+   "floor": 1,
+   "box": [
+    116,
+    -10,
+    80,
+    146,
+    -5,
+    110
+   ]
+  },
+  {
+   "id": "sala_ojo",
+   "name": "Sala del Ojo",
+   "floor": 1,
+   "box": [
+    50,
+    -10,
+    108,
+    100,
+    -4,
+    127
+   ]
+  }
+ ],
+ "links": [
+  {
+   "a": "vestibulo",
+   "b": "galeria_norte",
+   "box": [
+    69,
+    0,
+    9,
+    71,
+    2,
+    21
+   ]
+  },
+  {
+   "a": "galeria_norte",
+   "b": "osario_oeste",
+   "box": [
+    29,
+    0,
+    23,
+    31,
+    2,
+    45
+   ]
+  },
+  {
+   "a": "galeria_norte",
+   "b": "scriptorium",
+   "box": [
+    73,
+    0,
+    23,
+    75,
+    2,
+    45
+   ]
+  },
+  {
+   "a": "galeria_norte",
+   "b": "osario_este",
+   "box": [
+    119,
+    0,
+    23,
+    121,
+    2,
+    45
+   ]
+  },
+  {
+   "a": "scriptorium",
+   "b": "capilla",
+   "box": [
+    72,
+    0,
+    61,
+    76,
+    2,
+    65
+   ]
+  },
+  {
+   "a": "osario_oeste",
+   "b": "penitencia",
+   "box": [
+    27,
+    0,
+    67,
+    29,
+    2,
+    79
+   ]
+  },
+  {
+   "a": "osario_este",
+   "b": "refectorio",
+   "box": [
+    119,
+    0,
+    67,
+    121,
+    2,
+    79
+   ]
+  },
+  {
+   "a": "penitencia",
+   "b": "capilla",
+   "box": [
+    49,
+    0,
+    86,
+    51,
+    2,
+    88
+   ]
+  },
+  {
+   "a": "refectorio",
+   "b": "capilla",
+   "box": [
+    97,
+    0,
+    86,
+    99,
+    2,
+    88
+   ]
+  },
+  {
+   "a": "vestibulo",
+   "b": "nave",
+   "box": [
+    73,
+    0,
+    4,
+    75,
+    2,
+    4
+   ],
+   "step": true
+  },
+  {
+   "a": "vestibulo",
+   "b": "nave",
+   "box": [
+    73,
+    -1,
+    5,
+    75,
+    1,
+    5
+   ],
+   "step": true
+  },
+  {
+   "a": "vestibulo",
+   "b": "nave",
+   "box": [
+    73,
+    -2,
+    6,
+    75,
+    0,
+    6
+   ],
+   "step": true
+  },
+  {
+   "a": "vestibulo",
+   "b": "nave",
+   "box": [
+    73,
+    -3,
+    7,
+    75,
+    -1,
+    7
+   ],
+   "step": true
+  },
+  {
+   "a": "vestibulo",
+   "b": "nave",
+   "box": [
+    73,
+    -4,
+    8,
+    75,
+    -2,
+    8
+   ],
+   "step": true
+  },
+  {
+   "a": "vestibulo",
+   "b": "nave",
+   "box": [
+    73,
+    -5,
+    9,
+    75,
+    -3,
+    9
+   ],
+   "step": true
+  },
+  {
+   "a": "vestibulo",
+   "b": "nave",
+   "box": [
+    73,
+    -6,
+    10,
+    75,
+    -4,
+    10
+   ],
+   "step": true
+  },
+  {
+   "a": "vestibulo",
+   "b": "nave",
+   "box": [
+    73,
+    -7,
+    11,
+    75,
+    -5,
+    11
+   ],
+   "step": true
+  },
+  {
+   "a": "vestibulo",
+   "b": "nave",
+   "box": [
+    73,
+    -8,
+    12,
+    75,
+    -6,
+    12
+   ],
+   "step": true
+  },
+  {
+   "a": "vestibulo",
+   "b": "nave",
+   "box": [
+    73,
+    -9,
+    13,
+    75,
+    -7,
+    13
+   ],
+   "step": true
+  },
+  {
+   "a": "vestibulo",
+   "b": "nave",
+   "box": [
+    73,
+    -10,
+    14,
+    75,
+    -8,
+    14
+   ],
+   "step": true
+  },
+  {
+   "a": "vestibulo",
+   "b": "nave",
+   "box": [
+    73,
+    -10,
+    15,
+    75,
+    -8,
+    43
+   ]
+  },
+  {
+   "a": "osario_oeste",
+   "b": "nave",
+   "box": [
+    29,
+    0,
+    44,
+    31,
+    2,
+    44
+   ],
+   "step": true
+  },
+  {
+   "a": "osario_oeste",
+   "b": "nave",
+   "box": [
+    29,
+    -1,
+    45,
+    31,
+    1,
+    45
+   ],
+   "step": true
+  },
+  {
+   "a": "osario_oeste",
+   "b": "nave",
+   "box": [
+    29,
+    -2,
+    46,
+    31,
+    0,
+    46
+   ],
+   "step": true
+  },
+  {
+   "a": "osario_oeste",
+   "b": "nave",
+   "box": [
+    29,
+    -3,
+    47,
+    31,
+    -1,
+    47
+   ],
+   "step": true
+  },
+  {
+   "a": "osario_oeste",
+   "b": "nave",
+   "box": [
+    29,
+    -4,
+    48,
+    31,
+    -2,
+    48
+   ],
+   "step": true
+  },
+  {
+   "a": "osario_oeste",
+   "b": "nave",
+   "box": [
+    29,
+    -5,
+    49,
+    31,
+    -3,
+    49
+   ],
+   "step": true
+  },
+  {
+   "a": "osario_oeste",
+   "b": "nave",
+   "box": [
+    29,
+    -6,
+    50,
+    31,
+    -4,
+    50
+   ],
+   "step": true
+  },
+  {
+   "a": "osario_oeste",
+   "b": "nave",
+   "box": [
+    29,
+    -7,
+    51,
+    31,
+    -5,
+    51
+   ],
+   "step": true
+  },
+  {
+   "a": "osario_oeste",
+   "b": "nave",
+   "box": [
+    29,
+    -8,
+    52,
+    31,
+    -6,
+    52
+   ],
+   "step": true
+  },
+  {
+   "a": "osario_oeste",
+   "b": "nave",
+   "box": [
+    29,
+    -9,
+    53,
+    31,
+    -7,
+    53
+   ],
+   "step": true
+  },
+  {
+   "a": "osario_oeste",
+   "b": "nave",
+   "box": [
+    29,
+    -10,
+    54,
+    31,
+    -8,
+    54
+   ],
+   "step": true
+  },
+  {
+   "a": "osario_oeste",
+   "b": "nave",
+   "box": [
+    29,
+    -10,
+    55,
+    45,
+    -8,
+    57
+   ]
+  },
+  {
+   "a": "osario_oeste",
+   "b": "laboratorio",
+   "box": [
+    13,
+    -10,
+    55,
+    31,
+    -8,
+    57
+   ]
+  },
+  {
+   "a": "nave",
+   "b": "armeria",
+   "box": [
+    107,
+    -10,
+    54,
+    121,
+    -8,
+    56
+   ]
+  },
+  {
+   "a": "nave",
+   "b": "carceles",
+   "box": [
+    29,
+    -10,
+    89,
+    45,
+    -8,
+    91
+   ]
+  },
+  {
+   "a": "carceles",
+   "b": "sala_ojo",
+   "box": [
+    29,
+    -10,
+    108,
+    55,
+    -8,
+    110
+   ]
+  }
+ ],
+ "doors": [
+  {
+   "id": "puerta_ojo",
+   "box": [
+    73,
+    -10,
+    101,
+    77,
+    -7,
+    107
+   ],
+   "block": "minecraft:chiseled_deepslate",
+   "requires": [
+    "secret:sello_del_ojo"
+   ],
+   "hint": "Un portón con un círculo grabado y tres hendiduras. Nada lo abre desde este lado salvo que se conozca el orden de los sellos.",
+   "secret": true
+  },
+  {
+   "id": "puerta_presos",
+   "box": [
+    38,
+    -10,
+    108,
+    40,
+    -7,
+    110
+   ],
+   "block": "minecraft:cracked_deepslate_bricks",
+   "requires": [
+    "secret:via_de_los_presos"
+   ],
+   "hint": "Las junturas de este tramo están rejuntadas con mezcla nueva. Un carcelero conocía la vía.",
+   "secret": true
+  },
+  {
+   "id": "puerta_tesoro",
+   "box": [
+    128,
+    -10,
+    71,
+    132,
+    -7,
+    79
+   ],
+   "block": "minecraft:chiseled_deepslate",
+   "requires": [
+    "secret:tesoro_del_ojo"
+   ],
+   "hint": "Al fondo de la armería hay un muro sin armas colgadas: es el único lugar donde alguien limpió el polvo.",
+   "secret": true
+  }
+ ],
+ "props": [
+  {
+   "pos": [
+    67,
+    0,
+    2
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    69,
+    0,
+    2
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    71,
+    0,
+    2
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    73,
+    0,
+    2
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    75,
+    0,
+    2
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    77,
+    0,
+    2
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    79,
+    0,
+    2
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    81,
+    0,
+    2
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    67,
+    0,
+    12
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    73,
+    0,
+    12
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    74,
+    0,
+    12
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    75,
+    0,
+    12
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    76,
+    0,
+    12
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    77,
+    0,
+    12
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    79,
+    0,
+    12
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    81,
+    0,
+    12
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    74,
+    4,
+    7
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    13,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    15,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    17,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    19,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    21,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    23,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    25,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    27,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    26,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    33,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    34,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    35,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    37,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    39,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    41,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    43,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    45,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    47,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    13,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    15,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    17,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    19,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    21,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    23,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    25,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    24,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    31,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    32,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    33,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    35,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    37,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    39,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    41,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    43,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    45,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    47,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    28,
+    4,
+    55
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    53,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    53,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    53,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    54,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    54,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    54,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    55,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    55,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    55,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    57,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    57,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    57,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    58,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    58,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    58,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    59,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    59,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    59,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    61,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    61,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    61,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    62,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    62,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    62,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    63,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    63,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    63,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    65,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    65,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    65,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    66,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    66,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    66,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    67,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    67,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    67,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    69,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    69,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    69,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    70,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    70,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    70,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    71,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    71,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    71,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    77,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    77,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    77,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    78,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    78,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    78,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    79,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    79,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    79,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    80,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    80,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    80,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    81,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    81,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    81,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    82,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    82,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    82,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    83,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    83,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    83,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    84,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    84,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    84,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    85,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    85,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    85,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    86,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    86,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    86,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    87,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    87,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    87,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    88,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    88,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    88,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    89,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    89,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    89,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    90,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    90,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    90,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    91,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    91,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    91,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    93,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    93,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    93,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    94,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    94,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    94,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    95,
+    0,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    95,
+    1,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    95,
+    2,
+    40
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    53,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    53,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    53,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    54,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    54,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    54,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    55,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    55,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    55,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    57,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    57,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    57,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    58,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    58,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    58,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    59,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    59,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    59,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    61,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    61,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    61,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    62,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    62,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    62,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    63,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    63,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    63,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    65,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    65,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    65,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    66,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    66,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    66,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    67,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    67,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    67,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    69,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    69,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    69,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    70,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    70,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    70,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    68,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    68,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    68,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    78,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    78,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    78,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    79,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    79,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    79,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    80,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    80,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    80,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    81,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    81,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    81,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    82,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    82,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    82,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    83,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    83,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    83,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    84,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    84,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    84,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    85,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    85,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    85,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    86,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    86,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    86,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    87,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    87,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    87,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    88,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    88,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    88,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    89,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    89,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    89,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    90,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    90,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    90,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    91,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    91,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    91,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    92,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    92,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    92,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    93,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    93,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    93,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    94,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    94,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    94,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    95,
+    0,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    95,
+    1,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    95,
+    2,
+    60
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    74,
+    4,
+    50
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    101,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    103,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    105,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    107,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    109,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    111,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    113,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    115,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    117,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    116,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    123,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    124,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    125,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    127,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    129,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    131,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    133,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    135,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    137,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    139,
+    0,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    101,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    103,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    105,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    107,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    109,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    111,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    113,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    115,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    117,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    116,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    123,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    124,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    125,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    127,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    129,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    131,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    133,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    135,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    137,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    139,
+    0,
+    70
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    120,
+    4,
+    55
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    72,
+    0,
+    70
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    76,
+    0,
+    70
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    71,
+    0,
+    70
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    77,
+    0,
+    70
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    72,
+    0,
+    72
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    76,
+    0,
+    72
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    71,
+    0,
+    72
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    77,
+    0,
+    72
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    72,
+    0,
+    74
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    76,
+    0,
+    74
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    71,
+    0,
+    74
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    77,
+    0,
+    74
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    72,
+    0,
+    76
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    76,
+    0,
+    76
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    71,
+    0,
+    76
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    77,
+    0,
+    76
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    72,
+    0,
+    78
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    76,
+    0,
+    78
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    71,
+    0,
+    78
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    77,
+    0,
+    78
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    72,
+    0,
+    80
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    76,
+    0,
+    80
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    71,
+    0,
+    80
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    77,
+    0,
+    80
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    72,
+    0,
+    82
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    76,
+    0,
+    82
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    71,
+    0,
+    82
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    77,
+    0,
+    82
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    72,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    76,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    71,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    77,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    72,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    76,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    71,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    77,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    72,
+    0,
+    88
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    76,
+    0,
+    88
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    71,
+    0,
+    88
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    77,
+    0,
+    88
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    72,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    76,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    71,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    77,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    72,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    76,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    71,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    77,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    72,
+    0,
+    94
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    76,
+    0,
+    94
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    71,
+    0,
+    94
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    77,
+    0,
+    94
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    72,
+    0,
+    96
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    76,
+    0,
+    96
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    71,
+    0,
+    96
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    77,
+    0,
+    96
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    72,
+    0,
+    98
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    76,
+    0,
+    98
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    71,
+    0,
+    98
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    77,
+    0,
+    98
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    74,
+    1,
+    67
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    73,
+    1,
+    67
+   ],
+   "block": "minecraft:soul_lantern"
+  },
+  {
+   "pos": [
+    75,
+    1,
+    67
+   ],
+   "block": "minecraft:soul_lantern"
+  },
+  {
+   "pos": [
+    52,
+    0,
+    69
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    96,
+    0,
+    69
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    52,
+    0,
+    73
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    96,
+    0,
+    73
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    52,
+    0,
+    76
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    96,
+    0,
+    76
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    52,
+    0,
+    80
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    96,
+    0,
+    80
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    52,
+    0,
+    84
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    96,
+    0,
+    84
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    52,
+    0,
+    90
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    96,
+    0,
+    90
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    52,
+    0,
+    91
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    96,
+    0,
+    91
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    52,
+    0,
+    95
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    96,
+    0,
+    95
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    77
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    77
+   ],
+   "block": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    13,
+    0,
+    77
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "pos": [
+    14,
+    0,
+    77
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    17,
+    0,
+    77
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    21,
+    0,
+    77
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    20,
+    0,
+    77
+   ],
+   "block": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    33,
+    0,
+    77
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "pos": [
+    34,
+    0,
+    77
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    37,
+    0,
+    77
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    41,
+    0,
+    77
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    40,
+    0,
+    77
+   ],
+   "block": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    45,
+    0,
+    77
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "pos": [
+    46,
+    0,
+    77
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    99
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    13,
+    0,
+    99
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    12,
+    0,
+    99
+   ],
+   "block": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    17,
+    0,
+    99
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "pos": [
+    18,
+    0,
+    99
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    21,
+    0,
+    99
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    25,
+    0,
+    99
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    24,
+    0,
+    99
+   ],
+   "block": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    29,
+    0,
+    99
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "pos": [
+    30,
+    0,
+    99
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    33,
+    0,
+    99
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    37,
+    0,
+    99
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    36,
+    0,
+    99
+   ],
+   "block": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    41,
+    0,
+    99
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "pos": [
+    42,
+    0,
+    99
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    45,
+    0,
+    99
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    28,
+    4,
+    88
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    102,
+    1,
+    85
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    105,
+    1,
+    85
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    108,
+    1,
+    85
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    111,
+    1,
+    85
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    114,
+    1,
+    85
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    117,
+    1,
+    85
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    120,
+    1,
+    85
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    123,
+    1,
+    85
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    126,
+    1,
+    85
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    129,
+    1,
+    85
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    132,
+    1,
+    85
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    135,
+    1,
+    85
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    138,
+    1,
+    85
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    102,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    102,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    103,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    103,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    104,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    104,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    105,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    105,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    106,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    106,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    107,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    107,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    108,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    108,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    109,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    109,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    110,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    110,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    111,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    111,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    112,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    112,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    113,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    113,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    114,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    114,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    115,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    115,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    116,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    116,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    117,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    117,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    118,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    118,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    119,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    119,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    120,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    120,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    121,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    121,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    122,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    122,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    123,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    123,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    124,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    124,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    125,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    125,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    126,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    126,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    127,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    127,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    128,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    128,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    129,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    129,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    130,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    130,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    131,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    131,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    132,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    132,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    133,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    133,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    134,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    134,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    135,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    135,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    136,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    136,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    137,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    137,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    138,
+    0,
+    84
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    138,
+    0,
+    86
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    102,
+    1,
+    91
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    105,
+    1,
+    91
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    108,
+    1,
+    91
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    111,
+    1,
+    91
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    114,
+    1,
+    91
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    117,
+    1,
+    91
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    120,
+    1,
+    91
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    123,
+    1,
+    91
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    126,
+    1,
+    91
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    129,
+    1,
+    91
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    132,
+    1,
+    91
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    135,
+    1,
+    91
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    138,
+    1,
+    91
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    102,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    102,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    103,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    103,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    104,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    104,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    105,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    105,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    106,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    106,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    107,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    107,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    108,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    108,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    109,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    109,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    110,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    110,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    111,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    111,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    112,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    112,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    113,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    113,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    114,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    114,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    115,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    115,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    116,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    116,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    117,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    117,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    118,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    118,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    119,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    119,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    120,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    120,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    121,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    121,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    122,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    122,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    123,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    123,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    124,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    124,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    125,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    125,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    126,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    126,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    127,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    127,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    128,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    128,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    129,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    129,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    130,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    130,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    131,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    131,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    132,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    132,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    133,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    133,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    134,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    134,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    135,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    135,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    136,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    136,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    137,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    137,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    138,
+    0,
+    90
+   ],
+   "block": "minecraft:spruce_stairs@south"
+  },
+  {
+   "pos": [
+    138,
+    0,
+    92
+   ],
+   "block": "minecraft:spruce_stairs@north"
+  },
+  {
+   "pos": [
+    123,
+    0,
+    76
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    120,
+    4,
+    88
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    101,
+    -10,
+    70
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    93,
+    -10,
+    88
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    75,
+    -10,
+    96
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    57,
+    -10,
+    88
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    49,
+    -10,
+    70
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    57,
+    -10,
+    52
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    75,
+    -10,
+    44
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    93,
+    -10,
+    52
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    75,
+    -10,
+    70
+   ],
+   "block": "minecraft:soul_lantern"
+  },
+  {
+   "pos": [
+    41,
+    -7,
+    41
+   ],
+   "block": "minecraft:soul_lantern"
+  },
+  {
+   "pos": [
+    109,
+    -7,
+    41
+   ],
+   "block": "minecraft:soul_lantern"
+  },
+  {
+   "pos": [
+    41,
+    -7,
+    99
+   ],
+   "block": "minecraft:soul_lantern"
+  },
+  {
+   "pos": [
+    109,
+    -7,
+    99
+   ],
+   "block": "minecraft:soul_lantern"
+  },
+  {
+   "pos": [
+    7,
+    -10,
+    40
+   ],
+   "block": "minecraft:brewing_stand"
+  },
+  {
+   "pos": [
+    10,
+    -10,
+    40
+   ],
+   "block": "minecraft:cauldron"
+  },
+  {
+   "pos": [
+    14,
+    -10,
+    40
+   ],
+   "block": "minecraft:crafting_table"
+  },
+  {
+   "pos": [
+    18,
+    -10,
+    40
+   ],
+   "block": "minecraft:composter"
+  },
+  {
+   "pos": [
+    21,
+    -10,
+    40
+   ],
+   "block": "minecraft:brewing_stand"
+  },
+  {
+   "pos": [
+    5,
+    -10,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    5,
+    -9,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    6,
+    -10,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    6,
+    -9,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    8,
+    -10,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    8,
+    -9,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    9,
+    -10,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    9,
+    -9,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    11,
+    -10,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    11,
+    -9,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    12,
+    -10,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    12,
+    -9,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    14,
+    -10,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    14,
+    -9,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    15,
+    -10,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    15,
+    -9,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    -10,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    17,
+    -9,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    18,
+    -10,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    18,
+    -9,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    20,
+    -10,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    20,
+    -9,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    21,
+    -10,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    21,
+    -9,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    23,
+    -10,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    23,
+    -9,
+    70
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "pos": [
+    14,
+    -10,
+    55
+   ],
+   "block": "minecraft:crafting_table"
+  },
+  {
+   "pos": [
+    15,
+    -10,
+    55
+   ],
+   "block": "minecraft:red_candle"
+  },
+  {
+   "pos": [
+    14,
+    -5,
+    55
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    5,
+    -10,
+    81
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    4,
+    -10,
+    81
+   ],
+   "block": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    9,
+    -10,
+    81
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "pos": [
+    10,
+    -10,
+    81
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    13,
+    -10,
+    81
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    17,
+    -10,
+    81
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    16,
+    -10,
+    81
+   ],
+   "block": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    21,
+    -10,
+    81
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "pos": [
+    22,
+    -10,
+    81
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    25,
+    -10,
+    81
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    29,
+    -10,
+    81
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    28,
+    -10,
+    81
+   ],
+   "block": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    33,
+    -10,
+    81
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "pos": [
+    34,
+    -10,
+    81
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    5,
+    -10,
+    109
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    9,
+    -10,
+    109
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    8,
+    -10,
+    109
+   ],
+   "block": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    13,
+    -10,
+    109
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "pos": [
+    14,
+    -10,
+    109
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    17,
+    -10,
+    109
+   ],
+   "block": "minecraft:hay_block"
+  },
+  {
+   "pos": [
+    21,
+    -10,
+    109
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    20,
+    -10,
+    109
+   ],
+   "block": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    25,
+    -10,
+    109
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "pos": [
+    26,
+    -10,
+    109
+   ],
+   "block": "minecraft:gray_carpet"
+  },
+  {
+   "pos": [
+    19,
+    -5,
+    95
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    117,
+    -10,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    119,
+    -10,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    121,
+    -10,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    123,
+    -10,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    125,
+    -10,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    127,
+    -10,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    129,
+    -10,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    131,
+    -10,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    133,
+    -10,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    135,
+    -10,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    137,
+    -10,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    139,
+    -10,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    141,
+    -10,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    143,
+    -10,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    145,
+    -10,
+    40
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    122,
+    -10,
+    40
+   ],
+   "block": "minecraft:grindstone@south"
+  },
+  {
+   "pos": [
+    142,
+    -10,
+    40
+   ],
+   "block": "minecraft:smithing_table"
+  },
+  {
+   "pos": [
+    117,
+    -10,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    117,
+    -9,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    119,
+    -10,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    119,
+    -9,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    121,
+    -10,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    121,
+    -9,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    123,
+    -10,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    123,
+    -9,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    125,
+    -10,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    125,
+    -9,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    126,
+    -10,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    126,
+    -9,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    134,
+    -10,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    134,
+    -9,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    135,
+    -10,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    135,
+    -9,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    136,
+    -10,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    136,
+    -9,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    137,
+    -10,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    137,
+    -9,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    138,
+    -10,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    138,
+    -9,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    139,
+    -10,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    139,
+    -9,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    141,
+    -10,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    141,
+    -9,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    143,
+    -10,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    143,
+    -9,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    145,
+    -10,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    145,
+    -9,
+    70
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "pos": [
+    131,
+    -10,
+    55
+   ],
+   "block": "minecraft:anvil"
+  },
+  {
+   "pos": [
+    131,
+    -5,
+    55
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    117,
+    -10,
+    80
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    119,
+    -10,
+    80
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    121,
+    -10,
+    80
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    123,
+    -10,
+    80
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    125,
+    -10,
+    80
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    126,
+    -10,
+    80
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    134,
+    -10,
+    80
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    135,
+    -10,
+    80
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    136,
+    -10,
+    80
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    137,
+    -10,
+    80
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    138,
+    -10,
+    80
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    139,
+    -10,
+    80
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    141,
+    -10,
+    80
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    143,
+    -10,
+    80
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    145,
+    -10,
+    80
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    117,
+    -10,
+    110
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    119,
+    -10,
+    110
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    121,
+    -10,
+    110
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    123,
+    -10,
+    110
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    125,
+    -10,
+    110
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    127,
+    -10,
+    110
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    129,
+    -10,
+    110
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    131,
+    -10,
+    110
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    133,
+    -10,
+    110
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    135,
+    -10,
+    110
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    137,
+    -10,
+    110
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    139,
+    -10,
+    110
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    141,
+    -10,
+    110
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    143,
+    -10,
+    110
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    145,
+    -10,
+    110
+   ],
+   "block": "minecraft:barrel"
+  },
+  {
+   "pos": [
+    131,
+    -5,
+    95
+   ],
+   "block": "minecraft:lantern@hanging"
+  },
+  {
+   "pos": [
+    75,
+    -9,
+    110
+   ],
+   "block": "minecraft:dark_oak_stairs@south"
+  },
+  {
+   "pos": [
+    54,
+    -4,
+    114
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    96,
+    -4,
+    114
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    54,
+    -4,
+    119
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    96,
+    -4,
+    119
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    54,
+    -4,
+    124
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    96,
+    -4,
+    124
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    72,
+    -10,
+    109
+   ],
+   "block": "minecraft:red_banner"
+  },
+  {
+   "pos": [
+    78,
+    -10,
+    109
+   ],
+   "block": "minecraft:red_banner"
+  },
+  {
+   "pos": [
+    29,
+    4,
+    24
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    28,
+    1,
+    19
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    28,
+    1,
+    29
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    37,
+    4,
+    24
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    36,
+    1,
+    19
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    36,
+    1,
+    29
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    45,
+    4,
+    24
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    44,
+    1,
+    19
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    44,
+    1,
+    29
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    53,
+    4,
+    24
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    52,
+    1,
+    19
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    52,
+    1,
+    29
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    61,
+    4,
+    24
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    60,
+    1,
+    19
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    60,
+    1,
+    29
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    69,
+    4,
+    24
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    68,
+    1,
+    19
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    68,
+    1,
+    29
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    77,
+    4,
+    24
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    76,
+    1,
+    19
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    76,
+    1,
+    29
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    85,
+    4,
+    24
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    84,
+    1,
+    19
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    84,
+    1,
+    29
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    93,
+    4,
+    24
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    92,
+    1,
+    19
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    92,
+    1,
+    29
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    101,
+    4,
+    24
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    100,
+    1,
+    19
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    100,
+    1,
+    29
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    109,
+    4,
+    24
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    108,
+    1,
+    19
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    108,
+    1,
+    29
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    117,
+    4,
+    24
+   ],
+   "block": "minecraft:soul_lantern@hanging"
+  },
+  {
+   "pos": [
+    116,
+    1,
+    19
+   ],
+   "block": "minecraft:skeleton_skull"
+  },
+  {
+   "pos": [
+    116,
+    1,
+    29
+   ],
+   "block": "minecraft:skeleton_skull"
+  }
+ ],
+ "clues": [
+  {
+   "id": "grabado_entrada",
+   "pos": [
+    82,
+    0,
+    8
+   ],
+   "block": "minecraft:lectern@west",
+   "kind": "document",
+   "room": "vestibulo",
+   "title": "Inscripción de la entrada",
+   "text": [
+    "Sobre el arco, tallado con otra mano que el resto: 'Aquí se vela, no se reza'. Debajo, una cuenta de unos treinta nombres rayados con una punta.",
+    "Los nombres coinciden con los de la peste de hace ochenta años. No pertenecen al Culto."
+   ],
+   "encyclopedia": "history/culto_catacumbas_ojo"
+  },
+  {
+   "id": "diario_enterrador",
+   "pos": [
+    24,
+    0,
+    40
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "osario_oeste",
+   "title": "Diario del enterrador",
+   "text": [
+    "'Ochenta años desde que enterré al último. Los huesos no están donde los dejé: alguien los movió para llenar los nichos del otro lado.'",
+    "El enterrador no era del Culto. Los que vinieron después lo dejaron seguir hasta que murió."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "registro_osario",
+   "pos": [
+    126,
+    0,
+    40
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "osario_este",
+   "title": "Registro del osario",
+   "text": [
+    "Cuatro mil trescientos cuerpos en el registro viejo; seis mil en el recuento nuevo. Los dos millares de más son huesos traídos de otras partes para que la nave parezca más antigua.",
+    "Al pie, el sello de la armería de la Campeona: 'las cuentas deben cuadrar con el tesoro'."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "catalogo_scriptorium",
+   "pos": [
+    68,
+    0,
+    40
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "scriptorium",
+   "title": "Catálogo del scriptorium",
+   "text": [
+    "Ochocientos volúmenes. Ninguno está catalogado con título: solo con la fecha en que se copió y el nombre del copista.",
+    "Los copistas son dieciséis. Doce murieron antes de que se terminara el catálogo."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "tratado_ojo",
+   "pos": [
+    64,
+    0,
+    60
+   ],
+   "block": "minecraft:lectern@north",
+   "kind": "document",
+   "room": "scriptorium",
+   "title": "Tratado del Ojo",
+   "text": [
+    "'El Ojo se construyó para vigilar. Los que velan se turnan: cada uno cuenta lo que ve, y cada relato queda anotado.'",
+    "Nunca dice qué se vigila. Las páginas de las observaciones están en blanco."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "sermon_capilla",
+   "pos": [
+    78,
+    0,
+    66
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "capilla",
+   "title": "Sermón de la capilla de las cenizas",
+   "text": [
+    "'El Ojo no nos vigila a nosotros: nos observa a todos, porque somos lo que la Bruja dejó cuando se fue.'",
+    "Este sermón contradice al tratado: allí los fieles vigilan; aquí, son vigilados."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "reglas_penitencia",
+   "pos": [
+    31,
+    0,
+    76
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "penitencia",
+   "title": "Reglas de la penitencia",
+   "text": [
+    "'Quien dude, tres días de ayuno. Quien dude en voz alta, siete. Quien dude por escrito, a las cárceles hondas hasta que olvide qué escribió.'",
+    "Las reglas no dicen cómo se prueba que alguien olvidó."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "menu_ciego",
+   "pos": [
+    117,
+    0,
+    76
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "refectorio",
+   "title": "Normas del refectorio ciego",
+   "text": [
+    "'Se come sin luz para que nadie vea a quien falta. Dos lugares siempre vacíos: el de quien murió y el de quien se fue.'",
+    "Hay cuarenta lugares. Veinte tienen cubiertos gastados; los otros están nuevos."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "notas_pigmento",
+   "pos": [
+    15,
+    -10,
+    40
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "laboratorio",
+   "title": "Notas del pigmento del Ojo",
+   "text": [
+    "La pintura del círculo se renueva cada diez años con ceniza roja y sal. 'No brilla ni responde. El Ojo no hace nada si nadie lo mira.'",
+    "Una anotación posterior, de otra mano: 'Nunca lo hizo.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "cuaderno_carcelero",
+   "pos": [
+    34,
+    -10,
+    93
+   ],
+   "block": "minecraft:lectern@west",
+   "kind": "document",
+   "room": "carceles",
+   "title": "Cuaderno del carcelero",
+   "text": [
+    "'Si la nave se llena de guardias, voy por el corredor de la cocina de abajo. Una pared del pasillo de las cárceles al fondo suena a hueco. La abrí una vez con la punta de la bota en el lugar del rejunte nuevo.'",
+    "No firmó con nombre: firmó con un número de celda."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "testamento_presos",
+   "pos": [
+    34,
+    -10,
+    95
+   ],
+   "block": "minecraft:skeleton_skull",
+   "kind": "remains",
+   "room": "carceles",
+   "title": "Un preso del fondo",
+   "text": [
+    "Una nota doblada bajo la cabeza: 'Vi la cara de la Campeona una vez. Lloraba sin ruido. Dígale a quien baje que la armadura no es un honor.'",
+    "El resto del texto está ilegible, borrado por la humedad."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "lista_armadura",
+   "pos": [
+    132,
+    -10,
+    40
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "armeria",
+   "title": "Lista de la armadura de la Campeona",
+   "text": [
+    "'Armadura mayor, seis brazos de eslabón, peso excesivo para un cuerpo de talla común. Se ajusta con correas que solo cierran desde afuera.'",
+    "Debajo, otra letra: 'El tesoro está detrás del muro limpio; las cuentas del osario dicen cuánto.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "grabado_nave",
+   "pos": [
+    77,
+    -10,
+    40
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "nave",
+   "title": "Grabado de la nave",
+   "text": [
+    "Una inscripción circular alrededor del círculo central: 'Aquí se vela lo que no está. Que nadie diga que vio.' En el centro, un hueco de la medida de un sello.",
+    "Tres sellos distintos pueden cerrarlo: cada uno con una de las tres frases del tratado, el sermón y el grabado."
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "acta_ultima",
+   "pos": [
+    79,
+    -10,
+    108
+   ],
+   "block": "minecraft:lectern@south",
+   "kind": "document",
+   "room": "sala_ojo",
+   "title": "Acta de la última noche",
+   "text": [
+    "'El consejo de las catacumbas vota cerrar la nave. Dos a favor, uno en contra. La Campeona no vota porque no se le permite. Si la nave cierra, la Campeona queda dentro con los papeles.'",
+    "Debajo, una sola línea con otra letra: 'No volvieron a abrirla. Nadie quiso saber qué hacía el Ojo cuando nadie miraba.'"
+   ],
+   "encyclopedia": ""
+  },
+  {
+   "id": "carta_campeona",
+   "pos": [
+    75,
+    -10,
+    127
+   ],
+   "block": "minecraft:lectern@north",
+   "kind": "document",
+   "room": "sala_ojo",
+   "title": "Carta de la Campeona",
+   "text": [
+    "'Me trasladaron aquí cuando los Velos se partieron. Me dijeron que era un honor. No me dijeron cuánto dura.'",
+    "Ni destinatario ni firma. La armadura está abierta en un rincón de la sala, con las correas colgando."
+   ],
+   "encyclopedia": ""
+  }
+ ],
+ "switches": [],
+ "plates": [],
+ "sequences": [],
+ "secrets": [
+  {
+   "id": "sello_del_ojo",
+   "requires": [
+    "clue:tratado_ojo",
+    "clue:sermon_capilla",
+    "clue:grabado_nave"
+   ],
+   "at_least": 3,
+   "text": [
+    "Tres frases, tres sellos: 'vigila', 'es vigilado', 'se vela lo que no está'. Con las tres huellas en el hueco del portón se abre la sala del Ojo."
+   ],
+   "encyclopedia": "",
+   "opens": "puerta_ojo"
+  },
+  {
+   "id": "via_de_los_presos",
+   "requires": [
+    "clue:cuaderno_carcelero",
+    "clue:testamento_presos"
+   ],
+   "at_least": 2,
+   "text": [
+    "El corredor de las cárceles hondas tiene una pared rejuntada. El carcelero la abría con la bota y la usaba para llegar a la sala sin pasar por la nave."
+   ],
+   "encyclopedia": "",
+   "opens": "puerta_presos"
+  },
+  {
+   "id": "tesoro_del_ojo",
+   "requires": [
+    "clue:lista_armadura",
+    "clue:registro_osario"
+   ],
+   "at_least": 2,
+   "text": [
+    "El muro limpio de la armería esconde el tesoro. Los huesos de más del osario pagaron lo que allí se guarda."
+   ],
+   "encyclopedia": "",
+   "opens": "puerta_tesoro"
+  },
+  {
+   "id": "el_ojo_no_mira",
+   "requires": [
+    "clue:tratado_ojo",
+    "clue:sermon_capilla",
+    "clue:notas_pigmento",
+    "clue:grabado_nave",
+    "clue:acta_ultima"
+   ],
+   "at_least": 4,
+   "text": [
+    "El Ojo no vigila ni es vigilado: es pintura renovada cada diez años. Cada facción necesitaba que significara algo distinto, así que ninguna probó nada.",
+    "El Culto lleva ochenta años cuidando un círculo vacío. Cerrar la nave fue el único acto que nadie discutió."
+   ],
+   "encyclopedia": "",
+   "opens": ""
+  },
+  {
+   "id": "campeona_no_eligio",
+   "requires": [
+    "clue:lista_armadura",
+    "clue:carta_campeona",
+    "clue:testamento_presos",
+    "clue:acta_ultima"
+   ],
+   "at_least": 3,
+   "text": [
+    "Hodra no fue trasladada con honores: la dejaron con las correas por fuera de la armadura y la llave del lado de los que cerraron la nave. Nadie le dijo que podía irse."
+   ],
+   "encyclopedia": "",
+   "opens": ""
+  }
+ ],
+ "events": [
+  {
+   "id": "entrada_aire",
+   "room": "vestibulo",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 400,
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:block.stone.step",
+     "volume": 0.5,
+     "pitch": 0.5
+    },
+    {
+     "type": "whisper",
+     "text": "Bajo tus pies, algo antiguo respira despacio."
+    }
+   ]
+  },
+  {
+   "id": "galeria_susurro",
+   "room": "galeria_norte",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 400,
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:ambient.cave",
+     "volume": 0.6,
+     "pitch": 0.5
+    },
+    {
+     "type": "whisper",
+     "text": "Cada nicho tiene un nombre; ninguno es de quien duerme dentro."
+    }
+   ]
+  },
+  {
+   "id": "osario_silencio",
+   "room": "osario_oeste",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 400,
+   "effects": [
+    {
+     "type": "effect",
+     "id": "slowness",
+     "ticks": 40,
+     "amplifier": 0
+    },
+    {
+     "type": "whisper",
+     "text": "Los huesos están en orden. Alguien vino a ordenarlos hace poco."
+    }
+   ]
+  },
+  {
+   "id": "capilla_cenizas",
+   "room": "capilla",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 400,
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:block.candle.ambient",
+     "volume": 0.6,
+     "pitch": 0.6
+    },
+    {
+     "type": "actionbar",
+     "text": "Las velas arden hacia la nave, como si el aire bajara."
+    }
+   ]
+  },
+  {
+   "id": "nave_peso",
+   "room": "nave",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 360,
+   "effects": [
+    {
+     "type": "effect",
+     "id": "darkness",
+     "ticks": 100,
+     "amplifier": 0
+    },
+    {
+     "type": "whisper",
+     "text": "El círculo del suelo parece mirar hacia arriba."
+    }
+   ]
+  },
+  {
+   "id": "sala_ojo_peso",
+   "room": "sala_ojo",
+   "when": "enter",
+   "requires": [],
+   "cooldown_s": 0,
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:block.beacon.deactivate",
+     "volume": 0.8,
+     "pitch": 0.5
+    },
+    {
+     "type": "actionbar",
+     "text": "Una armadura vacía y un círculo pintado, nada más."
+    }
+   ]
+  },
+  {
+   "id": "porton_ojo",
+   "room": "sala_ojo",
+   "when": "secret:sello_del_ojo",
+   "requires": [],
+   "cooldown_s": 0,
+   "effects": [
+    {
+     "type": "sound",
+     "id": "minecraft:block.amethyst_block.resonate",
+     "volume": 0.8,
+     "pitch": 0.5
+    }
+   ]
+  }
+ ],
+ "features": [
+  {
+   "op": "fill",
+   "box": [
+    56,
+    0,
+    43,
+    92,
+    1,
+    43
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "op": "fill",
+   "box": [
+    56,
+    0,
+    46,
+    92,
+    1,
+    46
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "op": "fill",
+   "box": [
+    56,
+    0,
+    49,
+    92,
+    1,
+    49
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "op": "fill",
+   "box": [
+    56,
+    0,
+    52,
+    92,
+    1,
+    52
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "op": "fill",
+   "box": [
+    56,
+    0,
+    55,
+    92,
+    1,
+    55
+   ],
+   "block": "minecraft:bookshelf"
+  },
+  {
+   "op": "fill",
+   "box": [
+    74,
+    0,
+    69,
+    74,
+    0,
+    99
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "op": "fill",
+   "box": [
+    73,
+    0,
+    67,
+    75,
+    0,
+    67
+   ],
+   "block": "minecraft:polished_blackstone_slab"
+  },
+  {
+   "op": "fill",
+   "box": [
+    11,
+    0,
+    76,
+    11,
+    2,
+    78
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    8,
+    0,
+    79,
+    10,
+    2,
+    79
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    9,
+    0,
+    79,
+    9,
+    1,
+    79
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    15,
+    0,
+    76,
+    15,
+    2,
+    78
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    12,
+    0,
+    79,
+    14,
+    2,
+    79
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    13,
+    0,
+    79,
+    13,
+    1,
+    79
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    19,
+    0,
+    76,
+    19,
+    2,
+    78
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    16,
+    0,
+    79,
+    18,
+    2,
+    79
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    17,
+    0,
+    79,
+    17,
+    1,
+    79
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    23,
+    0,
+    76,
+    23,
+    2,
+    78
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    20,
+    0,
+    79,
+    22,
+    2,
+    79
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    21,
+    0,
+    79,
+    21,
+    1,
+    79
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    35,
+    0,
+    76,
+    35,
+    2,
+    78
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    32,
+    0,
+    79,
+    34,
+    2,
+    79
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    33,
+    0,
+    79,
+    33,
+    1,
+    79
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    39,
+    0,
+    76,
+    39,
+    2,
+    78
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    36,
+    0,
+    79,
+    38,
+    2,
+    79
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    37,
+    0,
+    79,
+    37,
+    1,
+    79
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    43,
+    0,
+    76,
+    43,
+    2,
+    78
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    40,
+    0,
+    79,
+    42,
+    2,
+    79
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    41,
+    0,
+    79,
+    41,
+    1,
+    79
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    44,
+    0,
+    79,
+    46,
+    2,
+    79
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    45,
+    0,
+    79,
+    45,
+    1,
+    79
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    11,
+    0,
+    98,
+    11,
+    2,
+    100
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    8,
+    0,
+    97,
+    10,
+    2,
+    97
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    9,
+    0,
+    97,
+    9,
+    1,
+    97
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    15,
+    0,
+    98,
+    15,
+    2,
+    100
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    12,
+    0,
+    97,
+    14,
+    2,
+    97
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    13,
+    0,
+    97,
+    13,
+    1,
+    97
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    19,
+    0,
+    98,
+    19,
+    2,
+    100
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    16,
+    0,
+    97,
+    18,
+    2,
+    97
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    17,
+    0,
+    97,
+    17,
+    1,
+    97
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    23,
+    0,
+    98,
+    23,
+    2,
+    100
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    20,
+    0,
+    97,
+    22,
+    2,
+    97
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    21,
+    0,
+    97,
+    21,
+    1,
+    97
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    27,
+    0,
+    98,
+    27,
+    2,
+    100
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    24,
+    0,
+    97,
+    26,
+    2,
+    97
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    25,
+    0,
+    97,
+    25,
+    1,
+    97
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    31,
+    0,
+    98,
+    31,
+    2,
+    100
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    28,
+    0,
+    97,
+    30,
+    2,
+    97
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    29,
+    0,
+    97,
+    29,
+    1,
+    97
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    35,
+    0,
+    98,
+    35,
+    2,
+    100
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    32,
+    0,
+    97,
+    34,
+    2,
+    97
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    33,
+    0,
+    97,
+    33,
+    1,
+    97
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    39,
+    0,
+    98,
+    39,
+    2,
+    100
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    36,
+    0,
+    97,
+    38,
+    2,
+    97
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    37,
+    0,
+    97,
+    37,
+    1,
+    97
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    43,
+    0,
+    98,
+    43,
+    2,
+    100
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    40,
+    0,
+    97,
+    42,
+    2,
+    97
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    41,
+    0,
+    97,
+    41,
+    1,
+    97
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    44,
+    0,
+    97,
+    46,
+    2,
+    97
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    45,
+    0,
+    97,
+    45,
+    1,
+    97
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    102,
+    0,
+    85,
+    138,
+    0,
+    85
+   ],
+   "block": "minecraft:spruce_planks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    102,
+    0,
+    91,
+    138,
+    0,
+    91
+   ],
+   "block": "minecraft:spruce_planks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    47,
+    -11,
+    70,
+    47,
+    -11,
+    70
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    48,
+    -11,
+    63,
+    48,
+    -11,
+    63
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    48,
+    -11,
+    64,
+    48,
+    -11,
+    64
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    48,
+    -11,
+    65,
+    48,
+    -11,
+    65
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    48,
+    -11,
+    66,
+    48,
+    -11,
+    66
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    48,
+    -11,
+    67,
+    48,
+    -11,
+    67
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    48,
+    -11,
+    68,
+    48,
+    -11,
+    68
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    48,
+    -11,
+    69,
+    48,
+    -11,
+    69
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    48,
+    -11,
+    70,
+    48,
+    -11,
+    70
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    48,
+    -11,
+    71,
+    48,
+    -11,
+    71
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    48,
+    -11,
+    72,
+    48,
+    -11,
+    72
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    48,
+    -11,
+    73,
+    48,
+    -11,
+    73
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    48,
+    -11,
+    74,
+    48,
+    -11,
+    74
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    48,
+    -11,
+    75,
+    48,
+    -11,
+    75
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    48,
+    -11,
+    76,
+    48,
+    -11,
+    76
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    48,
+    -11,
+    77,
+    48,
+    -11,
+    77
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    49,
+    -11,
+    60,
+    49,
+    -11,
+    60
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    49,
+    -11,
+    61,
+    49,
+    -11,
+    61
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    49,
+    -11,
+    62,
+    49,
+    -11,
+    62
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    49,
+    -11,
+    63,
+    49,
+    -11,
+    63
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    49,
+    -11,
+    77,
+    49,
+    -11,
+    77
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    49,
+    -11,
+    78,
+    49,
+    -11,
+    78
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    49,
+    -11,
+    79,
+    49,
+    -11,
+    79
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    49,
+    -11,
+    80,
+    49,
+    -11,
+    80
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    50,
+    -11,
+    58,
+    50,
+    -11,
+    58
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    50,
+    -11,
+    59,
+    50,
+    -11,
+    59
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    50,
+    -11,
+    60,
+    50,
+    -11,
+    60
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    50,
+    -11,
+    80,
+    50,
+    -11,
+    80
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    50,
+    -11,
+    81,
+    50,
+    -11,
+    81
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    50,
+    -11,
+    82,
+    50,
+    -11,
+    82
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    51,
+    -11,
+    56,
+    51,
+    -11,
+    56
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    51,
+    -11,
+    57,
+    51,
+    -11,
+    57
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    51,
+    -11,
+    58,
+    51,
+    -11,
+    58
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    51,
+    -11,
+    82,
+    51,
+    -11,
+    82
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    51,
+    -11,
+    83,
+    51,
+    -11,
+    83
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    51,
+    -11,
+    84,
+    51,
+    -11,
+    84
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    52,
+    -11,
+    55,
+    52,
+    -11,
+    55
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    52,
+    -11,
+    56,
+    52,
+    -11,
+    56
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    52,
+    -11,
+    84,
+    52,
+    -11,
+    84
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    52,
+    -11,
+    85,
+    52,
+    -11,
+    85
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    53,
+    -11,
+    53,
+    53,
+    -11,
+    53
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    53,
+    -11,
+    54,
+    53,
+    -11,
+    54
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    53,
+    -11,
+    86,
+    53,
+    -11,
+    86
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    53,
+    -11,
+    87,
+    53,
+    -11,
+    87
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    54,
+    -11,
+    52,
+    54,
+    -11,
+    52
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    54,
+    -11,
+    53,
+    54,
+    -11,
+    53
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    54,
+    -11,
+    87,
+    54,
+    -11,
+    87
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    54,
+    -11,
+    88,
+    54,
+    -11,
+    88
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    55,
+    -11,
+    51,
+    55,
+    -11,
+    51
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    55,
+    -11,
+    52,
+    55,
+    -11,
+    52
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    55,
+    -11,
+    88,
+    55,
+    -11,
+    88
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    55,
+    -11,
+    89,
+    55,
+    -11,
+    89
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    56,
+    -11,
+    50,
+    56,
+    -11,
+    50
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    56,
+    -11,
+    51,
+    56,
+    -11,
+    51
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    56,
+    -11,
+    89,
+    56,
+    -11,
+    89
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    56,
+    -11,
+    90,
+    56,
+    -11,
+    90
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    57,
+    -11,
+    49,
+    57,
+    -11,
+    49
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    57,
+    -11,
+    50,
+    57,
+    -11,
+    50
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    57,
+    -11,
+    90,
+    57,
+    -11,
+    90
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    57,
+    -11,
+    91,
+    57,
+    -11,
+    91
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    58,
+    -11,
+    48,
+    58,
+    -11,
+    48
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    58,
+    -11,
+    49,
+    58,
+    -11,
+    49
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    58,
+    -11,
+    91,
+    58,
+    -11,
+    91
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    58,
+    -11,
+    92,
+    58,
+    -11,
+    92
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    59,
+    -11,
+    48,
+    59,
+    -11,
+    48
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    59,
+    -11,
+    92,
+    59,
+    -11,
+    92
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    60,
+    -11,
+    47,
+    60,
+    -11,
+    47
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    60,
+    -11,
+    93,
+    60,
+    -11,
+    93
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    61,
+    -11,
+    46,
+    61,
+    -11,
+    46
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    61,
+    -11,
+    47,
+    61,
+    -11,
+    47
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    61,
+    -11,
+    93,
+    61,
+    -11,
+    93
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    61,
+    -11,
+    94,
+    61,
+    -11,
+    94
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    62,
+    -11,
+    46,
+    62,
+    -11,
+    46
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    62,
+    -11,
+    94,
+    62,
+    -11,
+    94
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    63,
+    -11,
+    45,
+    63,
+    -11,
+    45
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    63,
+    -11,
+    46,
+    63,
+    -11,
+    46
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    63,
+    -11,
+    94,
+    63,
+    -11,
+    94
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    63,
+    -11,
+    95,
+    63,
+    -11,
+    95
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    64,
+    -11,
+    45,
+    64,
+    -11,
+    45
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    64,
+    -11,
+    95,
+    64,
+    -11,
+    95
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    65,
+    -11,
+    44,
+    65,
+    -11,
+    44
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    65,
+    -11,
+    45,
+    65,
+    -11,
+    45
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    65,
+    -11,
+    95,
+    65,
+    -11,
+    95
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    65,
+    -11,
+    96,
+    65,
+    -11,
+    96
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    66,
+    -11,
+    44,
+    66,
+    -11,
+    44
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    66,
+    -11,
+    96,
+    66,
+    -11,
+    96
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    67,
+    -11,
+    44,
+    67,
+    -11,
+    44
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    67,
+    -11,
+    96,
+    67,
+    -11,
+    96
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    68,
+    -11,
+    43,
+    68,
+    -11,
+    43
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    68,
+    -11,
+    44,
+    68,
+    -11,
+    44
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    68,
+    -11,
+    96,
+    68,
+    -11,
+    96
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    68,
+    -11,
+    97,
+    68,
+    -11,
+    97
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    69,
+    -11,
+    43,
+    69,
+    -11,
+    43
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    69,
+    -11,
+    97,
+    69,
+    -11,
+    97
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    70,
+    -11,
+    43,
+    70,
+    -11,
+    43
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    70,
+    -11,
+    97,
+    70,
+    -11,
+    97
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    71,
+    -11,
+    43,
+    71,
+    -11,
+    43
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    71,
+    -11,
+    97,
+    71,
+    -11,
+    97
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    72,
+    -11,
+    43,
+    72,
+    -11,
+    43
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    72,
+    -11,
+    97,
+    72,
+    -11,
+    97
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    73,
+    -11,
+    43,
+    73,
+    -11,
+    43
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    73,
+    -11,
+    97,
+    73,
+    -11,
+    97
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    74,
+    -11,
+    43,
+    74,
+    -11,
+    43
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    74,
+    -11,
+    97,
+    74,
+    -11,
+    97
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    75,
+    -11,
+    42,
+    75,
+    -11,
+    42
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    75,
+    -11,
+    43,
+    75,
+    -11,
+    43
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    75,
+    -11,
+    97,
+    75,
+    -11,
+    97
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    75,
+    -11,
+    98,
+    75,
+    -11,
+    98
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    76,
+    -11,
+    43,
+    76,
+    -11,
+    43
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    76,
+    -11,
+    97,
+    76,
+    -11,
+    97
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    77,
+    -11,
+    43,
+    77,
+    -11,
+    43
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    77,
+    -11,
+    97,
+    77,
+    -11,
+    97
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    78,
+    -11,
+    43,
+    78,
+    -11,
+    43
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    78,
+    -11,
+    97,
+    78,
+    -11,
+    97
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    79,
+    -11,
+    43,
+    79,
+    -11,
+    43
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    79,
+    -11,
+    97,
+    79,
+    -11,
+    97
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    80,
+    -11,
+    43,
+    80,
+    -11,
+    43
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    80,
+    -11,
+    97,
+    80,
+    -11,
+    97
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    81,
+    -11,
+    43,
+    81,
+    -11,
+    43
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    81,
+    -11,
+    97,
+    81,
+    -11,
+    97
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    82,
+    -11,
+    43,
+    82,
+    -11,
+    43
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    82,
+    -11,
+    44,
+    82,
+    -11,
+    44
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    82,
+    -11,
+    96,
+    82,
+    -11,
+    96
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    82,
+    -11,
+    97,
+    82,
+    -11,
+    97
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    83,
+    -11,
+    44,
+    83,
+    -11,
+    44
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    83,
+    -11,
+    96,
+    83,
+    -11,
+    96
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    84,
+    -11,
+    44,
+    84,
+    -11,
+    44
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    84,
+    -11,
+    96,
+    84,
+    -11,
+    96
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    85,
+    -11,
+    44,
+    85,
+    -11,
+    44
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    85,
+    -11,
+    45,
+    85,
+    -11,
+    45
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    85,
+    -11,
+    95,
+    85,
+    -11,
+    95
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    85,
+    -11,
+    96,
+    85,
+    -11,
+    96
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    86,
+    -11,
+    45,
+    86,
+    -11,
+    45
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    86,
+    -11,
+    95,
+    86,
+    -11,
+    95
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    87,
+    -11,
+    45,
+    87,
+    -11,
+    45
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    87,
+    -11,
+    46,
+    87,
+    -11,
+    46
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    87,
+    -11,
+    94,
+    87,
+    -11,
+    94
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    87,
+    -11,
+    95,
+    87,
+    -11,
+    95
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    88,
+    -11,
+    46,
+    88,
+    -11,
+    46
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    88,
+    -11,
+    94,
+    88,
+    -11,
+    94
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    89,
+    -11,
+    46,
+    89,
+    -11,
+    46
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    89,
+    -11,
+    47,
+    89,
+    -11,
+    47
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    89,
+    -11,
+    93,
+    89,
+    -11,
+    93
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    89,
+    -11,
+    94,
+    89,
+    -11,
+    94
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    90,
+    -11,
+    47,
+    90,
+    -11,
+    47
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    90,
+    -11,
+    93,
+    90,
+    -11,
+    93
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    91,
+    -11,
+    48,
+    91,
+    -11,
+    48
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    91,
+    -11,
+    92,
+    91,
+    -11,
+    92
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    92,
+    -11,
+    48,
+    92,
+    -11,
+    48
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    92,
+    -11,
+    49,
+    92,
+    -11,
+    49
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    92,
+    -11,
+    91,
+    92,
+    -11,
+    91
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    92,
+    -11,
+    92,
+    92,
+    -11,
+    92
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    93,
+    -11,
+    49,
+    93,
+    -11,
+    49
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    93,
+    -11,
+    50,
+    93,
+    -11,
+    50
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    93,
+    -11,
+    90,
+    93,
+    -11,
+    90
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    93,
+    -11,
+    91,
+    93,
+    -11,
+    91
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    94,
+    -11,
+    50,
+    94,
+    -11,
+    50
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    94,
+    -11,
+    51,
+    94,
+    -11,
+    51
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    94,
+    -11,
+    89,
+    94,
+    -11,
+    89
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    94,
+    -11,
+    90,
+    94,
+    -11,
+    90
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    95,
+    -11,
+    51,
+    95,
+    -11,
+    51
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    95,
+    -11,
+    52,
+    95,
+    -11,
+    52
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    95,
+    -11,
+    88,
+    95,
+    -11,
+    88
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    95,
+    -11,
+    89,
+    95,
+    -11,
+    89
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    96,
+    -11,
+    52,
+    96,
+    -11,
+    52
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    96,
+    -11,
+    53,
+    96,
+    -11,
+    53
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    96,
+    -11,
+    87,
+    96,
+    -11,
+    87
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    96,
+    -11,
+    88,
+    96,
+    -11,
+    88
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    97,
+    -11,
+    53,
+    97,
+    -11,
+    53
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    97,
+    -11,
+    54,
+    97,
+    -11,
+    54
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    97,
+    -11,
+    86,
+    97,
+    -11,
+    86
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    97,
+    -11,
+    87,
+    97,
+    -11,
+    87
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    98,
+    -11,
+    55,
+    98,
+    -11,
+    55
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    98,
+    -11,
+    56,
+    98,
+    -11,
+    56
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    98,
+    -11,
+    84,
+    98,
+    -11,
+    84
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    98,
+    -11,
+    85,
+    98,
+    -11,
+    85
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    99,
+    -11,
+    56,
+    99,
+    -11,
+    56
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    99,
+    -11,
+    57,
+    99,
+    -11,
+    57
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    99,
+    -11,
+    58,
+    99,
+    -11,
+    58
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    99,
+    -11,
+    82,
+    99,
+    -11,
+    82
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    99,
+    -11,
+    83,
+    99,
+    -11,
+    83
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    99,
+    -11,
+    84,
+    99,
+    -11,
+    84
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    100,
+    -11,
+    58,
+    100,
+    -11,
+    58
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    100,
+    -11,
+    59,
+    100,
+    -11,
+    59
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    100,
+    -11,
+    60,
+    100,
+    -11,
+    60
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    100,
+    -11,
+    80,
+    100,
+    -11,
+    80
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    100,
+    -11,
+    81,
+    100,
+    -11,
+    81
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    100,
+    -11,
+    82,
+    100,
+    -11,
+    82
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    101,
+    -11,
+    60,
+    101,
+    -11,
+    60
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    101,
+    -11,
+    61,
+    101,
+    -11,
+    61
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    101,
+    -11,
+    62,
+    101,
+    -11,
+    62
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    101,
+    -11,
+    63,
+    101,
+    -11,
+    63
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    101,
+    -11,
+    77,
+    101,
+    -11,
+    77
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    101,
+    -11,
+    78,
+    101,
+    -11,
+    78
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    101,
+    -11,
+    79,
+    101,
+    -11,
+    79
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    101,
+    -11,
+    80,
+    101,
+    -11,
+    80
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    102,
+    -11,
+    63,
+    102,
+    -11,
+    63
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    102,
+    -11,
+    64,
+    102,
+    -11,
+    64
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    102,
+    -11,
+    65,
+    102,
+    -11,
+    65
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    102,
+    -11,
+    66,
+    102,
+    -11,
+    66
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    102,
+    -11,
+    67,
+    102,
+    -11,
+    67
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    102,
+    -11,
+    68,
+    102,
+    -11,
+    68
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    102,
+    -11,
+    69,
+    102,
+    -11,
+    69
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    102,
+    -11,
+    70,
+    102,
+    -11,
+    70
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    102,
+    -11,
+    71,
+    102,
+    -11,
+    71
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    102,
+    -11,
+    72,
+    102,
+    -11,
+    72
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    102,
+    -11,
+    73,
+    102,
+    -11,
+    73
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    102,
+    -11,
+    74,
+    102,
+    -11,
+    74
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    102,
+    -11,
+    75,
+    102,
+    -11,
+    75
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    102,
+    -11,
+    76,
+    102,
+    -11,
+    76
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    102,
+    -11,
+    77,
+    102,
+    -11,
+    77
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    103,
+    -11,
+    70,
+    103,
+    -11,
+    70
+   ],
+   "block": "minecraft:polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    74,
+    -11,
+    69,
+    76,
+    -11,
+    71
+   ],
+   "block": "minecraft:chiseled_polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    75,
+    -11,
+    42,
+    75,
+    -11,
+    98
+   ],
+   "block": "minecraft:chiseled_polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    47,
+    -11,
+    70,
+    103,
+    -11,
+    70
+   ],
+   "block": "minecraft:chiseled_polished_blackstone"
+  },
+  {
+   "op": "fill",
+   "box": [
+    41,
+    -10,
+    41,
+    41,
+    -8,
+    41
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    109,
+    -10,
+    41,
+    109,
+    -8,
+    41
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    41,
+    -10,
+    99,
+    41,
+    -8,
+    99
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    109,
+    -10,
+    99,
+    109,
+    -8,
+    99
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    7,
+    -10,
+    80,
+    7,
+    -8,
+    82
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    4,
+    -10,
+    83,
+    6,
+    -8,
+    83
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    5,
+    -10,
+    83,
+    5,
+    -9,
+    83
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    11,
+    -10,
+    80,
+    11,
+    -8,
+    82
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    8,
+    -10,
+    83,
+    10,
+    -8,
+    83
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    9,
+    -10,
+    83,
+    9,
+    -9,
+    83
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    15,
+    -10,
+    80,
+    15,
+    -8,
+    82
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    12,
+    -10,
+    83,
+    14,
+    -8,
+    83
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    13,
+    -10,
+    83,
+    13,
+    -9,
+    83
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    19,
+    -10,
+    80,
+    19,
+    -8,
+    82
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    16,
+    -10,
+    83,
+    18,
+    -8,
+    83
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    17,
+    -10,
+    83,
+    17,
+    -9,
+    83
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    23,
+    -10,
+    80,
+    23,
+    -8,
+    82
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    20,
+    -10,
+    83,
+    22,
+    -8,
+    83
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    21,
+    -10,
+    83,
+    21,
+    -9,
+    83
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    27,
+    -10,
+    80,
+    27,
+    -8,
+    82
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    24,
+    -10,
+    83,
+    26,
+    -8,
+    83
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    25,
+    -10,
+    83,
+    25,
+    -9,
+    83
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    31,
+    -10,
+    80,
+    31,
+    -8,
+    82
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    28,
+    -10,
+    83,
+    30,
+    -8,
+    83
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    29,
+    -10,
+    83,
+    29,
+    -9,
+    83
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    32,
+    -10,
+    83,
+    34,
+    -8,
+    83
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    33,
+    -10,
+    83,
+    33,
+    -9,
+    83
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    7,
+    -10,
+    108,
+    7,
+    -8,
+    110
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    4,
+    -10,
+    107,
+    6,
+    -8,
+    107
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    5,
+    -10,
+    107,
+    5,
+    -9,
+    107
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    11,
+    -10,
+    108,
+    11,
+    -8,
+    110
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    8,
+    -10,
+    107,
+    10,
+    -8,
+    107
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    9,
+    -10,
+    107,
+    9,
+    -9,
+    107
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    15,
+    -10,
+    108,
+    15,
+    -8,
+    110
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    12,
+    -10,
+    107,
+    14,
+    -8,
+    107
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    13,
+    -10,
+    107,
+    13,
+    -9,
+    107
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    19,
+    -10,
+    108,
+    19,
+    -8,
+    110
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    16,
+    -10,
+    107,
+    18,
+    -8,
+    107
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    17,
+    -10,
+    107,
+    17,
+    -9,
+    107
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    23,
+    -10,
+    108,
+    23,
+    -8,
+    110
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    20,
+    -10,
+    107,
+    22,
+    -8,
+    107
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    21,
+    -10,
+    107,
+    21,
+    -9,
+    107
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    27,
+    -10,
+    108,
+    27,
+    -8,
+    110
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "fill",
+   "box": [
+    24,
+    -10,
+    107,
+    26,
+    -8,
+    107
+   ],
+   "block": "minecraft:iron_bars"
+  },
+  {
+   "op": "carve",
+   "box": [
+    25,
+    -10,
+    107,
+    25,
+    -9,
+    107
+   ],
+   "block": ""
+  },
+  {
+   "op": "fill",
+   "box": [
+    72,
+    -10,
+    109,
+    78,
+    -10,
+    111
+   ],
+   "block": "minecraft:deepslate_brick_slab"
+  },
+  {
+   "op": "fill",
+   "box": [
+    75,
+    -10,
+    112,
+    75,
+    -10,
+    126
+   ],
+   "block": "minecraft:red_carpet"
+  },
+  {
+   "op": "fill",
+   "box": [
+    53,
+    -10,
+    114,
+    53,
+    -4,
+    114
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    97,
+    -10,
+    114,
+    97,
+    -4,
+    114
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    53,
+    -10,
+    119,
+    53,
+    -4,
+    119
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    97,
+    -10,
+    119,
+    97,
+    -4,
+    119
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    53,
+    -10,
+    124,
+    53,
+    -4,
+    124
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    97,
+    -10,
+    124,
+    97,
+    -4,
+    124
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    28,
+    0,
+    24,
+    28,
+    4,
+    24
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    36,
+    0,
+    24,
+    36,
+    4,
+    24
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    44,
+    0,
+    24,
+    44,
+    4,
+    24
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    52,
+    0,
+    24,
+    52,
+    4,
+    24
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    60,
+    0,
+    24,
+    60,
+    4,
+    24
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    68,
+    0,
+    24,
+    68,
+    4,
+    24
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    76,
+    0,
+    24,
+    76,
+    4,
+    24
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    84,
+    0,
+    24,
+    84,
+    4,
+    24
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    92,
+    0,
+    24,
+    92,
+    4,
+    24
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    100,
+    0,
+    24,
+    100,
+    4,
+    24
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    108,
+    0,
+    24,
+    108,
+    4,
+    24
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    116,
+    0,
+    24,
+    116,
+    4,
+    24
+   ],
+   "block": "minecraft:deepslate_bricks"
+  },
+  {
+   "op": "fill",
+   "box": [
+    12,
+    0,
+    44,
+    13,
+    1,
+    45
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    21,
+    0,
+    44,
+    22,
+    1,
+    45
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    30,
+    0,
+    44,
+    31,
+    1,
+    45
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    39,
+    0,
+    44,
+    40,
+    1,
+    45
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    12,
+    0,
+    51,
+    13,
+    1,
+    52
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    21,
+    0,
+    51,
+    22,
+    1,
+    52
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    30,
+    0,
+    51,
+    31,
+    1,
+    52
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    39,
+    0,
+    51,
+    40,
+    1,
+    52
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    12,
+    0,
+    58,
+    13,
+    1,
+    59
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    21,
+    0,
+    58,
+    22,
+    1,
+    59
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    30,
+    0,
+    58,
+    31,
+    1,
+    59
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    39,
+    0,
+    58,
+    40,
+    1,
+    59
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    12,
+    0,
+    65,
+    13,
+    1,
+    66
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    21,
+    0,
+    65,
+    22,
+    1,
+    66
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    30,
+    0,
+    65,
+    31,
+    1,
+    66
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    39,
+    0,
+    65,
+    40,
+    1,
+    66
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    104,
+    0,
+    44,
+    105,
+    1,
+    45
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    113,
+    0,
+    44,
+    114,
+    1,
+    45
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    122,
+    0,
+    44,
+    123,
+    1,
+    45
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    131,
+    0,
+    44,
+    132,
+    1,
+    45
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    104,
+    0,
+    51,
+    105,
+    1,
+    52
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    113,
+    0,
+    51,
+    114,
+    1,
+    52
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    122,
+    0,
+    51,
+    123,
+    1,
+    52
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    131,
+    0,
+    51,
+    132,
+    1,
+    52
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    104,
+    0,
+    58,
+    105,
+    1,
+    59
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    113,
+    0,
+    58,
+    114,
+    1,
+    59
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    122,
+    0,
+    58,
+    123,
+    1,
+    59
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    131,
+    0,
+    58,
+    132,
+    1,
+    59
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    104,
+    0,
+    65,
+    105,
+    1,
+    66
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    113,
+    0,
+    65,
+    114,
+    1,
+    66
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    122,
+    0,
+    65,
+    123,
+    1,
+    66
+   ],
+   "block": "minecraft:bone_block"
+  },
+  {
+   "op": "fill",
+   "box": [
+    131,
+    0,
+    65,
+    132,
+    1,
+    66
+   ],
+   "block": "minecraft:bone_block"
+  }
+ ],
+ "creatures": [
+  {
+   "id": "f1_vestibulo",
+   "entity": "cultist",
+   "pos": [
+    72,
+    0,
+    2
+   ],
+   "room": "vestibulo",
+   "reason": "Cuida la escalera de la capilla enterrada.",
+   "activity": "guard"
+  },
+  {
+   "id": "f2_galeria_norte",
+   "entity": "cultist",
+   "pos": [
+    43,
+    0,
+    18
+   ],
+   "room": "galeria_norte",
+   "reason": "Hace la ronda de los nichos.",
+   "activity": "wander"
+  },
+  {
+   "id": "f3_galeria_norte",
+   "entity": "cultist",
+   "pos": [
+    77,
+    0,
+    30
+   ],
+   "room": "galeria_norte",
+   "reason": "Hace la ronda de los nichos.",
+   "activity": "wander"
+  },
+  {
+   "id": "f4_galeria_norte",
+   "entity": "cultist",
+   "pos": [
+    107,
+    0,
+    18
+   ],
+   "room": "galeria_norte",
+   "reason": "Cuida el cruce de corredores.",
+   "activity": "guard"
+  },
+  {
+   "id": "f5_osario_oeste",
+   "entity": "cultist",
+   "pos": [
+    22,
+    0,
+    40
+   ],
+   "room": "osario_oeste",
+   "reason": "Ordena los huesos que alguien movió.",
+   "activity": "guard"
+  },
+  {
+   "id": "f6_osario_este",
+   "entity": "cultist",
+   "pos": [
+    114,
+    0,
+    40
+   ],
+   "room": "osario_este",
+   "reason": "Cuenta los cuerpos del recuento nuevo.",
+   "activity": "guard"
+  },
+  {
+   "id": "f7_scriptorium",
+   "entity": "cultist_adept",
+   "pos": [
+    64,
+    0,
+    40
+   ],
+   "room": "scriptorium",
+   "reason": "Copia el tratado una vez más.",
+   "activity": "read"
+  },
+  {
+   "id": "f8_scriptorium",
+   "entity": "cultist_adept",
+   "pos": [
+    60,
+    0,
+    60
+   ],
+   "room": "scriptorium",
+   "reason": "Copia el tratado con una versión distinta.",
+   "activity": "read"
+  },
+  {
+   "id": "f9_capilla",
+   "entity": "cultist_adept",
+   "pos": [
+    70,
+    0,
+    66
+   ],
+   "room": "capilla",
+   "reason": "Reza el oficio ante el altar de las cenizas.",
+   "activity": "read"
+  },
+  {
+   "id": "f10_capilla",
+   "entity": "cultist",
+   "pos": [
+    96,
+    0,
+    83
+   ],
+   "room": "capilla",
+   "reason": "Cuida la entrada a la capilla.",
+   "activity": "guard"
+  },
+  {
+   "id": "f11_penitencia",
+   "entity": "cultist",
+   "pos": [
+    25,
+    0,
+    76
+   ],
+   "room": "penitencia",
+   "reason": "Vigila a los penitentes.",
+   "activity": "guard"
+  },
+  {
+   "id": "f12_refectorio",
+   "entity": "cultist",
+   "pos": [
+    124,
+    0,
+    76
+   ],
+   "room": "refectorio",
+   "reason": "Come a oscuras como manda la regla.",
+   "activity": "warm"
+  },
+  {
+   "id": "f13_nave",
+   "entity": "cultist_adept",
+   "pos": [
+    61,
+    -10,
+    40
+   ],
+   "room": "nave",
+   "reason": "Mantiene el círculo encendido sin saber para qué.",
+   "activity": "meet"
+  },
+  {
+   "id": "f14_nave",
+   "entity": "cultist_adept",
+   "pos": [
+    89,
+    -10,
+    100
+   ],
+   "room": "nave",
+   "reason": "Mantiene el círculo encendido sin saber para qué.",
+   "activity": "meet"
+  },
+  {
+   "id": "f15_nave",
+   "entity": "cultist_leader",
+   "pos": [
+    110,
+    -10,
+    70
+   ],
+   "room": "nave",
+   "reason": "Guía de la nave: nadie baja sin que él lo sepa.",
+   "activity": "guard"
+  },
+  {
+   "id": "f16_laboratorio",
+   "entity": "cultist_adept",
+   "pos": [
+    13,
+    -10,
+    40
+   ],
+   "room": "laboratorio",
+   "reason": "Renueva el pigmento del Ojo.",
+   "activity": "read"
+  },
+  {
+   "id": "f17_carceles",
+   "entity": "cultist",
+   "pos": [
+    34,
+    -10,
+    96
+   ],
+   "room": "carceles",
+   "reason": "Carcelero de los que olvidaron qué escribieron.",
+   "activity": "guard"
+  },
+  {
+   "id": "f18_carceles",
+   "entity": "cultist",
+   "pos": [
+    34,
+    -10,
+    94
+   ],
+   "room": "carceles",
+   "reason": "Carcelero de los que olvidaron qué escribieron.",
+   "activity": "guard"
+  },
+  {
+   "id": "f19_armeria",
+   "entity": "cultist",
+   "pos": [
+    130,
+    -10,
+    40
+   ],
+   "room": "armeria",
+   "reason": "Cuida la armadura de la Campeona.",
+   "activity": "guard"
+  },
+  {
+   "id": "f20_tesoro",
+   "entity": "cultist",
+   "pos": [
+    124,
+    -10,
+    80
+   ],
+   "room": "tesoro",
+   "reason": "Cuida un tesoro que ya nadie reclama.",
+   "activity": "guard"
+  },
+  {
+   "id": "f21_sala_ojo",
+   "entity": "cultist_champion",
+   "pos": [
+    71,
+    -10,
+    108
+   ],
+   "room": "sala_ojo",
+   "reason": "Hodra, la Campeona: no deja pasar porque nadie le dijo que puede irse.",
+   "activity": "guard",
+   "look": [
+    75,
+    -10,
+    118
+   ]
+  },
+  {
+   "id": "f22_sala_ojo",
+   "entity": "cultist_leader",
+   "pos": [
+    100,
+    -10,
+    117
+   ],
+   "room": "sala_ojo",
+   "reason": "Guía que cerró la nave: se queda para que nadie pregunte qué hay dentro.",
+   "activity": "meet"
+  }
+ ],
+ "chests": [
+  {
+   "pos": [
+    82,
+    0,
+    7
+   ],
+   "facing": "west",
+   "tier": 1
+  },
+  {
+   "pos": [
+    66,
+    0,
+    7
+   ],
+   "facing": "east",
+   "tier": 1
+  },
+  {
+   "pos": [
+    48,
+    0,
+    55
+   ],
+   "facing": "west",
+   "tier": 1
+  },
+  {
+   "pos": [
+    8,
+    0,
+    55
+   ],
+   "facing": "east",
+   "tier": 1
+  },
+  {
+   "pos": [
+    140,
+    0,
+    55
+   ],
+   "facing": "west",
+   "tier": 1
+  },
+  {
+   "pos": [
+    100,
+    0,
+    55
+   ],
+   "facing": "east",
+   "tier": 1
+  },
+  {
+   "pos": [
+    24,
+    -10,
+    53
+   ],
+   "facing": "west",
+   "tier": 2
+  },
+  {
+   "pos": [
+    146,
+    -10,
+    49
+   ],
+   "facing": "west",
+   "tier": 2
+  },
+  {
+   "pos": [
+    116,
+    -10,
+    58
+   ],
+   "facing": "east",
+   "tier": 2
+  },
+  {
+   "pos": [
+    146,
+    -10,
+    95
+   ],
+   "facing": "west",
+   "tier": 3
+  },
+  {
+   "pos": [
+    116,
+    -10,
+    95
+   ],
+   "facing": "east",
+   "tier": 1
+  },
+  {
+   "pos": [
+    57,
+    -10,
+    108
+   ],
+   "facing": "south",
+   "tier": 3
+  },
+  {
+   "pos": [
+    93,
+    -10,
+    108
+   ],
+   "facing": "south",
+   "tier": 3
+  },
+  {
+   "pos": [
+    42,
+    0,
+    18
+   ],
+   "facing": "south",
+   "tier": 1
+  },
+  {
+   "pos": [
+    107,
+    0,
+    30
+   ],
+   "facing": "north",
+   "tier": 2
+  }
+ ],
+ "rewards": [
+  {
+   "on": "secret:el_ojo_no_mira",
+   "text": [
+    "En el atril de la nave quedó un evangelio con anotaciones de las dos facciones."
+   ],
+   "encyclopedia": "history/culto_catacumbas_ojo",
+   "item": {
+    "id": "mzcheckpoint:witch_gospel_3",
+    "count": 1,
+    "lore": [
+     "Dos letras distintas discuten en los márgenes."
+    ]
+   }
+  },
+  {
+   "on": "secret:campeona_no_eligio",
+   "text": [
+    "Bajo la armadura quedó un registro de depósito con las cuentas de los años en que sirvió."
+   ],
+   "encyclopedia": "history/culto_catacumbas_ojo",
+   "item": {
+    "id": "mzcheckpoint:cult_ledger",
+    "count": 1,
+    "lore": [
+     "Termina sin firma."
+    ]
+   }
+  },
+  {
+   "on": "secret:tesoro_del_ojo",
+   "text": [
+    "Entre las alhajas había un plano de otra instalación."
+   ],
+   "encyclopedia": "history/culto_catacumbas_ojo",
+   "item": {
+    "id": "mzcheckpoint:cult_map",
+    "count": 1,
+    "lore": [
+     "Marca una cantera y un convento."
+    ]
+   }
+  }
+ ],
+ "placement": {
+  "rarity": "narrativo",
+  "unique": true,
+  "min_dist": 1600,
+  "max_dist": 5200,
+  "max_slope": 5,
+  "sink": 22,
+  "entrance": [
+   74,
+   2
+  ],
+  "biomes": [
+   "#minecraft:is_hill",
+   "#minecraft:is_mountain",
+   "#minecraft:is_forest",
+   "#minecraft:is_taiga"
+  ]
+ }
+}

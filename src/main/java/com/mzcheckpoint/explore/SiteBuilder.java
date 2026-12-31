@@ -14,13 +14,15 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * Builds a site from its definition at an anchor (controlled template: rooms and corridors are boxes carved into the ground with a shell of the site's palette;
  * doors, props and clue blocks are placed by hand-written coordinates). Refuses to touch anything that looks built by someone (houses, roads, chests...) or that is
  * inside a protected place (map zones, Valdoria, the Petelgeuse cave, the Sanctuary). Construction is WORLD data: it is written outside the Return by Death journal.
- * Blocks are written with Block.UPDATE_CLIENTS only (no neighbour updates, no physics). Block specs: {@code namespace:id[@north|south|east|west|hanging]}.
+ * Blocks are written with Block.UPDATE_CLIENTS only (no neighbour updates, no physics). Block specs: {@code namespace:id[@north|south|east|west|hanging|top|x|z]}.
  * A site is never rebuilt over itself: its own bricks count as a human build, so a second build is refused.
  */
 public final class SiteBuilder {
@@ -46,6 +48,9 @@ public final class SiteBuilder {
         Direction d = switch (mod) { case "north" -> Direction.NORTH; case "south" -> Direction.SOUTH; case "east" -> Direction.EAST; case "west" -> Direction.WEST; default -> null; };
         if (d != null && st.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) st = st.setValue(BlockStateProperties.HORIZONTAL_FACING, d);
         if (mod.equals("hanging") && st.hasProperty(BlockStateProperties.HANGING)) st = st.setValue(BlockStateProperties.HANGING, true);
+        if (mod.equals("top") && st.hasProperty(BlockStateProperties.HALF)) st = st.setValue(BlockStateProperties.HALF, Half.TOP);             // upside-down stairs (arches)
+        if (mod.equals("top") && st.hasProperty(BlockStateProperties.SLAB_TYPE)) st = st.setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP);
+        if ((mod.equals("x") || mod.equals("z")) && st.hasProperty(BlockStateProperties.AXIS)) st = st.setValue(BlockStateProperties.AXIS, mod.equals("x") ? Direction.Axis.X : Direction.Axis.Z);   // beams
         return st;
     }
 
@@ -97,14 +102,19 @@ public final class SiteBuilder {
             if (!lv.hasChunkAt(new BlockPos(p[0], a.y(), p[1]))) return UNLOADED + " en la zona; acércate al centro del sitio y vuelve a intentarlo.";
             if (protectedColumn(lv, p[0], p[1], margin)) return "La zona toca un lugar protegido (mapa, Santuario, Valdoria, cueva de Petelgeuse...).";
         }
+        for (int cxk = x1 >> 4; cxk <= x2 >> 4; cxk++) for (int czk = z1 >> 4; czk <= z2 >> 4; czk++)
+            if (!lv.hasChunkAt(new BlockPos(cxk << 4, a.y(), czk << 4))) return UNLOADED + " en la zona (hacen falta todos los chunks del sitio; acércate a su centro).";
+        BlockPos.MutableBlockPos mp = new BlockPos.MutableBlockPos();
         for (int x = x1; x <= x2; x++) for (int z = z1; z <= z2; z++) {
-            if (!lv.hasChunkAt(new BlockPos(x, a.y(), z))) return UNLOADED + " en la zona.";
             for (int y = minY; y <= maxY; y++) {
-                BlockState st = lv.getBlockState(new BlockPos(x, y, z));
+                BlockState st = lv.getBlockState(mp.set(x, y, z));
                 if (foreign(st)) return "Hay una construcción en " + x + " " + y + " " + z + " (" + BuiltInRegistries.BLOCK.getKey(st.getBlock()) + "); no se construye encima.";
                 if (strict && st.hasBlockEntity()) return "Hay un bloque con datos (cofre, cartel...) en " + x + " " + y + " " + z + "; ante la duda no se construye.";
             }
         }
+        // a Witch Cult camp or hideout nearby (ZeroCheckpoint's own placement): never overlap it, the audit of the cult says they are small but dense
+        int halfDiag = (int) Math.ceil(Math.hypot(x2 - x1, z2 - z1) / 2) + 24;
+        if (com.mzcheckpoint.cult.CultService.nearSite(lv, new BlockPos(cx, a.y(), cz), halfDiag)) return "Hay un sitio del Culto cerca; ante la duda no se construye.";
         if (strict) {                                                   // chunks where players have lived for a while may have been modified
             for (int cxk = x1 >> 4; cxk <= x2 >> 4; cxk++) for (int czk = z1 >> 4; czk <= z2 >> 4; czk++)
                 if (lv.getChunk(cxk, czk).getInhabitedTime() > STRICT_INHABITED_TICKS) return "Un jugador pasó tiempo en esa zona; ante la duda no se construye.";
@@ -123,18 +133,19 @@ public final class SiteBuilder {
         for (var x : d.doors) interiors.add(x.box());
         BlockJournal.unrecorded(() -> {
             for (Box b : interiors) fill(lv, a, new Box(b.x1() - 1, b.y1() - 1, b.z1() - 1, b.x2() + 1, b.y2() + 1, b.z2() + 1), wall);   // shell
-            for (Box b : interiors) fill(lv, a, b, air);                                                                                      // carve
-            for (Box b : interiors) {
-                fill(lv, a, new Box(b.x1(), b.y1() - 1, b.z1(), b.x2(), b.y1() - 1, b.z2()), floor);
-                fill(lv, a, new Box(b.x1(), b.y2() + 1, b.z1(), b.x2(), b.y2() + 1, b.z2()), ceil);
-                foundation(lv, a, b, wall);
+            for (Box b : interiors) {                                                                                                         // floors and ceilings BEFORE carving, so that the
+                fill(lv, a, new Box(b.x1(), b.y1() - 1, b.z1(), b.x2(), b.y1() - 1, b.z2()), floor);                                          // air of a neighbouring room (stairs
+                fill(lv, a, new Box(b.x1(), b.y2() + 1, b.z1(), b.x2(), b.y2() + 1, b.z2()), ceil);                                           // inside a yard, corridors ending in
+                foundation(lv, a, b, wall);                                                                                                   // a hall) cleans what it overlaps
             }
+            for (Box b : interiors) fill(lv, a, b, air);                                                                                      // carve (last of the structure)
             for (var x : d.doors) fill(lv, a, x.box(), state(x.block()));                                                                     // doors start closed
             for (var f : d.features) fill(lv, a, f.box(), f.op().equals("carve") ? air : state(f.block()));                                  // architecture details
             for (var p : d.props) set(lv, a.at(p.pos()), state(p.block()));
             for (var c : d.clues) if (!c.block().isEmpty()) set(lv, a.at(c.pos()), state(c.block()));
             for (var w : d.switches) if (!w.block().isEmpty()) set(lv, a.at(w.pos()), state(w.block()));
             for (var p : d.plates) set(lv, a.at(p.pos()), Blocks.STONE_PRESSURE_PLATE.defaultBlockState());
+            for (var c : d.chests) { BlockPos at = a.at(c.pos()); set(lv, at, state("minecraft:chest@" + c.facing())); com.mzcheckpoint.cult.CultService.stockChest(lv, at, c.tier()); }   // Witch Cult loot (same tiers as its camps)
             if (d.placement != null && d.placement.entrance() != null) shaft(lv, d, a, wall);
         });
         return new Result(true, "Sitio '" + d.name + "' construido en " + a.x() + " " + a.y() + " " + a.z() + " (" + d.rooms.size() + " salas, " + d.clues.size() + " pistas, " + d.secrets.size() + " secretos).");

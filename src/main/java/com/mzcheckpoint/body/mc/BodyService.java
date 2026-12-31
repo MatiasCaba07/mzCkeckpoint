@@ -98,6 +98,8 @@ public final class BodyService implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        BodyEffects.init();
+        BodyMedicine.init();
         BODY_RAW = AttachmentRegistry.create(Identifier.fromNamespaceAndPath("mzcheckpoint", "body_state"), b -> b.persistent(Codec.STRING));
         BAG_RAW = AttachmentRegistry.create(Identifier.fromNamespaceAndPath("mzcheckpoint", "body_bag"), b -> b.persistent(Codec.STRING).copyOnDeath());
         configDir = FabricLoader.getInstance().getConfigDir();
@@ -123,12 +125,16 @@ public final class BodyService implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(BodyService::loadConfig);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> reset());
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> onJoin(server, handler.getPlayer()));
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> { HOLDERS.remove(handler.getPlayer()); EXCLUDED.remove(handler.getPlayer()); CRAWLING.remove(handler.getPlayer()); });
-        ServerLivingEntityEvents.AFTER_DEATH.register((e, src) -> { if (e instanceof ServerPlayer p) onDeath(p); });
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> { BodyMedicine.flushAndForget(handler.getPlayer()); HOLDERS.remove(handler.getPlayer()); EXCLUDED.remove(handler.getPlayer()); CRAWLING.remove(handler.getPlayer()); });
+        ServerLivingEntityEvents.AFTER_DEATH.register((e, src) -> { if (e instanceof ServerPlayer p) { onDeath(p); BodyMedicine.flushAndForget(p); } });
         // Fires only for damage that was really applied; damageTaken is what vanilla actually took off (after armor and effects),
         // so the body and vanilla health always move together.
         ServerLivingEntityEvents.AFTER_DAMAGE.register((e, src, base, taken, blocked) -> {
             if (e instanceof ServerPlayer p && !blocked && taken > 0) { try { onDamage(p, src, taken); } catch (Throwable t) { log("daño localizado: " + t); } }
+        });
+        net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((pl, w, hand, ent, hit) -> {
+            if (pl instanceof ServerPlayer sp && ent instanceof net.minecraft.world.entity.LivingEntity && !isSimulated(sp)) BodyMedicine.onAttack(sp, balance);
+            return InteractionResult.PASS;
         });
         ServerTickEvents.END_SERVER_TICK.register(BodyService::onTick);
         registerHandLocks();
@@ -278,6 +284,7 @@ public final class BodyService implements ModInitializer {
     }
 
     private static void onDamage(ServerPlayer p, DamageSource src, float amount) {
+        if (amount > 0 && !isSimulated(p)) BodyMedicine.onDamageTaken(p, amount);
         if (isSimulated(p) || !p.isAlive() || p.isCreative() || p.isSpectator() || !(amount > 0)) return;
         DamageDistribution.Kind k = kindOf(src);
         if (k == null) return;
@@ -408,6 +415,7 @@ public final class BodyService implements ModInitializer {
         handle(p, h, s.tick());
         persist(p, h);
         if (s.isDead()) return;
+        BodyMedicine.tick(p, s, balance);
         boolean limping = !MovementRules.of(s).crawl() && (s.isLost(BodyPart.FOOT_L) || s.isLost(BodyPart.FOOT_R));
         if (limping ? slow % 3 == 0 : slow % 5 == 0) applyDerived(p, s);
         if (CRAWLING.contains(p)) p.setPose(Pose.SWIMMING);   // fallback for the pose mixin (PlayerPoseMixin)
@@ -434,7 +442,7 @@ public final class BodyService implements ModInitializer {
     /** The owner's on-screen indicator: sent only when something changed. */
     private static void sendHud(ServerPlayer p, Holder h) {
         if (h.state == null || !ServerPlayNetworking.canSend(p, BodyHudPayload.TYPE)) return;
-        BodyHudPayload pl = BodyHudPayload.of(h.state);
+        BodyHudPayload pl = BodyMedicine.hud(p, h.state);
         if (pl.sameAs(h.sentHud)) return;
         h.sentHud = pl;
         ServerPlayNetworking.send(p, pl);
@@ -491,6 +499,28 @@ public final class BodyService implements ModInitializer {
     }
 
     // ------------------------------------------------------------------ treatment items (First Aid: bandage and plaster)
+
+    public static int useTicks(MedicineItem.Kind k) { return BodyMedicine.useTicks(k, balance); }
+
+    /** Whether the item can start to be used: needs a readable body and, for bandages and plasters, something to treat. */
+    public static boolean canUseMedicine(ServerPlayer p, MedicineItem.Kind k) {
+        Holder h = holder(p);
+        if (h.state == null || h.state.isDead()) return false;
+        if ((k == MedicineItem.Kind.BANDAGE || k == MedicineItem.Kind.PLASTER) && h.state.worstPart(true) == null) {
+            p.displayClientMessage(Component.translatable("mzcheckpoint.tratamiento.sin_efecto"), true);
+            return false;
+        }
+        return true;
+    }
+
+    /** A medicine item was used for its whole time: apply it. false = nothing happened (the item is not consumed). */
+    public static boolean useMedicine(ServerPlayer p, MedicineItem.Kind k) {
+        if (k == MedicineItem.Kind.BANDAGE) return treat(p, Treatment.BANDAGE);
+        if (k == MedicineItem.Kind.PLASTER) return treat(p, Treatment.PLASTER);
+        Holder h = holder(p);
+        if (h.state == null || h.state.isDead()) return false;
+        return BodyMedicine.use(p, k, balance);
+    }
 
     public enum Treatment { BANDAGE, PLASTER }
 

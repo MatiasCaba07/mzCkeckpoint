@@ -18,9 +18,14 @@ def level(y1):  # piso según la altura de suelo
     return 0 if y1 >= -1 else 1
 
 def draw_site(d):
+    global S
     boxes = [r["box"] for r in d["rooms"]] + [b for r in d["rooms"] for b in r.get("extra", [])] + [l["box"] for l in d["links"]] + [x["box"] for x in d["doors"]]
     xs = [b[0] for b in boxes] + [b[3] for b in boxes]; zs = [b[2] for b in boxes] + [b[5] for b in boxes]
     x0, x1, z0, z1 = min(xs) - 2, max(xs) + 2, min(zs) - 2, max(zs) + 2
+    levels_n = len({level(b[1]) for b in boxes})
+    S = max(5, min(16, 1500 // ((x1 - x0 + 1) * levels_n)))                        # large complexes: smaller blocks so the image stays usable
+    R = max(3, min(9, S // 2 + 1))
+    low = min(b[1] for b in boxes)
     W, H = (x1 - x0 + 1) * S, (z1 - z0 + 1) * S
     levels = sorted({level(b[1]) for b in boxes})
     pw, ph = W + 40, H + 70
@@ -31,10 +36,11 @@ def draw_site(d):
     img = Image.new("RGB", (len(levels) * pw + LW + 30, max(ph, 120 + 22 * (len(legend_lines) + len(d["secrets"]) * 2 + 14))), BG)
     dr = ImageDraw.Draw(img)
     dr.text((20, 10), d["name"], font=FB(24), fill=(235, 235, 240))
-    dr.text((20, 42), "Plano visto desde arriba (norte arriba). 1 cuadro = 1 bloque. Coordenadas locales al ancla.", font=F(13), fill=(150, 155, 165))
+    dr.text((20, 42), f"Plano visto desde arriba (norte arriba). Cada cuadro de la cuadrícula es 1 bloque ({S} px). Coordenadas locales al ancla.", font=F(13), fill=(150, 155, 165))
     for li, lv in enumerate(levels):
         ox, oy = 20 + li * pw, 80
-        name = "Piso superior (Y local 0)" if lv == 0 else "Piso inferior (Y local -6)"
+        name = "Piso superior (Y local 0)" if lv == 0 else f"Piso inferior (Y local {low})"
+        if lv == 1 and min(b[1] for b in boxes) >= -1: name = "Piso"
         dr.text((ox, oy - 22), name, font=FB(15), fill=(200, 205, 215))
         px = lambda x: ox + (x - x0) * S
         pz = lambda z: oy + (z - z0) * S
@@ -64,7 +70,9 @@ def draw_site(d):
             fill(b, ROOM, (170, 176, 190))
             for ex in r.get("extra", []):                                  # contorno de la sala irregular
                 dr.rectangle([px(ex[0]), pz(ex[2]), px(ex[3] + 1) - 1, pz(ex[5] + 1) - 1], outline=(170, 176, 190))
-            dr.text((px(b[0]) + 5, pz(b[2]) + 4), r["name"], font=FB(12), fill=(240, 240, 245))
+            nm = r["name"]; wmax = px(b[3] + 1) - px(b[0]) - 8; fnt = FB(12)
+            while len(nm) > 3 and dr.textlength(nm, font=fnt) > wmax: nm = nm[:-2].rstrip() + "…" if not nm.endswith("…") else nm[:-2] + "…"
+            dr.text((px(b[0]) + 5, pz(b[2]) + 4), nm, font=fnt, fill=(240, 240, 245), stroke_width=1, stroke_fill=(20, 22, 28))
         for x in d["doors"]:
             b = x["box"]
             if level(b[1]) != lv: continue
@@ -86,9 +94,18 @@ def draw_site(d):
             if level(c["pos"][1]) != lv: continue
             col, ch = KIND.get(c["kind"], KIND["document"])
             cx, cz = px(c["pos"][0]) + S // 2, pz(c["pos"][2]) + S // 2
-            dr.ellipse([cx - 9, cz - 9, cx + 9, cz + 9], fill=col, outline=(20, 20, 20))
-            n = str(clue_no[c["id"]]); w = dr.textlength(n, font=FB(11))
-            dr.text((cx - w / 2, cz - 7), n, font=FB(11), fill=(20, 20, 20))
+            dr.ellipse([cx - R, cz - R, cx + R, cz + R], fill=col, outline=(20, 20, 20))
+            n = str(clue_no[c["id"]]); w = dr.textlength(n, font=FB(max(7, R + 2)))
+            dr.text((cx - w / 2, cz - R // 2 - 2), n, font=FB(max(7, R + 2)), fill=(20, 20, 20))
+        RCOL = {"cultist": (200, 70, 70), "cultist_adept": (225, 130, 60), "cultist_leader": (225, 60, 160), "cultist_champion": (150, 40, 220), "wagpig": (200, 160, 110), "black_winged_rat": (120, 120, 130)}
+        for c in d.get("chests", []):
+            if level(c["pos"][1]) != lv: continue
+            cx, cz = px(c["pos"][0]) + S // 2, pz(c["pos"][2]) + S // 2
+            dr.rectangle([cx - R + 1, cz - R + 2, cx + R - 1, cz + R - 2], fill=(150, 100, 45), outline=(30, 20, 10))
+        for c in d.get("creatures", []):
+            if level(c["pos"][1]) != lv: continue
+            cx, cz = px(c["pos"][0]) + S // 2, pz(c["pos"][2]) + S // 2
+            dr.polygon([(cx, cz - R - 1), (cx + R + 1, cz), (cx, cz + R + 1), (cx - R - 1, cz)], fill=RCOL.get(c["entity"], (200, 70, 70)), outline=(20, 20, 20))
         for w in d.get("switches", []):
             if level(w["pos"][1]) != lv: continue
             cx, cz = px(w["pos"][0]) + S // 2, pz(w["pos"][2]) + S // 2
@@ -109,6 +126,9 @@ def draw_site(d):
     dr.text((lx, ly - 22), "Leyenda", font=FB(15), fill=(200, 205, 215)); ly += 4
     for col, ch, t in [((230, 200, 90), "D", "Documento (pista)"), ((110, 190, 230), "O", "Objeto con historia"), ((210, 110, 110), "R", "Restos")]:
         dr.ellipse([lx, ly, lx + 16, ly + 16], fill=col); dr.text((lx + 5, ly), ch, font=FB(11), fill=(20, 20, 20)); dr.text((lx + 24, ly), t, font=F(13), fill=(210, 210, 215)); ly += 22
+    for col, t_ in [((200, 70, 70), "Seguidor común"), ((225, 130, 60), "Adepto"), ((225, 60, 160), "Guía"), ((150, 40, 220), "Campeón")]:
+        dr.polygon([(lx + 8, ly - 1), (lx + 17, ly + 8), (lx + 8, ly + 17), (lx - 1, ly + 8)], fill=col); dr.text((lx + 24, ly), t_ + " (puesto de partida)", font=F(13), fill=(210, 210, 215)); ly += 22
+    dr.rectangle([lx, ly + 2, lx + 16, ly + 14], fill=(150, 100, 45), outline=(30, 20, 10)); dr.text((lx + 24, ly), "Cofre con botín del Culto", font=F(13), fill=(210, 210, 215)); ly += 22
     dr.polygon([(lx + 8, ly), (lx + 17, ly + 16), (lx - 1, ly + 16)], fill=(120, 230, 140)); dr.text((lx + 24, ly), "Interruptor / marcador", font=F(13), fill=(210, 210, 215)); ly += 22
     dr.rectangle([lx, ly, lx + 16, ly + 16], fill=(240, 160, 70)); dr.text((lx + 24, ly), "Placa de presión", font=F(13), fill=(210, 210, 215)); ly += 22
     dr.rectangle([lx, ly, lx + 16, ly + 16], fill=(73, 27, 27), outline=(220, 80, 80)); dr.text((lx + 24, ly), "Puerta con mecanismo", font=F(13), fill=(210, 210, 215)); ly += 22
