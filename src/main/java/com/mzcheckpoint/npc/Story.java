@@ -82,6 +82,10 @@ public final class Story {
             case 70 -> "La salida al pueblo";
             case 71 -> "Arco 3 — El regreso a Valdoria";
             case 72 -> "Arco 3 completado";
+            case 73 -> "Arco 4 — Las cenizas de Valdoria";
+            case 80 -> "Arco 4 completado";
+            case 81 -> "Arco 5 — El Gran Árbol de Flugel";
+            case 86 -> "La Ballena Blanca ha caído";
             default -> null;
         };
     }

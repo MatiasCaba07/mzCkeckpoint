@@ -169,6 +169,13 @@ final class ValdoriaRuin {
         NpcStore.update(server, d -> todo.forEach(chunk -> d.ruinedChunks.add(chunk.toLong())));
     }
 
+    /** Mientras sigue la historia: arruina lo que se cargue después y mantiene el humo. */
+    static void keep(MinecraftServer server, ServerLevel level, ValdoriaSite.Site site) {
+        if (!NpcStore.get(server).ruined) return;
+        ruin(server, level, site);
+        smoke(level, site);
+    }
+
     /** Devuelve el pueblo a como era, en los chunks cargados. Cuántos chunks reconstruyó. */
     static int restore(MinecraftServer server) {
         ValdoriaSite.Site site = ValdoriaSite.get(server);

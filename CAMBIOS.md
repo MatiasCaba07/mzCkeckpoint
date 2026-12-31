@@ -1,3 +1,11 @@
+## Arcos 4 y 5: las cenizas, el Gran Árbol y la Ballena (31-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/AshesArc` (etapas 73 a 80): reencuentro con Serah, campamento, cuaderno de Maelis, ruinas, medallón, nota y decisión. Serah sigue al jugador.
+- `npc/LifausArc` (etapas 80 a 86): viaje al Gran Árbol, silueta, tres pistas, Llanuras de Lifaus y combate con la Ballena Blanca que ya existía. Return by Death vuelve antes del combate.
+- PROPUESTA (no confirmado en el guion): las ruinas del oeste hacen de «cabaña de investigación»; todos los diálogos salvo las frases textuales del guion; las escenas del Arco 5 y el orden árbol y después Ballena.
+- No se revela quién atacó, quién es el visitante ni qué guarda el árbol. No modifica bloques.
+- Pendiente: misiones secundarias y eventos espontáneos del viaje; capítulos finales de los Arcos 1 y 2.
+- Pruebas: `/zeronpc arco4` y `/zeronpc arco5`.
+
 ## Serah: cara y pelo nuevos en 3D (30-dic-2026): SIN COMPILAR NI PROBAR
 - Cabeza tomada de `tools/npc/skin_serah_cabeza.png` (aportada por el usuario), con mechones, hebillas y cola en 3D.
 - Conserva uniforme, lanza y animaciones. Generador: `serah()` en `tools/npc/generar_npcs.py`.

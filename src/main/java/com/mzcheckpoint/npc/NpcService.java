@@ -1,5 +1,6 @@
 package com.mzcheckpoint.npc;
 
+import com.mzcheckpoint.leviathan.LeviathanEntity;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mzcheckpoint.Rewind;
 import com.mzcheckpoint.campaign.ArcService;
@@ -94,6 +95,10 @@ public final class NpcService implements ModInitializer {
             TYPES.put(id, type);
         }
         PayloadTypeRegistry.playS2C().register(QuestPayload.TYPE, QuestPayload.CODEC);
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (entity instanceof LeviathanEntity whale && !whale.isClone() && !whale.isCine() && whale.level() instanceof ServerLevel level
+                && ArcService.campaignStarted(level.getServer())) LifausArc.whaleDied(level);
+        });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Quests.forget(handler.getPlayer().getUUID()));
         ServerLifecycleEvents.SERVER_STARTING.register(server -> reset());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> reset());
@@ -154,6 +159,28 @@ public final class NpcService implements ModInitializer {
                     });
                     ctx.getSource().sendSuccess(() -> Component.literal(ok
                         ? "Arco 3 adelantado al regreso. Al acercarte, Valdoria se destruye." : "No se pudo guardar."), false);
+                    return 1;
+                }))
+                .then(Commands.literal("arco4").requires(RezeroCommand::allowed).executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    boolean ok = NpcStore.update(ctx.getSource().getServer(), d -> {
+                        d.ruined = true;
+                        d.story(p.getUUID(), 72);
+                        d.loop(p.getUUID(), 0);
+                    });
+                    ctx.getSource().sendSuccess(() -> Component.literal(ok
+                        ? "Arco 3 dado por terminado. Ve a la entrada oeste de Valdoria." : "No se pudo guardar."), false);
+                    return 1;
+                }))
+                .then(Commands.literal("arco5").requires(RezeroCommand::allowed).executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    boolean ok = NpcStore.update(ctx.getSource().getServer(), d -> {
+                        d.ruined = true;
+                        d.story(p.getUUID(), 80);
+                        d.loop(p.getUUID(), 0);
+                    });
+                    ctx.getSource().sendSuccess(() -> Component.literal(ok
+                        ? "Arco 4 dado por terminado. Viaja al Gran Árbol (mira el panel de misiones)." : "No se pudo guardar."), false);
                     return 1;
                 }))
                 .then(Commands.literal("restaurar").requires(RezeroCommand::allowed).executes(ctx -> {
@@ -217,6 +244,9 @@ public final class NpcService implements ModInitializer {
         for (NpcProfile profile : NpcProfiles.ALL) {
             // tras la destrucción de Valdoria no queda ningún vecino (Serah reaparece en el Arco 4)
             if (data.ruined && !NpcSites.isMathers(profile)) {
+                // a Serah la manejan los Arcos 4 y 5
+                if (profile.id().equals("serah") && server.getPlayerList().getPlayers().stream()
+                    .anyMatch(p -> data.story(p.getUUID()) >= 73)) continue;
                 UUID old = data.entities.get(profile.id());
                 if (old != null && level.getEntity(old) instanceof NpcEntity gone) {
                     NpcStore.update(server, d -> d.entities.remove(profile.id()));
@@ -268,12 +298,24 @@ public final class NpcService implements ModInitializer {
 
     // ------------------------------------------------------------------ conversación
 
+    /** Tras la destrucción los vecinos ya no saludan. */
+    static boolean ruined(NpcEntity npc) {
+        MinecraftServer server = npc.level().getServer();
+        NpcData data = server == null ? null : NpcStore.get(server);
+        return data != null && data.ruined && !NpcSites.isMathers(npc.profile());
+    }
+
     static void talk(ServerPlayer p, NpcEntity npc) {
         MinecraftServer server = p.level().getServer();
         NpcProfile profile = npc.profile();
         if (p.isSpectator() || profile == null || sessions.containsKey(p.getUUID())) return;
         if (NpcStore.get(server) == null) {
             p.displayClientMessage(Component.literal("npc.properties está dañado: los vecinos no pueden conversar."), false);
+            return;
+        }
+        NpcData after = NpcStore.get(server);
+        if (after.ruined && profile.id().equals("serah")) {
+            AshesArc.talk(p, after);
             return;
         }
         Session s = new Session();
