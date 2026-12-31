@@ -185,7 +185,7 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
             case MOSS_HARE -> i == Items.CARROT || i == Items.DANDELION;
             case STRIPED_PARTRIDGE -> i == Items.WHEAT_SEEDS || i == Items.BEETROOT_SEEDS || i == Items.MELON_SEEDS;
             case ASH_FOX -> i == Items.CHICKEN || i == Items.RABBIT || i == Items.COOKED_CHICKEN || i == Items.COOKED_RABBIT;
-            case LAND_DRAGON -> i == Items.HAY_BLOCK || i == Items.GOLDEN_CARROT;
+            case LAND_DRAGON -> i == Items.CARROT || i == Items.GOLDEN_CARROT || i == Items.HAY_BLOCK || i == Items.WHEAT || i == Items.APPLE;
             case GLINT_FROG -> false;
         };
     }

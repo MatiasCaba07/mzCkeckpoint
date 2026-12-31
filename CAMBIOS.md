@@ -1571,3 +1571,9 @@ Ver `CUERPO_FIRSTAID.md`: vida por parte y reparto del daño de First Aid, venda
 ## Elsa: pecho sin inclinar (como Serah) — SIN COMPILAR NI PROBAR
 - `tools/npc/skins_3d.py`: `x_chest` de Elsa pasa de rotación (−0,3927, 0, 0) a (0, 0, 0); misma caja que el `bust` de Serah. Regenerado `SkinnedLayouts.java` (solo cambia esa rotación; la textura queda igual). Para volver atrás, restaurar −0,3927.
 - No hay vista previa: `tools/npc/vista.py` solo lee `npc/*.geo.json` y Elsa es un modelo con skin. Falta verla en el juego.
+
+## Dragón terrestre: domesticación con zanahoria — SIN COMPILAR NI PROBAR
+- Causa: `isGift` del dragón solo aceptaba bloque de heno y zanahoria dorada; la zanahoria común no hacía nada, así que nunca se vinculaba y, como la silla exige dueño (`gearInteract`), tampoco se podía montar.
+- `FaunaEntity.isGift`: ahora acepta zanahoria, zanahoria dorada, bloque de heno, trigo y manzana.
+- `FaunaRules.trustGain`: dragón 8 → 20 por regalo (unos 5 regalos en vez de ~13; el enfriamiento de 30 s entre regalos no cambia).
+- Para vincular siguen haciendo falta: confianza 100, adulto, vida ≥ 50 %, agachado, sin espada/hacha en mano, de día sin lluvia y sin Wolgarm a 24 bloques. Luego la silla se pone con clic derecho sobre el dragón.
