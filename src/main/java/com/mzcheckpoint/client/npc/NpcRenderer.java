@@ -10,7 +10,13 @@ import net.minecraft.resources.Identifier;
 
 /** Renderer of the character NPCs (one instance per character: texture and scale come from the key). UNVERIFIED APIs: same family as EchidnaRenderer / ShadowFigureRenderer, LivingEntityRenderState#walkAnimationPos/walkAnimationSpeed. */
 final class NpcRenderer extends LivingEntityRenderer<CharacterNpc, NpcRenderer.State, NpcModel> {
-    static final class State extends LivingEntityRenderState {}
+    static final class State extends LivingEntityRenderState { boolean riding; }
+
+    /** Own flag (does not depend on any vanilla render-state field): true while the NPC sits on a vehicle (guards on city dragons). Same override as LeviathanRenderer. */
+    @Override public void extractRenderState(CharacterNpc e, State s, float partialTick) {
+        super.extractRenderState(e, s, partialTick);
+        s.riding = e.isPassenger();
+    }
 
     private final Identifier texture;
     private final float scale;

@@ -67,6 +67,13 @@ final class NpcModel extends EntityModel<NpcRenderer.State> {
         set("left_arm", Mth.cos(pos * 0.6662F) * amt);
         set("left_leg", -Mth.cos(pos) * amt);
         set("right_leg", Mth.cos(pos) * amt);
+        if (s.riding) {                                   // seated: legs forward and a little open, arms forward (as the vanilla riding pose)
+            set("right_arm", -0.63F); set("left_arm", -0.63F);
+            set("right_leg", -1.4F); set("left_leg", -1.4F);
+            ModelPart rl = p.get("right_leg"), ll = p.get("left_leg");
+            if (rl != null) { rl.yRot = 0.31F; rl.zRot = 0.08F; }
+            if (ll != null) { ll.yRot = -0.31F; ll.zRot = -0.08F; }
+        }
     }
 
     private void set(String name, float xRot) { ModelPart m = p.get(name); if (m != null) m.xRot = xRot; }
