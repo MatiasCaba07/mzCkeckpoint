@@ -72,13 +72,21 @@ public final class SceneBuilder {
         orbit(s, rel, cx, cy, cz, r * 0.7, r * 0.62, 5, 3, a + 170, a + 120, lookY, d3, 0.2F, 0.26F, 1.55F, 1.7F, 0F, 0F);
     }
 
+    /** Guion de la Ballena: se rueda con el motor de camara, como las cinematicas de Petelgeuse. */
+    private static SceneScript whale() {
+        SceneScript s = new SceneScript();
+        s.cine = true;
+        return s;
+    }
+
+    /** Se llega a este plano fundiendo la camara desde el anterior (sin corte). */
+    private static Shot M(Shot s) { s.morph = true; return s; }
+
     private static double fx(double yaw) { return -Math.sin(Math.toRadians(yaw)); }
     private static double fz(double yaw) { return Math.cos(Math.toRadians(yaw)); }
 
-    // =================================================================================================================================
-    // NEW CINEMATOGRAPHY (December 2026). Every scene was thrown away and re-shot with the grammar of a game trailer: hard cuts of 12-25 ticks, a camera that is always travelling (tracking at the creature's
-    // speed, fly-bys, crane moves, top-down dives), wide lens, canted horizon, a close-up on every beat. Durations and server anchors (heartbeats, roar, title, impact tick, collapse tick) are exactly those of the old scenes.
-    // =================================================================================================================================
+    // Direccion (diciembre 2026): pocas tomas largas y pegadas a la criatura, encadenadas; angulo bajo, horizonte torcido en los
+    // momentos de locura y temblor creciente. Las duraciones y las anclas del servidor no cambian.
 
     /** Local frame of a whale: f ahead, y up, r to its right. */
     private static double[] L(double wfx, double wfz, double f, double y, double r) { return new double[] { f * wfx - r * wfz, y, f * wfz + r * wfx }; }
@@ -93,55 +101,30 @@ public final class SceneBuilder {
     private static double[] v(double x, double y, double z) { return new double[] { x, y, z }; }
     private static double[] add(double[] a, double x, double y, double z) { return new double[] { a[0] + x, a[1] + y, a[2] + z }; }
 
-    /** Scene 1 (330). Anchors: heartbeats at ticks 10/22/32/40, the roar reaches the player ~tick 165, the title at 200. */
+    /** Entrada (411). Anclas: latidos en 10/22/32/40, la sombra aparece hacia el tick 128, el rugido ~165, titulo en 248. Desde el tick 150 la camara sigue a la ballena. */
     public static SceneScript intro(double px, double py, double pz, double yaw, double dx, double dz) {
         double fx = fx(yaw), fz = fz(yaw), rx = -fz, rz = fx;
         double dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
-        double sx = -dz, sz = dx;
-        SceneScript s = new SceneScript();
-        // 0-60: out of the black, hero low angle on the player, the lens creeps in with every heartbeat
-        s.add(A(30, v(px + fx * 3.2 + rx * 1.2, py - 0.5, pz + fz * 3.2 + rz * 1.2), v(px + fx * 2.6 + rx * 1.0, py - 0.3, pz + fz * 2.6 + rz * 1.0), v(px, py + 0.9, pz), v(px, py + 1.1, pz), 1.5F, 1.4F, 7F, 5F, 0.08F).fade(1F, 0.4F));
-        s.add(A(30, v(px - fx * 2.8 - rx * 2.2, py + 1.2, pz - fz * 2.8 - rz * 2.2), v(px - fx * 2.2 - rx * 1.6, py + 1.3, pz - fz * 2.2 - rz * 1.6), v(px + fx * 4, py + 1.4, pz + fz * 4), v(px + fx * 5, py + 1.6, pz + fz * 5), 1.35F, 1.3F, -6F, -4F, 0.16F).fade(0.4F, 0.1F));
-        s.add(A(30, v(px + fx * 2.6, py + 1.65, pz + fz * 2.6), v(px + fx * 2.1, py + 1.7, pz + fz * 2.1), v(px, py + 1.65, pz), v(px, py + 1.7, pz), 0.95F, 0.8F, 0F, 0F, 0.28F).fade(0.1F, 0F));
-        // 60-100: the sky goes dark: ground-level crouch looking up, then a fast crane up away from the player
-        s.add(A(26, v(px + fx * 6, py - 0.9, pz + fz * 6), v(px + fx * 5, py - 0.8, pz + fz * 5), v(px + fx * 1, py + 6, pz + fz * 1), v(px + dx * 8, py + 40, pz + dz * 8), 1.5F, 1.6F, 11F, 6F, 0.22F));
-        s.add(A(32, v(px - fx * 8, py + 1.6, pz - fz * 8), v(px - fx * 12, py + 6, pz - fz * 12), v(px, py + 1, pz), v(px, py + 1, pz), 1.3F, 1.5F, -8F, 12F, 0.2F));
-        // 100-150: something enormous crosses the mist: a far wide, a whip tilt up, a dolly under the cloud deck
-        s.add(A(16, v(px + sx * 70, py + 3, pz + sz * 70), v(px + sx * 64, py + 4, pz + sz * 64), v(px + sx * 10, py + 28, pz + sz * 10), v(px + dx * 20, py + 34, pz + dz * 20), 1.4F, 1.35F, 9F, 4F, 0.1F));
-        s.add(A(14, v(px - dx * 30, py + 1.7, pz - dz * 30), v(px + dx * 10, py + 1.7, pz + dz * 10), v(px + dx * 20, py + 36, pz + dz * 20), v(px + dx * 34, py + 38, pz + dz * 34), 1.5F, 1.65F, -10F, 6F, 0.3F).flash(0.35F, 0F));
-        pan(s, px - fx * 3, py + 1.5, pz - fz * 3, new double[] { px + fx * 6, py + 3, pz + fz * 6 }, new double[] { px + sx * 8, py + 14, pz + sz * 8 }, 20, 0.2F, true);
-        // 150-180: the face as the roar arrives (dolly zoom: the lens widens while the camera pulls back)
-        s.add(new Shot(30).linear().cam(px + fx * 2.3, py + 0.08, pz + fz * 2.3, px + fx * 3.6, py + 0.1, pz + fz * 3.6).look(px, py, pz, px, py, pz).shake(0.25F, 0.5F).fov(0.55F, 1.1F).flash(0F, 0.85F));
-        // 180-200: the whale hits the frame
-        s.add(W(20, v(sx * 52, 6, sz * 52), v(sx * 66, 16, sz * 66), v(0, 30, 0), v(0, 0, 0), 0.9F, 1.5F, 9F, -5F, 0.3F).flash(0.85F, 0F));
-        // 200-260: trailer sequence along the body
-        s.add(W(14, v(dx * -46 + sx * 17, -12, dz * -46 + sz * 17), v(dx * 34 + sx * 17, -10, dz * 34 + sz * 17), v(dx * -14, 4, dz * -14), v(dx * 26, 6, dz * 26), 1.35F, 1.5F, 10F, -8F, 0.22F));
-        s.add(W(16, v(dx * 36 + sx * 10, 5, dz * 36 + sz * 10), v(dx * 30 + sx * 7, 7, dz * 30 + sz * 7), v(dx * 22, 6, dz * 22), v(dx * 21, 7, dz * 21), 1.45F, 1.3F, -14F, -6F, 0.3F).flash(0.5F, 0F));
-        s.add(W(14, v(sx * 8, 34, sz * 8), v(dx * 14 + sx * 6, 27, dz * 14 + sz * 6), v(dx * 4, 0, dz * 4), v(dx * 12, 0, dz * 12), 1.3F, 1.45F, 16F, 10F, 0.25F));
-        s.add(W(16, v(dx * -20 + sx * 9, -22, dz * -20 + sz * 9), v(dx * 20 + sx * 9, -20, dz * 20 + sz * 9), v(0, 0, 0), v(dx * 10, 4, dz * 10), 1.5F, 1.4F, -10F, 6F, 0.35F));
-        // 260-290: the shadow over the player, ground level; 290-330 hand-back
-        s.add(A(45, v(px + sx * 14, py + 1.0, pz + sz * 14), v(px + sx * 10, py + 1.0, pz + sz * 10), v(px + dx * 4, py + 14, pz + dz * 4), v(px + dx * 12, py + 30, pz + dz * 12), 1F, 1.3F, 0F, -6F, 0.12F).shake(0.12F, 0.4F).flash(0.7F, 0F));
+        SceneScript s = whale();
+        s.add(A(80, v(px - fx * 7 + rx * 3, py + 0.6, pz - fz * 7 + rz * 3), v(px - fx * 3 + rx * 1.5, py + 0.8, pz - fz * 3 + rz * 1.5), v(px + dx * 20, py + 8, pz + dz * 20), v(px + dx * 22, py + 14, pz + dz * 22), 1.15F, 0.95F, 0F, 0F, 0.15F).fade(1F, 0F));   // silencio en la niebla
+        s.add(M(A(70, v(px + rx * 5, py + 1.1, pz + rz * 5), v(px - rx * 4, py + 1.4, pz - rz * 4), v(px + dx * 26, py + 22, pz + dz * 26), v(px + dx * 30, py + 34, pz + dz * 30), 1.0F, 1.0F, 0F, -10F, 0.3F)));   // algo se quiebra arriba
+        s.add(W(80, L(dx, dz, 46, -11, 21), L(dx, dz, 37, -9, 18), L(dx, dz, 14, 4, 0), L(dx, dz, 14, 5, 0), 1.15F, 0.9F, -12F, -4F, 0.45F).flash(0.6F, 0F));       // el rostro, desde abajo
+        s.add(M(W(70, L(dx, dz, 37, -9, 30), L(dx, dz, -18, 0, 32), L(dx, dz, 6, 4, 0), L(dx, dz, -4, 4, 0), 1.0F, 1.05F, 0F, 0F, 0.3F)));                            // reverencia: orbita a lo largo del cuerpo
+        s.add(M(W(51, L(dx, dz, 40, 6, 30), L(dx, dz, 62, 14, 40), L(dx, dz, 0, 4, 0), L(dx, dz, 0, 5, 0), 1.0F, 1.4F, 0F, 6F, 0.6F).shake(0.3F, 0.9F)));              // se despliega entera
         s.add(new Shot(60).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         s.title(TITLE, "La Calamidad de la Niebla", 248, 70);
         return s;
     }
 
-    /** Scene 2a (120): the original stops and withdraws into the mist. */
+    /** La original se retira en la niebla y llegan los clones (335). */
     public static SceneScript withdraw(double wx, double wy, double wz, double px, double py, double pz) {
         double dx = wx - px, dz = wz - pz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
-        SceneScript s = new SceneScript();
-        s.add(W(12, L(dx, dz, -62, 3, 36), L(dx, dz, 10, 5, 36), L(dx, dz, -20, 6, 0), L(dx, dz, 10, 6, 0), 1.45F, 1.55F, 8F, -6F, 0.25F));                       // tracking along the flank, tail to head
-        s.add(W(12, L(dx, dz, 74, -6, 18), L(dx, dz, 60, -4, 12), L(dx, dz, 24, 5, 0), L(dx, dz, 20, 5, 0), 1.55F, 1.4F, -12F, -4F, 0.3F));                         // head-on, low: it turns away
-        s.add(W(13, L(dx, dz, 10, 46, 4), L(dx, dz, -12, 40, 6), L(dx, dz, 0, 0, 0), L(dx, dz, -6, 0, 0), 1.4F, 1.5F, 14F, 18F, 0.2F));                           // dive from above
-        s.add(W(13, L(dx, dz, -74, 2, 22), L(dx, dz, -96, 9, 26), L(dx, dz, -30, 6, 0), L(dx, dz, -44, 6, 0), 1.35F, 1.2F, -6F, 4F, 0.15F));                        // the tail sinks into the grey
-        double qx = px - wx, qy = py - wy, qz = pz - wz, ql = Math.max(1.0E-3, Math.hypot(qx, qz)), qk = Math.max(1.0, 50.0 / ql);
-        s.add(new Shot(30).rel().cam(qx * qk, qy + 1.7, qz * qk, qx * qk, qy + 1.8, qz * qk).look(0, 6, 0, dx * 4, 9, dz * 4).shake(0.14F, 0.26F).fov(0.8F, 0.55F).fade(0F, 0.35F).roll(-2F, 3F));
-        // the clones' arrival is part of THE SAME scene now (before: 3 separate hand-backs of control): the sky over the player, then each stand-in flies past (rel shots follow the nearest whale)
-        s.add(A(50, v(px + 6, py + 1.2, pz - 6), v(px + 4, py + 1.6, pz - 4), v(px, py + 30, pz), v(px + 30, py + 24, pz + 20), 1.4F, 1.5F, -3F, 4F, 0.1F));
-        s.add(A(50, v(px + 1, py + 26, pz + 1), v(px + 1, py + 32, pz + 1), v(px, py, pz), v(px, py, pz), 1.5F, 1.4F, 0F, 12F, 0.06F));
-        s.add(W(40, L(dx, dz, 50, 6, 36), L(dx, dz, 34, 4, 30), L(dx, dz, 0, 2, 0), L(dx, dz, 0, 3, 0), 1.45F, 1.5F, 6F, -4F, 0.2F));
-        s.add(W(40, L(dx, dz, -30, 3, 22), L(dx, dz, -10, 6, 24), L(dx, dz, 0, 3, 0), L(dx, dz, 6, 3, 0), 1.5F, 1.4F, -6F, 3F, 0.2F));
-        s.add(W(35, L(dx, dz, 22, -6, 14), L(dx, dz, 12, -4, 10), L(dx, dz, 0, 4, 0), L(dx, dz, 4, 5, 0), 1.55F, 1.45F, 8F, 4F, 0.25F));
+        SceneScript s = whale();
+        s.add(W(60, L(dx, dz, 66, -5, 18), L(dx, dz, 55, -4, 13), L(dx, dz, 20, 5, 0), L(dx, dz, 20, 6, 0), 1.2F, 0.95F, -10F, -3F, 0.4F));
+        s.add(M(W(60, L(dx, dz, 16, 8, 34), L(dx, dz, -20, 6, 32), L(dx, dz, 4, 4, 0), L(dx, dz, -8, 4, 0), 1.05F, 1.05F, 0F, 0F, 0.3F)));
+        s.add(M(W(45, L(dx, dz, -50, 4, 26), L(dx, dz, -70, 10, 30), L(dx, dz, -20, 6, 0), L(dx, dz, -36, 6, 0), 1.0F, 1.3F, 0F, 6F, 0.5F).fade(0F, 0.35F)));
+        s.add(A(70, v(px + 6, py + 1.2, pz - 6), v(px + 4, py + 1.6, pz - 4), v(px, py + 30, pz), v(px + 30, py + 24, pz + 20), 1.3F, 1.4F, -3F, 6F, 0.35F).flash(0.45F, 0F));
+        s.add(W(60, L(dx, dz, 38, -6, 30), L(dx, dz, 24, -2, 24), L(dx, dz, 0, 3, 0), L(dx, dz, 0, 4, 0), 1.3F, 1.1F, 8F, -4F, 0.55F));
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
@@ -151,7 +134,7 @@ public final class SceneBuilder {
                                      double wyaw, double hx, double hy, double hz, double ex, double ey, double ez) {
         double cl = Math.max(1.0E-3, Math.hypot(cdx, cdz)); cdx /= cl; cdz /= cl;
         double wfx = fx(wyaw), wfz = fz(wyaw), wrx = -wfz, wrz = wfx;
-        SceneScript s = new SceneScript();
+        SceneScript s = whale();
         s.add(A(20, v(cx - cdx * 40 - cdz * 16, cy + 1, cz - cdz * 40 + cdx * 16), v(cx + cdx * 18 - cdz * 16, cy + 4, cz + cdz * 18 + cdx * 16), v(cx - cdx * 6, cy, cz - cdz * 6), v(cx + cdx * 22, cy + 2, cz + cdz * 22), 1.45F, 1.55F, 9F, -5F, 0.2F));
         s.add(A(20, v(cx + cdx * 56 + cdz * 12, cy + 3, cz + cdz * 56 - cdx * 12), v(cx + cdx * 40 + cdz * 9, cy + 6, cz + cdz * 40 - cdx * 9), v(cx + cdx * 20, cy, cz + cdz * 20), v(cx + cdx * 10, cy + 1, cz + cdz * 10), 1.5F, 1.35F, -12F, -4F, 0.25F));
         s.add(A(20, v(cx - cdz * 10, cy + 42, cz + cdx * 10), v(cx + cdx * 20 - cdz * 8, cy + 36, cz + cdz * 20 + cdx * 8), v(cx + cdx * 4, cy, cz + cdz * 4), v(cx + cdx * 16, cy, cz + cdz * 16), 1.3F, 1.45F, 16F, 8F, 0.15F));
@@ -174,35 +157,28 @@ public final class SceneBuilder {
         return s;
     }
 
-    /** Eye strike (100 + push-in): attacker's view, the shot travelling, the impact at the eye, the reaction, hand-back. Anchors: the whale hovers still until tick 40. */
+    /** Golpe al ojo: detras de quien ataca, la camara se lanza sobre el ojo, impacto y reaccion. La ballena esta quieta hasta el tick 40. */
     public static SceneScript eyeHit(int variant, double wx, double wy, double wz, double ex, double ey, double ez, double wyaw, double px, double py, double pz) {
-        double wfx = fx(wyaw), wfz = fz(wyaw), wrx = -wfz, wrz = wfx;
         double ox = ex - wx, oy = ey - wy, oz = ez - wz;
         double dx = ex - px, dz = ez - pz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
         double sx = -dz, sz = dx;
         int dB = (int) Math.max(40, Math.min(90, Math.hypot(ex - px, ez - pz) / 1.9));
-        SceneScript s = new SceneScript();
-        s.add(A(15, v(px - dx * 3 + sx * 1.6, py + 1.0, pz - dz * 3 + sz * 1.6), v(px - dx * 4.5 + sx * 2.4, py + 1.4, pz - dz * 4.5 + sz * 2.4), v(ex, ey, ez), v(ex, ey, ez), 1.4F, 1.5F, 5F, 2F, 0.12F));      // over the attacker's shoulder, the eye far ahead
-        s.add(A(15, v(ex - dx * 44 + sx * 34, ey - 5, ez - dz * 44 + sz * 34), v(ex - dx * 34 + sx * 28, ey - 2, ez - dz * 34 + sz * 28), v(ex, ey, ez), v(ex, ey, ez), 1.55F, 1.45F, -10F, -5F, 0.14F));    // CUT: the whole head from the side, low
-        s.add(new Shot(dB).cam(0, 0, 0, ex - dx * 14 + sx * 8, ey + 2.0, ez - dz * 14 + sz * 8).cont().look(0, 0, 0, ex, ey, ez).shake(0.1F, 0.5F).fov(1.5F, 0.8F).roll(-5F, 0F));                      // the push-in: a fast rush onto the eye
-        s.add(new Shot(18).rel().cam(0, 0, 0, ex - dx * 17 + sx * 13 - wx, ey + 4.0 - wy, ez - dz * 17 + sz * 13 - wz).cont().look(ox, oy, oz, ox, oy - 2, oz).shake(variant == 1 ? 0.8F : 0.6F).flash(0.9F, 0F).fov(0.8F, 0.7F).roll(10F, -4F));
-        s.add(new Shot(16).rel().cam(ex - dx * 17 + sx * 13 - wx, ey + 4.0 - wy, ez - dz * 17 + sz * 13 - wz, ex - dx * 38 + sx * 30 - wx, ey + 12.0 - wy, ez - dz * 38 + sz * 30 - wz).look(ox, oy - 2, oz, ox, oy - 2, oz).linear().shake(0.5F, 0.25F).fov(0.7F, 1.5F).roll(-4F, -12F));
+        SceneScript s = whale();
+        s.add(A(30, v(px - dx * 3 + sx * 1.6, py + 1.0, pz - dz * 3 + sz * 1.6), v(px - dx * 4.5 + sx * 2.4, py + 1.4, pz - dz * 4.5 + sz * 2.4), v(ex, ey, ez), v(ex, ey, ez), 1.1F, 0.9F, 0F, -8F, 0.3F));
+        s.add(new Shot(dB).cam(0, 0, 0, ex - dx * 14 + sx * 8, ey + 2.0, ez - dz * 14 + sz * 8).cont().look(0, 0, 0, ex, ey, ez).shake(0.2F, 0.6F).fov(0.9F, 0.75F).roll(-8F, 0F));
+        s.add(new Shot(18).rel().cam(0, 0, 0, ex - dx * 17 + sx * 13 - wx, ey + 4.0 - wy, ez - dz * 17 + sz * 13 - wz).cont().look(ox, oy, oz, ox, oy - 2, oz).shake(variant == 1 ? 1.0F : 0.8F).flash(0.9F, 0F).fov(0.75F, 0.7F).roll(14F, -6F));
+        s.add(new Shot(16).rel().cam(ex - dx * 17 + sx * 13 - wx, ey + 4.0 - wy, ez - dz * 17 + sz * 13 - wz, ex - dx * 38 + sx * 30 - wx, ey + 12.0 - wy, ez - dz * 38 + sz * 30 - wz).look(ox, oy - 2, oz, ox, oy - 2, oz).linear().shake(0.7F, 0.3F).fov(0.7F, 1.35F).roll(-6F, -12F));
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
 
-    /** Wounded transformation (150). */
+    /** Transformacion herida (150): primer plano del ojo perdido y orbita baja. */
     public static SceneScript wounded(double wyaw, double ex, double ey, double ez, double wx, double wy, double wz) {
         double wfx = fx(wyaw), wfz = fz(wyaw), ox = ex - wx, oy = ey - wy, oz = ez - wz;
         double[] e = v(ox, oy, oz);
-        SceneScript s = new SceneScript();
-        s.add(W(20, add(L(wfx, wfz, 20, 4, 12), ox, oy, oz), add(L(wfx, wfz, 15, 3, 10), ox, oy, oz), e, e, 1.2F, 0.8F, 10F, 0F, 0.4F).flash(0.55F, 0F));
-        s.add(W(16, add(L(wfx, wfz, 26, 6, -20), ox, oy, oz), add(L(wfx, wfz, 22, 5, -17), ox, oy, oz), e, e, 1.45F, 1.3F, -9F, 0F, 0.5F));
-        s.add(W(14, add(L(wfx, wfz, 24, -2, 30), ox, oy, oz), add(L(wfx, wfz, 30, 8, 40), ox, oy, oz), add(e, 0, 2, 0), add(e, 0, 2, 0), 1.3F, 1.55F, 7F, -7F, 0.3F));
-        s.add(W(15, L(wfx, wfz, -70, -6, 44), L(wfx, wfz, -10, -2, 40), L(wfx, wfz, -20, 6, 0), L(wfx, wfz, 14, 6, 0), 1.5F, 1.55F, 9F, -6F, 0.25F));
-        s.add(W(15, L(wfx, wfz, 70, 8, 30), L(wfx, wfz, 52, 12, 24), L(wfx, wfz, 24, 8, 0), L(wfx, wfz, 22, 8, 0), 1.45F, 1.3F, -13F, -5F, 0.3F));
-        s.add(W(15, L(wfx, wfz, 0, 46, 0), L(wfx, wfz, -14, 40, 10), L(wfx, wfz, 0, 0, 0), L(wfx, wfz, -4, 0, 0), 1.35F, 1.5F, 16F, 10F, 0.2F));
-        s.add(W(15, L(wfx, wfz, -18, -14, 52), L(wfx, wfz, 16, -8, 46), L(wfx, wfz, 0, 8, 0), L(wfx, wfz, 10, 9, 0), 1.55F, 1.45F, -8F, 7F, 0.3F));
+        SceneScript s = whale();
+        s.add(W(50, add(L(wfx, wfz, 20, 4, 14), ox, oy, oz), add(L(wfx, wfz, 15, 3, 10), ox, oy, oz), e, e, 1.1F, 0.8F, 14F, -10F, 0.6F).flash(0.55F, 0F));
+        s.add(M(W(60, add(L(wfx, wfz, 24, -5, 24), ox, oy, oz), add(L(wfx, wfz, 34, 2, 32), ox, oy, oz), e, e, 1.0F, 1.35F, -6F, 6F, 0.8F).shake(0.9F, 0.4F)));
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
@@ -211,11 +187,10 @@ public final class SceneBuilder {
     public static SceneScript swallow(double wyaw, double wx, double wy, double wz, double mx, double my, double mz) {
         double wfx = fx(wyaw), wfz = fz(wyaw), wrx = -wfz, wrz = wfx, ox = mx - wx, oy = my - wy, oz = mz - wz;
         double[] o = v(ox, oy, oz);
-        SceneScript s = new SceneScript();
-        s.add(W(20, add(L(wfx, wfz, 30, -4, 38), ox, oy, oz), add(L(wfx, wfz, 8, -3, 26), ox, oy, oz), add(L(wfx, wfz, 10, 8, 0), ox, oy, oz), add(L(wfx, wfz, 4, 5, 0), ox, oy, oz), 1.5F, 1.6F, 11F, 3F, 0.25F));         // ground level: the shadow slides over the camera
-        s.add(W(25, add(L(wfx, wfz, 44, 9, 8), ox, oy, oz), add(L(wfx, wfz, 26, 3, 6), ox, oy, oz), o, o, 1.45F, 1.3F, -8F, 0F, 0.3F));                                                                    // head-on: it comes down at the lens
-        s.add(new Shot(20).rel().cam(ox - wfx * 5, oy + 1.7, oz - wfz * 5, ox - wfx * 4, oy + 1.7, oz - wfz * 4).look(ox + wfx * 14, oy + 7, oz + wfz * 14, ox + wfx * 12, oy + 4, oz + wfz * 12).linear().shake(0.4F, 0.6F).fov(0.9F, 1.5F).roll(-4F, 7F));   // the player's own eyes: the maw above
-        s.add(W(20, add(L(wfx, wfz, 22, 2, 20), ox, oy, oz), add(L(wfx, wfz, 12, 3, 15), ox, oy, oz), o, add(L(wfx, wfz, 8, 0, 0), ox, oy, oz), 1.55F, 1.4F, 10F, 3F, 0.35F));                              // side, the jaws open
+        SceneScript s = whale();
+        s.add(W(35, add(L(wfx, wfz, 40, -4, 22), ox, oy, oz), add(L(wfx, wfz, 22, -2, 15), ox, oy, oz), add(L(wfx, wfz, 8, 7, 0), ox, oy, oz), o, 1.2F, 0.95F, 12F, 0F, 0.5F));
+        s.add(new Shot(30).rel().cam(ox - wfx * 5, oy + 1.7, oz - wfz * 5, ox - wfx * 4, oy + 1.7, oz - wfz * 4).look(ox + wfx * 14, oy + 7, oz + wfz * 14, ox + wfx * 12, oy + 4, oz + wfz * 12).linear().shake(0.5F, 0.8F).fov(0.9F, 1.4F).roll(-6F, 9F));   // los ojos del jugador: las fauces encima
+        s.add(W(20, add(L(wfx, wfz, 22, 2, 20), ox, oy, oz), add(L(wfx, wfz, 12, 3, 15), ox, oy, oz), o, add(L(wfx, wfz, 8, 0, 0), ox, oy, oz), 1.4F, 1.3F, 10F, 3F, 0.6F));
         s.add(new Shot(35).rel().cam(0, 0, 0, ox + wfx * 10 + wrx * 3, oy + 1.5, oz + wfz * 10 + wrz * 3).cont().look(0, 0, 0, ox + wfx * 5, oy, oz + wfz * 5).fade(0F, 0.15F).shake(0.3F));
         s.add(new Shot(40).rel().cam(0, 0, 0, ox + wfx * 3, oy + 0.5, oz + wfz * 3).cont().look(0, 0, 0, ox - wfx * 12, oy, oz - wfz * 12).fade(0.15F, 1F).shake(0.2F, 0.6F).fov(1F, 1.35F));
         s.add(new Shot(90).rel().cam(ox + wfx * 3, oy + 0.5, oz + wfz * 3, ox + wfx * 3, oy + 0.5, oz + wfz * 3).look(ox - wfx * 12, oy, oz - wfz * 12, ox - wfx * 12, oy, oz - wfz * 12).fade(1F, 1F));    // black held 90 ticks: the interior is built and the player moved while nothing is visible
@@ -228,20 +203,17 @@ public final class SceneBuilder {
         double dx = lx - mx, dz = lz - mz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
         double sx = -dz, sz = dx;
         double[] o = v(ox, oy, oz);
-        SceneScript s = new SceneScript();
-        s.add(W(25, add(L(wfx, wfz, 34, 6, 18), ox, oy, oz), add(L(wfx, wfz, 24, 3, 12), ox, oy, oz), o, o, 1.45F, 1.3F, 8F, 0F, 0.5F).fade(1F, 0F));
-        s.add(W(14, add(L(wfx, wfz, 10, 12, 30), ox, oy, oz), add(L(wfx, wfz, 34, 8, 22), ox, oy, oz), o, add(L(wfx, wfz, 6, -4, 0), ox, oy, oz), 1.4F, 1.5F, -10F, 4F, 0.4F).flash(1F, 0F));       // the cut flashes open
-        s.add(W(16, add(L(wfx, wfz, 40, 3, -24), ox, oy, oz), add(L(wfx, wfz, 46, 9, -30), ox, oy, oz), add(L(wfx, wfz, 12, -6, 0), ox, oy, oz), add(L(wfx, wfz, 30, -14, 0), ox, oy, oz), 1.5F, 1.35F, 7F, -5F, 0.35F));
-        s.add(A(18, v(lx + sx * 22, ly + 1, lz + sz * 22), v(lx + sx * 14, ly + 2, lz + sz * 14), v(lx, ly + 30, lz), v(lx, ly + 18, lz), 1.5F, 1.4F, 10F, 4F, 0.3F));
-        s.add(A(18, v(lx - dx * 6, ly + 40, lz - dz * 6), v(lx - dx * 3, ly + 20, lz - dz * 3), v(lx, ly, lz), v(lx, ly, lz), 1.4F, 1.6F, -14F, -6F, 0.3F));
-        s.add(A(19, v(lx + dx * 16, ly + 1, lz + dz * 16), v(lx + dx * 10, ly + 2, lz + dz * 10), v(lx, ly + 2, lz), v(lx, ly + 1, lz), 1.55F, 1.4F, 6F, 0F, 0.5F).flash(0.6F, 0F));
+        SceneScript s = whale();
+        s.add(W(40, add(L(wfx, wfz, 34, 6, 18), ox, oy, oz), add(L(wfx, wfz, 22, 2, 12), ox, oy, oz), o, o, 1.15F, 0.95F, 12F, -4F, 0.8F).fade(1F, 0F));
+        s.add(M(W(35, add(L(wfx, wfz, 22, 4, 22), ox, oy, oz), add(L(wfx, wfz, 40, 9, 30), ox, oy, oz), o, add(L(wfx, wfz, 16, -10, 0), ox, oy, oz), 1.0F, 1.35F, -8F, 5F, 0.6F).flash(1F, 0F)));
+        s.add(A(35, v(lx + sx * 22, ly + 1, lz + sz * 22), v(lx + sx * 14, ly + 2, lz + sz * 14), v(lx, ly + 30, lz), v(lx, ly + 8, lz), 1.3F, 1.2F, 10F, 0F, 0.7F));
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
 
     /** Interior tour. */
     public static SceneScript interior(double px, double py, double pz, double[][] valves, double cx, double cy, double cz) {
-        SceneScript s = new SceneScript();
+        SceneScript s = whale();
         // filmed from the CENTRE of the stomach, well above the core, inside the empty hollow: the camera never touches the walls (it used to clip through blocks and show the outside)
         double kx = cx, ky = cy + 6, kz = cz;
         double[] cam = v(kx, ky, kz), P = v(px, py + 1.0, pz), cur = P;
@@ -261,7 +233,7 @@ public final class SceneBuilder {
 
     /** The clones dissolving as holograms (120 ticks): the camera shows each one in turn from a long way off (clones hold still while they dissolve); with none left, a calm look at the sky. */
     public static SceneScript holo(double px, double py, double pz, double[][] cl) {
-        SceneScript s = new SceneScript();
+        SceneScript s = whale();
         if (cl.length == 0) {
             s.add(A(120, v(px, py + 2, pz), v(px, py + 5, pz), v(px + 30, py + 30, pz), v(px - 30, py + 34, pz), 1.4F, 1.3F, 0F, 0F, 0.05F));
             return s;
@@ -279,67 +251,58 @@ public final class SceneBuilder {
     /** One valve breaking (64). */
     public static SceneScript valve(double px, double py, double pz, double vx, double vy, double vz) {
         double dx = vx - px, dz = vz - pz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
-        SceneScript s = new SceneScript();
+        SceneScript s = whale();
         s.add(A(12, v(vx - dx * 7, vy + 0.5, vz - dz * 7), v(vx - dx * 5, vy + 0.8, vz - dz * 5), v(vx, vy, vz), v(vx, vy, vz), 1.1F, 0.8F, 8F, -4F, 0.7F).shake(0.7F, 0.5F).flash(0.9F, 0F));
         s.add(A(16, v(px - dx * 4 - dz * 4, py + 0.7, pz - dz * 4 + dx * 4), v(px - dx * 6 + dz * 2, py + 2.4, pz - dz * 6 - dx * 2), v(vx, vy, vz), v(vx, vy, vz), 1.5F, 1.4F, -11F, 4F, 0.5F));
         s.add(new Shot(36).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
 
-    /** Third valve (120): the core appears. */
+    /** Tercera valvula (120): aparece el nucleo. */
     public static SceneScript coreExposed(double px, double py, double pz, double cx, double cy, double cz) {
         double dx = px - cx, dz = pz - cz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
         double sx = -dz, sz = dx;
-        SceneScript s = new SceneScript();
+        SceneScript s = whale();
         double[] sh = shoulder(px, py, pz, cx, cz);
-        s.add(A(14, v(sh[0], sh[1], sh[2]), v(cx + dx * 26, cy + 8, cz + dz * 26), v(sh[3], sh[4], sh[5]), v(cx, cy, cz), 1.4F, 1.5F, 6F, -5F, 0.25F));
-        s.add(A(16, v(cx + dx * 20 + sx * 6, cy - 1, cz + dz * 20 + sz * 6), v(cx + dx * 15 + sx * 5, cy - 1, cz + dz * 15 + sz * 5), v(cx, cy + 3, cz), v(cx, cy + 3, cz), 1.5F, 1.2F, 6F, -3F, 0.45F).flash(0.6F, 0F));
-        s.add(A(10, v(cx + sx * 11, cy + 1, cz + sz * 11), v(cx + dx * 9 + sx * 9, cy + 2, cz + dz * 9 + sz * 9), v(cx, cy + 2, cz), v(cx, cy + 2, cz), 1.55F, 1.6F, 10F, 3F, 0.4F));
-        s.add(A(10, v(cx - dx * 12, cy + 9, cz - dz * 12), v(cx - dx * 9 + sx * 4, cy + 8, cz - dz * 9 + sz * 4), v(cx, cy, cz), v(cx, cy, cz), 1.45F, 1.5F, -14F, -8F, 0.35F));
-        s.add(A(10, v(cx - sx * 10, cy - 0.5, cz - sz * 10), v(cx - sx * 8 + dx * 6, cy, cz - sz * 8 + dz * 6), v(cx, cy + 2, cz), v(cx, cy + 3, cz), 1.6F, 1.5F, 8F, -2F, 0.45F));
-        s.add(A(20, v(cx + dx * 15, cy + 5, cz + dz * 15), v(cx + dx * 8, cy + 2.5, cz + dz * 8), v(cx, cy, cz), v(cx, cy, cz), 1.4F, 0.95F, -6F, 4F, 0.5F).shake(0.45F, 0.7F));
+        s.add(A(30, v(sh[0], sh[1], sh[2]), v(cx + dx * 20 + sx * 6, cy + 1, cz + dz * 20 + sz * 6), v(sh[3], sh[4], sh[5]), v(cx, cy, cz), 1.2F, 1.0F, 6F, -5F, 0.3F));
+        s.add(M(A(30, v(cx + sx * 11, cy + 1, cz + sz * 11), v(cx + dx * 9 + sx * 9, cy + 2, cz + dz * 9 + sz * 9), v(cx, cy + 2, cz), v(cx, cy + 2, cz), 1.1F, 0.95F, 10F, -6F, 0.5F).flash(0.6F, 0F)));
+        s.add(M(A(20, v(cx + dx * 15, cy + 5, cz + dz * 15), v(cx + dx * 8, cy + 2.5, cz + dz * 8), v(cx, cy, cz), v(cx, cy, cz), 1.2F, 0.9F, -6F, 4F, 0.6F).shake(0.5F, 0.9F)));
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
 
-    /** Stomach cut (120): fits EXIT_LEN. The camera stays inside the chamber. */
+    /** Corte del estomago (120 = EXIT_LEN). La camara no sale de la camara del estomago. */
     public static SceneScript coreDown(double px, double py, double pz, double cx, double cy, double cz) {
         double dx = px - cx, dz = pz - cz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
         double sx = -dz, sz = dx;
         double[] sh = shoulder(px, py, pz, cx, cz);
-        SceneScript s = new SceneScript();
-        s.add(A(25, v(sh[0], sh[1], sh[2]), v(cx + dx * 12 + sx * 4, cy + 3, cz + dz * 12 + sz * 4), v(sh[3], sh[4], sh[5]), v(cx, cy, cz), 1.4F, 1.2F, 4F, -6F, 0.2F).flash(0.8F, 0F));
-        s.add(A(20, v(cx + dx * 12 + sx * 4, cy + 3, cz + dz * 12 + sz * 4), v(cx + dx * 6 + sx * 2, cy + 1.5, cz + dz * 6 + sz * 2), v(cx, cy, cz), v(cx, cy, cz), 1.3F, 0.85F, -6F, 5F, 0.45F));
-        s.add(A(25, v(cx - dx * 11 - sx * 5, cy + 2, cz - dz * 11 - sz * 5), v(cx - dx * 8 - sx * 7, cy + 5, cz - dz * 8 - sz * 7), v(cx, cy + 1, cz), v(cx, cy + 1, cz), 1.55F, 1.4F, 12F, -10F, 0.9F));
-        s.add(A(20, v(cx + sx * 14, cy + 9, cz + sz * 14), v(cx + sx * 12, cy + 11, cz + sz * 12), v(cx, cy, cz), v(cx, cy, cz), 1.5F, 1.65F, -6F, 7F, 0.8F).shake(0.8F, 0.6F).fade(0F, 0.3F));
-        s.add(A(30, v(cx + dx * 16, cy + 6, cz + dz * 16), v(cx + dx * 22, cy + 8, cz + dz * 22), v(cx, cy, cz), v(cx, cy, cz), 1.4F, 1.6F, 4F, -4F, 0.6F).fade(0.3F, 1F));
+        SceneScript s = whale();
+        s.add(A(40, v(sh[0], sh[1], sh[2]), v(cx + dx * 8 + sx * 3, cy + 2, cz + dz * 8 + sz * 3), v(sh[3], sh[4], sh[5]), v(cx, cy, cz), 1.2F, 0.85F, 4F, -8F, 0.4F).flash(0.8F, 0F));
+        s.add(A(40, v(cx - dx * 11 - sx * 5, cy + 2, cz - dz * 11 - sz * 5), v(cx - dx * 8 - sx * 7, cy + 5, cz - dz * 8 - sz * 7), v(cx, cy + 1, cz), v(cx, cy + 1, cz), 1.3F, 1.2F, 12F, -10F, 1.0F));
+        s.add(M(A(40, v(cx + dx * 16, cy + 6, cz + dz * 16), v(cx + dx * 22, cy + 8, cz + dz * 22), v(cx, cy, cz), v(cx, cy, cz), 1.2F, 1.45F, 4F, -4F, 0.8F).fade(0F, 1F)));
         return s;
     }
 
-    /** Tree arrival (180; fade in from black). */
+    /** Llegada al arbol (180, entra desde negro). */
     public static SceneScript treeIntro(double tx, double ty, double tz, double topY, double wx, double wy, double wz, double px, double py, double pz) {
         double mx = (tx + wx) / 2, mz = (tz + wz) / 2, dx = wx - tx, dz = wz - tz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
         double sx = -dz, sz = dx, midY = (ty + topY) / 2;
-        SceneScript s = new SceneScript();
-        s.add(A(15, v(mx + sx * 130, ty + 3, mz + sz * 130), v(mx + sx * 115, ty + 6, mz + sz * 115), v(mx, midY, mz), v(mx, midY + 10, mz), 1.45F, 1.4F, 8F, 3F, 0.06F).fade(1F, 0.2F));                     // far, low: the tree and the whale on one skyline
-        s.add(A(15, v(tx + sx * 120, ty + 4, tz + sz * 120), v(tx + sx * 112, ty + 45, tz + sz * 112), v(tx, ty + 20, tz), v(tx, topY - 40, tz), 1.5F, 1.6F, -10F, 6F, 0.1F).fade(0.2F, 0F));           // crane up the trunk
-        s.add(A(15, v(wx - dx * 60 + sx * 50, wy + 4, wz - dz * 60 + sz * 50), v(wx - dx * 40 + sx * 44, wy + 8, wz - dz * 40 + sz * 44), v(wx, wy + 8, wz), v(wx, wy + 8, wz), 1.45F, 1.3F, 12F, 6F, 0.12F));  // the whale circling
-        s.add(A(25, v(tx + sx * 135, ty + 4, tz + sz * 135), v(tx + sx * 110, ty + 5, tz + sz * 110), v(tx, midY, tz), v(tx, topY - 20, tz), 1.5F, 1.25F, -9F, 0F, 0.1F));
-        s.add(A(35, v(tx + sx * 105, ty + 6, tz + sz * 105), v(tx + sx * 100, ty + 14, tz + sz * 100), v(tx, ty + 10, tz), v(tx, ty + 30, tz), 1.45F, 1.2F, 7F, -3F, 0.07F));
-        s.add(A(35, v(tx - sx * 115, ty + 3, tz - sz * 115), v(tx - sx * 105, ty + 5, tz - sz * 105), v(tx, ty + 8, tz), v(tx, ty + 8, tz), 1.5F, 1.1F, -8F, 2F, 0.08F));
+        SceneScript s = whale();
+        s.add(A(50, v(mx + sx * 130, ty + 3, mz + sz * 130), v(mx + sx * 108, ty + 5, mz + sz * 108), v(mx, midY, mz), v(mx, midY + 10, mz), 1.2F, 1.05F, 0F, 0F, 0.15F).fade(1F, 0F));
+        s.add(A(40, v(tx + sx * 120, ty + 4, tz + sz * 120), v(tx + sx * 112, ty + 40, tz + sz * 112), v(tx, ty + 20, tz), v(tx, topY - 40, tz), 1.25F, 1.35F, -10F, 6F, 0.25F));
+        s.add(A(50, v(wx - dx * 60 + sx * 50, wy + 2, wz - dz * 60 + sz * 50), v(wx - dx * 34 + sx * 40, wy + 8, wz - dz * 34 + sz * 40), v(wx, wy + 8, wz), v(wx, wy + 8, wz), 1.1F, 0.85F, 10F, 0F, 0.45F));
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
 
-    /** Wedge placement (116). */
+    /** Las raices resuenan (116). */
     public static SceneScript wedge(double tx, double ty, double tz, double px, double py, double pz, double wx, double wy, double wz) {
         double dx = px - tx, dz = pz - tz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
-        SceneScript s = new SceneScript();
+        SceneScript s = whale();
         double[] sh = shoulder(px, py, pz, tx, tz);
-        s.add(A(14, v(tx + dx * 4 - dz * 2, ty + 1.2, tz + dz * 4 + dx * 2), v(tx + dx * 3 - dz * 2, ty + 1.3, tz + dz * 3 + dx * 2), v(tx, ty + 1, tz), v(tx, ty + 1, tz), 1.2F, 0.8F, 9F, 0F, 0.25F).flash(0.7F, 0F));
-        s.add(A(22, v(sh[0], sh[1], sh[2]), v(tx + dx * 7, ty + 2.5, tz + dz * 7), v(sh[3], sh[4], sh[5]), v(tx, ty + 1.5, tz), 1.45F, 1.3F, -7F, 4F, 0.15F));
-        s.add(A(22, v(tx + dx * 9, ty + 2.5, tz + dz * 9), v(tx + dx * 9, ty + 2.5, tz + dz * 9), v(tx, ty + 1.5, tz), v(tx, ty + 16, tz), 1.5F, 1.6F, 5F, -8F, 0.3F));                           // whip up the trunk
-        s.add(A(18, v((tx + wx) / 2 + dx * 30 - dz * 20, (ty + wy) / 2 + 6, (tz + wz) / 2 + dz * 30 + dx * 20), v((tx + wx) / 2 + dx * 24 - dz * 16, (ty + wy) / 2 + 12, (tz + wz) / 2 + dz * 24 + dx * 16), v(wx, wy + 8, wz), v(wx, wy + 8, wz), 1.45F, 1.3F, 10F, 4F, 0.25F));   // CUT: the whale reacts
+        s.add(A(26, v(tx + dx * 4 - dz * 2, ty + 1.2, tz + dz * 4 + dx * 2), v(tx + dx * 3 - dz * 2, ty + 1.3, tz + dz * 3 + dx * 2), v(tx, ty + 1, tz), v(tx, ty + 1, tz), 1.1F, 0.8F, 12F, -6F, 0.45F).flash(0.7F, 0F));
+        s.add(M(A(30, v(sh[0], sh[1], sh[2]), v(tx + dx * 9, ty + 2.5, tz + dz * 9), v(tx, ty + 1.5, tz), v(tx, ty + 16, tz), 1.15F, 1.4F, -7F, 4F, 0.6F).shake(0.3F, 0.8F)));
+        s.add(A(20, v((tx + wx) / 2 + dx * 30 - dz * 20, (ty + wy) / 2 + 6, (tz + wz) / 2 + dz * 30 + dx * 20), v((tx + wx) / 2 + dx * 24 - dz * 16, (ty + wy) / 2 + 12, (tz + wz) / 2 + dz * 24 + dx * 16), v(wx, wy + 8, wz), v(wx, wy + 8, wz), 1.1F, 0.9F, 10F, 4F, 0.8F));
         s.add(new Shot(40).cam(0, 0, 0, 0, 0, 0).cont().toPlayer());
         return s;
     }
@@ -349,7 +312,7 @@ public final class SceneBuilder {
         double dx = px - tx, dz = pz - tz, dl = Math.max(1.0E-3, Math.hypot(dx, dz)); dx /= dl; dz /= dl;
         double sx = -dz, sz = dx, mx = (tx + wx) / 2, mz = (tz + wz) / 2, midY = (ty + topY) / 2;
         double wdx = wx - tx, wdz = wz - tz, wl = Math.max(1.0E-3, Math.hypot(wdx, wdz)); wdx /= wl; wdz /= wl;
-        SceneScript s = new SceneScript();
+        SceneScript s = whale();
         final double R = 175;      // shots 1-3 are blinded by a white flash with shaking (explosion: the whale's death and the tree rebuilding on the ground are never seen); every camera stays far outside the crown (no foliage or trunk blocks in frame): long, slow, wide shots
         s.add(A(70, v(tx + sx * R, ty + 20, tz + sz * R), v(tx + sx * (R - 25), ty + 28, tz + sz * (R - 25)), v(tx, ty + 60, tz), v(tx, midY, tz), 1.35F, 1.25F, 2F, 0F, 0.04F).flash(1F, 1F).shake(1.1F, 0.9F));               // 1 the whole tree, calm
         s.add(A(70, v(tx - dx * R + sx * 40, ty + 35, tz - dz * R + sz * 40), v(tx - dx * (R - 20) + sx * 55, ty + 50, tz - dz * (R - 20) + sz * 55), v(tx, midY, tz), v(tx, topY - 30, tz), 1.3F, 1.3F, -2F, 0F, 0.04F).flash(1F, 0.85F).shake(0.8F, 0.5F));   // 2 from the other side, it creaks
