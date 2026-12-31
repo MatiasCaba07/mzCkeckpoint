@@ -45,3 +45,13 @@ No se pudo diagnosticar: sin `logs/latest.log` ni informe de fallo no hay causa 
 ## Pendiente (todo requiere compilar/probar)
 Compilación en CI (API de 1.21.11 usadas sin verificar: `HudElementRegistry`, `GuiGraphics#fill`, `PlayerSkin#body().texturePath()/model()`, `EntityRenderer#shouldRender`, `MobEffectInstance` de 6 argumentos); ejecutar `tools/run_pure_tests.py` (los `*Sim` del cuerpo se reescribieron a la API nueva, sin ejecutar); probar en juego daño, curas, HUD, miembros sueltos, arrastre, Return by Death con el estado nuevo, multijugador; archivo `LICENSE` GPL.
 Limitación conocida: el daño vanilla se aplica primero; un golpe mayor que la vida vanilla actual mata aunque las partes no estén a 0.
+
+## Medicina, dolor y adicción (etapas 1-2)
+Vendas, curitas, analgésicos, morfina, inyectores de morfina y de adrenalina con tiempo de uso, efectos, textos y sonidos; dolor agudo/crónico, adicción con abstinencia y adrenalina (`MedState`, `BodyMedicine`, `BodyEffects`, `MedSim`). Los efectos visuales de First Aid (shaders) se reemplazaron por degradados rojos en `BodyHudClient`.
+
+## Derribo, rescate, ejecución y desfibrilador (etapa 3)
+- Cabeza o torso a 0 ya no mata directo: según `knockdown.mode` (0 nunca, 1 probabilidad `exp(-0,35 × exceso / vida máxima)`, 2 siempre) el cuerpo queda **derribado** (inconsciente) con 1 punto de vida. Los miembros destruidos (ambos brazos o ambas piernas) siguen siendo fatales.
+- Derribado: oscuridad, arrastre lento, sin saltar/usar objetos/atacar, el daño a cabeza y torso se multiplica ×0,1 y la regeneración vanilla no cura. Dura 3000 ticks (150 s); al vencer, `/rendirse` o ejecución, muere de verdad y Return by Death sigue igual que siempre.
+- Rescate (`BodyRescue`): otro jugador, agachado a menos de 3 bloques, con venda/curita/inyector de adrenalina (8 s) o **desfibrilador** (3 s, 3 usos, +absorción 20 s y más vida). Efectos de despertar 15 s (×0,4 con desfibrilador o adrenalina). Ejecución: agachado, golpeando con espada o hacha, 5 s.
+- Estado en `BodyState` (`isDowned`, `rescue`, `finish`, contador guardado como campo opcional `|k:`), prueba `KnockdownSim` (23 comprobaciones).
+- Sin verificar en juego. No portado: autodesfibrilación (First Aid la permite en situaciones que no se pudieron confirmar) ni el totem de la inmortalidad dentro del derribo. Valores en `balance.properties` (`knockdown.*`, `rescue.*`).
