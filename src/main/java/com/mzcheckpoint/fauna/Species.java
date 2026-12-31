@@ -12,6 +12,9 @@ public enum Species {
     STRIPED_PARTRIDGE("striped_partridge", Category.NATURAL, Diet.HERBIVORE, Temper.SKITTISH, Active.DAY,  4, 8, 5,   5.0, 0.28, 0.0, 9,  Tame.HABITUATE, 40),
     ASH_FOX("ash_fox",               Category.NATURAL, Diet.CARNIVORE, Temper.PREDATOR,  Active.NIGHT,     1, 2, 2,  14.0, 0.34, 3.0, 8,  Tame.BOND,      100),
     LAND_DRAGON("land_dragon",       Category.DRAGON,  Diet.HERBIVORE, Temper.TERRITORIAL, Active.DAY,     1, 2, 1,  70.0, 0.24, 9.0, 12,  Tame.BOND,      100),
+    DIANA_BLACK("diana_black",       Category.DRAGON,  Diet.HERBIVORE, Temper.TERRITORIAL, Active.DAY,     1, 2, 1,  80.0, 0.26, 10.0, 12, Tame.BOND,      100),
+    DIANA_SCARLET("diana_scarlet",   Category.DRAGON,  Diet.HERBIVORE, Temper.TERRITORIAL, Active.DAY,     1, 1, 1,  75.0, 0.27, 11.0, 12, Tame.BOND,      100),
+    DIANA_DESERT("diana_desert",     Category.DRAGON,  Diet.HERBIVORE, Temper.TERRITORIAL, Active.DAY,     1, 2, 1,  70.0, 0.25, 9.0, 12,  Tame.BOND,      100),
     WATER_DRAGON("water_dragon",     Category.DRAGON,  Diet.CARNIVORE, Temper.TERRITORIAL, Active.DAY,     1, 2, 1,  60.0, 0.22, 8.0, 12,  Tame.BOND,      100),
     GLINT_FROG("glint_frog",         Category.RARE,    Diet.HERBIVORE, Temper.SKITTISH,  Active.NIGHT,     1, 1, 1,   3.0, 0.25, 0.0, 16, Tame.NONE,       0);
 
@@ -44,11 +47,15 @@ public enum Species {
 
     /** The two dragons share riding, saddle and bond rules. */
     public boolean isDragon() { return category == Category.DRAGON; }
+    /** The quadruped land dragons (canon Diana breeds): Lugunica's riding and carriage animals. */
+    public boolean isDiana() { return id.startsWith("diana_"); }
+    /** Dragons that can pull the carriage and walk on land as mounts (every dragon except the water one). */
+    public boolean ridesOnLand() { return isDragon() && this != WATER_DRAGON; }
 
     public static Species of(String id) { for (Species s : values()) if (s.id.equals(id)) return s; return null; }
 
     // ---- habitat: bit mask of biome classes (decided by the service from the real biome)
-    public static final int FOREST = 1, TAIGA = 2, PLAINS = 4, SWAMP = 8, MOUNTAIN = 16, SAVANNA = 32, WATER_EDGE = 64;
+    public static final int FOREST = 1, TAIGA = 2, PLAINS = 4, SWAMP = 8, MOUNTAIN = 16, SAVANNA = 32, WATER_EDGE = 64, DESERT = 128;
 
     /** Biome classes where the species lives (it is only placed there, never anywhere else). */
     public int habitat() {
@@ -58,6 +65,9 @@ public enum Species {
             case STRIPED_PARTRIDGE -> FOREST | PLAINS | SAVANNA;
             case ASH_FOX -> FOREST | TAIGA | MOUNTAIN;
             case LAND_DRAGON -> PLAINS | SAVANNA | MOUNTAIN;
+            case DIANA_BLACK -> PLAINS | FOREST | MOUNTAIN;
+            case DIANA_SCARLET -> PLAINS | SAVANNA;
+            case DIANA_DESERT -> DESERT;
             case WATER_DRAGON -> WATER_EDGE | SWAMP | FOREST | PLAINS;      // only where there is water next to it: FaunaService#fit also asks for water within 4 blocks
             case GLINT_FROG -> SWAMP | WATER_EDGE;
         };

@@ -154,7 +154,7 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
                 goalSelector.addGoal(4, new FaunaGoals.FollowOwner(this, 7.0, 1.1));
                 targetSelector.addGoal(1, new HurtByTargetGoal(this));
             }
-            case LAND_DRAGON, WATER_DRAGON -> {
+            case LAND_DRAGON, DIANA_BLACK, DIANA_SCARLET, DIANA_DESERT, WATER_DRAGON -> {
                 goalSelector.addGoal(1, new FaunaGoals.DefendOwner(this));
                 goalSelector.addGoal(2, new FaunaGoals.Territory(this));
                 goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.5, true));
@@ -193,7 +193,7 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
             case MOSS_HARE -> i == Items.CARROT || i == Items.DANDELION;
             case STRIPED_PARTRIDGE -> i == Items.WHEAT_SEEDS || i == Items.BEETROOT_SEEDS || i == Items.MELON_SEEDS;
             case ASH_FOX -> i == Items.CHICKEN || i == Items.RABBIT || i == Items.COOKED_CHICKEN || i == Items.COOKED_RABBIT;
-            case LAND_DRAGON -> i == Items.CARROT || i == Items.GOLDEN_CARROT || i == Items.HAY_BLOCK || i == Items.WHEAT || i == Items.APPLE;
+            case LAND_DRAGON, DIANA_BLACK, DIANA_SCARLET, DIANA_DESERT -> i == Items.CARROT || i == Items.GOLDEN_CARROT || i == Items.HAY_BLOCK || i == Items.WHEAT || i == Items.APPLE;
             case WATER_DRAGON -> i == Items.SALMON;
             case GLINT_FROG -> false;
         };
@@ -411,8 +411,8 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
     // RawAnimation instances are built once and reused: AnimationController#setAnimation ignores a RawAnimation equal to the current one, so calling it every frame does not restart anything.
     private static final Map<String, RawAnimation> RAW = new HashMap<>();
     /** Species that have a run / sit animation in their .animation.json (tools/art/gen_fauna_models.py); the others fall back to walk / rest. The frog hops: its walk IS the hop. */
-    private static final java.util.Set<Species> HAS_RUN = java.util.EnumSet.of(Species.FOREST_DEER, Species.MOSS_HARE, Species.STRIPED_PARTRIDGE, Species.ASH_FOX, Species.LAND_DRAGON, Species.WATER_DRAGON);
-    private static final java.util.Set<Species> HAS_SIT = java.util.EnumSet.of(Species.ASH_FOX, Species.LAND_DRAGON, Species.WATER_DRAGON);
+    private static final java.util.Set<Species> HAS_RUN = java.util.EnumSet.of(Species.FOREST_DEER, Species.MOSS_HARE, Species.STRIPED_PARTRIDGE, Species.ASH_FOX, Species.LAND_DRAGON, Species.WATER_DRAGON, Species.DIANA_BLACK, Species.DIANA_SCARLET, Species.DIANA_DESERT);
+    private static final java.util.Set<Species> HAS_SIT = java.util.EnumSet.of(Species.ASH_FOX, Species.LAND_DRAGON, Species.WATER_DRAGON, Species.DIANA_BLACK, Species.DIANA_SCARLET, Species.DIANA_DESERT);
     /** Species with a swim animation (water dragon only). */
     private static final java.util.Set<Species> HAS_SWIM = java.util.EnumSet.of(Species.WATER_DRAGON);
     static {

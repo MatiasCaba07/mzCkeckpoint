@@ -5,8 +5,9 @@ unrotated parents), R() takes relative ones. A cube is (mat, x, y, z, w, h, d), 
 Textures are procedural (palette + noise + per-species markings); nothing is copied from any other work."""
 import math, numpy as np
 from PIL import Image
-S = 2; W = 64; WID = {"land_dragon": 128, "water_dragon": 128}
+S = 2; W = 64; WID = {"land_dragon": 128, "water_dragon": 128, "diana_black": 128, "diana_scarlet": 128, "diana_desert": 128}
 DRAGONS = ("land_dragon", "water_dragon")
+DIANAS = ("diana_black", "diana_scarlet", "diana_desert")
 J = "src/main/java/com/mzcheckpoint/fauna"; A = "src/main/resources/assets/mzcheckpoint/textures/entity"
 ABS = {}
 def P(name, parent, p, cubes, rot=(0, 0, 0)):
@@ -131,6 +132,35 @@ M["water_dragon"] = [
 PAL["water_dragon"] = {"scale": (44, 108, 124), "belly": (208, 224, 204), "leg": (34, 72, 88), "claw": (224, 228, 216), "snout": (198, 218, 202), "fin": (74, 166, 178),
                        "leather": (148, 84, 60), "saddle": (176, 112, 74), "brass": (206, 164, 66)}
 
+# ------------------------------------------------------------------ DIANA (canon quadruped land dragon: racing / pack / carriage animal. One anatomy, three canon breeds: black, scarlet, desert)
+ABS.clear()
+def dfront(n, x):
+    return [P(n, "", (x, 9, -7.5), [("scale", -2.25, 0, -2.25, 4.5, 6, 4.5), ("ridge", -0.5, 1, -2.75, 1, 3, 0.5)]),
+            R(n + "_low", n, (0, 6, 0), [("leg", -1.75, 0, -1.75, 3.5, 6, 3.5)]),
+            R(n + "_foot", n + "_low", (0, 6, 0), [("leg", -2.25, 0, -4.5, 4.5, 3, 6.5), ("leg", -1.75, -0.5, -1.75, 3.5, 1, 3.5), ("claw", -1.75, 1, -5.5, 1.5, 2, 1), ("claw", 0.25, 1, -5.5, 1.5, 2, 1)])]
+def dhind(n, x):
+    return [P(n, "", (x, 10, 7.5), [("scale", -3, -2, -3, 6, 8.5, 6), ("ridge", -0.5, 0, 3, 1, 3, 0.5)], (-0.4, 0, 0)),
+            R(n + "_low", n, (0, 6, 0), [("leg", -1.75, 0, -1.75, 3.5, 6, 3.5)], (0.8, 0, 0)),
+            R(n + "_foot", n + "_low", (0, 6, 0), [("leg", -2.25, 0, -4.5, 4.5, 3, 6.5), ("leg", -1.75, -0.5, -1.75, 3.5, 1, 3.5), ("claw", -1.75, 1, -5.5, 1.5, 2, 1), ("claw", 0.25, 1, -5.5, 1.5, 2, 1)], (-0.4, 0, 0))]
+DIANA = [
+    P("body", "", (0, 9, 0), [("scale", -5, -6, -11, 10, 12, 22), ("belly", -4.5, 5, -10.5, 9, 1.5, 21), ("scale", -4.5, -5, -13, 9, 10, 2), ("scale", -4.5, -5.5, 10.5, 9, 10, 2), ("ridge", -0.5, -7, -9, 1, 1, 3), ("ridge", -0.5, -7, 6, 1, 1, 4)]),
+    R("neck", "body", (0, -4.5, -11), [("scale", -3, -6.5, -3, 6, 6.5, 6), ("belly", -2, -6, -3.5, 4, 6, 0.5), ("ridge", -0.5, -6.5, 3, 1, 6, 1)], (0.95, 0, 0)),
+    R("neck2", "neck", (0, -6.5, 0), [("scale", -2.5, -5.5, -2.5, 5, 5.5, 5), ("belly", -1.5, -5, -3, 3, 5, 0.5), ("ridge", -0.5, -5.5, 2.5, 1, 5, 1)], (-0.65, 0, 0)),
+    R("head", "neck2", (0, -5.5, 0), [("scale", -2.5, -2.5, -3, 5, 5, 6), ("scale", -2, 0, -8.5, 4, 2.5, 5.5), ("ridge", -2.5, -3, -2.5, 5, 0.5, 3), ("ridge", -3.25, -1.5, -1.5, 0.5, 1.5, 2.5), ("ridge", 2.75, -1.5, -1.5, 0.5, 1.5, 2.5), ("claw", -1.5, 0.5, -9, 0.5, 0.5, 0.5), ("claw", 1, 0.5, -9, 0.5, 0.5, 0.5)], (0.15, 0, 0)),
+    R("jaw", "head", (0, 1.5, -3), [("belly", -1.75, 0, -5.5, 3.5, 1, 5.5)]),
+    R("frill", "head", (0, -2, 2.5), [("ridge", -2, -1.5, 0, 4, 3, 0.5)], (-0.3, 0, 0)),
+    R("saddle", "body", (0, -6, 0), [("leather", -5.5, -1, -5, 11, 1.5, 10), ("saddle", -4, -2, -4, 8, 1, 8), ("saddle", -2, -3.5, -5, 4, 1.5, 1.5), ("saddle", -3.5, -3.5, 3, 7, 1.5, 1.5),
+                                    ("leather", -5.5, 0, -2, 0.5, 8, 2.5), ("leather", 5, 0, -2, 0.5, 8, 2.5), ("leather", -5.5, 8, -2, 11, 0.5, 2.5), ("brass", -6, 4, -1.5, 0.5, 1.5, 1.5), ("brass", 5.5, 4, -1.5, 0.5, 1.5, 1.5)]),
+    R("tail", "body", (0, -3, 11), [("scale", -3.5, -3.5, 0, 7, 7, 8), ("belly", -3, 2.5, 0.5, 6, 1, 7.5), ("ridge", -0.5, -4.5, 1, 1, 1, 6)], (-0.05, 0, 0)),
+    R("tail2", "tail", (0, 0, 8), [("scale", -2.5, -2.5, 0, 5, 5, 8), ("belly", -2, 1.5, 0.5, 4, 1, 7.5), ("ridge", -0.5, -3.5, 1, 1, 1, 6)], (0.0, 0, 0)),
+    R("tail3", "tail2", (0, 0, 8), [("scale", -1.5, -1.5, 0, 3, 3, 8), ("ridge", -0.5, -2.5, 1, 1, 1, 6)], (0.0, 0, 0)),
+    R("tip", "tail3", (0, 0, 8), [("ridge", -1, -1.5, 0, 2, 3, 3)]),
+] + dfront("leg_fl", -3.5) + dfront("leg_fr", 3.5) + dhind("leg_bl", -3.5) + dhind("leg_br", 3.5)
+M["diana_black"] = M["diana_scarlet"] = M["diana_desert"] = DIANA
+PAL["diana_black"] = {"scale": (38, 38, 50), "belly": (86, 82, 92), "leg": (28, 28, 36), "claw": (190, 184, 170), "ridge": (74, 72, 90), "leather": (148, 84, 60), "saddle": (176, 112, 74), "brass": (206, 164, 66)}
+PAL["diana_scarlet"] = {"scale": (156, 44, 38), "belly": (206, 128, 98), "leg": (108, 30, 30), "claw": (232, 216, 192), "ridge": (226, 176, 112), "leather": (112, 70, 50), "saddle": (140, 96, 64), "brass": (206, 164, 66)}
+PAL["diana_desert"] = {"scale": (188, 150, 98), "belly": (226, 206, 162), "leg": (142, 108, 70), "claw": (216, 202, 172), "ridge": (112, 84, 56), "leather": (126, 78, 54), "saddle": (160, 104, 68), "brass": (206, 164, 66)}
+
 # ------------------------------------------------------------------ GLINT FROG (tiny, bulging eyes, glowing spots; the glow goes to an emissive overlay)
 ABS.clear()
 M["glint_frog"] = [
@@ -199,6 +229,13 @@ def paint(img, glow, rnd, sp, mat, x, y, w, h, face):
                 if rim > ch - 0.3: c = c * .7
                 elif rim < 0.9: c = c * 1.22 + np.array((10, 16, 14), float)
                 px[j, i] = np.clip(c * shade, 0, 255); continue
+            if sp in DIANAS and mat == "scale":                                                                            # small overlapping scales: staggered, darker seam, lit upper edge, a faint sheen per scale
+                cw, ch = 3, 3; row = j // ch; sh = 1 if row % 2 else 0; col = (i + sh) // cw; ci = (i + sh) % cw; cj = j % ch
+                h1 = ((row * 73856093) ^ (col * 19349663)) % 1000 / 1000.0
+                c = base * (0.86 + 0.28 * h1)
+                if cj == ch - 1 or ci == 0: c = c * .72
+                elif cj == 0: c = c * 1.18 + np.array((10, 12, 18), float)
+                px[j, i] = np.clip(c * shade, 0, 255); continue
             if sp == "water_dragon" and mat == "fin":                                                                      # membrane with rays
                 ray = (i % 3 == 0) or (j % 3 == 0 and w > h)
                 t *= 1.12 if ray else 0.82
@@ -213,11 +250,11 @@ def paint(img, glow, rnd, sp, mat, x, y, w, h, face):
                 elif ci in (2, 3) and cj == 0: c = c * 1.15                                                        # shaft highlight
                 elif cj == 0: c = c * 1.08
                 px[j, i] = np.clip(c * shade, 0, 255); continue
-            if sp in DRAGONS and mat == "leg":
+            if (sp in DRAGONS or sp in DIANAS) and mat == "leg":
                 u = 2; row = j // u; hsh = ((row * 73856093) ^ ((i // u) * 19349663)) % 1000 / 1000.0
                 t *= 0.88 + 0.22 * hsh
                 if j % u == u - 1: t *= .78
-            if sp in DRAGONS and mat == "belly":                                                                      # ventral plates
+            if (sp in DRAGONS or sp in DIANAS) and mat == "belly":                                                                      # ventral plates
                 t *= 0.9 + 0.18 * (((j // 4) * 2654435761) % 1000 / 1000.0)
                 if j % 4 == 3: t *= .72
                 elif j % 4 == 0: t *= 1.07
@@ -251,6 +288,8 @@ def eyes(px, sp, face, w, h):
     if sp == "moss_hare" and face == "front": pass
     if sp == "land_dragon" and face in ("r", "l"):
         ex = w - 3 if face == "r" else 1; px[h // 3:h // 3 + 2, ex:ex + 2] = (236, 190, 40)
+    if sp in DIANAS and face in ("r", "l"):
+        ex = w - 3 if face == "r" else 1; px[h // 3:h // 3 + 2, ex:ex + 2] = (238, 176, 36)
     if sp == "water_dragon" and face in ("r", "l"):
         ex = w - 3 if face == "r" else 1; px[h // 3:h // 3 + 2, ex:ex + 2] = (120, 240, 226)
 
@@ -272,7 +311,7 @@ def build(sp):
         faces = {"top": (u + d, v, w, d), "bot": (u + d + w, v, w, d), "r": (u, v + d, d, h), "front": (u + d, v + d, w, h), "l": (u + d + w, v + d, d, h), "back": (u + 2 * d + w, v + d, w, h)}
         for f, (a, b, cw, ch) in faces.items():
             px, gl = paint(img, gimg, rnd, sp, mat, 0, 0, cw, ch, f)
-            if pn == "head" and mat in ("fur", "scale", "plume", "skin") and (sp not in DRAGONS or c[6] == 6): eyes(px, sp, f, px.shape[1], px.shape[0])
+            if pn == "head" and mat in ("fur", "scale", "plume", "skin") and ((sp not in DRAGONS and sp not in DIANAS) or c[6] == 6): eyes(px, sp, f, px.shape[1], px.shape[0])
             ox, oy = int(a) * S, int(b) * S
             for j in range(px.shape[0]):
                 for i in range(px.shape[1]):
@@ -371,6 +410,40 @@ def anim_table(sp):
             r["head"] = [0.35, 1.7, 0, 0]; r["tail"] = [0.3, 2.0, 0, 0]; r["ear_r"] = [0, 0, -1.1, 0]; r["ear_l"] = [0, 0, 1.1, 0]; return r
         def attack(t): k = s_(t * math.pi); return {"body": [-0.5 * k, 0, 0, 0], "head": [0.4 * k, 0, 0, 0], "leg_fl": [-0.8 * k, 0, 0, 0], "leg_fr": [-0.8 * k, 0, 0, 0]}   # pounce
         T = {"walk": mk(0.8, walk), "idle": mk(3.0, idle), "graze": mk(1.2, graze), "alert": mk(2.5, alert), "rest": mk(4.0, rest), "attack": mk(0.5, attack)}
+    elif sp in DIANAS:
+        def feet(r, q):                                                                  # keep the feet flat: they counter-rotate against upper leg + lower leg
+            for n in LEGS: r[n + "_foot"] = [-(q.get(n, 0.0) + r.get(n + "_low", [0])[0]) * 0.7, 0, 0, 0]
+            return r
+        def walk(t):
+            q = quad(t, 0.62); r = {k: [v, 0, 0, 0] for k, v in q.items()}
+            for k, v in knees(q).items(): r[k] = [v * 1.3, 0, 0, 0]
+            feet(r, q)
+            r["body"] = [0, s_(TAU * t) * 0.025, 0, abs(s_(TAU * t)) * 0.5]; r["neck"] = [s_(TAU * t * 2) * 0.05, 0, 0, 0]; r["head"] = [-s_(TAU * t * 2) * 0.05, 0, 0, 0]
+            r["tail"] = [0, s_(TAU * t) * 0.18, 0, 0]; r["tail2"] = [0, s_(TAU * t - 0.7) * 0.2, 0, 0]; r["tail3"] = [0, s_(TAU * t - 1.4) * 0.24, 0, 0]; return r
+        def idle(t):
+            return {"body": [s_(TAU * t) * 0.012, 0, 0, 0], "neck": [s_(TAU * t) * 0.04, 0, 0, 0], "head": [s_(TAU * t + 1) * 0.04, s_(TAU * t * 0.5) * 0.12, 0, 0],
+                    "tail": [0, s_(TAU * t) * 0.1, 0, 0], "tail2": [0, s_(TAU * t - 0.8) * 0.14, 0, 0], "tail3": [0, s_(TAU * t - 1.6) * 0.18, 0, 0], "jaw": [max(0.0, s_(TAU * t * 2)) * 0.06, 0, 0, 0]}
+        def graze(t):
+            return {"neck": [0.7, 0, 0, 0], "neck2": [0.55, 0, 0, 0], "head": [0.35 + s_(TAU * t * 3) * 0.05, 0, 0, 0], "jaw": [max(0.0, s_(TAU * t * 3)) * 0.1, 0, 0, 0],
+                    "leg_fl": [0.2, 0, 0, 0], "leg_fl_low": [0.3, 0, 0, 0], "tail": [0, s_(TAU * t) * 0.14, 0, 0]}
+        def alert(t):
+            return {"neck": [-0.25, 0, 0, 0], "neck2": [-0.1, 0, 0, 0], "head": [-0.1, s_(TAU * t) * 0.4, 0, 0], "frill": [-0.3, 0, 0, 0], "tail": [0.1, s_(TAU * t * 2) * 0.12, 0, 0],
+                    "leg_fr": [-0.7, 0, 0, 0], "leg_fr_low": [1.1, 0, 0, 0], "leg_fr_foot": [-0.4, 0, 0, 0]}
+        def rest(t):
+            l, d = lie(6.0, -1.3, 2.4, 0.7, -1.2); r = {k: [v, 0, 0, d] for k, v in l.items()}; r["body"] = [s_(TAU * t) * 0.012, 0, 0, d]
+            for n in LEGS: r[n + "_foot"] = [0.5, 0, 0, d]
+            r["neck"] = [0.55 + s_(TAU * t) * 0.02, 0, 0, 0]; r["neck2"] = [0.35, 0, 0, 0]; r["head"] = [0.25, 0.6, 0, 0]; r["tail"] = [0, 0.5, 0, 0]; r["tail2"] = [0, 0.4, 0, 0]; return r
+        def sit(t):
+            r = {"body": [-0.45, 0, 0, 3.0], "leg_bl": [-0.9, 0, 0, 0], "leg_br": [-0.9, 0, 0, 0], "leg_bl_low": [1.0, 0, 0, 0], "leg_br_low": [1.0, 0, 0, 0],
+                 "leg_fl": [0.4, 0, 0, 0], "leg_fr": [0.4, 0, 0, 0], "neck": [-0.35, 0, 0, 0], "head": [0.3 + s_(TAU * t * 2) * 0.03, s_(TAU * t) * 0.2, 0, 0], "tail": [0.25, s_(TAU * t) * 0.1, 0, 0]}
+            return r
+        def attack(t):
+            k = s_(t * math.pi); return {"neck": [-0.5 * k, 0, 0, 0], "neck2": [0.8 * k, 0, 0, 0], "head": [0.4 * k, 0, 0, 0], "jaw": [0.7 * k, 0, 0, 0], "leg_fl": [-0.9 * k, 0, 0, 0], "leg_fr": [-0.9 * k, 0, 0, 0], "body": [-0.08 * k, 0, 0, 0]}
+        T = {"walk": mk(1.1, walk), "idle": mk(5.0, idle), "graze": mk(2.0, graze), "alert": mk(2.5, alert), "rest": mk(6.0, rest), "sit": mk(5.0, sit), "attack": mk(0.7, attack)}
+        def run(t):
+            r = gallop(t, 1.0, 1.15, 2.0, 0.08, True); q = {n: r[n][0] for n in LEGS}; r["tail"] = [0.1, s_(TAU * t) * 0.1, 0, 0]; r["tail2"] = [0, s_(TAU * t - 0.8) * 0.15, 0, 0]
+            return feet(r, q)
+        T["run"] = mk(0.6, run)
     elif sp in DRAGONS:
         def legs(ph, amp, lift_k):
             """Digitigrade biped gait: thigh swings, the shin folds while the foot swings forward, the foot is kept flat (its delta cancels the chain)."""

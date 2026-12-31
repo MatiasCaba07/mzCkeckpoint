@@ -39,7 +39,7 @@ final class FaunaGoals {
         return lead;
     }
 
-    private static int roamRadius(Species s) { return switch (s) { case FOREST_DEER -> 20; case MOSS_HARE -> 10; case STRIPED_PARTRIDGE -> 12; case ASH_FOX -> 28; case LAND_DRAGON -> 24; case WATER_DRAGON -> 16; case GLINT_FROG -> 8; }; }
+    private static int roamRadius(Species s) { return switch (s) { case FOREST_DEER -> 20; case MOSS_HARE -> 10; case STRIPED_PARTRIDGE -> 12; case ASH_FOX -> 28; case LAND_DRAGON, DIANA_BLACK, DIANA_SCARLET, DIANA_DESERT -> 24; case WATER_DRAGON -> 16; case GLINT_FROG -> 8; }; }
 
     private static BlockPos surface(ServerLevel lv, int x, int z) { return new BlockPos(x, lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z); }
 

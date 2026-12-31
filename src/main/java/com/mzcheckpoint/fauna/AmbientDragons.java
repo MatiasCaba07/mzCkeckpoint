@@ -23,7 +23,7 @@ import net.minecraft.world.phys.AABB;
 /**
  * Dragones pasivos de las ciudades (la parte de "fauna" que no depende del bioma):
  * <ul>
- * <li><b>Lugunica</b>: dragones terrestres mansos junto a la entrada sur de la capital (el punto de llegada de {@code /rezero tp lugunica}, el mismo que usa el Arco 3);
+ * <li><b>Lugunica</b>: dragones terrestres mansos (Diana negra y escarlata) junto a la entrada sur de la capital (el punto de llegada de {@code /rezero tp lugunica}, el mismo que usa el Arco 3);
  * algunos llevan encima a un guardia real (silla + {@code royal_guard}). Es el único punto medido del repositorio: más entradas se añaden a {@link #LUGUNICA_POSTS} con coordenadas medidas.</li>
  * <li><b>Priestella</b>: dragones acuáticos mansos en el agua de la ciudad y su lago (radio {@link PriestellaPlan#LAKE_RADIUS} alrededor de su centro).</li>
  * </ul>
@@ -61,7 +61,7 @@ final class AmbientDragons {
         double dx = p.getX() - cx, dz = p.getZ() - cz;
         if (dx * dx + dz * dz > NEAR * NEAR || !lv.hasChunkAt(new BlockPos(cx, 64, cz))) return;
         AABB box = new AABB(cx - POST_RADIUS, -64, cz - POST_RADIUS, cx + POST_RADIUS, 320, cz + POST_RADIUS);
-        List<FaunaEntity> have = lv.getEntitiesOfClass(FaunaEntity.class, box, f -> f.species == Species.LAND_DRAGON && f.passive() && f.isAlive());
+        List<FaunaEntity> have = lv.getEntitiesOfClass(FaunaEntity.class, box, f -> f.species.ridesOnLand() && f.passive() && f.isAlive());
         if (have.size() >= post.dragons()) return;
         int guarded = 0;
         for (FaunaEntity f : have) if (f.getFirstPassenger() instanceof CharacterNpc) guarded++;
@@ -74,7 +74,8 @@ final class AmbientDragons {
             BlockPos at = new BlockPos(x, y, z);
             if (!lv.getBlockState(at.below()).isFaceSturdy(lv, at.below(), Direction.UP) || !lv.getFluidState(at.below()).isEmpty()) continue;
             if (!lv.getBlockState(at).isAir() || !lv.getBlockState(at.above()).isAir() || !lv.getBlockState(at.above(2)).isAir()) continue;
-            FaunaEntity f = spawn(lv, Species.LAND_DRAGON, x + 0.5, y, z + 0.5, at);
+            Species kind = lv.getRandom().nextInt(3) == 0 ? Species.DIANA_SCARLET : Species.DIANA_BLACK;          // Lugunica's mounts: black Diana (common here) and scarlet Diana
+            FaunaEntity f = spawn(lv, kind, x + 0.5, y, z + 0.5, at);
             if (f == null) continue;
             if (guarded < post.guarded()) { f.equipSaddle(); if (mountGuard(lv, f)) guarded++; }
             return;                                                                                 // one per check
@@ -132,7 +133,7 @@ final class AmbientDragons {
     private static void guards(ServerLevel lv, ServerPlayer p) {
         for (CharacterNpc g : lv.getEntitiesOfClass(CharacterNpc.class, p.getBoundingBox().inflate(NEAR), e -> e.getTags().contains(GUARD_TAG) && e.getVehicle() == null)) {
             FaunaEntity best = null;
-            for (FaunaEntity f : lv.getEntitiesOfClass(FaunaEntity.class, g.getBoundingBox().inflate(8), q -> q.species == Species.LAND_DRAGON && q.passive() && q.saddled() && q.getPassengers().isEmpty()))
+            for (FaunaEntity f : lv.getEntitiesOfClass(FaunaEntity.class, g.getBoundingBox().inflate(8), q -> q.species.ridesOnLand() && q.passive() && q.saddled() && q.getPassengers().isEmpty()))
                 if (best == null || f.distanceToSqr(g) < best.distanceToSqr(g)) best = f;
             if (best != null) { g.startRiding(best); continue; }
             if (g.tickCount > 600) g.discard();

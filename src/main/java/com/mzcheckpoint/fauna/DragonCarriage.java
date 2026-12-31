@@ -131,7 +131,7 @@ public final class DragonCarriage extends Mob implements GeoEntity, RewindAware 
     private FaunaEntity findDragon(double r) {
         if (owner == null) return null;
         List<FaunaEntity> l = level().getEntitiesOfClass(FaunaEntity.class, getBoundingBox().inflate(r),
-            f -> f.species == Species.LAND_DRAGON && f.saddled() && !f.isBaby() && owner.equals(f.owner()));
+            f -> f.species.ridesOnLand() && f.saddled() && !f.isBaby() && owner.equals(f.owner()));
         FaunaEntity best = null;
         for (FaunaEntity f : l) if (best == null || f.distanceToSqr(this) < best.distanceToSqr(this)) best = f;
         return best;

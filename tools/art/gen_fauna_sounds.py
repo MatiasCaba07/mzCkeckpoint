@@ -173,6 +173,17 @@ def water_dragon(ev):
         b = band(noise(n), 400, 2500) * (0.5 + 0.5 * np.sin(2 * np.pi * 9 * np.arange(n) / SR + 1.0)) ** 3 * 0.35
         y = y + b * env(n, 0.1, 0.4)
     return y
+def _resample(x, f):
+    n = max(8, int(len(x) / f)); return np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x)
+def diana_black(ev):
+    """Deep, slow and proud: the land dragon voice a fourth lower."""
+    return _resample(dragon(ev), 0.84)
+def diana_scarlet(ev):
+    """Sharper and shorter than the black one: temperamental."""
+    x = _resample(dragon(ev), 1.12); return x * 1.0
+def diana_desert(ev):
+    """Dry and raspy: the land dragon voice with a layer of hissing air."""
+    x = _resample(dragon(ev), 0.98); return x + band(noise(len(x)), 2500, 7000) * 0.12 * env(len(x), 0.05, 0.3)
 def frog(ev):
     def croak(d, f=95, car=720, bursts=1):
         n = int(d * SR); p = np.zeros(n)
@@ -194,11 +205,11 @@ def frog(ev):
         g = thump(260, 0.12, 30, 0) * (1 + 0.5 * np.sin(2 * np.pi * 14 * t_(0.12))); y[int(0.2 * SR):int(0.2 * SR) + len(g)] += g; return y
     if ev == "rest": return croak(0.9, 55, 520, 1) * 0.35
 
-SPECIES = {"forest_deer": deer, "moss_hare": hare, "striped_partridge": partridge, "ash_fox": fox, "land_dragon": dragon, "water_dragon": water_dragon, "glint_frog": frog}
+SPECIES = {"forest_deer": deer, "moss_hare": hare, "striped_partridge": partridge, "ash_fox": fox, "land_dragon": dragon, "water_dragon": water_dragon, "diana_black": diana_black, "diana_scarlet": diana_scarlet, "diana_desert": diana_desert, "glint_frog": frog}
 EVENTS = ["ambient", "hurt", "death", "alert", "step", "eat", "rest", "attack"]
 VARIANTS = {"ambient": 3, "hurt": 2, "death": 1, "alert": 2, "step": 3, "eat": 2, "rest": 2, "attack": 2}
-GAIN = {"water_dragon": 0.9, "land_dragon": 0.95, "forest_deer": 0.8, "ash_fox": 0.8, "moss_hare": 0.6, "striped_partridge": 0.65, "glint_frog": 0.7}
-ATTN = {"water_dragon": 28, "land_dragon": 32, "forest_deer": 16, "ash_fox": 16, "moss_hare": 10, "striped_partridge": 12, "glint_frog": 12}
+GAIN = {"diana_black": 0.95, "diana_scarlet": 0.95, "diana_desert": 0.95, "water_dragon": 0.9, "land_dragon": 0.95, "forest_deer": 0.8, "ash_fox": 0.8, "moss_hare": 0.6, "striped_partridge": 0.65, "glint_frog": 0.7}
+ATTN = {"diana_black": 32, "diana_scarlet": 32, "diana_desert": 32, "water_dragon": 28, "land_dragon": 32, "forest_deer": 16, "ash_fox": 16, "moss_hare": 10, "striped_partridge": 12, "glint_frog": 12}
 SUB = {"ambient": "se oye a", "hurt": "se queja", "death": "muere", "alert": "se pone alerta", "step": "camina", "eat": "se alimenta", "rest": "descansa", "attack": "ataca"}
 
 def write_ogg(x, path):
@@ -212,7 +223,7 @@ def main():
     os.makedirs(OUT, exist_ok=True); block = {}
     for sp, fn in SPECIES.items():
         for ev in EVENTS:
-            if ev == "attack" and sp not in ("ash_fox", "land_dragon", "water_dragon"): continue
+            if ev == "attack" and sp not in ("ash_fox", "land_dragon", "water_dragon", "diana_black", "diana_scarlet", "diana_desert"): continue
             names = []
             for v in range(1, VARIANTS[ev] + 1):
                 name = f"{sp}_{ev}_{v}"; names.append(name)

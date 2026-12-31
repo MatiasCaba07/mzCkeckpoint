@@ -67,6 +67,24 @@ public final class FaunaLore {
             "Pasta; acepta zanahorias (comunes o doradas), fardos de heno, trigo y manzanas. Alimentarlo seguido puede bajar su recelo, pero nunca olvida un golpe.",
             "Llanuras, sabanas y montañas, de día. Marca una zona grande como suya y no la abandona sin motivo.",
             "Vida 70, daño 9, armadura alta. Con confianza plena y en calma puede unirse a un solo dueño y defenderlo. Su dueño puede ponerle una silla de dragón (clic derecho con ella en la mano) y montarlo con la mano vacía; las tijeras le quitan la silla. Una vez con silla, puede tirar de un carruaje de dragón.");
+        sheet(s, Species.DIANA_BLACK,
+            "Dragón terrestre de la raza Diana negra: la de Patrasche. Escamas negras con un brillo azulado, vientre grisáceo y ojos ámbar. Orgulloso, de gran carácter y poco común.",
+            "Animal de carrera y de carga de Lugunica: cuadrúpedo de patas fuertes, cola que le da equilibrio y hocico alargado. No es un monstruo ni un dragón superior. Defiende su zona: si te acercas a unos 12 bloques primero gruñe; si sigues, ataca.",
+            "Come vegetales: acepta zanahorias (comunes o doradas), fardos de heno, trigo y manzanas. Con paciencia y regalos puede perder el recelo.",
+            "Llanuras, bosques y montañas, de día. Es la raza más habitual de los caminos de Lugunica.",
+            "Vida 80, daño 10, mucha resistencia al retroceso. Con confianza plena y en calma se une a un solo dueño y lo defiende. Su dueño puede ponerle una silla de dragón (clic derecho con ella en la mano), montarlo con la mano vacía y engancharlo a un carruaje; las tijeras le quitan la silla.");
+        sheet(s, Species.DIANA_SCARLET,
+            "Dragón terrestre de la raza Diana escarlata, como Romy, el dragón de Felt. Misma anatomía que la Diana negra, con escamas rojizas y vientre color arcilla. Orgulloso y de temperamento fuerte.",
+            "Animal de carrera y de carga de Lugunica: cuadrúpedo de patas fuertes, cola que le da equilibrio y hocico alargado. No es un monstruo ni un dragón superior. Defiende su zona: si te acercas a unos 12 bloques primero gruñe; si sigues, ataca.",
+            "Come vegetales: acepta zanahorias (comunes o doradas), fardos de heno, trigo y manzanas. Con paciencia y regalos puede perder el recelo.",
+            "Llanuras y sabanas, de día. Es más rara que la negra.",
+            "Vida 75, daño 11, algo más veloz. Con confianza plena y en calma se une a un solo dueño y lo defiende. Su dueño puede ponerle una silla de dragón (clic derecho con ella en la mano), montarlo con la mano vacía y engancharlo a un carruaje; las tijeras le quitan la silla.");
+        sheet(s, Species.DIANA_DESERT,
+            "Dragón terrestre de la variedad desértica (gyrus). Misma anatomía que la Diana, con escamas color arena y tierra que lo camuflan en terrenos áridos.",
+            "Animal de carrera y de carga de Lugunica: cuadrúpedo de patas fuertes, cola que le da equilibrio y hocico alargado. No es un monstruo ni un dragón superior. Defiende su zona: si te acercas a unos 12 bloques primero gruñe; si sigues, ataca.",
+            "Come vegetales: acepta zanahorias (comunes o doradas), fardos de heno, trigo y manzanas. Con paciencia y regalos puede perder el recelo.",
+            "Desiertos y tierras áridas, de día.",
+            "Vida 70, daño 9. Con confianza plena y en calma se une a un solo dueño y lo defiende. Su dueño puede ponerle una silla de dragón (clic derecho con ella en la mano), montarlo con la mano vacía y engancharlo a un carruaje; las tijeras le quitan la silla.");
         sheet(s, Species.WATER_DRAGON,
             "Reptil bípedo de cuerpo esbelto y escamas azul verdoso con el vientre claro. Tiene aletas en la nuca, a lo largo del lomo y al final de la cola, y los pies palmeados. En este mundo es una criatura natural y no un monstruo.",
             "Vive junto a ríos y lagos y defiende su orilla: si te acercas a unos 12 bloques primero gruñe y se endereza; si sigues, ataca. Nada con soltura y respira bajo el agua.",

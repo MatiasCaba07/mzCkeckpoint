@@ -64,7 +64,7 @@ public final class FaunaService implements ModInitializer {
 
     private static float[] size(Species s) {
         return switch (s) { case FOREST_DEER -> new float[] {0.8F, 1.5F}; case MOSS_HARE -> new float[] {0.5F, 0.5F}; case STRIPED_PARTRIDGE -> new float[] {0.5F, 0.6F};
-            case ASH_FOX -> new float[] {0.6F, 0.7F}; case LAND_DRAGON, WATER_DRAGON -> new float[] {1.4F, 2.2F}; case GLINT_FROG -> new float[] {0.4F, 0.35F}; };
+            case ASH_FOX -> new float[] {0.6F, 0.7F}; case LAND_DRAGON, WATER_DRAGON -> new float[] {1.4F, 2.2F}; case DIANA_BLACK, DIANA_SCARLET, DIANA_DESERT -> new float[] {1.3F, 1.9F}; case GLINT_FROG -> new float[] {0.4F, 0.35F}; };
     }
 
     @Override
@@ -75,7 +75,7 @@ public final class FaunaService implements ModInitializer {
             ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("mzcheckpoint", sp.id));
             float[] sz = size(sp);
             EntityType.Builder<FaunaEntity> b = EntityType.Builder.<FaunaEntity>of((type, level) -> new FaunaEntity(type, level, sp), MobCategory.CREATURE).sized(sz[0], sz[1]).clientTrackingRange(sp.isDragon() ? 10 : 8);
-            if (sp.isDragon()) b.passengerAttachments(DragonGear.SEAT_HEIGHT);       // where the rider sits (top of the saddle); UNVERIFIED API, value from the model
+            if (sp.isDragon()) b.passengerAttachments(DragonGear.seatHeight(sp));       // where the rider sits (top of the saddle); UNVERIFIED API, value from the model
             EntityType<FaunaEntity> t = Registry.register(BuiltInRegistries.ENTITY_TYPE, key, b.build(key));
             FabricDefaultAttributeRegistry.register(t, FaunaEntity.attributes(sp));
             TYPES.put(sp, t);
@@ -97,6 +97,7 @@ public final class FaunaService implements ModInitializer {
         if (b.is(Biomes.SWAMP) || b.is(Biomes.MANGROVE_SWAMP)) bits |= Species.SWAMP;
         if (b.is(BiomeTags.IS_MOUNTAIN) || b.is(BiomeTags.IS_HILL)) bits |= Species.MOUNTAIN;
         if (b.is(BiomeTags.IS_SAVANNA)) bits |= Species.SAVANNA;
+        if (b.is(Biomes.DESERT) || b.is(BiomeTags.IS_BADLANDS)) bits |= Species.DESERT;
         if (b.is(BiomeTags.IS_RIVER)) bits |= Species.WATER_EDGE;
         return bits;
     }

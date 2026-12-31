@@ -2691,6 +2691,432 @@
       }
     ]
   },
+  "fauna.diana_black.ambient": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_black.ambient",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_black_ambient_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_black_ambient_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_black_ambient_3",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_black.hurt": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_black.hurt",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_black_hurt_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_black_hurt_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_black.death": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_black.death",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_black_death_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_black.alert": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_black.alert",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_black_alert_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_black_alert_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_black.step": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_black.step",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_black_step_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 0.5
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_black_step_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 0.5
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_black_step_3",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 0.5
+      }
+    ]
+  },
+  "fauna.diana_black.eat": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_black.eat",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_black_eat_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_black_eat_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_black.rest": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_black.rest",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_black_rest_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_black_rest_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_black.attack": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_black.attack",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_black_attack_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_black_attack_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_scarlet.ambient": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_scarlet.ambient",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_scarlet_ambient_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_scarlet_ambient_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_scarlet_ambient_3",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_scarlet.hurt": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_scarlet.hurt",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_scarlet_hurt_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_scarlet_hurt_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_scarlet.death": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_scarlet.death",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_scarlet_death_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_scarlet.alert": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_scarlet.alert",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_scarlet_alert_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_scarlet_alert_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_scarlet.step": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_scarlet.step",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_scarlet_step_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 0.5
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_scarlet_step_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 0.5
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_scarlet_step_3",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 0.5
+      }
+    ]
+  },
+  "fauna.diana_scarlet.eat": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_scarlet.eat",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_scarlet_eat_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_scarlet_eat_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_scarlet.rest": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_scarlet.rest",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_scarlet_rest_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_scarlet_rest_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_scarlet.attack": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_scarlet.attack",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_scarlet_attack_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_scarlet_attack_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_desert.ambient": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_desert.ambient",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_desert_ambient_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_desert_ambient_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_desert_ambient_3",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_desert.hurt": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_desert.hurt",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_desert_hurt_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_desert_hurt_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_desert.death": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_desert.death",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_desert_death_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_desert.alert": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_desert.alert",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_desert_alert_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_desert_alert_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_desert.step": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_desert.step",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_desert_step_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 0.5
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_desert_step_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 0.5
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_desert_step_3",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 0.5
+      }
+    ]
+  },
+  "fauna.diana_desert.eat": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_desert.eat",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_desert_eat_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_desert_eat_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_desert.rest": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_desert.rest",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_desert_rest_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_desert_rest_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.diana_desert.attack": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.diana_desert.attack",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/diana_desert_attack_1",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/diana_desert_attack_2",
+        "stream": false,
+        "attenuation_distance": 32,
+        "volume": 1.0
+      }
+    ]
+  },
   "fauna.glint_frog.ambient": {
     "subtitle": "subtitles.mzcheckpoint.fauna.glint_frog.ambient",
     "sounds": [
