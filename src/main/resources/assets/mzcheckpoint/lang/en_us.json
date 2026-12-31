@@ -370,5 +370,22 @@
   "mzcheckpoint.hud.abstinencia.lentitud": "Withdrawal: slowness",
   "mzcheckpoint.hud.adiccion.sube": "Addiction rising",
   "mzcheckpoint.hud.adiccion.sube_mucho": "Addiction spiking",
-  "mzcheckpoint.hud.adiccion.baja": "Addiction fading"
+  "mzcheckpoint.hud.adiccion.baja": "Addiction fading",
+  "item.mzcheckpoint.defibrillator": "Defibrillator",
+  "item.mzcheckpoint.defibrillator.lore": "Crouch next to a downed player and hold use for 3 seconds to revive them with more health and absorption. 3 uses.",
+  "mzcheckpoint.derribo.derribado": "You were knocked down! You are unconscious until someone rescues you.",
+  "mzcheckpoint.derribo.derribado_otro": "%s was knocked down.",
+  "mzcheckpoint.derribo.hud.titulo": "You are unconscious",
+  "mzcheckpoint.derribo.hud.tiempo": "Time left: %s s",
+  "mzcheckpoint.derribo.hud.rendirse": "Type /rendirse to give up",
+  "mzcheckpoint.derribo.rescatado": "You were rescued: you come to.",
+  "mzcheckpoint.derribo.rescatando": "Rescuing… %s %%",
+  "mzcheckpoint.derribo.ejecutando": "Executing… %s %%",
+  "mzcheckpoint.derribo.cancelado": "The action was interrupted.",
+  "mzcheckpoint.derribo.rescate_ok": "You rescued %s.",
+  "mzcheckpoint.derribo.ejecutado": "You were executed.",
+  "mzcheckpoint.derribo.rendido": "You gave up.",
+  "mzcheckpoint.derribo.vencido": "You lost consciousness for good.",
+  "mzcheckpoint.derribo.no_derribado": "You are not knocked down.",
+  "mzcheckpoint.derribo.ocupado": "You cannot do that while unconscious."
 }

@@ -215,6 +215,7 @@ final class BodyMedicine {
         int flags = p.hasEffect(BodyEffects.PAINKILLER) ? 1 : 0;
         if (m.episodeActive()) flags |= (m.episodeFlags & 0x1F) << 1;
         if (m.pulseTicks > 0) flags |= m.pulseType == 1 ? 1 << 6 : m.pulseType == 2 ? 1 << 7 : 1 << 8;
+        if (s.isDowned()) flags |= 1 << 9 | (Math.max(0, (s.balance().knockdownMaxTicks() - s.downedTicks()) / 20) & 0xFFFF) << 10;   // bit 9: derribado; desde el bit 10: segundos que quedan
         int pain = Math.max(m.painLevel, m.addictionPainLevel());
         return BodyHudPayload.of(s, pain, m.adrenalineLevel(), mo == null ? 0 : mo.getDuration(), flags, Math.round(m.addiction));
     }

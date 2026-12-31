@@ -74,7 +74,35 @@ public final class BodyBalance {
     private static final Spec ENCOUNTER_BASE = spec("adrenaline.encounter_base", 0.5, 0, 1);
     private static final Spec ENCOUNTER_RANGE = spec("adrenaline.encounter_range", 16, 1, 64);
 
+    // derribo y rescate (First Aid): modo 0 = nunca, 1 = por probabilidad, 2 = siempre
+    private static final Spec KD_MODE = spec("knockdown.mode", 1, 0, 2);
+    private static final Spec KD_COEF = spec("knockdown.overflow_coefficient", 0.35, 0, 10);
+    private static final Spec KD_MAX = spec("knockdown.max_ticks", 3000, 20, 72000);
+    private static final Spec KD_SCALE = spec("knockdown.vital_damage_scale", 0.1, 0, 1);
+    private static final Spec KD_HEALTH = spec("knockdown.health", 1.0, 0.1, 100);
+    private static final Spec RESCUE_TICKS = spec("rescue.ticks", 160, 1, 72000);
+    private static final Spec DEFIB_TICKS = spec("rescue.defibrillator_ticks", 60, 1, 72000);
+    private static final Spec EXEC_TICKS = spec("rescue.execution_ticks", 100, 1, 72000);
+    private static final Spec RESCUE_RANGE = spec("rescue.range", 3.0, 1, 8);
+    private static final Spec RESCUE_WAKE = spec("rescue.wake_seconds", 15, 0, 600);
+    private static final Spec RESCUE_HEAL = spec("rescue.heal_fraction", 0.25, 0.05, 1);
+    private static final Spec DEFIB_HEAL = spec("rescue.defibrillator_heal_fraction", 0.5, 0.05, 1);
+
     private final Map<String, Double> v;
+
+    /** 0 = nunca derriba (muerte directa), 1 = derriba con probabilidad según el exceso de daño, 2 = siempre derriba. */
+    public int knockdownMode() { return (int) g(KD_MODE); }
+    public double knockdownCoefficient() { return g(KD_COEF); }
+    public int knockdownMaxTicks() { return (int) g(KD_MAX); }
+    public double knockdownVitalScale() { return g(KD_SCALE); }
+    public double knockdownHealth() { return g(KD_HEALTH); }
+    public int rescueTicks() { return (int) g(RESCUE_TICKS); }
+    public int defibrillatorTicks() { return (int) g(DEFIB_TICKS); }
+    public int executionTicks() { return (int) g(EXEC_TICKS); }
+    public double rescueRange() { return g(RESCUE_RANGE); }
+    public double rescueWakeSeconds() { return g(RESCUE_WAKE); }
+    public double rescueHealFraction() { return g(RESCUE_HEAL); }
+    public double defibrillatorHealFraction() { return g(DEFIB_HEAL); }
 
     public int bandageUseTicks() { return (int) g(BANDAGE_USE); }
     public int plasterUseTicks() { return (int) g(PLASTER_USE); }

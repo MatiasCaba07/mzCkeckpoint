@@ -370,5 +370,22 @@
   "mzcheckpoint.hud.abstinencia.lentitud": "Abstinencia: lentitud",
   "mzcheckpoint.hud.adiccion.sube": "Adicción en aumento",
   "mzcheckpoint.hud.adiccion.sube_mucho": "Adicción disparada",
-  "mzcheckpoint.hud.adiccion.baja": "Adicción en descenso"
+  "mzcheckpoint.hud.adiccion.baja": "Adicción en descenso",
+  "item.mzcheckpoint.defibrillator": "Desfibrilador",
+  "item.mzcheckpoint.defibrillator.lore": "Agáchate junto a un jugador derribado y mantén el uso 3 segundos para reanimarlo con más vida y absorción. 3 usos.",
+  "mzcheckpoint.derribo.derribado": "¡Quedaste derribado! Pierdes el conocimiento hasta que alguien te rescate.",
+  "mzcheckpoint.derribo.derribado_otro": "%s quedó derribado.",
+  "mzcheckpoint.derribo.hud.titulo": "Estás inconsciente",
+  "mzcheckpoint.derribo.hud.tiempo": "Tiempo restante: %s s",
+  "mzcheckpoint.derribo.hud.rendirse": "Escribe /rendirse para abandonar",
+  "mzcheckpoint.derribo.rescatado": "Te rescataron: vuelves en sí.",
+  "mzcheckpoint.derribo.rescatando": "Rescatando… %s %%",
+  "mzcheckpoint.derribo.ejecutando": "Ejecutando… %s %%",
+  "mzcheckpoint.derribo.cancelado": "Se interrumpió la acción.",
+  "mzcheckpoint.derribo.rescate_ok": "Rescataste a %s.",
+  "mzcheckpoint.derribo.ejecutado": "Te ejecutaron.",
+  "mzcheckpoint.derribo.rendido": "Te rendiste.",
+  "mzcheckpoint.derribo.vencido": "Perdiste el conocimiento para siempre.",
+  "mzcheckpoint.derribo.no_derribado": "No estás derribado.",
+  "mzcheckpoint.derribo.ocupado": "No puedes hacer eso estando inconsciente."
 }

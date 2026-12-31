@@ -1533,3 +1533,6 @@ Ver `CUERPO_FIRSTAID.md`: vida por parte y reparto del daño de First Aid, venda
 ## Elsa: pecho sin inclinar (como Serah) — SIN COMPILAR NI PROBAR
 - `tools/npc/skins_3d.py`: `x_chest` de Elsa pasa de rotación (−0,3927, 0, 0) a (0, 0, 0); misma caja que el `bust` de Serah. Regenerado `SkinnedLayouts.java` (solo cambia esa rotación; la textura queda igual). Para volver atrás, restaurar −0,3927.
 - No hay vista previa: `tools/npc/vista.py` solo lee `npc/*.geo.json` y Elsa es un modelo con skin. Falta verla en el juego.
+
+## Derribo y rescate (First Aid adaptado a Return by Death)
+Cabeza/torso a 0 derriba en vez de matar (modo configurable); rescate con venda, curita, inyector de adrenalina o desfibrilador (ítem nuevo); ejecución con espada/hacha; `/rendirse`. Ver `CUERPO_FIRSTAID.md`. Pruebas: `KnockdownSim`. Sin verificar en juego.
