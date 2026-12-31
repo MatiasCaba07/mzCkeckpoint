@@ -139,8 +139,9 @@ final class TownLife {
             speaker.gesture("talk", 50);
             for (ServerPlayer p : level.players())
                 if (p.distanceToSqr((Entity) speaker) < 12 * 12) {
-                    if (DialogueNet.hasSubtitles(p)) DialogueNet.subtitle(p, 2, speaker.profile().name(), text, 70);
-                    else p.sendSystemMessage(Component.literal(speaker.profile().name() + ": " + text));
+                    String who = NpcService.speaker(p, speaker.profile());
+                    if (DialogueNet.hasSubtitles(p)) DialogueNet.subtitle(p, 2, who, text, 70);
+                    else p.sendSystemMessage(Component.literal(who + ": " + text));
                 }
             c.next = now + 70;
         }

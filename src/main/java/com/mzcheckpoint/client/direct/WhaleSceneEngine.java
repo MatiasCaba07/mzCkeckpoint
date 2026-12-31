@@ -9,14 +9,10 @@ import com.mzcheckpoint.direct.Track;
 import com.mzcheckpoint.leviathan.SceneScript;
 
 /**
- * Cinematic-engine camera for the whale scenes (client only: the SceneScript the server sends, built by SceneBuilder, is not touched). Every script shot becomes an
- * engine shot whose path and look point are the script's own (live: they follow the whale), so framing and timing are the scripted ones; the engine adds a spring on the
- * look-at (no mechanical aim) and its hand-held / trauma noise in place of the old sine shake. Cuts stay cuts (the scripts already fade or flash where they want to).
- * The final hand-back shot (toPlayer), the camera collision, the whale-body push-out, the fades, flashes, bars and title stay the existing SceneClient code.
- * Opt-in: {@code /zerocine ballena motor} / {@code /zerocine ballena clasico}; the classic camera is the default and the fallback. UNVERIFIED in game.
+ * Camara de las escenas de la Ballena (guiones con {@code cine}): cada plano es un plano del motor, con seguimiento amortiguado, camara en
+ * mano y fundidos de camara como en las cinematicas de Petelgeuse. La devolucion a la vista, colisiones, fundidos y titulo siguen en SceneClient.
  */
 public final class WhaleSceneEngine {
-    private static boolean on;
     private static Sequence seq;
     private static SceneScript built;
     private static final Sequence.Frame frame = new Sequence.Frame();
@@ -26,8 +22,6 @@ public final class WhaleSceneEngine {
 
     private WhaleSceneEngine() {}
 
-    public static boolean enabled() { return on; }
-    public static void setEnabled(boolean v) { on = v; seq = null; built = null; }
     public static void reset() { seq = null; built = null; }
 
     /** Pose of shot i at local tick (cam xyz, look xyz), with the chain of "cont" shots resolved from the previous shots' ends. */
@@ -44,7 +38,7 @@ public final class WhaleSceneEngine {
             final int idx = i; final int st = start; SceneScript.Shot s = sc.shots.get(i); final int dur = s.dur;
             float sec = dur / 20f;
             double sk = Math.max(s.shake, s.shake1 < 0 ? 0 : s.shake1);
-            Handheld hh = new Handheld(0.10 + 0.30 * Math.min(1.0, sk), 0.9, 100 + i, Math.min(0.8, sk * 0.5), 0.0);
+            Handheld hh = new Handheld(0.15 + 0.85 * Math.min(1.0, sk), 0.9, 100 + i, Math.min(0.8, sk * 0.5), 0.0);
             Ease e = s.linear ? Ease.LINEAR : Ease.SMOOTH;
             Shot shot = Shot.on(sec, (f, out) -> { double[] p = new double[6]; shotPose(sc, idx, Math.max(0, Math.min(dur, f * dur)), p); out[0] = p[0]; out[1] = p[1]; out[2] = p[2]; })
                 .ease(Ease.LINEAR)
@@ -53,7 +47,10 @@ public final class WhaleSceneEngine {
                 .roll(Track.scalar().key(0, s.roll0, e).key(sec, s.roll1, e))
                 .handheld(hh);
             b.shot(shot);
-            if (i + 1 < sc.shots.size()) b.cut();
+            if (i + 1 < sc.shots.size()) {
+                if (sc.shots.get(i + 1).morph) b.morph(0.8f, Ease.SMOOTHER);
+                else b.cut();
+            }
             start += dur;
         }
         return b.build();

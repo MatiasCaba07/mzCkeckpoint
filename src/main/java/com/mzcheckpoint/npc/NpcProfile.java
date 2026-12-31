@@ -27,6 +27,9 @@ public record NpcProfile(String id, String name, String role, List<Stop> routine
     }
 
     public boolean child() { return size < 1.0F; }
+
+    /** Lo que se ve de él antes de que se presente. */
+    public String title() { return child() ? id.equals("ada") ? "Niña" : "Niño" : role; }
     /** Una actividad: animación y cuánto dura, en ticks. */
     public record Act(String animation, int ticks) {}
 

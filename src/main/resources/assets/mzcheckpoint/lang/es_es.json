@@ -397,5 +397,14 @@
   "mzcheckpoint.derribo.rendido": "Te rendiste.",
   "mzcheckpoint.derribo.vencido": "Perdiste el conocimiento para siempre.",
   "mzcheckpoint.derribo.no_derribado": "No estás derribado.",
-  "mzcheckpoint.derribo.ocupado": "No puedes hacer eso estando inconsciente."
+  "mzcheckpoint.derribo.ocupado": "No puedes hacer eso estando inconsciente.",
+  "key.mzcheckpoint.cuerpo": "Pantalla del cuerpo",
+  "mzcheckpoint.pantalla.cuerpo": "Tu cuerpo",
+  "mzcheckpoint.pantalla.hud_si": "Indicador: sí",
+  "mzcheckpoint.pantalla.hud_no": "Indicador: no",
+  "mzcheckpoint.pantalla.cerrar": "Cerrar",
+  "mzcheckpoint.pantalla.sin_datos": "Todavía no hay datos del cuerpo.",
+  "mzcheckpoint.pantalla.vida": "%s: %s / %s",
+  "mzcheckpoint.pantalla.ayuda": "Con una venda o una curita en la mano, haz clic en una parte para tratarla.",
+  "mzcheckpoint.tratamiento.sin_objeto": "Necesitas una venda o una curita en la mano principal."
 }

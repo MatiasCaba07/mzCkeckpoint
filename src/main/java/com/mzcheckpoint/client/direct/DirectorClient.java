@@ -100,9 +100,6 @@ public final class DirectorClient implements ClientModInitializer {
                 .then(ClientCommandManager.literal("jardin")
                     .then(ClientCommandManager.literal("motor").executes(ctx -> { GardenEntryEngine.setEnabled(true); GardenExitEngine.setEnabled(true); ctx.getSource().sendFeedback(Component.literal("Jardín (entrada y salida): cámara del motor (prueba). Se usa la próxima vez que entres o salgas.")); return 1; }))
                     .then(ClientCommandManager.literal("clasico").executes(ctx -> { GardenEntryEngine.setEnabled(false); GardenExitEngine.setEnabled(false); ctx.getSource().sendFeedback(Component.literal("Jardín (entrada y salida): cámara clásica.")); return 1; })))
-                .then(ClientCommandManager.literal("ballena")
-                    .then(ClientCommandManager.literal("motor").executes(ctx -> { WhaleSceneEngine.setEnabled(true); ctx.getSource().sendFeedback(Component.literal("Escenas de la Ballena: cámara del motor (prueba). Se usa en la próxima escena.")); return 1; }))
-                    .then(ClientCommandManager.literal("clasico").executes(ctx -> { WhaleSceneEngine.setEnabled(false); ctx.getSource().sendFeedback(Component.literal("Escenas de la Ballena: cámara clásica.")); return 1; })))
                 .then(ClientCommandManager.literal("stop").executes(ctx -> {
                     stop();
                     ctx.getSource().sendFeedback(Component.literal(active() ? "Devolviendo la cámara..." : "No hay ninguna escena en curso."));

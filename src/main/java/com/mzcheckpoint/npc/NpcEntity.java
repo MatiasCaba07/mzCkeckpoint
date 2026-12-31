@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -154,6 +155,9 @@ public final class NpcEntity extends PathfinderMob {
             if (talkers.isEmpty()) setExpression("neutral");
         }
         if (tickCount % 20 == 5 && NpcService.stale(this)) discard();
+        // el cartel muestra el oficio, no el nombre: eso se sabe al presentarse (también en mundos ya guardados)
+        if (tickCount % 100 == 25 && profile() != null && (getCustomName() == null || !getCustomName().getString().equals(profile().title())))
+            setCustomName(Component.literal(profile().title()));
         if (tickCount % 10 == 3 && talkers.isEmpty()) notice((ServerLevel) level());
     }
 

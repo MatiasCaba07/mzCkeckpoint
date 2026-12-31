@@ -27,6 +27,9 @@ public final class ScriptRunner<B, O> {
 
     public String after() { return after; }
 
+    /** Corta la pausa en curso. */
+    public void skip() { hold = 0; }
+
     /**
      * One tick: emits the next line when the previous pause is over.
      * @param menuEarly the menu opens this many ticks before the last line ends

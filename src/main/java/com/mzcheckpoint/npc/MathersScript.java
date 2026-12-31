@@ -30,6 +30,21 @@ final class MathersScript implements NpcScript {
         return new Conversation.Node(out, after);
     }
 
+    /** Sin nombre propio en el guion: cada uno se presenta por lo que hace. */
+    private String[] intro() {
+        return switch (id) {
+            case "posadero" -> new String[] {"Llevo esta posada. Aquí me dicen el posadero, y con eso alcanza.",
+                "Si necesita saber algo de la zona, pregunte con confianza."};
+            case "comerciante" -> new String[] {"Comerciante. Compro, vendo y cargo lo que otros no quieren cargar.",
+                "Si eres de fiar, quizá tenga algo para ti."};
+            case "vecino" -> new String[] {"Vivo junto a la plaza. Toda la vida, que se dice pronto."};
+            case "vecina" -> new String[] {"La del camino sur, me dicen. Desde mi puerta veo quién llega y quién se va."};
+            case "pastora" -> new String[] {"Cuido las ovejas, subiendo al oeste. Disculpa, pierdo la cuenta si hablo."};
+            case "aldeano" -> new String[] {"Yo soy de aquí. Mi oficio es esta plaza."};
+            default -> new String[] {"Yo vivo al lado. Alguien tiene que escucharlo a él."};
+        };
+    }
+
     private String hello() {
         return switch (id) {
             case "posadero" -> "Adelante. Hay sopa y una cama, si no eres exigente.";
@@ -67,6 +82,7 @@ final class MathersScript implements NpcScript {
     private Conversation.Node line(String node) {
         return switch (node) {
             case "first", "hi" -> say(MENU, hello());
+            case "mz_who" -> say(MENU, intro());
             case "mz_curse" -> say(MENU, "¿Una maldición? Aquí sabemos de goteras y de fiebres. De eso, no.",
                 "Pero en la mansión vive Roswaal L. Mathers. Un mago de los grandes.", "Si alguien puede, será él.",
                 ">Entonces me quedo esta noche. Mañana veo cómo llegar.", "Tómate un día. El camino no se mueve.");
@@ -104,8 +120,13 @@ final class MathersScript implements NpcScript {
             @Override
             public List<Conversation.Choice> choices() {
                 List<Conversation.Choice> out = new ArrayList<>();
-                Conversation.Choice t = topic(context.get());
-                if (t != null) out.add(t);
+                Context c = context.get();
+                // los encargos y las preguntas delicadas, recién después de presentarse
+                if (!c.progress().met) out.add(new Conversation.Choice("mz_who", "¿Quién es usted?"));
+                else {
+                    Conversation.Choice t = topic(c);
+                    if (t != null) out.add(t);
+                }
                 out.add(new Conversation.Choice("bye", "Me voy."));
                 return out;
             }
@@ -114,14 +135,14 @@ final class MathersScript implements NpcScript {
 
     @Override
     public Reward enter(String node, NpcProgress p) {
-        if (node.equals("first")) p.met = true;
+        if (node.equals("mz_who")) p.met = true;
         return null;
     }
 
     @Override
     public Mood mood(String node) {
         return switch (node) {
-            case "first", "hi" -> new Mood("happy", "wave");
+            case "first", "hi", "mz_who" -> new Mood("happy", "wave");
             case "mz_animals" -> new Mood("worried", "talk");
             case "bye", "mz_farewell" -> new Mood("happy", "nod");
             default -> new Mood("neutral", "talk");

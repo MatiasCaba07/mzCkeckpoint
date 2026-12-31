@@ -39,6 +39,7 @@ public final class BodyHudClient implements ClientModInitializer {
     private static final int W = 16, H = 32, MARGIN = 6;
 
     private static volatile BodyHudPayload current;
+    private static net.minecraft.client.KeyMapping key;
     private static boolean visible = true;
     private static String position = "abajo_derecha";
     private static double scale = 1.0;
@@ -49,6 +50,11 @@ public final class BodyHudClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(BodyHudPayload.TYPE, (payload, context) -> context.client().execute(() -> current = payload));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> current = null);
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, LAYER, BodyHudClient::render);
+        key = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(
+            new net.minecraft.client.KeyMapping("key.mzcheckpoint.cuerpo", com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM, org.lwjgl.glfw.GLFW.GLFW_KEY_H, net.minecraft.client.KeyMapping.Category.MISC));
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            while (key.consumeClick()) if (mc.screen == null && mc.player != null) mc.setScreen(new BodyScreen());
+        });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
             dispatcher.register(ClientCommandManager.literal("cuerpohud")
                 .then(ClientCommandManager.literal("visible").then(ClientCommandManager.argument("valor", StringArgumentType.word()).executes(ctx -> {
@@ -183,6 +189,20 @@ public final class BodyHudClient implements ClientModInitializer {
             case INUTILIZADA -> 0x7A1010;
             case PERDIDA -> 0x303030;
         };
+    }
+
+    // acceso de la pantalla del cuerpo
+    static BodyHudPayload payload() { return current; }
+    static boolean isVisible() { return visible; }
+    static void toggleVisible() { visible = !visible; save(); }
+    static String position() { return position; }
+    static void cyclePosition() { int i = 0; for (int k = 0; k < POSITIONS.length; k++) if (POSITIONS[k].equals(position)) i = k; position = POSITIONS[(i + 1) % POSITIONS.length]; save(); }
+    static double scale() { return scale; }
+    static void adjustScale(double d) { scale = Math.max(0.5, Math.min(3.0, Math.round((scale + d) * 10) / 10.0)); save(); }
+    static int colorFor(BodyPart part, BodyHudPayload p) {
+        int i = part.ordinal();
+        if ((p.lostMask() & (1 << i)) != 0) return 0xFF303030;
+        return 0xFF000000 | colorOf(BodyState.stateOf(p.hp10()[i] / (double) Math.max(1, p.max10()[i])));
     }
 
     private static Path file() { return FabricLoader.getInstance().getConfigDir().resolve(CONFIG); }

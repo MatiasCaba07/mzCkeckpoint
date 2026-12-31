@@ -80,7 +80,8 @@ final class Quests {
         if (stage == 1 && data.progress("alden", p.getUUID()).quest != NpcProgress.Quest.DONE)
             return errand(server, data, p, NpcProfiles.ALDEN);
         return switch (stage) {
-            case 0 -> talk(server, "alden", "Habla con Alden, el posadero.");
+            case 0 -> talk(server, "alden", data.progress("alden", p.getUUID()).met ? "Habla con Alden, el posadero."
+                : "Habla con el posadero de Valdoria.");
             case 1 -> talk(server, "alden", "Habla con Alden: tiene algo más para ti.");
             case 2 -> talk(server, "daren", "Lleva la comida a Daren, el herrero.");
             case 3 -> talk(server, "alden", "Vuelve con Alden, en la posada.");
@@ -184,12 +185,18 @@ final class Quests {
             NpcProgress progress = data.progress(profile.id(), p.getUUID());
             if (progress.quest == NpcProgress.Quest.ACTIVE)
                 out.add(entry(profile.id(), false, "Encargo de " + profile.name(), errand(server, data, p, profile), p));
-            else if (progress.quest == NpcProgress.Quest.NONE && stage >= 1 && stage <= 22)
-                out.add(entry(profile.id(), false, "Encargo disponible",
-                    talk(server, profile.id(), "Habla con " + profile.name() + " (" + profile.role() + ") y ofrece ayuda."), p));
+            else if (progress.quest == NpcProgress.Quest.NONE && stage >= 1 && stage <= 22) {
+                // nadie ofrece trabajo a un desconocido: primero presentarse, después saber a qué se dedica
+                boolean known = progress.met, asked = profile.id().equals("alden") || data.memories(profile.id(), p.getUUID()).contains("place");
+                String who = profile.script().stranger();
+                String text = !known ? "Conoce a " + Character.toLowerCase(who.charAt(0)) + who.substring(1) + "."
+                    : !asked ? "Pregunta a " + profile.name() + " a qué se dedica."
+                    : "Habla con " + profile.name() + " (" + profile.role() + ") y ofrece ayuda.";
+                out.add(entry(profile.id(), false, known ? "Encargo posible" : "Vecino por conocer", talk(server, profile.id(), text), p));
+            }
         }
         int patrol = data.patrol(p.getUUID());
-        if (patrol == 1 || patrol == 0 && stage >= 9 && stage <= 22)
+        if (patrol == 1 || patrol == 0 && stage >= 9 && stage <= 22 && data.progress("serah", p.getUUID()).met)
             out.add(entry("ronda", false, "La ronda con Serah", talk(server, "serah",
                 patrol == 1 ? "Camina junto a Serah." : "Pregunta a Serah por la ronda."), p));
     }

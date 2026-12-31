@@ -7,6 +7,7 @@ import com.mzcheckpoint.campaign.ArcService;
 import com.mzcheckpoint.cult.Cultist;
 import com.mzcheckpoint.dialogue.Conversation;
 import com.mzcheckpoint.dialogue.DialogueNet;
+import com.mzcheckpoint.dialogue.TalkPayload;
 import com.mzcheckpoint.echidna.DialogueMenuPayload;
 import com.mzcheckpoint.leviathan.SceneCamPayload;
 import com.mzcheckpoint.mabeast.BarkBeast;
@@ -24,6 +25,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.api.ModInitializer;
+import net.minecraft.ChatFormatting;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -77,6 +79,8 @@ public final class NpcService implements ModInitializer {
         NpcProfile profile;
         Conversation talk;
         boolean done;
+        /** La charla empezó sin alarma: si suena una, se corta para que el jugador pueda correr. */
+        boolean calm;
     }
 
     private static final Map<UUID, Session> sessions = new HashMap<>();
@@ -95,6 +99,7 @@ public final class NpcService implements ModInitializer {
             TYPES.put(id, type);
         }
         PayloadTypeRegistry.playS2C().register(QuestPayload.TYPE, QuestPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(TalkPayload.TYPE, TalkPayload.CODEC);
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof LeviathanEntity whale && !whale.isClone() && !whale.isCine() && whale.level() instanceof ServerLevel level
                 && ArcService.campaignStarted(level.getServer())) LifausArc.whaleDied(level);
@@ -119,6 +124,15 @@ public final class NpcService implements ModInitializer {
                     pick(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "id"));
                     return 1;
                 })))
+                .then(Commands.literal("next").executes(ctx -> {
+                    next(ctx.getSource().getPlayerOrException());
+                    return 1;
+                }))
+                .then(Commands.literal("salir").executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    close(ctx.getSource().getServer(), p.getUUID());
+                    return 1;
+                }))
                 .then(Commands.literal("arco2").requires(RezeroCommand::allowed).executes(ctx -> {
                     ServerPlayer p = ctx.getSource().getPlayerOrException();
                     boolean ok = NpcStore.update(ctx.getSource().getServer(), d -> d.story(p.getUUID(), 22));
@@ -228,6 +242,10 @@ public final class NpcService implements ModInitializer {
 
     private static void tick(MinecraftServer server) {
         tickSessions(server);
+        if (ArcService.campaignStarted(server)) {
+            MathersMansion.playScenes(server);
+            StoryEvents.playMeetings(server);
+        }
         if (ticks % 1200 == 600) surveyGarden(server);
         ThreatFight.tick(server);
         if (ticks % 20 == 13) Quests.tick(server);
@@ -282,7 +300,7 @@ public final class NpcService implements ModInitializer {
             NpcEntity npc = new NpcEntity(TYPES.get(profile.id()), level, profile.id());
             npc.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
             npc.setYRot(stop.yaw());
-            npc.setCustomName(Component.literal(profile.name()));
+            npc.setCustomName(Component.literal(profile.title()));
             UUID id = npc.getUUID();
             if (NpcStore.update(server, d -> d.entities.put(profile.id(), id))) level.addFreshEntity(npc);
             missing.remove(profile.id());
@@ -308,7 +326,7 @@ public final class NpcService implements ModInitializer {
     static void talk(ServerPlayer p, NpcEntity npc) {
         MinecraftServer server = p.level().getServer();
         NpcProfile profile = npc.profile();
-        if (p.isSpectator() || profile == null || sessions.containsKey(p.getUUID())) return;
+        if (p.isSpectator() || profile == null || sessions.containsKey(p.getUUID()) || MathersMansion.busy(p) || StoryEvents.busy(p)) return;
         if (NpcStore.get(server) == null) {
             p.displayClientMessage(Component.literal("npc.properties está dañado: los vecinos no pueden conversar."), false);
             return;
@@ -332,7 +350,9 @@ public final class NpcService implements ModInitializer {
 
             @Override public void finished() { s.done = true; }
         });
+        s.calm = !npc.alarmed();
         sessions.put(p.getUUID(), s);
+        DialogueNet.hold(p, 40, true);
         // llegar es un hecho: se anota la primera vez que alguien habla con un vecino
         NpcData known = NpcStore.get(server).copy();
         if (NpcProfiles.ALL.stream().noneMatch(n -> known.progress(n.id(), p.getUUID()).met))
@@ -677,21 +697,36 @@ public final class NpcService implements ModInitializer {
 
     private static void say(ServerPlayer p, NpcEntity npc, NpcProfile profile, Conversation.Line line) {
         String text = line.action() ? "(" + line.text() + ")" : line.text();
-        String speaker = line.byPlayer() ? p.getName().getString() : profile.name();
+        String speaker = line.byPlayer() ? p.getName().getString() : speaker(p, profile);
         if (DialogueNet.hasSubtitles(p)) DialogueNet.subtitle(p, line.byPlayer() ? 1 : 2, speaker, text, line.hold());
         else p.sendSystemMessage(Component.literal(speaker + ": " + text));
         if (!line.action() && npc.animation().isEmpty()) npc.gesture("talk", Math.min(60, line.hold()));
     }
 
+    /** Cómo lo ve el jugador: por su oficio hasta que se presenta. */
+    static String speaker(ServerPlayer p, NpcProfile profile) {
+        NpcData data = NpcStore.get(p.level().getServer());
+        if (data == null || data.copy().progress(profile.id(), p.getUUID()).met) return profile.name();
+        String stranger = profile.script().stranger();
+        return stranger != null ? stranger : profile.title();
+    }
+
     private static void menuFor(ServerPlayer p, NpcEntity npc, NpcProfile profile, String prompt, List<Conversation.Choice> choices) {
-        Set<String> seen = NpcStore.get(p.level().getServer()).copy().memories(profile.id(), p.getUUID());
+        NpcData data = NpcStore.get(p.level().getServer()).copy();
+        Set<String> seen = data.memories(profile.id(), p.getUUID());
+        int stage = data.story(p.getUUID());
         if (DialogueNet.hasMenuUi(p)) {
             List<DialogueMenuPayload.Entry> entries = new ArrayList<>();
-            for (Conversation.Choice c : choices) entries.add(new DialogueMenuPayload.Entry(c.next(), c.label(), seen.contains(c.next())));
+            for (Conversation.Choice c : choices)
+                entries.add(new DialogueMenuPayload.Entry(c.next(), c.label(), seen.contains(c.next()), Story.kind(profile.id(), c.next(), stage)));
             ServerPlayNetworking.send(p,
                 new DialogueMenuPayload(prompt, entries, npc.getX(), npc.getEyeY(), npc.getZ(), "zeronpc pick"));
         } else {
-            for (Conversation.Choice c : choices) p.sendSystemMessage(Component.literal(c.label() + "  →  /zeronpc pick " + c.next()));
+            for (Conversation.Choice c : choices) {
+                int kind = Story.kind(profile.id(), c.next(), stage);
+                p.sendSystemMessage(Component.literal(c.label() + "  →  /zeronpc pick " + c.next())
+                    .withStyle(kind == Story.MAIN ? ChatFormatting.YELLOW : kind == Story.SIDE ? ChatFormatting.AQUA : ChatFormatting.WHITE));
+            }
         }
     }
 
@@ -701,7 +736,14 @@ public final class NpcService implements ModInitializer {
         Conversation.Choice c = s.talk.choose(id);
         if (c == null) return;
         DialogueNet.closeMenu(p);
-        DialogueNet.subtitle(p, 1, p.getName().getString(), c.say(), 40);
+        DialogueNet.subtitle(p, 1, p.getName().getString(), c.say(), Conversation.sayTicks(c.say()));
+    }
+
+    /** Clic derecho mientras hablan: pasa a la frase siguiente. */
+    private static void next(ServerPlayer p) {
+        Session s = sessions.get(p.getUUID());
+        if (s != null) s.talk.skip();
+        else if (!MathersMansion.skip(p)) StoryEvents.skip(p);
     }
 
     private static void tickSessions(MinecraftServer server) {
@@ -710,9 +752,15 @@ public final class NpcService implements ModInitializer {
             ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
             Session s = e.getValue();
             Entity npc = server.overworld().getEntity(s.entity);
-            boolean near = p != null && p.isAlive() && npc != null && p.level() == npc.level() && p.distanceToSqr(npc) <= REACH * REACH;
-            if (near && !s.done) s.talk.tick();
-            if (near && !s.done) continue;
+            boolean near = p != null && p.isAlive() && !p.isSpectator() && npc != null && npc.isAlive() && p.level() == npc.level()
+                && p.distanceToSqr(npc) <= REACH * REACH;
+            // si lo atacan o suena la alarma en plena charla, se corta para que pueda reaccionar
+            boolean interrupted = near && (p.hurtTime > 0 || s.calm && npc instanceof NpcEntity alerted && alerted.alarmed());
+            if (near && !interrupted && !s.done) s.talk.tick();
+            if (near && !interrupted && !s.done) {
+                if (ticks % 10 == 0) DialogueNet.hold(p, 40, true);
+                continue;
+            }
             it.remove();
             release(server, e.getKey(), s);
         }
@@ -725,6 +773,7 @@ public final class NpcService implements ModInitializer {
 
     private static void release(MinecraftServer server, UUID player, Session s) {
         DialogueNet.closeMenu(server.getPlayerList().getPlayer(player));
+        DialogueNet.release(server.getPlayerList().getPlayer(player));
         if (server.overworld().getEntity(s.entity) instanceof NpcEntity npc) {
             npc.talkers.remove(player);
             if (npc.talkers.isEmpty()) npc.setExpression("neutral");
@@ -799,7 +848,8 @@ public final class NpcService implements ModInitializer {
             d.patrol(p.getUUID(), snapshot.patrol());
             snapshot.progress().forEach((id, progress) -> {
                 // el vecino no recuerda lo deshecho, pero notará que algo no encaja
-                if (d.progress(id, p.getUUID()).met) d.memories(id, p.getUUID()).add(RETURNED);
+                if (d.progress(id, p.getUUID()).met || d.memories(id, p.getUUID()).stream().anyMatch(m -> m.startsWith("first_")))
+                    d.memories(id, p.getUUID()).add(RETURNED);
                 d.progress(id, p.getUUID(), progress.copy());
             });
         });

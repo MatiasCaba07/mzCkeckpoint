@@ -10,13 +10,17 @@ public final class LiriaScript extends TownScript {
             new int[] {-41, 1, -43}), 0, new Reward("minecraft:honey_bottle", 2));
 
         node("first", "neutral", "react", "Un momento, no te muevas.", "Pupilas normales, sin fiebre a la vista. Bien. Ahora sí: hola.");
-        node("first_known", "happy", "wave", "Ya me hablaron de ti. No mencionaron las ojeras.", "Soy Liria.");
+        node("first_known", "happy", "wave", "Ya me hablaron de ti. No mencionaron las ojeras.");
+        node("unnamed", "happy", "nod", "Volviste, y caminando derecho. Me alegro.", "La otra vez te revisé sin presentarme. Mala costumbre.");
         label("first_lost", "No me siento del todo bien.");
-        node("first_lost", "worried", "gesture", "Gracias por decirlo. Casi nadie lo hace.", "Soy Liria. Manzanilla primero, preguntas después.");
+        node("first_lost", "worried", "gesture", "Gracias por decirlo. Casi nadie lo hace.", "Siéntate. Manzanilla primero, preguntas después.");
         label("first_here", "¿Siempre revisas a los desconocidos?");
-        node("first_here", "happy", "laugh", "A las plantas también. Ninguna se ha quejado.", "Me llamo Liria.");
+        node("first_here", "happy", "laugh", "A las plantas también. Ninguna se ha quejado.");
         label("first_rude", "Déjame en paz.");
-        node("first_rude", "neutral", "nod", "Está bien. Las ortigas dicen lo mismo y aquí siguen.", "Soy Liria, cuando quieras.");
+        node("first_rude", "neutral", "nod", "Está bien. Las ortigas dicen lo mismo y aquí siguen.");
+        label("name", "¿Cómo te llamas?");
+        node("name", "happy", "nod", "Liria. Curo lo que se puede curar con lo que crece.", "Si algo te duele, dímelo antes de que se note.");
+        node("name_rude", "neutral", "nod", "Liria. Para cuando se te pase y necesites una venda.");
         label("again", "Ya me revisaste antes, Liria.");
         node("again", "worried", "react", "*Liria baja la ramita que tenía en la mano.", "No. Yo recuerdo a todos mis pacientes.", "Si tú me recuerdas y yo no... quiero oírlo con calma, otro día.");
 
@@ -24,6 +28,8 @@ public final class LiriaScript extends TownScript {
             "No sé nombrarlo. Siéntate un rato, por favor.");
         node("alarm", "worried", "armed", "Si hay heridos, que vengan aquí. Tú no te hagas herir primero.");
         node("armed", "worried", "armed", "Guarda eso, por favor. Después me toca a mí coser.");
+        node("victory", "happy", "sniff", "Déjame verte las manos.", "Enteras. Gastamos todas las vendas y ninguna fue para enterrar a nadie.",
+            "Eso ayer no lo habría apostado.");
         node("ready", "happy", "nod", "Vienes con polen en la manga. ¿Ya revisaste las matas?");
         node("after", "happy", "sniff", "La flor que revisaste abrió esta mañana.", "Probablemente fue casualidad. Me gusta pensar que no.");
         node("village", "happy", "gesture", "Los pueblos sanan como las plantas: de a poco y por varios lados.", "Sé que has estado ayudando.");
@@ -46,11 +52,13 @@ public final class LiriaScript extends TownScript {
         node("rumor1", "worried", "point", "Encontré musgo arrancado en el sendero. Huellas anchas, de cuatro patas.");
         node("rumor2", "worried", "gesture", "Los animales bajan del bosque sin heridas. Huyen de algo que no los alcanzó todavía.", "Estoy preparando más vendas.");
         label("help", "¿Necesitas ayuda?");
-        node("help", "happy", "point", "Sí. Revisa cuatro matas del jardín: que no tengan plaga.", "La puerta de la cerca es la del este. Clic derecho en las flores, sin arrancarlas.");
+        node("help", "happy", "point", "Me vendría bien. Revisa cuatro matas del jardín y mira que no tengan plaga.", "La puerta de la cerca es la del este. Clic derecho en las flores, sin arrancarlas.");
         label("remind", "¿Qué plantas reviso?");
         node("remind", "neutral", "point", "Cuatro matas repartidas por el jardín. Recorre los surcos.");
         label("thanks", "Las matas están sanas.");
         node("thanks", "happy", "brew", "Qué alivio. Toma, miel con hierbas.", "Para la garganta, y para las malas noches.");
+        node("rumor3", "neutral", "gesture", "El bosque volvió a sonar: pájaros, insectos.",
+            "Me preocupa más lo que tardó en callarse sin que lo entendiéramos.");
         label("supplies", "Alden te manda estos frascos.");
         node("supplies", "happy", "nod", "Justo a tiempo. Me quedaba uno, y tenía una grieta.",
             "¿Me ayudas un poco más? Necesito tres flores pequeñas, las que encuentres.", "Córtalas con cuidado y tráelas.");
@@ -65,7 +73,8 @@ public final class LiriaScript extends TownScript {
         node("sort1_bad", "neutral", "gesture", "Para lavar puede servir, pero yo la guardo para las noches.", "Piénsalo otra vez.");
         label("sort2_ok", "Miel: en heridas.");
         node("sort2_ok", "happy", "brew", "Exacto. Cubre la herida y la protege.",
-            "Ya está todo en su lugar. Toma, este es para ti.", "Gracias. De verdad. Se me hace menos larga la tarde contigo.");
+            "Ya está todo en su lugar. Toma, este es para ti.", "Gracias. De verdad. Se me hace menos larga la tarde contigo.",
+            "Si vas a salir del pueblo, habla antes con Serah, la guardia. Ella sabe qué caminos evitar.");
         label("sort2_bad", "Miel: en fiebre.");
         node("sort2_bad", "neutral", "gesture", "Con fiebre, agua primero y paciencia después.", "La miel tiene otro trabajo. Prueba de nuevo.");
 

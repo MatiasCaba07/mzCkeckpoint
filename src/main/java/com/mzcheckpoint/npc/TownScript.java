@@ -39,7 +39,8 @@ public abstract class TownScript implements NpcScript {
     protected final void node(String id, String expression, String gesture, String... lines) {
         List<Conversation.Line> out = new ArrayList<>();
         for (String l : lines) out.add(l.startsWith("*") ? Conversation.Line.action(l.substring(1)) : Conversation.Line.npc(l));
-        nodes.put(id, new Conversation.Node(out, List.of("help", "bye", "patrol", "meeting", "tracks", "hunt", "stay").contains(id) || id.startsWith("errand") ? END : MENU));
+        // solo se cierran las despedidas y lo que manda a salir en ese momento; todo lo demás vuelve a las opciones
+        nodes.put(id, new Conversation.Node(out, List.of("bye", "patrol", "tracks", "hunt", "stay").contains(id) ? END : MENU));
         moods.put(id, new Mood(gesture.equals("laugh") ? "laugh" : expression, gesture));
     }
 
@@ -50,6 +51,17 @@ public abstract class TownScript implements NpcScript {
         return new Conversation.Choice(id, labels.get(id.startsWith("rumor") ? "rumor" : id));
     }
 
+    @Override public final String stranger() { return stranger; }
+
+    /** Ya reaccionó a su saludo, pero todavía no le preguntó el nombre (y no hubo un regreso de por medio). */
+    private static boolean unnamed(Context c) {
+        return !c.progress().met && !c.remembered().contains("name") && !c.returned()
+            && (c.remembered().contains("first_lost") || c.remembered().contains("first_here") || c.remembered().contains("first_rude"));
+    }
+
+    /** Si ya hay motivo para ofrecerle trabajo: por defecto, después de preguntarle a qué se dedica. */
+    protected boolean offersHelp(Context c) { return c.remembered().contains("place"); }
+
     private boolean ready(Context c) {
         NpcProgress p = c.progress();
         if (p.quest != NpcProgress.Quest.ACTIVE) return false;
@@ -58,10 +70,12 @@ public abstract class TownScript implements NpcScript {
 
     private String greetingFor(Context c) {
         NpcProgress p = c.progress();
-        if (!p.met) return c.known() > 0 ? "first_known" : "first";
+        if (!p.met) return unnamed(c) ? "unnamed" : c.known() > 0 ? "first_known" : "first";
         if (c.returned()) return "back";
         if (c.alarm()) return "alarm";
         if (c.armed()) return "armed";
+        // la bestia del Arco 1 ya cayó: cada uno lo comenta una vez
+        if (c.story() >= 21 && !c.remembered().contains("victory")) return "victory";
         if (ready(c)) return "ready";
         if (p.quest == NpcProgress.Quest.DONE && !c.remembered().contains("after")) return "after";
         if (c.helped() > 0 && !c.remembered().contains("village")) return "village";
@@ -75,7 +89,17 @@ public abstract class TownScript implements NpcScript {
         return new Conversation.Content() {
             @Override public String greeting() { return greetingFor(context.get()); }
 
-            @Override public Conversation.Node node(String id) { return id.equals("news") ? news(context.get()) : nodes.get(id); }
+            private boolean reacted;
+
+            @Override
+            public Conversation.Node node(String id) {
+                if (id.startsWith("first_") && !id.equals("first_known")) reacted = true;
+                if (id.equals("news")) return news(context.get());
+                // se acuerda de cómo lo trataron antes de dar el nombre
+                if (id.equals("name") && context.get().remembered().contains("first_rude") && nodes.containsKey("name_rude"))
+                    return nodes.get("name_rude");
+                return nodes.get(id);
+            }
 
             @Override public String prompt() { return context.get().progress().met ? name : stranger; }
 
@@ -85,10 +109,17 @@ public abstract class TownScript implements NpcScript {
                 NpcProgress p = c.progress();
                 List<Conversation.Choice> out = new ArrayList<>();
                 if (!p.met) {
+                    if (reacted || unnamed(c)) {
+                        out.add(choice("name"));
+                        out.add(choice("bye"));
+                        return out;
+                    }
                     out.add(choice("first_lost"));
                     out.add(choice("first_here"));
                     out.add(choice("first_rude"));
-                    if (!c.remembered().isEmpty()) out.add(choice("again"));
+                    // solo si recuerda su nombre de antes de un regreso: el vecino no lo sabe
+                    if (c.remembered().contains("name") || c.returned() && (c.remembered().contains("place") || c.remembered().contains("news")))
+                        out.add(choice("again"));
                     return out;
                 }
                 out.add(choice("news"));
@@ -102,8 +133,9 @@ public abstract class TownScript implements NpcScript {
                 out.add(choice("place"));
                 out.add(choice("people"));
                 if (p.trust >= 1) out.add(choice("self"));
-                out.add(choice(c.helped() >= 3 ? "rumor2" : c.helped() >= 1 || p.quest == NpcProgress.Quest.DONE ? "rumor1" : "rumor0"));
-                if (p.quest == NpcProgress.Quest.NONE) out.add(choice("help"));
+                out.add(choice(c.story() >= 21 ? "rumor3" : c.helped() >= 3 ? "rumor2"
+                    : c.helped() >= 1 || p.quest == NpcProgress.Quest.DONE ? "rumor1" : "rumor0"));
+                if (p.quest == NpcProgress.Quest.NONE) { if (offersHelp(c)) out.add(choice("help")); }
                 else if (ready(c)) out.add(choice("thanks"));
                 else if (p.quest == NpcProgress.Quest.ACTIVE) out.add(choice("remind"));
                 for (String topic : story(c)) out.add(choice(topic));
@@ -157,9 +189,10 @@ public abstract class TownScript implements NpcScript {
                     return new Reward(o.item(), 1);
                 }
         switch (node) {
-            case "first_lost" -> { p.met = true; p.trust(1); }
-            case "first_here", "first_rude", "again" -> p.met = true;
-            case "bye" -> p.talks++;
+            // reaccionar al saludo no es presentarse: el nombre se pregunta aparte
+            case "first_lost" -> p.trust(1);
+            case "name", "again" -> p.met = true;
+            case "bye" -> { if (p.met) p.talks++; }
             case "sort2_ok", "book_memory" -> p.trust(1); // cada uno se ofrece una sola vez (ver Story)
             case "help" -> {
                 if (p.quest == NpcProgress.Quest.NONE) { p.quest = NpcProgress.Quest.ACTIVE; p.objectives.clear(); }
@@ -181,7 +214,7 @@ public abstract class TownScript implements NpcScript {
     @Override
     public final boolean memorable(String node) {
         return node.startsWith("first_") || node.startsWith("rumor")
-            || List.of("news", "place", "people", "self", "after", "village").contains(node);
+            || List.of("name", "news", "place", "people", "self", "after", "village", "victory").contains(node);
     }
 
     @Override public final List<int[]> objectives() { return objectives; }

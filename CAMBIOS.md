@@ -1,7 +1,24 @@
+## Ballena Blanca: cinemáticas nuevas al estilo de Petelgeuse y ramas con QTE (31-dic-2026): SIN COMPILAR NI PROBAR
+- Rehechas: aparición, retirada y clones, golpe al ojo, herida, tragada, expulsión, núcleo (aparición y corte), llegada al árbol y resonancia. Pocas tomas largas y cercanas, fundidas entre sí, con ángulo bajo, cámara en mano y franjas. Duraciones y anclas sin cambios.
+- Todas las escenas de la Ballena usan el motor de cámara de Petelgeuse, sin jugadores en pantalla. Recorrido interior, válvulas, clones en holograma y caída del árbol conservan su encuadre.
+- Ya no se les aplica el retoque «trailer» (`SceneStyle`). Se quitó `/zerocine ballena`. Las escenas de la historia no cambian.
+- Huida del árbol: caen ramas y hay un QTE (saltar, izquierda, derecha, agacharse) sin perder el control. Fallar quita vida, nunca mata.
+- El giro de vista al llegar los clones (sin quitar el control) no cambia. La barra de la Ballena no se tocó.
+- Sin verificar: encuadres en el juego (ballena dentro de cuadro, cámara contra bloques) y las pruebas de `tools/` de las escenas.
+
 ## Cinemáticas protegidas y sin invulnerabilidad al reaparecer (31-dic-2026): SIN COMPILAR NI PROBAR
 - `cinematic/SceneShield`: durante las cinemáticas con cámara y los diálogos de la historia las criaturas no hacen daño, y los monstruos comunes a 24 bloques desaparecen.
 - Corregido: tras Return by Death quedaban hasta 20 s de invulnerabilidad cuando el control volvía antes de terminar la restauración. Ahora se puede recibir daño apenas vuelve el control.
 - No cubre las cinemáticas que solo existen en el cliente.
+
+## Revisión del sistema de diálogos (31-dic-2026): SIN COMPILAR NI PROBAR
+- Presentaciones: los cinco vecinos principales ya no dicen su nombre solos; primero se reacciona a su saludo y después se pregunta. Los del pueblo Mathers también se presentan antes de ofrecer su tema. Hasta entonces se los ve por su oficio (cartel, subtítulos y panel de misiones).
+- El trabajo se ofrece con contexto: Alden después de dar techo; los demás después de contar a qué se dedican.
+- Colores de las opciones según su función: amarillo (historia principal), celeste (encargo secundario), blanco (charla). `Story.kind`.
+- Ritmo: frases más cortas en pantalla, sin pausa larga tras hablar el jugador, clic derecho para pasar. Las escenas de la mansión, capital, Arcos 4 y 5 y la reunión ya no usan 4 s fijos por frase.
+- Movimiento bloqueado durante la charla (`dialogue/TalkPayload`): agacharse la corta; también se corta si atacan al jugador, suena la alarma o el vecino desaparece. Caduca solo a los 2 s sin aviso del servidor.
+- Coherencia: comentarios tras caer la Mabeastia, personajes de la mansión y la capital responden fuera de su turno, desconocidos sin nombre en los subtítulos, pistas para llegar de un vecino al siguiente.
+- Pendiente: la conversación de Echidna y las frases de combate no se tocaron.
 
 ## Petelgeuse: huida de la cueva y final con el Evangelio (31-dic-2026): SIN COMPILAR NI PROBAR
 - Al agotar la vida en la fase III la cueva se derrumba y la araña persigue a los participantes de la arena a la boca, por los túneles reales de la cueva (unos 45 s).

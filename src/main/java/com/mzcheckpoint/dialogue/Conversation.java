@@ -19,8 +19,11 @@ public final class Conversation {
         public static Line player(String text) { return new Line(text, true, false); }
         public static Line action(String text) { return new Line(text, false, true); }
         /** Ticks needed to read it. */
-        public int hold() { return Math.min(260, Math.max(30, 14 + (int) (text.length() * 1.7))); }
+        public int hold() { return holdFor(text); }
     }
+
+    /** Cuánto queda una frase en pantalla: unas 17 letras por segundo, entre 1,5 y 9 segundos. */
+    public static int holdFor(String text) { return Math.min(180, Math.max(30, 16 + (int) (text.length() * 1.15))); }
 
     public record Choice(String next, String label, String say) {
         public Choice(String next, String label) { this(next, label, label); }
@@ -68,9 +71,15 @@ public final class Conversation {
         Choice c = runner.find(next);
         if (c == null) return null;
         play(c.next());
-        if (phase == Phase.PLAY) runner.pause(Math.max(30, Math.min(170, 20 + (int) (c.say().length() * 1.8))));
+        if (phase == Phase.PLAY) runner.pause(sayTicks(c.say()));
         return c;
     }
+
+    /** Lo que se espera antes de la respuesta a algo que dijo el jugador. */
+    public static int sayTicks(String text) { return Math.max(14, Math.min(40, 8 + text.length() / 2)); }
+
+    /** El jugador pide seguir: la frase siguiente sale ya. */
+    public void skip() { if (phase == Phase.PLAY) runner.skip(); }
 
     private void openMenu() {
         List<Choice> options = content.choices();

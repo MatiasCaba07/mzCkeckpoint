@@ -31,6 +31,9 @@ public interface NpcScript {
 
     Conversation.Content content(Supplier<Context> context);
 
+    /** Cómo se lo llama antes de que se presente, o null para usar su oficio. */
+    default String stranger() { return null; }
+
     /** Efectos de entrar a un nodo, sobre una copia del progreso. Devuelve la recompensa o null. */
     Reward enter(String node, NpcProgress progress);
 

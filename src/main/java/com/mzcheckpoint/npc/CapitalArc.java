@@ -51,38 +51,40 @@ final class CapitalArc {
         "Lo que roba lo vende en la taberna de Rom. La casa grande del techo roto."};
 
     private static final String[][] MEET = {
-        {"emilia", "¡Espera! ¡Devuélveme mi insignia!"},
+        {"chica", "¡Espera! ¡Devuélveme mi insignia!"},
         {"", "¿Te robaron?"},
-        {"emilia", "Sí. La necesito de vuelta. ¿La viste pasar?"},
-        {"", "Te ayudo. Preguntemos a la gente."}};
+        {"chica", "Sí, acaban de quitármela. La necesito de vuelta. ¿Viste por dónde se fue?"},
+        {"", "No me fijé bien. Pero puedo ayudarte. ¿Cómo te llamas?"},
+        {"emilia", "Emilia. Preguntemos en el barrio: no puede haber ido muy lejos."}};
     private static final String[][] DEATH_1 = {
         {"", "¿Hola? Buscamos una insignia..."},
-        {"elsa", "Qué pena. Llegaste antes de tiempo."},
+        {"mujer", "Qué pena. Llegaste antes de tiempo."},
         {"", "¿Quién...?"}};
     private static final String[][] DEATH_2 = {
         {"felt", "Tengo la insignia, sí. ¿Y tú qué ofreces por ella?"},
         {"", "Hablemos rápido. Va a venir alguien peligroso."},
         {"felt", "Buen truco para bajar el precio."},
-        {"elsa", "Buenas noches. Veo que hay más gente de la que esperaba."},
+        {"mujer", "Buenas noches. Veo que hay más gente de la que esperaba."},
         {"felt", "¡Tú eres la que me encargó el trabajo!"},
-        {"elsa", "Y ya no hace falta pagarlo."}};
+        {"mujer", "Y ya no hace falta pagarlo."}};
     private static final String[][] REFUSED = {
         {"", "Van a matar gente en la taberna. Necesito ayuda."},
         {"Caballero", "¿En los barrios bajos? No movemos la guardia por un presentimiento."},
         {"", "¡Es en serio!"},
         {"Caballero", "Circula."},
-        {"reinhard", "...Qué raro. La espada se movió."}};
+        {"pelirrojo", "...Qué raro. La espada se movió."}};
     private static final String[][] DEAL = {
         {"", "Antes de que vayas a venderla: te conviene escucharme."},
         {"felt", "Habla en la taberna. Ahí negocio yo."}};
     private static final String[][] KNOCK = {
         {"felt", "Alguien golpea."},
         {"emilia", "Al fin te encuentro. Vengo por mi insignia."},
-        {"elsa", "Qué reunión tan concurrida."},
+        {"mujer", "Qué reunión tan concurrida."},
         {"", "¡Es ella! ¡Cuidado!"}};
     private static final String[][] RESCUE = {
-        {"reinhard", "Perdón por la demora. Desde aquí me ocupo yo."},
-        {"elsa", "El Santo de la Espada... Otra vez será."},
+        {"pelirrojo", "Perdón por la demora. Desde aquí me ocupo yo."},
+        {"mujer", "El Santo de la Espada... Otra vez será."},
+        {"reinhard", "Me llamo Reinhard. Ya están a salvo."},
         {"emilia", "Oye... ¿estás bien? ¡Oye!"}};
 
     private static final Set<UUID> anchored = new HashSet<>();
@@ -240,7 +242,7 @@ final class CapitalArc {
         for (int i = 0; i < NEIGHBOURS.length; i++) {
             if ((mask & 1 << i) != 0 || !near(p, site, NEIGHBOURS[i], 4)) continue;
             heard.put(id, mask | 1 << i);
-            MathersMansion.say(p, "Vecino", TALES[i]);
+            MathersMansion.start(p, new String[][] {{"", "Disculpe, ¿vio pasar corriendo a una chica?"}, {"Vecino", TALES[i]}}, x -> { });
             return;
         }
         if (mask != 7 || !advance(server, p, 53)) return;

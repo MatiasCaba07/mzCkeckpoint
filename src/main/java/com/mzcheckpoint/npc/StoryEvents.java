@@ -1,5 +1,6 @@
 package com.mzcheckpoint.npc;
 
+import com.mzcheckpoint.dialogue.Conversation;
 import com.mzcheckpoint.dialogue.DialogueNet;
 import com.mzcheckpoint.leviathan.SceneCamPayload;
 import com.mzcheckpoint.leviathan.SceneScript;
@@ -20,7 +21,7 @@ final class StoryEvents {
     private StoryEvents() {}
 
     /** Segundos junto a Serah que dura la ronda; segundos máximos de espera antes de empezar la reunión. */
-    private static final int PATROL = 90, WAIT = 90, EVERY = 4;
+    private static final int PATROL = 90, WAIT = 90;
 
     /** {quién, qué dice}; "" es el protagonista. */
     private static final String[][] MEETING = {
@@ -36,7 +37,8 @@ final class StoryEvents {
         {"alden", "Y tú ya tienes tu lugar en ellos."}};
 
     private static final class Meeting {
-        int waited, second, line;
+        int waited, line, wait, shown;
+        boolean started;
     }
 
     private static final Map<UUID, Integer> walking = new HashMap<>();
@@ -57,6 +59,27 @@ final class StoryEvents {
             if (!p.isAlive() || p.isSpectator()) continue;
             if (data.patrol(p.getUUID()) == 1) patrol(server, level, p);
             if (data.story(p.getUUID()) == 14) meeting(server, level, site, p);
+        }
+    }
+
+    static boolean busy(ServerPlayer p) {
+        Meeting m = meetings.get(p.getUUID());
+        return m != null && m.started;
+    }
+
+    static void skip(ServerPlayer p) {
+        Meeting m = meetings.get(p.getUUID());
+        if (m != null && m.shown >= 6) m.wait = 0;
+    }
+
+    /** Cada tick: las frases de la reunión, al ritmo de lectura. */
+    static void playMeetings(MinecraftServer server) {
+        if (meetings.isEmpty()) return;
+        for (UUID id : java.util.List.copyOf(meetings.keySet())) {
+            Meeting m = meetings.get(id);
+            ServerPlayer p = server.getPlayerList().getPlayer(id);
+            if (p == null) { meetings.remove(id); continue; }
+            if (m != null && m.started && p.isAlive() && !p.isSpectator()) play(server, server.overworld(), p, m);
         }
     }
 
@@ -96,7 +119,7 @@ final class StoryEvents {
             NpcEntity npc = profile.visit() == null && !NpcSites.isMathers(profile) ? find(server, level, profile.id()) : null;
             if (npc != null) npc.meetUntil = level.getGameTime() + 100;
         }
-        if (m.line == 0 && m.second == 0) {
+        if (!m.started) {
             Map<String, NpcEntity> here = new LinkedHashMap<>();
             for (NpcProfile profile : NpcProfiles.MAIN) {
                 NpcEntity npc = find(server, level, profile.id());
@@ -104,21 +127,27 @@ final class StoryEvents {
             }
             // espera a los cinco; si alguno no logra llegar, empieza igual con quienes estén
             if (here.size() < NpcProfiles.MAIN.size() && (++m.waited < WAIT || here.isEmpty())) return;
+            m.started = true;
             camera(p, site);
         }
-        if (m.second++ % EVERY != 0) return;
+    }
+
+    private static void play(MinecraftServer server, ServerLevel level, ServerPlayer p, Meeting m) {
+        if (m.shown++ % 10 == 0) DialogueNet.hold(p, 40, false);
+        if (m.wait > 0) { m.wait--; return; }
         while (m.line < MEETING.length) {
             String[] line = MEETING[m.line++];
-            if (line[0].isEmpty()) {
-                say(p, "", line[1]);
-                return;
+            if (!line[0].isEmpty()) {
+                NpcEntity npc = find(server, level, line[0]);
+                if (npc == null) continue; // quien no llegó no habla
+                npc.gesture("talk", 60);
             }
-            NpcEntity npc = find(server, level, line[0]);
-            if (npc == null) continue; // quien no llegó no habla
-            npc.gesture("talk", 60);
             say(p, line[0], line[1]);
+            m.wait = Conversation.holdFor(line[1]);
+            m.shown = 1;
             return;
         }
+        DialogueNet.release(p);
         if (NpcStore.update(server, x -> x.story(p.getUUID(), 15))) {
             meetings.remove(p.getUUID());
             p.displayClientMessage(Component.literal("Valdoria ya te cuenta como de los suyos"), true);
@@ -138,7 +167,7 @@ final class StoryEvents {
     private static void say(ServerPlayer p, String who, String text) {
         NpcProfile profile = NpcProfiles.byId(who);
         String speaker = profile == null ? p.getName().getString() : profile.name();
-        if (DialogueNet.hasSubtitles(p)) DialogueNet.subtitle(p, profile == null ? 1 : 2, speaker, text, 80);
+        if (DialogueNet.hasSubtitles(p)) DialogueNet.subtitle(p, profile == null ? 1 : 2, speaker, text, Conversation.holdFor(text));
         else p.sendSystemMessage(Component.literal(speaker + ": " + text));
     }
 }

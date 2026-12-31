@@ -58,7 +58,7 @@ public final class MathersArc3 {
         {"", "Entonces, ¿qué es?"},
         {"beatrice", "Es la última pregunta que Betty no va a responder. Fuera."}};
     private static final String[][] DINNER = {
-        {"emilia", "Siéntate con nosotros. Él también viajó bastante, ¿verdad?"},
+        {"emilia", "Siéntate con nosotros. Cuéntales: tú has viajado bastante, ¿verdad?"},
         {"rem", "¿Cómo es la vida de un viajero?"},
         {"", "Se camina mucho y se recuerda poco."},
         {"ram", "Qué viajero tan práctico. Ni anécdotas tiene que cargar."},
@@ -130,7 +130,7 @@ public final class MathersArc3 {
         else if (stage == 69 && key.equals("emilia")) {
             if (server.overworld().getDayTime() % 24000L < 12000L) outing(p, server);
             else MathersMansion.say(p, "emilia", "Ya es tarde. Mejor bajamos al pueblo mañana, de día.");
-        }
+        } else MathersMansion.idle(p, key, stage);
     }
 
     /** Una vez por segundo, por cada jugador en estas etapas. */
