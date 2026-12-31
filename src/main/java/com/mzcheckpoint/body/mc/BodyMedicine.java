@@ -60,6 +60,7 @@ final class BodyMedicine {
 
     /** Tras morir (o volver por la muerte): se corta la medicina en curso, la adicción se queda. */
     static void onDeathOrRestore(ServerPlayer p) {
+        BodyNausea.clear(p);
         MedState m = of(p);
         m.clearAcute();
         for (Holder<MobEffect> e : new Holder[] {BodyEffects.MORPHINE, BodyEffects.PAINKILLER, BodyEffects.ADRENALINE_SPEED, BodyEffects.ADRENALINE_ATTACK_SPEED,

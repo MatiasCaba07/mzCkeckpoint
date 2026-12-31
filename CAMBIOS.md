@@ -1645,3 +1645,6 @@ Parte 1 del documento de dragones del usuario (familia terrestre). El dragón te
 - **Lugunica:** los dragones pasivos de la entrada ahora son Diana negra (2 de cada 3) y escarlata (1 de cada 3), algunos con guardia.
 - **Textos:** nombres es/en, subtítulos, fichas del bestiario y catálogo.
 - **Sin verificar / pendiente:** todo en el juego (asiento a la altura de la silla, jinete sin atravesar el lomo, marcha con los pies planos, tamaño de la caja contra la cabeza que sube más); no se probó el enganche del carruaje con la Diana (cuerpo más corto que el bípedo); no hay variación de tamaño entre ejemplares ni razas de montaña, bosque, llanura, nieve y carga (solo las tres canon); acuáticos, voladores y Volcanica siguen pendientes.
+
+## Etapa 1 del porte de First Aid Enhanced: náuseas y vómitos
+Clases puras adaptadas de Enhanced en `body/enh` (`NauseaRules`, `NauseaState`, `VomitingState`), `BodyNausea` (servidor: el efecto Náusea y la abstinencia de morfina generan náusea; hay vómitos con pérdida de hambre, partículas, sonido y frenado de movimiento). Prueba `NauseaSim` (19). Sin compilar en CI ni probar en juego. Plan: `PORTE_FIRSTAID_ENHANCED.md`.

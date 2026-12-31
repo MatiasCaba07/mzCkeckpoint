@@ -129,7 +129,7 @@ public final class BodyService implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(BodyService::loadConfig);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> reset());
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> onJoin(server, handler.getPlayer()));
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> { BodyMedicine.flushAndForget(handler.getPlayer()); BodyRescue.forget(handler.getPlayer()); HOLDERS.remove(handler.getPlayer()); EXCLUDED.remove(handler.getPlayer()); CRAWLING.remove(handler.getPlayer()); });
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> { BodyMedicine.flushAndForget(handler.getPlayer()); BodyNausea.forget(handler.getPlayer()); BodyRescue.forget(handler.getPlayer()); HOLDERS.remove(handler.getPlayer()); EXCLUDED.remove(handler.getPlayer()); CRAWLING.remove(handler.getPlayer()); });
         ServerLivingEntityEvents.AFTER_DEATH.register((e, src) -> { if (e instanceof ServerPlayer p) { onDeath(p); BodyMedicine.flushAndForget(p); } });
         // Fires only for damage that was really applied; damageTaken is what vanilla actually took off (after armor and effects),
         // so the body and vanilla health always move together.
@@ -443,6 +443,7 @@ public final class BodyService implements ModInitializer {
             p.setSprinting(false);
         }
         BodyMedicine.tick(p, s, balance);
+        BodyNausea.tick(p, BodyMedicine.of(p), !s.isDowned());
         boolean limping = !MovementRules.of(s).crawl() && (s.isLost(BodyPart.FOOT_L) || s.isLost(BodyPart.FOOT_R));
         if (limping ? slow % 3 == 0 : slow % 5 == 0) applyDerived(p, s);
         if (CRAWLING.contains(p)) p.setPose(Pose.SWIMMING);   // fallback for the pose mixin (PlayerPoseMixin)
@@ -771,6 +772,7 @@ public final class BodyService implements ModInitializer {
         syncVanillaHealth(p, h, true);
         BodyMedicine.onDeathOrRestore(p);
         p.removeEffect(MobEffects.DARKNESS); p.removeEffect(MobEffects.SLOWNESS); p.removeEffect(MobEffects.BLINDNESS);
+        BodyNausea.clear(p);
         c.getSource().sendSuccess(() -> Component.translatable("mzcheckpoint.cuerpo.admin.reseteado", p.getName()), true);
         return 1;
     }
