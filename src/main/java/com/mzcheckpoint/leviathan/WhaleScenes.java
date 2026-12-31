@@ -91,6 +91,7 @@ public final class WhaleScenes implements ModInitializer {
                 if (s == null || s.shots.isEmpty()) continue;
                 SceneStyle.trailer(s);
                 ServerPlayNetworking.send(p, new SceneCamPayload(s)); n++;
+                com.mzcheckpoint.cinematic.SceneShield.on(p, s.total());
                 if (lock && srv != null) { LeviathanIntro.lock(p, true); lockUntil.put(p.getUUID(), (long) srv.getTickCount() + s.total() + 5); }
             } catch (Throwable t) { System.out.println("[mzcheckpoint] escena: " + t); }
         }
@@ -99,7 +100,7 @@ public final class WhaleScenes implements ModInitializer {
 
     public static void stop(Collection<ServerPlayer> ps) {
         for (ServerPlayer p : new ArrayList<>(ps)) {
-            try { if (ServerPlayNetworking.canSend(p, SceneCamPayload.TYPE)) ServerPlayNetworking.send(p, new SceneCamPayload(new SceneScript())); unlock(p); } catch (Throwable ignored) { }
+            try { if (ServerPlayNetworking.canSend(p, SceneCamPayload.TYPE)) ServerPlayNetworking.send(p, new SceneCamPayload(new SceneScript())); com.mzcheckpoint.cinematic.SceneShield.on(p, 0); unlock(p); } catch (Throwable ignored) { }
         }
     }
 

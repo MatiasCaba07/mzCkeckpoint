@@ -1,3 +1,8 @@
+## Cinemáticas protegidas y sin invulnerabilidad al reaparecer (31-dic-2026): SIN COMPILAR NI PROBAR
+- `cinematic/SceneShield`: durante las cinemáticas con cámara y los diálogos de la historia las criaturas no hacen daño, y los monstruos comunes a 24 bloques desaparecen.
+- Corregido: tras Return by Death quedaban hasta 20 s de invulnerabilidad cuando el control volvía antes de terminar la restauración. Ahora se puede recibir daño apenas vuelve el control.
+- No cubre las cinemáticas que solo existen en el cliente.
+
 ## Petelgeuse: huida de la cueva y final con el Evangelio (31-dic-2026): SIN COMPILAR NI PROBAR
 - Al agotar la vida en la fase III la cueva se derrumba y la araña persigue a los participantes de la arena a la boca, por los túneles reales de la cueva (unos 45 s).
 - QTE con las teclas normales (saltar, izquierda, derecha, agacharse) para esquivar rocas. Cada fallo quita vida (nunca mata) y acerca a la araña; al tercero los atrapa y la huida se repite.

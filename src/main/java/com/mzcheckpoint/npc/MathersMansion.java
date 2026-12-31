@@ -219,6 +219,7 @@ public final class MathersMansion {
     }
 
     private static void play(MinecraftServer server, ServerLevel level, ValdoriaSite.Site site, ServerPlayer p, Scene s) {
+        com.mzcheckpoint.cinematic.SceneShield.on(p, 30); // tampoco durante el diálogo
         if (s.second++ % EVERY != 0) return;
         if (s.line < s.lines.length) {
             String[] line = s.lines[s.line++];
@@ -269,7 +270,9 @@ public final class MathersMansion {
     }
 
     static void send(ServerPlayer p, SceneScript s) {
-        if (ServerPlayNetworking.canSend(p, SceneCamPayload.TYPE)) ServerPlayNetworking.send(p, new SceneCamPayload(s));
+        if (!ServerPlayNetworking.canSend(p, SceneCamPayload.TYPE)) return;
+        com.mzcheckpoint.cinematic.SceneShield.on(p, s.total());
+        ServerPlayNetworking.send(p, new SceneCamPayload(s));
     }
 
     private static void hint(ServerPlayer p, String text) { p.displayClientMessage(Component.literal(text), true); }

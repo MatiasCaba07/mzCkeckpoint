@@ -181,7 +181,9 @@ final class MathersArc {
     }
 
     private static void send(ServerPlayer p, SceneScript s) {
-        if (ServerPlayNetworking.canSend(p, SceneCamPayload.TYPE)) ServerPlayNetworking.send(p, new SceneCamPayload(s));
+        if (!ServerPlayNetworking.canSend(p, SceneCamPayload.TYPE)) return;
+        com.mzcheckpoint.cinematic.SceneShield.on(p, s.total());
+        ServerPlayNetworking.send(p, new SceneCamPayload(s));
     }
 
     private static void hint(ServerPlayer p, String text) { p.displayClientMessage(Component.literal(text), true); }

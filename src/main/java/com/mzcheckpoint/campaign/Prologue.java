@@ -173,7 +173,11 @@ public final class Prologue implements ModInitializer {
         e.z = p.getZ();
         running.put(id, e);
         p.teleportTo(level, e.x, e.y, e.z, Set.of(), 0.0F, 0.0F, true); // mirando al sur, hacia donde apunta la escena
-        if (ServerPlayNetworking.canSend(p, SceneCamPayload.TYPE)) ServerPlayNetworking.send(p, new SceneCamPayload(scene(e.x, e.y, e.z)));
+        if (ServerPlayNetworking.canSend(p, SceneCamPayload.TYPE)) {
+            SceneScript opening = scene(e.x, e.y, e.z);
+            com.mzcheckpoint.cinematic.SceneShield.on(p, opening.total());
+            ServerPlayNetworking.send(p, new SceneCamPayload(opening));
+        }
         sound(level, e.x, e.y, e.z, "cine.wind", 1.0F, 0.8F);
     }
 
@@ -205,8 +209,10 @@ public final class Prologue implements ModInitializer {
         if (p == null || !able(p)) { // desconectado o cambió de modo: se cancela y volverá a intentarse
             removeWolves(e);
             CheckpointLock.unlock(LOCK);
-            if (p != null && ServerPlayNetworking.canSend(p, SceneCamPayload.TYPE))
+            if (p != null && ServerPlayNetworking.canSend(p, SceneCamPayload.TYPE)) {
+                com.mzcheckpoint.cinematic.SceneShield.on(p, 0);
                 ServerPlayNetworking.send(p, new SceneCamPayload(new SceneScript()));
+            }
             exploring.remove(id);
             return false;
         }

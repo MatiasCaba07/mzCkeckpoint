@@ -480,6 +480,7 @@ public final class NpcService implements ModInitializer {
         Vec3 from = v.add(side.scale(0.8)).add(-side.z * 0.7, 0.2, side.x * 0.7);
         s.add(new SceneScript.Shot(80).cam(from.x, from.y, from.z, from.x, from.y, from.z).look(a.x, a.y, a.z, a.x, a.y, a.z)
             .fov(1.0F, 0.85F));
+        com.mzcheckpoint.cinematic.SceneShield.on(p, s.total());
         ServerPlayNetworking.send(p, new SceneCamPayload(s));
     }
 

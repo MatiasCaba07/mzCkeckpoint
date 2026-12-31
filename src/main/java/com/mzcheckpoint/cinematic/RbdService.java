@@ -29,18 +29,21 @@ public final class RbdService implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(SceneShield::tick);
         PayloadTypeRegistry.playS2C().register(RbdPayload.TYPE, RbdPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(DeathPosePayload.TYPE, DeathPosePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(RbdAckPayload.TYPE, RbdAckPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(RbdAckPayload.TYPE, (payload, context) -> {
             UUID id = context.player().getUUID();
-            // one more second: the restored entities arrive a few ticks after the player
-            context.server().execute(() -> shield.computeIfPresent(id, (k, v) -> (long) context.server().getTickCount() + 20L));
+            // the controls are back: from this moment the player can be hurt. Removing the entry also stops a later
+            // restored() (the short blink does not wait for the restore) from shielding the player all over again
+            context.server().execute(() -> shield.remove(id));
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> { shield.remove(h.getPlayer().getUUID()); lastBegin.remove(h.getPlayer().getUUID()); DeathContext.forget(h.getPlayer().getUUID()); });
-        ServerLifecycleEvents.SERVER_STOPPED.register(s -> { shield.clear(); lastBegin.clear(); DeathContext.forgetAll(); });
+        ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> { shield.remove(h.getPlayer().getUUID()); SceneShield.forget(h.getPlayer().getUUID()); lastBegin.remove(h.getPlayer().getUUID()); DeathContext.forget(h.getPlayer().getUUID()); });
+        ServerLifecycleEvents.SERVER_STOPPED.register(s -> { shield.clear(); SceneShield.clear(); lastBegin.clear(); DeathContext.forgetAll(); });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, src, amount) -> {
             if (!(e instanceof ServerPlayer p) || src.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
+            if (src.getEntity() instanceof net.minecraft.world.entity.Mob && SceneShield.active(p)) return false;
             Long until = shield.get(p.getUUID());
             return until == null || p.level().getServer().getTickCount() >= until;
         });
