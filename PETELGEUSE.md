@@ -5,7 +5,7 @@
 ## Uso
 - Nueva dependencia obligatoria: GeckoLib 5.4.4 (Fabric 1.21.11), en `mods/`.
 - Aparece solo en la arena de la cueva. El combate empieza en supervivencia o creativo (no espectador) a menos de 24 bloques y con línea de visión. En creativo el jefe ataca, pero el jugador no recibe daño.
-- Pruebas: `/zeropetel invocar`, `/zeropetel fase 2|3`, `/zeropetel reiniciar`. Saltar cinemática: saltar o agacharse 3 veces.
+- Pruebas: `/zeropetel invocar`, `/zeropetel fase 2|3`, `/zeropetel huida` (persecución final, durante la pelea), `/zeropetel reiniciar`. Saltar cinemática: saltar o agacharse 3 veces.
 
 ## Fases (500 de vida)
 | Fase | Vida | Qué pasa | Apertura (más daño) |

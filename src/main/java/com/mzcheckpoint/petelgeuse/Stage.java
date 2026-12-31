@@ -109,7 +109,7 @@ final class Stage {
     }
 
     /** Bloque que vuela solo como efecto: al caer desaparece, nunca queda puesto. */
-    private void launch(ServerLevel level, Vec3 from, Vec3 velocity) {
+    void launch(ServerLevel level, Vec3 from, Vec3 velocity) {
         BlockPos at = BlockPos.containing(from);
         if (!level.getBlockState(at).isAir()) return;
         FallingBlockEntity rock = FallingBlockEntity.fall(level, at, Blocks.COBBLED_DEEPSLATE.defaultBlockState());

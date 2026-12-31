@@ -1,3 +1,13 @@
+## Petelgeuse: huida de la cueva y final con el Evangelio (31-dic-2026): SIN COMPILAR NI PROBAR
+- Al agotar la vida en la fase III la cueva se derrumba y la araña persigue a los participantes de la arena a la boca, por los túneles reales de la cueva (unos 45 s).
+- QTE con las teclas normales (saltar, izquierda, derecha, agacharse) para esquivar rocas. Cada fallo quita vida (nunca mata) y acerca a la araña; al tercero los atrapa y la huida se repite.
+- En la salida: sacar su Evangelio, prenderle fuego y lanzárselo a la cara (tres QTE; si se falla, se repite el paso). No muere: se retira derribado a la arena.
+- Si el jefe se invocó fuera de la cueva, no hay persecución: solo el lanzamiento en el lugar.
+- Reemplaza la cinemática final anterior. Se puede interrumpir con Return by Death o `/zeropetel reiniciar`. Durante la huida no se corta saltando.
+- Archivos: `petelgeuse/Escape`, `ChasePath`, `ChasePackets`, `client/petelgeuse/ChaseClient`; `DirectorClient.playInteractive`.
+- Sin verificar: movimiento del jugador por el recorrido (posibles tirones), cámara en las curvas, y la araña atraviesa paredes en los túneles estrechos.
+- Prueba: `/zeropetel huida` durante la pelea.
+
 ## Revisión general de la campaña (31-dic-2026): SIN COMPILAR NI PROBAR
 - Punto de regreso fijado al cerrar el día en la mansión, al llegar a la mansión en el Arco 3 y al terminar los Arcos 3 y 4: morir ya no devuelve al tramo anterior.
 - Arco 5: el combate es en el propio Gran Árbol (así está armado el mod); se quitó el viaje a otras llanuras. Si la Ballena ya cayó, la historia avanza sola.

@@ -61,10 +61,10 @@ import java.util.UUID;
  * Nunca muere: a 1 de vida queda derribado y hay un final; no entrega recompensas.
  */
 public final class Petelgeuse extends Monster implements GeoEntity, RewindAware {
-    public static final int DORMANT = 0, INTRO = 1, FIGHT = 2, TRANSFORM = 3, DOWNED = 4;
+    public static final int DORMANT = 0, INTRO = 1, FIGHT = 2, TRANSFORM = 3, DOWNED = 4, ESCAPE = 5;
     /** Postura sostenida que el cliente debe animar. */
     private static final int ACT_NONE = 0, ACT_CEILING = 1, ACT_EXPOSED = 2, ACT_FLOAT = 3, ACT_WALL = 4, ACT_SHORT = 5;
-    public static final int HANDS = 7, INTRO_TICKS = 220, POSSESSION_TICKS = 180, SWAP_TICK = 180, TRANSFORM_TICKS = 285, ENDING_TICKS = 220;
+    public static final int HANDS = 7, INTRO_TICKS = 220, POSSESSION_TICKS = 180, SWAP_TICK = 180, TRANSFORM_TICKS = 285, ENDING_TICKS = 60;
     public static final double ARENA_RADIUS = 27, FIGHT_RADIUS = 42;       // incluye los huecos que abre el derrumbe
     private static final String LOCK = "petelgeuse";
 
@@ -114,6 +114,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
     private final List<Pending> pending = new ArrayList<>();
     private final Stage stage = new Stage(this);
     private final Banter banter = new Banter(this);
+    private final Escape escape = new Escape(this, stage);
 
     private BlockPos center;
     private int stateTicks, cooldown = 60, emptyTicks, rearm = 100, specialTicks, busyTicks, exposedTicks, combo, stuckTicks;
@@ -225,10 +226,11 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
             case INTRO -> intro(level);
             case FIGHT -> fight(level, fighters);
             case TRANSFORM -> transform(level);
+            case ESCAPE -> { if (!escape.tick(level)) finishEscape(level); }
             default -> ending(level);
         }
         stage.tickLights(level);
-        stage.music(level, fighters, state() == FIGHT ? phase() : 0);
+        if (state() != ESCAPE) stage.music(level, fighters, state() == FIGHT ? phase() : 0);
         if (state() == FIGHT) stage.update(level, fighters);
         if (state() == INTRO || state() == FIGHT || state() == TRANSFORM) {
             emptyTicks = fighters.isEmpty() ? emptyTicks + 1 : 0;
@@ -836,30 +838,42 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
             setState(TRANSFORM);
             cine(fighters(), phase() == 1 ? 3 : 1);
         } else {
-            setState(DOWNED);                                                // final abierto: no muere ni entrega recompensas
-            ending = true;
-            SoulService.record(this, getUUID(), SoulModel.Nature.FACTOR_BEARER, OdLagnaRecord.Kind.ANOMALY, null);
-            for (ServerPlayer p : fighters()) SoulService.observe(p, SoulObservation.PETEL_FALL);
-            if (level() instanceof ServerLevel level) { discardHands(); stage.endFight(level); }
-            CheckpointLock.unlock(LOCK);
-            cine(fighters(), 2);
-            say("Todavía... no... esto no... ha terminado...", 45);
+            startEscape();                                                   // final abierto: no muere; queda la huida
         }
     }
 
-    /** Final: un ultimo intento de levantarse, sus propias manos le fallan y cae. El desenlace definitivo no esta decidido. */
+    private void startEscape() {
+        if (!(level() instanceof ServerLevel level) || center == null) return;
+        List<ServerPlayer> fighters = fighters();
+        discardHands();
+        stage.endFight(level);
+        setState(ESCAPE);
+        entityData.set(ACT, ACT_NONE);
+        getNavigation().stop();
+        escape.start(level, new Escape.BlockCenter(center.getX(), center.getY(), center.getZ()), fighters);
+    }
+
+    /** La huida termino (o no queda nadie que huya): el jefe vuelve a la arena, derribado; sin nadie, el combate se reinicia. */
+    private void finishEscape(ServerLevel level) {
+        List<ServerPlayer> runners = escape.runners(level);
+        escape.cancel(level);
+        if (runners.isEmpty()) { reset(); return; }
+        setState(DOWNED);
+        ending = true;
+        setPos(center.getX() + 0.5, center.getY(), center.getZ() + 0.5);
+        SoulService.record(this, getUUID(), SoulModel.Nature.FACTOR_BEARER, OdLagnaRecord.Kind.ANOMALY, null);
+        for (ServerPlayer p : runners) SoulService.observe(p, SoulObservation.PETEL_FALL);
+        CheckpointLock.unlock(LOCK);
+        stage.title(runners, "Pereza", "Derrotado... por ahora");
+    }
+
+    void onChasePress(ServerPlayer p, int id, int kind) { if (state() == ESCAPE) escape.press(p, id, kind); }
+    boolean escaping(ServerPlayer p) { return state() == ESCAPE && escape.includes(p); }
+
+    /** El jefe ya derribado: solo se apaga la proteccion de la cinematica. */
     private void ending(ServerLevel level) {
         getNavigation().stop();
-        if (!ending) return;
-        int t = stateTicks;
-        if (t == 45) { say("¡Levántense! ¡Manos mías, LEVÁNTENSE!", 40); sound(PetelSounds.SCREAM, 3f, 0.8f); }
-        if (t == 70 || t == 82 || t == 94) { sound(PetelSounds.CRACK, 2f, 0.6f); level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 0.5, getZ(), 50, 3, 0.3, 3, 0.05); }
-        if (t == 110) { say("¿Por qué... no me obedecen...?", 45); sound(PetelSounds.BREAK, 2f, 0.5f); }
-        if (t == 165) say("La diligencia... no conoce final. Volveremos a vernos... ¡desu!", 50);
-        if (t >= ENDING_TICKS) {
-            ending = false;
-            stage.title(fighters(), "Pereza", "Derrotado... por ahora");
-        }
+        if (ending && stateTicks >= ENDING_TICKS) ending = false;
     }
 
     private void darken(int ticks) {
@@ -883,7 +897,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
         rearm = 200;
         ending = false;
         discardHands();
-        if (level() instanceof ServerLevel level) stage.reset(level, center);
+        if (level() instanceof ServerLevel level) { escape.cancel(level); stage.reset(level, center); }
         entityData.set(PHASE, 1);
         getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1.1);
         refreshDimensions();
@@ -894,6 +908,9 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
         sendBar(List.of(), false, false);
         CheckpointLock.unlock(LOCK);
     }
+
+    /** Solo para pruebas (/zeropetel huida). */
+    public void debugEscape() { if (state() == FIGHT) { clearAttacks(); stage.clearHazards(); startEscape(); } }
 
     /** Solo para pruebas (/zeropetel fase n). */
     public void debugPhase(int n) {
@@ -940,7 +957,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
     }
 
     private void keepInside() {
-        if (center == null || state() == DOWNED) return;
+        if (center == null || state() == DOWNED || state() == ESCAPE) return;
         double dx = getX() - center.getX() - 0.5, dz = getZ() - center.getZ() - 0.5;
         stuckTicks = isInWall() && special != Move3.CEILING && special != Move3.WALL ? stuckTicks + 1 : 0;
         if (dx * dx + dz * dz > ARENA_RADIUS * ARENA_RADIUS || getY() < center.getY() - 6 || getY() > center.getY() + 26 || stuckTicks > 20) {
@@ -984,6 +1001,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
     public void remove(RemovalReason reason) {
         if (level() instanceof ServerLevel level) {
             sendBar(List.of(), false, false);
+            escape.cancel(level);
             discardHands();
             stage.dismissFingers();
             stage.music(level, List.of(), 0);
@@ -1002,7 +1020,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
     }
 
     /** Durante una cinematica los participantes no reciben dano (tienen los controles bloqueados). */
-    public boolean inCinematic() { return state() == INTRO || state() == TRANSFORM || state() == DOWNED && ending; }
+    public boolean inCinematic() { return state() == INTRO || state() == TRANSFORM || state() == ESCAPE || state() == DOWNED && ending; }
 
     private void say(String text, int ticks) {
         banter.hush(ticks + 40);
@@ -1046,6 +1064,7 @@ public final class Petelgeuse extends Monster implements GeoEntity, RewindAware 
         stage.loadRubble(in.getStringOr("PetelRubble", ""));
         stage.loadChanges(in.read("PetelChanged", Stage.Changed.CODEC.listOf()).orElse(List.of()));
         apply(in.getIntOr("PetelState", DORMANT), in.getIntOr("PetelPhase", 1));
+        if (in.getIntOr("PetelState", DORMANT) == ESCAPE && center != null) setPos(center.getX() + 0.5, center.getY(), center.getZ() + 0.5);
     }
 
     /** Un combate a medias nunca se reanuda a medias: vuelve a empezar. Solo DOWNED se conserva. */

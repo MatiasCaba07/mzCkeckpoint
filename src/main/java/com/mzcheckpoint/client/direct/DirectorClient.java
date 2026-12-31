@@ -113,6 +113,13 @@ public final class DirectorClient implements ClientModInitializer {
     // Per-scene options (reset by every play): scenes that must go on while the player is dying (death scenes) or was just hurt (limb loss).
     private static boolean surviveDeath;
     private static float hurtGraceS;
+    private static Runnable input;
+
+    /** Escena con QTE: {@code poll} lee las teclas antes de soltarlas; no se corta saltando ni por dano, y el jugador puede girar. */
+    public static void playInteractive(Minecraft mc, Sequence s, Runnable poll) {
+        play(mc, s, false, Float.MAX_VALUE);
+        input = poll;
+    }
 
     /** Plays a scene with options. {@code surviveDeath}: do not end it because the player is dead or dying. {@code hurtGraceS}: seconds from the start during which being hurt does not end it (Float.MAX_VALUE = never ends by damage). */
     public static void play(Minecraft mc, Sequence s, boolean surviveDeath, float hurtGraceS) {
@@ -125,7 +132,7 @@ public final class DirectorClient implements ClientModInitializer {
 
     public static void play(Minecraft mc, Sequence s) {
         if (mc.level == null || mc.player == null) return;
-        surviveDeath = false; hurtGraceS = 0f;
+        surviveDeath = false; hurtGraceS = 0f; input = null;
         seq = s; seq.reset(); t = 0; handT = 0; presses = 0; sincePress = SKIP_WINDOW_TICKS;
         frozenYaw = mc.player.getYRot(); frozenPitch = mc.player.getXRot(); handing = false; playing = true; startLevel = mc.level; lastNanos = System.nanoTime();
         cur.set(new Pose()); fov = Float.NaN;
@@ -134,7 +141,7 @@ public final class DirectorClient implements ClientModInitializer {
     /** Ends the scene by handing the camera back with a morph. */
     public static void stop() { if (playing) { from.set(cur); handing = true; handT = 0; playing = false; } }
 
-    private static void clear() { surviveDeath = false; hurtGraceS = 0f; seq = null; playing = false; handing = false; startLevel = null; fov = Float.NaN; roll = 0; bars = 0; overlayA = 0; }
+    private static void clear() { surviveDeath = false; hurtGraceS = 0f; input = null; seq = null; playing = false; handing = false; startLevel = null; fov = Float.NaN; roll = 0; bars = 0; overlayA = 0; }
 
     private static void tick(Minecraft mc) {
         if (!active()) return;
@@ -149,6 +156,7 @@ public final class DirectorClient implements ClientModInitializer {
     private static void lockInput(Minecraft mc) {
         if (!playing || mc.player == null) return;
         try {
+            if (input != null) { input.run(); KeyMapping.releaseAll(); return; }
             boolean wants = mc.options.keyJump.isDown() || mc.options.keyShift.isDown();
             if (++sincePress > SKIP_WINDOW_TICKS) presses = 0;
             if (wants) { presses++; sincePress = 0; }
