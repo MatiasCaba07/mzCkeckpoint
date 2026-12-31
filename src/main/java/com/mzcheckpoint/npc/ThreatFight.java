@@ -127,6 +127,7 @@ final class ThreatFight {
         s.add(new SceneScript.Shot(70).cam(x + 7, y + 1.5, z - 4, x + 8, y + 3.0, z - 5).look(x, y + 1.2, z, x, y + 2.4, z).shake(0.3F));
         s.add(new SceneScript.Shot(70).cam(p.getX() + 2.5, p.getEyeY() + 0.8, p.getZ() + 1.5, p.getX() + 2.0, p.getEyeY() + 0.5, p.getZ() + 1.0)
             .look(x, y + 2.0, z, x, y + 2.0, z).fov(1.0F, 0.85F));
+        com.mzcheckpoint.cinematic.SceneShield.on(p, s.total());
         ServerPlayNetworking.send(p, new SceneCamPayload(s));
     }
 
@@ -138,8 +139,10 @@ final class ThreatFight {
             return;
         }
         if (beast.isRemoved() || p == null || !p.isAlive() || p.isSpectator() || p.level() != level || p.distanceToSqr(beast) > 48 * 48) {
-            if (p != null && p.isAlive() && ServerPlayNetworking.canSend(p, SceneCamPayload.TYPE) && age < INTRO)
+            if (p != null && p.isAlive() && ServerPlayNetworking.canSend(p, SceneCamPayload.TYPE) && age < INTRO) {
+                com.mzcheckpoint.cinematic.SceneShield.on(p, 0);
                 ServerPlayNetworking.send(p, new SceneCamPayload(new SceneScript()));
+            }
             reset();
             return;
         }

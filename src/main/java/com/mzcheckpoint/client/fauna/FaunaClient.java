@@ -117,7 +117,7 @@ public final class FaunaClient implements ClientModInitializer {
         for (Species sp : Species.values()) {
             EntityType<FaunaEntity> type = FaunaService.TYPES.get(sp);
             boolean glow = sp == Species.GLINT_FROG;
-            EntityRendererRegistry.register(type, c -> new FaunaRenderer<>(c, type, glow, sp == Species.LAND_DRAGON));
+            EntityRendererRegistry.register(type, c -> new FaunaRenderer<>(c, type, glow, sp.isDragon()));
         }
     }
 }

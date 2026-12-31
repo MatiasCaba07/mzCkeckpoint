@@ -131,6 +131,7 @@ final class StoryEvents {
         SceneScript s = new SceneScript();
         s.add(new SceneScript.Shot(90).cam(x - 14, y + 10, z + 14, x - 9, y + 7, z + 10).look(x, y + 1, z, x, y + 1, z).fade(0.6F, 0.0F));
         s.add(new SceneScript.Shot(100).cam(x + 9, y + 3, z + 7, x + 7, y + 3, z - 6).look(x, y + 1.4, z, x, y + 1.4, z));
+        com.mzcheckpoint.cinematic.SceneShield.on(p, s.total());
         ServerPlayNetworking.send(p, new SceneCamPayload(s));
     }
 

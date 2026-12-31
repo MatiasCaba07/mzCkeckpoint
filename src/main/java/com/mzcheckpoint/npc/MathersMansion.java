@@ -84,6 +84,8 @@ public final class MathersMansion {
         MathersArc3.reset();
         CapitalArc.reset();
         ValdoriaRuin.reset();
+        AshesArc.reset();
+        LifausArc.reset();
     }
 
     /** Clic derecho sobre Rem, Ram o Roswaal. true si la historia se hizo cargo. */
@@ -126,13 +128,15 @@ public final class MathersMansion {
         if (data == null) return;
         ServerLevel level = server.overworld();
         ValdoriaSite.Site site = null;
-        boolean placed = false, inside = false, capital = false, ruin = false;
+        boolean placed = false, inside = false, capital = false, ruin = false, whale = false;
         for (ServerPlayer p : level.players()) {
             int stage = data.story(p.getUUID());
             inside |= MathersLoop.inside(stage); // también muerto: el regreso sigue bloqueado
             capital |= stage >= 51 && stage <= 56;
             ruin |= stage == 71;
-            if (!p.isAlive() || p.isSpectator() || stage < 35 || stage > 56 && !MathersArc3.inside(stage) && !ValdoriaRuin.inside(stage)) {
+            whale |= stage == 84;
+            if (!p.isAlive() || p.isSpectator() || stage < 35 || stage > 56 && !MathersArc3.inside(stage) && !ValdoriaRuin.inside(stage)
+                && !AshesArc.inside(stage) && !LifausArc.inside(stage)) {
                 scenes.remove(p.getUUID()); // murió o volvió atrás: la escena se repite cuando toque
                 continue;
             }
@@ -151,6 +155,8 @@ public final class MathersMansion {
             }
             if (CapitalArc.inside(stage)) CapitalArc.tick(server, level, p, stage);
             if (ValdoriaRuin.inside(stage)) ValdoriaRuin.tick(server, level, p, stage);
+            if (stage == 72 || AshesArc.inside(stage)) AshesArc.tick(server, level, p, stage);
+            if (LifausArc.inside(stage)) LifausArc.tick(server, level, p, stage);
             if (MathersArc3.inside(stage)) MathersArc3.tick(server, level, site, p, stage);
             Scene s = scenes.get(p.getUUID());
             if (s == null && stage == 42) watch(server, level, site, p);
@@ -160,6 +166,7 @@ public final class MathersMansion {
         MathersLoop.free(inside);
         CapitalArc.free(capital);
         ValdoriaRuin.free(ruin);
+        LifausArc.free(whale);
     }
 
     static double distance(ServerPlayer p, ValdoriaSite.Site site, Place at) {
@@ -212,6 +219,7 @@ public final class MathersMansion {
     }
 
     private static void play(MinecraftServer server, ServerLevel level, ValdoriaSite.Site site, ServerPlayer p, Scene s) {
+        com.mzcheckpoint.cinematic.SceneShield.on(p, 30); // tampoco durante el diálogo
         if (s.second++ % EVERY != 0) return;
         if (s.line < s.lines.length) {
             String[] line = s.lines[s.line++];
@@ -262,7 +270,9 @@ public final class MathersMansion {
     }
 
     static void send(ServerPlayer p, SceneScript s) {
-        if (ServerPlayNetworking.canSend(p, SceneCamPayload.TYPE)) ServerPlayNetworking.send(p, new SceneCamPayload(s));
+        if (!ServerPlayNetworking.canSend(p, SceneCamPayload.TYPE)) return;
+        com.mzcheckpoint.cinematic.SceneShield.on(p, s.total());
+        ServerPlayNetworking.send(p, new SceneCamPayload(s));
     }
 
     private static void hint(ServerPlayer p, String text) { p.displayClientMessage(Component.literal(text), true); }

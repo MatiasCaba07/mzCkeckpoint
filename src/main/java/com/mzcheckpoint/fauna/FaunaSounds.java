@@ -25,7 +25,7 @@ public final class FaunaSounds {
         for (Species sp : Species.values()) {
             Map<Ev, SoundEvent> m = new EnumMap<>(Ev.class);
             for (Ev ev : Ev.values()) {
-                if (ev == Ev.ATTACK && sp != Species.ASH_FOX && sp != Species.LAND_DRAGON) continue;
+                if (ev == Ev.ATTACK && sp != Species.ASH_FOX && !sp.isDragon()) continue;
                 Identifier id = Identifier.fromNamespaceAndPath("mzcheckpoint", "fauna." + sp.id + "." + ev.key());
                 m.put(ev, Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id)));
             }

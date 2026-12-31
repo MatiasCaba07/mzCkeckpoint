@@ -96,9 +96,9 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
 
     public static AttributeSupplier.Builder attributes(Species sp) {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, sp.health).add(Attributes.MOVEMENT_SPEED, sp.speed).add(Attributes.ATTACK_DAMAGE, Math.max(0.0, sp.damage))
-            .add(Attributes.FOLLOW_RANGE, 28.0).add(Attributes.ARMOR, sp == Species.LAND_DRAGON ? 6.0 : 0.0).add(Attributes.KNOCKBACK_RESISTANCE, sp == Species.LAND_DRAGON ? 0.6 : 0.0)
-            .add(Attributes.ATTACK_KNOCKBACK, sp == Species.LAND_DRAGON ? 1.2 : 0.0)
-            .add(Attributes.STEP_HEIGHT, sp == Species.LAND_DRAGON ? 1.1 : 0.6);
+            .add(Attributes.FOLLOW_RANGE, 28.0).add(Attributes.ARMOR, sp.isDragon() ? 6.0 : 0.0).add(Attributes.KNOCKBACK_RESISTANCE, sp.isDragon() ? 0.6 : 0.0)
+            .add(Attributes.ATTACK_KNOCKBACK, sp.isDragon() ? 1.2 : 0.0)
+            .add(Attributes.STEP_HEIGHT, sp.isDragon() ? 1.1 : 0.6);
     }
 
     private static Species speciesFor(EntityType<?> t) { return Species.of(BuiltInRegistries.ENTITY_TYPE.getKey(t).getPath()); }
@@ -133,7 +133,7 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
         goalSelector.addGoal(0, new FloatGoal(this));
         if (sp.temper != Species.Temper.TERRITORIAL) goalSelector.addGoal(1, new PanicGoal(this, sp.temper == Species.Temper.PREDATOR ? 1.3 : 1.6) { @Override public boolean canUse() { return !bonded() && super.canUse(); } @Override public void tick() { super.tick(); runUntil = tickCount + 10; } });
         // fear: the player (by distance that depends on trust, boldness, crouching), the Mabeasts, and the fauna that hunts this species
-        if (sp != Species.LAND_DRAGON) {
+        if (!sp.isDragon()) {
             goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, 24.0F, 1.1, 1.5, e -> e instanceof Player p && startled(p)) { @Override public void tick() { super.tick(); runUntil = tickCount + 10; } });
             goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Wolgarm.class, 18.0F, 1.1, 1.6, e -> sp != Species.ASH_FOX || e.distanceToSqr(this) < 100.0) { @Override public void tick() { super.tick(); runUntil = tickCount + 10; } });
             goalSelector.addGoal(3, new AvoidEntityGoal<>(this, FaunaEntity.class, 14.0F, 1.1, 1.6, e -> e instanceof FaunaEntity f && FaunaRules.fears(sp, f.species) && !bonded()) { @Override public void tick() { super.tick(); runUntil = tickCount + 10; } });
@@ -146,7 +146,7 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
                 goalSelector.addGoal(4, new FaunaGoals.FollowOwner(this, 7.0, 1.1));
                 targetSelector.addGoal(1, new HurtByTargetGoal(this));
             }
-            case LAND_DRAGON -> {
+            case LAND_DRAGON, WATER_DRAGON -> {
                 goalSelector.addGoal(1, new FaunaGoals.DefendOwner(this));
                 goalSelector.addGoal(2, new FaunaGoals.Territory(this));
                 goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.5, true));
@@ -155,7 +155,7 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
             }
             default -> { }
         }
-        if (sp != Species.LAND_DRAGON) goalSelector.addGoal(3, new FaunaGoals.Watch(this));
+        if (!sp.isDragon()) goalSelector.addGoal(3, new FaunaGoals.Watch(this));
         goalSelector.addGoal(4, new BreedGoal(this, 1.0));
         goalSelector.addGoal(5, new FaunaGoals.FollowParent(this));
         goalSelector.addGoal(5, new FaunaGoals.Rest(this));
@@ -185,7 +185,8 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
             case MOSS_HARE -> i == Items.CARROT || i == Items.DANDELION;
             case STRIPED_PARTRIDGE -> i == Items.WHEAT_SEEDS || i == Items.BEETROOT_SEEDS || i == Items.MELON_SEEDS;
             case ASH_FOX -> i == Items.CHICKEN || i == Items.RABBIT || i == Items.COOKED_CHICKEN || i == Items.COOKED_RABBIT;
-            case LAND_DRAGON -> i == Items.HAY_BLOCK || i == Items.GOLDEN_CARROT;
+            case LAND_DRAGON -> i == Items.CARROT || i == Items.GOLDEN_CARROT || i == Items.HAY_BLOCK || i == Items.WHEAT || i == Items.APPLE;
+            case WATER_DRAGON -> i == Items.SALMON;
             case GLINT_FROG -> false;
         };
     }
@@ -198,7 +199,7 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
     @Override
     public InteractionResult mobInteract(Player p, InteractionHand hand) {
         ItemStack st = p.getItemInHand(hand);
-        if (species == Species.LAND_DRAGON && owner != null && owner.equals(p.getUUID()) && !isBaby()) {
+        if (species.isDragon() && owner != null && owner.equals(p.getUUID()) && !isBaby()) {
             InteractionResult r = gearInteract(p, st);
             if (r != null) return r;
         }
@@ -232,7 +233,7 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
             boolean calm = !level().isRaining() && !FaunaRules.isNight(level().getDayTime());
             if (FaunaRules.canBond(species, trust, !isBaby(), getHealth() / getMaxHealth(), p.isShiftKeyDown(), armed, danger, calm)) {
                 owner = p.getUUID(); stay = false;
-                if (p instanceof ServerPlayer sp1 && species == Species.LAND_DRAGON) FaunaLoreService.unlock(sp1, species, 5);
+                if (p instanceof ServerPlayer sp1 && species.isDragon()) FaunaLoreService.unlock(sp1, species, 5);
                 p.displayClientMessage(Component.translatable("message.mzcheckpoint.fauna.bonded", getDisplayName()), true);
             } else {
                 p.displayClientMessage(Component.translatable(trust >= species.trustNeeded ? "message.mzcheckpoint.fauna.not_yet" : "message.mzcheckpoint.fauna.warming", getDisplayName()), true);
@@ -274,12 +275,18 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
         return saddled() && owner != null && getFirstPassenger() instanceof Player p && p.getUUID().equals(owner) ? p : null;
     }
     @Override protected boolean canAddPassenger(Entity e) { return getPassengers().isEmpty() && saddled(); }
-    @Override protected Vec3 getRiddenInput(Player p, Vec3 travel) { return new Vec3(p.xxa * 0.5F, 0.0, p.zza < 0.0F ? p.zza * 0.3F : p.zza); }
+    /** The water dragon swims where the rider looks (dives and surfaces with the pitch); on land both dragons walk as before. UNVERIFIED: that the water travel of LivingEntity uses the y of this vector (the sign of the pitch term follows Minecraft: looking down = positive pitch = sink). */
+    @Override protected Vec3 getRiddenInput(Player p, Vec3 travel) {
+        if (species == Species.WATER_DRAGON && isInWater()) return new Vec3(p.xxa * 0.5F, p.zza > 0.0F ? -Mth.sin(p.getXRot() * Mth.DEG_TO_RAD) * p.zza : 0.0, p.zza < 0.0F ? p.zza * 0.3F : p.zza);
+        return new Vec3(p.xxa * 0.5F, 0.0, p.zza < 0.0F ? p.zza * 0.3F : p.zza);
+    }
+    /** Water dragons breathe underwater. [Yarn LivingEntity#canBreatheInWater, public boolean] */
+    @Override public boolean canBreatheUnderwater() { return species == Species.WATER_DRAGON || super.canBreatheUnderwater(); }
     @Override protected float getRiddenSpeed(Player p) { return (float) getAttributeValue(Attributes.MOVEMENT_SPEED) * (p.isSprinting() ? 1.7F : 1.0F); }
     @Override
     protected void tickRidden(Player p, Vec3 travel) {
         super.tickRidden(p, travel);
-        setRot(p.getYRot(), p.getXRot() * 0.5F);
+        setRot(p.getYRot(), p.getXRot() * (species == Species.WATER_DRAGON && isInWater() ? 0.8F : 0.5F));
         yRotO = yBodyRot = yHeadRot = getYRot();
     }
 
@@ -345,6 +352,8 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
         if (mode() == M_HEAD_DOWN && tickCount % 35 == 0) voice(FaunaSounds.Ev.EAT, 0.7F);
         if (tickCount % 20 != 0) return;
         if (isVehicle() && getControllingPassenger() != null) stay = false;
+        // the rider of a water dragon does not drown while it swims (short effect, renewed every second)
+        if (species == Species.WATER_DRAGON && isInWater() && getControllingPassenger() instanceof Player rider) rider.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 80, 0, false, false));
         if (tickCount % FaunaRules.HUNGER_STEP_TICKS == 0) hunger = FaunaRules.hungerAfter(hunger, FaunaRules.HUNGER_STEP_TICKS);
         if (fear > 0 && tickCount % 100 == 0) fear--;
         if (sitting()) { getNavigation().stop(); setMode(M_SIT); }
@@ -394,12 +403,15 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
     // RawAnimation instances are built once and reused: AnimationController#setAnimation ignores a RawAnimation equal to the current one, so calling it every frame does not restart anything.
     private static final Map<String, RawAnimation> RAW = new HashMap<>();
     /** Species that have a run / sit animation in their .animation.json (tools/art/gen_fauna_models.py); the others fall back to walk / rest. The frog hops: its walk IS the hop. */
-    private static final java.util.Set<Species> HAS_RUN = java.util.EnumSet.of(Species.FOREST_DEER, Species.MOSS_HARE, Species.STRIPED_PARTRIDGE, Species.ASH_FOX, Species.LAND_DRAGON);
-    private static final java.util.Set<Species> HAS_SIT = java.util.EnumSet.of(Species.ASH_FOX, Species.LAND_DRAGON);
+    private static final java.util.Set<Species> HAS_RUN = java.util.EnumSet.of(Species.FOREST_DEER, Species.MOSS_HARE, Species.STRIPED_PARTRIDGE, Species.ASH_FOX, Species.LAND_DRAGON, Species.WATER_DRAGON);
+    private static final java.util.Set<Species> HAS_SIT = java.util.EnumSet.of(Species.ASH_FOX, Species.LAND_DRAGON, Species.WATER_DRAGON);
+    /** Species with a swim animation (water dragon only). */
+    private static final java.util.Set<Species> HAS_SWIM = java.util.EnumSet.of(Species.WATER_DRAGON);
     static {
         for (Species sp : Species.values()) {
             for (String st : new String[] {"idle", "walk", "graze", "alert", "rest"}) RAW.put(sp.id + "." + st, RawAnimation.begin().thenLoop("animation." + sp.id + "." + st));
             if (HAS_RUN.contains(sp)) RAW.put(sp.id + ".run", RawAnimation.begin().thenLoop("animation." + sp.id + ".run"));
+            if (HAS_SWIM.contains(sp)) RAW.put(sp.id + ".swim", RawAnimation.begin().thenLoop("animation." + sp.id + ".swim"));
             if (HAS_SIT.contains(sp)) RAW.put(sp.id + ".sit", RawAnimation.begin().thenLoop("animation." + sp.id + ".sit"));
             RAW.put(sp.id + ".attack", RawAnimation.begin().thenPlay("animation." + sp.id + ".attack"));
         }
@@ -421,7 +433,8 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
                 case M_ALERT -> ps = test.setAndContinue(e.raw("alert"));
                 case M_RUN -> { ps = test.setAndContinue(test.isMoving() ? e.raw("run") : e.raw("idle")); speed = Mth.clamp(0.8F + e.walkAnimation.speed() * 0.5F, 0.8F, 1.3F); }
                 default -> {
-                    if (!test.isMoving()) ps = test.setAndContinue(e.raw("idle"));
+                    if (HAS_SWIM.contains(e.species) && e.isInWater()) { ps = test.setAndContinue(e.raw("swim")); speed = test.isMoving() ? Mth.clamp(0.7F + e.walkAnimation.speed() * 1.0F, 0.8F, 1.6F) : 0.6F; }
+                    else if (!test.isMoving()) ps = test.setAndContinue(e.raw("idle"));
                     else { ps = test.setAndContinue(e.raw("walk")); speed = Mth.clamp(0.6F + e.walkAnimation.speed() * 1.2F, 0.7F, 1.5F); }   // legs follow the real ground speed
                 }
             }
@@ -444,7 +457,7 @@ public final class FaunaEntity extends Animal implements RewindAware, GeoEntity 
     @Override protected SoundEvent getDeathSound() { return snd(FaunaSounds.Ev.DEATH); }
     @Override protected void playStepSound(BlockPos pos, BlockState state) {
         if (!state.getFluidState().isEmpty()) return;
-        playSound(snd(FaunaSounds.Ev.STEP), species == Species.LAND_DRAGON ? 0.9F : 0.5F, 1.0F);
+        playSound(snd(FaunaSounds.Ev.STEP), species.isDragon() ? 0.9F : 0.5F, 1.0F);
     }
     /** Eating, attacking and the warning have their own one-shot sounds (server side). */
     private void voice(FaunaSounds.Ev ev, float vol) { SoundEvent e = snd(ev); if (e != null && !level().isClientSide()) playSound(e, vol, getVoicePitch()); }

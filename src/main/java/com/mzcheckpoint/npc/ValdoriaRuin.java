@@ -115,6 +115,7 @@ final class ValdoriaRuin {
             })) return;
             anchored.remove(x.getUUID());
             CheckpointLock.unlock(LOCK);
+            MathersArc3.keep(x);
             hint(x, Story.title(72));
         });
     }
@@ -167,6 +168,13 @@ final class ValdoriaRuin {
         // son cambios de la historia: Return by Death no los deshace
         BlockJournal.unrecorded(() -> todo.forEach(chunk -> destroy(level, site, chunk)));
         NpcStore.update(server, d -> todo.forEach(chunk -> d.ruinedChunks.add(chunk.toLong())));
+    }
+
+    /** Mientras sigue la historia: arruina lo que se cargue después y mantiene el humo. */
+    static void keep(MinecraftServer server, ServerLevel level, ValdoriaSite.Site site) {
+        if (!NpcStore.get(server).ruined) return;
+        ruin(server, level, site);
+        smoke(level, site);
     }
 
     /** Devuelve el pueblo a como era, en los chunks cargados. Cuántos chunks reconstruyó. */

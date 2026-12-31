@@ -1,5 +1,6 @@
 package com.mzcheckpoint.npc;
 
+import com.mzcheckpoint.ZeroCheckpoint;
 import com.mzcheckpoint.leviathan.SceneScript;
 import com.mzcheckpoint.spirit.SpiritEntity;
 import com.mzcheckpoint.spirit.SpiritService;
@@ -92,9 +93,13 @@ public final class MathersArc3 {
     static void start(ServerPlayer p, MinecraftServer server) {
         if (!advance(server, p, 60)) return;
         MathersMansion.teleport(p, server, MathersMansion.YOU_ROOM);
+        keep(p); // morir en la mansión no debe devolver a la capital
         MathersMansion.say(p, "", "Esta habitación... No. No, no. ¿Me mataron y volví aquí? Tengo que salir.");
         hint(p, Story.title(60));
     }
+
+    /** Fija el regreso donde está el jugador ahora. */
+    static void keep(ServerPlayer p) { ZeroCheckpoint.anchor(p, p.getX(), p.getY(), p.getZ(), p.getYRot(), 0.0F); }
 
     static void talk(ServerPlayer p, String key, int stage) {
         MinecraftServer server = p.level().getServer();
@@ -122,7 +127,10 @@ public final class MathersArc3 {
         else if (stage == 68 && key.equals("roswaal")) MathersMansion.start(p, NIGHT, x -> {
             if (advance(server, x, 69)) hint(x, "Emilia y Rem quieren salir. Habla con Emilia de día.");
         });
-        else if (stage == 69 && key.equals("emilia") && server.overworld().getDayTime() % 24000L < 12000L) outing(p, server);
+        else if (stage == 69 && key.equals("emilia")) {
+            if (server.overworld().getDayTime() % 24000L < 12000L) outing(p, server);
+            else MathersMansion.say(p, "emilia", "Ya es tarde. Mejor bajamos al pueblo mañana, de día.");
+        }
     }
 
     /** Una vez por segundo, por cada jugador en estas etapas. */

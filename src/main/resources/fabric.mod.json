@@ -19,6 +19,7 @@
       "com.mzcheckpoint.weapon.flail.FlailService",
       "com.mzcheckpoint.arsenal.Arsenal",
       "com.mzcheckpoint.arsenal.DragonSword",
+      "com.mzcheckpoint.fauna.FaunaService",
       "com.mzcheckpoint.fauna.DragonGear",
       "com.mzcheckpoint.spirit.SpiritService",
       "com.mzcheckpoint.cinematic.RbdService",
@@ -75,6 +76,7 @@
       "com.mzcheckpoint.encyclopedia.Encyclopedia"
     ],
     "client": [
+      "com.mzcheckpoint.client.fauna.FaunaClient",
       "com.mzcheckpoint.client.RestoreDoneClient",
       "com.mzcheckpoint.client.npc.VillagerClient",
       "com.mzcheckpoint.client.body.BodyVisualClient",

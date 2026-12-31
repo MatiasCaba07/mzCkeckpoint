@@ -167,6 +167,7 @@ public final class NpcEntity extends PathfinderMob {
 
     /** Reacciona al jugador que se acerca: con sorpresa la primera vez en un rato, o con recelo si trae un arma. */
     private void notice(ServerLevel level) {
+        if (NpcService.ruined(this)) return;
         NpcService.welcome(this);
         NpcProfile profile = profile();
         // quien no vigila, si ve algo peligroso cerca, grita y corre

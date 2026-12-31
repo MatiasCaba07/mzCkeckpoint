@@ -64,7 +64,7 @@ public final class FaunaRules {
     // ---- domestication
     /** Trust gained by one gift of food (shy individuals take a little longer). */
     public static int trustGain(Species sp, double boldness) {
-        int base = switch (sp.tame) { case NONE -> 0; case HABITUATE -> 14; case BOND -> sp == Species.LAND_DRAGON ? 8 : 10; };
+        int base = switch (sp.tame) { case NONE -> 0; case HABITUATE -> 14; case BOND -> sp.isDragon() ? 20 : 10; };
         return (int) Math.round(base * (0.7 + 0.6 * clamp01(boldness)));
     }
     public static final int TRUST_COOLDOWN_TICKS = 600;                  // between two gifts that count (stops feeding a whole stack at once)
@@ -76,7 +76,7 @@ public final class FaunaRules {
      */
     public static boolean canBond(Species sp, int trust, boolean adult, double healthFraction, boolean sneaking, boolean armed, boolean dangerNear, boolean calmWeather) {
         if (sp.tame != Species.Tame.BOND || trust < sp.trustNeeded || !adult || sneaking == false || armed || dangerNear) return false;
-        if (sp == Species.LAND_DRAGON) return healthFraction >= 0.5 && calmWeather;
+        if (sp.isDragon()) return healthFraction >= 0.5 && calmWeather;
         return healthFraction >= 0.3;
     }
 

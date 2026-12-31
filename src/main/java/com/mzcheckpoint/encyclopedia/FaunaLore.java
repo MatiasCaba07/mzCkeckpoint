@@ -64,9 +64,15 @@ public final class FaunaLore {
         sheet(s, Species.LAND_DRAGON,
             "Gran reptil bípedo y emplumado de cuello largo en S, pico alargado, cresta de plumas en la nuca y cola larga con una pluma en la punta. Pelaje oscuro con el pecho claro. En este mundo es una criatura natural y no un monstruo.",
             "Vive solo y defiende su zona: si te acercas a unos 12 bloques primero gruñe y se endereza; si sigues, ataca. Es lento pero muy fuerte, y recibe los golpes casi sin retroceder.",
-            "Pasta; acepta fardos de heno y zanahorias doradas. Alimentarlo seguido puede bajar su recelo, pero nunca olvida un golpe.",
+            "Pasta; acepta zanahorias (comunes o doradas), fardos de heno, trigo y manzanas. Alimentarlo seguido puede bajar su recelo, pero nunca olvida un golpe.",
             "Llanuras, sabanas y montañas, de día. Marca una zona grande como suya y no la abandona sin motivo.",
             "Vida 70, daño 9, armadura alta. Con confianza plena y en calma puede unirse a un solo dueño y defenderlo. Su dueño puede ponerle una silla de dragón (clic derecho con ella en la mano) y montarlo con la mano vacía; las tijeras le quitan la silla. Una vez con silla, puede tirar de un carruaje de dragón.");
+        sheet(s, Species.WATER_DRAGON,
+            "Reptil bípedo de cuerpo esbelto y escamas azul verdoso con el vientre claro. Tiene aletas en la nuca, a lo largo del lomo y al final de la cola, y los pies palmeados. En este mundo es una criatura natural y no un monstruo.",
+            "Vive junto a ríos y lagos y defiende su orilla: si te acercas a unos 12 bloques primero gruñe y se endereza; si sigues, ataca. Nada con soltura y respira bajo el agua.",
+            "Come pescado: acepta salmón crudo. Alimentarlo con paciencia puede bajar su recelo, pero nunca olvida un golpe.",
+            "Orillas de ríos, lagos y pantanos, de día. Marca un tramo de agua y de orilla como suyo y no lo abandona sin motivo.",
+            "Vida 60, daño 8, armadura alta. Con confianza plena y en calma puede unirse a un solo dueño y defenderlo. Su dueño puede ponerle una silla de dragón (clic derecho con ella en la mano) y montarlo con la mano vacía; las tijeras se la quitan. Montado nada hacia donde mira y, mientras nada, su jinete no se ahoga.");
         sheet(s, Species.GLINT_FROG,
             "Ranita diminuta de piel oscura con manchas y ojos que emiten una luz tenue, como una chispa en la oscuridad. Es una criatura rara.",
             "Huye a saltos de cualquier cosa que se mueva cerca, desde unos 16 bloques. Prefiere quedarse inmóvil junto al agua y sigue activa bajo la lluvia, cuando otras especies se refugian.",

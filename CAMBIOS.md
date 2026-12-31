@@ -1,6 +1,44 @@
+## Cinemáticas protegidas y sin invulnerabilidad al reaparecer (31-dic-2026): SIN COMPILAR NI PROBAR
+- `cinematic/SceneShield`: durante las cinemáticas con cámara y los diálogos de la historia las criaturas no hacen daño, y los monstruos comunes a 24 bloques desaparecen.
+- Corregido: tras Return by Death quedaban hasta 20 s de invulnerabilidad cuando el control volvía antes de terminar la restauración. Ahora se puede recibir daño apenas vuelve el control.
+- No cubre las cinemáticas que solo existen en el cliente.
+
+## Petelgeuse: huida de la cueva y final con el Evangelio (31-dic-2026): SIN COMPILAR NI PROBAR
+- Al agotar la vida en la fase III la cueva se derrumba y la araña persigue a los participantes de la arena a la boca, por los túneles reales de la cueva (unos 45 s).
+- QTE con las teclas normales (saltar, izquierda, derecha, agacharse) para esquivar rocas. Cada fallo quita vida (nunca mata) y acerca a la araña; al tercero los atrapa y la huida se repite.
+- En la salida: sacar su Evangelio, prenderle fuego y lanzárselo a la cara (tres QTE; si se falla, se repite el paso). No muere: se retira derribado a la arena.
+- Si el jefe se invocó fuera de la cueva, no hay persecución: solo el lanzamiento en el lugar.
+- Reemplaza la cinemática final anterior. Se puede interrumpir con Return by Death o `/zeropetel reiniciar`. Durante la huida no se corta saltando.
+- Archivos: `petelgeuse/Escape`, `ChasePath`, `ChasePackets`, `client/petelgeuse/ChaseClient`; `DirectorClient.playInteractive`.
+- Sin verificar: movimiento del jugador por el recorrido (posibles tirones), cámara en las curvas, y la araña atraviesa paredes en los túneles estrechos.
+- Prueba: `/zeropetel huida` durante la pelea.
+
+## Revisión general de la campaña (31-dic-2026): SIN COMPILAR NI PROBAR
+- Punto de regreso fijado al cerrar el día en la mansión, al llegar a la mansión en el Arco 3 y al terminar los Arcos 3 y 4: morir ya no devuelve al tramo anterior.
+- Arco 5: el combate es en el propio Gran Árbol (así está armado el mod); se quitó el viaje a otras llanuras. Si la Ballena ya cayó, la historia avanza sola.
+- Serah trata de usted en los Arcos 4 y 5, como en el Arco 1. Emilia avisa si se le pide salir de noche.
+
+## Arcos 4 y 5: las cenizas, el Gran Árbol y la Ballena (31-dic-2026): SIN COMPILAR NI PROBAR
+- `npc/AshesArc` (etapas 73 a 80): reencuentro con Serah, campamento, cuaderno de Maelis, ruinas, medallón, nota y decisión. Serah sigue al jugador.
+- `npc/LifausArc` (etapas 80 a 86): viaje al Gran Árbol (en las Llanuras de Lifaus), silueta, tres pistas y combate con la Ballena Blanca que ya existía. Return by Death vuelve antes del combate.
+- PROPUESTA (no confirmado en el guion): las ruinas del oeste hacen de «cabaña de investigación»; todos los diálogos salvo las frases textuales del guion; las escenas del Arco 5 y el orden árbol y después Ballena.
+- No se revela quién atacó, quién es el visitante ni qué guarda el árbol. No modifica bloques.
+- Pendiente: misiones secundarias y eventos espontáneos del viaje; capítulos finales de los Arcos 1 y 2.
+- Pruebas: `/zeronpc arco4` y `/zeronpc arco5`.
+
+## Serah: sin coleta ni capa (31-dic-2026): SIN COMPILAR NI PROBAR
+- Se quitaron la melena trasera y la capa, con sus animaciones. El pelo de la cabeza sigue igual.
+
 ## Serah: cara y pelo nuevos en 3D (30-dic-2026): SIN COMPILAR NI PROBAR
 - Cabeza y pelo copiados de `tools/npc/skin_serah_cabeza.png` (aportada por el usuario): misma forma y colores, en relieve.
 - Conserva uniforme, lanza y animaciones. Generador: `serah()` en `tools/npc/generar_npcs.py`.
+
+## Crash al invocar el carruaje o abrir un mundo con fauna (sin probar en el juego)
+- El merge `071e8ca` había borrado `FaunaService` y `FaunaClient` de `fabric.mod.json`: el carruaje quedaba sin modelo y el juego se cerraba al dibujarlo. Entradas restauradas.
+- El analizador ahora avisa si un inicializador no figura en `fabric.mod.json`.
+
+## Pantalla negra al entrar (sin probar en el juego)
+- El modelo de las armaduras 3D creaba la parte `hat` suelta en vez de dentro de `head`; al cargar fallaba ("Can't find part hat") y Minecraft quedaba en negro.
 
 ## Ram y Rem: vuelven los modelos del mod amigo (30-dic-2026): SIN COMPILAR NI PROBAR
 - Geometría y textura originales, sin las piezas agregadas después.
@@ -1536,3 +1574,18 @@ Ver `CUERPO_FIRSTAID.md`: vida por parte y reparto del daño de First Aid, venda
 
 ## Derribo y rescate (First Aid adaptado a Return by Death)
 Cabeza/torso a 0 derriba en vez de matar (modo configurable); rescate con venda, curita, inyector de adrenalina o desfibrilador (ítem nuevo); ejecución con espada/hacha; `/rendirse`. Ver `CUERPO_FIRSTAID.md`. Pruebas: `KnockdownSim`. Sin verificar en juego.
+## Dragón terrestre: domesticación con zanahoria — SIN COMPILAR NI PROBAR
+- Causa: `isGift` del dragón solo aceptaba bloque de heno y zanahoria dorada; la zanahoria común no hacía nada, así que nunca se vinculaba y, como la silla exige dueño (`gearInteract`), tampoco se podía montar.
+- `FaunaEntity.isGift`: ahora acepta zanahoria, zanahoria dorada, bloque de heno, trigo y manzana.
+- `FaunaRules.trustGain`: dragón 8 → 20 por regalo (unos 5 regalos en vez de ~13; el enfriamiento de 30 s entre regalos no cambia).
+- Para vincular siguen haciendo falta: confianza 100, adulto, vida ≥ 50 %, agachado, sin espada/hacha en mano, de día sin lluvia y sin Wolgarm a 24 bloques. Luego la silla se pone con clic derecho sobre el dragón.
+
+## Dragón acuático (`water_dragon`) — SIN COMPILAR NI PROBAR
+- **Qué es:** segunda especie de la categoría Dragón, hermana del terrestre. Vive en orillas de ríos, lagos y pantanos (`Species.WATER_DRAGON`, hábitat `WATER_EDGE|SWAMP|FOREST|PLAINS` y además agua a ≤ 4 bloques, ver `FaunaService.fit`), de día, solitario/territorial. Vida 60, daño 8, velocidad 0,22. Mismo tamaño de caja (1,4×2,2) que el terrestre.
+- **Domesticación:** salmón crudo (`Items.SALMON`). Mismas reglas que el terrestre (confianza 100, agachado, de día sin lluvia, sin arma en mano; 20 de confianza por regalo). Silla de dragón y montura con las mismas reglas (`Species.isDragon()` reemplaza a las comprobaciones `== LAND_DRAGON` en `FaunaEntity`, `FaunaRules`, `FaunaService`, `FaunaSounds`, `FaunaClient`).
+- **Agua:** respira bajo el agua (`canBreatheUnderwater`); montado y dentro del agua nada hacia donde mira el jinete (la componente vertical de `getRiddenInput` sale del cabeceo) y el jinete recibe Respiración acuática (80 ticks, renovada cada segundo). Animación `swim` (se elige cuando `isInWater()`). El `Roam` ya no descarta destinos con agua para esta especie.
+- **Modelo y textura:** `tools/art/gen_fauna_models.py` (`M["water_dragon"]`): mismo esqueleto y proporciones que el terrestre (la silla, el asiento y las animaciones valen para los dos), pero con aletas (dorsal, nuca, mejillas, cola vertical), pies de remo y escamas de pez. Se regeneraron solo los archivos nuevos (las demás especies salen idénticas). Vista previa con el renderizador de prueba: sin cuadros sueltos ni caras vacías a la vista; no se vio en el juego.
+- **Sonidos:** `tools/art/gen_fauna_sounds.py water_dragon` (sin argumentos regenera todo; con nombre de especie solo esa). Voz del terrestre una quinta más aguda, con capa de burbujeo, y chapoteo como paso. Se corrigió además que el script borraba las entradas de `sounds.json` posteriores al bloque `fauna.*` (p. ej. `body.heartbeat`) y que lo reescribía en otro formato.
+- **Texto:** nombre y subtítulos es/en, ficha del bestiario, entrada en el catálogo de la enciclopedia. La ficha del terrestre ahora menciona zanahorias, trigo y manzanas.
+- **Sin verificar (no hay jars de Minecraft aquí):** nombre `canBreatheUnderwater` (Yarn: `canBreatheInWater`); que el viaje en agua de `LivingEntity` use la componente Y de `getRiddenInput`; la navegación terrestre por agua: el dragón salvaje flota y camina por la orilla, no bucea por sí solo (solo montado nada libremente); la postura del jinete al nadar; aparición natural en las orillas; proporciones y aleta de cola del modelo; el sonido.
+- **Probar en el juego:** `/summon mzcheckpoint:water_dragon`, darle salmón (varias veces, agachado, de día), ponerle la silla, montarlo y entrar al agua; mirar arriba/abajo; que el jinete no se ahogue; animación de nado; `/playsound mzcheckpoint:fauna.water_dragon.ambient master @s`.

@@ -1,6 +1,7 @@
 package com.mzcheckpoint.npc;
 
 import com.mzcheckpoint.campaign.ArcService;
+import com.mzcheckpoint.lifaus.LifausService;
 import com.mzcheckpoint.valdoria.ValdoriaSite;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -67,7 +68,9 @@ final class Quests {
         if (stage <= 50) return "Arco 2 — El territorio Mathers";
         if (stage <= 56) return "Arco 3 — La capital";
         if (stage <= 69) return "Arco 3 — La mansión Mathers";
-        return "Arco 3 — El regreso a Valdoria";
+        if (stage <= 72) return "Arco 3 — El regreso a Valdoria";
+        if (stage <= 79) return "Arco 4 — Las cenizas de Valdoria";
+        return "Arco 5 — El Gran Árbol y la Ballena Blanca";
     }
 
     // ------------------------------------------------------------------ misión principal
@@ -139,6 +142,21 @@ final class Quests {
             case 69 -> character(server, "emilia", MathersArc3.CORRIDOR, "Habla con Emilia, de día.");
             case 70 -> valdoria(server, 0, 1, 8, "Visita Valdoria, tu primer hogar.");
             case 71 -> valdoria(server, 0, 1, 8, "Camina hasta la plaza de Valdoria.");
+            case 72 -> ruins(server, AshesArc.ENTRANCE, "Vuelve a la entrada oeste de Valdoria.");
+            case 73 -> ruins(server, AshesArc.GUARD_POST, "Busca sobrevivientes en las ruinas.");
+            case 74 -> talk(server, "serah", "Quédate quieto, a unos pasos de Serah.");
+            case 75 -> ruins(server, AshesArc.CAMP, "Lleva a Serah al campamento abandonado, al oeste.");
+            case 76 -> ruins(server, AshesArc.LECTERN, "Busca el cuaderno de Maelis en la biblioteca.");
+            case 77 -> ruins(server, AshesArc.STUDY, "Sigue el camino viejo hasta las ruinas del oeste.");
+            case 78 -> ruins(server, AshesArc.ALTAR, "Revisa el altar.");
+            case 79 -> ruins(server, AshesArc.CAMP, "Vuelve al campamento con Serah.");
+            case 80 -> new Goal("Sigue el mapa de Maelis hasta el Gran Árbol.", LifausArc.tree(server));
+            case 81 -> new Goal("Acércate al Gran Árbol.", LifausArc.tree(server));
+            case 82 -> new Goal("Busca pistas alrededor del tronco.", LifausArc.clue(server, p.getUUID()));
+            case 83 -> new Goal(LifausService.centre() == null ? "Las llanuras todavía se están preparando. Espera un momento."
+                : "Quédate junto al Gran Árbol, en las Llanuras de Lifaus.", LifausService.centre());
+            case 84 -> new Goal("Derrota a la Ballena Blanca.", LifausService.centre());
+            case 85 -> new Goal("Reúnete con Serah.", null);
             default -> new Goal("Por ahora no hay más historia. Continuará.", null);
         };
     }
@@ -213,6 +231,10 @@ final class Quests {
 
     private static Goal capital(MinecraftServer server, MathersMansion.Place place, String text) {
         return new Goal(text, at(CapitalArc.site(server), place.x(), place.y(), place.z()));
+    }
+
+    private static Goal ruins(MinecraftServer server, MathersMansion.Place place, String text) {
+        return valdoria(server, place.x(), place.y(), place.z(), text);
     }
 
     /** Donde está el vecino ahora o, si no está cargado, su puesto de esta hora. */

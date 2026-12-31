@@ -2549,6 +2549,148 @@
       }
     ]
   },
+  "fauna.water_dragon.ambient": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.water_dragon.ambient",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/water_dragon_ambient_1",
+        "stream": false,
+        "attenuation_distance": 28,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/water_dragon_ambient_2",
+        "stream": false,
+        "attenuation_distance": 28,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/water_dragon_ambient_3",
+        "stream": false,
+        "attenuation_distance": 28,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.water_dragon.hurt": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.water_dragon.hurt",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/water_dragon_hurt_1",
+        "stream": false,
+        "attenuation_distance": 28,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/water_dragon_hurt_2",
+        "stream": false,
+        "attenuation_distance": 28,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.water_dragon.death": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.water_dragon.death",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/water_dragon_death_1",
+        "stream": false,
+        "attenuation_distance": 28,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.water_dragon.alert": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.water_dragon.alert",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/water_dragon_alert_1",
+        "stream": false,
+        "attenuation_distance": 28,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/water_dragon_alert_2",
+        "stream": false,
+        "attenuation_distance": 28,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.water_dragon.step": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.water_dragon.step",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/water_dragon_step_1",
+        "stream": false,
+        "attenuation_distance": 28,
+        "volume": 0.5
+      },
+      {
+        "name": "mzcheckpoint:fauna/water_dragon_step_2",
+        "stream": false,
+        "attenuation_distance": 28,
+        "volume": 0.5
+      },
+      {
+        "name": "mzcheckpoint:fauna/water_dragon_step_3",
+        "stream": false,
+        "attenuation_distance": 28,
+        "volume": 0.5
+      }
+    ]
+  },
+  "fauna.water_dragon.eat": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.water_dragon.eat",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/water_dragon_eat_1",
+        "stream": false,
+        "attenuation_distance": 28,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/water_dragon_eat_2",
+        "stream": false,
+        "attenuation_distance": 28,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.water_dragon.rest": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.water_dragon.rest",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/water_dragon_rest_1",
+        "stream": false,
+        "attenuation_distance": 28,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/water_dragon_rest_2",
+        "stream": false,
+        "attenuation_distance": 28,
+        "volume": 1.0
+      }
+    ]
+  },
+  "fauna.water_dragon.attack": {
+    "subtitle": "subtitles.mzcheckpoint.fauna.water_dragon.attack",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:fauna/water_dragon_attack_1",
+        "stream": false,
+        "attenuation_distance": 28,
+        "volume": 1.0
+      },
+      {
+        "name": "mzcheckpoint:fauna/water_dragon_attack_2",
+        "stream": false,
+        "attenuation_distance": 28,
+        "volume": 1.0
+      }
+    ]
+  },
   "fauna.glint_frog.ambient": {
     "subtitle": "subtitles.mzcheckpoint.fauna.glint_frog.ambient",
     "sounds": [

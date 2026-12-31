@@ -2,7 +2,7 @@
 """Original fauna sounds, synthesised from scratch (additive voice + formant filters + filtered noise); nothing is sampled from vanilla or any other work.
 Writes assets/mzcheckpoint/sounds/fauna/<species>_<event>_<n>.ogg and the fauna.* block of sounds.json (between the BEGIN/END FAUNA markers).
 Events per species: ambient hurt death alert step eat rest (+ attack for ash_fox and land_dragon). Run from the project root; needs numpy, scipy and ffmpeg (libvorbis)."""
-import json, os, subprocess, tempfile
+import sys, json, os, subprocess, tempfile
 import numpy as np
 from scipy.signal import butter, lfilter, sosfilt
 from scipy.io import wavfile
@@ -163,6 +163,16 @@ def dragon(ev):
         d = 1.0; v = voice(glide(d, [(0, 90), (0.2, 150), (1, 70)]), harm=40, tilt=0.65, jitter=0.03, subharm=sub)
         y = tract(v * env(int(d * SR), 0.02, 0.3), DRAG_T) + 0.4 * band(noise(int(d * SR)), 250, 3200) * env(int(d * SR), 0.02, 0.3)
         i = int(0.25 * SR); s = thump(60, 0.3, 14, 0.5); y[i:i + len(s)] += 1.2 * s; return y
+def water_dragon(ev):
+    """Same family as the land dragon, a fifth higher (resampled: shorter and shriller), with a wet, bubbling layer on the calm sounds and a splash for the step."""
+    if ev == "step":
+        d = 0.5; sp_ = band(noise(int(d * SR)), 300, 3500) * np.exp(-t_(d) * 9) * 0.8
+        return sp_ + 0.5 * thump(jit(70, 0.1), d, 14, 0.2)
+    x = dragon(ev); n = int(len(x) / 1.33); y = np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x)
+    if ev in ("ambient", "rest", "eat"):
+        b = band(noise(n), 400, 2500) * (0.5 + 0.5 * np.sin(2 * np.pi * 9 * np.arange(n) / SR + 1.0)) ** 3 * 0.35
+        y = y + b * env(n, 0.1, 0.4)
+    return y
 def frog(ev):
     def croak(d, f=95, car=720, bursts=1):
         n = int(d * SR); p = np.zeros(n)
@@ -184,11 +194,11 @@ def frog(ev):
         g = thump(260, 0.12, 30, 0) * (1 + 0.5 * np.sin(2 * np.pi * 14 * t_(0.12))); y[int(0.2 * SR):int(0.2 * SR) + len(g)] += g; return y
     if ev == "rest": return croak(0.9, 55, 520, 1) * 0.35
 
-SPECIES = {"forest_deer": deer, "moss_hare": hare, "striped_partridge": partridge, "ash_fox": fox, "land_dragon": dragon, "glint_frog": frog}
+SPECIES = {"forest_deer": deer, "moss_hare": hare, "striped_partridge": partridge, "ash_fox": fox, "land_dragon": dragon, "water_dragon": water_dragon, "glint_frog": frog}
 EVENTS = ["ambient", "hurt", "death", "alert", "step", "eat", "rest", "attack"]
 VARIANTS = {"ambient": 3, "hurt": 2, "death": 1, "alert": 2, "step": 3, "eat": 2, "rest": 2, "attack": 2}
-GAIN = {"land_dragon": 0.95, "forest_deer": 0.8, "ash_fox": 0.8, "moss_hare": 0.6, "striped_partridge": 0.65, "glint_frog": 0.7}
-ATTN = {"land_dragon": 32, "forest_deer": 16, "ash_fox": 16, "moss_hare": 10, "striped_partridge": 12, "glint_frog": 12}
+GAIN = {"water_dragon": 0.9, "land_dragon": 0.95, "forest_deer": 0.8, "ash_fox": 0.8, "moss_hare": 0.6, "striped_partridge": 0.65, "glint_frog": 0.7}
+ATTN = {"water_dragon": 28, "land_dragon": 32, "forest_deer": 16, "ash_fox": 16, "moss_hare": 10, "striped_partridge": 12, "glint_frog": 12}
 SUB = {"ambient": "se oye a", "hurt": "se queja", "death": "muere", "alert": "se pone alerta", "step": "camina", "eat": "se alimenta", "rest": "descansa", "attack": "ataca"}
 
 def write_ogg(x, path):
@@ -196,22 +206,31 @@ def write_ogg(x, path):
     wavfile.write(tmp, SR, (np.clip(x, -1, 1) * 32767).astype(np.int16))
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-c:a", "libvorbis", "-q:a", "4", path], check=True); os.remove(tmp)
 
+ONLY = set(sys.argv[1:])        # e.g. `gen_fauna_sounds.py water_dragon`; no arguments = every species
+
 def main():
     os.makedirs(OUT, exist_ok=True); block = {}
     for sp, fn in SPECIES.items():
         for ev in EVENTS:
-            if ev == "attack" and sp not in ("ash_fox", "land_dragon"): continue
+            if ev == "attack" and sp not in ("ash_fox", "land_dragon", "water_dragon"): continue
             names = []
             for v in range(1, VARIANTS[ev] + 1):
-                x = fin(fn(ev), GAIN[sp]); name = f"{sp}_{ev}_{v}"; write_ogg(x, f"{OUT}/{name}.ogg"); names.append(name)
+                name = f"{sp}_{ev}_{v}"; names.append(name)
+                if ONLY and sp not in ONLY: continue                     # keep the existing files byte for byte; only the listed species are synthesised
+                write_ogg(fin(fn(ev), GAIN[sp]), f"{OUT}/{name}.ogg")
             vol = 0.5 if ev == "step" else 1.0
             block[f"fauna.{sp}.{ev}"] = {"subtitle": f"subtitles.mzcheckpoint.fauna.{sp}.{ev}",
                 "sounds": [{"name": f"mzcheckpoint:fauna/{n}", "stream": False, "attenuation_distance": ATTN[sp], "volume": vol} for n in names]}
+    import re
     s = open(SJ, encoding="utf-8").read().rstrip()
     first = s.find('\n  "fauna.')
-    if first >= 0: s = s[:first].rstrip().rstrip(",") + "\n}"   # idempotent: drop a previous fauna block (it is always the last one)
-    body = s[:s.rstrip().rfind("}")].rstrip() + ",\n"
-    body += ",\n".join("  " + json.dumps(k) + ": " + json.dumps(v, ensure_ascii=False) for k, v in block.items()) + "\n}\n"
+    fauna = ",\n".join("  " + (json.dumps(k) + ": " + json.dumps(v, indent=2, ensure_ascii=False)).replace("\n", "\n  ") for k, v in block.items())     # same layout as the committed file
+    if first < 0:                                                  # first time: append at the end
+        body = s[:s.rfind("}")].rstrip() + ",\n" + fauna + "\n}\n"
+    else:                                                          # idempotent: replace only the contiguous fauna.* entries, keep whatever follows them
+        m = re.search(r'\n  "(?!fauna\.)[^"]+": ', s[first + 1:])
+        rest = s[first + 1 + m.start():] if m else "\n}"
+        body = s[:first].rstrip() + "\n" + fauna + ("," if m else "") + rest.rstrip() + "\n"
     json.loads(body)
     open(SJ, "w", encoding="utf-8").write(body)
     # Spanish/English subtitles are written by hand in the lang files (see CAMBIOS.md); this prints the keys needed.
