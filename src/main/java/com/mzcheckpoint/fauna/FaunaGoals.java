@@ -39,7 +39,7 @@ final class FaunaGoals {
         return lead;
     }
 
-    private static int roamRadius(Species s) { return switch (s) { case FOREST_DEER -> 20; case MOSS_HARE -> 10; case STRIPED_PARTRIDGE -> 12; case ASH_FOX -> 28; case LAND_DRAGON -> 24; case GLINT_FROG -> 8; }; }
+    private static int roamRadius(Species s) { return switch (s) { case FOREST_DEER -> 20; case MOSS_HARE -> 10; case STRIPED_PARTRIDGE -> 12; case ASH_FOX -> 28; case LAND_DRAGON -> 24; case WATER_DRAGON -> 16; case GLINT_FROG -> 8; }; }
 
     private static BlockPos surface(ServerLevel lv, int x, int z) { return new BlockPos(x, lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z); }
 
@@ -147,7 +147,7 @@ final class FaunaGoals {
             else { tx = f.home.getX() + f.getRandom().nextInt(2 * r + 1) - r; tz = f.home.getZ() + f.getRandom().nextInt(2 * r + 1) - r; }
             if (!lv.hasChunkAt(new BlockPos(tx, 64, tz))) return;
             BlockPos g = surface(lv, tx, tz);
-            if (!lv.getFluidState(g.below()).isEmpty() && f.species != Species.GLINT_FROG) return;     // no swimming trips for land animals
+            if (!lv.getFluidState(g.below()).isEmpty() && f.species != Species.GLINT_FROG && f.species != Species.WATER_DRAGON) return;     // no swimming trips for land animals
             f.getNavigation().moveTo(g.getX() + 0.5, g.getY(), g.getZ() + 0.5, 0.75);
         }
         @Override public boolean canContinueToUse() { return !f.getNavigation().isDone(); }

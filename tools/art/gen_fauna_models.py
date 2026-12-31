@@ -5,7 +5,8 @@ unrotated parents), R() takes relative ones. A cube is (mat, x, y, z, w, h, d), 
 Textures are procedural (palette + noise + per-species markings); nothing is copied from any other work."""
 import math, numpy as np
 from PIL import Image
-S = 2; W = 64; WID = {"land_dragon": 128}
+S = 2; W = 64; WID = {"land_dragon": 128, "water_dragon": 128}
+DRAGONS = ("land_dragon", "water_dragon")
 J = "src/main/java/com/mzcheckpoint/fauna"; A = "src/main/resources/assets/mzcheckpoint/textures/entity"
 ABS = {}
 def P(name, parent, p, cubes, rot=(0, 0, 0)):
@@ -99,6 +100,37 @@ M["land_dragon"] = [
 PAL["land_dragon"] = {"scale": (92, 82, 80), "belly": (226, 208, 168), "leg": (44, 46, 52), "claw": (206, 196, 176), "snout": (226, 206, 170), "beak": (58, 48, 44), "feather": (82, 66, 60), "feather2": (216, 198, 152),
                       "leather": (148, 84, 60), "saddle": (176, 112, 74), "brass": (206, 164, 66)}
 
+# ------------------------------------------------------------------ WATER DRAGON (same skeleton and proportions as the land dragon so saddle, seat and animations carry over; finned instead of feathered, paddle feet, vertical tail fin)
+ABS.clear()
+def wleg(n, x):
+    return [P(n, "", (x, 8, 4), [("scale", -1.75, -1, -2, 3.5, 7, 4), ("scale", -2.5, -1.5, -2.75, 5, 5, 5.5), ("fin", -0.5, -1.5, 2.75, 1, 3, 1.5)], (-0.55, 0, 0)),
+            R(n + "_low", n, (0, 6, 0), [("scale", -1.25, 0, -1.25, 2.5, 7, 2.5), ("fin", -0.25, 0.5, 1.25, 0.5, 4, 1.5)], (1.05, 0, 0)),
+            R(n + "_meta", n + "_low", (0, 7, 0), [("leg", -1, 0, -1, 2, 5, 2)], (-0.9, 0, 0)),
+            R(n + "_foot", n + "_meta", (0, 5, 0), [("leg", -2.25, -1.5, -4.5, 1.5, 1.5, 4.5), ("leg", -0.75, -1.5, -4.5, 1.5, 1.5, 4.5), ("leg", 0.75, -1.5, -4.5, 1.5, 1.5, 4.5),
+                                                  ("fin", -3, -0.5, -7, 6, 0.5, 6.5), ("claw", -2.25, -1, -5.5, 1.5, 1, 1), ("claw", -0.75, -1, -5.5, 1.5, 1, 1), ("claw", 0.75, -1, -5.5, 1.5, 1, 1)], (0.4, 0, 0))]
+def warm(n, x, rz):
+    return [R(n, "body", (x, -3.5, -6.5), [("scale", -1, 0, -1, 2, 4, 2), ("fin", -0.5, 0.5, 1, 1, 3.5, 3.5)], (-0.7, 0, rz)),
+            R(n + "_low", n, (0, 4, 0), [("scale", -0.75, 0, -0.75, 1.5, 4, 1.5), ("fin", -0.25, 0.5, 0.75, 0.5, 3, 2.5), ("claw", -1.25, 3.5, -1.25, 0.5, 2.5, 0.5), ("claw", -0.25, 3.5, -1.25, 0.5, 2.5, 0.5), ("claw", 0.75, 3.5, -1.25, 0.5, 2.5, 0.5)], (-1.0, 0, 0))]
+M["water_dragon"] = [
+    P("body", "", (0, 6.5, 0), [("scale", -4, -4.5, -9, 8, 9, 18), ("belly", -3.5, 3.5, -8.5, 7, 1.5, 17), ("belly", -2.5, -1, -9.5, 5, 5.5, 0.5), ("scale", -3.5, -2.5, -10.5, 7, 6, 1.5), ("scale", -4.5, -5, -5, 9, 1.5, 11), ("scale", -3, -3, -11.5, 6, 5, 2.5), ("scale", -3.5, -4.5, 8.5, 7, 7, 2)]),
+    R("mane", "body", (0, -4.5, 5), [("fin", -0.5, -4, -1, 1, 4, 7)], (-0.1, 0, 0)),
+    R("neck", "body", (0, -2.5, -8), [("scale", -1.75, -7, -1.75, 3.5, 7, 3.5), ("belly", -1, -6.5, -2.25, 2, 6.5, 0.5), ("scale", -2.5, -4, -2.5, 5, 3, 5), ("fin", -2.5, -1.5, -2.75, 5, 1.5, 5.5)], (0.5, 0, 0)),
+    R("neck2", "neck", (0, -7, 0), [("scale", -1.5, -6, -1.5, 3, 6, 3), ("belly", -0.75, -5.5, -2, 1.5, 5.5, 0.5)], (-0.35, 0, 0)),
+    R("head", "neck2", (0, -6, 0), [("scale", -2.5, -2.5, -3, 5, 5, 6), ("scale", -2, -0.5, -8, 4, 2.5, 5), ("scale", -1.5, -0.5, -11, 3, 2, 3), ("snout", -1.25, 0.5, -11.5, 2.5, 1, 1),
+                                    ("fin", -3.25, -1.5, -1.5, 0.5, 2.5, 3), ("fin", 2.75, -1.5, -1.5, 0.5, 2.5, 3)], (0.7, 0, 0)),
+    R("jaw", "head", (0, 1.5, -3), [("snout", -1.75, 0, -5, 3.5, 1.5, 5)]),
+    R("crest", "head", (0, -2.5, 2.5), [("fin", -0.5, -1.5, -1, 1, 2, 6.5)], (-0.9, 0, 0)),
+    R("crest_r", "head", (-2.5, -0.5, 1.5), [("fin", -0.5, 0, 0, 0.5, 2.5, 4)], (-0.35, -0.5, 0)), R("crest_l", "head", (2.5, -0.5, 1.5), [("fin", 0, 0, 0, 0.5, 2.5, 4)], (-0.35, 0.5, 0)),
+    R("saddle", "body", (0, -4.5, 0), [("leather", -4.5, -1, -4, 9, 1.5, 8), ("saddle", -3.5, -2, -3.5, 7, 1, 7), ("saddle", -1.5, -3.5, -4, 3, 1.5, 1.5), ("saddle", -3, -3.5, 2.5, 6, 1.5, 1.5),
+                                       ("leather", -4.5, 0, -1.5, 0.5, 9.5, 2), ("leather", 4, 0, -1.5, 0.5, 9.5, 2), ("leather", -4.5, 9, -1.5, 9, 0.5, 2), ("brass", -5, 3, -1, 0.5, 1.5, 1.5), ("brass", 4.5, 3, -1, 0.5, 1.5, 1.5)]),
+    R("tail", "body", (0, -1.5, 9), [("scale", -2.5, -2.5, 0, 5, 5, 8), ("belly", -2, 1.5, 0.5, 4, 1.5, 7.5), ("fin", -0.5, -5, 1, 1, 2.5, 7)], (-0.04, 0, 0)),
+    R("tail2", "tail", (0, 0, 8), [("scale", -1.75, -1.75, 0, 3.5, 3.5, 8), ("belly", -1.25, 1, 0.5, 2.5, 1, 7.5), ("fin", -0.5, -4.25, 0.5, 1, 2.5, 7.5)], (0.0, 0, 0)),
+    R("tail3", "tail2", (0, 0, 8), [("scale", -1.25, -1.25, 0, 2.5, 2.5, 7), ("fin", -0.5, -3.25, 0.5, 1, 2, 6.5)], (0.0, 0, 0)),
+    R("plume", "tail3", (0, 0, 6.5), [("fin", -0.5, -5, 0, 1, 10, 9), ("fin", -0.5, -3.5, 8.5, 1, 7, 2)], (0.0, 0, 0)),
+] + warm("arm_l", -3.5, 0.15) + warm("arm_r", 3.5, -0.15) + wleg("leg_l", -3) + wleg("leg_r", 3)
+PAL["water_dragon"] = {"scale": (44, 108, 124), "belly": (208, 224, 204), "leg": (34, 72, 88), "claw": (224, 228, 216), "snout": (198, 218, 202), "fin": (74, 166, 178),
+                       "leather": (148, 84, 60), "saddle": (176, 112, 74), "brass": (206, 164, 66)}
+
 # ------------------------------------------------------------------ GLINT FROG (tiny, bulging eyes, glowing spots; the glow goes to an emissive overlay)
 ABS.clear()
 M["glint_frog"] = [
@@ -144,7 +176,7 @@ PAL["dragon_carriage"] = {"wood": (128, 90, 58), "wood_dk": (84, 58, 40), "cabin
 GLOW["dragon_carriage"] = {"lamp"}
 WID["dragon_carriage"] = 128
 
-NOISY = {"wood", "wood_dk", "cabin", "cabin_dk", "roof", "cloth", "metal", "feather", "leather", "saddle", "fur", "scale", "plume", "skin", "tailfan", "wing", "sock", "leg", "tailtip", "belly", "ear", "snout", "antler", "plate", "horn", "moss", "tail", "feather2"} - {"scale"}
+NOISY = {"wood", "wood_dk", "cabin", "cabin_dk", "roof", "cloth", "metal", "feather", "leather", "saddle", "fur", "scale", "plume", "skin", "tailfan", "wing", "sock", "leg", "tailtip", "belly", "ear", "snout", "antler", "plate", "horn", "moss", "tail", "feather2", "fin"} - {"scale"}
 def mix(c, k): return tuple(max(0, min(255, int(v * k))) for v in c)
 
 def paint(img, glow, rnd, sp, mat, x, y, w, h, face):
@@ -159,6 +191,17 @@ def paint(img, glow, rnd, sp, mat, x, y, w, h, face):
             if mat == "metal" and (i * 3 + j) % 7 == 0: t *= 1.3                                                            # rivets
             if mat == "scale" and sp != "land_dragon": t *= 1.0 + (.12 if ((i // 3 + j // 3) % 2 == 0) else -.1)         # scales
             tint = 0.0
+            if sp == "water_dragon" and mat in ("scale", "tail"):                                                         # fish-like scales: staggered rounded plates, light rim, cool/warm variation
+                cw, ch = 4, 3; row = j // ch; sh = cw // 2 if row % 2 else 0; col = (i + sh) // cw; ci = (i + sh) % cw; cj = j % ch
+                h1 = ((row * 73856093) ^ (col * 19349663)) % 1000 / 1000.0
+                c = base * (0.84 + 0.32 * h1) + (np.array((30, 40, 8), float) if h1 > .7 else np.array((0, 0, 0), float))
+                rim = cj + abs(ci - (cw - 1) / 2.0) * 0.8
+                if rim > ch - 0.3: c = c * .7
+                elif rim < 0.9: c = c * 1.22 + np.array((10, 16, 14), float)
+                px[j, i] = np.clip(c * shade, 0, 255); continue
+            if sp == "water_dragon" and mat == "fin":                                                                      # membrane with rays
+                ray = (i % 3 == 0) or (j % 3 == 0 and w > h)
+                t *= 1.12 if ray else 0.82
             if sp == "land_dragon" and mat in ("scale", "tail"):                                                          # plumage: staggered rounded feathers with a light central shaft, warm/cold variation per feather
                 cw, ch = 6, 4; row = j // ch; sh = cw // 2 if row % 2 else 0; col = (i + sh) // cw; ci = (i + sh) % cw; cj = j % ch
                 h1 = ((row * 73856093) ^ (col * 19349663)) % 1000 / 1000.0; h2 = ((row * 83492791) ^ (col * 2654435761)) % 1000 / 1000.0
@@ -170,11 +213,11 @@ def paint(img, glow, rnd, sp, mat, x, y, w, h, face):
                 elif ci in (2, 3) and cj == 0: c = c * 1.15                                                        # shaft highlight
                 elif cj == 0: c = c * 1.08
                 px[j, i] = np.clip(c * shade, 0, 255); continue
-            if sp == "land_dragon" and mat == "leg":
+            if sp in DRAGONS and mat == "leg":
                 u = 2; row = j // u; hsh = ((row * 73856093) ^ ((i // u) * 19349663)) % 1000 / 1000.0
                 t *= 0.88 + 0.22 * hsh
                 if j % u == u - 1: t *= .78
-            if sp == "land_dragon" and mat == "belly":                                                                      # ventral plates
+            if sp in DRAGONS and mat == "belly":                                                                      # ventral plates
                 t *= 0.9 + 0.18 * (((j // 4) * 2654435761) % 1000 / 1000.0)
                 if j % 4 == 3: t *= .72
                 elif j % 4 == 0: t *= 1.07
@@ -208,6 +251,8 @@ def eyes(px, sp, face, w, h):
     if sp == "moss_hare" and face == "front": pass
     if sp == "land_dragon" and face in ("r", "l"):
         ex = w - 3 if face == "r" else 1; px[h // 3:h // 3 + 2, ex:ex + 2] = (236, 190, 40)
+    if sp == "water_dragon" and face in ("r", "l"):
+        ex = w - 3 if face == "r" else 1; px[h // 3:h // 3 + 2, ex:ex + 2] = (120, 240, 226)
 
 def build(sp):
     W = WID.get(sp, 64); parts = M[sp]; cubes = []
@@ -227,7 +272,7 @@ def build(sp):
         faces = {"top": (u + d, v, w, d), "bot": (u + d + w, v, w, d), "r": (u, v + d, d, h), "front": (u + d, v + d, w, h), "l": (u + d + w, v + d, d, h), "back": (u + 2 * d + w, v + d, w, h)}
         for f, (a, b, cw, ch) in faces.items():
             px, gl = paint(img, gimg, rnd, sp, mat, 0, 0, cw, ch, f)
-            if pn == "head" and mat in ("fur", "scale", "plume", "skin") and (sp != "land_dragon" or c[6] == 6): eyes(px, sp, f, px.shape[1], px.shape[0])
+            if pn == "head" and mat in ("fur", "scale", "plume", "skin") and (sp not in DRAGONS or c[6] == 6): eyes(px, sp, f, px.shape[1], px.shape[0])
             ox, oy = int(a) * S, int(b) * S
             for j in range(px.shape[0]):
                 for i in range(px.shape[1]):
@@ -326,7 +371,7 @@ def anim_table(sp):
             r["head"] = [0.35, 1.7, 0, 0]; r["tail"] = [0.3, 2.0, 0, 0]; r["ear_r"] = [0, 0, -1.1, 0]; r["ear_l"] = [0, 0, 1.1, 0]; return r
         def attack(t): k = s_(t * math.pi); return {"body": [-0.5 * k, 0, 0, 0], "head": [0.4 * k, 0, 0, 0], "leg_fl": [-0.8 * k, 0, 0, 0], "leg_fr": [-0.8 * k, 0, 0, 0]}   # pounce
         T = {"walk": mk(0.8, walk), "idle": mk(3.0, idle), "graze": mk(1.2, graze), "alert": mk(2.5, alert), "rest": mk(4.0, rest), "attack": mk(0.5, attack)}
-    elif sp == "land_dragon":
+    elif sp in DRAGONS:
         def legs(ph, amp, lift_k):
             """Digitigrade biped gait: thigh swings, the shin folds while the foot swings forward, the foot is kept flat (its delta cancels the chain)."""
             r = {}
@@ -376,6 +421,18 @@ def anim_table(sp):
             r["body"] = [-0.45, 0, 0, d]; r["neck"] = [-0.35, s_(ph) * 0.1, 0, 0]; r["neck2"] = [-0.1, 0, 0, 0]; r["head"] = [-0.2, s_(ph * 0.5) * 0.2, 0, 0]; r["tail"] = [0.1, s_(ph) * 0.05, 0, 0]
             r["arm_l"] = [-0.4, 0, 0, d]; r["arm_r"] = [-0.4, 0, 0, d]; r["plume"] = [0.1, s_(ph) * 0.08, 0, 0]; r["crest"] = [s_(ph * 3) * 0.05, 0, 0, 0]; return r
         T = {"walk": mk(1.2, walk), "run": mk(0.7, run), "idle": mk(5.0, idle), "graze": mk(2.0, graze), "alert": mk(2.0, alert), "rest": mk(6.0, rest), "sit": mk(5.0, sit), "attack": mk(0.7, attack)}
+        if sp == "water_dragon":
+            def swim(t):
+                ph = TAU * t
+                r = {"body": [0.06 + s_(ph * 2) * 0.02, s_(ph) * 0.05, 0, s_(ph * 2) * 0.25], "neck": [-0.1, s_(ph - 0.6) * 0.1, 0, 0], "neck2": [-0.05, s_(ph - 1.0) * 0.12, 0, 0], "head": [-0.1, s_(ph - 1.4) * 0.1, 0, 0],
+                     "tail": [0, s_(ph + math.pi) * 0.3, 0, 0], "tail2": [0, s_(ph + math.pi - 0.8) * 0.38, 0, 0], "tail3": [0, s_(ph + math.pi - 1.6) * 0.45, 0, 0], "plume": [0, s_(ph + math.pi - 2.4) * 0.5, 0, 0],
+                     "jaw": [0.03, 0, 0, 0], "crest": [0.25, 0, 0, 0], "crest_r": [0, 0, -0.3, 0], "crest_l": [0, 0, 0.3, 0], "mane": [0.15, 0, 0, 0],
+                     "arm_l": [0.7, 0, 0.5, 0], "arm_r": [0.7, 0, -0.5, 0]}
+                for side, off in (("l", 0.0), ("r", math.pi)):
+                    p = s_(ph * 2 + off) * 0.3
+                    r[f"leg_{side}"] = [0.5 + p, 0, 0, 0]; r[f"leg_{side}_low"] = [0.4 - p * 0.8, 0, 0, 0]; r[f"leg_{side}_meta"] = [0.0, 0, 0, 0]; r[f"leg_{side}_foot"] = [-0.9 - p * 0.4, 0, 0, 0]
+                return r
+            T["swim"] = mk(1.6, swim)
     elif sp == "dragon_carriage":
         def roll(t): return {"wheel_rl": [TAU * t * 3, 0, 0, 0], "wheel_rr": [TAU * t * 3, 0, 0, 0], "wheel_fl": [TAU * t * 4, 0, 0, 0], "wheel_fr": [TAU * t * 4, 0, 0, 0], "body": [0, 0, s_(TAU * t * 3) * 0.008, 0]}
         def idle(t): return {"body": [0, 0, 0, 0]}
