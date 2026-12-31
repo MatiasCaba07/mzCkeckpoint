@@ -2,6 +2,10 @@
 - Cabeza y pelo copiados de `tools/npc/skin_serah_cabeza.png` (aportada por el usuario): misma forma y colores, en relieve.
 - Conserva uniforme, lanza y animaciones. Generador: `serah()` en `tools/npc/generar_npcs.py`.
 
+## Crash al invocar el carruaje o abrir un mundo con fauna (sin probar en el juego)
+- El merge `071e8ca` había borrado `FaunaService` y `FaunaClient` de `fabric.mod.json`: el carruaje quedaba sin modelo y el juego se cerraba al dibujarlo. Entradas restauradas.
+- El analizador ahora avisa si un inicializador no figura en `fabric.mod.json`.
+
 ## Pantalla negra al entrar (sin probar en el juego)
 - El modelo de las armaduras 3D creaba la parte `hat` suelta en vez de dentro de `head`; al cargar fallaba ("Can't find part hat") y Minecraft quedaba en negro.
 
