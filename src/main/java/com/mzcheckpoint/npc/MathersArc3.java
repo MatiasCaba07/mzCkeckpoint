@@ -35,7 +35,9 @@ public final class MathersArc3 {
         {"", "Pero..."},
         {"beatrice", "Fuera."}};
     private static final String[][] GARDEN = {
-        {"emilia", "Perdona. Te traje hasta aquí sin preguntarte. Y gracias, de verdad."},
+        {"chica", "Perdona. Te traje hasta aquí sin preguntarte. Y gracias, de verdad."},
+        {"chica", "Y otra cosa. En la capital te dije que me llamaba Satella. No era verdad."},
+        {"emilia", "Me llamo Emilia."},
         {"", "¿Por qué me ayudaste?"},
         {"emilia", "No podía dejarte ahí, después de lo que pasó con Elsa."}};
     private static final String[][] TASKS = {
@@ -147,7 +149,7 @@ public final class MathersArc3 {
             MathersMansion.start(p, LIBRARY_1, x -> {
                 if (!advance(server, x, 61)) return;
                 MathersMansion.teleport(x, server, CORRIDOR);
-                hint(x, "Habla con Emilia.");
+                hint(x, "La chica de cabello plateado quiere hablar contigo.");
             });
         } else if (stage == 63 && MathersMansion.distance(p, site, DINING) <= 6) {
             if (advance(server, p, 64)) hint(p, "Provisiones en su sitio. Avísale a Rem.");

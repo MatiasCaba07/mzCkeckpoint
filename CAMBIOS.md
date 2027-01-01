@@ -6,6 +6,9 @@
 - El giro de vista al llegar los clones (sin quitar el control) no cambia. La barra de la Ballena no se tocó.
 - Sin verificar: encuadres en el juego (ballena dentro de cuadro, cámara contra bloques) y las pruebas de `tools/` de las escenas.
 
+## Emilia se presenta como Satella (1-ene-2027): SIN COMPILAR NI PROBAR
+- En la capital da el nombre «Satella» y así figura en los subtítulos. En el paseo por la mansión aclara que se llama Emilia.
+
 ## Bestiario, lote 2: criaturas chicas y de bosque (sin compilar ni probar en el juego)
 - Ratón de un cuerno (huye), Possum (se infla y suelta aire), Benescy (se hincha y explota sin romper bloques), Oso cortesano/Oiranguma (camuflaje), Abonsconda (dos cabezas, emboscada), Ave del infortunio (vuelo corto y alarma).
 - El comportamiento sale de `BeastKind.Temper`; los datos (botín, ítems, recetas, textos, fichas) de `tools/art/gen_beast_data.py`.

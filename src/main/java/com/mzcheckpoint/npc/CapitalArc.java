@@ -55,7 +55,7 @@ final class CapitalArc {
         {"", "¿Te robaron?"},
         {"chica", "Sí, acaban de quitármela. La necesito de vuelta. ¿Viste por dónde se fue?"},
         {"", "No me fijé bien. Pero puedo ayudarte. ¿Cómo te llamas?"},
-        {"emilia", "Emilia. Preguntemos en el barrio: no puede haber ido muy lejos."}};
+        {"satella", "...Satella. Preguntemos en el barrio: no puede haber ido muy lejos."}};
     private static final String[][] DEATH_1 = {
         {"", "¿Hola? Buscamos una insignia..."},
         {"mujer", "Qué pena. Llegaste antes de tiempo."},
@@ -78,14 +78,14 @@ final class CapitalArc {
         {"felt", "Habla en la taberna. Ahí negocio yo."}};
     private static final String[][] KNOCK = {
         {"felt", "Alguien golpea."},
-        {"emilia", "Al fin te encuentro. Vengo por mi insignia."},
+        {"satella", "Al fin te encuentro. Vengo por mi insignia."},
         {"mujer", "Qué reunión tan concurrida."},
         {"", "¡Es ella! ¡Cuidado!"}};
     private static final String[][] RESCUE = {
         {"pelirrojo", "Perdón por la demora. Desde aquí me ocupo yo."},
         {"mujer", "El Santo de la Espada... Otra vez será."},
         {"reinhard", "Me llamo Reinhard. Ya están a salvo."},
-        {"emilia", "Oye... ¿estás bien? ¡Oye!"}};
+        {"satella", "Oye... ¿estás bien? ¡Oye!"}};
 
     private static final Set<UUID> anchored = new HashSet<>();
     private static final Map<UUID, Integer> waking = new HashMap<>(), woke = new HashMap<>(), heard = new HashMap<>(),

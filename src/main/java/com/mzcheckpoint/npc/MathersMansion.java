@@ -140,7 +140,8 @@ public final class MathersMansion {
             case "rom" -> "Aquí se bebe o se negocia. Lo demás, afuera.";
             default -> null;
         };
-        if (line != null) say(p, key, line);
+        // en la capital todavía se la conoce por el nombre que dio
+        if (line != null) say(p, capital && key.equals("emilia") ? "satella" : key, line);
     }
 
     static void start(ServerPlayer p, String[][] lines, java.util.function.Consumer<ServerPlayer> then) {
@@ -338,7 +339,7 @@ public final class MathersMansion {
     private static void hint(ServerPlayer p, String text) { p.displayClientMessage(Component.literal(text), true); }
 
     static void say(ServerPlayer p, String who, String text) {
-        String speaker = switch (who) { case "emilia" -> "Emilia"; case "beatrice" -> "Beatrice"; case "felt" -> "Felt"; case "elsa" -> "Elsa"; case "reinhard" -> "Reinhard"; case "rem" -> "Rem"; case "ram" -> "Ram"; case "rom" -> "Rom"; case "mujer" -> "Mujer de negro"; case "pelirrojo" -> "Joven pelirrojo"; case "chica" -> "Chica de cabello plateado"; case "roswaal" -> "Roswaal"; case "" -> p.getName().getString(); default -> who; };
+        String speaker = switch (who) { case "emilia" -> "Emilia"; case "beatrice" -> "Beatrice"; case "felt" -> "Felt"; case "elsa" -> "Elsa"; case "reinhard" -> "Reinhard"; case "rem" -> "Rem"; case "ram" -> "Ram"; case "rom" -> "Rom"; case "mujer" -> "Mujer de negro"; case "pelirrojo" -> "Joven pelirrojo"; case "chica" -> "Chica de cabello plateado"; case "satella" -> "Satella"; case "roswaal" -> "Roswaal"; case "" -> p.getName().getString(); default -> who; };
         if (DialogueNet.hasSubtitles(p)) DialogueNet.subtitle(p, who.isEmpty() ? 1 : 2, speaker, text, Conversation.holdFor(text));
         else p.sendSystemMessage(Component.literal(speaker + ": " + text));
     }

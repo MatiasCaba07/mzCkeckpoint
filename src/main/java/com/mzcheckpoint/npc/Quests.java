@@ -132,7 +132,7 @@ final class Quests {
             case 54 -> capital(server, CapitalArc.FELT_HOUSE, "Busca a Felt en su casa.");
             case 56 -> new Goal("¡Sobrevive! No dejes que Elsa te alcance.", null);
             case 60 -> new Goal("Sal de la habitación.", null);
-            case 61 -> character(server, "emilia", MathersArc3.CORRIDOR, "Habla con Emilia.");
+            case 61 -> character(server, "emilia", MathersArc3.CORRIDOR, "Habla con la chica de cabello plateado.");
             case 62 -> character(server, "rem", MathersMansion.REM_ROOM, "Habla con Rem: tiene tareas para ti.");
             case 63 -> mansion(server, MathersArc3.DINING, "Lleva las provisiones al comedor.");
             case 64 -> character(server, "rem", MathersMansion.REM_ROOM, "Avísale a Rem.");
