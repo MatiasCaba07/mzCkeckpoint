@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | RPG-01 | Núcleo RPG, sin supervivencia, combate, progresión, HUD, menú | VERIFICADA POR EL USUARIO | `rpg/`, `client/rpg/` | — |
 | RPG-02 | Compilar y corregir errores de RPG-01 | VERIFICADA POR EL USUARIO | los de RPG-01 | usuario |
-| UI-01 | Inventario y equipamiento propios | DISPONIBLE (siguiente) | `client/rpg/` | — |
+| UI-01 | Inventario y equipamiento propios | EN PROGRESO (rama `wip/ui-01`) | `client/rpg/`, `rpg/` | — |
 | CAM-01 | Cámara de tercera persona | PENDIENTE | `mixin/CameraCinematicMixin`, `QuestClient` (marcador asume primera persona) | RPG-02 |
 | ANIM-01 | Animaciones del jugador en combate | PENDIENTE | `client/rpg/` | RPG-02 |
 | GEO-01 | Investigar geografía canónica y crear registro con nivel de certeza | DISPONIBLE | `data/mzcheckpoint/regions/` | — |
