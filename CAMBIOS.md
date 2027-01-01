@@ -1,3 +1,8 @@
+## Huidas: animación al correr y huida del árbol como la de Petelgeuse (1-ene-2027): SIN COMPILAR NI PROBAR
+- El personaje ya no va rígido al correr: la animación de las piernas se actualiza a mano.
+- La huida del Árbol de Flugel ahora es una persecución cinematográfica (`leviathan/TreeEscape`, reutiliza `ChaseClient`): carrera automática alejándose del tronco, cámara delante, troncos que caen y QTE con esquiva visible. Reemplaza los avisos sueltos anteriores.
+- Si la huida se cancela sin aviso, el cliente suelta la cámara a los 4 s.
+
 ## Ballena Blanca: cinemáticas nuevas al estilo de Petelgeuse y ramas con QTE (31-dic-2026): SIN COMPILAR NI PROBAR
 - Rehechas: aparición, retirada y clones, golpe al ojo, herida, tragada, expulsión, núcleo (aparición y corte), llegada al árbol y resonancia. Pocas tomas largas y cercanas, fundidas entre sí, con ángulo bajo, cámara en mano y franjas. Duraciones y anclas sin cambios.
 - Todas las escenas de la Ballena usan el motor de cámara de Petelgeuse, sin jugadores en pantalla. Recorrido interior, válvulas, clones en holograma y caída del árbol conservan su encuadre.
