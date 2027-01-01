@@ -193,7 +193,8 @@ public final class DialogueMenuClient implements ClientModInitializer {
             if (sp[n] != null && !menu.prompt().isEmpty()) {
                 int tw = Math.round(font.width(menu.prompt()) * S), x = Math.max(SAFE, Math.min(w - SAFE - tw, xs[0]));
                 int y = (int) Math.round(sp[n][1]) - Math.round(5 * S);
-                g.fill(x - PAD_X, y - PAD_Y, x + tw + PAD_X, y + Math.round(10 * S) + PAD_Y, Math.round(al * 0.55f) << 24);
+                g.fill(x - PAD_X, y - PAD_Y, x + tw + PAD_X, y + Math.round(10 * S) + PAD_Y, (Math.round(al * 0.8f) << 24) | 0x211742);
+                g.fill(x - PAD_X, y - PAD_Y, x + tw + PAD_X, y - PAD_Y + 1, (al << 24) | 0xB9C6E0);
                 text(g, font, menu.prompt(), x, y, (al << 24) | 0xC9A7FF);
             }
             for (int i = 0; i < n; i++) {
@@ -203,7 +204,9 @@ public final class DialogueMenuClient implements ClientModInitializer {
                 String text = (on ? "> " : "  ") + e.label();
                 int tw = Math.round(font.width("> " + e.label()) * S), x = xs[i], y = (int) Math.round(sp[i][1]) - Math.round(5 * S);
                 int boxA = Math.round(al * (on ? 0.85f : 0.55f));
-                g.fill(x - PAD_X, y - PAD_Y, x + tw + PAD_X, y + Math.round(10 * S) + PAD_Y, (boxA << 24) | (on ? 0x2A2140 : 0x000000));
+                g.fill(x - PAD_X, y - PAD_Y, x + tw + PAD_X, y + Math.round(10 * S) + PAD_Y, (boxA << 24) | (on ? 0x4A2E80 : 0x120E2A));
+                // filo plateado en la opción mirada
+                g.fill(x - PAD_X, y - PAD_Y, x - PAD_X + 2, y + Math.round(10 * S) + PAD_Y, (al << 24) | (on ? 0xB9C6E0 : 0x4B3A7A));
                 // amarillo: misión principal; celeste: secundaria; blanco: charla. Lo ya hablado se apaga sin perder el color
                 int rgb = e.kind() == 1 ? 0xFFD866 : e.kind() == 2 ? 0x7FD4FF : 0xFFFFFF;
                 if (e.kind() == 0 && on && !menu.command().equals("zeronpc pick")) rgb = 0xFFE9A8;

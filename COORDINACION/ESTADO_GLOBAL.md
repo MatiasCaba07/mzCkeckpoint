@@ -16,7 +16,8 @@ Un entrypoint `ModInitializer` por sistema (`fabric.mod.json`), todo el código 
 - UI-01 (rama `wip/ui-01`, SIN COMPILAR NI PROBAR): inventario propio sin cuadrícula de fabricación. Faltan estadísticas por objeto, comerciantes y herreros.
 - La mesa de fabricación sigue usable (dos recetas del mod dependen de ella: cristal y colgante).
 - Cámara en tercera persona propia, locomoción y animaciones del jugador; animaciones de esquiva/guardia/golpe pesado.
-- Pausa, muerte, carga, mapa, diálogos con cámara.
+- UI-03 (rama `wip/ui-01`, SIN COMPILAR NI PROBAR): pausa, muerte, opciones, carga, caja de diálogo, avisos, barra de jefe común.
+- Mapa, diálogos con cámara y retrato.
 - Mundo: sustituir generación vanilla, caminos, registro geográfico canónico (hay base en `data/mzcheckpoint/regions/regions.json`), investigación de mapas. No empezado en esta etapa.
 - Visuales (terreno, cielo, iluminación), música, rutinas de NPC, decisiones y consecuencias.
 - Experiencia por misiones (hoy solo por enemigos).

@@ -36,6 +36,8 @@ public final class RpgClient implements ClientModInitializer {
         heavy = key("heavy", GLFW.GLFW_KEY_Z);
         guard = key("guard", GLFW.GLFW_KEY_V);
         character = key("character", GLFW.GLFW_KEY_K);
+        ZeroScreens.register();
+        ZeroNotices.register();
         ClientPlayNetworking.registerGlobalReceiver(RpgStatePayload.TYPE, (p, ctx) -> ctx.client().execute(() -> {
             state = p;
             RpgSurvival.clientEnabled = p.enabled();
@@ -74,6 +76,7 @@ public final class RpgClient implements ClientModInitializer {
 
     private static void tick(Minecraft mc) {
         ZeroTitleScreen.replaceVanilla(mc);
+        ZeroScreens.tick(mc);
         if (mc.screen != null && mc.screen.getClass() == InventoryScreen.class && active()) mc.setScreen(new InventoryRpgScreen());
         boolean can = mc.player != null && mc.screen == null && state != null && state.enabled() && !DirectorClient.hudHidden();
         while (character.consumeClick()) if (can) mc.setScreen(new RpgScreen());

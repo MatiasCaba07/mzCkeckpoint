@@ -20,3 +20,10 @@
 
 ## 2027-01-01 — Claude: UI-02 (concepto visual)
 - `client/rpg/ZeroUi` nuevo; aplicado a `RpgClient`, `InventoryRpgScreen`, `RpgScreen`, `ZeroTitleScreen`, `QuestClient`. Sin compilar.
+
+## 2027-01-01 — Claude: UI-03 en `wip/ui-01`
+- Nuevos: `client/rpg/ZeroScreens`, `ZeroPauseScreen`, `ZeroDeathScreen`, `ZeroOptionsScreen`, `ZeroNotices`, `ZeroBossBars`, `mixin/BossBarSkinMixin`.
+- Cambios: `SubtitleClient` (caja de diálogo), `DialogueMenuClient` y enciclopedia (paleta), idiomas, mixins.
+- La lógica de RBD no se tocó. La pantalla de muerte propia solo aparece sin cinemática; no reemplaza en hardcore ni con Respawn Recap.
+- Sin compilar. APIs a vigilar: `ScreenEvents`, `ClientReceiveMessageEvents.ALLOW_GAME`, mixin sobre `BossHealthOverlay#render`/`events` (un error ahí cierra el juego al arrancar), `KeyBindsScreen`, `OptionInstance` de `Options`, `PauseScreen(boolean)`.
+- El usuario escribió «funciono todo» al pegar el encargo; falta que confirme si incluye UI-01/UI-02.

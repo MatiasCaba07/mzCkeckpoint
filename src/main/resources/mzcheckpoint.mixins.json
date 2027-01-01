@@ -24,7 +24,8 @@
                    "DirectorHandMixin",
                    "GardenVideoCameraMixin",
                    "GardenVideoCaptureMixin",
-                   "PetelHidePlayersMixin"
+                   "PetelHidePlayersMixin",
+                   "BossBarSkinMixin"
                ],
     "injectors":  {
                       "defaultRequire":  1

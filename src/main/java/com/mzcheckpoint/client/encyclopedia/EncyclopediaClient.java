@@ -30,8 +30,8 @@ public final class EncyclopediaClient implements ClientModInitializer {
                         String[] k = payload.unlocked().split("/");
                         var sp = k.length == 3 ? EncyclopediaCatalog.find("bestiary/" + k[1]) : null;
                         int ti = java.util.Arrays.asList(com.mzcheckpoint.encyclopedia.FaunaLore.ASPECTS).indexOf(k.length == 3 ? k[2] : "");
-                        if (sp != null && ti > 0 && !(mc.screen instanceof EncyclopediaScreen) && mc.gui != null) mc.gui.setOverlayMessage(Component.literal("§6Enciclopedia: §fnueva información · " + sp.name() + " (" + com.mzcheckpoint.encyclopedia.FaunaLore.TABS.get(ti) + ")"), false);
-                    } else if (e != null && !(mc.screen instanceof EncyclopediaScreen) && mc.gui != null) mc.gui.setOverlayMessage(Component.literal("§6Enciclopedia: §fnueva entrada · " + e.name()), false);
+                        if (sp != null && ti > 0 && !(mc.screen instanceof EncyclopediaScreen) && mc.gui != null) com.mzcheckpoint.client.rpg.ZeroNotices.show(Component.literal("§6Enciclopedia: §fnueva información · " + sp.name() + " (" + com.mzcheckpoint.encyclopedia.FaunaLore.TABS.get(ti) + ")"));
+                    } else if (e != null && !(mc.screen instanceof EncyclopediaScreen) && mc.gui != null) com.mzcheckpoint.client.rpg.ZeroNotices.show(Component.literal("§6Enciclopedia: §fnueva entrada · " + e.name()));
                 }
                 if (payload.open() && mc.level != null && !ReviveCinematic.isActive()) mc.setScreen(new EncyclopediaScreen());
             } catch (Throwable t) { System.out.println("[ZeroCheckpoint] Enciclopedia (cliente): " + t); }

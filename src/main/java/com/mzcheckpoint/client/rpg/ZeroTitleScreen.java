@@ -6,7 +6,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
-import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.network.chat.Component;
 
@@ -29,7 +28,7 @@ public final class ZeroTitleScreen extends Screen {
         int x = width / 2 - 100, y = height / 2 - 30;
         button("play", x, y, 200, () -> minecraft.setScreen(new SelectWorldScreen(this)));
         button("multiplayer", x, y + 24, 200, () -> minecraft.setScreen(new JoinMultiplayerScreen(this)));
-        button("options", x, y + 48, 200, () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
+        button("options", x, y + 48, 200, () -> minecraft.setScreen(new ZeroOptionsScreen(this)));
         button("quit", x, y + 72, 200, () -> minecraft.stop());
         button("classic", width - 106, height - 24, 100, () -> {
             classic = true;
