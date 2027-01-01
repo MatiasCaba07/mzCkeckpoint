@@ -1,3 +1,8 @@
+## Huidas: animación al correr y huida del árbol como la de Petelgeuse (1-ene-2027): SIN COMPILAR NI PROBAR
+- El personaje ya no va rígido al correr: la animación de las piernas se actualiza a mano.
+- La huida del Árbol de Flugel ahora es una persecución cinematográfica (`leviathan/TreeEscape`, reutiliza `ChaseClient`): carrera automática alejándose del tronco, cámara delante, troncos que caen y QTE con esquiva visible. Reemplaza los avisos sueltos anteriores.
+- Si la huida se cancela sin aviso, el cliente suelta la cámara a los 4 s.
+
 ## Ballena Blanca: cinemáticas nuevas al estilo de Petelgeuse y ramas con QTE (31-dic-2026): SIN COMPILAR NI PROBAR
 - Rehechas: aparición, retirada y clones, golpe al ojo, herida, tragada, expulsión, núcleo (aparición y corte), llegada al árbol y resonancia. Pocas tomas largas y cercanas, fundidas entre sí, con ángulo bajo, cámara en mano y franjas. Duraciones y anclas sin cambios.
 - Todas las escenas de la Ballena usan el motor de cámara de Petelgeuse, sin jugadores en pantalla. Recorrido interior, válvulas, clones en holograma y caída del árbol conservan su encuadre.
@@ -5,6 +10,34 @@
 - Huida del árbol: caen ramas y hay un QTE (saltar, izquierda, derecha, agacharse) sin perder el control. Fallar quita vida, nunca mata.
 - El giro de vista al llegar los clones (sin quitar el control) no cambia. La barra de la Ballena no se tocó.
 - Sin verificar: encuadres en el juego (ballena dentro de cuadro, cámara contra bloques) y las pruebas de `tools/` de las escenas.
+
+## Encargos de la mansión y la capital, y decisiones con efecto (1-ene-2027): SIN COMPILAR NI PROBAR
+- `npc/Errands`: Rem (8 troncos), Ram (5 flores), Beatrice (6 papeles), panadera (6 de trigo) y aguador (4 de carbón). Se aceptan o rechazan; Return by Death los devuelve con el inventario. Los vecinos del barrio ahora están durante toda la capital.
+- Pelea con Elsa según lo elegido: avisar a Felt da más tiempo para esquivar; ofrecerle algo mejor la hace intervenir; ayudar a «Satella» sin pedir nada da una curación; pedir un trato la hace inmovilizar a Elsa en la fase 3.
+- Presentación en la mansión: duplica la recompensa de Ram (franco) o de Rem (cortés).
+- Promesa a Serah: manzanas doradas o escudo.
+
+## Estilo nuevo aprobado: lobo cornudo, Guiltylowe, Orthrus y Snow Blight (sin probar en el juego)
+- `tools/art/beast_alex.py`: modelos hechos a mano con piezas inclinadas, láminas dentadas de pelaje y pixel art de 1 px por unidad. Mismos huesos, así que las animaciones no cambian.
+- Referencia pedida: el estilo de Alex's Mobs (no se copió nada). Faltan rehacer las otras 19 criaturas.
+- Los cuadrúpedos tienen el tronco más largo (`beast_alex.lengthen`), salvo sapo, tortuga y Benescy.
+
+## Arcos 1 a 4: decisiones, pistas, encargos y minijefe Elsa (1-ene-2027): SIN COMPILAR NI PROBAR
+- Elecciones en las escenas (`npc/Choices`): llegada a la mansión, Emilia, Felt, la cena, promesa a Serah. Cambian frases posteriores. Las reacciones del primer día se comentan al final del Arco 1.
+- Bucle de la mansión: hay que elegir la coartada ante Roswaal; dos respuestas terminan en muerte. Hablar con Rem, Ram y Roswaal da pistas.
+- «Lo que sabes» (tecla J): pistas que Return by Death no borra (`npc/Clues`).
+- Elsa (`npc/ElsaFight`): barra de jefe, tres fases, estocada, barrido, salto y cuchillas anunciados en el piso, apertura para golpear (12 golpes). Reinhard llega al lograrlo o a los 3 minutos.
+- Pueblo Mathers: charla y tres encargos (carbón, flores, troncos).
+- Arco 4: cuatro lugares de las ruinas que se pueden investigar.
+- El Arco 5 no se tocó.
+- Sin verificar: golpes sobre un personaje invulnerable, partículas y movimiento de Elsa dentro de la taberna.
+
+## Emilia se presenta como Satella (1-ene-2027): SIN COMPILAR NI PROBAR
+- En la capital da el nombre «Satella» y así figura en los subtítulos. En el paseo por la mansión aclara que se llama Emilia.
+
+## Acabado de los modelos de mabestias (sin probar en el juego)
+- `tools/art/beast_detail.py`: volúmenes redondeados, cuernos y garras curvos, mechones, cejas, melenas, crestas y texturas a 3 px por unidad (UV por cara).
+- Vista previa propia: `tools/art/preview_beasts.py` (no es el juego).
 
 ## Bestiario, lote 2: criaturas chicas y de bosque (sin compilar ni probar en el juego)
 - Ratón de un cuerno (huye), Possum (se infla y suelta aire), Benescy (se hincha y explota sin romper bloques), Oso cortesano/Oiranguma (camuflaje), Abonsconda (dos cabezas, emboscada), Ave del infortunio (vuelo corto y alarma).

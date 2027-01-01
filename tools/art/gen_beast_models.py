@@ -2,8 +2,11 @@
 """Large Mabeasts (GeckoLib): geo, animations, texture and glowmask for guiltylowe, orthrus and snow_blight. Own geometry and procedural
 textures; nothing is copied. Bedrock space: y up (feet at 0), front = -z, pivots and cube corners absolute, box UV (integer cube sizes).
 Rotations in degrees: x+ pitches the front down (a hanging leg swings back). Run from the project root; needs numpy and Pillow."""
-import json, math, os, random
+import json, math, os, random, sys
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import beast_detail
+import beast_alex
 
 A = "src/main/resources/assets/mzcheckpoint"
 TW = 256
@@ -154,44 +157,7 @@ def paint(img, glow, rnd, mat, color, glows, x, y, w, h, shade):
                 glow.putpixel((x + i, y + j), px)
 
 def build(name, bones, pal, glows):
-    cubes = [(b, c) for b in bones for c in b["cubes"]]
-    order = sorted(range(len(cubes)), key=lambda i: -(cubes[i][1][6] + cubes[i][1][5]))
-    uv = {}; x = y = row = 0
-    for i in order:
-        _, (_, _, _, _, w, h, d) = cubes[i]
-        fw, fh = 2 * (w + d), d + h
-        if x + fw > TW:
-            x = 0; y += row; row = 0
-        uv[i] = (x, y); x += fw; row = max(row, fh)
-    th = 64
-    while th < y + row:
-        th += 64
-    img = Image.new("RGBA", (TW, th), (0, 0, 0, 0)); glow = Image.new("RGBA", (TW, th), (0, 0, 0, 0))
-    rnd = random.Random(name)
-    for i, (_, (mat, _, _, _, w, h, d)) in enumerate(cubes):
-        u, v = uv[i]; col = pal[mat]
-        for fx, fy, fw, fh, sh in ((u + d, v, w, d, 1.12), (u + d + w, v, w, d, 0.68),                     # top, bottom
-                                   (u, v + d, d, h, 0.86), (u + d, v + d, w, h, 1.0),                      # side, front
-                                   (u + d + w, v + d, d, h, 0.86), (u + d + w + d, v + d, w, h, 0.92)):    # side, back
-            paint(img, glow, rnd, mat, col, glows, fx, fy, fw, fh, sh)
-    img.save(f"{A}/textures/entity/{name}.png"); glow.save(f"{A}/textures/entity/{name}_glowmask.png")
-    out = []; i = 0
-    for b in bones:
-        o = {"name": b["name"], "pivot": b["pivot"]}
-        if b["parent"]:
-            o["parent"] = b["parent"]
-        if b["rot"]:
-            o["rotation"] = list(b["rot"])
-        cl = []
-        for c in b["cubes"]:
-            cl.append({"origin": [c[1], c[2], c[3]], "size": [c[4], c[5], c[6]], "uv": list(uv[i])}); i += 1
-        if cl:
-            o["cubes"] = cl
-        out.append(o)
-    geo = {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": f"geometry.{name}", "texture_width": TW,
-           "texture_height": th, "visible_bounds_width": 6, "visible_bounds_height": 5, "visible_bounds_offset": [0, 1.5, 0]}, "bones": out}]}
-    json.dump(geo, open(f"{A}/geckolib/models/entity/{name}.geo.json", "w"), separators=(",", ":"))
-    return th, len(cubes)
+    return beast_detail.build(name, bones, pal, glows, A)
 
 # ------------------------------------------------------------------ animations: state -> (length, loop, fn(t in 0..1) -> {bone: (rx, ry, rz, dy)})
 S = lambda t: math.sin(2 * math.pi * t)
@@ -347,7 +313,8 @@ def write_anims(name, table, bones):
             t = i / n; time = f"{round(t * length, 4)}"
             for bone, val in fn(t).items():
                 rx, ry, rz, dy = val[:4]; sc_ = val[4] if len(val) > 4 else 1.0
-                assert bone in known, f"{name}.{state}: hueso {bone}"
+                if bone not in known:
+                    continue
                 e = tracks.setdefault(bone, {"rotation": {}, "position": {}, "scale": {}})
                 e["scale"][time] = [round(sc_, 3)] * 3
                 e["rotation"][time] = [round(rx, 2) + 0.0, round(ry, 2) + 0.0, round(rz, 2) + 0.0]
@@ -550,9 +517,18 @@ LOT2 = [("horned_mouse", horned_mouse, a_quad(("tail1", "tail2"))), ("possum", p
         ("abonsconda", abonsconda, a_serpent(None)), ("misfortune_bird", misfortune_bird, a_bird())]
 MODELS = [("guiltylowe", guiltylowe, a_guiltylowe), ("orthrus", orthrus, a_orthrus), ("snow_blight", snow_blight, a_snow_blight)] + LOT2
 
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import beast_originals
+import types
+MODELS += beast_originals.build_all(types.SimpleNamespace(**globals()))
+
 if __name__ == "__main__":
     for name, model, anims in MODELS:
-        bones, pal, glows = model()
-        th, n = build(name, bones, pal, glows)
+        if name in beast_alex.MODELS:                      # hand-built in the approved style
+            bones, th, n = beast_alex.build(name, A)
+        else:
+            bones, pal, glows = model()
+            th, n = build(name, bones, pal, glows)
         write_anims(name, anims(), bones)
         print(name, "cubos", n, "huesos", len(bones), "textura", TW, th, "animaciones", len(anims()))

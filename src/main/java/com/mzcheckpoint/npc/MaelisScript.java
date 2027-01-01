@@ -31,6 +31,8 @@ public final class MaelisScript extends TownScript {
             "¿A ti te pasa algo parecido?");
         node("alarm", "worried", "armed", "La campana. Cierra la puerta, por favor, y aléjate de las velas.");
         node("armed", "worried", "armed", "Entre libros, los filos se guardan. Es la regla más antigua que acabo de inventar.");
+        node("victory_rude", "happy", "write", "El primer día no venías a charlar.", "Anoche defendiste mi biblioteca. Puedes no charlar cuanto quieras.");
+        node("victory_lost", "happy", "write", "Anoté que no recordabas de dónde venías.", "Hoy agrego una línea: ya sabemos por quién peleas.");
         node("victory", "happy", "write", "Estoy escribiendo la crónica de esa noche.",
             "Intento no exagerar. Es difícil: la verdad ya suena exagerada.", "Tu parte la dejé tal como fue.");
         node("ready", "happy", "nod", "Tienes polvo de estante en los dedos. Buena señal.");

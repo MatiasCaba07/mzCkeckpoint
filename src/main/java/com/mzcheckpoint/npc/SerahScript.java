@@ -28,6 +28,7 @@ public final class SerahScript extends TownScript {
         node("back", "worried", "look", "Un momento.", "Tengo la sensación de haber hecho ya esta ronda.", "Usted me mira como si supiera algo. No se aleje.");
         node("alarm", "angry", "point", "¡Bajo techo, ahora! Las preguntas después.");
         node("armed", "neutral", "armed", "Arma a la vista dentro del pueblo. Envaine.");
+        node("victory_rude", "neutral", "nod", "Su primer registro decía: tono inadecuado.", "Lo corregí: estuvo en el camino cuando hacía falta.");
         node("victory", "neutral", "nod", "Conté a los vecinos tres veces al amanecer.", "No falta nadie.",
             "Usted tuvo parte en eso. Queda registrado, y esta vez lo digo con gusto.");
         node("ready", "happy", "nod", "Viene de los cruces. ¿Informe?");

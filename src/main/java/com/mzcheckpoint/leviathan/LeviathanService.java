@@ -42,7 +42,7 @@ public final class LeviathanService implements ModInitializer {
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(RidePackets.State.TYPE, RidePackets.State.CODEC);
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(RidePackets.Qte.TYPE, RidePackets.Qte.CODEC);
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playC2S().register(RidePackets.Press.TYPE, RidePackets.Press.CODEC);
-        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(RidePackets.Press.TYPE, (pl, ctx) -> ctx.server().execute(() -> { LeviathanRide.onPress(ctx.player(), pl.id()); WhaleFinale.onBranchPress(ctx.player(), pl.id()); }));
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(RidePackets.Press.TYPE, (pl, ctx) -> ctx.server().execute(() -> LeviathanRide.onPress(ctx.player(), pl.id())));
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(LeviathanRide::tick);
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> { if (entity instanceof LeviathanEntity w) endFight(w); });
         ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> { if (entity instanceof LeviathanEntity w) endFight(w); });

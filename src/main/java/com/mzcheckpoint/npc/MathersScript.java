@@ -45,6 +45,39 @@ final class MathersScript implements NpcScript {
         };
     }
 
+    /** Encargo propio de algunos vecinos: qué piden, cuánto, qué dan y cómo lo dicen. */
+    record Need(String kind, int count, String item, int reward, String ask, String remind, String thanks) {}
+
+    static Need need(String id) {
+        return switch (id) {
+            case "vecino" -> new Need("carbon", 4, "minecraft:bread", 4, "El fogón se me apaga. Si consigues cuatro carbones, te lo agradezco con pan.",
+                "Cuatro carbones, cuando puedas.", "Con esto hay fuego toda la semana. Toma, pan recién hecho.");
+            case "vecina" -> new Need("flores", 3, "minecraft:honey_bottle", 2, "Mi mesa está triste. Tráeme tres flores pequeñas y te doy miel.",
+                "Tres flores pequeñas. No hace falta que sean finas.", "Ah, ahora sí parece una casa. La miel es tuya.");
+            case "aldeana" -> new Need("troncos", 6, "minecraft:torch", 16, "El banco de la plaza se cae a pedazos y él no piensa arreglarlo. Seis troncos bastan.",
+                "Seis troncos. El banco sigue esperando.", "Con esto lo arreglo yo misma. Lleva antorchas, que los caminos son oscuros.");
+            default -> null;
+        };
+    }
+
+    Need need() { return need(id); }
+
+    private static int carried(Need n, Context c) {
+        return n.kind().equals("carbon") ? c.carried() : n.kind().equals("flores") ? c.flowers() : c.logs();
+    }
+
+    private String chat() {
+        return switch (id) {
+            case "posadero" -> "Tranquila. La gente cena temprano y discute poco. Casi siempre por la sopa.";
+            case "comerciante" -> "Se vende lo justo. La mansión compra harina y té, y paga a tiempo.";
+            case "vecino" -> "Del trabajo a la casa y de la casa a la plaza. No me quejo.";
+            case "vecina" -> "Aquí todos saben qué cocinas. Tiene sus ventajas cuando se te quema.";
+            case "pastora" -> "Con las ovejas no hay dos días iguales. Con la gente, casi todos.";
+            case "aldeano" -> "Lenta. La recomiendo.";
+            default -> "Sería más tranquila si alguien arreglara el banco de la plaza.";
+        };
+    }
+
     private String hello() {
         return switch (id) {
             case "posadero" -> "Adelante. Hay sopa y una cama, si no eres exigente.";
@@ -83,6 +116,10 @@ final class MathersScript implements NpcScript {
         return switch (node) {
             case "first", "hi" -> say(MENU, hello());
             case "mz_who" -> say(MENU, intro());
+            case "mz_chat" -> say(MENU, chat());
+            case "help" -> say(MENU, need().ask());
+            case "remind" -> say(MENU, need().remind());
+            case "thanks" -> say(MENU, need().thanks());
             case "mz_curse" -> say(MENU, "¿Una maldición? Aquí sabemos de goteras y de fiebres. De eso, no.",
                 "Pero en la mansión vive Roswaal L. Mathers. Un mago de los grandes.", "Si alguien puede, será él.",
                 ">Entonces me quedo esta noche. Mañana veo cómo llegar.", "Tómate un día. El camino no se mueve.");
@@ -126,6 +163,15 @@ final class MathersScript implements NpcScript {
                 else {
                     Conversation.Choice t = topic(c);
                     if (t != null) out.add(t);
+                    out.add(new Conversation.Choice("mz_chat", "¿Cómo es la vida aquí?"));
+                    Need n = need();
+                    NpcProgress.Quest quest = c.progress().quest;
+                    // los encargos aparecen cuando ya se ayudó al comerciante y el pueblo te conoce un poco
+                    if (n != null && quest == NpcProgress.Quest.NONE && c.story() >= 29)
+                        out.add(new Conversation.Choice("help", "¿Necesita algo?"));
+                    else if (n != null && quest == NpcProgress.Quest.ACTIVE)
+                        out.add(carried(n, c) >= n.count() ? new Conversation.Choice("thanks", "Aquí está lo que me pidió.")
+                            : new Conversation.Choice("remind", "¿Qué era lo que necesitaba?"));
                 }
                 out.add(new Conversation.Choice("bye", "Me voy."));
                 return out;
@@ -136,6 +182,12 @@ final class MathersScript implements NpcScript {
     @Override
     public Reward enter(String node, NpcProgress p) {
         if (node.equals("mz_who")) p.met = true;
+        if (node.equals("help") && p.quest == NpcProgress.Quest.NONE) p.quest = NpcProgress.Quest.ACTIVE;
+        if (node.equals("thanks") && p.quest == NpcProgress.Quest.ACTIVE) {
+            p.quest = NpcProgress.Quest.DONE;
+            p.trust(1);
+            return new Reward(need().item(), need().reward());
+        }
         return null;
     }
 

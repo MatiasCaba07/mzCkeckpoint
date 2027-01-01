@@ -28,6 +28,8 @@ public final class LiriaScript extends TownScript {
             "No sé nombrarlo. Siéntate un rato, por favor.");
         node("alarm", "worried", "armed", "Si hay heridos, que vengan aquí. Tú no te hagas herir primero.");
         node("armed", "worried", "armed", "Guarda eso, por favor. Después me toca a mí coser.");
+        node("victory_rude", "happy", "nod", "Me pediste que te dejara en paz.", "Me alegra no haber hecho caso del todo. Déjame ver esas manos.");
+        node("victory_lost", "happy", "sniff", "El primer día no te sentías bien. Hoy tienes mejor color.", "Gastamos todas las vendas y ninguna fue para enterrar a nadie.");
         node("victory", "happy", "sniff", "Déjame verte las manos.", "Enteras. Gastamos todas las vendas y ninguna fue para enterrar a nadie.",
             "Eso ayer no lo habría apostado.");
         node("ready", "happy", "nod", "Vienes con polen en la manga. ¿Ya revisaste las matas?");

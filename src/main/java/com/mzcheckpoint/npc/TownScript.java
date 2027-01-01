@@ -98,6 +98,9 @@ public abstract class TownScript implements NpcScript {
                 // se acuerda de cómo lo trataron antes de dar el nombre
                 if (id.equals("name") && context.get().remembered().contains("first_rude") && nodes.containsKey("name_rude"))
                     return nodes.get("name_rude");
+                for (String first : new String[] {"rude", "lost"})
+                    if (id.equals("victory") && context.get().remembered().contains("first_" + first) && nodes.containsKey("victory_" + first))
+                        return nodes.get("victory_" + first);
                 return nodes.get(id);
             }
 

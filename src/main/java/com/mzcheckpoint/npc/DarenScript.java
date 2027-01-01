@@ -25,6 +25,7 @@ public final class DarenScript extends TownScript {
         node("back", "worried", "react", "Espera.", "Ya templé esta pieza. Me acuerdo de haberlo hecho.", "Y está cruda. ...Demasiado humo aquí.");
         node("alarm", "angry", "armed", "Si entran, que entren por el martillo primero.");
         node("armed", "neutral", "examine", "Si vienes a pelear, afílala antes. Si no, guárdala.");
+        node("victory_rude", "neutral", "nod", "Cara de pocos amigos, dijiste.", "Hoy tengo uno más. No lo repitas.");
         node("victory", "neutral", "gesture", "La brea agarró.", "No pensé que viviría para verlo.", "...Buen trabajo. Eso dije.");
         node("ready", "happy", "nod", "Eso que traes pesa como carbón.");
         node("after", "happy", "laugh", "Con tu carbón salió una buena tanda.", "No se lo cuentes a nadie: canté.");

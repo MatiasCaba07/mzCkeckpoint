@@ -109,27 +109,38 @@ public final class QuestClient implements ClientModInitializer {
     private static final class QuestScreen extends Screen {
         private QuestScreen() { super(Component.literal("Misiones")); }
 
+        /** Se está mirando «Lo que sabes» en vez de las misiones. */
+        private boolean clues;
+
         @Override
         protected void init() {
             int w = Math.min(320, width - 20), x = (width - w) / 2, y = 36;
+            int known = (int) quests.stream().filter(q -> q.id().startsWith("pista_")).count();
             for (QuestPayload.Entry q : quests) {
-                if (y > height - 50) break;
+                if (q.id().startsWith("pista_") != clues) continue;
+                if (y > height - 74) break;
                 QuestPayload.Entry on = current();
                 String text = (on != null && on.id().equals(q.id()) ? "▶ " : "") + (q.main() ? "★ Principal: " : "◇ ")
                     + (q.main() ? q.goal() : q.title());
                 addRenderableWidget(Button.builder(Component.literal(font.plainSubstrByWidth(text, w - 12)), b -> {
+                    if (clues) return; // una pista se lee al pasar el cursor; no se marca
                     tracked = q.id();
                     onClose();
                 }).bounds(x, y, w, 20).tooltip(Tooltip.create(Component.literal(q.title() + "\n" + q.goal()))).build());
                 y += 23;
             }
+            if (known > 0 || clues)
+                addRenderableWidget(Button.builder(Component.literal(clues ? "Volver a las misiones" : "Lo que sabes (" + known + ")"), b -> {
+                    clues = !clues;
+                    rebuildWidgets();
+                }).bounds(width / 2 - 75, height - 52, 150, 20).build());
             addRenderableWidget(Button.builder(Component.literal("Cerrar"), b -> onClose()).bounds(width / 2 - 50, height - 28, 100, 20).build());
         }
 
         @Override
         public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
             super.render(g, mouseX, mouseY, delta);
-            g.drawCenteredString(font, quests.isEmpty() ? "Todavía no hay misiones" : "Misiones: toca una para marcarla",
+            g.drawCenteredString(font, quests.isEmpty() ? "Todavía no hay misiones" : clues ? "Lo que sabes" : "Misiones: toca una para marcarla",
                 width / 2, 18, 0xFFFFFFFF);
         }
 

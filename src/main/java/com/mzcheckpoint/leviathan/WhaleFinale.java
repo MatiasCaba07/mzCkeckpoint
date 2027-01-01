@@ -700,8 +700,8 @@ public final class WhaleFinale implements ModInitializer {
             sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Blocks.OAK_LEAVES.defaultBlockState()), ax + (rnd.nextDouble() - 0.5) * 60, base + 40 + rnd.nextDouble() * 50, az + (rnd.nextDouble() - 0.5) * 60, 40, 5, 3, 5, 0.1);
             sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Blocks.DIRT.defaultBlockState()), ax + Math.cos(a) * 7, base + 1, az + Math.sin(a) * 7, 25, 1.5, 0.3, 1.5, 0.1);
         }
-        if (t < 0) { branchDue = -1; return; }                                       // the ignition scene is playing
-        tickBranches(sl, t);
+        if (t < 0) return;                                                           // the ignition scene is playing
+        TreeEscape.tick(sl, t, ax, az);
         int left = (OVERLOAD_LEN - t + 19) / 20;
         if (age % 10 == 0) for (ServerPlayer p : sl.players()) {
             if (!p.isAlive() || p.isSpectator()) continue;
@@ -713,44 +713,13 @@ public final class WhaleFinale implements ModInitializer {
             if (!p.isAlive() || p.isSpectator() || p.isCreative()) continue;
             if (Math.hypot(p.getX() - ax, p.getZ() - az) < SAFE_R) p.hurtServer(sl, sl.damageSources().explosion(null, null), 1000.0F);
         }
+        TreeEscape.stop(sl);
         if (st.advance(Step.FALL)) {
             age = 0; msgAll(sl, "¡El Árbol de Flugel estalla y cae sobre la Ballena!");
             sl.playSound(null, ax, base + 10, az, WhaleSounds.IMPACT_FINAL, SoundSource.HOSTILE, 16.0F, 0.8F);
             sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, ax, base + 6, az, 6, 6, 3, 6, 0.0);
             final double tx = ax, ty = base, tz = az, top = treeTopY(); final Vec3 wp = w == null ? new Vec3(tx, top + 16, tz) : w.position();
             WhaleScenes.play(members(sl, w), pl -> { var pe = pl.getEyePosition(); return SceneBuilder.treeFall(tx, ty, tz, top, wp.x, wp.y, wp.z, pe.x, pe.y, pe.z); }, true);
-        }
-    }
-
-    // ramas que caen durante la huida: un aviso con QTE cada tanto; fallar resta vida, nunca mata ni quita el control
-    private static final int BRANCH_EVERY = 55, BRANCH_WINDOW = 30;
-    private static int branchId = 1_000_000, branchDue = -1;
-    private static final java.util.Set<java.util.UUID> branchAsked = new java.util.HashSet<>(), branchDodged = new java.util.HashSet<>();
-
-    static void onBranchPress(ServerPlayer p, int id) {
-        if (branchDue >= 0 && id == branchId && branchAsked.contains(p.getUUID())) branchDodged.add(p.getUUID());
-    }
-
-    private static void tickBranches(ServerLevel sl, int t) {
-        if (branchDue < 0 && t % BRANCH_EVERY == 10 && t + BRANCH_WINDOW < OVERLOAD_LEN) {
-            branchId++; branchDue = t + BRANCH_WINDOW; branchAsked.clear(); branchDodged.clear();
-            int kind = 5 + sl.getRandom().nextInt(4);
-            for (ServerPlayer p : sl.players()) {
-                if (!p.isAlive() || p.isSpectator() || p.isCreative() || Math.hypot(p.getX() - axisX() - 0.5, p.getZ() - axisZ() - 0.5) >= SAFE_R) continue;
-                branchAsked.add(p.getUUID());
-                net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new RidePackets.Qte(branchId, kind, 1, BRANCH_WINDOW));
-                sl.playSound(null, p.getX(), p.getY() + 6, p.getZ(), WhaleSounds.TREE_CRACK, SoundSource.HOSTILE, 3.0F, 1.3F);
-            }
-        }
-        if (branchDue < 0) return;
-        for (ServerPlayer p : sl.players()) if (branchAsked.contains(p.getUUID()) && t % 3 == 0)
-            sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Blocks.OAK_LOG.defaultBlockState()), p.getX(), p.getY() + 1.5 + (branchDue - t) * 0.15, p.getZ(), 8, 0.5, 0.2, 0.5, 0.02);
-        if (t < branchDue) return;
-        branchDue = -1;
-        for (ServerPlayer p : sl.players()) {
-            if (!branchAsked.contains(p.getUUID()) || branchDodged.contains(p.getUUID()) || !p.isAlive() || p.getHealth() <= 5.0F) continue;
-            p.hurtServer(sl, sl.damageSources().generic(), 4.0F);
-            sl.sendParticles(ParticleTypes.EXPLOSION, p.getX(), p.getY() + 1, p.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
         }
     }
 

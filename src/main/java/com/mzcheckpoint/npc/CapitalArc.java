@@ -22,7 +22,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Arco 3, parte A: la capital. Etapas 51 a 56 de {@link Story}; al terminar pasa a la mansión ({@link MathersArc3}).
@@ -33,7 +36,6 @@ final class CapitalArc {
     private CapitalArc() {}
 
     private static final String LOCK = "capital";
-    private static final int FIGHT_SECONDS = 45;
 
     private static MathersMansion.Place at(int x, int y, int z, float yaw) { return new MathersMansion.Place(x, y, z, yaw); }
 
@@ -44,7 +46,7 @@ final class CapitalArc {
         ROM_INSIDE = at(303, 31, 822, 0F),
         ELSA_INSIDE = at(302, 31, 829, 90F), KNIGHTS = at(440, 29, 774, 0F),
         REINHARD_FAR = at(446, 34, 800, 180F), FELT_HOUSE = at(356, 29, 838, 180F);
-    private static final MathersMansion.Place[] NEIGHBOURS = {at(385, 29, 900, 90F), at(372, 29, 872, 0F), at(350, 29, 850, -90F)};
+    static final MathersMansion.Place[] NEIGHBOURS = {at(385, 29, 900, 90F), at(372, 29, 872, 0F), at(350, 29, 850, -90F)};
     private static final String[] TALES = {
         "¿Una chica rubia y rápida? Esa es Felt. Siempre baja hacia los barrios pobres.",
         "La vi pasar apretando algo en la mano. Iba para el lado viejo de la ciudad.",
@@ -54,8 +56,9 @@ final class CapitalArc {
         {"chica", "¡Espera! ¡Devuélveme mi insignia!"},
         {"", "¿Te robaron?"},
         {"chica", "Sí, acaban de quitármela. La necesito de vuelta. ¿Viste por dónde se fue?"},
-        {"", "No me fijé bien. Pero puedo ayudarte. ¿Cómo te llamas?"},
-        {"emilia", "Emilia. Preguntemos en el barrio: no puede haber ido muy lejos."}};
+        {"?", "ayuda"},
+        {"", "¿Cómo te llamas?"},
+        {"satella", "...Satella. Preguntemos en el barrio: no puede haber ido muy lejos."}};
     private static final String[][] DEATH_1 = {
         {"", "¿Hola? Buscamos una insignia..."},
         {"mujer", "Qué pena. Llegaste antes de tiempo."},
@@ -75,29 +78,47 @@ final class CapitalArc {
         {"pelirrojo", "...Qué raro. La espada se movió."}};
     private static final String[][] DEAL = {
         {"", "Antes de que vayas a venderla: te conviene escucharme."},
+        {"?", "felt"},
         {"felt", "Habla en la taberna. Ahí negocio yo."}};
     private static final String[][] KNOCK = {
         {"felt", "Alguien golpea."},
-        {"emilia", "Al fin te encuentro. Vengo por mi insignia."},
+        {"satella", "Al fin te encuentro. Vengo por mi insignia."},
         {"mujer", "Qué reunión tan concurrida."},
         {"", "¡Es ella! ¡Cuidado!"}};
     private static final String[][] RESCUE = {
         {"pelirrojo", "Perdón por la demora. Desde aquí me ocupo yo."},
         {"mujer", "El Santo de la Espada... Otra vez será."},
         {"reinhard", "Me llamo Reinhard. Ya están a salvo."},
-        {"emilia", "Oye... ¿estás bien? ¡Oye!"}};
+        {"felt", "Tenías razón sobre esa mujer. Te debo una.", "felt=peligro"},
+        {"felt", "Sigo esperando ver eso que ibas a ofrecerme.", "felt=precio"},
+        {"satella", "Oye... ¿estás bien? ¡Oye!"}};
 
     private static final Set<UUID> anchored = new HashSet<>();
-    private static final Map<UUID, Integer> waking = new HashMap<>(), woke = new HashMap<>(), heard = new HashMap<>(),
-        fighting = new HashMap<>();
+    private static final Map<UUID, Integer> waking = new HashMap<>(), woke = new HashMap<>(), heard = new HashMap<>();
     private static final List<UUID> villagers = new ArrayList<>();
+    private static final String[] NAMES = {Errands.BAKER + " del barrio", Errands.CARRIER + " del barrio", "Vecino del barrio"};
+
+    /** Clic derecho sobre un vecino del barrio: su encargo, o un saludo. */
+    static void register() {
+        UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (!(player instanceof ServerPlayer p) || entity.getCustomName() == null || !villagers.contains(entity.getUUID()))
+                return InteractionResult.PASS;
+            if (hand != InteractionHand.MAIN_HAND) return InteractionResult.SUCCESS;
+            NpcData data = NpcStore.get(p.level().getServer());
+            if (data == null || MathersMansion.busy(p)) return InteractionResult.SUCCESS;
+            String who = entity.getCustomName().getString().split(" ")[0];
+            if (!Errands.talk(p, who, data.story(p.getUUID())))
+                MathersMansion.say(p, who, "Con cuidado por los callejones, que de noche se ponen feos.");
+            return InteractionResult.SUCCESS;
+        });
+    }
 
     static void reset() {
         anchored.clear();
         waking.clear();
         woke.clear();
         heard.clear();
-        fighting.clear();
+        ElsaFight.reset();
         villagers.clear();
         CheckpointLock.unlock(LOCK);
     }
@@ -132,7 +153,6 @@ final class CapitalArc {
         ValdoriaSite.Site site = site(server);
         if (site == null || !able(p)) return;
         UUID id = p.getUUID();
-        if (stage != 56) fighting.remove(id);
         if (stage == 50) {
             if (near(p, site, ARRIVAL, 40)) arrive(server, level, site, p);
             return;
@@ -143,6 +163,7 @@ final class CapitalArc {
             if (anchor(p, site)) anchored.add(id);
         }
         if (anchored.contains(id)) CheckpointLock.lock(LOCK);
+        if (stage <= 55) neighbours(level, site);
         if (MathersMansion.busy(p)) return;
         int loop = NpcStore.get(server).loop(id);
         if (loop > 0 && woke.getOrDefault(id, 0) < loop) {
@@ -167,6 +188,7 @@ final class CapitalArc {
         } else if (stage == 51 && loop == 2) {
             MathersMansion.place(server, level, site, "capital_reinhard", "reinhard", REINHARD_FAR);
             if (near(p, site, KNIGHTS, 9)) MathersMansion.start(p, REFUSED, x -> {
+                Clues.learn(server, x, "guardia");
                 if (advance(server, x, 54)) hint(x, "Busca la casa de Felt, junto a la taberna.");
             });
         } else if (stage == 54) {
@@ -184,7 +206,7 @@ final class CapitalArc {
                 teleport(p, site, YOU_INSIDE);
                 MathersMansion.place(server, level, site, "capital_emilia", "emilia", EMILIA_INSIDE);
                 MathersMansion.start(p, KNOCK, x -> {
-                    if (advance(server, x, 56)) hint(x, "¡Sobrevive! No dejes que Elsa te alcance.");
+                    if (advance(server, x, 56)) hint(x, "¡Enfrenta a Elsa! Esquiva y golpéala cuando quede expuesta.");
                 });
             }
         } else if (stage == 56) fight(server, level, site, p);
@@ -221,22 +243,33 @@ final class CapitalArc {
         hint(p, loop == 1 ? "Ve a la taberna." : "Busca a la guardia, en el sector alto.");
     }
 
-    /** Los vecinos a quienes se pregunta: aldeanos quietos que solo existen mientras dura la búsqueda. */
-    private static void ask(MinecraftServer server, ServerLevel level, ValdoriaSite.Site site, ServerPlayer p) {
+    /** Los vecinos del barrio: están mientras dura la búsqueda, para preguntarles y por sus encargos. */
+    private static void neighbours(ServerLevel level, ValdoriaSite.Site site) {
         villagers.removeIf(v -> level.getEntity(v) == null);
-        if (villagers.isEmpty()) {
-            for (MathersMansion.Place at : NEIGHBOURS) {
-                int x = site.x() + at.x(), z = site.z() + at.z();
-                if (!level.hasChunk(x >> 4, z >> 4)) continue;
-                Mob v = EntityType.VILLAGER.create(level, EntitySpawnReason.EVENT);
-                if (v == null) continue;
-                v.setPos(x + 0.5, site.y() + at.y(), z + 0.5);
-                v.setNoAi(true);
-                v.setInvulnerable(true);
-                v.setCustomName(Component.literal("Vecino del barrio"));
-                if (level.addFreshEntity(v)) villagers.add(v.getUUID());
+        if (villagers.size() >= NEIGHBOURS.length) return;
+        for (int i = 0; i < NEIGHBOURS.length; i++) {
+            MathersMansion.Place at = NEIGHBOURS[i];
+            int x = site.x() + at.x(), z = site.z() + at.z();
+            if (!level.hasChunk(x >> 4, z >> 4)) continue;
+            String name = NAMES[i];
+            // si ya está (quedó guardado de antes), se reutiliza en vez de duplicarlo
+            List<Mob> there = level.getEntitiesOfClass(Mob.class, new AABB(x, site.y() + at.y(), z, x + 1, site.y() + at.y() + 2, z + 1),
+                m -> m.getCustomName() != null && m.getCustomName().getString().equals(name));
+            if (!there.isEmpty()) {
+                if (!villagers.contains(there.get(0).getUUID())) villagers.add(there.get(0).getUUID());
+                continue;
             }
+            Mob v = EntityType.VILLAGER.create(level, EntitySpawnReason.EVENT);
+            if (v == null) continue;
+            v.setPos(x + 0.5, site.y() + at.y(), z + 0.5);
+            v.setNoAi(true);
+            v.setInvulnerable(true);
+            v.setCustomName(Component.literal(name));
+            if (level.addFreshEntity(v)) villagers.add(v.getUUID());
         }
+    }
+
+    private static void ask(MinecraftServer server, ServerLevel level, ValdoriaSite.Site site, ServerPlayer p) {
         UUID id = p.getUUID();
         int mask = heard.getOrDefault(id, 0);
         for (int i = 0; i < NEIGHBOURS.length; i++) {
@@ -247,11 +280,6 @@ final class CapitalArc {
         }
         if (mask != 7 || !advance(server, p, 53)) return;
         heard.remove(id);
-        for (UUID v : villagers) {
-            Entity e = level.getEntity(v);
-            if (e != null) e.discard();
-        }
-        villagers.clear();
         hint(p, "La taberna de Rom: la casa grande del techo roto, en los barrios bajos.");
     }
 
@@ -265,44 +293,32 @@ final class CapitalArc {
         teleport(p, site, YOU_INSIDE);
         MathersMansion.start(p, lines, x -> {
             waking.remove(x.getUUID());
+            Clues.learn(server, x, "taberna");
             MathersLoop.fall(server, x, loop);
         });
     }
 
-    /** Elsa persigue; hay que aguantar hasta que llegue Reinhard. Morir repite la capital desde la llegada. */
+    /** Minijefe ({@link ElsaFight}); al superarlo llega Reinhard. Morir repite la capital desde la llegada. */
     private static void fight(MinecraftServer server, ServerLevel level, ValdoriaSite.Site site, ServerPlayer p) {
-        UUID id = p.getUUID();
         CharacterNpc elsa = MathersMansion.find(server, level, "capital_elsa");
         if (elsa == null) {
             MathersMansion.place(server, level, site, "capital_elsa", "elsa", ELSA_INSIDE);
             return;
         }
-        int t = fighting.merge(id, 1, Integer::sum);
-        speed(elsa, 0.3); // los personajes están quietos por defecto
-        elsa.getNavigation().moveTo(p, 1.0);
-        if (t > 2 && elsa.distanceToSqr(p) < 6.0) p.hurtServer(level, level.damageSources().mobAttack(elsa), 5.0F);
-        if (!p.isAlive()) {
-            fighting.remove(id);
-            elsa.getNavigation().stop();
-            speed(elsa, 0.0);
-            return;
-        }
-        if (t < FIGHT_SECONDS) return;
-        fighting.remove(id);
-        elsa.getNavigation().stop();
-        speed(elsa, 0.0);
-        MathersMansion.place(server, level, site, "capital_reinhard", "reinhard", YOU_INSIDE);
-        MathersMansion.start(p, RESCUE, x -> win(server, level, x));
-    }
-
-    private static void speed(CharacterNpc npc, double value) {
-        var attribute = npc.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (attribute != null) attribute.setBaseValue(value);
+        ElsaFight.begin(p, elsa, x -> {
+            MathersMansion.place(server, level, site, "capital_reinhard", "reinhard", YOU_INSIDE);
+            MathersMansion.start(x, RESCUE, y -> win(server, level, y));
+        });
     }
 
     private static void win(MinecraftServer server, ServerLevel level, ServerPlayer p) {
         NpcStore.update(server, d -> d.loop(p.getUUID(), 0));
         anchored.remove(p.getUUID());
+        for (UUID v : villagers) {
+            Entity e = level.getEntity(v);
+            if (e != null) e.discard();
+        }
+        villagers.clear();
         CheckpointLock.unlock(LOCK);
         for (String key : new String[] {"capital_emilia", "capital_felt", "capital_elsa", "capital_reinhard", "capital_rom"}) {
             CharacterNpc npc = MathersMansion.find(server, level, key);
