@@ -55,6 +55,7 @@ final class Quests {
         out.add(entry("main", true, chapter(stage), main, p));
         secondary(server, data, p, stage, out);
         mathersErrands(server, data, p, stage, out);
+        storyErrands(server, data, p, stage, out);
         // «lo que sabes»: el panel las muestra aparte
         Set<String> clues = data.memories("pista", p.getUUID());
         Clues.ALL.forEach((id, clue) -> {
@@ -219,6 +220,32 @@ final class Quests {
                 : progress.met ? "Pregunta si necesita algo: " + who + "." : "Conoce a alguien más del pueblo Mathers.";
             out.add(entry(profile.id(), false, progress.quest == NpcProgress.Quest.ACTIVE ? "Encargo: " + who : "Encargo posible",
                 talk(server, profile.id(), text), p));
+        }
+    }
+
+    private static void storyErrands(MinecraftServer server, NpcData data, ServerPlayer p, int stage, List<QuestPayload.Entry> out) {
+        for (Errands.Errand e : Errands.ALL) {
+            if (stage < e.from() || stage > e.to()) continue;
+            NpcProgress.Quest quest = Errands.state(data, p, e);
+            if (quest == NpcProgress.Quest.DONE) continue;
+            String who = switch (e.who()) {
+                case "rem" -> "Rem";
+                case "ram" -> "Ram";
+                case "beatrice" -> "Beatrice";
+                case Errands.BAKER -> "la panadera del barrio";
+                default -> "el aguador del barrio";
+            };
+            String text = quest == NpcProgress.Quest.NONE ? "Habla con " + who + "."
+                : Errands.count(p, e) >= e.count() ? "Encargo listo: vuelve con " + who + "."
+                : "Consigue " + e.count() + " " + e.what() + " para " + who + " (" + Errands.count(p, e) + "/" + e.count() + ").";
+            Goal goal = switch (e.who()) {
+                case "rem" -> character(server, "rem", MathersMansion.REM_ROOM, text);
+                case "ram" -> character(server, "ram", MathersMansion.RAM_HALL, text);
+                case "beatrice" -> mansion(server, MathersArc3.LIBRARY, text);
+                case Errands.BAKER -> capital(server, CapitalArc.NEIGHBOURS[0], text);
+                default -> capital(server, CapitalArc.NEIGHBOURS[1], text);
+            };
+            out.add(entry(e.key(), false, quest == NpcProgress.Quest.NONE ? "Encargo posible" : "Encargo: " + who, goal, p));
         }
     }
 

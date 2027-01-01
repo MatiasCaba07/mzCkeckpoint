@@ -6,6 +6,12 @@
 - El giro de vista al llegar los clones (sin quitar el control) no cambia. La barra de la Ballena no se tocó.
 - Sin verificar: encuadres en el juego (ballena dentro de cuadro, cámara contra bloques) y las pruebas de `tools/` de las escenas.
 
+## Encargos de la mansión y la capital, y decisiones con efecto (1-ene-2027): SIN COMPILAR NI PROBAR
+- `npc/Errands`: Rem (8 troncos), Ram (5 flores), Beatrice (6 papeles), panadera (6 de trigo) y aguador (4 de carbón). Se aceptan o rechazan; Return by Death los devuelve con el inventario. Los vecinos del barrio ahora están durante toda la capital.
+- Pelea con Elsa según lo elegido: avisar a Felt da más tiempo para esquivar; ofrecerle algo mejor la hace intervenir; ayudar a «Satella» sin pedir nada da una curación; pedir un trato la hace inmovilizar a Elsa en la fase 3.
+- Presentación en la mansión: duplica la recompensa de Ram (franco) o de Rem (cortés).
+- Promesa a Serah: manzanas doradas o escudo.
+
 ## Estilo nuevo aprobado: lobo cornudo, Guiltylowe, Orthrus y Snow Blight (sin probar en el juego)
 - `tools/art/beast_alex.py`: modelos hechos a mano con piezas inclinadas, láminas dentadas de pelaje y pixel art de 1 px por unidad. Mismos huesos, así que las animaciones no cambian.
 - Referencia pedida: el estilo de Alex's Mobs (no se copió nada). Faltan rehacer las otras 19 criaturas.

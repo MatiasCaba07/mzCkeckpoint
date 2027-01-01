@@ -109,6 +109,7 @@ public final class NpcService implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> reset());
         ServerTickEvents.END_SERVER_TICK.register(NpcService::tick);
         ElsaFight.register();
+        CapitalArc.register();
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> close(server, handler.getPlayer().getUUID()));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof ServerPlayer p) close(p.level().getServer(), p.getUUID());
@@ -844,6 +845,7 @@ public final class NpcService implements ModInitializer {
         NpcData copy = data.copy();
         Map<String, NpcProgress> out = new HashMap<>();
         for (String id : TYPES.keySet()) out.put(id, copy.progress(id, p.getUUID()));
+        for (Errands.Errand e : Errands.ALL) out.put(e.key(), copy.progress(e.key(), p.getUUID()));
         return new Snapshot(out, copy.log, copy.story(p.getUUID()), copy.patrol(p.getUUID()));
     }
 

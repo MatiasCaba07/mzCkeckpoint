@@ -22,6 +22,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Arco 3, parte A: la capital. Etapas 51 a 56 de {@link Story}; al terminar pasa a la mansión ({@link MathersArc3}).
@@ -42,7 +46,7 @@ final class CapitalArc {
         ROM_INSIDE = at(303, 31, 822, 0F),
         ELSA_INSIDE = at(302, 31, 829, 90F), KNIGHTS = at(440, 29, 774, 0F),
         REINHARD_FAR = at(446, 34, 800, 180F), FELT_HOUSE = at(356, 29, 838, 180F);
-    private static final MathersMansion.Place[] NEIGHBOURS = {at(385, 29, 900, 90F), at(372, 29, 872, 0F), at(350, 29, 850, -90F)};
+    static final MathersMansion.Place[] NEIGHBOURS = {at(385, 29, 900, 90F), at(372, 29, 872, 0F), at(350, 29, 850, -90F)};
     private static final String[] TALES = {
         "¿Una chica rubia y rápida? Esa es Felt. Siempre baja hacia los barrios pobres.",
         "La vi pasar apretando algo en la mano. Iba para el lado viejo de la ciudad.",
@@ -92,6 +96,22 @@ final class CapitalArc {
     private static final Set<UUID> anchored = new HashSet<>();
     private static final Map<UUID, Integer> waking = new HashMap<>(), woke = new HashMap<>(), heard = new HashMap<>();
     private static final List<UUID> villagers = new ArrayList<>();
+    private static final String[] NAMES = {Errands.BAKER + " del barrio", Errands.CARRIER + " del barrio", "Vecino del barrio"};
+
+    /** Clic derecho sobre un vecino del barrio: su encargo, o un saludo. */
+    static void register() {
+        UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (!(player instanceof ServerPlayer p) || entity.getCustomName() == null || !villagers.contains(entity.getUUID()))
+                return InteractionResult.PASS;
+            if (hand != InteractionHand.MAIN_HAND) return InteractionResult.SUCCESS;
+            NpcData data = NpcStore.get(p.level().getServer());
+            if (data == null || MathersMansion.busy(p)) return InteractionResult.SUCCESS;
+            String who = entity.getCustomName().getString().split(" ")[0];
+            if (!Errands.talk(p, who, data.story(p.getUUID())))
+                MathersMansion.say(p, who, "Con cuidado por los callejones, que de noche se ponen feos.");
+            return InteractionResult.SUCCESS;
+        });
+    }
 
     static void reset() {
         anchored.clear();
@@ -143,6 +163,7 @@ final class CapitalArc {
             if (anchor(p, site)) anchored.add(id);
         }
         if (anchored.contains(id)) CheckpointLock.lock(LOCK);
+        if (stage <= 55) neighbours(level, site);
         if (MathersMansion.busy(p)) return;
         int loop = NpcStore.get(server).loop(id);
         if (loop > 0 && woke.getOrDefault(id, 0) < loop) {
@@ -222,22 +243,33 @@ final class CapitalArc {
         hint(p, loop == 1 ? "Ve a la taberna." : "Busca a la guardia, en el sector alto.");
     }
 
-    /** Los vecinos a quienes se pregunta: aldeanos quietos que solo existen mientras dura la búsqueda. */
-    private static void ask(MinecraftServer server, ServerLevel level, ValdoriaSite.Site site, ServerPlayer p) {
+    /** Los vecinos del barrio: están mientras dura la búsqueda, para preguntarles y por sus encargos. */
+    private static void neighbours(ServerLevel level, ValdoriaSite.Site site) {
         villagers.removeIf(v -> level.getEntity(v) == null);
-        if (villagers.isEmpty()) {
-            for (MathersMansion.Place at : NEIGHBOURS) {
-                int x = site.x() + at.x(), z = site.z() + at.z();
-                if (!level.hasChunk(x >> 4, z >> 4)) continue;
-                Mob v = EntityType.VILLAGER.create(level, EntitySpawnReason.EVENT);
-                if (v == null) continue;
-                v.setPos(x + 0.5, site.y() + at.y(), z + 0.5);
-                v.setNoAi(true);
-                v.setInvulnerable(true);
-                v.setCustomName(Component.literal("Vecino del barrio"));
-                if (level.addFreshEntity(v)) villagers.add(v.getUUID());
+        if (villagers.size() >= NEIGHBOURS.length) return;
+        for (int i = 0; i < NEIGHBOURS.length; i++) {
+            MathersMansion.Place at = NEIGHBOURS[i];
+            int x = site.x() + at.x(), z = site.z() + at.z();
+            if (!level.hasChunk(x >> 4, z >> 4)) continue;
+            String name = NAMES[i];
+            // si ya está (quedó guardado de antes), se reutiliza en vez de duplicarlo
+            List<Mob> there = level.getEntitiesOfClass(Mob.class, new AABB(x, site.y() + at.y(), z, x + 1, site.y() + at.y() + 2, z + 1),
+                m -> m.getCustomName() != null && m.getCustomName().getString().equals(name));
+            if (!there.isEmpty()) {
+                if (!villagers.contains(there.get(0).getUUID())) villagers.add(there.get(0).getUUID());
+                continue;
             }
+            Mob v = EntityType.VILLAGER.create(level, EntitySpawnReason.EVENT);
+            if (v == null) continue;
+            v.setPos(x + 0.5, site.y() + at.y(), z + 0.5);
+            v.setNoAi(true);
+            v.setInvulnerable(true);
+            v.setCustomName(Component.literal(name));
+            if (level.addFreshEntity(v)) villagers.add(v.getUUID());
         }
+    }
+
+    private static void ask(MinecraftServer server, ServerLevel level, ValdoriaSite.Site site, ServerPlayer p) {
         UUID id = p.getUUID();
         int mask = heard.getOrDefault(id, 0);
         for (int i = 0; i < NEIGHBOURS.length; i++) {
@@ -248,11 +280,6 @@ final class CapitalArc {
         }
         if (mask != 7 || !advance(server, p, 53)) return;
         heard.remove(id);
-        for (UUID v : villagers) {
-            Entity e = level.getEntity(v);
-            if (e != null) e.discard();
-        }
-        villagers.clear();
         hint(p, "La taberna de Rom: la casa grande del techo roto, en los barrios bajos.");
     }
 
@@ -287,6 +314,11 @@ final class CapitalArc {
     private static void win(MinecraftServer server, ServerLevel level, ServerPlayer p) {
         NpcStore.update(server, d -> d.loop(p.getUUID(), 0));
         anchored.remove(p.getUUID());
+        for (UUID v : villagers) {
+            Entity e = level.getEntity(v);
+            if (e != null) e.discard();
+        }
+        villagers.clear();
         CheckpointLock.unlock(LOCK);
         for (String key : new String[] {"capital_emilia", "capital_felt", "capital_elsa", "capital_reinhard", "capital_rom"}) {
             CharacterNpc npc = MathersMansion.find(server, level, key);

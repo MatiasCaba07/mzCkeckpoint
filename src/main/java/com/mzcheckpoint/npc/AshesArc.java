@@ -180,12 +180,26 @@ final class AshesArc {
                     long seen = java.util.Arrays.stream(SPOTS).filter(s -> Clues.has(server, p, s.clue())).count();
                     Choices.remember(server, p.getUUID(), "ruinas", seen >= 3 ? "si" : "no");
                     MathersMansion.start(p, DECISION, x -> {
-                        if (advance(server, x, 79, 80)) MathersArc3.keep(x);
+                        if (!advance(server, x, 79, 80)) return;
+                        gift(server, x);
+                        MathersArc3.keep(x);
                     });
                 }
             }
             default -> { }
         }
+    }
+
+    /** Según lo que le prometió, Serah le deja una cosa u otra antes del viaje. */
+    private static void gift(MinecraftServer server, ServerPlayer p) {
+        boolean truth = Choices.chose(server, p.getUUID(), "promesa=verdad");
+        var stack = new net.minecraft.world.item.ItemStack(truth ? net.minecraft.world.item.Items.GOLDEN_APPLE : net.minecraft.world.item.Items.SHIELD,
+            truth ? 2 : 1);
+        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+            Component.literal(truth ? "Reservas de la guardia" : "Escudo de la guardia"));
+        if (!p.getInventory().add(stack)) p.drop(stack, false);
+        MathersMansion.say(p, "Serah", truth ? "Es lo que quedaba en mi puesto. Lo va a necesitar para cumplir su palabra."
+            : "Tome. Si se va a quedar, al menos cúbrase.");
     }
 
     /** Lugares que se pueden revisar por cuenta propia: los puestos de quienes vivían ahí. */

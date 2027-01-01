@@ -38,6 +38,8 @@ final class ElsaFight {
         Attack attack;
         int hits, windowHits, timer = 50, windup, exposed, chained, age, lastHit;
         boolean winding;
+        /** Lo que quedó de las decisiones del jugador; cada ayuda ocurre una sola vez. */
+        boolean warned, feltHelps, emiliaHeals, emiliaFreezes;
     }
 
     private static Fight fight;
@@ -64,7 +66,13 @@ final class ElsaFight {
         f.home = elsa.position();
         f.bar = new ServerBossEvent(Component.literal("Elsa"), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_12);
         f.bar.addPlayer(p);
+        MinecraftServer server = p.level().getServer();
+        f.warned = Choices.chose(server, f.player, "felt=peligro");
+        f.feltHelps = Choices.chose(server, f.player, "felt=precio");
+        f.emiliaHeals = Choices.chose(server, f.player, "ayuda=desinteres");
+        f.emiliaFreezes = Choices.chose(server, f.player, "ayuda=trato");
         fight = f;
+        if (f.warned) MathersMansion.say(p, "felt", "¡Me avisaste y te creo! ¡Yo te grito cuando se mueva!");
         p.displayClientMessage(Component.literal("Esquiva sus ataques y golpéala cuando quede expuesta."), false);
     }
 
@@ -112,6 +120,7 @@ final class ElsaFight {
             return;
         }
         f.elsa.getLookControl().setLookAt(p, 60.0F, 60.0F);
+        help(f, level, p);
         if (f.exposed > 0) {
             if (f.exposed % 4 == 0) burst(level, ParticleTypes.HAPPY_VILLAGER, f.elsa.position().add(0, 2.2, 0), 2, 0.2);
             if (--f.exposed == 0) f.timer = 20;
@@ -138,6 +147,34 @@ final class ElsaFight {
         sound(level, f.elsa, SoundEvents.ANVIL_LAND, 1.8F);
     }
 
+    /** Quien quedó en deuda (o en trato) con el jugador interviene. */
+    private static void help(Fight f, ServerLevel level, ServerPlayer p) {
+        if (f.emiliaHeals && p.getHealth() < 8.0F) {
+            f.emiliaHeals = false;
+            p.heal(10.0F);
+            burst(level, ParticleTypes.HEART, p.position().add(0, 2, 0), 6, 0.4);
+            MathersMansion.say(p, "satella", "Me ayudaste sin pedir nada. ¡No te voy a dejar caer!");
+        } else if (f.emiliaFreezes && phase(f) == 3) {
+            f.emiliaFreezes = false;
+            open(f, level, 70);
+            burst(level, ParticleTypes.SNOWFLAKE, f.elsa.position().add(0, 0.5, 0), 40, 0.7);
+            MathersMansion.say(p, "satella", "Un trato es un trato. ¡La sujeto, ahora!");
+        } else if (f.feltHelps && f.hits >= 6) {
+            f.feltHelps = false;
+            open(f, level, 60);
+            MathersMansion.say(p, "felt", "¡Más vale que tu oferta sea buena! ¡Aprovecha!");
+        }
+    }
+
+    /** La deja expuesta, cortando el ataque que estuviera preparando. */
+    private static void open(Fight f, ServerLevel level, int ticks) {
+        f.winding = false;
+        f.chained = 0;
+        f.windowHits = 0;
+        f.exposed = ticks;
+        sound(level, f.elsa, SoundEvents.ANVIL_LAND, 1.8F);
+    }
+
     private static void choose(Fight f, ServerLevel level, ServerPlayer p) {
         double far = f.elsa.distanceTo(p);
         int n = phase(f) == 1 ? 3 : 4;
@@ -145,7 +182,7 @@ final class ElsaFight {
             : Attack.values()[p.getRandom().nextInt(n)];
         f.from = f.elsa.position();
         f.aim = p.position();
-        f.windup = 30 - phase(f) * 4;
+        f.windup = 30 - phase(f) * 4 + (f.warned ? 6 : 0); // Felt avisa antes
         f.winding = true;
         p.displayClientMessage(Component.literal(switch (f.attack) {
             case LUNGE -> "Toma impulso: ¡hazte a un lado!";

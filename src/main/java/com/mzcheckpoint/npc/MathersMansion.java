@@ -126,6 +126,7 @@ public final class MathersMansion {
 
     /** Lo que responde un personaje cuando no tiene nada pendiente con el jugador, según el momento. */
     static void idle(ServerPlayer p, String key, int stage) {
+        if (Errands.talk(p, key, stage)) return;
         boolean capital = stage >= 50 && stage <= 56, early = stage <= 43, day = stage >= 44 && stage <= 50;
         String line = switch (key) {
             case "rem" -> stage == 37 ? "El señor lo espera. Rem no lo haría esperar."

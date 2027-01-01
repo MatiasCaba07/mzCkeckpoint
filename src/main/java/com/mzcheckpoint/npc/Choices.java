@@ -19,7 +19,7 @@ final class Choices {
     private static Option option(String id, String label, String[][] reply) { return new Option(id, label, reply, false); }
     private static Option wrong(String id, String label, String[][] reply) { return new Option(id, label, reply, true); }
 
-    static final Map<String, List<Option>> ALL = Map.of(
+    static final Map<String, List<Option>> ALL = new java.util.HashMap<>(Map.of(
         "llegada", List.of(
             option("franco", "No tengo mucho que contar. Solo un problema.", new String[][] {{"ram", "Por lo menos es breve."}}),
             option("broma", "Un desastre con piernas. Y con una maldición.", new String[][] {{"ram", "Ram ya había notado lo primero."}}),
@@ -49,7 +49,14 @@ final class Choices {
                 {"roswaal", "¿Un comerciante? ¿Sin mercancía?"},
                 {"", "Por eso necesito seguir camino."},
                 {"roswaal", "Muy bien. No te retendré. La capital de Lugunica queda al final del camino del sur."},
-                {"roswaal", "Espero que nuestros caminos vuelvan a cruzarse, joven visitante."}})));
+                {"roswaal", "Espero que nuestros caminos vuelvan a cruzarse, joven visitante."}}))));
+
+    // los encargos se aceptan o se rechazan igual que cualquier otra respuesta
+    static {
+        for (Errands.Errand e : Errands.ALL)
+            ALL.put(e.key(), List.of(option("si", e.yes(), new String[0][]),
+                wrong("no", "Ahora no puedo.", new String[][] {{e.who(), "Está bien. Otra vez será."}})));
+    }
 
     static boolean chose(MinecraftServer server, UUID player, String condition) {
         NpcData data = NpcStore.get(server);
