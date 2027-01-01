@@ -1693,3 +1693,7 @@ Clases puras adaptadas de Enhanced en `body/enh` (`NauseaRules`, `NauseaState`, 
 - Conmoción, estrés, zumbido y latidos: corren dentro de `MedicalState`; `BodyTrauma.senses` los lleva al juego (lentitud, fatiga, oscuridad, sonidos). Explosiones aplican oído y pulmón (`BlastInjuryRules`).
 - Inconsciencia de Enhanced reemplaza al derribo propio: el disparador por daño quedó desactivado (`knockdownPolicy` siempre falso). `BodyRescue` rescata, desfibrila o ejecuta también a inconscientes.
 - Pendiente: ragdoll y rendición (animaciones de cliente), manchas de sangre, íconos de efectos, pose de vómito.
+
+## Ragdoll y rendición (Enhanced): no portados
+- Las clases puras (`Ragdoll*`, `Surrender*`) quedan en `body/enh` porque `UnconsciousRecord` depende de ellas, pero no están conectadas al juego.
+- Decisión: no se porta la rendición de Enhanced, que consiste en animaciones de autolesión con arma. Se mantiene `/rendirse` del mod. El ragdoll de cliente (renderizado y mixins) no se portó porque no se puede comprobar aquí.
