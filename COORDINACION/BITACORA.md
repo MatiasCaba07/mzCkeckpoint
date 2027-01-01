@@ -30,3 +30,8 @@
 
 ## 2027-01-01 — Verificación del usuario
 - El usuario confirmó UI-01 y UI-02, y que probó UI-03: funcionó todo.
+
+## 2027-01-01 — Claude: integración y CAM-01
+- Por pedido del usuario, `wip/ui-01` se integró en `main` (avance directo a `7dfb2ba`, sin CI).
+- CAM-01: `client/rpg/ZeroCamera` y `mixin/ZeroCameraMixin` (sobre el hombro, tecla B, mira propia). `QuestClient` y `DialogueMenuClient` proyectan desde la cámara. Return by Death pasa a primera persona mientras dura, sin cambiar su lógica. Sin compilar.
+- Límites: no hay órbita libre (el personaje gira con la vista); montado se usa la cámara de Minecraft; las escenas del motor pueden dar un salto corto al devolver la cámara.
