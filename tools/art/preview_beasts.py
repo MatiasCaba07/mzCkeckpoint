@@ -28,7 +28,7 @@ def quads(name):
             # origin corner, u edge, v edge
             F = {"north": (P(1, 1, 0), P(0, 1, 0), P(1, 0, 0)), "south": (P(0, 1, 1), P(1, 1, 1), P(0, 0, 1)), "east": (P(1, 1, 1), P(1, 1, 0), P(1, 0, 1)),
                  "west": (P(0, 1, 0), P(0, 1, 1), P(0, 0, 0)), "up": (P(0, 1, 0), P(1, 1, 0), P(0, 1, 1)), "down": (P(0, 0, 1), P(1, 0, 1), P(0, 0, 0))}
-            out += [(F[k], c["uv"][k]) for k in F]
+            out += [(F[k], c["uv"][k]) for k in F if k in c["uv"]]
     return out
 
 def render(name, yaw, size):
@@ -51,7 +51,8 @@ def render(name, yaw, size):
         gx, gy = np.meshgrid(np.arange(x0, x1 + 1) + .5, np.arange(y0, y1 + 1) + .5); dx, dy = gx - a[0], gy - a[1]
         tu = (dx * ev[1] - dy * ev[0]) / det; tv = (dy * eu[0] - dx * eu[1]) / det
         z = o[2] + tu * (u[2] - o[2]) + tv * (v[2] - o[2])
-        ok = (tu >= 0) & (tu <= 1) & (tv >= 0) & (tv <= 1) & (z > zb[y0:y1 + 1, x0:x1 + 1])
+        alpha = tex[np.clip((uv["uv"][1] + tv * uv["uv_size"][1]).astype(int), 0, tex.shape[0] - 1), np.clip((uv["uv"][0] + tu * uv["uv_size"][0]).astype(int), 0, tex.shape[1] - 1), 3]
+        ok = (tu >= 0) & (tu <= 1) & (tv >= 0) & (tv <= 1) & (z > zb[y0:y1 + 1, x0:x1 + 1]) & (alpha > 127)
         if not ok.any():
             continue
         n = np.cross(u - o, v - o); n = n / (np.linalg.norm(n) + 1e-9); light = 0.72 + 0.28 * abs(n @ np.array([.35, .8, .48]))
