@@ -712,7 +712,8 @@ public final class BodyService implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((d, access, env) -> d.register(Commands.literal("rendirse").executes(c -> {
             ServerPlayer p = c.getSource().getPlayerOrException();
             BodyState st = stateOf(p);
-            if (st == null || !st.isDowned()) { c.getSource().sendFailure(Component.translatable("mzcheckpoint.derribo.no_derribado")); return 0; }
+            if (st == null || !(st.isDowned() || BodyTrauma.unconscious(p))) { c.getSource().sendFailure(Component.translatable("mzcheckpoint.derribo.no_derribado")); return 0; }
+            if (!st.isDowned()) { killByBlood(p); return 1; }   // inconsciente (Enhanced): se rinde igual
             afterExternalChange(p, st.finish(BodyEvent.Cause.GAVE_UP));
             return 1;
         })));
