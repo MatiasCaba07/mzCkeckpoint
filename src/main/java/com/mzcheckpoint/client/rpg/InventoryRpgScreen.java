@@ -27,6 +27,7 @@ final class InventoryRpgScreen extends Screen {
 
     /** Casilla elegida: de la mochila, o de lo puesto si {@code worn}. */
     private int selected = -1;
+    private final long openedAt = System.currentTimeMillis();
     private boolean worn, confirmDrop;
     private final List<Integer> shown = new ArrayList<>();
     private final List<ItemStack> seen = new ArrayList<>();
@@ -157,7 +158,8 @@ final class InventoryRpgScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         super.render(g, mouseX, mouseY, delta);
         if (minecraft.player == null) return;
-        g.drawCenteredString(font, title, width / 2, top() + 2, 0xFFC9B6F2);
+        ZeroUi.skin(g, font, this);
+        g.drawCenteredString(font, title, width / 2, top() + 2, ZeroUi.TITLE);
         Inventory inv = minecraft.player.getInventory();
         for (int n = 0; n < shown.size(); n++) {
             int slot = shown.get(n);
@@ -168,6 +170,7 @@ final class InventoryRpgScreen extends Screen {
         for (int i = 0; i < RpgInventory.WORN.length; i++)
             icon(g, minecraft.player.getItemBySlot(RpgInventory.WORN[i]), wornX(), wornY(i));
 
+        ZeroUi.fadeIn(g, width, height, openedAt);
         ItemStack s = selectedStack();
         if (s.isEmpty()) return;
         int x = left(), y = top() + 138;
@@ -181,6 +184,13 @@ final class InventoryRpgScreen extends Screen {
                 g.drawString(font, row, x, y, 0xFFC9C9D8, true);
                 y += 10;
             }
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        ZeroUi.backdrop(g, width, height);
+        ZeroUi.panel(g, left() - 6, top() - 2, PANEL + 12, 214);
+        ZeroUi.panel(g, wornX() - 4, wornY(0) - 4, CELL + 8, RpgInventory.WORN.length * CELL + 8);
     }
 
     @Override

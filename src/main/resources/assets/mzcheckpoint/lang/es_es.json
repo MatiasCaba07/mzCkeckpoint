@@ -427,5 +427,8 @@
   "rpg.mzcheckpoint.item.offhand": "Otra mano",
   "rpg.mzcheckpoint.item.unequip": "Quitar",
   "rpg.mzcheckpoint.item.drop": "Dejar",
-  "rpg.mzcheckpoint.item.confirm": "¿Seguro?"
+  "rpg.mzcheckpoint.item.confirm": "¿Seguro?",
+  "menu.mzcheckpoint.subtitle": "Un RPG en el mundo de Re:Zero",
+  "rpg.mzcheckpoint.attributes": "Atributos",
+  "rpg.mzcheckpoint.skills": "Habilidades"
 }

@@ -17,3 +17,6 @@
 - Nuevos: `rpg/RpgInventory`, `client/rpg/InventoryRpgScreen`. Cambios: `RpgActionPayload`, `RpgService`, `RpgClient`, idiomas.
 - Sin compilar. APIs nuevas en el proyecto: `KeyEvent`/`KeyMapping#matches`, `DataComponents.EQUIPPABLE/WEAPON/TOOL/CONSUMABLE`, `Inventory#getFreeSlot`, `GuiGraphics#renderItemDecorations`.
 - Próximo paso: que el usuario compile y pruebe; luego integrar en `main`.
+
+## 2027-01-01 — Claude: UI-02 (concepto visual)
+- `client/rpg/ZeroUi` nuevo; aplicado a `RpgClient`, `InventoryRpgScreen`, `RpgScreen`, `ZeroTitleScreen`, `QuestClient`. Sin compilar.

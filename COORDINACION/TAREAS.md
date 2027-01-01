@@ -10,3 +10,6 @@
 | GEO-01 | Investigar geografía canónica y crear registro con nivel de certeza | DISPONIBLE | `data/mzcheckpoint/regions/` | — |
 | WORLD-01 | Generador propio y caminos para mundos nuevos | PENDIENTE | `worldgen/` | GEO-01 |
 | ECO-01 | Comerciantes, herreros y experiencia por misiones | PENDIENTE | `npc/` | RPG-02 |
+| UI-02 | Estilo común `ZeroUi` en HUD, inventario, personaje, misiones y menú | IMPLEMENTADA SIN VERIFICAR (rama `wip/ui-01`) | `client/rpg/ZeroUi` | UI-01 |
+| UI-03 | Pausa, muerte (RBD), opciones, carga, diálogos, enciclopedia, jefes, avisos | PENDIENTE | `client/` | UI-02 |
+| UI-04 | Mapa y minimapa, tienda, árbol de habilidades, maná | PENDIENTE | — | GEO-01, ECO-01 |

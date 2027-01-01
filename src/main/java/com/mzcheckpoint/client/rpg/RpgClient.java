@@ -26,7 +26,6 @@ import org.lwjgl.glfw.GLFW;
 /** Teclas de combate y HUD propio del modo RPG. Solo envía intenciones: decide el servidor. */
 public final class RpgClient implements ClientModInitializer {
     private static final Identifier LAYER = Identifier.fromNamespaceAndPath("mzcheckpoint", "rpg_hud");
-    private static final int BAR_W = 182;
 
     static RpgStatePayload state;
     private static KeyMapping dodge, heavy, guard, character;
@@ -63,7 +62,7 @@ public final class RpgClient implements ClientModInitializer {
             new KeyMapping("key.mzcheckpoint." + name, InputConstants.Type.KEYSYM, code, KeyMapping.Category.MISC));
     }
 
-    static boolean active() {
+    public static boolean active() {
         Minecraft mc = Minecraft.getInstance();
         return state != null && state.enabled() && mc.player != null && !mc.player.isCreative() && !mc.player.isSpectator();
     }
@@ -90,20 +89,14 @@ public final class RpgClient implements ClientModInitializer {
     private static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (!active() || mc.options.hideGui || DirectorClient.hudHidden()) return;
-        int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
-        int x = (w - BAR_W) / 2, y = h - 42;
+        // arriba a la izquierda: rango, vida, resistencia y combo
+        ZeroUi.panel(g, 4, 4, 150, 40);
         float health = mc.player.getHealth(), max = Math.max(1.0F, mc.player.getMaxHealth());
-        bar(g, x, y, 8, health / max, 0xFF8A4FD0);
+        g.drawString(mc.font, Component.translatable("rpg.mzcheckpoint.rank", RpgProfile.rankOf(state.xp())), 10, 9, ZeroUi.TITLE, true);
         String hp = (int) Math.ceil(health) + " / " + (int) Math.ceil(max);
-        g.drawCenteredString(mc.font, hp, w / 2, y, 0xFFFFFFFF);
-        bar(g, x, y + 11, 4, state.stamina() / (float) Math.max(1, state.maxStamina()), 0xFFB9C6E0);
-        for (int i = 0; i < state.combo(); i++) g.fill(x + i * 8, y - 7, x + i * 8 + 5, y - 2, 0xFFE8E4FF);
-        g.drawString(mc.font, Component.translatable("rpg.mzcheckpoint.rank", RpgProfile.rankOf(state.xp())), x + BAR_W - 40, y - 10,
-            0xFFC9B6F2, true);
-    }
-
-    private static void bar(GuiGraphics g, int x, int y, int height, float fraction, int color) {
-        g.fill(x - 1, y - 1, x + BAR_W + 1, y + height + 1, 0xE0101030);
-        g.fill(x, y, x + Math.round(BAR_W * Math.max(0.0F, Math.min(1.0F, fraction))), y + height, color);
+        g.drawString(mc.font, hp, 148 - mc.font.width(hp), 9, ZeroUi.TEXT, true);
+        ZeroUi.bar(g, 10, 21, 138, 7, health / max, 0xFFB0305C);
+        ZeroUi.bar(g, 10, 32, 138, 4, state.stamina() / (float) Math.max(1, state.maxStamina()), ZeroUi.VIOLET);
+        for (int i = 0; i < state.combo(); i++) g.fill(158 + i * 7, 8, 158 + i * 7 + 4, 14, ZeroUi.SILVER);
     }
 }

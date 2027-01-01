@@ -1,6 +1,8 @@
 package com.mzcheckpoint.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mzcheckpoint.client.rpg.RpgClient;
+import com.mzcheckpoint.client.rpg.ZeroUi;
 import com.mzcheckpoint.npc.QuestPayload;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
@@ -66,8 +68,9 @@ public final class QuestClient implements ClientModInitializer {
         if (q == null || mc.player == null || mc.options.hideGui || mc.screen != null) return;
         Font font = mc.font;
         List<FormattedCharSequence> lines = font.split(Component.literal(q.goal()), WIDTH);
-        int x = 6, y = 6, height = 12 + lines.size() * 10 + (q.located() ? 11 : 0) + 10;
-        g.fill(x - 3, y - 3, x + WIDTH + 3, y + height, 0x80000000);
+        // en modo RPG la vida y la resistencia ocupan la esquina: el objetivo va debajo
+        int x = 8, y = RpgClient.active() ? 52 : 8, height = 12 + lines.size() * 10 + (q.located() ? 11 : 0) + 10;
+        ZeroUi.panel(g, x - 4, y - 4, WIDTH + 8, height + 6);
         g.drawString(font, (q.main() ? "★ " : "◇ ") + q.title(), x, y, q.main() ? 0xFFFFD866 : 0xFF9AD9FF, true);
         y += 12;
         for (FormattedCharSequence line : lines) {
@@ -140,8 +143,16 @@ public final class QuestClient implements ClientModInitializer {
         @Override
         public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
             super.render(g, mouseX, mouseY, delta);
+            ZeroUi.skin(g, font, this);
             g.drawCenteredString(font, quests.isEmpty() ? "Todavía no hay misiones" : clues ? "Lo que sabes" : "Misiones: toca una para marcarla",
                 width / 2, 18, 0xFFFFFFFF);
+        }
+
+        @Override
+        public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {
+            ZeroUi.backdrop(g, width, height);
+            int w = Math.min(320, width - 20);
+            ZeroUi.panel(g, (width - w) / 2 - 8, 10, w + 16, height - 16);
         }
 
         @Override

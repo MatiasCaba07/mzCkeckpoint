@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component;
  */
 public final class ZeroTitleScreen extends Screen {
     private static boolean classic;
+    private final long openedAt = System.currentTimeMillis();
 
     private ZeroTitleScreen() { super(Component.literal("ZeroCheckpoint")); }
 
@@ -55,6 +56,9 @@ public final class ZeroTitleScreen extends Screen {
         g.pose().scale(2.5F, 2.5F);
         g.drawCenteredString(font, title, 0, 0, 0xFFC9B6F2);
         g.pose().popMatrix();
+        g.drawCenteredString(font, Component.translatable("menu.mzcheckpoint.subtitle"), width / 2, height / 2 - 58, ZeroUi.SILVER);
+        ZeroUi.skin(g, font, this);
+        ZeroUi.fadeIn(g, width, height, openedAt);
     }
 
     @Override

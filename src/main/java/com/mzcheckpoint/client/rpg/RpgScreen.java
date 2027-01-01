@@ -13,7 +13,8 @@ import net.minecraft.network.chat.Component;
 
 /** Personaje: rango, atributos y habilidades. Se reconstruye cuando llega un estado nuevo. */
 final class RpgScreen extends Screen {
-    private static final int ROW = 22;
+    private static final int ROW = 22, COLUMN = 148;
+    private final long openedAt = System.currentTimeMillis();
     private RpgStatePayload shown;
 
     RpgScreen() { super(Component.translatable("rpg.mzcheckpoint.screen")); }
@@ -29,7 +30,7 @@ final class RpgScreen extends Screen {
         shown = RpgClient.state;
         if (shown == null) return;
         RpgProfile p = profile(shown);
-        int w = Math.min(300, width - 20), x = (width - w) / 2, y = 44;
+        int w = COLUMN, x = width / 2 - COLUMN - 4, y = 60;
         for (RpgAttribute a : RpgAttribute.values()) {
             String key = "rpg.mzcheckpoint.attribute." + a.id;
             Button b = Button.builder(Component.translatable("rpg.mzcheckpoint.attribute_row",
@@ -40,7 +41,8 @@ final class RpgScreen extends Screen {
             addRenderableWidget(b);
             y += ROW;
         }
-        y += 6;
+        x = width / 2 + 4;
+        y = 60;
         for (RpgSkill s : RpgSkill.values()) {
             String key = "rpg.mzcheckpoint.skill." + s.id;
             Component label = p.has(s)
@@ -53,7 +55,7 @@ final class RpgScreen extends Screen {
             y += ROW;
         }
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), btn -> onClose())
-            .bounds(width / 2 - 50, Math.min(height - 24, y + 4), 100, 20).build());
+            .bounds(width / 2 - 50, Math.min(height - 24, 176), 100, 20).build());
     }
 
     @Override
@@ -66,14 +68,26 @@ final class RpgScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        ZeroUi.backdrop(g, width, height);
+        ZeroUi.panel(g, width / 2 - COLUMN - 10, 42, COLUMN + 12, 128);
+        ZeroUi.panel(g, width / 2 - 2, 42, COLUMN + 12, 128);
+    }
+
+    @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         super.render(g, mouseX, mouseY, delta);
-        g.drawCenteredString(font, title, width / 2, 14, 0xFFC9B6F2);
+        ZeroUi.skin(g, font, this);
+        g.drawCenteredString(font, title, width / 2, 10, ZeroUi.TITLE);
         if (shown == null) return;
         RpgProfile p = profile(shown);
         int next = p.rank() >= RpgProfile.MAX_RANK ? p.xp() : RpgProfile.xpForRank(p.rank() + 1);
         g.drawCenteredString(font, Component.translatable("rpg.mzcheckpoint.summary", p.rank(), p.xp(), next, p.points()),
-            width / 2, 28, 0xFFFFFFFF);
+            width / 2, 24, ZeroUi.TEXT);
+        ZeroUi.bar(g, width / 2 - 100, 36, 200, 2, next <= 0 ? 0 : p.xp() / (float) next, ZeroUi.VIOLET);
+        g.drawCenteredString(font, Component.translatable("rpg.mzcheckpoint.attributes"), width / 2 - COLUMN / 2 - 4, 48, ZeroUi.GOLD);
+        g.drawCenteredString(font, Component.translatable("rpg.mzcheckpoint.skills"), width / 2 + COLUMN / 2 + 4, 48, ZeroUi.GOLD);
+        ZeroUi.fadeIn(g, width, height, openedAt);
     }
 
     @Override

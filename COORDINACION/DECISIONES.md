@@ -11,3 +11,4 @@ Registradas el 2027-01-01. No cambiarlas por iniciativa propia.
 7. Español e inglés en la interfaz. `CLAUDE.md` pide además español latino neutro.
 8. No compilar, no Gradle, no pruebas, no CI, no Minecraft, no ZIP/JAR, no commit/push/merge. El usuario compila y prueba.
 9. No afirmar que algo funciona si no se probó.
+10. Concepto visual de interfaz (imagen del usuario, 2027-01-01; no está en el repo, pedírsela): fantasía violeta y plata, paneles con marco fino y remates. Mismo lenguaje en todas las pantallas, cada una con distribución y animaciones propias. Ninguna ventana vanilla. Incluye HUD (retrato, vida, maná, minimapa, objetivo, barra de habilidades), inventario, equipamiento, estadísticas, árbol de habilidades, misiones, mapa, diálogos, menú principal, pausa, muerte, opciones, enciclopedia, tienda, cinemáticas, avisos, barras de jefes y carga. Los textos y valores del concepto son de muestra, no canon.
