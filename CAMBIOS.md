@@ -1678,3 +1678,8 @@ Parte 1 del documento de dragones del usuario (familia terrestre). El dragón te
 - **Lugunica:** los dragones pasivos de la entrada ahora son Diana negra (2 de cada 3) y escarlata (1 de cada 3), algunos con guardia.
 - **Textos:** nombres es/en, subtítulos, fichas del bestiario y catálogo.
 - **Sin verificar / pendiente:** todo en el juego (asiento a la altura de la silla, jinete sin atravesar el lomo, marcha con los pies planos, tamaño de la caja contra la cabeza que sube más); no se probó el enganche del carruaje con la Diana (cuerpo más corto que el bípedo); no hay variación de tamaño entre ejemplares ni razas de montaña, bosque, llanura, nieve y carga (solo las tres canon); acuáticos, voladores y Volcanica siguen pendientes.
+
+## 2027-01-01 — Se descarta todo el porte de First Aid (original y Enhanced)
+- Por pedido del dueño se revirtieron los commits del porte (First Aid original y First Aid Enhanced: cuerpo por partes nuevo, HUD, medicinas, derribo, pantalla del cuerpo, náuseas, trauma, plantas) y se volvió al sistema de daño localizado anterior (`4f13a24^`). Las entradas de CAMBIOS sobre ese porte quedan arriba solo como historia; ya no describen el código.
+- Se quitaron también sus textos de idioma, sonidos `body.*` y documentos (`CUERPO_FIRSTAID.md`, `PORTE_FIRSTAID_ENHANCED.md`, `LICENSE_FIRSTAID_ENHANCED.md`). El mod ya no incluye código de First Aid, así que la nota de GPL no aplica.
+- Sin compilar ni probar en el juego. Quedan en el historial de git los commits originales por si se quiere recuperar algo.
