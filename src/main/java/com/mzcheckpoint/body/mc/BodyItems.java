@@ -9,41 +9,54 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.level.Level;
 
 import java.util.List;
 
 /**
- * Medicine items of the body system (all from First Aid): bandage (4 heals, one every 18 s), plaster (2 heals, one every 22 s), painkillers, morphine,
- * morphine injector and adrenaline injector. They are used by holding the right click for the use time (see {@link MedicineItem}); a lost arm cannot use items
- * (BodyService). Same registration pattern as GardenPendant. The defibrillator belongs to the knockdown system (separate step).
+ * Treatment items of the body system (taken from First Aid): bandage (4 heals, one every 18 s) and plaster (2 heals, one every 22 s) heal the most injured
+ * part slowly. Right click uses them on yourself (needs a usable hand: a lost arm cannot use items, see BodyService). Same registration pattern as GardenPendant.
+ * UNVERIFIED APIs: Item#use(Level, Player, InteractionHand) returning InteractionResult, Player#getAbilities().instabuild.
  */
 public final class BodyItems implements ModInitializer {
-    public static Item BANDAGE, PLASTER, PAINKILLERS, MORPHINE, MORPHINE_INJECTOR, ADRENALINE_INJECTOR;
+    public static Item BANDAGE, PLASTER;
 
-    private static Item register(String name, MedicineItem.Kind kind, int stack, int uses, Rarity rarity) {
+    private static final class TreatmentItem extends Item {
+        private final BodyService.Treatment kind;
+        TreatmentItem(Properties p, BodyService.Treatment kind) { super(p); this.kind = kind; }
+
+        @Override
+        public InteractionResult use(Level level, Player player, InteractionHand hand) {
+            if (level.isClientSide() || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;   // the server decides
+            boolean done = BodyService.treat(sp, kind);
+            if (!done) return InteractionResult.FAIL;
+            if (!player.getAbilities().instabuild) player.getItemInHand(hand).shrink(1);
+            return InteractionResult.SUCCESS;
+        }
+    }
+
+    private static Item register(String name, BodyService.Treatment kind, Rarity rarity) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("mzcheckpoint", name));
-        Item.Properties p = new Item.Properties().setId(key).rarity(rarity)
-            .component(DataComponents.LORE, new ItemLore(List.of(MedicineItem.lore(name))));
-        if (uses > 0) p = p.durability(uses); else p = p.stacksTo(stack);
-        return Registry.register(BuiltInRegistries.ITEM, key, new MedicineItem(p, kind));
+        Item.Properties p = new Item.Properties().setId(key).stacksTo(16).rarity(rarity)
+            .component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.mzcheckpoint." + name + ".lore"))));
+        return Registry.register(BuiltInRegistries.ITEM, key, new TreatmentItem(p, kind));
     }
 
     @Override
     public void onInitialize() {
-        BodyEffects.init();
-        BANDAGE = register("bandage", MedicineItem.Kind.BANDAGE, 16, 0, Rarity.COMMON);
-        PLASTER = register("plaster", MedicineItem.Kind.PLASTER, 16, 0, Rarity.COMMON);
-        PAINKILLERS = register("painkillers", MedicineItem.Kind.PAINKILLERS, 16, 0, Rarity.COMMON);
-        MORPHINE = register("morphine", MedicineItem.Kind.MORPHINE, 16, 0, Rarity.UNCOMMON);
-        MORPHINE_INJECTOR = register("morphine_injector", MedicineItem.Kind.MORPHINE_INJECTOR, 1, 2, Rarity.UNCOMMON);
-        ADRENALINE_INJECTOR = register("adrenaline_injector", MedicineItem.Kind.ADRENALINE_INJECTOR, 1, 4, Rarity.UNCOMMON);
+        BANDAGE = register("bandage", BodyService.Treatment.BANDAGE, Rarity.COMMON);
+        PLASTER = register("plaster", BodyService.Treatment.PLASTER, Rarity.COMMON);
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(e -> {
-            e.accept(BANDAGE); e.accept(PLASTER); e.accept(PAINKILLERS); e.accept(MORPHINE); e.accept(MORPHINE_INJECTOR); e.accept(ADRENALINE_INJECTOR);
+            e.accept(BANDAGE); e.accept(PLASTER);
         });
     }
 }
