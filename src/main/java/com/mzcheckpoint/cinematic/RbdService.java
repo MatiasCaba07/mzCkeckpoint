@@ -36,8 +36,8 @@ public final class RbdService implements ModInitializer {
             // restored() (the short blink does not wait for the restore) from shielding the player all over again
             context.server().execute(() -> shield.remove(id));
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> { shield.remove(h.getPlayer().getUUID()); SceneShield.forget(h.getPlayer().getUUID()); lastBegin.remove(h.getPlayer().getUUID()); });
-        ServerLifecycleEvents.SERVER_STOPPED.register(s -> { shield.clear(); SceneShield.clear(); lastBegin.clear(); });
+        ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> { shield.remove(h.getPlayer().getUUID()); SceneShield.forget(h.getPlayer().getUUID()); });
+        ServerLifecycleEvents.SERVER_STOPPED.register(s -> { shield.clear(); SceneShield.clear(); });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, src, amount) -> {
             if (!(e instanceof ServerPlayer p) || src.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
             if (src.getEntity() instanceof net.minecraft.world.entity.Mob && SceneShield.active(p)) return false;
