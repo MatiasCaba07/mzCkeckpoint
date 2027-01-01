@@ -1704,3 +1704,6 @@ Especies originales del mod (no canon): `horned_wolf`, `thorn_deer`, `frost_fox`
 
 ## Mabestias en el estilo aprobado, tanda 3 — SIN PROBAR EN EL JUEGO
 `horned_mouse`, `possum`, `benescy`, `swamp_toad` y `borer_mole` rehechos con los mismos huesos; las grietas del Benescy brillan (glowmask). Revisados solo con la vista previa.
+
+## Mabestias en el estilo aprobado, tanda 4 — SIN PROBAR EN EL JUEGO
+`abonsconda`, `misfortune_bird`, `river_biter`, `lake_turtle` y `cliff_stalker` rehechos con los mismos huesos. Revisados solo con la vista previa.
