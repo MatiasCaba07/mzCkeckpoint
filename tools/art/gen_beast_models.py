@@ -6,6 +6,7 @@ import json, math, os, random, sys
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import beast_detail
+import beast_alex
 
 A = "src/main/resources/assets/mzcheckpoint"
 TW = 256
@@ -524,7 +525,10 @@ MODELS += beast_originals.build_all(types.SimpleNamespace(**globals()))
 
 if __name__ == "__main__":
     for name, model, anims in MODELS:
-        bones, pal, glows = model()
-        th, n = build(name, bones, pal, glows)
+        if name in beast_alex.MODELS:                      # hand-built in the approved style
+            bones, th, n = beast_alex.build(name, A)
+        else:
+            bones, pal, glows = model()
+            th, n = build(name, bones, pal, glows)
         write_anims(name, anims(), bones)
         print(name, "cubos", n, "huesos", len(bones), "textura", TW, th, "animaciones", len(anims()))

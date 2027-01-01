@@ -6,6 +6,10 @@
 - El giro de vista al llegar los clones (sin quitar el control) no cambia. La barra de la Ballena no se tocó.
 - Sin verificar: encuadres en el juego (ballena dentro de cuadro, cámara contra bloques) y las pruebas de `tools/` de las escenas.
 
+## Estilo nuevo aprobado: lobo cornudo, Guiltylowe, Orthrus y Snow Blight (sin probar en el juego)
+- `tools/art/beast_alex.py`: modelos hechos a mano con piezas inclinadas, láminas dentadas de pelaje y pixel art de 1 px por unidad. Mismos huesos, así que las animaciones no cambian.
+- Referencia pedida: el estilo de Alex's Mobs (no se copió nada). Faltan rehacer las otras 19 criaturas.
+
 ## Arcos 1 a 4: decisiones, pistas, encargos y minijefe Elsa (1-ene-2027): SIN COMPILAR NI PROBAR
 - Elecciones en las escenas (`npc/Choices`): llegada a la mansión, Emilia, Felt, la cena, promesa a Serah. Cambian frases posteriores. Las reacciones del primer día se comentan al final del Arco 1.
 - Bucle de la mansión: hay que elegir la coartada ante Roswaal; dos respuestas terminan en muerte. Hablar con Rem, Ram y Roswaal da pistas.
