@@ -25,9 +25,7 @@ public final class LeviathanRideClient implements ClientModInitializer {
     private static double[] prev = new double[6], climbFrom;
     private static int qteId = -1, qteKind, qteNeed, qteWindow, qteAge, qteGot;
     private static final boolean[] was = new boolean[5];
-    private static final String[] TXT = {"¡AGÁRRATE!", "¡INCLÍNATE A LA IZQUIERDA!", "¡INCLÍNATE A LA DERECHA!", "¡AGÁCHATE!", "¡SUJÉTATE!", "¡SALTA LA RAMA!", "¡ESQUIVA A LA IZQUIERDA!", "¡ESQUIVA A LA DERECHA!", "¡AGÁCHATE, CAE UNA RAMA!"};
-    /** Los avisos 5 a 8 (ramas del arbol) usan las teclas 0 a 3. */
-    private static int keyOf(int kind) { return kind >= 5 ? kind - 5 : kind; }
+    private static final String[] TXT = {"¡AGÁRRATE!", "¡INCLÍNATE A LA IZQUIERDA!", "¡INCLÍNATE A LA DERECHA!", "¡AGÁCHATE!", "¡SUJÉTATE!"};
 
     @Override
     public void onInitializeClient() {
@@ -37,7 +35,7 @@ public final class LeviathanRideClient implements ClientModInitializer {
         }));
         ClientPlayNetworking.registerGlobalReceiver(RidePackets.Qte.TYPE, (p, ctx) -> ctx.client().execute(() -> {
             if (p.kind() < 0) { qteId = -1; return; }
-            qteId = p.id(); qteKind = Math.min(TXT.length - 1, p.kind()); qteNeed = Math.max(1, p.need()); qteWindow = Math.max(1, p.window()); qteAge = 0; qteGot = 0;
+            qteId = p.id(); qteKind = Math.min(4, p.kind()); qteNeed = Math.max(1, p.need()); qteWindow = Math.max(1, p.window()); qteAge = 0; qteGot = 0;
             for (int i = 0; i < was.length; i++) was[i] = isDown(Minecraft.getInstance(), i);       // a key already held does not count
         }));
         ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> reset());
@@ -59,9 +57,9 @@ public final class LeviathanRideClient implements ClientModInitializer {
         if (qteId >= 0) {                                                      // QTE: edge-detected press of the requested key
             if (++qteAge > qteWindow + 10) qteId = -1;
             else {
-                boolean down = isDown(mc, keyOf(qteKind));
-                if (down && !was[keyOf(qteKind)] && qteGot < qteNeed) { qteGot++; ClientPlayNetworking.send(new RidePackets.Press(qteId)); }
-                was[keyOf(qteKind)] = down;
+                boolean down = isDown(mc, qteKind);
+                if (down && !was[qteKind] && qteGot < qteNeed) { qteGot++; ClientPlayNetworking.send(new RidePackets.Press(qteId)); }
+                was[qteKind] = down;
             }
         }
         if (!on) return;
@@ -96,7 +94,7 @@ public final class LeviathanRideClient implements ClientModInitializer {
             float left = Math.max(0F, 1F - qteAge / (float) qteWindow);
             g.fill(x - 1, y - 1, x + pw + 1, y + ph + 1, 0xFF0A0A0F);
             g.fill(x, y, x + pw, y + ph, 0xC0141418);
-            String keyName = key(mc, keyOf(qteKind)).getTranslatedKeyMessage().getString();
+            String keyName = key(mc, qteKind).getTranslatedKeyMessage().getString();
             String head = "[" + keyName + "]" + (qteNeed > 1 ? "  " + qteGot + "/" + qteNeed : "");
             g.drawString(mc.font, TXT[qteKind], x + (pw - mc.font.width(TXT[qteKind])) / 2, y + 5, 0xFFFFFFFF, true);
             g.drawString(mc.font, head, x + (pw - mc.font.width(head)) / 2, y + 16, 0xFFE8E8F4, true);

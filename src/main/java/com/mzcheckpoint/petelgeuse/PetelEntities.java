@@ -56,6 +56,7 @@ public final class PetelEntities implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(ChasePackets.Press.TYPE, ChasePackets.Press.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ChasePackets.Press.TYPE, (press, ctx) -> ctx.server().execute(() -> {
             for (ServerLevel l : ctx.server().getAllLevels()) for (Petelgeuse b : all(l)) b.onChasePress(ctx.player(), press.id(), press.kind());
+            com.mzcheckpoint.leviathan.TreeEscape.press(ctx.player(), press.id(), press.kind());
         }));
         ServerTickEvents.END_SERVER_TICK.register(this::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> Petelgeuse.forgetIntros());

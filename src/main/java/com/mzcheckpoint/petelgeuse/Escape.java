@@ -121,6 +121,7 @@ final class Escape {
         switch (step) {
             case RISE -> {
                 if (t % 8 == 0) dust(level, path.at(s + 4), 3);
+                if (t % 10 == 0) sync(level, 1, 0);
                 if (t >= RISE_TICKS) { step = Step.RUN; t = 0; qteEnd = 0; }
             }
             case RUN -> run(level, here);

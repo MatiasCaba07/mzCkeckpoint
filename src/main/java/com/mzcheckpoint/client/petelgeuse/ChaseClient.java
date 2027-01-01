@@ -28,6 +28,7 @@ final class ChaseClient {
     private static ChasePath path;
     private static int mode, bossId, ticks;
     private static double s, serverS, speed, lane, x, y, z, camS;
+    private static int silent;                          // ticks sin noticias del servidor
     private static int qteId = -1, qteKind, qteWindow, qteAge, pressed = -1, dodge, dodgeKind;
     private static String qteText = "";
     private static final boolean[] was = new boolean[4];
@@ -57,6 +58,7 @@ final class ChaseClient {
         if (path == null || mc.player == null) return;
         if (p.mode() == 0) { reset(); DirectorClient.stop(); return; }
         boolean changed = mode != p.mode();
+        silent = 0;
         serverS = p.s(); speed = p.speed(); lane = p.lane(); bossId = p.bossId(); mode = p.mode();
         if (s < 0 || Math.abs(serverS - s) > 3) { s = serverS; camS = s; double[] at = path.at(s); x = at[0]; y = at[1]; z = at[2]; }
         if (changed || !DirectorClient.playing()) camera(mc);
@@ -88,6 +90,7 @@ final class ChaseClient {
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null || player.isDeadOrDying()) { reset(); return; }
         if (mc.isPaused()) return;
+        if (++silent > 80) { reset(); DirectorClient.stop(); return; }       // se cancelo la huida sin avisar
         ticks++;
         if (speed > 0) s = Math.min(path.length(), s + speed + (serverS - s) * 0.04);
         else s += (serverS - s) * 0.2;
@@ -112,12 +115,13 @@ final class ChaseClient {
         player.setPos(x, y + up, z);
         player.fallDistance = 0;
         // en la salida se gira para encararlo
-        float yaw = (float) Math.toDegrees(Math.atan2(-d[0], d[1])) + (mode == 2 ? 180f : 0f);
+        float yaw = (float) Math.toDegrees(Math.atan2(-d[0], d[1])) + (mode == 2 ? 180f : 0f);   // en la parada se da la vuelta
         player.setYRot(yaw);
         player.setYHeadRot(yaw);
         player.setYBodyRot(yaw);
         player.setXRot(0);
-        player.calculateEntityAnimation(false);
+        // el juego no ve el paso que damos nosotros: se anima la carrera a mano
+        if (speed > 0) player.walkAnimation.update(0.8f, 1f, 1f);
     }
 
     /** Altura del suelo en esa columna, buscando cerca de la altura del recorrido. */
@@ -134,21 +138,21 @@ final class ChaseClient {
     }
 
     private static void camera(Minecraft mc) {
-        boolean throwing = mode == 2;
+        boolean stopped = mode == 2, tree = bossId < 0;                     // tree: la huida del Arbol de Flugel (sin jefe detras)
+        boolean throwing = stopped && !tree;
         Shot shot = Shot.on(600f, (u, out) -> {
             if (path == null) return;
-            double[] d = path.dir(camS), a = path.at(throwing ? camS - 2 : camS + 6.5);
-            double side = throwing ? 4.5 : 0;
-            out[0] = a[0] - d[1] * side; out[1] = a[1] + (throwing ? 2.4 : 2.6); out[2] = a[2] + d[0] * side;
+            double[] d = path.dir(camS), a = path.at(throwing ? camS - 2 : camS + (tree ? 7.5 : 6.5));
+            double side = throwing ? 4.5 : tree ? 1.5 : 0;
+            out[0] = a[0] - d[1] * side; out[1] = a[1] + (throwing ? 2.4 : tree ? 2.0 : 2.6); out[2] = a[2] + d[0] * side;
         }).aimAt(out -> {
             if (path == null) return;
-            double[] a = path.at(throwing ? camS - 3.5 : camS - 1.5);
-            var boss = mc.level == null ? null : mc.level.getEntity(bossId);
-            double up = throwing && boss != null ? 1.8 : 1.2;
+            double[] a = path.at(throwing ? camS - 3.5 : camS - (tree ? 5 : 1.5));
+            double up = throwing ? 1.8 : tree ? (stopped ? 9 : 4) : 1.2;   // mira por encima del jugador para que se vea el arbol
             out[0] = a[0]; out[1] = a[1] + up; out[2] = a[2];
         }, 0, 0, 0, 7.0, 1.0)
             .fov(Track.constant(throwing ? 68f : 78f))
-            .handheld(new Handheld(throwing ? 0.3 : 0.9, throwing ? 0.9 : 2.2, 23, 0, 1));
+            .handheld(new Handheld(stopped ? 0.3 : 0.9, stopped ? 0.9 : 2.2, 23, 0, 1));
         DirectorClient.playInteractive(mc, Sequence.begin().shot(shot).bars(Track.constant(0.11f)).build(), ChaseClient::poll);
     }
 
