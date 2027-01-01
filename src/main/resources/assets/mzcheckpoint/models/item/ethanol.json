@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mzcheckpoint:item/ethanol"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "damage": 0.375
+      },
+      "model": "mzcheckpoint:item/ethanol_half"
+    },
+    {
+      "predicate": {
+        "damage": 0.75
+      },
+      "model": "mzcheckpoint:item/ethanol_low"
+    }
+  ]
+}

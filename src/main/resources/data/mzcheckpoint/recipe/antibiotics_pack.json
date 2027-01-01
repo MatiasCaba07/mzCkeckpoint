@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "mzcheckpoint:antibiotics",
+    "mzcheckpoint:antibiotics",
+    "mzcheckpoint:antibiotics",
+    "minecraft:paper",
+    "minecraft:glass_bottle",
+    "minecraft:honey_bottle",
+    "minecraft:glowstone_dust"
+  ],
+  "result": {
+    "id": "mzcheckpoint:antibiotics_pack"
+  }
+}

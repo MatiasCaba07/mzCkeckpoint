@@ -1648,3 +1648,8 @@ Parte 1 del documento de dragones del usuario (familia terrestre). El dragón te
 
 ## Etapa 1 del porte de First Aid Enhanced: náuseas y vómitos
 Clases puras adaptadas de Enhanced en `body/enh` (`NauseaRules`, `NauseaState`, `VomitingState`), `BodyNausea` (servidor: el efecto Náusea y la abstinencia de morfina generan náusea; hay vómitos con pérdida de hambre, partículas, sonido y frenado de movimiento). Prueba `NauseaSim` (19). Sin compilar en CI ni probar en juego. Plan: `PORTE_FIRSTAID_ENHANCED.md`.
+
+## Porte de First Aid Enhanced, etapa 2 (sin compilar ni probar en juego)
+- Añadido el motor de Enhanced (`body/enh`, GPL-3.0-only) y la capa `mc/BodyTrauma` (sangrado, fracturas, infección, sangre, torniquete, antibióticos) y `mc/TraumaAidItem` (17 ítems).
+- Eliminado lo que venía del First Aid original: analgésicos, morfina/inyectores antiguos, adicción y abstinencia, efectos de poción asociados (`BodyMedicine`, `MedState`, `MedSim`, lang, texturas y recetas antiguas). Se conservan venda, curita y desfibrilador.
+- Pendiente: manchas de sangre, etapas 3 a 7, UI de tratamiento por ítem, íconos de efectos.

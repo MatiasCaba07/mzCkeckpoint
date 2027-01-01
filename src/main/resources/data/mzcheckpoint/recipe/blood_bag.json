@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "mzcheckpoint:blood_syringe",
+    "mzcheckpoint:blood_syringe",
+    "mzcheckpoint:blood_syringe",
+    "mzcheckpoint:blood_syringe"
+  ],
+  "result": {
+    "id": "mzcheckpoint:blood_bag"
+  }
+}

@@ -5,7 +5,7 @@ Código fuente de referencia: jar decompilado con Vineflower (≈74.000 líneas,
 | Etapa | Contenido | Estado |
 |---|---|---|
 | 1 | Náuseas y vómitos (`NauseaRules`, `NauseaState`, `VomitingState`, controlador del servidor) | Núcleo y servidor hechos (sin compilar en CI ni probar). Falta: pose de vomitar, temblor de cámara y fuentes alcohol/hemorragia/conmoción/intoxicación (llegan en sus etapas) |
-| 2 | Sangrado, fracturas, torniquete, férula, vendaje de presión, manchas de sangre | Pendiente |
+| 2 | Sangrado, fracturas, torniquete, férula, vendaje de presión, manchas de sangre | Hecho (sin compilar ni probar en juego): motor `MedicalState` + `BodyTrauma` + ítems `TraumaAidItem`; manchas de sangre pendientes |
 | 3 | Infección, antibióticos, kit quirúrgico, kit de trauma, suero, jeringas | Pendiente |
 | 4 | Conmoción, estrés, tinnitus, latidos, fatiga, explosiones | Pendiente |
 | 5 | Inconsciencia (reemplaza el derribo actual) | Pendiente |

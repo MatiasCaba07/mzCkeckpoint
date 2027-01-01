@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:string",
+    "minecraft:string",
+    "minecraft:leather",
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "mzcheckpoint:tourniquet"
+  }
+}

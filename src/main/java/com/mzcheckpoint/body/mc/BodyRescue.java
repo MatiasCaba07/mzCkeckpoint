@@ -48,7 +48,7 @@ final class BodyRescue {
             Item it = actor.getMainHandItem().getItem();
             Act act = null;
             if (it == BodyItems.DEFIBRILLATOR) act = Act.DEFIBRILLATE;
-            else if (it == BodyItems.BANDAGE || it == BodyItems.PLASTER || it == BodyItems.ADRENALINE_INJECTOR) act = Act.RESCUE;
+            else if (it == BodyItems.BANDAGE || it == BodyItems.PLASTER || it == BodyItems.ADRENALINE) act = Act.RESCUE;
             if (act == null) return InteractionResult.PASS;
             start(actor, target, act, it);
             return InteractionResult.SUCCESS;
@@ -114,7 +114,7 @@ final class BodyRescue {
         }
         boolean defib = c.act == Act.DEFIBRILLATE;
         if (!ts.rescue(defib ? b.defibrillatorHealFraction() : b.rescueHealFraction())) return;
-        boolean fast = defib || c.item == BodyItems.ADRENALINE_INJECTOR;
+        boolean fast = defib || c.item == BodyItems.ADRENALINE;
         int wake = (int) Math.round(b.rescueWakeSeconds() * 20 * (fast ? 0.4 : 1.0));
         if (wake > 0) {
             target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, wake, 0, false, false, false));
