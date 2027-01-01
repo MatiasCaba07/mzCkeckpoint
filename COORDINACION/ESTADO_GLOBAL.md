@@ -5,7 +5,7 @@ Objetivo: ver `DECISIONES.md`. Historial previo detallado: `ESTADO_DEL_PROYECTO.
 ## Arquitectura
 Un entrypoint `ModInitializer` por sistema (`fabric.mod.json`), todo el código en `src/main/java` (cliente en `client/`). Persistencia en `<mundo>/mzcheckpoint/*.properties` con `campaign/ArcFiles`. Estado de jugador que RBD devuelve: `Rewind.PLAYER_STATE`. Cámara de escenas: `client/direct/DirectorClient`.
 
-## Implementado SIN COMPILAR NI PROBAR (etapa RPG 1)
+## Etapa RPG 1: el usuario informó el 2027-01-01 que funcionó todo
 - `rpg/`: modo RPG por mundo (mundos nuevos sí; existentes con `/zerorpg activar`).
 - Sin hambre; no se rompen bloques vanilla (salvo vegetación instantánea) ni se colocan.
 - Combate: esquiva, guardia, ataque pesado, resistencia, combo.

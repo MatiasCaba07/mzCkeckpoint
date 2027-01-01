@@ -10,3 +10,5 @@ Interacciones a vigilar:
 - `CameraCinematicMixin` es compartido: coordinar antes de CAM-01.
 
 Git: RPG-01 se subió a `main` el 2027-01-01 por pedido del usuario, con `[skip ci]`. Sin compilar.
+
+Otra sesión también sube a `main` (p. ej. `ea4c716`, `RbdService`): hacer `git fetch` antes de cada commit o push.

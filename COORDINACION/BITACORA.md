@@ -9,3 +9,6 @@
 
 ## 2027-01-01 — Claude: subida a main
 - El usuario autorizó subir RPG-01 a `main`. Se aplicó sobre `4fda477` (incluye un cambio suyo en `build.gradle`) sin conflictos. Commit con `[skip ci]`.
+
+## 2027-01-01 — Verificación del usuario
+- El usuario informó que RPG-01 funcionó todo. Próximo paso: UI-01.
