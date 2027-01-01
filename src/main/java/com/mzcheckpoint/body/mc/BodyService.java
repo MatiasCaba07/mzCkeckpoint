@@ -100,7 +100,6 @@ public final class BodyService implements ModInitializer {
     public void onInitialize() {
         BodyEffects.init();
         BodyMedicine.init();
-        BodyRescue.init();
         BODY_RAW = AttachmentRegistry.create(Identifier.fromNamespaceAndPath("mzcheckpoint", "body_state"), b -> b.persistent(Codec.STRING));
         BAG_RAW = AttachmentRegistry.create(Identifier.fromNamespaceAndPath("mzcheckpoint", "body_bag"), b -> b.persistent(Codec.STRING).copyOnDeath());
         configDir = FabricLoader.getInstance().getConfigDir();
@@ -126,7 +125,7 @@ public final class BodyService implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(BodyService::loadConfig);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> reset());
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> onJoin(server, handler.getPlayer()));
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> { BodyMedicine.flushAndForget(handler.getPlayer()); BodyRescue.forget(handler.getPlayer()); HOLDERS.remove(handler.getPlayer()); EXCLUDED.remove(handler.getPlayer()); CRAWLING.remove(handler.getPlayer()); });
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> { BodyMedicine.flushAndForget(handler.getPlayer()); HOLDERS.remove(handler.getPlayer()); EXCLUDED.remove(handler.getPlayer()); CRAWLING.remove(handler.getPlayer()); });
         ServerLivingEntityEvents.AFTER_DEATH.register((e, src) -> { if (e instanceof ServerPlayer p) { onDeath(p); BodyMedicine.flushAndForget(p); } });
         // Fires only for damage that was really applied; damageTaken is what vanilla actually took off (after armor and effects),
         // so the body and vanilla health always move together.
@@ -308,7 +307,6 @@ public final class BodyService implements ModInitializer {
         }
         // the same seed gives the same distribution: it is simulated first, so that the suspension record exists BEFORE a limb can be destroyed
         long seed = p.getRandom().nextLong();
-        h.state.setKnockdownPolicy(knockdownPolicy(seed));
         boolean loses = false;
         for (BodyEvent e : DamageDistribution.apply(h.state.copy(), k, amount, aim, new Random(seed), true)) if (e.type() == BodyEvent.Type.LOSS_CONFIRMED) loses = true;
         boolean allow = true;
@@ -323,16 +321,6 @@ public final class BodyService implements ModInitializer {
         handle(p, h, ev);
         persist(p, h);
         if (!h.state.isDead()) syncVanillaHealth(p, h, true);
-    }
-
-    /** Modo de derribo del balance. El mismo semilla da la misma decisión (la simulación previa y el golpe real coinciden). */
-    static BodyState.KnockdownPolicy knockdownPolicy(long seed) {
-        Random r = new Random(seed ^ 0x5DEECE66DL);
-        return (part, ratio) -> switch (balance.knockdownMode()) {
-            case 2 -> true;
-            case 1 -> r.nextDouble() < BodyState.knockdownChance(balance.knockdownCoefficient(), ratio);
-            default -> false;
-        };
     }
 
     /** Efectos puntuales de First Aid por un golpe en la cabeza o el torso (ceguera, oscuridad, fatiga, lentitud). */
@@ -366,12 +354,6 @@ public final class BodyService implements ModInitializer {
                     p.sendSystemMessage(Component.translatableWithFallback("mzcheckpoint.cuerpo.perdida." + e.part().key(), "Has perdido una parte del cuerpo."));
                     applyDerived(p, h.state);
                     limbLost(p, e.part());
-                }
-                case DOWNED -> {
-                    p.sendSystemMessage(Component.translatable("mzcheckpoint.derribo.derribado"));
-                    for (ServerPlayer o : PlayerLookup.tracking(p)) o.sendSystemMessage(Component.translatable("mzcheckpoint.derribo.derribado_otro", p.getName()));
-                    p.stopUsingItem();
-                    applyDerived(p, h.state);
                 }
                 case FATAL -> {
                     log(p.getName().getString() + " muere por el cuerpo: " + e.cause() + " (" + e.part() + ")");
@@ -419,7 +401,6 @@ public final class BodyService implements ModInitializer {
 
     private static void onTick(MinecraftServer server) {
         recomputeExclusions(server);
-        BodyRescue.tick(server);
         slow++;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             try { tickPlayer(server, p); } catch (Throwable t) { if (slow % 200 == 0) log("tick de " + p.getName().getString() + ": " + t); }
@@ -434,11 +415,6 @@ public final class BodyService implements ModInitializer {
         handle(p, h, s.tick());
         persist(p, h);
         if (s.isDead()) return;
-        if (s.isDowned()) {
-            if (p.isUsingItem()) p.stopUsingItem();
-            if (slow % 10 == 0) p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, false, false, false));
-            p.setSprinting(false);
-        }
         BodyMedicine.tick(p, s, balance);
         boolean limping = !MovementRules.of(s).crawl() && (s.isLost(BodyPart.FOOT_L) || s.isLost(BodyPart.FOOT_R));
         if (limping ? slow % 3 == 0 : slow % 5 == 0) applyDerived(p, s);
@@ -476,14 +452,13 @@ public final class BodyService implements ModInitializer {
 
     private static void applyDerived(ServerPlayer p, BodyState s) {
         MovementRules.Result m = MovementRules.of(s);
-        boolean downed = s.isDowned();
-        if (m.crawl() || downed) CRAWLING.add(p); else CRAWLING.remove(p);
-        double walk = (downed ? balance.moveCrawl() : m.walkMultiplier()) * (p.isSprinting() ? m.sprintMultiplier() : 1.0);
+        if (m.crawl()) CRAWLING.add(p); else CRAWLING.remove(p);
+        double walk = m.walkMultiplier() * (p.isSprinting() ? m.sprintMultiplier() : 1.0);
         // limp: with a lost foot or leg the speed swings around its average in a slow rhythm, which shows as a hitching gait to everybody
         if (!m.crawl() && (s.isLost(BodyPart.FOOT_L) || s.isLost(BodyPart.FOOT_R))) walk *= 1.0 + 0.22 * Math.sin(p.tickCount * (2 * Math.PI / 24.0));
-        if ((!m.sprintAllowed() || downed) && p.isSprinting()) p.setSprinting(false);
+        if (!m.sprintAllowed() && p.isSprinting()) p.setSprinting(false);
         modifier(p.getAttribute(Attributes.MOVEMENT_SPEED), MOVE_ID, walk);
-        modifier(p.getAttribute(Attributes.JUMP_STRENGTH), JUMP_ID, downed ? 0.0 : m.jumpMultiplier());
+        modifier(p.getAttribute(Attributes.JUMP_STRENGTH), JUMP_ID, m.jumpMultiplier());
         syncVisual(p, s);
     }
 
@@ -513,7 +488,7 @@ public final class BodyService implements ModInitializer {
         BodyState s = h.state;
         if (s == null) return;
         float max = p.getMaxHealth();
-        if (!afterDamage && h.lastVanilla > 0 && p.getHealth() > h.lastVanilla + 0.05F && !s.isDead() && !s.isDowned()) {
+        if (!afterDamage && h.lastVanilla > 0 && p.getHealth() > h.lastVanilla + 0.05F && !s.isDead()) {
             double gain = (p.getHealth() - h.lastVanilla) * balance.regenScale() * (balance.totalMaxHealth() / Math.max(1.0, max));
             s.regen(gain);
             persist(p, h);
@@ -597,7 +572,6 @@ public final class BodyService implements ModInitializer {
     private static boolean handLost(ServerPlayer p, InteractionHand hand) {
         Holder h = holder(p);
         if (h.state == null) return false;
-        if (h.state.isDowned()) return true;   // inconsciente: no puede usar objetos, bloques ni atacar
         return h.state.isLost(hand == InteractionHand.MAIN_HAND ? mainArm(p) : offhandArm(p));
     }
 
@@ -666,32 +640,9 @@ public final class BodyService implements ModInitializer {
         return c.result() != RestoreOutcome.Result.FALLIDA && success;
     }
 
-    // ------------------------------------------------------------------ acceso para el rescate (BodyRescue)
-
-    /** Estado corporal legible del jugador, o null. */
-    static BodyState stateOf(ServerPlayer p) { Holder h = holder(p); return h.state; }
-
-    /** Aplica los hechos de un cambio hecho desde fuera (rescate, ejecución) y guarda. */
-    static void afterExternalChange(ServerPlayer p, List<BodyEvent> ev) {
-        Holder h = holder(p);
-        if (h.state == null) return;
-        handle(p, h, ev);
-        persist(p, h);
-        if (!h.state.isDead()) { applyDerived(p, h.state); syncVanillaHealth(p, h, true); }
-    }
-
-    static boolean isDowned(ServerPlayer p) { Holder h = HOLDERS.get(p); return h != null && h.state != null && h.state.isDowned(); }
-
     // ------------------------------------------------------------------ /cuerpo
 
     private static void registerCommand() {
-        CommandRegistrationCallback.EVENT.register((d, access, env) -> d.register(Commands.literal("rendirse").executes(c -> {
-            ServerPlayer p = c.getSource().getPlayerOrException();
-            BodyState st = stateOf(p);
-            if (st == null || !st.isDowned()) { c.getSource().sendFailure(Component.translatable("mzcheckpoint.derribo.no_derribado")); return 0; }
-            afterExternalChange(p, st.finish(BodyEvent.Cause.GAVE_UP));
-            return 1;
-        })));
         CommandRegistrationCallback.EVENT.register((d, access, env) -> d.register(
             Commands.literal("cuerpo")
                 .executes(c -> {
@@ -721,7 +672,6 @@ public final class BodyService implements ModInitializer {
                     BodyPart part = BodyPart.fromKey(StringArgumentType.getString(c, "parte"));
                     if (part == null) { c.getSource().sendFailure(Component.translatableWithFallback("mzcheckpoint.cuerpo.admin.parte_desconocida", "Parte desconocida.")); return 0; }
                     double n = DoubleArgumentType.getDouble(c, "n");
-                    h.state.setKnockdownPolicy(knockdownPolicy(p.getRandom().nextLong()));
                     BodyState sim = h.state.copy();
                     List<BodyEvent> e0 = new ArrayList<>();
                     sim.hit(part, n, 0, true, true, e0);

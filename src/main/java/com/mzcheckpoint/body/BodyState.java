@@ -32,11 +32,6 @@ public final class BodyState {
     private final int[] aidTicks = new int[BodyPart.COUNT];
     private final int[] aidDone = new int[BodyPart.COUNT];
     private boolean dead;
-    /** Ticks que lleva derribado (inconsciente); -1 = no está derribado. */
-    private int downedTicks = -1;
-    /** Decide si un golpe mortal en cabeza o torso derriba (true) o mata (false). No se persiste: lo pone el servidor antes de cada golpe. */
-    public interface KnockdownPolicy { boolean allow(BodyPart part, double overflowRatio); }
-    private KnockdownPolicy knock;
 
     public BodyState(BodyBalance balance) {
         this.bal = balance;
@@ -53,8 +48,6 @@ public final class BodyState {
         System.arraycopy(aidTicks, 0, c.aidTicks, 0, aidTicks.length);
         System.arraycopy(aidDone, 0, c.aidDone, 0, aidDone.length);
         c.dead = dead;
-        c.downedTicks = downedTicks;
-        c.knock = knock;
         return c;
     }
 
@@ -66,9 +59,6 @@ public final class BodyState {
     public boolean isDisabled(BodyPart p) { return !lost[p.ordinal()] && health[p.ordinal()] <= EPS; }
     public Aid aid(BodyPart p) { return aid[p.ordinal()]; }
     public boolean isDead() { return dead; }
-    public boolean isDowned() { return !dead && downedTicks >= 0; }
-    public int downedTicks() { return downedTicks; }
-    public void setKnockdownPolicy(KnockdownPolicy k) { this.knock = k; }
     public BodyBalance balance() { return bal; }
 
     public boolean anyLost() { for (boolean b : lost) if (b) return true; return false; }
@@ -124,23 +114,13 @@ public final class BodyState {
         if (dead || !(amount > 0) || Double.isNaN(amount) || Double.isInfinite(amount)) return 0;
         int i = part.ordinal();
         if (lost[i]) return amount;                                   // no hay nada que golpear: todo pasa a las vecinas
-        if (downedTicks >= 0 && part.isVital()) amount *= bal.knockdownVitalScale();   // derribado: el daño a cabeza y torso es mucho menor
-        if (!(amount > 0)) return 0;
         double before = health[i];
         double consumed = Math.max(0, Math.min(amount, before - minHealth));
         health[i] = before - consumed;
         double left = amount - consumed;
         if (health[i] <= EPS) {
             health[i] = 0;
-            if (part.isVital()) {
-                if (downedTicks < 0 && knock != null && knock.allow(part, left / bal.maxHealth(part))) {
-                    health[i] = Math.min(bal.knockdownHealth(), bal.maxHealth(part));   // derribado: sigue con un hilo de vida
-                    downedTicks = 0;
-                    ev.add(BodyEvent.downed(part));
-                    return 0;
-                }
-                fatal(part, BodyEvent.Cause.VITAL_PART, ev); return left;
-            }
+            if (part.isVital()) { fatal(part, BodyEvent.Cause.VITAL_PART, ev); return left; }
             if (before > EPS) ev.add(BodyEvent.disabled(part));
             if (severs && left > EPS) {                                // el exceso sobre una parte a 0 puede destruirla
                 overkill[i] += left;
@@ -223,48 +203,12 @@ public final class BodyState {
     private int ticksPerHeal(Aid a) { return Math.max(1, a == Aid.BANDAGE ? bal.bandageTicksPerHeal() : bal.plasterTicksPerHeal()); }
     private int totalHeals(Aid a) { return Math.max(1, a == Aid.BANDAGE ? bal.bandageHeals() : bal.plasterHeals()); }
 
-    // ------------------------------------------------------------------ derribo, rescate, ejecución
-
-    /** Rescate: deja de estar derribado y la cabeza y el torso recuperan al menos esa fracción de su vida. false si no estaba derribado. */
-    public boolean rescue(double healFraction) {
-        if (!isDowned()) return false;
-        downedTicks = -1;
-        for (BodyPart p : BodyPart.all()) {
-            if (!p.isVital()) continue;
-            int i = p.ordinal();
-            health[i] = Math.max(health[i], Math.min(bal.maxHealth(p), bal.maxHealth(p) * healFraction));
-            overkill[i] = 0;
-        }
-        return true;
-    }
-
-    /** Ejecución o rendición de un derribado: muerte real del cuerpo. */
-    public List<BodyEvent> finish(BodyEvent.Cause cause) {
-        List<BodyEvent> ev = new ArrayList<>();
-        if (isDowned()) {
-            int i = BodyPart.TORSO.ordinal();
-            BodyPart vital = health[BodyPart.HEAD.ordinal()] <= health[i] ? BodyPart.HEAD : BodyPart.TORSO;
-            health[vital.ordinal()] = 0;
-            fatal(vital, cause, ev);
-        }
-        return ev;
-    }
-
-    /** Probabilidad de ser derribado en vez de morir según el exceso de daño (First Aid: exp(-coef * exceso / vida máxima de la parte)). */
-    public static double knockdownChance(double coefficient, double overflowRatio) {
-        return Math.exp(-coefficient * Math.max(0, overflowRatio));
-    }
-
     // ------------------------------------------------------------------ tiempo
 
     /** Avanza las curas en curso. No produce hechos (la curación no destruye ni mata); la lista existe por simetría con el servidor. */
     public List<BodyEvent> tick() {
         List<BodyEvent> ev = new ArrayList<>();
         if (dead) return ev;
-        if (downedTicks >= 0 && ++downedTicks >= bal.knockdownMaxTicks()) {
-            ev.addAll(finish(BodyEvent.Cause.DOWN_EXPIRED));
-            if (dead) return ev;
-        }
         for (BodyPart p : BodyPart.all()) {
             int i = p.ordinal();
             if (aid[i] == Aid.NONE) continue;
@@ -290,7 +234,6 @@ public final class BodyState {
         b.append("|a:"); for (Aid a : aid) b.append(a.ordinal());
         b.append("|t:"); for (int i = 0; i < BodyPart.COUNT; i++) b.append(i == 0 ? "" : ",").append(aidTicks[i]);
         b.append("|d:"); for (int i = 0; i < BodyPart.COUNT; i++) b.append(i == 0 ? "" : ",").append(aidDone[i]);
-        if (downedTicks >= 0) b.append("|k:").append(downedTicks);     // campo opcional: las instantáneas sin derribo no cambian
         return b.toString();
     }
 
@@ -305,7 +248,7 @@ public final class BodyState {
             String[] f = text.split("\\|", -1);
             int version = Integer.parseInt(f[0]);
             if (version == 1) return migrateV1(f, balance);
-            if (version != SNAPSHOT_VERSION || (f.length != 7 && f.length != 8)) return null;
+            if (version != SNAPSHOT_VERSION || f.length != 7) return null;
             BodyState s = new BodyState(balance);
             String[] h = field(f[1], "h:").split(",", -1);
             String l = field(f[2], "l:");
@@ -329,10 +272,6 @@ public final class BodyState {
                 if (s.lost[i] && (s.health[i] > 0 || s.aid[i] != Aid.NONE)) return null;
                 if (p.isVital() && s.lost[i]) return null;
                 if (p.isVital() && s.health[i] <= 0) return null;       // cabeza o torso a 0 = muerto: nunca se guarda
-            }
-            if (f.length == 8) {
-                s.downedTicks = Integer.parseInt(field(f[7], "k:"));
-                if (s.downedTicks < 0 || s.downedTicks > 100_000_000) return null;
             }
             for (BodyPart p : BodyPart.all()) if (p.isLeg() && s.lost[p.ordinal()] && !s.lost[p.footOfLeg().ordinal()]) return null;
             if (s.lost[BodyPart.ARM_L.ordinal()] && s.lost[BodyPart.ARM_R.ordinal()]) return null;   // estado fatal: nunca se guarda

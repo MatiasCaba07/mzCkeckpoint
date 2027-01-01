@@ -90,7 +90,6 @@ public final class BodyHudClient implements ClientModInitializer {
         int x0 = right ? sw - MARGIN - w : MARGIN;
         int y0 = bottom ? sh - MARGIN - h : MARGIN;
         vignette(g, p, sw, sh);
-        if ((p.flags() & (1 << 9)) != 0) downedOverlay(g, mc, p, sw, sh);
         statusLines(g, mc, p, right, bottom, x0, y0, w, h);
         g.pose().pushMatrix();
         g.pose().translate(x0, y0);
@@ -105,16 +104,6 @@ public final class BodyHudClient implements ClientModInitializer {
         part(g, p, BodyPart.FOOT_R, 4, 26, 4, 6);
         part(g, p, BodyPart.FOOT_L, 8, 26, 4, 6);
         g.pose().popMatrix();
-    }
-
-    /** Derribado: pantalla oscurecida con el tiempo que queda y cómo rendirse. */
-    private static void downedOverlay(GuiGraphics g, Minecraft mc, BodyHudPayload p, int sw, int sh) {
-        g.fill(0, 0, sw, sh, 0xB0000000);
-        int secs = (p.flags() >> 10) & 0xFFFF;
-        Component[] t = {Component.translatable("mzcheckpoint.derribo.hud.titulo"), Component.translatable("mzcheckpoint.derribo.hud.tiempo", secs), Component.translatable("mzcheckpoint.derribo.hud.rendirse")};
-        int[] col = {0xFFE05050, 0xFFFFFFFF, 0xFFB0B0B0};
-        int y = sh / 2 - 20;
-        for (int i = 0; i < t.length; i++) { g.drawString(mc.font, t[i], (sw - mc.font.width(t[i])) / 2, y + i * 14, col[i], true); }
     }
 
     /** Red edges of the screen that grow with the pain (First Aid uses a shader; plain gradients here). Nothing while a painkiller or morphine suppresses it. */
