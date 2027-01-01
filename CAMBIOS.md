@@ -9,6 +9,10 @@
 ## Emilia se presenta como Satella (1-ene-2027): SIN COMPILAR NI PROBAR
 - En la capital da el nombre «Satella» y así figura en los subtítulos. En el paseo por la mansión aclara que se llama Emilia.
 
+## Acabado de los modelos de mabestias (sin probar en el juego)
+- `tools/art/beast_detail.py`: volúmenes redondeados, cuernos y garras curvos, mechones, cejas, melenas, crestas y texturas a 3 px por unidad (UV por cara).
+- Vista previa propia: `tools/art/preview_beasts.py` (no es el juego).
+
 ## Bestiario, lote 2: criaturas chicas y de bosque (sin compilar ni probar en el juego)
 - Ratón de un cuerno (huye), Possum (se infla y suelta aire), Benescy (se hincha y explota sin romper bloques), Oso cortesano/Oiranguma (camuflaje), Abonsconda (dos cabezas, emboscada), Ave del infortunio (vuelo corto y alarma).
 - El comportamiento sale de `BeastKind.Temper`; los datos (botín, ítems, recetas, textos, fichas) de `tools/art/gen_beast_data.py`.
