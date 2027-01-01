@@ -48,7 +48,7 @@ final class BodyRescue {
             Item it = actor.getMainHandItem().getItem();
             Act act = null;
             if (it == BodyItems.DEFIBRILLATOR) act = Act.DEFIBRILLATE;
-            else if (it == BodyItems.BANDAGE || it == BodyItems.PLASTER || it == BodyItems.ADRENALINE) act = Act.RESCUE;
+            else if (it == BodyItems.BANDAGE || it == BodyItems.PLASTER || it == BodyItems.ADRENALINE_INJECTOR) act = Act.RESCUE;
             if (act == null) return InteractionResult.PASS;
             start(actor, target, act, it);
             return InteractionResult.SUCCESS;
@@ -106,19 +106,6 @@ final class BodyRescue {
 
     private static void finish(ServerPlayer actor, ServerPlayer target, BodyState ts, Channel c) {
         BodyBalance b = ts.balance();
-        if (!ts.isDowned()) {   // inconsciente (Enhanced): no hay derribo propio
-            if (c.act == Act.EXECUTE) { BodyService.killByBlood(target); return; }
-            BodyTrauma.wake(target);
-            if (c.act == Act.DEFIBRILLATE) { target.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 400, 1, false, true, true)); actor.level().playSound(null, target, BodyEffects.DEFIBRILLATOR, SoundSource.PLAYERS, 1.0F, 1.0F); }
-            if (!actor.getAbilities().instabuild) {
-                ItemStack st = actor.getMainHandItem();
-                if (st.isDamageableItem()) { int next = st.getDamageValue() + 1; if (next >= st.getMaxDamage()) st.shrink(1); else st.setDamageValue(next); } else st.shrink(1);
-            }
-            target.sendSystemMessage(Component.translatable("mzcheckpoint.derribo.rescatado"));
-            actor.displayClientMessage(Component.translatable("mzcheckpoint.derribo.rescate_ok", target.getName()), true);
-            BodyService.afterExternalChange(target, List.of());
-            return;
-        }
         if (c.act == Act.EXECUTE) {
             List<BodyEvent> ev = ts.finish(BodyEvent.Cause.EXECUTED);
             target.sendSystemMessage(Component.translatable("mzcheckpoint.derribo.ejecutado"));
@@ -127,7 +114,7 @@ final class BodyRescue {
         }
         boolean defib = c.act == Act.DEFIBRILLATE;
         if (!ts.rescue(defib ? b.defibrillatorHealFraction() : b.rescueHealFraction())) return;
-        boolean fast = defib || c.item == BodyItems.ADRENALINE;
+        boolean fast = defib || c.item == BodyItems.ADRENALINE_INJECTOR;
         int wake = (int) Math.round(b.rescueWakeSeconds() * 20 * (fast ? 0.4 : 1.0));
         if (wake > 0) {
             target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, wake, 0, false, false, false));

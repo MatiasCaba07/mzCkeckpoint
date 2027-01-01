@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "mzcheckpoint:empty_syringe",
-    "mzcheckpoint:opium",
-    "mzcheckpoint:purified_water"
+    "minecraft:glass_bottle",
+    "minecraft:fermented_spider_eye",
+    "minecraft:fermented_spider_eye"
   ],
   "result": {
     "id": "mzcheckpoint:morphine"

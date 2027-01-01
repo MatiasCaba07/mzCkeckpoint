@@ -39,7 +39,6 @@ public final class BodyHudClient implements ClientModInitializer {
     private static final int W = 16, H = 32, MARGIN = 6;
 
     private static volatile BodyHudPayload current;
-    private static net.minecraft.client.KeyMapping key;
     private static boolean visible = true;
     private static String position = "abajo_derecha";
     private static double scale = 1.0;
@@ -50,11 +49,6 @@ public final class BodyHudClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(BodyHudPayload.TYPE, (payload, context) -> context.client().execute(() -> current = payload));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> current = null);
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, LAYER, BodyHudClient::render);
-        key = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(
-            new net.minecraft.client.KeyMapping("key.mzcheckpoint.cuerpo", com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM, org.lwjgl.glfw.GLFW.GLFW_KEY_H, net.minecraft.client.KeyMapping.Category.MISC));
-        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            while (key.consumeClick()) if (mc.screen == null && mc.player != null) mc.setScreen(new BodyScreen());
-        });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
             dispatcher.register(ClientCommandManager.literal("cuerpohud")
                 .then(ClientCommandManager.literal("visible").then(ClientCommandManager.argument("valor", StringArgumentType.word()).executes(ctx -> {
@@ -133,7 +127,7 @@ public final class BodyHudClient implements ClientModInitializer {
         g.fillGradient(0, sh - edge, sw, sh, c1, c0);
     }
 
-    /** Text lines with the medical state (pain, analgesic, adrenaline, blood, bleeding, fracture, infection), stacked next to the figure. */
+    /** Text lines with the medical state (pain, painkiller, morphine, adrenaline, addiction), stacked next to the figure. */
     private static void statusLines(GuiGraphics g, Minecraft mc, BodyHudPayload p, boolean right, boolean bottom, int x0, int y0, int w, int h) {
         java.util.List<Component> lines = new java.util.ArrayList<>();
         java.util.List<Integer> colors = new java.util.ArrayList<>();
@@ -145,10 +139,11 @@ public final class BodyHudClient implements ClientModInitializer {
         if ((p.flags() & 1) != 0) { lines.add(Component.translatable("mzcheckpoint.hud.analgesico")); colors.add(0x8DA6FF); }
         if (p.morphineTicks() >= 20) { lines.add(Component.translatable("mzcheckpoint.hud.morfina", String.format(java.util.Locale.ROOT, "%d:%02d", p.morphineTicks() / 1200, (p.morphineTicks() / 20) % 60))); colors.add(0xFFFFFF); }
         if (p.adrenaline() > 0) { lines.add(Component.translatable("mzcheckpoint.hud.adrenalina", Component.translatable("mzcheckpoint.hud.adrenalina." + (p.adrenaline() <= 1 ? "bajo" : p.adrenaline() == 2 ? "medio" : "alto")))); colors.add(0xC0E86A); }
-        if (p.blood() < 95) { lines.add(Component.translatable("mzcheckpoint.hud.sangre", p.blood())); colors.add(p.blood() < 60 ? 0xFF4040 : 0xFFA0A0); }
-        if (p.bleedMask() != 0) { lines.add(Component.translatable("mzcheckpoint.hud.sangrado")); colors.add(0xFF5050); }
-        if (p.fractureMask() != 0) { lines.add(Component.translatable("mzcheckpoint.hud.fractura")); colors.add(0xFFFFFF); }
-        if (p.infectionMask() != 0) { lines.add(Component.translatable("mzcheckpoint.hud.infeccion")); colors.add(0x9CFF50); }
+        String[] ep = {"dolor", "oscuridad", "nauseas", "debilidad", "lentitud"};
+        for (int i = 0; i < ep.length; i++) if ((p.flags() & (1 << (i + 1))) != 0) { lines.add(Component.translatable("mzcheckpoint.hud.abstinencia." + ep[i])); colors.add(0xE0A0FF); }
+        if ((p.flags() & (1 << 6)) != 0) { lines.add(Component.translatable("mzcheckpoint.hud.adiccion.sube")); colors.add(0xE8A020); }
+        if ((p.flags() & (1 << 7)) != 0) { lines.add(Component.translatable("mzcheckpoint.hud.adiccion.sube_mucho")); colors.add(0xFF6A2A); }
+        if ((p.flags() & (1 << 8)) != 0) { lines.add(Component.translatable("mzcheckpoint.hud.adiccion.baja")); colors.add(0x90E070); }
         if (lines.isEmpty()) return;
         int lh = mc.font.lineHeight + 1;
         int y = bottom ? y0 - 3 - lines.size() * lh : y0 + h + 3;
@@ -173,9 +168,7 @@ public final class BodyHudClient implements ClientModInitializer {
         }
         g.fill(x, y, x + w, y + h, fill);
         // contorno oscuro para separar las partes; azul si tiene una cura en curso
-        int edge = (p.bleedMask() & (1 << i)) != 0 ? 0xFFFF2020 : (p.aidMask() & (1 << i)) != 0 ? 0xFF4AA3FF : (lost ? 0xAA888888 : 0xFF202020);
-        if ((p.fractureMask() & (1 << i)) != 0 && !lost) g.fill(x + w / 2 - 1, y + 1, x + w / 2 + 1, y + h - 1, 0xFFFFFFFF);   // fractura: raya blanca
-        if ((p.infectionMask() & (1 << i)) != 0 && !lost) g.fill(x + 1, y + 1, x + 3, y + 3, 0xFF7CFC00);                       // infección: punto verde
+        int edge = (p.aidMask() & (1 << i)) != 0 ? 0xFF4AA3FF : (lost ? 0xAA888888 : 0xFF202020);
         g.fill(x, y, x + w, y + 1, edge);
         g.fill(x, y + h - 1, x + w, y + h, edge);
         g.fill(x, y, x + 1, y + h, edge);
@@ -190,20 +183,6 @@ public final class BodyHudClient implements ClientModInitializer {
             case INUTILIZADA -> 0x7A1010;
             case PERDIDA -> 0x303030;
         };
-    }
-
-    // acceso de la pantalla del cuerpo
-    static BodyHudPayload payload() { return current; }
-    static boolean isVisible() { return visible; }
-    static void toggleVisible() { visible = !visible; save(); }
-    static String position() { return position; }
-    static void cyclePosition() { int i = 0; for (int k = 0; k < POSITIONS.length; k++) if (POSITIONS[k].equals(position)) i = k; position = POSITIONS[(i + 1) % POSITIONS.length]; save(); }
-    static double scale() { return scale; }
-    static void adjustScale(double d) { scale = Math.max(0.5, Math.min(3.0, Math.round((scale + d) * 10) / 10.0)); save(); }
-    static int colorFor(BodyPart part, BodyHudPayload p) {
-        int i = part.ordinal();
-        if ((p.lostMask() & (1 << i)) != 0) return 0xFF303030;
-        return 0xFF000000 | colorOf(BodyState.stateOf(p.hp10()[i] / (double) Math.max(1, p.max10()[i])));
     }
 
     private static Path file() { return FabricLoader.getInstance().getConfigDir().resolve(CONFIG); }

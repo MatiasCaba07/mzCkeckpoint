@@ -55,9 +55,3 @@ Vendas, curitas, analgésicos, morfina, inyectores de morfina y de adrenalina co
 - Rescate (`BodyRescue`): otro jugador, agachado a menos de 3 bloques, con venda/curita/inyector de adrenalina (8 s) o **desfibrilador** (3 s, 3 usos, +absorción 20 s y más vida). Efectos de despertar 15 s (×0,4 con desfibrilador o adrenalina). Ejecución: agachado, golpeando con espada o hacha, 5 s.
 - Estado en `BodyState` (`isDowned`, `rescue`, `finish`, contador guardado como campo opcional `|k:`), prueba `KnockdownSim` (23 comprobaciones).
 - Sin verificar en juego. No portado: autodesfibrilación (First Aid la permite en situaciones que no se pudieron confirmar) ni el totem de la inmortalidad dentro del derribo. Valores en `balance.properties` (`knockdown.*`, `rescue.*`).
-
-## Pantalla del cuerpo (etapa 4)
-Tecla H (configurable): `BodyScreen` muestra la vida de cada parte; con venda o curita en la mano principal, un clic en una parte la trata (`BodyTreatPayload`, el servidor valida y gasta el ítem). Incluye ajustes del indicador (visible, posición, tamaño). Sin verificar en juego. Los textos de los ítems ya llevan su descripción (lore).
-
-## Comandos de administración del cuerpo
-`/cuerpo admin dano <parte> <n>` (daño directo), `/cuerpo admin cortar <parte> [jugador]` (daña el miembro hasta cortarlo; cabeza y torso no), `/cuerpo admin reset [jugador]` (cuerpo nuevo y sano, sin derribo ni dolor), `/cuerpo admin tratar <vendaje|curita>`. Partes: las claves de `BodyPart` (p. ej. `arm_l`, `leg_r`, `foot_l`). Sin verificar en juego.

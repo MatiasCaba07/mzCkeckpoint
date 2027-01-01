@@ -19,7 +19,7 @@ import net.minecraft.world.level.Level;
  * UNVERIFIED APIs (1.21.11): Item#use / finishUsingItem / getUseDuration(ItemStack, LivingEntity) / getUseAnimation, ItemUseAnimation.NONE, Level#playSound(Player, Entity, SoundEvent, SoundSource, float, float).
  */
 public final class MedicineItem extends Item {
-    public enum Kind { BANDAGE, PLASTER }
+    public enum Kind { BANDAGE, PLASTER, PAINKILLERS, MORPHINE, MORPHINE_INJECTOR, ADRENALINE_INJECTOR }
 
     private final Kind kind;
     public MedicineItem(Properties p, Kind kind) { super(p); this.kind = kind; }
@@ -53,7 +53,13 @@ public final class MedicineItem extends Item {
         } else stack.shrink(1);
     }
 
-    private SoundEvent startSound() { return BodyEffects.USE_BANDAGE; }
+    private SoundEvent startSound() {
+        switch (kind) {
+            case BANDAGE: case PLASTER: return BodyEffects.USE_BANDAGE;
+            case PAINKILLERS: case MORPHINE: return BodyEffects.TAKE_PILLS;
+            default: return BodyEffects.INJECTION;
+        }
+    }
 
     @Override public int getUseDuration(ItemStack stack, LivingEntity entity) { return BodyService.useTicks(kind); }
     @Override public ItemUseAnimation getUseAnimation(ItemStack stack) { return ItemUseAnimation.NONE; }
