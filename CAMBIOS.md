@@ -1701,3 +1701,6 @@ Especies originales del mod (no canon): `horned_wolf`, `thorn_deer`, `frost_fox`
 
 ## Mabestias en el estilo aprobado, tanda 2 — SIN PROBAR EN EL JUEGO
 `courtesan_bear`, `thorn_deer`, `frost_fox` y `plains_runner` rehechos (`tools/art/beast_alex.py`), con los mismos huesos para conservar las animaciones. Revisados solo con la vista previa de `tools/art/preview_beasts.py`.
+
+## Mabestias en el estilo aprobado, tanda 3 — SIN PROBAR EN EL JUEGO
+`horned_mouse`, `possum`, `benescy`, `swamp_toad` y `borer_mole` rehechos con los mismos huesos; las grietas del Benescy brillan (glowmask). Revisados solo con la vista previa.
