@@ -160,6 +160,45 @@ def snow_blight():
 
 MODELS = {"horned_wolf": horned_wolf, "guiltylowe": guiltylowe, "orthrus": orthrus, "snow_blight": snow_blight}
 
+# =================================================================== body length
+SQUAT = {"swamp_toad", "lake_turtle", "benescy"}           # these are meant to be short
+
+def lengthen(name, bones, factor=0.45):
+    """Quadrupeds get a longer trunk: the body bone's cubes are stretched along z and everything hanging from it moves rigidly with its end."""
+    byname = {b["name"]: b for b in bones}
+    if name in SQUAT or "leg_f_r" not in byname or "leg_b_r" not in byname or "body" not in byname or not byname["body"]["cubes"]:
+        return bones
+    zs = [v for c in byname["body"]["cubes"] for v in (c[3], c[3] + c[6])]
+    size, mid = max(zs) - min(zs), (max(zs) + min(zs)) / 2
+    extra, core = size * factor / 2, max(1.0, size / 6)
+    at = lambda z: z + extra * max(-1.0, min(1.0, (z - mid) / core))
+    for b in bones:
+        if b["name"] == "body":
+            out = []
+            for c in b["cubes"]:
+                z0, z1 = at(c[3]), at(c[3] + c[6])
+                q = (c[0], c[1], c[2], z0, c[4], c[5], z1 - z0)
+                if len(c) > 7:
+                    q += (c[7], (c[8][0], c[8][1], at(c[8][2])))
+                out.append(q)
+            b["cubes"] = out
+            continue
+        top = b
+        while top["parent"] not in (None, "root", "body"):
+            top = byname[top["parent"]]
+        if top["parent"] != "body":
+            continue
+        # the shift comes from the subtree's untouched anchor, so compute it before that anchor moves
+        dz = top.setdefault("_dz", at(top["pivot"][2]) - top["pivot"][2])
+        b["_move"] = dz
+    for b in bones:
+        dz = b.pop("_move", 0.0)
+        b.pop("_dz", None)
+        if dz:
+            b["pivot"] = [b["pivot"][0], b["pivot"][1], b["pivot"][2] + dz]
+            b["cubes"] = [(c[0], c[1], c[2], c[3] + dz) + tuple(c[4:7]) + ((c[7], (c[8][0], c[8][1], c[8][2] + dz)) if len(c) > 7 else ()) for c in b["cubes"]]
+    return bones
+
 # =================================================================== painter
 def ramp(base):
     """Six shades with the shadows pulled towards blue and the lights towards warm."""
@@ -225,6 +264,7 @@ def paint(mat, edge, face, pw, ph, pts, cube, pal, rnd):
 
 def build(name, assets):
     bones, pal = MODELS[name]()
+    lengthen(name, bones)
     rnd = random.Random("alex-" + name)
     cubes = [c for b in bones for c in b["cubes"]]
     faces = []

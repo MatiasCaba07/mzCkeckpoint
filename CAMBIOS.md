@@ -9,6 +9,7 @@
 ## Estilo nuevo aprobado: lobo cornudo, Guiltylowe, Orthrus y Snow Blight (sin probar en el juego)
 - `tools/art/beast_alex.py`: modelos hechos a mano con piezas inclinadas, láminas dentadas de pelaje y pixel art de 1 px por unidad. Mismos huesos, así que las animaciones no cambian.
 - Referencia pedida: el estilo de Alex's Mobs (no se copió nada). Faltan rehacer las otras 19 criaturas.
+- Los cuadrúpedos tienen el tronco más largo (`beast_alex.lengthen`), salvo sapo, tortuga y Benescy.
 
 ## Arcos 1 a 4: decisiones, pistas, encargos y minijefe Elsa (1-ene-2027): SIN COMPILAR NI PROBAR
 - Elecciones en las escenas (`npc/Choices`): llegada a la mansión, Emilia, Felt, la cena, promesa a Serah. Cambian frases posteriores. Las reacciones del primer día se comentan al final del Arco 1.

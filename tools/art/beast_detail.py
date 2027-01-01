@@ -213,7 +213,8 @@ def paint_face(mat, base, w, h, face, rnd, glows):
 
 def build(name, bones, pal, glows, assets):
     import json
-    bones = refine(name, bones)
+    import beast_alex
+    bones = refine(name, beast_alex.lengthen(name, bones))
     pal = dict(pal, brow=tuple(int(v * 0.55) for v in sum((list(c) and [c] for k, c in pal.items() if k != "eye"), [])[0]))
     cubes = [c for b in bones for c in b["cubes"]]
     faces = []                                                           # (cube index, face, px w, px h)
