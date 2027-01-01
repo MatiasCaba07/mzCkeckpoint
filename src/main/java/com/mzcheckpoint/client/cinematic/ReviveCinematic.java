@@ -5,7 +5,6 @@ import java.util.List;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mzcheckpoint.cinematic.DeathScene;
 import com.mzcheckpoint.cinematic.RbdAckPayload;
 import com.mzcheckpoint.cinematic.RbdPayload;
 import com.mzcheckpoint.cinematic.RbdTimeline;
@@ -14,7 +13,6 @@ import com.mzcheckpoint.cinematic.RbdTimeline.Tier;
 import com.mzcheckpoint.cinematic.ShadowFx;
 import com.mzcheckpoint.client.MemoryFrameRecorder;
 import com.mzcheckpoint.client.RestoreDoneClient;
-import com.mzcheckpoint.client.direct.DirectorClient;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
@@ -36,7 +34,7 @@ import net.minecraft.resources.Identifier;
 public final class ReviveCinematic {
     private ReviveCinematic() {}
 
-    private enum Phase { INACTIVE, SCENE, DEATH, MEMORIES, VOID, RETURN }
+    private enum Phase { INACTIVE, DEATH, MEMORIES, VOID, RETURN }
 
     /** By ShadowFx texture id. */
     private static final Identifier[] FX = {Cine.id("textures/cinematic/shadow_hand.png"), Cine.id("textures/cinematic/miasma.png")};
@@ -52,8 +50,6 @@ public final class ReviveCinematic {
     private static boolean restored, savedHide, lastBeat;
     private static float frozenYaw, frozenPitch;
     private static boolean frozenView;
-    /** World-space death scene (engine Sequence) played before the screen presentation; null when the tier has none. */
-    private static DeathScene.Plan scenePlan;
 
     /** frames.get(0) = the instant of death in colour, get(1) = the same in grey; then the memories, oldest first. */
     private static final List<Identifier> frames = new ArrayList<>();
@@ -65,8 +61,6 @@ public final class ReviveCinematic {
 
     // ------------------------------------------------------------------ public state
     public static boolean isActive() { return phase != Phase.INACTIVE; }
-    /** True while the world scene plays: the vanilla death screen must not be drawn over it. */
-    public static boolean hidesDeathScreen() { return phase == Phase.SCENE; }
     public static boolean shouldHideRecapRenderer() { return phase != Phase.INACTIVE; }
     public static void noteDeferredStopPlayback() { deferredStopPlayback = true; }
     public static void noteDeferredSoundStop() { deferredSoundStop = true; }
@@ -84,18 +78,11 @@ public final class ReviveCinematic {
     // ------------------------------------------------------------------ start / stop
     static void onPayload(Minecraft mc, RbdPayload p) {
         if (mc.player == null || mc.level == null) return;
-        // the same death can only be announced once: while the presentation of THIS death still runs (the player is dead) a second payload is ignored,
-        // so the scene is never played twice. A new death needs a respawn first (alive again), and then restarting is the existing behaviour.
-        if ((phase == Phase.SCENE || phase == Phase.DEATH) && mc.player.isDeadOrDying()) return;
         if (phase != Phase.INACTIVE) release(mc, false);
         try {
             tier = Tier.values()[Math.floorMod(p.tier(), Tier.values().length)];
             cause = Cause.values()[Math.floorMod(p.cause(), Cause.values().length)];
             fromYaw = p.fromYaw();
-            // the category comes from the server; the client can only raise it (a story scene or cinematic it is playing right now)
-            DeathScene.Category cat = DeathScene.max(DeathScene.fromOrdinal(p.category()), DeathSceneClient.categoryNow());
-            tier = Tier.values()[Math.min(Tier.values().length - 1, DeathScene.tier(tier.ordinal(), cat))];
-            scenePlan = DeathScene.hasScene(tier.ordinal()) ? DeathScene.plan(cat) : null;
             RestoreDoneClient.clear();
             restored = false;
             clock = 0; phaseStart = 0; lastNs = System.nanoTime();
@@ -108,10 +95,6 @@ public final class ReviveCinematic {
             mc.options.hideGui = true;
             if (tier != Tier.SHORT) mc.getSoundManager().stop();           // the world goes silent
             if (tier == Tier.LOOP) loopSound = Cine.own(mc, "loop_break");
-            if (scenePlan != null) {                                        // the camera goes around the body first; the screen presentation follows
-                if (DeathSceneClient.play(mc, scenePlan, mc.player.getYRot())) { next(Phase.SCENE); Cine.play(mc, scenePlan.sound(), 1.0f, 1.0f); }
-                else scenePlan = null;
-            }
         } catch (Throwable t) {
             t.printStackTrace();
             release(mc, false);
@@ -125,8 +108,6 @@ public final class ReviveCinematic {
         if (phase == Phase.INACTIVE) return;
         phase = Phase.INACTIVE;
         frozenView = false;
-        scenePlan = null;
-        if (DirectorClient.playing()) DirectorClient.stop();          // skipped or interrupted during the scene: the camera goes back to the player
         if (!completed && loopSound != null) mc.getSoundManager().stop(loopSound);     // skipped: cut the long sound
         loopSound = null;
         try {
@@ -206,8 +187,6 @@ public final class ReviveCinematic {
 
     public static void lockInput(Minecraft mc) {
         if (phase == Phase.INACTIVE) return;
-        // jump / sneak 3 times skips only the world scene. It must be read BEFORE the keys are released below: this runs ahead of DirectorClient's own check
-        if (phase == Phase.SCENE && DirectorClient.pollSkip(mc) && elapsed() > 0.4f) { DirectorClient.stop(); DirectorClient.resetSkip(); }
         KeyMapping.releaseAll();
         if (frozenView && mc.player != null) { mc.player.setYRot(frozenYaw); mc.player.setXRot(frozenPitch); }
     }
@@ -225,11 +204,6 @@ public final class ReviveCinematic {
             if (r != null) restored = true;
             float t = elapsed();
             switch (phase) {
-                case SCENE -> {
-                    // the vanilla death screen is not drawn meanwhile (DeathScreenHideMixin); it is NOT closed: Minecraft#setScreen(null) while dead opens a new one
-                    // ends by itself, when the player skips it (jump / sneak 3 times) or at the safety limit
-                    if (!DirectorClient.playing() || t > DeathScene.maxSceneS(scenePlan)) { if (DirectorClient.playing()) DirectorClient.stop(); scenePlan = null; next(Phase.DEATH); }
-                }
                 case DEATH -> {
                     if (t >= RbdTimeline.respawnAtS(tier)) askRespawn(mc);
                     if (t >= RbdTimeline.deathS(tier)) {
@@ -297,11 +271,6 @@ public final class ReviveCinematic {
             GuiGraphics g = new GuiGraphics(mc, state, 0, 0);
             float t = elapsed();
             switch (phase) {
-                case SCENE -> {
-                    SceneOverlay.vignette(g, w, h, 0.35f);
-                    float veil = scenePlan == null ? 0f : DeathScene.fadeOut(t, DeathScene.totalS(scenePlan));
-                    if (veil > 0f) g.fill(0, 0, w, h, ((int) (veil * 255f) << 24));          // fade to the black of the presentation
-                }
                 case DEATH -> death(g, w, h, t);
                 case MEMORIES -> {
                     memories(g, w, h, t);

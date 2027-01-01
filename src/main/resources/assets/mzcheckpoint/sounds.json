@@ -1729,41 +1729,6 @@
       }
     ]
   },
-  "cine.death_combat": {
-    "sounds": [
-      "mzcheckpoint:cine/death_combat"
-    ]
-  },
-  "cine.death_creature": {
-    "sounds": [
-      "mzcheckpoint:cine/death_creature"
-    ]
-  },
-  "cine.death_accident": {
-    "sounds": [
-      "mzcheckpoint:cine/death_accident"
-    ]
-  },
-  "cine.death_narrative": {
-    "sounds": [
-      "mzcheckpoint:cine/death_narrative"
-    ]
-  },
-  "cine.death_cinematic": {
-    "sounds": [
-      "mzcheckpoint:cine/death_cinematic"
-    ]
-  },
-  "cine.death_boss": {
-    "sounds": [
-      "mzcheckpoint:cine/death_boss"
-    ]
-  },
-  "cine.limb_loss": {
-    "sounds": [
-      "mzcheckpoint:cine/limb_loss"
-    ]
-  },
   "weapon.whip_crack": {
     "subtitle": "subtitles.mzcheckpoint.whip_crack",
     "sounds": [
@@ -3240,37 +3205,6 @@
         "attenuation_distance": 12,
         "volume": 1.0
       }
-    ]
-  },
-  "body.heartbeat": {
-    "sounds": [
-      "mzcheckpoint:body/heartbeat"
-    ],
-    "subtitle": "subtitles.mzcheckpoint.body.heartbeat"
-  },
-  "body.tinnitus": {
-    "sounds": [
-      "mzcheckpoint:body/tinnitus"
-    ]
-  },
-  "body.use_bandage": {
-    "sounds": [
-      "mzcheckpoint:body/use_bandage"
-    ]
-  },
-  "body.defibrillator_use": {
-    "sounds": [
-      "mzcheckpoint:body/defibrillator_use"
-    ]
-  },
-  "body.injection": {
-    "sounds": [
-      "mzcheckpoint:body/injection"
-    ]
-  },
-  "body.take_pills": {
-    "sounds": [
-      "mzcheckpoint:body/take_pills"
     ]
   },
   "beast.guiltylowe.ambient": {

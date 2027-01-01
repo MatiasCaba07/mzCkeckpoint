@@ -1679,10 +1679,12 @@ Parte 1 del documento de dragones del usuario (familia terrestre). El dragón te
 - **Textos:** nombres es/en, subtítulos, fichas del bestiario y catálogo.
 - **Sin verificar / pendiente:** todo en el juego (asiento a la altura de la silla, jinete sin atravesar el lomo, marcha con los pies planos, tamaño de la caja contra la cabeza que sube más); no se probó el enganche del carruaje con la Diana (cuerpo más corto que el bípedo); no hay variación de tamaño entre ejemplares ni razas de montaña, bosque, llanura, nieve y carga (solo las tres canon); acuáticos, voladores y Volcanica siguen pendientes.
 
-## Etapa 1 del porte de First Aid Enhanced: náuseas y vómitos
-Clases puras adaptadas de Enhanced en `body/enh` (`NauseaRules`, `NauseaState`, `VomitingState`), `BodyNausea` (servidor: el efecto Náusea y la abstinencia de morfina generan náusea; hay vómitos con pérdida de hambre, partículas, sonido y frenado de movimiento). Prueba `NauseaSim` (19). Sin compilar en CI ni probar en juego. Plan: `PORTE_FIRSTAID_ENHANCED.md`.
+## 2027-01-01 — Se descarta todo el porte de First Aid (original y Enhanced)
+- Por pedido del dueño se revirtieron los commits del porte (First Aid original y First Aid Enhanced: cuerpo por partes nuevo, HUD, medicinas, derribo, pantalla del cuerpo, náuseas, trauma, plantas) y se volvió al sistema de daño localizado anterior (`4f13a24^`). Las entradas de CAMBIOS sobre ese porte quedan arriba solo como historia; ya no describen el código.
+- Se quitaron también sus textos de idioma, sonidos `body.*` y documentos (`CUERPO_FIRSTAID.md`, `PORTE_FIRSTAID_ENHANCED.md`, `LICENSE_FIRSTAID_ENHANCED.md`). El mod ya no incluye código de First Aid, así que la nota de GPL no aplica.
+- Sin compilar ni probar en el juego. Quedan en el historial de git los commits originales por si se quiere recuperar algo.
 
-## Porte de First Aid Enhanced, etapa 2 (sin compilar ni probar en juego)
-- Añadido el motor de Enhanced (`body/enh`, GPL-3.0-only) y la capa `mc/BodyTrauma` (sangrado, fracturas, infección, sangre, torniquete, antibióticos) y `mc/TraumaAidItem` (17 ítems).
-- Eliminado lo que venía del First Aid original: analgésicos, morfina/inyectores antiguos, adicción y abstinencia, efectos de poción asociados (`BodyMedicine`, `MedState`, `MedSim`, lang, texturas y recetas antiguas). Se conservan venda, curita y desfibrilador.
-- Pendiente: manchas de sangre, etapas 3 a 7, UI de tratamiento por ítem, íconos de efectos.
+## 2027-01-01 — Se descarta todo el daño localizado
+- Por pedido del dueño se quitó el sistema de daño localizado completo: partes del cuerpo, pérdida de miembros, vendas, torniquete, sutura y bolsa de sangre, HUD, miembros sueltos, mixins del cuerpo, puntos de regreso con estado corporal y las cinemáticas de muerte nuevas (`DeathScene`, `DeathContext`, sonidos `cine.death_*` y `limb_loss`), junto con sus textos, recetas, pruebas puras y documentos.
+- Return by Death, checkpoints y las escenas de otras sesiones (huidas con QTE, `SceneShield`) se conservan; `DirectorClient` mantiene sus opciones de escena porque las usan las huidas.
+- Sin compilar ni probar en el juego. Los commits anteriores siguen en el historial de git.
