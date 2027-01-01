@@ -143,9 +143,9 @@ public final class DirectorClient implements ClientModInitializer {
     private static void tick(Minecraft mc) {
         if (!active()) return;
         if (mc.level == null || mc.player == null || mc.level != startLevel) { clear(); return; }
-        if (mc.player.isDeadOrDying() && !surviveDeath) { clear(); return; }
+        if (mc.player.isDeadOrDying()) { clear(); return; }
         if (playing) {
-            if (mc.player.hurtTime > 0 && t > hurtGraceS) { stop(); return; }
+            if (mc.player.hurtTime > 0) { stop(); return; }
         }
     }
 

@@ -1683,3 +1683,8 @@ Parte 1 del documento de dragones del usuario (familia terrestre). El dragón te
 - Por pedido del dueño se revirtieron los commits del porte (First Aid original y First Aid Enhanced: cuerpo por partes nuevo, HUD, medicinas, derribo, pantalla del cuerpo, náuseas, trauma, plantas) y se volvió al sistema de daño localizado anterior (`4f13a24^`). Las entradas de CAMBIOS sobre ese porte quedan arriba solo como historia; ya no describen el código.
 - Se quitaron también sus textos de idioma, sonidos `body.*` y documentos (`CUERPO_FIRSTAID.md`, `PORTE_FIRSTAID_ENHANCED.md`, `LICENSE_FIRSTAID_ENHANCED.md`). El mod ya no incluye código de First Aid, así que la nota de GPL no aplica.
 - Sin compilar ni probar en el juego. Quedan en el historial de git los commits originales por si se quiere recuperar algo.
+
+## 2027-01-01 — Se descarta todo el daño localizado
+- Por pedido del dueño se quitó el sistema de daño localizado completo: partes del cuerpo, pérdida de miembros, vendas, torniquete, sutura y bolsa de sangre, HUD, miembros sueltos, mixins del cuerpo, puntos de regreso con estado corporal y las cinemáticas de muerte nuevas (`DeathScene`, `DeathContext`, sonidos `cine.death_*` y `limb_loss`), junto con sus textos, recetas, pruebas puras y documentos.
+- Return by Death, checkpoints y las escenas de otras sesiones (huidas con QTE, `SceneShield`) se conservan; `DirectorClient` mantiene sus opciones de escena porque las usan las huidas.
+- Sin compilar ni probar en el juego. Los commits anteriores siguen en el historial de git.

@@ -12,9 +12,6 @@
   "entrypoints": {
     "main": [
       "com.mzcheckpoint.ZeroCheckpoint",
-      "com.mzcheckpoint.body.mc.BodyService",
-      "com.mzcheckpoint.body.mc.BodyItems",
-      "com.mzcheckpoint.body.mc.LimbEntities",
       "com.mzcheckpoint.weapon.whip.WhipService",
       "com.mzcheckpoint.weapon.flail.FlailService",
       "com.mzcheckpoint.arsenal.Arsenal",
@@ -80,10 +77,6 @@
       "com.mzcheckpoint.client.fauna.FaunaClient",
       "com.mzcheckpoint.client.RestoreDoneClient",
       "com.mzcheckpoint.client.npc.VillagerClient",
-      "com.mzcheckpoint.client.body.BodyVisualClient",
-      "com.mzcheckpoint.client.body.DeathPoseClient",
-      "com.mzcheckpoint.client.body.LimbClient",
-      "com.mzcheckpoint.client.body.MixinProbeClient",
       "com.mzcheckpoint.client.npc.NpcClient",
       "com.mzcheckpoint.client.outfit.OutfitClient",
       "com.mzcheckpoint.client.explore.ExploreCineClient",
