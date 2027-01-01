@@ -7,10 +7,10 @@ import net.minecraft.resources.Identifier;
 
 /**
  * Cliente -> servidor: una intención. El servidor decide si se puede.
- * {@code forward}/{@code side} solo se usan al esquivar; {@code index} solo al mejorar.
+ * {@code forward}/{@code side} solo se usan al esquivar; {@code index} es la mejora o la casilla del inventario.
  */
 public record RpgActionPayload(int action, int index, float forward, float side) implements CustomPacketPayload {
-    public static final int DODGE = 0, HEAVY = 1, GUARD = 2, RAISE = 3, LEARN = 4;
+    public static final int DODGE = 0, HEAVY = 1, GUARD = 2, RAISE = 3, LEARN = 4, EQUIP = 5, OFFHAND = 6, UNEQUIP = 7, DROP = 8;
 
     public static final Type<RpgActionPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath("mzcheckpoint", "rpg_action"));
 

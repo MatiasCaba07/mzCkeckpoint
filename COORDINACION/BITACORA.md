@@ -12,3 +12,8 @@
 
 ## 2027-01-01 — Verificación del usuario
 - El usuario informó que RPG-01 funcionó todo. Próximo paso: UI-01.
+
+## 2027-01-01 — Claude: UI-01 en `wip/ui-01`
+- Nuevos: `rpg/RpgInventory`, `client/rpg/InventoryRpgScreen`. Cambios: `RpgActionPayload`, `RpgService`, `RpgClient`, idiomas.
+- Sin compilar. APIs nuevas en el proyecto: `KeyEvent`/`KeyMapping#matches`, `DataComponents.EQUIPPABLE/WEAPON/TOOL/CONSUMABLE`, `Inventory#getFreeSlot`, `GuiGraphics#renderItemDecorations`.
+- Próximo paso: que el usuario compile y pruebe; luego integrar en `main`.

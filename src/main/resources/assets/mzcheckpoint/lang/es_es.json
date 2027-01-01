@@ -414,5 +414,18 @@
   "menu.mzcheckpoint.multiplayer": "Multijugador",
   "menu.mzcheckpoint.options": "Opciones",
   "menu.mzcheckpoint.quit": "Salir",
-  "menu.mzcheckpoint.classic": "Menú clásico"
+  "menu.mzcheckpoint.classic": "Menú clásico",
+  "rpg.mzcheckpoint.inventory": "Inventario",
+  "rpg.mzcheckpoint.category.all": "Todo",
+  "rpg.mzcheckpoint.category.weapons": "Armas",
+  "rpg.mzcheckpoint.category.armor": "Equipo",
+  "rpg.mzcheckpoint.category.consumables": "Consumibles",
+  "rpg.mzcheckpoint.category.relics": "Reliquias",
+  "rpg.mzcheckpoint.category.other": "Otros",
+  "rpg.mzcheckpoint.item.equip": "Equipar",
+  "rpg.mzcheckpoint.item.wield": "Empuñar",
+  "rpg.mzcheckpoint.item.offhand": "Otra mano",
+  "rpg.mzcheckpoint.item.unequip": "Quitar",
+  "rpg.mzcheckpoint.item.drop": "Dejar",
+  "rpg.mzcheckpoint.item.confirm": "¿Seguro?"
 }

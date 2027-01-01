@@ -18,6 +18,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
@@ -74,6 +75,7 @@ public final class RpgClient implements ClientModInitializer {
 
     private static void tick(Minecraft mc) {
         ZeroTitleScreen.replaceVanilla(mc);
+        if (mc.screen != null && mc.screen.getClass() == InventoryScreen.class && active()) mc.setScreen(new InventoryRpgScreen());
         boolean can = mc.player != null && mc.screen == null && state != null && state.enabled() && !DirectorClient.hudHidden();
         while (character.consumeClick()) if (can) mc.setScreen(new RpgScreen());
         while (dodge.consumeClick()) if (can) {

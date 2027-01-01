@@ -13,7 +13,7 @@ Un entrypoint `ModInitializer` por sistema (`fabric.mod.json`), todo el código 
 - HUD propio, pantalla de personaje, menú principal propio.
 
 ## Pendiente
-- Inventario y equipamiento propios (el inventario vanilla y sus 2x2 de fabricación siguen visibles), comerciantes y herreros.
+- UI-01 (rama `wip/ui-01`, SIN COMPILAR NI PROBAR): inventario propio sin cuadrícula de fabricación. Faltan estadísticas por objeto, comerciantes y herreros.
 - La mesa de fabricación sigue usable (dos recetas del mod dependen de ella: cristal y colgante).
 - Cámara en tercera persona propia, locomoción y animaciones del jugador; animaciones de esquiva/guardia/golpe pesado.
 - Pausa, muerte, carga, mapa, diálogos con cámara.

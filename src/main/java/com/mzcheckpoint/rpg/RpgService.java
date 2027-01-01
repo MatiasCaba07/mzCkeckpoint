@@ -284,6 +284,8 @@ public final class RpgService implements ModInitializer {
                 RpgSkill[] all = RpgSkill.values();
                 if (a.index() >= 0 && a.index() < all.length && profile.learn(all[a.index()])) dirty = true;
             }
+            case RpgActionPayload.EQUIP, RpgActionPayload.OFFHAND, RpgActionPayload.UNEQUIP, RpgActionPayload.DROP ->
+                RpgInventory.act(p, a.action(), a.index());
             default -> { }
         }
     }

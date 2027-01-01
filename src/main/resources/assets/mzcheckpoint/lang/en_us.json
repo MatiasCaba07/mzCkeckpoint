@@ -414,5 +414,18 @@
   "menu.mzcheckpoint.multiplayer": "Multiplayer",
   "menu.mzcheckpoint.options": "Options",
   "menu.mzcheckpoint.quit": "Quit",
-  "menu.mzcheckpoint.classic": "Classic menu"
+  "menu.mzcheckpoint.classic": "Classic menu",
+  "rpg.mzcheckpoint.inventory": "Inventory",
+  "rpg.mzcheckpoint.category.all": "All",
+  "rpg.mzcheckpoint.category.weapons": "Weapons",
+  "rpg.mzcheckpoint.category.armor": "Armor",
+  "rpg.mzcheckpoint.category.consumables": "Consumables",
+  "rpg.mzcheckpoint.category.relics": "Relics",
+  "rpg.mzcheckpoint.category.other": "Other",
+  "rpg.mzcheckpoint.item.equip": "Equip",
+  "rpg.mzcheckpoint.item.wield": "Wield",
+  "rpg.mzcheckpoint.item.offhand": "Off hand",
+  "rpg.mzcheckpoint.item.unequip": "Unequip",
+  "rpg.mzcheckpoint.item.drop": "Drop",
+  "rpg.mzcheckpoint.item.confirm": "Sure?"
 }
