@@ -476,7 +476,111 @@ def cliff_stalker():
     pal = {"stone": (114, 104, 100), "chest": (168, 154, 136), "snout": (92, 80, 82), "membrane": (138, 68, 60), "bone": (82, 68, 66), "spike": (60, 50, 52), "horn": (212, 196, 158), "horntip": (236, 224, 190), "fang": (236, 230, 208), "eye": (255, 136, 30)}
     return bones, pal
 
-MODELS = {"abonsconda": abonsconda, "misfortune_bird": misfortune_bird, "river_biter": river_biter, "lake_turtle": lake_turtle, "cliff_stalker": cliff_stalker,
+def trail(mat, parent, y, z, sizes, extra=lambda i, w, h, z, ln: [], rot=None, height=0.8):
+    """tail1..tailN: tapering boxes chained along z."""
+    out = []
+    for i, (w, ln) in enumerate(sizes):
+        n = f"tail{i + 1}"; h = w * height
+        out.append(B(n, parent, (0, y, z), [C(mat, -w / 2, y - h / 2, z - 0.5, w, h, ln + 0.5)] + extra(i, w, h, z, ln), rot))
+        parent = n; z += ln
+    return out
+
+# =================================================================== ruin lizard: passes for rubble
+def ruin_lizard():
+    rnd = random.Random(11)
+    rubble = []
+    for x, z, w, h in ((-5.6, -6, 5, 3), (0.4, -5, 5, 2), (-3, -1.6, 6, 3.4), (-6, 3, 4, 2), (1.6, 2.4, 4.4, 3), (-2.4, 6, 4, 2)):
+        rubble.append(C(rnd.choice(("brick", "brick2")), x, 7.6, z, w, h, 3.6, (rnd.randrange(-12, 13), rnd.randrange(-30, 31), rnd.randrange(-10, 11)), (x + w / 2, 8, z + 1.8)))
+        rubble.append(C("moss", x + 0.6, 7.4 + h, z + 0.4, w * 0.6, 0.6, 2.4))
+    bones = [B("root", None, (0, 0, 0)),
+        B("body", "root", (0, 5, 0), [C("skin", -5, 2, -6, 10, 6, 8), C("skin", -4.4, 2, 1, 8.8, 5.6, 8), C("pale", -4, 1, -5, 8, 1.4, 13)] + rubble + both(C("moss^b", 5.2, 3, -4, 0, 5, 7))),
+        B("head", "body", (0, 6, -6), [C("skin", -4, 3, -11, 8, 5, 5.6), C("skin", -2.8, 3.4, -15, 5.6, 3, 4.4), C("brick", -4.4, 7.6, -12, 8.8, 2, 5, (8, 0, 0), (0, 8, -8)), C("fang", -2.6, 2, -14.8, 5.2, 1.6, 0), C("pale", -2.4, 1.6, -13.6, 4.8, 1.4, 7),
+              C("horn", -0.9, 9.4, -11.4, 1.8, 2.6, 1.8, (22, 0, 0), (0, 10, -10.5))]
+            + both(C("eye", 3.2, 6, -11.4, 1.4, 1.2, 1), C("brick2", 2.6, 7.2, -11.6, 2.4, 1, 2.4, (0, 0, -14), (3, 7.6, -10)), C("horn", 3.8, 4, -7.6, 1.2, 1.2, 3.6, (0, 26, 0), (4, 4.6, -7))))]
+    up = lambda f: (C("skin", 4.2, 2, -5.6 if f == "f" else 4.2, 3.8, 3.2, 3.8, (0, 0, -18), (5, 4, -4 if f == "f" else 6)), C("brick2", 5, 4.6, -5 if f == "f" else 4.8, 3, 1.2, 2.6, (0, 0, -18), (5, 4, -4 if f == "f" else 6)))
+    low = lambda f: (C("skin", 5.6, 0.4, -5.4 if f == "f" else 4.6, 2.8, 2.2, 2.8), *[C("horn", x, 0, -7.4 if f == "f" else 2.8, 0.7, 0.8, 2.4) for x in (5.4, 6.7, 8)], C("skin", 5.4, 0, -5.6 if f == "f" else 4.4, 3.6, 0.8, 3))
+    bones += legs4(6, 4, 2, -4, 6, up, low)
+    bones += trail("skin", "body", 4, 9, ((6, 6), (4.2, 6), (2.6, 6)), lambda i, w, h, z, ln: [C("brick2" if i % 2 else "brick", -w * 0.35, 4 + h / 2 - 0.3, z + 1, w * 0.7, 1.8 - i * 0.4, 3, (10, 20 * (-1) ** i, 0), (0, 4 + h / 2, z + 2.5))])
+    pal = {"skin": (94, 100, 82), "pale": (156, 148, 112), "brick": (134, 128, 114), "brick2": (106, 102, 96), "moss": (90, 126, 58), "horn": (190, 180, 150), "fang": (230, 224, 202), "eye": (144, 255, 92)}
+    return bones, pal
+
+# =================================================================== ember salamander
+def ember_salamander():
+    cracks = [C("ember", x, 8.7, z, w, 0.5, d, (0, a, 0), (x + w / 2, 9, z + d / 2)) for x, z, w, d, a in ((-3, -4, 1, 3.6, 30), (1, -1, 1, 3, -24), (-1.4, 1.6, 2.6, 0.9, 16), (1.6, 4, 1, 3.4, 28), (-3.4, 4.6, 1, 2.6, -30))]
+    bones = [B("root", None, (0, 0, 0)),
+        B("body", "root", (0, 5, 0), [C("basalt", -5, 3, -6, 10, 6, 8), C("basalt", -4.4, 2.8, 1, 8.8, 5.9, 8), C("belly", -4, 2, -5, 8, 1.4, 13), C("frill^t", 0, 8.6, -5, 0, 3.6, 13)] + cracks
+          + both(C("ember", 4.6, 4.6, -3, 0.6, 0.8, 3.4, (18, 0, 0), (5, 5, -1)), C("ember", 4, 5.6, 3, 0.6, 0.8, 3, (-22, 0, 0), (4.4, 6, 4.5)))),
+        B("head", "body", (0, 6, -6), [C("basalt", -4.6, 4, -11.4, 9.2, 5, 5.6), C("basalt", -3.4, 4.2, -14.8, 6.8, 3.2, 3.8), C("ember", -3.6, 3.6, -14.4, 7.2, 0.8, 6), C("belly", -3, 2.4, -13.4, 6, 1.4, 7),
+              C("frill^t", 0, 8.8, -10, 0, 4.6, 5), C("horn", -0.8, 8.8, -12.6, 1.6, 2.2, 1.6, (24, 0, 0), (0, 9, -12))]
+            + both(C("eye", 2.6, 8.2, -12, 1.8, 1.4, 1.2), C("basalt", 2.2, 9.6, -12.2, 2.8, 0.9, 2.4, (0, 0, -16), (3, 10, -11)),
+                   C("frill", 4.4, 5, -8, 5, 0.6, 1, (0, 0, 44), (4.4, 5.4, -7.5)), C("frill", 4.4, 7, -7.6, 5.6, 0.6, 1, (0, 0, 16), (4.4, 7.2, -7)), C("frill", 4.4, 4, -7.8, 4, 0.6, 1, (0, 0, -18), (4.4, 4.4, -7.4)),
+                   C("frill^k", 4.6, 5.6, -11, 0, 5, 5, (0, 32, 0), (4.6, 8, -8))))]
+    up = lambda f: (C("basalt", 4.2, 2, -5.6 if f == "f" else 4.2, 3.8, 3, 3.6, (0, 0, -18), (5, 4, -4 if f == "f" else 6)),)
+    low = lambda f: (C("basalt", 5.6, 0.4, -5.4 if f == "f" else 4.6, 2.6, 2.2, 2.6), C("basalt", 5.2, 0, -6 if f == "f" else 4, 3.8, 0.8, 3.4), *[C("ember", x, 0, -7 if f == "f" else 3, 0.7, 0.7, 1.4) for x in (5.4, 6.8, 8.2)])
+    bones += legs4(6, 4, 2, -4, 6, up, low)
+    bones += trail("basalt", "body", 5, 9, ((5.8, 6), (4.2, 6), (2.8, 6)), lambda i, w, h, z, ln: [C("ember", -w / 2 - 0.15, 5 - 0.3, z + 2, w + 0.3, 0.7, 0.9), C("frill^t", 0, 5 + h / 2 - 0.3, z, 0, 3 - i * 0.6, ln)])
+    bones.append(B("flame", "tail3", (0, 5, 27), [C("ember", -1.4, 4, 26.6, 2.8, 3, 3), C("flame", -0.9, 6, 27.6, 1.8, 2.6, 1.8, (-30, 45, 0), (0, 6, 28.5)), C("flame^t", 0, 5, 27, 0, 7, 6)]))
+    pal = {"basalt": (58, 50, 56), "belly": (178, 80, 40), "ember": (255, 136, 26), "flame": (255, 190, 50), "frill": (186, 52, 32), "horn": (112, 96, 90), "eye": (255, 236, 92)}
+    return bones, pal
+
+# =================================================================== root beetle
+def root_beetle():
+    horn = [C("horn", -1, 13, -10, 2, 6, 2, (24, 0, 0), (0, 14, -9)), C("horn", -3.4, 17.6, -13.2, 6.8, 1.8, 1.8)] + both(C("horn", 2, 18.6, -13.6, 1.6, 4, 1.6, (18, 0, -30), (2.8, 19, -12.6)), C("horntip", 3.6, 22, -14, 1, 2.4, 1, (30, 0, -6), (4, 22, -13)))
+    elytra = both(C("case", 0.6, 7.4, -4, 7.4, 7, 15, (0, 5, -7), (1, 14, -4)), C("case", 1, 14, -3, 5, 2, 12, (-4, 5, -10), (1, 14, -3)), C("rib", 2.6, 15.6, -2, 1.2, 0.9, 11, (-4, 5, -10), (1, 14, -3)), C("case", 7.4, 7, -3, 1.6, 5, 11, (0, 5, -7), (1, 14, -4)))
+    bones = [B("root", None, (0, 0, 0)),
+        B("body", "root", (0, 8, 0), elytra + [C("seam", -1, 8, -4, 2, 6.4, 14), C("under", -7, 5, -4, 14, 2.6, 14), C("seam", -5, 7, -6.4, 10, 8, 3.4),
+              C("stalk", -4.6, 15.4, 2.6, 1.2, 2.4, 1.2), C("fungus", -6, 17.4, 1.2, 4, 1.4, 4, (6, 45, 8), (-4, 18, 3.2)), C("stalk", 3.6, 15.4, 7.4, 1, 1.8, 1), C("fungus", 2.6, 16.8, 6.4, 3, 1.1, 3, (-6, 20, -8), (4, 17, 8)),
+              C("moss^b", -8.6, 4, 2, 0, 6, 8), C("moss^t", -2, 15.4, -1, 0, 3, 7, (0, 30, 0), (-2, 16, 2.5))]),
+        B("head", "body", (0, 10, -4), [C("rib", -5, 6, -10, 10, 7, 5), C("case", -4, 12, -9.4, 8, 1.8, 4), C("under", -3, 5, -10.6, 6, 2.4, 2)] + horn
+            + both(C("eye", 4, 9.6, -10.6, 1.8, 1.8, 1.4), C("horn", 3.6, 5.8, -13.4, 1.4, 1.4, 3.8, (0, 20, 0), (4.4, 6.5, -10)), C("horntip", 2.6, 6, -15, 2.2, 1, 1.4), C("seam", 5, 12, -13, 0.6, 0.6, 4, (-34, -26, 0), (5, 12, -9))))]
+    for i, z in enumerate((-2, 4, 10)):
+        def leg(s, m):
+            n = f"leg{i + 1}{s}"
+            return [B(n, "body", piv(s, 6, 7, z), m(C("under", 6, 6, z - 1, 8, 2, 2), C("rib", 10, 6.6, z - 1.3, 3, 2, 2.6))),
+                    B(n + "_low", n, piv(s, 13, 7, z), m(C("seam", 12.6, 1, z - 1, 1.8, 6.6, 1.8), C("rib", 12.4, 6.4, z - 1.2, 2.4, 2, 2.4), C("horn", 12.4, 0, z - 2, 1, 1.2, 2.4), C("horn", 14, 0, z - 1.4, 1.8, 0.8, 1), C("seam^k", 14.4, 2, z - 0.8, 0, 4, 2.4)))]
+        bones += sides(leg)
+    pal = {"case": (66, 88, 54), "rib": (92, 112, 66), "seam": (48, 38, 30), "under": (88, 68, 48), "horn": (166, 138, 88), "horntip": (214, 188, 130), "stalk": (206, 192, 160), "fungus": (212, 150, 74), "moss": (96, 140, 58), "eye": (255, 172, 40)}
+    return bones, pal
+
+# =================================================================== cave spider
+def cave_spider():
+    bones = [B("root", None, (0, 0, 0)),
+        B("body", "root", (0, 9, 0), [C("chitin", -4, 7, -5, 8, 5, 8), C("joint", -2.4, 11.6, -4, 4.8, 1, 5), C("chitin", -2, 6.6, 2, 4, 3.4, 2)]),
+        B("abdomen", "body", (0, 10, 3), [C("chitin", -5.4, 7.4, 3.4, 10.8, 9, 10), C("chitin", -4, 16, 5, 8, 2, 7), C("chitin", -3.6, 8, 13, 7.2, 7, 2.4), C("horn", -0.6, 9, 15, 1.2, 1.2, 2.6, (22, 0, 0), (0, 10, 15)),
+              C("mark", -1.2, 17.8, 6, 2.4, 0.5, 2.4, (0, 45, 0), (0, 18, 7.2)), C("mark", -2.6, 17.8, 8.8, 5.2, 0.5, 1), C("mark", -0.8, 17.8, 10.2, 1.6, 0.5, 1.6), C("mark", -1.2, 10, 15.2, 2.4, 4, 0.5)]
+            + both(C("hair^k", 5.5, 8, 5, 0, 10, 8, (0, 8, 0), (5.4, 12, 5)), C("mark", 5.2, 12, 6, 0.6, 1, 4, (24, 0, 0), (5.4, 12.5, 8))) + [C("hair^t", 0, 17.6, 4.6, 0, 3.4, 9)], (8, 0, 0)),
+        B("head", "body", (0, 10, -5), [C("chitin", -3.2, 7, -10, 6.4, 5, 5.4), C("joint", -2, 11.6, -9.4, 4, 1, 4), C("horn", -0.8, 12, -9.4, 1.6, 3.4, 1.6, (22, 0, 0), (0, 12, -8.6)), C("horntip", -0.45, 15, -8.4, 0.9, 2.4, 0.9, (40, 0, 0), (0, 15, -8)),
+              C("eye", -2.2, 9.8, -10.6, 1.6, 1.6, 0.8), C("eye", 0.6, 9.8, -10.6, 1.6, 1.6, 0.8), C("eye", -3.2, 11.2, -10.3, 0.9, 0.9, 0.6), C("eye", 2.3, 11.2, -10.3, 0.9, 0.9, 0.6), C("eye", -1.1, 11.6, -10.4, 0.8, 0.8, 0.6), C("eye", 0.3, 11.6, -10.4, 0.8, 0.8, 0.6)]
+            + both(C("joint", 0.8, 5.6, -11.4, 2.2, 3, 2.2, (-14, 0, 0), (1.8, 8, -10)), C("fang", 1.2, 3.2, -11.6, 1, 2.8, 1, (18, 0, 0), (1.7, 6, -11)), C("hair", 3, 6, -11.6, 1, 1, 4, (28, -18, 0), (3.4, 7, -8))))]
+    for i, (z, yaw) in enumerate(((-4, -38), (-2, -13), (0, 13), (2, 38))):
+        for side, sf in ((-1, "_r"), (1, "_l")):
+            m = lambda *cs, sf=sf: [x if sf == "_l" else flip(x) for x in cs]
+            n = f"leg{i + 1}{sf}"
+            bones += [B(n, "body", (4 * side, 9, z), m(C("leg", 4, 8.1, z - 0.9, 11, 1.8, 1.8), C("joint", 3.6, 7.9, z - 1.1, 2.4, 2.2, 2.2), C("hair^t", 6, 9.8, z, 8, 1.6, 0)), (0, yaw * side, -20 * side)),
+                      B(n + "_low", n, (15 * side, 9, z), m(C("joint", 15, 7.9, z - 1.1, 2.2, 2.2, 2.2), C("leg", 16, 8.4, z - 0.6, 7, 1.2, 1.2), C("joint", 22.6, 8.3, z - 0.7, 1.4, 1.4, 1.4), C("leg", 23.6, 8.5, z - 0.45, 3.6, 0.9, 0.9), C("fang", 27, 8.6, z - 0.3, 1.4, 0.6, 0.6)), (0, 0, 90 * side))]
+    pal = {"chitin": (52, 40, 50), "joint": (126, 94, 82), "leg": (64, 50, 60), "hair": (96, 82, 92), "mark": (188, 40, 44), "horn": (196, 178, 128), "horntip": (232, 218, 172), "fang": (232, 224, 198), "eye": (255, 52, 40)}
+    return bones, pal
+
+# =================================================================== ash crow
+def ash_crow():
+    bones = [B("root", None, (0, 0, 0)),
+        B("body", "root", (0, 11, 0), [C("soot", -5, 7, -5.4, 10, 9, 8), C("soot", -4, 8, 2, 8, 7, 6, (10, 0, 0), (0, 12, 3)), C("ash", -3.6, 6.4, -5, 7.2, 2, 8), C("ash^b", -4, 3.4, -5.6, 8, 5, 0, (10, 0, 0), (0, 8, -5)), C("ash^t", 0, 15.6, -2, 0, 3.4, 9, (-6, 0, 0), (0, 16, 0))]
+          + both(C("soot^b", 5.1, 4.6, -3, 0, 5, 8))),
+        B("head", "body", (0, 15, -5), [C("soot", -3, 14, -9.4, 6, 6.6, 6), C("bill", -1.6, 15.6, -14.6, 3.2, 2.8, 5.4), C("bill", -1, 14.4, -16, 2, 2.4, 1.8), C("bill", -1.2, 13.8, -13.6, 2.4, 1.4, 4.4, (8, 0, 0), (0, 15, -9.4)),
+              C("horn", -0.9, 20.2, -9.4, 1.8, 3, 1.8, (22, 0, 0), (0, 20.5, -8.6)), C("horntip", -0.5, 22.8, -8.4, 1, 2.4, 1, (42, 0, 0), (0, 23, -8)), C("ash^t", 0, 20.4, -7, 0, 3.4, 6, (-14, 0, 0), (0, 21, -5)), C("ash^b", -3.4, 10, -8.4, 6.8, 5, 0, (16, 0, 0), (0, 15, -8))]
+            + both(C("eye", 2.1, 17.4, -9.8, 1.4, 1.4, 1.2), C("soot", 1.4, 18.8, -10, 2.6, 0.9, 2, (0, 0, 20), (2, 19, -9)))),
+        B("tail1", "body", (0, 12, 7), sum([[C("soot^k", x - 1.5, 11.4, 7, 3, 0, ln, (0, a, 0), (x, 11.4, 7)), C("soot", x - 0.7, 11.2, 7, 1.4, 0.7, ln * 0.6, (0, a, 0), (x, 11.5, 7))] for x, a, ln in ((-2, -22, 10), (0, 0, 13), (2, 22, 10))], [C("ash", -3, 10.4, 6, 6, 1.4, 5)]), (14, 0, 0))]
+    for side, sf in ((-1, "_r"), (1, "_l")):
+        m = lambda *cs, sf=sf: [x if sf == "_l" else flip(x) for x in cs]
+        bones += [B("wing" + sf, "body", (5 * side, 14, -2), m(C("soot", 5, 13.2, -4, 10, 1.8, 4), C("ash", 5, 14.2, -0.4, 10, 0.6, 4), C("soot^k", 5, 13.8, -0.4, 10, 0, 11)), (0, 0, -62 * -side)),
+                  B("wing2" + sf, "wing" + sf, (15 * side, 14, -2), m(C("soot", 15, 13.4, -3.4, 9, 1.4, 3), C("ash^k", 15, 13.8, -0.6, 10, 0, 9), *[C("soot", 23, 13.6, z, ln, 0.5, 1.4, (0, a, 0), (23, 13.8, z)) for z, ln, a in ((-3, 6, 4), (-1.2, 6.4, -14), (0.6, 5.6, -32), (2.2, 4.4, -50))]), (0, 0, 8 * -side)),
+                  B("leg" + sf, "body", (3 * side, 7, 1), m(C("soot", 2, 4.6, 0, 2.8, 3.4, 2.8), C("bill", 2.6, 1, 0.6, 1.4, 4, 1.4))),
+                  B("foot" + sf, "leg" + sf, (3 * side, 1, 1), m(*[C("bill", x, 0, -3.2, 0.8, 1, 4) for x in (1.4, 2.9, 4.4)], C("bill", 2.9, 0, 1.6, 0.8, 1, 2.4)))]
+    pal = {"soot": (46, 44, 54), "ash": (134, 126, 128), "bill": (88, 76, 68), "horn": (196, 166, 100), "horntip": (236, 214, 150), "eye": (255, 122, 30)}
+    return bones, pal
+
+MODELS = {"ruin_lizard": ruin_lizard, "ember_salamander": ember_salamander, "root_beetle": root_beetle, "cave_spider": cave_spider, "ash_crow": ash_crow,
+          "abonsconda": abonsconda, "misfortune_bird": misfortune_bird, "river_biter": river_biter, "lake_turtle": lake_turtle, "cliff_stalker": cliff_stalker,
           "horned_mouse": horned_mouse, "possum": possum, "benescy": benescy, "swamp_toad": swamp_toad, "borer_mole": borer_mole,
           "horned_wolf": horned_wolf, "guiltylowe": guiltylowe, "orthrus": orthrus, "snow_blight": snow_blight,
           "courtesan_bear": courtesan_bear, "thorn_deer": thorn_deer, "frost_fox": frost_fox, "plains_runner": plains_runner}
@@ -552,7 +656,7 @@ def paint(mat, edge, face, pw, ph, pts, cube, pal, rnd):
                 k = 3.4 - (1.6 if int((y * 1.3 + z) % 3) == 0 else 0) + (0.8 if face == "up" else 0)
             elif mat in ("snake", "snakebelly"):
                 k = 3 + (1 if face == "up" else -1 if face == "down" else 0) - (1.5 if (i + (j // 2) % 2 * 2) % 4 == 0 else 0) - (0.8 if j % 2 else 0)
-            elif mat == "glow":
+            elif mat in ("glow", "ember", "flame"):
                 k = 5 if (i + j) % 3 == 0 else 4
             elif mat == "fang":
                 k = 4 if j else 3
@@ -620,7 +724,7 @@ def build(name, assets):
         tile = paint(mat, edge, face, pw, ph, pts, c, pal, rnd)
         at = uv[(i, face)][:2]
         img.paste(tile, at)
-        if mat in ("eye", "glow"):
+        if mat in ("eye", "glow", "ember", "flame"):
             glow.paste(tile, at)
     img.save(f"{assets}/textures/entity/{name}.png"); glow.save(f"{assets}/textures/entity/{name}_glowmask.png")
     out, i = [], 0

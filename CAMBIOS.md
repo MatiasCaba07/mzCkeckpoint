@@ -1707,3 +1707,6 @@ Especies originales del mod (no canon): `horned_wolf`, `thorn_deer`, `frost_fox`
 
 ## Mabestias en el estilo aprobado, tanda 4 — SIN PROBAR EN EL JUEGO
 `abonsconda`, `misfortune_bird`, `river_biter`, `lake_turtle` y `cliff_stalker` rehechos con los mismos huesos. Revisados solo con la vista previa.
+
+## Mabestias en el estilo aprobado, tanda 5 — SIN PROBAR EN EL JUEGO
+`ruin_lizard`, `ember_salamander`, `root_beetle`, `cave_spider` y `ash_crow` rehechos con los mismos huesos. Las grietas y la llama de la salamandra brillan. Con esto las 23 mabestias GeckoLib usan el estilo aprobado. Revisadas solo con la vista previa.
