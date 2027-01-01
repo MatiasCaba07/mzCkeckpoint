@@ -27,3 +27,6 @@
 - La lógica de RBD no se tocó. La pantalla de muerte propia solo aparece sin cinemática; no reemplaza en hardcore ni con Respawn Recap.
 - Sin compilar. APIs a vigilar: `ScreenEvents`, `ClientReceiveMessageEvents.ALLOW_GAME`, mixin sobre `BossHealthOverlay#render`/`events` (un error ahí cierra el juego al arrancar), `KeyBindsScreen`, `OptionInstance` de `Options`, `PauseScreen(boolean)`.
 - El usuario escribió «funciono todo» al pegar el encargo; falta que confirme si incluye UI-01/UI-02.
+
+## 2027-01-01 — Verificación del usuario
+- El usuario confirmó UI-01 y UI-02, y que probó UI-03: funcionó todo.

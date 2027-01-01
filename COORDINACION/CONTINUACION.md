@@ -1,8 +1,7 @@
 # Continuación (2027-01-01, después de UI-03)
 
-**Estado:** `main` tiene la etapa RPG 1, verificada por el usuario. La rama `wip/ui-01` tiene además UI-01, UI-02 y UI-03, SIN COMPILAR NI PROBAR (confirmar con el usuario si «funciono todo» incluía UI-01/02).
-**Primero:** que el usuario compile `wip/ui-01` y corregir lo que falle. Si anda y lo pide, integrar en `main`.
-**A probar:** pausa (y volver al menú principal), muerte con y sin punto de regreso, opciones, carga, diálogos, enciclopedia, pelea con Elsa, avisos.
+**Estado:** `main` tiene la etapa RPG 1. La rama `wip/ui-01` tiene además UI-01, UI-02 y UI-03. El usuario informó el 2027-01-01 que lo probó y funcionó todo.
+**Primero:** integrar `wip/ui-01` en `main` solo si el usuario lo pide.
 **Después:** CAM-01 y GEO-01.
 **No modificar:** Priestella, estructuras, guion de campaña ni la lógica de RBD. Otras sesiones también suben a `main`: `git fetch` antes de cada push.
 **A revisar:** `client/rpg/`, `rpg/`, `client/QuestClient`, `DECISIONES.md` (punto 10, concepto visual).
@@ -15,8 +14,8 @@ No es un mod tradicional: es un videojuego nuevo, un RPG de acción de mundo sem
 Trabajá en la rama wip/ui-01. Antes de tocar nada leé CLAUDE.md y todo COORDINACION/ de ESA rama y mirá el git log.
 El código del repo vale más que las notas.
 main tiene la etapa 1 y la probé: funcionó todo. wip/ui-01 tiene además el inventario propio, el nuevo estilo de
-interfaz y UI-03, sin compilar ni probar. Si te paso errores de compilación, corregilos primero.
-Después de corregir lo que falle, seguí con CAM-01 y GEO-01 (ver COORDINACION/TAREAS.md).
+interfaz y UI-03, que ya probé: funcionó todo. Si te paso errores de compilación, corregilos primero.
+Seguí con CAM-01 y GEO-01 (ver COORDINACION/TAREAS.md).
 Actualizá COORDINACION/ a medida que avanzás. Podés commitear y pushear avances a wip/ui-01 con [skip ci];
 no toques main sin que te lo pida. No compiles, no ejecutes Gradle, pruebas ni CI, no abras Minecraft.
 Respondeme en español.
