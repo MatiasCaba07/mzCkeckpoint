@@ -177,6 +177,12 @@ public final class BodyTrauma {
             severe |= m.impact(toEnh(q), (float) lost, (float) before[q.ordinal()], max, physical, penetrating, cutting, fall, thermal, SETTINGS, origin,
                 (WoundImpact) null, profile.threshold(), profile.bleedingFactor(), RAND);
         }
+        if (blast && total > 0) {   // explosión: carga de onda -> oído (zumbido, pérdida auditiva) y pulmón (First Aid Enhanced: BlastInjuryRules)
+            float load = Math.min(com.mzcheckpoint.body.enh.BlastInjuryRules.MAX_LOAD, 3F * total / Math.max(1F, totalMax));
+            var lung = com.mzcheckpoint.body.enh.BlastInjuryRules.lung(load);
+            m.blastCourse.exposure(com.mzcheckpoint.body.enh.BlastInjuryRules.ear(load), lung);
+            com.mzcheckpoint.body.enh.BlastInjuryRules.lungInjury(m, lung);
+        }
         if (total > 0) m.afterImpact(total, Math.max(1F, totalMax), severe, fractions(s), SETTINGS, RAND);
     }
 
@@ -198,6 +204,7 @@ public final class BodyTrauma {
         int analgesicSeconds = Math.max(m.remaining(MedicalState.Drug.MORPHINE), m.remaining(MedicalState.Drug.OPIUM));
         int flags = (m.painRelief() > 0.01F ? 1 : 0);
         if (st != null && st.isDowned()) flags |= (1 << 9) | (Math.max(0, (st.balance().knockdownMaxTicks() - st.downedTicks()) / 20) & 0xFFFF) << 10;
+        if (st == null || !st.isDowned()) { if (m.unconscious()) flags |= (1 << 9) | (Math.max(0, m.episodeRemaining()) & 0xFFFF) << 10; }
         return pl.withTrauma(Math.max(0, Math.min(100, Math.round(m.blood))), bleed, frac, inf).withMedical(painLevel, adrLevel, analgesicSeconds * 20, flags);
     }
 
@@ -297,6 +304,12 @@ public final class BodyTrauma {
     static com.mzcheckpoint.body.BodyPart selected(ServerPlayer p) { return SELECTED.get(p); }
 
     // ------------------------------------------------------------------ tick
+    /** true mientras Enhanced mantiene al jugador inconsciente. */
+    public static boolean unconscious(ServerPlayer p) { return of(p).unconscious(); }
+
+    /** Despierta al jugador (desfibrilador, adrenalina de un rescatador): reanimación de Enhanced. */
+    public static void wake(ServerPlayer p) { of(p).revive(); }
+
     /** Cada tick del jugador; el modelo avanza una vez por segundo. */
     static void tick(ServerPlayer p, BodyState s, boolean wasAlive) {
         if (p.isCreative() || p.isSpectator() || !p.isAlive() || s.isDead()) { release(p); return; }
@@ -331,8 +344,22 @@ public final class BodyTrauma {
             BodyService.killByBlood(p);
         }
         applyModifiers(p, m, s);
+        senses(p, m);
         save(p, m);
         BodyService.afterExternalChange(p, ev);
+    }
+
+    /** Conmoción, zumbido y latidos (Enhanced: ConcussionSymptoms, BlastCourse). Efectos leves de juego; los sonidos se oyen solo el jugador. */
+    private static void senses(ServerPlayer p, MedicalState m) {
+        var c = m.concussionSymptoms(SETTINGS);
+        if (c.level() > 0) {
+            if (c.dizziness() > 0.25F) p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 60, 0, false, false, false));
+            if (c.cognitive() > 0.4F || c.headache() > 0.6F) p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MINING_FATIGUE, 60, 0, false, false, false));
+            if (c.blur() > 0.5F || c.drowsiness() > 0.6F) p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DARKNESS, 60, 0, false, false, false));
+        }
+        float ring = Math.max(m.blastCourse.ringing(), c.tinnitus());
+        if (ring > 0.15F && p.tickCount % 100 < 20) p.level().playSound(null, p.getX(), p.getY(), p.getZ(), BodyEffects.TINNITUS, net.minecraft.sounds.SoundSource.PLAYERS, Math.min(1F, ring), 1F);
+        if (m.circulation(SETTINGS) < 60F || m.blood < 60F) p.level().playSound(null, p.getX(), p.getY(), p.getZ(), BodyEffects.HEARTBEAT, net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1F);
     }
 
     private static void applyModifiers(ServerPlayer p, MedicalState m, BodyState s) {

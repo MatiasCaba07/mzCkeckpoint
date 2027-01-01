@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mzcheckpoint:bandage",
+    "minecraft:slime_ball"
+  ],
+  "result": {
+    "id": "mzcheckpoint:elastic_bandage"
+  }
+}

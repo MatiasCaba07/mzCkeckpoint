@@ -1686,3 +1686,10 @@ Clases puras adaptadas de Enhanced en `body/enh` (`NauseaRules`, `NauseaState`, 
 - Añadido el motor de Enhanced (`body/enh`, GPL-3.0-only) y la capa `mc/BodyTrauma` (sangrado, fracturas, infección, sangre, torniquete, antibióticos) y `mc/TraumaAidItem` (17 ítems).
 - Eliminado lo que venía del First Aid original: analgésicos, morfina/inyectores antiguos, adicción y abstinencia, efectos de poción asociados (`BodyMedicine`, `MedState`, `MedSim`, lang, texturas y recetas antiguas). Se conservan venda, curita y desfibrilador.
 - Pendiente: manchas de sangre, etapas 3 a 7, UI de tratamiento por ítem, íconos de efectos.
+
+## Porte de First Aid Enhanced, etapas 3 a 5 (sin compilar ni probar en juego)
+- Ingredientes y recetas: botella de muestreo (agua dulce/mar), purificación y sal por horno, preparado salino, opio, antibióticos, botiquín, kit quirúrgico, vendajes elástico y compresivo (recetas propias simplificadas, no las de Enhanced). La sal ya existía en el mod.
+- Plantas (`BodyPlants`): planta de seda (clic derecho en edad 3) y amapola dormida; cultivos simples sin entidad de bloque; generación solo en chunks nuevos.
+- Conmoción, estrés, zumbido y latidos: corren dentro de `MedicalState`; `BodyTrauma.senses` los lleva al juego (lentitud, fatiga, oscuridad, sonidos). Explosiones aplican oído y pulmón (`BlastInjuryRules`).
+- Inconsciencia de Enhanced reemplaza al derribo propio: el disparador por daño quedó desactivado (`knockdownPolicy` siempre falso). `BodyRescue` rescata, desfibrila o ejecuta también a inconscientes.
+- Pendiente: ragdoll y rendición (animaciones de cliente), manchas de sangre, íconos de efectos, pose de vómito.

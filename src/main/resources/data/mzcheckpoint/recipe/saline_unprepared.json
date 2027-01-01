@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mzcheckpoint:purified_water",
+    "mzcheckpoint:salt",
+    "minecraft:glass_pane",
+    "minecraft:string",
+    "minecraft:iron_nugget"
+  ],
+  "result": {
+    "id": "mzcheckpoint:saline_unprepared"
+  }
+}

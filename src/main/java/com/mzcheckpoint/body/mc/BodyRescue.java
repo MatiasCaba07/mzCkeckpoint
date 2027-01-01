@@ -106,6 +106,19 @@ final class BodyRescue {
 
     private static void finish(ServerPlayer actor, ServerPlayer target, BodyState ts, Channel c) {
         BodyBalance b = ts.balance();
+        if (!ts.isDowned()) {   // inconsciente (Enhanced): no hay derribo propio
+            if (c.act == Act.EXECUTE) { BodyService.killByBlood(target); return; }
+            BodyTrauma.wake(target);
+            if (c.act == Act.DEFIBRILLATE) { target.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 400, 1, false, true, true)); actor.level().playSound(null, target, BodyEffects.DEFIBRILLATOR, SoundSource.PLAYERS, 1.0F, 1.0F); }
+            if (!actor.getAbilities().instabuild) {
+                ItemStack st = actor.getMainHandItem();
+                if (st.isDamageableItem()) { int next = st.getDamageValue() + 1; if (next >= st.getMaxDamage()) st.shrink(1); else st.setDamageValue(next); } else st.shrink(1);
+            }
+            target.sendSystemMessage(Component.translatable("mzcheckpoint.derribo.rescatado"));
+            actor.displayClientMessage(Component.translatable("mzcheckpoint.derribo.rescate_ok", target.getName()), true);
+            BodyService.afterExternalChange(target, List.of());
+            return;
+        }
         if (c.act == Act.EXECUTE) {
             List<BodyEvent> ev = ts.finish(BodyEvent.Cause.EXECUTED);
             target.sendSystemMessage(Component.translatable("mzcheckpoint.derribo.ejecutado"));

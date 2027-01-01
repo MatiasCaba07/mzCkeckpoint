@@ -528,5 +528,17 @@
   "item.mzcheckpoint.pressure_bandage.lore": "Pressure reduces external bleeding; does not replace blood or heal an internal source.",
   "item.mzcheckpoint.empty_syringe": "Empty syringe",
   "item.mzcheckpoint.empty_syringe.lore": "Used to craft morphine and to draw blood.",
-  "mzcheckpoint.tratamiento.parte_elegida": "Selected part: %s"
+  "mzcheckpoint.tratamiento.parte_elegida": "Selected part: %s",
+  "item.mzcheckpoint.silk": "Silk fibre",
+  "item.mzcheckpoint.silk.lore": "Processed into thread: 1 fibre gives 2 string.",
+  "item.mzcheckpoint.silk_seeds": "Silk plant seeds",
+  "item.mzcheckpoint.poppy_seeds": "Sleeping poppy seeds",
+  "item.mzcheckpoint.poppy_capsule": "Poppy capsule",
+  "item.mzcheckpoint.poppy_capsule.lore": "Ingredient for opium.",
+  "item.mzcheckpoint.sample_bottle": "Water sampling bottle",
+  "item.mzcheckpoint.sample_bottle.lore": "Right-click water. Ocean and beach give sea water (salt); other biomes give fresh water (to purify).",
+  "item.mzcheckpoint.fresh_water_sample": "Fresh water sample",
+  "item.mzcheckpoint.sea_water_sample": "Sea water sample",
+  "item.mzcheckpoint.saline_unprepared": "Saline preparation: sterilise before use",
+  "item.mzcheckpoint.saline_unprepared.lore": "Smelt it in a furnace to get the saline infusion."
 }

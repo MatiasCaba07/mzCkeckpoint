@@ -328,14 +328,10 @@ public final class BodyService implements ModInitializer {
         if (!h.state.isDead()) syncVanillaHealth(p, h, true);
     }
 
-    /** Modo de derribo del balance. El mismo semilla da la misma decisión (la simulación previa y el golpe real coinciden). */
+    /** Política de derribo propio: desactivada (reemplazado por la inconsciencia de Enhanced). */
     static BodyState.KnockdownPolicy knockdownPolicy(long seed) {
         Random r = new Random(seed ^ 0x5DEECE66DL);
-        return (part, ratio) -> switch (balance.knockdownMode()) {
-            case 2 -> true;
-            case 1 -> r.nextDouble() < BodyState.knockdownChance(balance.knockdownCoefficient(), ratio);
-            default -> false;
-        };
+        return (part, ratio) -> false;   // el derribo propio ya no se dispara: la pérdida de conciencia la decide First Aid Enhanced (BodyTrauma)
     }
 
     /** Efectos puntuales de First Aid por un golpe en la cabeza o el torso (ceguera, oscuridad, fatiga, lentitud). */
@@ -437,12 +433,13 @@ public final class BodyService implements ModInitializer {
         handle(p, h, s.tick());
         persist(p, h);
         if (s.isDead()) return;
-        if (s.isDowned()) {
+        boolean blocked = s.isDowned() || BodyTrauma.unconscious(p);
+        if (blocked) {
             if (p.isUsingItem()) p.stopUsingItem();
             if (slow % 10 == 0) p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, false, false, false));
             p.setSprinting(false);
         }
-        BodyNausea.tick(p, BodyTrauma.of(p), !s.isDowned());
+        BodyNausea.tick(p, BodyTrauma.of(p), !blocked);
         BodyTrauma.tick(p, s, true);
         boolean limping = !MovementRules.of(s).crawl() && (s.isLost(BodyPart.FOOT_L) || s.isLost(BodyPart.FOOT_R));
         if (limping ? slow % 3 == 0 : slow % 5 == 0) applyDerived(p, s);
@@ -480,9 +477,9 @@ public final class BodyService implements ModInitializer {
 
     private static void applyDerived(ServerPlayer p, BodyState s) {
         MovementRules.Result m = MovementRules.of(s);
-        boolean downed = s.isDowned();
+        boolean downed = s.isDowned() || BodyTrauma.unconscious(p);
         if (m.crawl() || downed) CRAWLING.add(p); else CRAWLING.remove(p);
-        double walk = (downed ? balance.moveCrawl() : m.walkMultiplier()) * (p.isSprinting() ? m.sprintMultiplier() : 1.0);
+        double walk = (BodyTrauma.unconscious(p) ? 0.0 : downed ? balance.moveCrawl() : m.walkMultiplier()) * (p.isSprinting() ? m.sprintMultiplier() : 1.0);
         // limp: with a lost foot or leg the speed swings around its average in a slow rhythm, which shows as a hitching gait to everybody
         if (!m.crawl() && (s.isLost(BodyPart.FOOT_L) || s.isLost(BodyPart.FOOT_R))) walk *= 1.0 + 0.22 * Math.sin(p.tickCount * (2 * Math.PI / 24.0));
         if ((!m.sprintAllowed() || downed) && p.isSprinting()) p.setSprinting(false);
@@ -617,7 +614,7 @@ public final class BodyService implements ModInitializer {
     private static boolean handLost(ServerPlayer p, InteractionHand hand) {
         Holder h = holder(p);
         if (h.state == null) return false;
-        if (h.state.isDowned()) return true;   // inconsciente: no puede usar objetos, bloques ni atacar
+        if (h.state.isDowned() || BodyTrauma.unconscious(p)) return true;   // inconsciente: no puede usar objetos, bloques ni atacar
         return h.state.isLost(hand == InteractionHand.MAIN_HAND ? mainArm(p) : offhandArm(p));
     }
 
@@ -706,7 +703,8 @@ public final class BodyService implements ModInitializer {
         p.kill((ServerLevel) p.level());
     }
 
-    static boolean isDowned(ServerPlayer p) { Holder h = HOLDERS.get(p); return h != null && h.state != null && h.state.isDowned(); }
+    /** Incapacitado: derribado (sistema propio, ya sin disparador) o inconsciente (First Aid Enhanced). */
+    static boolean isDowned(ServerPlayer p) { Holder h = HOLDERS.get(p); return h != null && h.state != null && (h.state.isDowned() || BodyTrauma.unconscious(p)); }
 
     // ------------------------------------------------------------------ /cuerpo
 

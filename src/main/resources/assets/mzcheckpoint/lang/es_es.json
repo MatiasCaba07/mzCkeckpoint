@@ -528,5 +528,17 @@
   "item.mzcheckpoint.pressure_bandage.lore": "La presión reduce el sangrado externo; no repone sangre ni cierra una fuente interna.",
   "item.mzcheckpoint.empty_syringe": "Jeringa vacía",
   "item.mzcheckpoint.empty_syringe.lore": "Se usa para fabricar morfina y para extraer sangre.",
-  "mzcheckpoint.tratamiento.parte_elegida": "Parte elegida: %s"
+  "mzcheckpoint.tratamiento.parte_elegida": "Parte elegida: %s",
+  "item.mzcheckpoint.silk": "Fibra de seda",
+  "item.mzcheckpoint.silk.lore": "Se procesa en hilo: 1 fibra da 2 hilos.",
+  "item.mzcheckpoint.silk_seeds": "Semillas de planta de seda",
+  "item.mzcheckpoint.poppy_seeds": "Semillas de amapola dormida",
+  "item.mzcheckpoint.poppy_capsule": "Cápsula de amapola",
+  "item.mzcheckpoint.poppy_capsule.lore": "Ingrediente del opio.",
+  "item.mzcheckpoint.sample_bottle": "Botella de muestreo",
+  "item.mzcheckpoint.sample_bottle.lore": "Clic derecho en agua. El océano y la playa dan agua de mar (sal); otros biomas, agua dulce (para purificar).",
+  "item.mzcheckpoint.fresh_water_sample": "Muestra de agua dulce",
+  "item.mzcheckpoint.sea_water_sample": "Muestra de agua de mar",
+  "item.mzcheckpoint.saline_unprepared": "Preparado salino: esterilizar antes de usar",
+  "item.mzcheckpoint.saline_unprepared.lore": "Cocínalo en un horno para obtener la infusión salina."
 }

@@ -21,6 +21,7 @@ import java.util.List;
  * ({@link TraumaAidItem}) y el desfibrilador. Un brazo perdido no puede usar ítems (BodyService). Mismo patrón de registro que GardenPendant.
  */
 public final class BodyItems implements ModInitializer {
+    public static Item SAMPLE_BOTTLE, FRESH_WATER_SAMPLE, SEA_WATER_SAMPLE, SALINE_UNPREPARED;
     public static Item BANDAGE, PLASTER, DEFIBRILLATOR, EMPTY_SYRINGE;
     public static Item SPLINT, TRAUMA_KIT, SALINE, ELASTIC_BANDAGE, SURGICAL_KIT, TOURNIQUET, OPIUM, MORPHINE, ANTIBIOTICS, ANTIBIOTICS_PACK, BLOOD_BAG,
         BLOOD_SYRINGE, ETHANOL, PURIFIED_WATER, ADRENALINE, ANTIBIOTIC_SYRINGE, PRESSURE_BANDAGE;
@@ -76,6 +77,13 @@ public final class BodyItems implements ModInitializer {
         ADRENALINE = aid("adrenaline", TraumaAidItem.Kind.ADRENALINE);
         ANTIBIOTIC_SYRINGE = aid("antibiotic_syringe", TraumaAidItem.Kind.ANTIBIOTIC_INJECTION);
         PRESSURE_BANDAGE = aid("pressure_bandage", TraumaAidItem.Kind.PRESSURE);
+        SAMPLE_BOTTLE = reg("sample_bottle", props("sample_bottle", Rarity.COMMON, true).stacksTo(16), WaterSamplerItem::new);
+        FRESH_WATER_SAMPLE = reg("fresh_water_sample", props("fresh_water_sample", Rarity.COMMON, false).stacksTo(16), Item::new);
+        SEA_WATER_SAMPLE = reg("sea_water_sample", props("sea_water_sample", Rarity.COMMON, false).stacksTo(16), Item::new);
+        SALINE_UNPREPARED = reg("saline_unprepared", props("saline_unprepared", Rarity.COMMON, true).stacksTo(8), Item::new);
+        BodyPlants.init();
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.NATURAL_BLOCKS).register(e -> { e.accept(BodyPlants.SILK_SEEDS); e.accept(BodyPlants.POPPY_SEEDS); });
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(e -> { e.accept(BodyPlants.SILK); e.accept(BodyPlants.POPPY_CAPSULE); });
         EMPTY_SYRINGE = reg("empty_syringe", props("empty_syringe", Rarity.COMMON, false).stacksTo(16), Item::new);
         DEFIBRILLATOR = reg("defibrillator", props("defibrillator", Rarity.RARE, true).durability(3), Item::new);
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(e -> { for (Item i : ALL) e.accept(i); });

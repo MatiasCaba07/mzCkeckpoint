@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:brown_mushroom",
+    "minecraft:sugar",
+    "minecraft:bone_meal",
+    "mzcheckpoint:salt",
+    "mzcheckpoint:purified_water"
+  ],
+  "result": {
+    "id": "mzcheckpoint:antibiotics",
+    "count": 3
+  }
+}
