@@ -2,7 +2,7 @@ package com.mzcheckpoint.mixin;
 
 import com.mzcheckpoint.client.body.BodyEquipment;
 import com.mzcheckpoint.client.body.BodyRenderContext;
-import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.model.PlayerModel;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

@@ -20,7 +20,7 @@ public final class LimbClient implements ClientModInitializer {
             sound(mc, p.x(), p.y(), p.z());
             if (mc.player != null && p.entityId() == mc.player.getId()) LimbLossScene.play(mc, p.part(), p.x(), p.y(), p.z());
         }));
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> { LimbReactionClient.clear(); LimbRenderer.clearCaches(); });
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> LimbReactionClient.clear());
     }
 
     /** The mod's own sound of a limb coming off (tools/generar_sonidos_muerte.py), heard in the world at the place, same call shape as Cine#play but positional. */

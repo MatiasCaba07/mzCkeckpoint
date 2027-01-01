@@ -32,8 +32,7 @@
                    "BodyPlayerModelMixin",
                    "BodySubmitMixin",
                    "DeathScreenHideMixin",
-                   "PetelHidePlayersMixin",
-                   "PlayerPoseClientMixin"
+                   "PetelHidePlayersMixin"
                ],
     "injectors":  {
                       "defaultRequire":  1

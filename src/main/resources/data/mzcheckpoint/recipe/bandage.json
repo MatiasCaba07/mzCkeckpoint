@@ -1,17 +1,13 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "pattern": [
-    "SS",
-    "WWW",
-    "SS"
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:paper",
+    "minecraft:string"
   ],
-  "key": {
-    "S": "minecraft:string",
-    "W": "#minecraft:wool"
-  },
   "result": {
     "id": "mzcheckpoint:bandage",
-    "count": 4
+    "count": 2
   }
 }

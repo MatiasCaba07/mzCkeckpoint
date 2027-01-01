@@ -72,9 +72,10 @@ public class RestoreSim {
 
         // caso (a): ventana terminada con tratamiento y cuerpo sano
         UUID w = UUID.randomUUID(); st.create(w, rec);
-        BodyState hurt = new BodyState(bal); hurt.hit(BodyPart.ARM_L, 100, 0, true, true, new java.util.ArrayList<>());
-        ok(!st.deleteIfHealed(w, hurt), "con un miembro perdido: no se borra");
-        ok(st.deleteIfHealed(w, healthy), "sin pérdida: se borra el registro SUSPENDIDO");
+        BodyState hurt = new BodyState(bal); hurt.damage(BodyPart.ARM_L, 6);
+        ok(!st.deleteIfHealed(w, hurt), "en ventana: no se borra");
+        hurt.emergencyTreatment(BodyPart.ARM_L);
+        ok(st.deleteIfHealed(w, hurt), "tratado y sin pérdida: se borra el registro SUSPENDIDO");
         UUID r2 = UUID.randomUUID(); st.create(r2, rec); st.markRestoring(r2);
         ok(!st.deleteIfHealed(r2, healthy) && st.read(r2).status() == SuspensionStore.ReadStatus.LEGIBLE, "en RESTAURANDO no se borra por cuerpo sano");
 
