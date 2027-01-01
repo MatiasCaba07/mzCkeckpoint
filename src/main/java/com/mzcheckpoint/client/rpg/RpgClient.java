@@ -38,6 +38,7 @@ public final class RpgClient implements ClientModInitializer {
         character = key("character", GLFW.GLFW_KEY_K);
         ZeroScreens.register();
         ZeroNotices.register();
+        ZeroCamera.register();
         ClientPlayNetworking.registerGlobalReceiver(RpgStatePayload.TYPE, (p, ctx) -> ctx.client().execute(() -> {
             state = p;
             RpgSurvival.clientEnabled = p.enabled();

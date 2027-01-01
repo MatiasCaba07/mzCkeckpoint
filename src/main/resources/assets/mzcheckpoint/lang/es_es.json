@@ -386,6 +386,7 @@
   "key.mzcheckpoint.heavy": "Ataque pesado",
   "key.mzcheckpoint.guard": "Guardia (desviar)",
   "key.mzcheckpoint.character": "Personaje",
+  "key.mzcheckpoint.shoulder": "Cambiar de hombro",
   "rpg.mzcheckpoint.screen": "Personaje",
   "rpg.mzcheckpoint.rank": "Rango %s",
   "rpg.mzcheckpoint.rank_up": "Subiste a rango %s",

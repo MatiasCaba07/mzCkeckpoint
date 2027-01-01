@@ -386,6 +386,7 @@
   "key.mzcheckpoint.heavy": "Heavy attack",
   "key.mzcheckpoint.guard": "Guard (parry)",
   "key.mzcheckpoint.character": "Character",
+  "key.mzcheckpoint.shoulder": "Swap shoulder",
   "rpg.mzcheckpoint.screen": "Character",
   "rpg.mzcheckpoint.rank": "Rank %s",
   "rpg.mzcheckpoint.rank_up": "You reached rank %s",

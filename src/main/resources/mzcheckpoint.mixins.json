@@ -25,7 +25,8 @@
                    "GardenVideoCameraMixin",
                    "GardenVideoCaptureMixin",
                    "PetelHidePlayersMixin",
-                   "BossBarSkinMixin"
+                   "BossBarSkinMixin",
+                   "ZeroCameraMixin"
                ],
     "injectors":  {
                       "defaultRequire":  1

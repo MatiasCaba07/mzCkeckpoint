@@ -30,7 +30,7 @@ import org.lwjgl.glfw.GLFW;
 /**
  * Las misiones en pantalla: un recuadro con la que se está siguiendo (qué hacer, a qué distancia y hacia dónde), un rombo
  * sobre el lugar, y la lista completa con la tecla J. Si no se eligió ninguna, se sigue la principal.
- * El rombo se proyecta a mano y supone primera persona.
+ * El rombo se proyecta a mano desde la cámara (ojos o sobre el hombro).
  * APIs SIN VERIFICAR (1.21.11): KeyBindingHelper, KeyMapping.Category.MISC, Button.builder/tooltip, Screen#render.
  */
 public final class QuestClient implements ClientModInitializer {
@@ -97,7 +97,7 @@ public final class QuestClient implements ClientModInitializer {
         double ry = Math.toRadians(yaw), rp = Math.toRadians(pitch);
         Vec3 f = new Vec3(-Math.sin(ry) * Math.cos(rp), -Math.sin(rp), Math.cos(ry) * Math.cos(rp));
         Vec3 r = new Vec3(-Math.cos(ry), 0, -Math.sin(ry));
-        Vec3 d = target.subtract(eye);
+        Vec3 d = target.subtract(com.mzcheckpoint.client.rpg.ZeroCamera.viewPos(eye));
         double depth = d.dot(f);
         if (depth < 0.5) return; // detrás: alcanza con la flecha
         int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();

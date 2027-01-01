@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
  * Dialogue menu of the Garden: the options hang in the world beside Echidna (fixed when the menu opens, on the side that faces the player).
  * The player looks at one (the crosshair highlights it) and confirms with right click; that sends {@code /zerotea pick <id>}. While the menu is
  * open the right click is consumed here, so it cannot sit/stand or interact with anything else. Topics already talked about are dimmed.
- * The projection is computed by hand from the player's view (eye position, yaw, pitch, FOV option), so it assumes first person.
+ * The projection is computed by hand from the player's view (eye position, yaw, pitch, FOV option), from the eyes or from the over-the-shoulder camera (ZeroCamera).
  * UNVERIFIED (1.21.11): HudElementRegistry.attachElementAfter, Player#getViewYRot/getViewXRot/getEyePosition, KeyMapping#consumeClick,
  * ClientPacketListener#sendCommand, SimpleSoundInstance constructor, options.fov(). Not tested in game.
  */
@@ -163,7 +163,7 @@ public final class DialogueMenuClient implements ClientModInitializer {
             Font font = mc.font;
             int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
             float pt = delta.getGameTimeDeltaPartialTick(true);
-            Vec3 eye = mc.player.getEyePosition(pt);
+            Vec3 eye = com.mzcheckpoint.client.rpg.ZeroCamera.viewPos(mc.player.getEyePosition(pt));
             double yaw = mc.player.getViewYRot(pt), pitch = mc.player.getViewXRot(pt);
             List<DialogueMenuPayload.Entry> opts = menu.options();
             int n = opts.size();
