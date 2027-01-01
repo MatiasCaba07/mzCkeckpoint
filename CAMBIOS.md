@@ -1698,3 +1698,6 @@ Especies originales del mod (no canon): `horned_wolf`, `thorn_deer`, `frost_fox`
 - `river_biter` y `lake_turtle` aparecen en el agua. Sin bioma de ruinas: el lagarto sale en jungla y mesa. Sin bioma volcánico en el mundo normal: la salamandra sale en los deltas de basalto del Nether.
 - El topo excava solo de forma visual: no pone ni rompe bloques.
 - Probar: `/summon mzcheckpoint:<id>`.
+
+## Mabestias en el estilo aprobado, tanda 2 — SIN PROBAR EN EL JUEGO
+`courtesan_bear`, `thorn_deer`, `frost_fox` y `plains_runner` rehechos (`tools/art/beast_alex.py`), con los mismos huesos para conservar las animaciones. Revisados solo con la vista previa de `tools/art/preview_beasts.py`.
