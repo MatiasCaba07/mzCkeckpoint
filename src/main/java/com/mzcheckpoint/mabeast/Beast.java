@@ -6,6 +6,7 @@ import com.mzcheckpoint.RewindAware;
 import com.mzcheckpoint.crystal.CrystalService;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -99,6 +100,8 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
 
     private void addKindGoals() {
         BeastKind.Temper temper = kind.temper;
+        // pack hunters: hurting one calls the others
+        if (temper == BeastKind.Temper.HUNTER) targetSelector.addGoal(0, new HurtByTargetGoal(this).setAlertOthers());
         switch (temper) {
             case AMBUSH -> {
                 goalSelector.addGoal(2, new Ambush());
@@ -115,12 +118,49 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
                 goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.3, true));
             }
             case CAMOUFLAGE -> goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.3, true));
+            case BURROW -> {
+                goalSelector.addGoal(2, new Burrow());
+                goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, true));
+                targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+            }
             case SKITTISH, FLYER, PUFF, BOMB -> {
                 goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Wolgarm.class, 10.0F, 1.1, 1.4));
                 if (temper == BeastKind.Temper.SKITTISH || temper == BeastKind.Temper.FLYER) {
                     goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, 8.0F, 1.1, 1.4));
                     goalSelector.addGoal(3, new PanicGoal(this, 1.5));
                 }
+            }
+        }
+    }
+
+    /** Borer mole: travels unseen under the ground (only dirt flies up) and bursts out next to its prey. No block changes. */
+    private final class Burrow extends Goal {
+        private int cooldown, time;
+        Burrow() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override public boolean canUse() {
+            if (cooldown > 0) { cooldown--; return false; }
+            LivingEntity t = getTarget();
+            return t != null && t.isAlive() && distanceToSqr(t) > 36 && onGround();
+        }
+        @Override public boolean canContinueToUse() { return time < 100 && getTarget() != null && getTarget().isAlive() && hurtTime == 0; }
+        @Override public boolean requiresUpdateEveryTick() { return true; }
+        @Override public void start() { time = 0; setInvisible(true); sound("alert"); }
+        @Override public void stop() {
+            setInvisible(false);
+            cooldown = 60;                                   // canUse is polled every other tick: about 6 s
+        }
+        @Override public void tick() {
+            LivingEntity t = getTarget();
+            if (t == null || !(level() instanceof ServerLevel sl)) return;
+            time++;
+            getNavigation().moveTo(t, 1.15);
+            BlockState ground = level().getBlockState(blockPosition().below());
+            if (!ground.isAir() && time % 2 == 0)
+                sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX(), getY() + 0.1, getZ(), 10, 0.4, 0.05, 0.4, 0.1);
+            if (distanceToSqr(t) < 7) {
+                time = 100;
+                setDeltaMovement(getDeltaMovement().x, 0.45, getDeltaMovement().z);
+                doHurtTarget(sl, t);
             }
         }
     }
@@ -234,6 +274,8 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
         super.tick();
         if (!(level() instanceof ServerLevel sl) || !isAlive()) return;
         if (home == null) home = blockPosition();
+        if (kind == BeastKind.SWAMP_TOAD || kind == BeastKind.RIVER_BITER || kind == BeastKind.LAKE_TURTLE) setAirSupply(getMaxAirSupply());   // amphibians
+        if (kind == BeastKind.CLIFF_STALKER) resetFallDistance();
         LivingEntity t = getTarget();
         if (retreatTicks > 0) retreatTicks--;
         if (t != null && !t.isAlive()) {                                  // the kill feeds it
@@ -365,6 +407,7 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
             anim = switch (bites++ % 3) { case 1 -> "attack2"; case 2 -> "attack3"; default -> "attack"; };
             if (hit && anim.equals("attack3") && target instanceof LivingEntity le) le.knockback(1.2, getX() - le.getX(), getZ() - le.getZ());
         }
+        if (hit && kind == BeastKind.EMBER_SALAMANDER) target.igniteForSeconds(4.0F);
         triggerAnim("action", anim);
         sound("attack");
         chaseTicks = 0;
@@ -426,6 +469,8 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
         SoundEvent s = BeastService.sound(kind, "step");
         if (s != null) playSound(s, mode() == M_STALK ? 0.15F : 0.7F, 1.0F);
     }
+
+    @Override public boolean onClimbable() { return kind == BeastKind.CAVE_SPIDER ? horizontalCollision : super.onClimbable(); }
 
     // ---- world rules -----------------------------------------------------------------------------------
     @Override

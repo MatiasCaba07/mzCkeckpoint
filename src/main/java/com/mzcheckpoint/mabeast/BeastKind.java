@@ -11,10 +11,25 @@ public enum BeastKind {
     BENESCY(       "benescy",          8.0, 0.22,  8.0, 0.0, 0.0, 16.0, 0.7F, 0.8F, 3, Temper.BOMB),
     COURTESAN_BEAR("courtesan_bear",  40.0, 0.28,  7.0, 3.0, 0.5, 20.0, 1.2F, 1.2F, 2, Temper.CAMOUFLAGE),
     ABONSCONDA(    "abonsconda",      22.0, 0.27,  4.0, 0.0, 0.2, 20.0, 1.0F, 0.6F, 3, Temper.AMBUSH),
-    MISFORTUNE_BIRD("misfortune_bird", 8.0, 0.25,  0.0, 0.0, 0.0, 24.0, 0.6F, 0.9F, 3, Temper.FLYER);
+    MISFORTUNE_BIRD("misfortune_bird", 8.0, 0.25,  0.0, 0.0, 0.0, 24.0, 0.6F, 0.9F, 3, Temper.FLYER),
+    // own species of ZeroCheckpoint
+    HORNED_WOLF(   "horned_wolf",     30.0, 0.32,  6.0, 2.0, 0.2, 28.0, 1.1F, 1.4F, 5, Temper.HUNTER),
+    THORN_DEER(    "thorn_deer",      30.0, 0.28,  6.0, 4.0, 0.3, 20.0, 1.1F, 1.7F, 3, Temper.TERRITORIAL),
+    FROST_FOX(     "frost_fox",       12.0, 0.34,  0.0, 0.0, 0.0, 20.0, 0.7F, 0.8F, 4, Temper.SKITTISH),
+    SWAMP_TOAD(    "swamp_toad",      18.0, 0.22,  4.0, 0.0, 0.2, 16.0, 0.9F, 0.7F, 3, Temper.AMBUSH),
+    BORER_MOLE(    "borer_mole",      24.0, 0.25,  5.0, 2.0, 0.3, 24.0, 1.0F, 0.9F, 2, Temper.BURROW),
+    RIVER_BITER(   "river_biter",     32.0, 0.24,  7.0, 4.0, 0.3, 20.0, 1.3F, 0.7F, 2, Temper.AMBUSH),
+    LAKE_TURTLE(   "lake_turtle",     45.0, 0.18,  6.0, 12.0, 0.8, 16.0, 1.4F, 1.1F, 2, Temper.TERRITORIAL),
+    PLAINS_RUNNER( "plains_runner",   28.0, 0.34,  6.0, 2.0, 0.1, 32.0, 0.9F, 1.8F, 3, Temper.PURSUIT),
+    CLIFF_STALKER( "cliff_stalker",   30.0, 0.30,  6.0, 2.0, 0.2, 28.0, 1.1F, 1.3F, 2, Temper.AMBUSH),
+    RUIN_LIZARD(   "ruin_lizard",     24.0, 0.25,  5.0, 6.0, 0.4, 16.0, 1.2F, 0.7F, 3, Temper.CAMOUFLAGE),
+    ROOT_BEETLE(   "root_beetle",     50.0, 0.20,  7.0, 10.0, 0.9, 16.0, 1.5F, 1.2F, 2, Temper.TERRITORIAL),
+    CAVE_SPIDER(   "cave_spider",     20.0, 0.30,  4.0, 0.0, 0.0, 24.0, 1.3F, 0.9F, 3, Temper.HUNTER),
+    EMBER_SALAMANDER("ember_salamander", 28.0, 0.27, 5.0, 4.0, 0.3, 24.0, 1.2F, 0.8F, 3, Temper.HUNTER),
+    ASH_CROW(      "ash_crow",        14.0, 0.25,  0.0, 0.0, 0.0, 28.0, 0.8F, 1.3F, 3, Temper.FLYER);
 
     /** What the creature does; {@link Beast} builds its goals from this. */
-    public enum Temper { AMBUSH, PURSUIT, TERRITORIAL, HUNTER, SKITTISH, PUFF, BOMB, CAMOUFLAGE, FLYER }
+    public enum Temper { AMBUSH, PURSUIT, TERRITORIAL, HUNTER, SKITTISH, PUFF, BOMB, CAMOUFLAGE, FLYER, BURROW }
 
     public final String id;
     public final double health, speed, damage, armor, knockbackResistance, follow;

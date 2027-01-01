@@ -47,11 +47,13 @@ public final class BeastService implements ModInitializer {
     public void onInitialize() {
         for (BeastKind k : BeastKind.values()) {
             ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("mzcheckpoint", k.id));
-            EntityType<Beast> type = Registry.register(BuiltInRegistries.ENTITY_TYPE, key,
-                EntityType.Builder.<Beast>of((t, l) -> new Beast(t, l, k), k.harmless() ? MobCategory.AMBIENT : MobCategory.MONSTER).sized(k.width, k.height).clientTrackingRange(10).build(key));
+            EntityType.Builder<Beast> builder = EntityType.Builder.<Beast>of((t, l) -> new Beast(t, l, k), k.harmless() ? MobCategory.AMBIENT : MobCategory.MONSTER)
+                .sized(k.width, k.height).clientTrackingRange(10);
+            if (k == BeastKind.EMBER_SALAMANDER) builder.fireImmune();
+            EntityType<Beast> type = Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.build(key));
             TYPES.put(k, type);
             FabricDefaultAttributeRegistry.register(type, Beast.attributes(k));
-            SpawnPlacements.register(type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BeastService::canSpawn);
+            SpawnPlacements.register(type, k == BeastKind.RIVER_BITER || k == BeastKind.LAKE_TURTLE ? SpawnPlacementTypes.IN_WATER : SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BeastService::canSpawn);
             for (String ev : List.of("ambient", "alert", "attack", "hurt", "death", "step", "throw")) {
                 if (ev.equals("throw") && k != BeastKind.SNOW_BLIGHT) continue;
                 Identifier id = Identifier.fromNamespaceAndPath("mzcheckpoint", "beast." + k.id + "." + ev);
@@ -70,9 +72,24 @@ public final class BeastService implements ModInitializer {
         spawn(BeastKind.COURTESAN_BEAR, 3, 1, 1, Biomes.FLOWER_FOREST, Biomes.MEADOW, Biomes.CHERRY_GROVE, Biomes.DARK_FOREST);
         spawn(BeastKind.ABONSCONDA, 4, 1, 2, Biomes.SWAMP, Biomes.MANGROVE_SWAMP, Biomes.LUSH_CAVES, Biomes.DRIPSTONE_CAVES);
         spawn(BeastKind.MISFORTUNE_BIRD, 3, 1, 2, Biomes.PLAINS, Biomes.DARK_FOREST, Biomes.SWAMP, Biomes.WINDSWEPT_HILLS);
+        // own species
+        spawn(BeastKind.HORNED_WOLF, 4, 2, 4, Biomes.WINDSWEPT_HILLS, Biomes.WINDSWEPT_GRAVELLY_HILLS, Biomes.STONY_PEAKS, Biomes.TAIGA);
+        spawn(BeastKind.THORN_DEER, 3, 1, 2, Biomes.FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.TAIGA);
+        spawn(BeastKind.FROST_FOX, 6, 1, 3, Biomes.SNOWY_TAIGA, Biomes.SNOWY_PLAINS, Biomes.ICE_SPIKES);
+        spawn(BeastKind.SWAMP_TOAD, 5, 1, 3, Biomes.SWAMP, Biomes.MANGROVE_SWAMP);
+        spawn(BeastKind.BORER_MOLE, 3, 1, 1, Biomes.DRIPSTONE_CAVES, Biomes.WINDSWEPT_HILLS, Biomes.WINDSWEPT_FOREST);
+        spawn(BeastKind.RIVER_BITER, 4, 1, 1, Biomes.RIVER);
+        spawn(BeastKind.LAKE_TURTLE, 2, 1, 1, Biomes.PLAINS, Biomes.FOREST, Biomes.SWAMP);
+        spawn(BeastKind.PLAINS_RUNNER, 3, 1, 2, Biomes.PLAINS, Biomes.SUNFLOWER_PLAINS, Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU);
+        spawn(BeastKind.CLIFF_STALKER, 3, 1, 1, Biomes.STONY_PEAKS, Biomes.JAGGED_PEAKS, Biomes.WINDSWEPT_HILLS, Biomes.STONY_SHORE);
+        spawn(BeastKind.RUIN_LIZARD, 4, 1, 2, Biomes.JUNGLE, Biomes.SPARSE_JUNGLE, Biomes.BADLANDS);
+        spawn(BeastKind.ROOT_BEETLE, 2, 1, 1, Biomes.OLD_GROWTH_PINE_TAIGA, Biomes.OLD_GROWTH_SPRUCE_TAIGA, Biomes.DARK_FOREST);
+        spawn(BeastKind.CAVE_SPIDER, 4, 1, 2, Biomes.DRIPSTONE_CAVES, Biomes.LUSH_CAVES);
+        spawn(BeastKind.EMBER_SALAMANDER, 4, 1, 2, Biomes.BASALT_DELTAS);
+        spawn(BeastKind.ASH_CROW, 3, 1, 2, Biomes.DARK_FOREST, Biomes.TAIGA, Biomes.BADLANDS);
     }
 
-    private static final String[] ITEMS = {"guiltylowe_fang", "orthrus_horn", "snow_blight_pelt", "courtesan_flower", "abonsconda_scale"};
+    private static final String[] ITEMS = {"ember_gland", "root_carapace", "guiltylowe_fang", "orthrus_horn", "snow_blight_pelt", "courtesan_flower", "abonsconda_scale"};
 
     @SafeVarargs
     private static void spawn(BeastKind k, int weight, int min, int max, ResourceKey<Biome>... biomes) {

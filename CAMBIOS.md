@@ -1688,3 +1688,13 @@ Parte 1 del documento de dragones del usuario (familia terrestre). El dragón te
 - Por pedido del dueño se quitó el sistema de daño localizado completo: partes del cuerpo, pérdida de miembros, vendas, torniquete, sutura y bolsa de sangre, HUD, miembros sueltos, mixins del cuerpo, puntos de regreso con estado corporal y las cinemáticas de muerte nuevas (`DeathScene`, `DeathContext`, sonidos `cine.death_*` y `limb_loss`), junto con sus textos, recetas, pruebas puras y documentos.
 - Return by Death, checkpoints y las escenas de otras sesiones (huidas con QTE, `SceneShield`) se conservan; `DirectorClient` mantiene sus opciones de escena porque las usan las huidas.
 - Sin compilar ni probar en el juego. Los commits anteriores siguen en el historial de git.
+
+## Etapa 1 del porte de First Aid Enhanced: náuseas y vómitos
+Clases puras adaptadas de Enhanced en `body/enh` (`NauseaRules`, `NauseaState`, `VomitingState`), `BodyNausea` (servidor: el efecto Náusea y la abstinencia de morfina generan náusea; hay vómitos con pérdida de hambre, partículas, sonido y frenado de movimiento). Prueba `NauseaSim` (19). Sin compilar en CI ni probar en juego. Plan: `PORTE_FIRSTAID_ENHANCED.md`.
+
+## Bestiario lote 3: 14 especies propias registradas — SIN COMPILAR NI PROBAR
+Especies originales del mod (no canon): `horned_wolf`, `thorn_deer`, `frost_fox`, `swamp_toad`, `borer_mole`, `river_biter`, `lake_turtle`, `plains_runner`, `cliff_stalker`, `ruin_lizard`, `root_beetle`, `cave_spider`, `ember_salamander`, `ash_crow`.
+- Registro, atributos, IA por temperamento, sonidos sintetizados, botín, fichas del bestiario y textos es/en. Objetos nuevos: `ember_gland` (3 cargas ígneas con carbón) y `root_carapace` (escudo con 6 tablas).
+- `river_biter` y `lake_turtle` aparecen en el agua. Sin bioma de ruinas: el lagarto sale en jungla y mesa. Sin bioma volcánico en el mundo normal: la salamandra sale en los deltas de basalto del Nether.
+- El topo excava solo de forma visual: no pone ni rompe bloques.
+- Probar: `/summon mzcheckpoint:<id>`.

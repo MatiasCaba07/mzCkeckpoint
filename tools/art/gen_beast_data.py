@@ -44,10 +44,96 @@ BEASTS = {
   "Llanuras, pantanos, colinas ventosas y bosque oscuro.",
   "Vuelos cortos y llamadas de alerta.",
   "Vida 8. Botín: plumas y a veces tinta."]),
+ "horned_wolf": ('Lobo cornudo', 'Horned Wolf', 20, [('minecraft:bone', 1, 2), ('minecraft:leather', 0, 1)], [
+  "Especie propia de ZeroCheckpoint. " + 'Lobo de montaña robusto, de pelaje gris y cuernos curvos.',
+  'Caza en manada: si hieres a uno, acuden los demás.',
+  'Colinas ventosas, picos de piedra y taiga, en la oscuridad.',
+  'Ataque en grupo.',
+  'Vida 30 · Daño 6. Botín: huesos y cuero.']),
+ "thorn_deer": ('Ciervo de espinas', 'Thorn Deer', 20, [('minecraft:leather', 1, 3), ('minecraft:stick', 1, 3)], [
+  "Especie propia de ZeroCheckpoint. " + 'Ciervo de astas irregulares, placas en el lomo y hojas entre el pelaje.',
+  'Defiende su territorio: avisa antes de embestir y no se aleja de su zona.',
+  'Bosques y taiga, en la oscuridad.',
+  'Embestida.',
+  'Vida 30 · Daño 6. Botín: cuero y palos.']),
+ "frost_fox": ('Zorro de escarcha', 'Frost Fox', 20, [('minecraft:snowball', 1, 3), ('minecraft:rabbit_hide', 0, 1)], [
+  "Especie propia de ZeroCheckpoint. " + 'Zorro blanco y gris de cola abundante y un cuerno pequeño. Inofensivo.',
+  'Huye de las personas.',
+  'Regiones nevadas.',
+  'Muy veloz.',
+  'Vida 12. Botín: bolas de nieve y piel de conejo.']),
+ "swamp_toad": ('Sapo de pantano', 'Swamp Toad', 20, [('minecraft:slime_ball', 0, 2)], [
+  "Especie propia de ZeroCheckpoint. " + 'Sapo grande de piel rugosa, ojos saltones y un cuerno.',
+  'Se queda quieto y salta sobre lo que se acerca.',
+  'Pantanos y manglares, en la oscuridad.',
+  'Salto de emboscada. No se ahoga.',
+  'Vida 18 · Daño 4. Botín: bolas de slime.']),
+ "borer_mole": ('Topo perforador', 'Borer Mole', 20, [('minecraft:raw_iron', 0, 2), ('minecraft:leather', 0, 1)], [
+  "Especie propia de ZeroCheckpoint. " + 'Topo musculoso de hocico reforzado y garras como palas.',
+  'Avanza bajo tierra, donde no se le ve, y sale junto a su presa. No rompe bloques.',
+  'Cuevas y colinas ventosas.',
+  'Vigila la tierra que salta: por ahí viene.',
+  'Vida 24 · Daño 5. Botín: a veces hierro en bruto y cuero.']),
+ "river_biter": ('Mordedor de río', 'River Biter', 20, [('minecraft:cod', 1, 2), ('minecraft:leather', 0, 2)], [
+  "Especie propia de ZeroCheckpoint. " + 'Cazador anfibio alargado, con cresta y hocico lleno de dientes.',
+  'Acecha en el agua y se lanza sobre la orilla.',
+  'Ríos, de noche.',
+  'No se ahoga.',
+  'Vida 32 · Daño 7. Botín: pescado y cuero.']),
+ "lake_turtle": ('Tortuga de lago', 'Lake Turtle', 20, [('minecraft:turtle_scute', 0, 1), ('minecraft:seagrass', 1, 3)], [
+  "Especie propia de ZeroCheckpoint. " + 'Tortuga enorme con caparazón lleno de púas y musgo.',
+  'Tranquila de lejos; avisa y muerde si te quedas cerca.',
+  'Lagunas de llanuras, bosques y pantanos.',
+  'Armadura muy gruesa. No se ahoga.',
+  'Vida 45 · Daño 6 · Armadura 12. Botín: a veces escudo de tortuga.']),
+ "plains_runner": ('Corredor de las llanuras', 'Plains Runner', 20, [('minecraft:feather', 1, 3), ('minecraft:chicken', 1, 2)], [
+  "Especie propia de ZeroCheckpoint. " + 'Depredador de dos patas, cresta roja y cola de contrapeso.',
+  'Persigue a toda velocidad; si la caza se alarga, desiste.',
+  'Llanuras y sabanas, en la oscuridad.',
+  'Gran velocidad.',
+  'Vida 28 · Daño 6. Botín: plumas y carne.']),
+ "cliff_stalker": ('Acechador de riscos', 'Cliff Stalker', 20, [('minecraft:phantom_membrane', 0, 1), ('minecraft:bone', 0, 2)], [
+  "Especie propia de ZeroCheckpoint. " + 'Bestia alada de los riscos, de piel como piedra y cuernos en el hocico.',
+  'Acecha desde lo alto y salta sobre su presa.',
+  'Picos y costas de piedra, en la oscuridad.',
+  'No sufre daño por caídas.',
+  'Vida 30 · Daño 6. Botín: a veces membrana.']),
+ "ruin_lizard": ('Lagarto de las ruinas', 'Ruin Lizard', 20, [('minecraft:flint', 1, 2)], [
+  "Especie propia de ZeroCheckpoint. " + 'Lagarto cubierto de placas que parecen escombros.',
+  'Inmóvil se confunde con ruinas; ataca a quien se acerca demasiado.',
+  'Selvas y tierras yermas, en la oscuridad.',
+  'Camuflaje.',
+  'Vida 24 · Daño 5 · Armadura 6. Botín: pedernal.']),
+ "root_beetle": ('Escarabajo de raíz', 'Root Beetle', 20, [('mzcheckpoint:root_carapace', 1, 1)], [
+  "Especie propia de ZeroCheckpoint. " + 'Escarabajo gigante de los bosques antiguos, con hongos en el caparazón.',
+  'Lento y territorial.',
+  'Taiga antigua y bosque oscuro.',
+  'Muy resistente al daño y al empuje.',
+  'Vida 50 · Daño 7 · Armadura 10. Botín: caparazón de raíz (escudo).']),
+ "cave_spider": ('Araña de las cavernas', 'Cavern Spider', 20, [('minecraft:string', 1, 3), ('minecraft:spider_eye', 0, 1)], [
+  "Especie propia de ZeroCheckpoint. " + 'Araña de patas largas con un cuerno en el centro.',
+  'Caza en grupo y trepa paredes.',
+  'Cuevas.',
+  'Trepa.',
+  'Vida 20 · Daño 4. Botín: hilo y ojo de araña.']),
+ "ember_salamander": ('Salamandra de brasas', 'Ember Salamander', 20, [('mzcheckpoint:ember_gland', 0, 2)], [
+  "Especie propia de ZeroCheckpoint. " + 'Salamandra de piel como basalto con grietas encendidas.',
+  'Ataca en grupo.',
+  'Deltas de basalto del Nether.',
+  'Inmune al fuego; su mordida prende fuego.',
+  'Vida 28 · Daño 5. Botín: glándula de brasas (cargas de fuego).']),
+ "ash_crow": ('Cuervo de ceniza', 'Ash Crow', 20, [('minecraft:feather', 1, 3)], [
+  "Especie propia de ZeroCheckpoint. " + 'Cuervo grande de plumas cenicientas con un cuerno en la frente.',
+  'Vigila; da la alarma y vuela lejos si te acercas.',
+  'Bosque oscuro, taiga y tierras yermas.',
+  'Vuelos cortos.',
+  'Vida 14. Botín: plumas.']),
 }
 
 # id: (es, en, lore es, lore en, colour, shape, recipe ingredients, result, count)
 ITEMS = {
+ "ember_gland": ("Glándula de brasas", "Ember Gland", "Todavía está tibia.", "It is still warm.", (236, 110, 30), "gem", ["mzcheckpoint:ember_gland", "minecraft:coal"], "minecraft:fire_charge", 3),
+ "root_carapace": ("Caparazón de raíz", "Root Carapace", "Duro como el hierro.", "As hard as iron.", (82, 104, 68), "scale", ["mzcheckpoint:root_carapace"] + ["#minecraft:planks"] * 6, "minecraft:shield", 1),
  "courtesan_flower": ("Flor parásita", "Parasite Flower", "Crecía sobre un Oiranguma.", "It grew on an Oiranguma.", (232, 108, 162), "flower",
                       ["mzcheckpoint:courtesan_flower"], "minecraft:magenta_dye", 3),
  "abonsconda_scale": ("Escama de Abonsconda", "Abonsconda Scale", "Dura y flexible.", "Hard and flexible.", (70, 112, 96), "scale",
