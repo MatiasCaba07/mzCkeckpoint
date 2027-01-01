@@ -36,6 +36,7 @@ public final class MathersMansion {
         {"", "No. Necesito hablar con Roswaal. Busco ayuda para quitarme una maldición."},
         {"rem", "Rem va a comunicar su llegada."},
         {"ram", "Ram es la hermana mayor y quiere saber quién es este. ¿Y por qué lo dejaron entrar sin saberlo?"},
+        {"?", "llegada"},
         {"", "Estoy aquí mismo. Pueden preguntarme a mí."},
         {"ram", "Ram ya te preguntó todo lo que le interesaba. Nada."},
         {"rem", "Disculpe a mi hermana. Por aquí, por favor. Rem lo lleva al despacho."}};
@@ -51,6 +52,9 @@ public final class MathersMansion {
         {"rem", "Esta es la habitación de huéspedes."},
         {"rem", "Las comidas se sirven a su hora. No entre a habitaciones cerradas y avise si sale al jardín de noche."},
         {"ram", "No te acostumbres demasiado. Todavía no sabemos cuánto vas a estar aquí."},
+        {"ram", "Al menos no inventaste una historia larga. Ram lo tendrá en cuenta.", "llegada=franco"},
+        {"ram", "Y guárdate los chistes para cuando Ram no esté.", "llegada=broma"},
+        {"ram", "Tus modales no bastan para confiar en ti. Ayudan poco, pero ayudan.", "llegada=formal"},
         {"", "Entendido. Creo."},
         {"rem", "Puede recorrer la casa. Rem estará cerca si necesita algo."}};
     private static final String[][] ASK_REM = {
@@ -68,8 +72,12 @@ public final class MathersMansion {
         {"roswaal", "Vamos a averiguar qué eres en realidad."}};
 
     private static final class Scene {
-        String[][] lines;
+        java.util.List<String[]> lines;
         int line, end;
+        /** La pregunta que espera respuesta, o null; y si la respuesta fue la equivocada. */
+        String asking;
+        boolean failed;
+        java.util.function.Consumer<ServerPlayer> fail;
         /** Ticks que faltan para la frase siguiente, y cuántos lleva en pantalla la actual. */
         int wait, shown;
         /** Si está, reemplaza al avance de etapa al terminar. */
@@ -149,11 +157,52 @@ public final class MathersMansion {
         scenes.get(p.getUUID()).then = then;
     }
 
+    /** {@code fail} reemplaza a {@code then} si se eligió la respuesta equivocada. */
+    static void start(ServerPlayer p, String[][] lines, java.util.function.Consumer<ServerPlayer> then,
+                      java.util.function.Consumer<ServerPlayer> fail) {
+        start(p, lines, then);
+        scenes.get(p.getUUID()).fail = fail;
+    }
+
+    /** El jugador eligió una respuesta en medio de una escena. */
+    static void choose(ServerPlayer p, String id) {
+        Scene s = scenes.get(p.getUUID());
+        if (s == null || s.asking == null) return;
+        MinecraftServer server = p.level().getServer();
+        for (Choices.Option o : Choices.ALL.get(s.asking)) {
+            if (!o.id().equals(id)) continue;
+            Choices.remember(server, p.getUUID(), s.asking, o.id());
+            DialogueNet.closeMenu(p);
+            // lo que dijo y lo que le contestan van a continuación
+            int at = s.line;
+            s.lines.add(at++, new String[] {"", o.label()});
+            for (String[] reply : o.reply()) s.lines.add(at++, reply);
+            s.failed = o.fails();
+            s.asking = null;
+            s.wait = 0;
+            return;
+        }
+    }
+
+    private static void ask(ServerPlayer p, String choice) {
+        java.util.List<Choices.Option> options = Choices.ALL.get(choice);
+        if (DialogueNet.hasMenuUi(p)) {
+            var entries = new java.util.ArrayList<com.mzcheckpoint.echidna.DialogueMenuPayload.Entry>();
+            for (Choices.Option o : options)
+                entries.add(new com.mzcheckpoint.echidna.DialogueMenuPayload.Entry(o.id(), o.label(), false, Story.MAIN));
+            var look = p.getLookAngle();
+            ServerPlayNetworking.send(p, new com.mzcheckpoint.echidna.DialogueMenuPayload("¿Qué dices?", entries,
+                p.getX() + look.x * 2.5, p.getEyeY(), p.getZ() + look.z * 2.5, "zeronpc pick"));
+        } else {
+            for (Choices.Option o : options) p.sendSystemMessage(Component.literal(o.label() + "  →  /zeronpc pick " + o.id()));
+        }
+    }
+
     static boolean busy(ServerPlayer p) { return scenes.containsKey(p.getUUID()); }
 
     private static void start(ServerPlayer p, String[][] lines, int end) {
         Scene s = new Scene();
-        s.lines = lines;
+        s.lines = new java.util.ArrayList<>(java.util.Arrays.asList(lines));
         s.end = end;
         scenes.put(p.getUUID(), s);
     }
@@ -162,7 +211,7 @@ public final class MathersMansion {
     static boolean skip(ServerPlayer p) {
         Scene s = scenes.get(p.getUUID());
         if (s == null) return false;
-        if (s.shown >= 6) s.wait = 0;
+        if (s.shown >= 6 && s.asking == null) s.wait = 0;
         return true;
     }
 
@@ -193,7 +242,7 @@ public final class MathersMansion {
             whale |= stage == 84;
             if (!p.isAlive() || p.isSpectator() || stage < 35 || stage > 56 && !MathersArc3.inside(stage) && !ValdoriaRuin.inside(stage)
                 && !AshesArc.inside(stage) && !LifausArc.inside(stage)) {
-                if (scenes.remove(p.getUUID()) != null) DialogueNet.release(p); // murió o volvió atrás: se repite cuando toque
+                if (scenes.remove(p.getUUID()) != null) { DialogueNet.closeMenu(p); DialogueNet.release(p); } // murió o volvió atrás: se repite cuando toque
                 continue;
             }
             if (site == null && (site = NpcSites.mathers(server)) == null) return;
@@ -278,9 +327,19 @@ public final class MathersMansion {
             com.mzcheckpoint.cinematic.SceneShield.on(p, 30); // tampoco durante el diálogo
             DialogueNet.hold(p, 40, false);
         }
+        if (s.asking != null) {
+            if (s.shown % 200 == 0) ask(p, s.asking); // por si se cerró la lista
+            return;
+        }
         if (s.wait > 0) { s.wait--; return; }
-        if (s.line < s.lines.length) {
-            String[] line = s.lines[s.line++];
+        while (s.line < s.lines.size()) {
+            String[] line = s.lines.get(s.line++);
+            if (line[0].equals("?")) {
+                s.asking = line[1];
+                ask(p, s.asking);
+                return;
+            }
+            if (line.length > 2 && !Choices.chose(server, p.getUUID(), line[2])) continue;
             say(p, line[0], line[1]);
             s.wait = Conversation.holdFor(line[1]);
             s.shown = 1;
@@ -289,7 +348,7 @@ public final class MathersMansion {
         DialogueNet.release(p);
         if (s.then != null) {
             scenes.remove(p.getUUID());
-            s.then.accept(p); // puede empezar otra escena
+            (s.failed && s.fail != null ? s.fail : s.then).accept(p); // puede empezar otra escena
             return;
         }
         long today = server.overworld().getDayTime() / 24000L;

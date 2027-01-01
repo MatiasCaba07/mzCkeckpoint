@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
@@ -53,6 +54,12 @@ final class Quests {
         Goal main = main(server, data, p, stage);
         out.add(entry("main", true, chapter(stage), main, p));
         secondary(server, data, p, stage, out);
+        mathersErrands(server, data, p, stage, out);
+        // «lo que sabes»: el panel las muestra aparte
+        Set<String> clues = data.memories("pista", p.getUUID());
+        Clues.ALL.forEach((id, clue) -> {
+            if (clues.contains(id)) out.add(new QuestPayload.Entry("pista_" + id, false, clue.title(), clue.text(), false, 0, 0, 0));
+        });
         return out;
     }
 
@@ -130,7 +137,7 @@ final class Quests {
             case 52 -> capital(server, CapitalArc.nextNeighbour(p.getUUID()), "Pregunta a la gente del barrio.");
             case 53, 55 -> capital(server, CapitalArc.DOOR, "Ve a la taberna de Rom.");
             case 54 -> capital(server, CapitalArc.FELT_HOUSE, "Busca a Felt en su casa.");
-            case 56 -> new Goal("¡Sobrevive! No dejes que Elsa te alcance.", null);
+            case 56 -> new Goal("¡Enfrenta a Elsa! Esquiva y golpéala cuando quede expuesta.", null);
             case 60 -> new Goal("Sal de la habitación.", null);
             case 61 -> character(server, "emilia", MathersArc3.CORRIDOR, "Habla con la chica de cabello plateado.");
             case 62 -> character(server, "rem", MathersMansion.REM_ROOM, "Habla con Rem: tiene tareas para ti.");
@@ -199,6 +206,20 @@ final class Quests {
         if (patrol == 1 || patrol == 0 && stage >= 9 && stage <= 22 && data.progress("serah", p.getUUID()).met)
             out.add(entry("ronda", false, "La ronda con Serah", talk(server, "serah",
                 patrol == 1 ? "Camina junto a Serah." : "Pregunta a Serah por la ronda."), p));
+    }
+
+    private static void mathersErrands(MinecraftServer server, NpcData data, ServerPlayer p, int stage, List<QuestPayload.Entry> out) {
+        if (stage < 29 || stage > 50 || NpcSites.mathers(server) == null) return;
+        for (NpcProfile profile : MathersVillage.ALL) {
+            if (!(profile.script() instanceof MathersScript script) || script.need() == null) continue;
+            NpcProgress progress = data.progress(profile.id(), p.getUUID());
+            if (progress.quest == NpcProgress.Quest.DONE) continue;
+            String who = profile.name().toLowerCase(), text = progress.quest == NpcProgress.Quest.ACTIVE
+                ? "Encargo en el pueblo Mathers: vuelve con lo pedido (" + script.need().count() + " " + script.need().kind() + ")."
+                : progress.met ? "Pregunta si necesita algo: " + who + "." : "Conoce a alguien más del pueblo Mathers.";
+            out.add(entry(profile.id(), false, progress.quest == NpcProgress.Quest.ACTIVE ? "Encargo: " + who : "Encargo posible",
+                talk(server, profile.id(), text), p));
+        }
     }
 
     /** El paso que falta del encargo de un vecino. */

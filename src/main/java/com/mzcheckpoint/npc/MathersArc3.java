@@ -38,7 +38,9 @@ public final class MathersArc3 {
         {"chica", "Perdona. Te traje hasta aquí sin preguntarte. Y gracias, de verdad."},
         {"chica", "Y otra cosa. En la capital te dije que me llamaba Satella. No era verdad."},
         {"emilia", "Me llamo Emilia."},
-        {"", "¿Por qué me ayudaste?"},
+        {"chica", "Me ayudaste sin pedir nada a cambio. No estoy acostumbrada.", "ayuda=desinteres"},
+        {"chica", "Querías un trato. Yo cumplo los míos: te traje con quien puede curarte.", "ayuda=trato"},
+        {"", "¿Por qué me trajiste?"},
         {"emilia", "No podía dejarte ahí, después de lo que pasó con Elsa."}};
     private static final String[][] TASKS = {
         {"rem", "Si va a quedarse, puede ayudar. Hay que llevar provisiones al comedor."},
@@ -65,11 +67,12 @@ public final class MathersArc3 {
         {"", "Se camina mucho y se recuerda poco."},
         {"ram", "Qué viajero tan práctico. Ni anécdotas tiene que cargar."},
         {"roswaal", "¿Y de todos esos caminos, ninguno te resulta familiar?"},
-        {"", "Todavía no."},
+        {"?", "cena"},
         {"emilia", "Ya lo recordará. Primero que coma."}};
     private static final String[][] NIGHT = {
         {"roswaal", "¿Cómo te estás adaptando a la casa? ¿Volvió algún recuerdo? ¿De dónde vienes?"},
         {"", "No tengo memoria de nada anterior."},
+        {"roswaal", "En la cena dijiste que algunos lugares te suenan. Si es esta casa, quiero saberlo.", "cena=contar"},
         {"roswaal", "¿Alguien te habló de cierto olor?"},
         {"", "Beatrice. Dijo que es el olor de la Bruja."},
         {"roswaal", "Existe. No lo tomes a la ligera: puede atraer peligro."},

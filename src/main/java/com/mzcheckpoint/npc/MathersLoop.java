@@ -66,11 +66,8 @@ final class MathersLoop {
         {"", "¡No hice nada! Solo quiero irme."},
         {"ram", "Ram no va a dejar que te lleves lo que viste. El viento ya te encontró."}};
     private static final String[][] MERCHANT = {
-        {"", "Soy un comerciante viajero. Llegué a su casa por casualidad."},
-        {"roswaal", "¿Un comerciante? ¿Sin mercancía?"},
-        {"", "Por eso necesito seguir camino."},
-        {"roswaal", "Muy bien. No te retendré. La capital de Lugunica queda al final del camino del sur."},
-        {"roswaal", "Espero que nuestros caminos vuelvan a cruzarse, joven visitante."}};
+        {"roswaal", "Has venido a buscarme, qué sorpresa. Dime: ¿quién eres, y por qué debería dejarte ir?"},
+        {"?", "coartada"}};
     private static final String[][] NOTICE = {
         {"roswaal", "Qué muchacho tan interesante. Esto va a tener consecuencias."}};
 
@@ -98,10 +95,17 @@ final class MathersLoop {
         MinecraftServer server = p.level().getServer();
         int loop = data.loop(p.getUUID());
         if (loop > 0) {
-            if (loop == 3 && key.equals("roswaal")) MathersMansion.start(p, MERCHANT, x -> leave(server, x));
-            else if (key.equals("rem")) MathersMansion.say(p, "rem", "Buenos días. El señor toma té a primera hora.");
-            else if (key.equals("ram")) MathersMansion.say(p, "ram", "¿Qué miras así? Parece que viste un fantasma.");
-            else MathersMansion.idle(p, key, stage);
+            if (loop == 3 && key.equals("roswaal")) MathersMansion.start(p, MERCHANT, x -> leave(server, x), x -> fall(server, x, 3));
+            else if (key.equals("rem")) {
+                MathersMansion.say(p, "rem", "Quien tiene un oficio y un destino no suele quedarse mucho. El señor no lo retendría.");
+                Clues.learn(server, p, "rem_motivo");
+            } else if (key.equals("ram")) {
+                MathersMansion.say(p, "ram", "Ram no pierde de vista a quien parece esconder algo. Deja de poner esa cara.");
+                Clues.learn(server, p, "ram_noche");
+            } else if (key.equals("roswaal")) {
+                MathersMansion.say(p, "roswaal", "Dime, invitado: ¿de qué vive alguien como tú?");
+                Clues.learn(server, p, "roswaal_oficio");
+            } else MathersMansion.idle(p, key, stage);
             return;
         }
         if (stage == 44 && key.equals("rem")) MathersMansion.start(p, MORNING, x -> {
@@ -220,14 +224,14 @@ final class MathersLoop {
         if (!p.isAlive()) return;
         int t = waking.merge(id, 1, Integer::sum);
         if (t == 8) MathersMansion.say(p, "", loop == 1 ? "La habitación... Es la mañana. Me mataron en ese despacho. Lo recuerdo."
-            : loop == 2 ? "Otra vez. Rem me esperaba en la puerta. Por ahí no." : "Huir no sirve. Tengo que entender qué quiere oír.");
+            : loop == 2 ? "Otra vez. Rem me esperaba en la puerta. Por ahí no." : "Huir no sirve. Tengo que entender qué buscan en mí.");
         if (t == 13) MathersMansion.say(p, "", loop == 1 ? "Tengo que irme antes de que anochezca."
             : loop == 2 ? "Hay ventanas. Si salgo por una y me alejo hacia las montañas..."
-            : "Voy a decirle a Roswaal que soy un comerciante que llegó por casualidad.");
+            : "Puedo hablar con todos otra vez. Necesito una historia que él acepte.");
         if (t < 13) return;
         woke.put(id, loop);
         waking.remove(id);
-        hint(p, loop == 1 ? "Escapa antes de la noche." : loop == 2 ? "Sal de la mansión y aléjate." : "Habla con Roswaal en su despacho.");
+        hint(p, loop == 1 ? "Escapa antes de la noche." : loop == 2 ? "Sal de la mansión y aléjate." : "Junta pistas hablando con la casa y después ve con Roswaal.");
     }
 
     private static void leave(MinecraftServer server, ServerPlayer p) {

@@ -22,7 +22,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /**
  * Arco 3, parte A: la capital. Etapas 51 a 56 de {@link Story}; al terminar pasa a la mansión ({@link MathersArc3}).
@@ -33,7 +32,6 @@ final class CapitalArc {
     private CapitalArc() {}
 
     private static final String LOCK = "capital";
-    private static final int FIGHT_SECONDS = 45;
 
     private static MathersMansion.Place at(int x, int y, int z, float yaw) { return new MathersMansion.Place(x, y, z, yaw); }
 
@@ -54,7 +52,8 @@ final class CapitalArc {
         {"chica", "¡Espera! ¡Devuélveme mi insignia!"},
         {"", "¿Te robaron?"},
         {"chica", "Sí, acaban de quitármela. La necesito de vuelta. ¿Viste por dónde se fue?"},
-        {"", "No me fijé bien. Pero puedo ayudarte. ¿Cómo te llamas?"},
+        {"?", "ayuda"},
+        {"", "¿Cómo te llamas?"},
         {"satella", "...Satella. Preguntemos en el barrio: no puede haber ido muy lejos."}};
     private static final String[][] DEATH_1 = {
         {"", "¿Hola? Buscamos una insignia..."},
@@ -75,6 +74,7 @@ final class CapitalArc {
         {"pelirrojo", "...Qué raro. La espada se movió."}};
     private static final String[][] DEAL = {
         {"", "Antes de que vayas a venderla: te conviene escucharme."},
+        {"?", "felt"},
         {"felt", "Habla en la taberna. Ahí negocio yo."}};
     private static final String[][] KNOCK = {
         {"felt", "Alguien golpea."},
@@ -85,11 +85,12 @@ final class CapitalArc {
         {"pelirrojo", "Perdón por la demora. Desde aquí me ocupo yo."},
         {"mujer", "El Santo de la Espada... Otra vez será."},
         {"reinhard", "Me llamo Reinhard. Ya están a salvo."},
+        {"felt", "Tenías razón sobre esa mujer. Te debo una.", "felt=peligro"},
+        {"felt", "Sigo esperando ver eso que ibas a ofrecerme.", "felt=precio"},
         {"satella", "Oye... ¿estás bien? ¡Oye!"}};
 
     private static final Set<UUID> anchored = new HashSet<>();
-    private static final Map<UUID, Integer> waking = new HashMap<>(), woke = new HashMap<>(), heard = new HashMap<>(),
-        fighting = new HashMap<>();
+    private static final Map<UUID, Integer> waking = new HashMap<>(), woke = new HashMap<>(), heard = new HashMap<>();
     private static final List<UUID> villagers = new ArrayList<>();
 
     static void reset() {
@@ -97,7 +98,7 @@ final class CapitalArc {
         waking.clear();
         woke.clear();
         heard.clear();
-        fighting.clear();
+        ElsaFight.reset();
         villagers.clear();
         CheckpointLock.unlock(LOCK);
     }
@@ -132,7 +133,6 @@ final class CapitalArc {
         ValdoriaSite.Site site = site(server);
         if (site == null || !able(p)) return;
         UUID id = p.getUUID();
-        if (stage != 56) fighting.remove(id);
         if (stage == 50) {
             if (near(p, site, ARRIVAL, 40)) arrive(server, level, site, p);
             return;
@@ -167,6 +167,7 @@ final class CapitalArc {
         } else if (stage == 51 && loop == 2) {
             MathersMansion.place(server, level, site, "capital_reinhard", "reinhard", REINHARD_FAR);
             if (near(p, site, KNIGHTS, 9)) MathersMansion.start(p, REFUSED, x -> {
+                Clues.learn(server, x, "guardia");
                 if (advance(server, x, 54)) hint(x, "Busca la casa de Felt, junto a la taberna.");
             });
         } else if (stage == 54) {
@@ -184,7 +185,7 @@ final class CapitalArc {
                 teleport(p, site, YOU_INSIDE);
                 MathersMansion.place(server, level, site, "capital_emilia", "emilia", EMILIA_INSIDE);
                 MathersMansion.start(p, KNOCK, x -> {
-                    if (advance(server, x, 56)) hint(x, "¡Sobrevive! No dejes que Elsa te alcance.");
+                    if (advance(server, x, 56)) hint(x, "¡Enfrenta a Elsa! Esquiva y golpéala cuando quede expuesta.");
                 });
             }
         } else if (stage == 56) fight(server, level, site, p);
@@ -265,39 +266,22 @@ final class CapitalArc {
         teleport(p, site, YOU_INSIDE);
         MathersMansion.start(p, lines, x -> {
             waking.remove(x.getUUID());
+            Clues.learn(server, x, "taberna");
             MathersLoop.fall(server, x, loop);
         });
     }
 
-    /** Elsa persigue; hay que aguantar hasta que llegue Reinhard. Morir repite la capital desde la llegada. */
+    /** Minijefe ({@link ElsaFight}); al superarlo llega Reinhard. Morir repite la capital desde la llegada. */
     private static void fight(MinecraftServer server, ServerLevel level, ValdoriaSite.Site site, ServerPlayer p) {
-        UUID id = p.getUUID();
         CharacterNpc elsa = MathersMansion.find(server, level, "capital_elsa");
         if (elsa == null) {
             MathersMansion.place(server, level, site, "capital_elsa", "elsa", ELSA_INSIDE);
             return;
         }
-        int t = fighting.merge(id, 1, Integer::sum);
-        speed(elsa, 0.3); // los personajes están quietos por defecto
-        elsa.getNavigation().moveTo(p, 1.0);
-        if (t > 2 && elsa.distanceToSqr(p) < 6.0) p.hurtServer(level, level.damageSources().mobAttack(elsa), 5.0F);
-        if (!p.isAlive()) {
-            fighting.remove(id);
-            elsa.getNavigation().stop();
-            speed(elsa, 0.0);
-            return;
-        }
-        if (t < FIGHT_SECONDS) return;
-        fighting.remove(id);
-        elsa.getNavigation().stop();
-        speed(elsa, 0.0);
-        MathersMansion.place(server, level, site, "capital_reinhard", "reinhard", YOU_INSIDE);
-        MathersMansion.start(p, RESCUE, x -> win(server, level, x));
-    }
-
-    private static void speed(CharacterNpc npc, double value) {
-        var attribute = npc.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (attribute != null) attribute.setBaseValue(value);
+        ElsaFight.begin(p, elsa, x -> {
+            MathersMansion.place(server, level, site, "capital_reinhard", "reinhard", YOU_INSIDE);
+            MathersMansion.start(x, RESCUE, y -> win(server, level, y));
+        });
     }
 
     private static void win(MinecraftServer server, ServerLevel level, ServerPlayer p) {

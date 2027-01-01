@@ -108,6 +108,7 @@ public final class NpcService implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTING.register(server -> reset());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> reset());
         ServerTickEvents.END_SERVER_TICK.register(NpcService::tick);
+        ElsaFight.register();
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> close(server, handler.getPlayer().getUUID()));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof ServerPlayer p) close(p.level().getServer(), p.getUUID());
@@ -242,6 +243,7 @@ public final class NpcService implements ModInitializer {
 
     private static void tick(MinecraftServer server) {
         tickSessions(server);
+        ElsaFight.tick(server);
         if (ArcService.campaignStarted(server)) {
             MathersMansion.playScenes(server);
             StoryEvents.playMeetings(server);
@@ -669,6 +671,10 @@ public final class NpcService implements ModInitializer {
         if (delivery && coal(p) < coalNeeded) return;
         NpcScript.Order ordered = profile.script().orders().stream().filter(o -> node.equals("order_" + o.id())).findFirst().orElse(null);
         if (ordered != null && count(p, Items.IRON_INGOT) < ordered.ingots()) return;
+        // encargos del pueblo Mathers: hay que tener lo pedido, y se entrega
+        MathersScript.Need need = node.equals("thanks") && profile.script() instanceof MathersScript m ? m.need() : null;
+        if (need != null && (need.kind().equals("carbon") ? coal(p) : need.kind().equals("flores") ? count(p, ItemTags.SMALL_FLOWERS)
+            : count(p, ItemTags.LOGS)) < need.count()) return;
         long today = day(p.level().getServer());
         NpcProgress before = NpcStore.get(p.level().getServer()).copy().progress(profile.id(), p.getUUID());
         NpcScript.Reward[] reward = new NpcScript.Reward[1];
@@ -691,6 +697,10 @@ public final class NpcService implements ModInitializer {
             }, witnesses(npc));
         if (reward[0] == null) return;
         if (delivery) takeCoal(p, coalNeeded);
+        if (need != null) {
+            if (need.kind().equals("carbon")) takeCoal(p, need.count());
+            else take(p, need.kind().equals("flores") ? ItemTags.SMALL_FLOWERS : ItemTags.LOGS, need.count());
+        }
         ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(reward[0].item())), reward[0].count());
         if (!p.getInventory().add(stack)) p.drop(stack, false);
     }
@@ -732,7 +742,10 @@ public final class NpcService implements ModInitializer {
 
     private static void pick(ServerPlayer p, String id) {
         Session s = sessions.get(p.getUUID());
-        if (s == null) return;
+        if (s == null) {
+            MathersMansion.choose(p, id);
+            return;
+        }
         Conversation.Choice c = s.talk.choose(id);
         if (c == null) return;
         DialogueNet.closeMenu(p);

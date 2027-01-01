@@ -36,6 +36,7 @@ final class AshesArc {
         {"", "Está bien. Me quedo aquí. No voy a acercarme."},
         {"Serah", "..."},
         {"Serah", "Huele igual. Pero ellos no se habrían detenido."},
+        {"?", "promesa"},
         {"", "Aquí no es seguro. El campamento viejo, al oeste. Puedes ir delante o detrás, como quieras."},
         {"Serah", "Detrás. Quiero verle las manos."}};
     private static final String[][] FRAGMENTS = {
@@ -75,6 +76,9 @@ final class AshesArc {
         {"", "¿Conmigo?"},
         {"Serah", "Cerca de usted. No es lo mismo."},
         {"Serah", "Quiero saber quién destruyó mi pueblo y qué pasó con mis amigos."},
+        {"Serah", "Volvió a las casas a mirar, no a llevarse nada. Lo tuve en cuenta.", "ruinas=si"},
+        {"Serah", "Prometió contármelo todo. No lo olvidé.", "promesa=verdad"},
+        {"Serah", "Dijo que no se iba a ir. Hasta ahora lo cumple.", "promesa=quedarme"},
         {"Serah", "Si la respuesta es usted, voy a estar ahí."},
         {"", "Me parece justo."},
         {"Serah", "No. Nada de esto es justo. Vamos."}};
@@ -104,6 +108,7 @@ final class AshesArc {
             return;
         }
         boolean busy = MathersMansion.busy(p);
+        if (stage >= 75 && !busy) explore(server, site, p);
         switch (stage) {
             case 73 -> {
                 place(server, level, site, p, GUARD_POST);
@@ -172,6 +177,8 @@ final class AshesArc {
                 follow(server, level, site, p);
                 if (!busy && MathersMansion.distance(p, site, CAMP) <= 8 && near(server, level, p)) {
                     view(p, site, CAMP, 9, 5, 9, site.x() + CAMP.x() + 0.5, site.y() + 2, site.z() + CAMP.z() + 0.5);
+                    long seen = java.util.Arrays.stream(SPOTS).filter(s -> Clues.has(server, p, s.clue())).count();
+                    Choices.remember(server, p.getUUID(), "ruinas", seen >= 3 ? "si" : "no");
                     MathersMansion.start(p, DECISION, x -> {
                         if (advance(server, x, 79, 80)) MathersArc3.keep(x);
                     });
@@ -179,6 +186,23 @@ final class AshesArc {
             }
             default -> { }
         }
+    }
+
+    /** Lugares que se pueden revisar por cuenta propia: los puestos de quienes vivían ahí. */
+    private record Spot(String clue, MathersMansion.Place at, String thought) {}
+
+    private static final Spot[] SPOTS = {
+        new Spot("ruina_posada", new MathersMansion.Place(26, 1, -14, 0F), "La posada de Alden... La olla sigue en su sitio."),
+        new Spot("ruina_fragua", new MathersMansion.Place(34, 1, 13, 0F), "Las herramientas de Daren siguen colgadas."),
+        new Spot("ruina_jardin", new MathersMansion.Place(-35, 1, -45, 0F), "Los frascos de Liria... Rotos uno por uno, en orden."),
+        new Spot("ruina_guardia", new MathersMansion.Place(-52, 1, 5, 0F), "La campana de la guardia. No parece que nadie la haya tocado.")};
+
+    private static void explore(MinecraftServer server, ValdoriaSite.Site site, ServerPlayer p) {
+        for (Spot s : SPOTS)
+            if (MathersMansion.distance(p, site, s.at()) <= 4 && Clues.learn(server, p, s.clue())) {
+                MathersMansion.say(p, "", s.thought());
+                return;
+            }
     }
 
     /** Clic derecho sobre Serah después de la destrucción. */

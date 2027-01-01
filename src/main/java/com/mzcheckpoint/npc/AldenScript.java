@@ -29,6 +29,10 @@ public final class AldenScript extends TownScript {
             "Qué raro. Juraría que esta mañana ya habíamos tenido esta charla.", "Será el sueño. Tienes cara de no haber dormido nada.");
         node("alarm", "worried", "armed", "¡Adentro, rápido! Cuando Serah grita, no se discute.");
         node("armed", "worried", "armed", "Eso no te hace falta para hablar conmigo. Guárdalo, ¿sí?");
+        node("victory_rude", "happy", "laugh", "¿Te acuerdas de que me dijiste que no me importaba?",
+            "Pues resulta que sí. Estuviste en ese camino y volviste. La casa invita.");
+        node("victory_lost", "happy", "gesture", "Llegaste preguntándote si estabas perdido.",
+            "Anoche sabías muy bien dónde pararte. Hoy la casa invita.");
         node("victory", "happy", "gesture", "Todavía huele a humo, pero el pueblo sigue en pie.",
             "Se cuenta que estuviste en el camino cuando cayó esa cosa.", "Hoy la casa invita.");
         node("ready", "happy", "nod", "Huele a madera limpia. ¿Fuiste tú?");

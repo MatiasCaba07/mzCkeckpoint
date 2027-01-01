@@ -6,6 +6,16 @@
 - El giro de vista al llegar los clones (sin quitar el control) no cambia. La barra de la Ballena no se tocó.
 - Sin verificar: encuadres en el juego (ballena dentro de cuadro, cámara contra bloques) y las pruebas de `tools/` de las escenas.
 
+## Arcos 1 a 4: decisiones, pistas, encargos y minijefe Elsa (1-ene-2027): SIN COMPILAR NI PROBAR
+- Elecciones en las escenas (`npc/Choices`): llegada a la mansión, Emilia, Felt, la cena, promesa a Serah. Cambian frases posteriores. Las reacciones del primer día se comentan al final del Arco 1.
+- Bucle de la mansión: hay que elegir la coartada ante Roswaal; dos respuestas terminan en muerte. Hablar con Rem, Ram y Roswaal da pistas.
+- «Lo que sabes» (tecla J): pistas que Return by Death no borra (`npc/Clues`).
+- Elsa (`npc/ElsaFight`): barra de jefe, tres fases, estocada, barrido, salto y cuchillas anunciados en el piso, apertura para golpear (12 golpes). Reinhard llega al lograrlo o a los 3 minutos.
+- Pueblo Mathers: charla y tres encargos (carbón, flores, troncos).
+- Arco 4: cuatro lugares de las ruinas que se pueden investigar.
+- El Arco 5 no se tocó.
+- Sin verificar: golpes sobre un personaje invulnerable, partículas y movimiento de Elsa dentro de la taberna.
+
 ## Emilia se presenta como Satella (1-ene-2027): SIN COMPILAR NI PROBAR
 - En la capital da el nombre «Satella» y así figura en los subtítulos. En el paseo por la mansión aclara que se llama Emilia.
 
