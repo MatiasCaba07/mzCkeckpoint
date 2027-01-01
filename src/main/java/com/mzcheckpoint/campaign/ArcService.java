@@ -132,7 +132,7 @@ public final class ArcService implements ModInitializer {
      * Antes de crear los niveles: el juego todavía no marcó el mundo como inicializado (createLevels consulta esa misma
      * marca para elegir el punto de aparición). Como control adicional, no puede haber terreno guardado.
      */
-    private static boolean isCreating(MinecraftServer server) {
+    public static boolean isCreating(MinecraftServer server) {
         if (server.getWorldData().overworldData().isInitialized()) return false;
         Path region = server.getWorldPath(LevelResource.ROOT).resolve("region");
         if (Files.notExists(region)) return true;

@@ -1,0 +1,26 @@
+# Estado global (2027-01-01)
+
+Objetivo: ver `DECISIONES.md`. Historial previo detallado: `ESTADO_DEL_PROYECTO.md` y `CAMBIOS.md`.
+
+## Arquitectura
+Un entrypoint `ModInitializer` por sistema (`fabric.mod.json`), todo el código en `src/main/java` (cliente en `client/`). Persistencia en `<mundo>/mzcheckpoint/*.properties` con `campaign/ArcFiles`. Estado de jugador que RBD devuelve: `Rewind.PLAYER_STATE`. Cámara de escenas: `client/direct/DirectorClient`.
+
+## Implementado SIN COMPILAR NI PROBAR (etapa RPG 1)
+- `rpg/`: modo RPG por mundo (mundos nuevos sí; existentes con `/zerorpg activar`).
+- Sin hambre; no se rompen bloques vanilla (salvo vegetación instantánea) ni se colocan.
+- Combate: esquiva, guardia, ataque pesado, resistencia, combo.
+- Progresión: rango, 3 atributos, 4 habilidades; vuelve con RBD.
+- HUD propio, pantalla de personaje, menú principal propio.
+
+## Pendiente
+- Inventario y equipamiento propios (el inventario vanilla y sus 2x2 de fabricación siguen visibles), comerciantes y herreros.
+- La mesa de fabricación sigue usable (dos recetas del mod dependen de ella: cristal y colgante).
+- Cámara en tercera persona propia, locomoción y animaciones del jugador; animaciones de esquiva/guardia/golpe pesado.
+- Pausa, muerte, carga, mapa, diálogos con cámara.
+- Mundo: sustituir generación vanilla, caminos, registro geográfico canónico (hay base en `data/mzcheckpoint/regions/regions.json`), investigación de mapas. No empezado en esta etapa.
+- Visuales (terreno, cielo, iluminación), música, rutinas de NPC, decisiones y consecuencias.
+- Experiencia por misiones (hoy solo por enemigos).
+
+## Problemas conocidos
+- `tools/verificar_proyecto.py` daba 1 fallo antes de estos cambios: sonidos `CHARGE_ROAR` y `HOWL` sin usar.
+- `tools/run_pure_tests.py` declara 3 simulaciones que ya fallaban.

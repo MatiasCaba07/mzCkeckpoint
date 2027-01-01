@@ -11,6 +11,7 @@
   "environment": "*",
   "entrypoints": {
     "main": [
+      "com.mzcheckpoint.rpg.RpgService",
       "com.mzcheckpoint.ZeroCheckpoint",
       "com.mzcheckpoint.weapon.whip.WhipService",
       "com.mzcheckpoint.weapon.flail.FlailService",
@@ -107,7 +108,8 @@
       "com.mzcheckpoint.client.leviathan.LeviathanRideClient",
       "com.mzcheckpoint.client.witch.WitchClient",
       "com.mzcheckpoint.client.video.GardenVideoClient",
-      "com.mzcheckpoint.client.petelgeuse.PetelClient"
+      "com.mzcheckpoint.client.petelgeuse.PetelClient",
+      "com.mzcheckpoint.client.rpg.RpgClient"
     ]
   },
   "depends": {

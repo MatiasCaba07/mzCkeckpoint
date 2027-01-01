@@ -1,0 +1,12 @@
+# Tareas
+
+| ID | Tarea | Estado | Archivos principales | Depende de |
+|---|---|---|---|---|
+| RPG-01 | Núcleo RPG, sin supervivencia, combate, progresión, HUD, menú | IMPLEMENTADA SIN VERIFICAR | `rpg/`, `client/rpg/` | — |
+| RPG-02 | Compilar y corregir errores de RPG-01 | DISPONIBLE (primero) | los de RPG-01 | usuario |
+| UI-01 | Inventario y equipamiento propios | PENDIENTE | `client/rpg/` | RPG-02 |
+| CAM-01 | Cámara de tercera persona | PENDIENTE | `mixin/CameraCinematicMixin`, `QuestClient` (marcador asume primera persona) | RPG-02 |
+| ANIM-01 | Animaciones del jugador en combate | PENDIENTE | `client/rpg/` | RPG-02 |
+| GEO-01 | Investigar geografía canónica y crear registro con nivel de certeza | DISPONIBLE | `data/mzcheckpoint/regions/` | — |
+| WORLD-01 | Generador propio y caminos para mundos nuevos | PENDIENTE | `worldgen/` | GEO-01 |
+| ECO-01 | Comerciantes, herreros y experiencia por misiones | PENDIENTE | `npc/` | RPG-02 |
