@@ -1710,3 +1710,6 @@ Especies originales del mod (no canon): `horned_wolf`, `thorn_deer`, `frost_fox`
 
 ## Mabestias en el estilo aprobado, tanda 5 — SIN PROBAR EN EL JUEGO
 `ruin_lizard`, `ember_salamander`, `root_beetle`, `cave_spider` y `ash_crow` rehechos con los mismos huesos. Las grietas y la llama de la salamandra brillan. Con esto las 23 mabestias GeckoLib usan el estilo aprobado. Revisadas solo con la vista previa.
+
+## Rediseño de HUD e interfaces (SIN COMPILAR NI PROBAR)
+Diseño aprobado por el dueño (maqueta "vidrio violeta"). `ZeroUi`: paneles de vidrio con esquinas cortadas, brillo dorado y rombo, fondo nocturno con estrellas, barras con brillo y marcas, botones con resalte dorado, iconos de pixeles (`icon`), `chip` y `heading`. Como todas las pantallas RPG usan `ZeroUi`, se restilizan juntas. HUD del jugador rediseñado (rango, vida, resistencia, combo en rombos, efectos activos), barras de jefe, avisos y pantalla de muerte. Sin cambios de lógica.

@@ -71,6 +71,13 @@ final class ZeroDeathScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         super.render(g, mouseX, mouseY, delta);
         ZeroUi.skin(g, font, this);
+        g.fillGradient(0, 0, width, height / 4, 0x90000000, 0x00000000);
+        g.fillGradient(0, height * 3 / 4, width, height, 0x00000000, 0x90000000);
+        g.pose().pushMatrix();
+        g.pose().translate(width / 2.0F - 3.5F * 3, height / 2.0F - 78);
+        g.pose().scale(3.0F, 3.0F);
+        ZeroUi.icon(g, "skull", 0, 0, ZeroUi.RED);
+        g.pose().popMatrix();
         g.pose().pushMatrix();
         g.pose().translate(width / 2.0F, height / 2.0F - 46);
         g.pose().scale(2.5F, 2.5F);
