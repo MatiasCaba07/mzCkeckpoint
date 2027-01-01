@@ -35,3 +35,14 @@ java {
 
 // El mapa exportado (cientos de MB) no se duplica en el jar de fuentes.
 tasks.named('sourcesJar') { exclude 'rezero_map/**' }
+
+
+tasks.register('installMod', Copy) {
+    dependsOn tasks.named('build')
+
+    from(tasks.named('remapJar').flatMap { it.archiveFile })
+
+    into('C:/Users/User/curseforge/minecraft/Instances/asdasd/mods')
+
+    rename { 'mzcheckpoint-2.0.0.jar' }
+}
