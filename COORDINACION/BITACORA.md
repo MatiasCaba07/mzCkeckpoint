@@ -35,3 +35,7 @@
 - Por pedido del usuario, `wip/ui-01` se integró en `main` (avance directo a `7dfb2ba`, sin CI).
 - CAM-01: `client/rpg/ZeroCamera` y `mixin/ZeroCameraMixin` (sobre el hombro, tecla B, mira propia). `QuestClient` y `DialogueMenuClient` proyectan desde la cámara. Return by Death pasa a primera persona mientras dura, sin cambiar su lógica. Sin compilar.
 - Límites: no hay órbita libre (el personaje gira con la vista); montado se usa la cámara de Minecraft; las escenas del motor pueden dar un salto corto al devolver la cámara.
+
+## 2027-01-01 — Claude: CAM-01 verificada y GEO-01
+- El usuario informó que CAM-01 funcionó.
+- GEO-01: `data/mzcheckpoint/regions/geografia.json` (solo datos; ningún código lo lee todavía). Fuentes: wikis; varias páginas no cargaron y no se leyeron las novelas.

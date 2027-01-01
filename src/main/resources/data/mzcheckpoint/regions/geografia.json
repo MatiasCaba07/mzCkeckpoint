@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "consultado": "2027-01-01",
+  "aviso": "Fuentes secundarias (wikis); no se leyeron las novelas. Los mapas de REZERO MAP y las posiciones del mod no son canon.",
+  "certezas": {
+    "confirmado": "Dos fuentes consultadas coinciden, o la fuente cita la obra.",
+    "aproximado": "Una sola fuente secundaria, o solo se conoce la orientación general.",
+    "desconocido": "No se encontró en lo consultado. No inventarlo: si hace falta para el juego, es una decisión de diseño."
+  },
+  "hechos": [
+    {
+      "id": "naciones",
+      "dato": "Lugunica al este del continente, Kararagi al oeste, Volakia al sur y Gusteko al norte.",
+      "certeza": "confirmado",
+      "fuentes": [
+        "https://rezero.fandom.com/wiki/World",
+        "https://rezero.fandom.com/wiki/Terminology",
+        "https://www.otakumode.com/otapedia/anime/re_zero/rezero_lugnica"
+      ]
+    },
+    {
+      "id": "gran_cascada",
+      "dato": "La Gran Cascada rodea el continente y es el borde del mundo.",
+      "certeza": "aproximado",
+      "fuentes": [
+        "https://rezero.fandom.com/wiki/World"
+      ]
+    },
+    {
+      "id": "sin_mares",
+      "dato": "No hay océanos ni grandes mares, solo lagos y ríos.",
+      "certeza": "aproximado",
+      "fuentes": [
+        "https://rezero.fandom.com/wiki/World"
+      ],
+      "nota": "Afecta al generador: el mundo propio no debería tener océanos."
+    },
+    {
+      "id": "tigracy",
+      "dato": "El río Tigracy separa Lugunica de Kararagi.",
+      "certeza": "confirmado",
+      "fuentes": [
+        "https://rezero.fandom.com/wiki/World",
+        "docs/priestella/diseno.md"
+      ],
+      "nota": "W cita la novela ligera, vol. 16."
+    },
+    {
+      "id": "capital_posicion",
+      "dato": "La capital real está en el corazón de Lugunica, rodeada de montañas.",
+      "certeza": "aproximado",
+      "fuentes": [
+        "https://rezero.fandom.com/wiki/Royal_Capital",
+        "https://www.otakumode.com/otapedia/anime/re_zero/rezero_lugnica"
+      ]
+    },
+    {
+      "id": "capital_forma",
+      "dato": "Ciudad circular amurallada en cinco niveles: castillo, nobles, comercio, plebeyos y barrios bajos.",
+      "certeza": "aproximado",
+      "fuentes": [
+        "https://rezero.fandom.com/wiki/Royal_Capital"
+      ]
+    },
+    {
+      "id": "lifaus",
+      "dato": "El Gran Árbol de Flugel y el camino Lifaus están en la llanura de Lifaus.",
+      "certeza": "aproximado",
+      "fuentes": [
+        "https://rezero.fandom.com/wiki/Terminology"
+      ]
+    },
+    {
+      "id": "mathers",
+      "dato": "La mansión y la aldea de Irlam están en el territorio de Roswaal.",
+      "certeza": "aproximado",
+      "fuentes": [
+        "https://rezero.fandom.com/wiki/Terminology"
+      ]
+    },
+    {
+      "id": "santuario",
+      "dato": "El Santuario está en un claro de bosque dentro del territorio de Roswaal.",
+      "certeza": "aproximado",
+      "fuentes": [
+        "https://rezero.fandom.com/wiki/Sanctuary"
+      ]
+    },
+    {
+      "id": "priestella_oeste",
+      "dato": "Priestella está en el extremo oeste de Lugunica.",
+      "certeza": "aproximado",
+      "fuentes": [
+        "docs/priestella/diseno.md"
+      ]
+    },
+    {
+      "id": "priestella_agua",
+      "dato": "Priestella es una ciudad circular sobre un lago.",
+      "certeza": "confirmado",
+      "fuentes": [
+        "https://rezero.fandom.com/wiki/World",
+        "docs/priestella/diseno.md"
+      ],
+      "nota": "D cita la web novel, cap. 5-5."
+    },
+    {
+      "id": "augria",
+      "dato": "En las dunas de Augria están Mirula, el pueblo más cercano a ellas, y la Torre de Pléyades.",
+      "certeza": "confirmado",
+      "fuentes": [
+        "https://rezero.fandom.com/wiki/Terminology",
+        "https://rezero.fandom.com/wiki/Pleiades_Watchtower_Expedition"
+      ]
+    },
+    {
+      "id": "augria_este",
+      "dato": "La torre está hacia el este: más allá queda el extremo oriental del reino.",
+      "certeza": "aproximado",
+      "fuentes": [
+        "https://rezero.fandom.com/wiki/Terminology"
+      ]
+    },
+    {
+      "id": "elior",
+      "dato": "El bosque Elior está en el noreste de Lugunica, al suroeste de Ganacks y la cordillera Gina.",
+      "certeza": "aproximado",
+      "fuentes": [
+        "https://rezero.fandom.com/wiki/Elior_Forest"
+      ],
+      "nota": "T asocia la cordillera Gina con Agante; sin resolver."
+    },
+    {
+      "id": "capitales_regionales",
+      "dato": "Costuul y Picoutatte son capitales regionales (hay cinco).",
+      "certeza": "aproximado",
+      "fuentes": [
+        "https://rezero.fandom.com/wiki/Terminology"
+      ],
+      "nota": "No se sabe dónde quedan."
+    }
+  ],
+  "desconocido": [
+    "Dirección del territorio de Roswaal respecto de la capital.",
+    "Dirección de la llanura de Lifaus y del Gran Árbol respecto de la capital y de Roswaal.",
+    "Distancias y tiempos de viaje entre cualquiera de estos lugares.",
+    "Posición del Santuario respecto de la mansión y de Irlam.",
+    "Posición de Costuul, Picoutatte y las demás capitales regionales."
+  ],
+  "propios_del_proyecto": [
+    "Valdoria es original de ZeroCheckpoint; no es canon."
+  ]
+}
