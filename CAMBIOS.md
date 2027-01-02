@@ -1748,3 +1748,19 @@ Planos dentados de crines, cerdas y mechones añadidos a sus modelos (`tools/art
 - `Beast` ahora restaura también el daño al cuerno del topo emplumado al volver con Return by Death. Según `Rewind`, las mabestias creadas después del checkpoint (como los conejos nuevos) se eliminan y las muertas vuelven.
 
 - WORLD-01 (2-ene): `lugunica_v2` con las medidas reales (Augria, lagos) y Lifaus anclado al Árbol de Flugel. v1 intacto. Sin compilar ni probar.
+
+## Dragón terrestre: plumas en vez de bloques (SIN COMPILAR NI PROBAR EN EL JUEGO)
+- `tools/art/gen_fauna_models.py`: cresta, melena, penacho de la cola, flecos, pecho, cuello, brazos y muslos de `land_dragon` pasan a plumas planas en capas (silueta dentada y degradado). Mismos huesos y animaciones.
+- Regenerados `land_dragon.geo.json` y `land_dragon.png`. El dragón de agua y las Diana no cambian.
+- `tools/art/preview_beasts.py`: también dibuja modelos con UV de caja.
+- Vista previa por software; falta verlo en Minecraft.
+
+## Dragones: nuevo dragón terrestre y piel lisa en todos (SIN COMPILAR NI PROBAR EN EL JUEGO)
+- `land_dragon` rehecho según la referencia del usuario (reemplaza las plumas de la entrada anterior): gris carbón, panza color arena, pecho hondo y cintura fina, cola levantada con bandas de cuero, penachos compactos (cabeza, grupa y cola), casco y riendas. Mismos huesos, animaciones y montura.
+- Dragón de agua y Diana: la piel y las aletas ya no tienen patrón de escamas/cuadrícula. Su forma no cambia.
+- Vista previa por software; falta verlo en Minecraft.
+
+## Dragones en el estilo de las mabestias (SIN COMPILAR NI PROBAR EN EL JUEGO)
+- Nuevo `tools/art/beast_dragons.py`: terrestre, de agua y las tres Diana con cajas en ángulo, planos dentados y pixel art como el bestiario. Reemplaza la forma y textura de las entradas anteriores.
+- Conservan huesos, pivotes, rotaciones de reposo, animaciones y montura. Orden: `gen_fauna_models.py` y luego `beast_dragons.py`.
+- `beast_alex.py`: nuevo borde `^f` (pluma en hoja). `gen_fauna_models.py` ya no escribe geo/textura de dragones.
