@@ -1,3 +1,6 @@
+## Huidas: piernas al correr, segundo intento (2-ene-2027): SIN COMPILAR NI PROBAR
+- El primer arreglo no alcanzó: el personaje seguía rígido. Ahora la zancada se escribe al dibujar al jugador (`mixin/ChaseRunMixin`), en las dos huidas.
+
 ## Huidas: animación al correr y huida del árbol como la de Petelgeuse (1-ene-2027): SIN COMPILAR NI PROBAR
 - El personaje ya no va rígido al correr: la animación de las piernas se actualiza a mano.
 - La huida del Árbol de Flugel ahora es una persecución cinematográfica (`leviathan/TreeEscape`, reutiliza `ChaseClient`): carrera automática alejándose del tronco, cámara delante, troncos que caen y QTE con esquiva visible. Reemplaza los avisos sueltos anteriores.

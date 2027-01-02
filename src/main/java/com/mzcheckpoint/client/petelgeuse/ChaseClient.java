@@ -23,7 +23,7 @@ import net.minecraft.resources.Identifier;
  * La huida en el cliente: mueve al jugador por el recorrido, pone la camara delante mirando hacia atras (se ve a la arana),
  * y muestra los QTE con las teclas normales. Como la camara mira de frente al jugador, izquierda y derecha son las de la PANTALLA.
  */
-final class ChaseClient {
+public final class ChaseClient {
     private static final int DODGE_TICKS = 18;
     private static ChasePath path;
     private static int mode, bossId, ticks;
@@ -63,6 +63,12 @@ final class ChaseClient {
         if (s < 0 || Math.abs(serverS - s) > 3) { s = serverS; camS = s; double[] at = path.at(s); x = at[0]; y = at[1]; z = at[2]; }
         if (changed || !DirectorClient.playing()) camera(mc);
     }
+
+    /** Verdadero mientras esa entidad es nuestro jugador corriendo en una huida (lo usa ChaseRunMixin para animar las piernas). */
+    public static boolean running(net.minecraft.world.entity.Entity e) { return mode != 0 && speed > 0 && e == Minecraft.getInstance().player; }
+
+    /** Avance de la zancada, para el estado de dibujo del jugador. */
+    public static float stride(float partialTick) { return (ticks + partialTick) * 1.1f; }
 
     private static KeyMapping key(Minecraft mc, int kind) {
         return switch (kind) { case 0 -> mc.options.keyJump; case 1 -> mc.options.keyLeft; case 2 -> mc.options.keyRight; default -> mc.options.keyShift; };
@@ -120,8 +126,6 @@ final class ChaseClient {
         player.setYHeadRot(yaw);
         player.setYBodyRot(yaw);
         player.setXRot(0);
-        // el juego no ve el paso que damos nosotros: se anima la carrera a mano
-        if (speed > 0) player.walkAnimation.update(0.8f, 1f, 1f);
     }
 
     /** Altura del suelo en esa columna, buscando cerca de la altura del recorrido. */

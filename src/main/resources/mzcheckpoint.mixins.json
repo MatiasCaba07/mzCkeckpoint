@@ -25,6 +25,7 @@
                    "GardenVideoCameraMixin",
                    "GardenVideoCaptureMixin",
                    "PetelHidePlayersMixin",
+                   "ChaseRunMixin",
                    "BossBarSkinMixin"
                ],
     "injectors":  {
