@@ -1,23 +1,24 @@
-# WORLD-01: atlas preparado para estructuras más grandes (2-ene-2027, sin compilar ni probar)
+# WORLD-01: estructuras más grandes, disposición y sistemas (2-ene-2027, sin compilar ni probar)
 
-## Cómo funciona
-- `atlas/lugunica_v1.txt` fija el **centro** de cada sitio; el tamaño se lee de `regions/regions.tsv`.
-- Las entradas (`GATE`) son fracciones de la huella; los caminos las nombran (`@sitio.entrada`).
-- El radio llano de Priestella y el fin de su camino salen de `PriestellaPlan.LAKE_RADIUS`.
-- Si dos construcciones se superponen, el atlas lanza un error con sus nombres (no genera el mundo).
-- Revisado con un script (no en el juego): escalas 1, 1,5 y 2 sin superposiciones ni caminos que crucen huellas.
+## Disposición (decisión del usuario)
+Territorios Capital–Mathers contiguos, con Lifaus y el Árbol de Flugel como transición; sin separación de 6 km.
+Núcleos a ~2,2 km de borde a borde (~1,3 km con estructuras al doble). Santuario dentro del territorio Mathers, apartado.
 
-## Para quien cambie la escala
-1. Actualizar `regions.tsv` con los tamaños nuevos; revisar las fracciones `GATE` si cambia la forma.
-2. Hacerlo **antes** de que existan mundos de atlas: agrandar después mueve el origen y no es compatible.
-3. `CUEVA`, `VALDORIA` y los nodos intermedios de los caminos son coordenadas fijas.
+## Escala de estructuras
+- El atlas fija el **centro** de cada sitio; el tamaño sale de `regions/regions.tsv`. Las entradas (`GATE`) son fracciones.
+- El radio de Priestella sale de `PriestellaPlan.LAKE_RADIUS`. Si dos construcciones se superponen, error con sus nombres.
+- Revisado por script (no en el juego): escalas 1, 1,5 y 2.
 
-## Nuevo además
-Cuevas del atlas (`CAVE`), región de ciénaga, camino a la mansión.
+**A la cuenta de modelos y construcciones:** cuando las dimensiones sean definitivas, actualizá `regions.tsv` (y las
+fracciones `GATE` si cambia la forma) **antes** de crear mundos definitivos; después mover tamaños no es compatible.
+`VALDORIA`, `CUEVA`, `POSTA`, `UMBRAL` y los nodos intermedios son coordenadas fijas: revisalas.
+
+## Sistemas
+- `POSTA` + `/posta`: viaje en carruaje entre postas descubiertas (no en combate). Sin costo ni animación.
+- `UMBRAL`: cámara con los doce marcos del End; las fortalezas vainilla ya no se generan en mundos de atlas.
+- `AtlasSpawnersMixin`: sin patrullas, phantoms, mercader errante ni asedios.
+- Expansiones: `atlas/lugunica_v1.expansions` (vacío). Cada archivo declara `BOUNDS`; un mundo lo adopta solo si no generó
+  esa zona. Dentro de los límites rige el atlas compuesto: dejar 300 de margen para no crear escalones en el borde.
 
 ## Pendiente
-- **Decisión del usuario:** `docs/world/escala/` (rama main) registra como aprobado que Capital y Mathers sean contiguas;
-  el pedido de WORLD-01 pone la llanura de Lifaus entre ambas. El atlas sigue WORLD-01 (23 min corriendo).
-- Al unir con `main`: las mabestias nuevas usan biomas vainilla; en mundos de atlas hay que pasarlas por
-  `LugunicaBiomes.withOwn` en el punto común de registro de apariciones.
-- Acceso propio al End (hoy quedan las fortalezas vainilla), postas/viaje rápido, expansiones para guardados existentes.
+Dimensiones definitivas de las estructuras; Nether y End siguen vainilla; formas de postas y Umbral son provisionales.

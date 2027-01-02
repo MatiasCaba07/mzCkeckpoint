@@ -57,8 +57,9 @@ public final class AtlasChunkGenerator extends ChunkGenerator {
             for (int dz = 0; dz < 16; dz++) {
                 int x = pos.getMinBlockX() + dx, z = pos.getMinBlockZ() + dz;
                 Atlas.Column c = atlas.column(x, z);
-                for (int y = Atlas.MIN_Y, end = highest(c); y <= end; y++) {
-                    BlockState state = block(c, x, y, z);
+                Atlas.Landmark mark = atlas.landmark(x, z);
+                for (int y = Atlas.MIN_Y, end = highest(c, mark); y <= end; y++) {
+                    BlockState state = block(c, mark, x, y, z);
                     if (state.isAir()) continue;
                     chunk.setBlockState(at.set(x, y, z), state);
                     floor.update(dx, y, dz, state);
@@ -66,6 +67,19 @@ public final class AtlasChunkGenerator extends ChunkGenerator {
                 }
             }
         return CompletableFuture.completedFuture(chunk);
+    }
+
+    private static BlockState block(Atlas.Column c, Atlas.Landmark mark, int x, int y, int z) {
+        if (mark != null && y >= mark.y()) {
+            BlockState state = AtlasLandmarks.block(mark, x - mark.x(), y - mark.y(), z - mark.z());
+            if (state != null) return state;
+        }
+        return block(c, x, y, z);
+    }
+
+    private static int highest(Atlas.Column c, Atlas.Landmark mark) {
+        int y = highest(c);
+        return mark == null ? y : Math.max(y, mark.y() + AtlasLandmarks.HEIGHT);
     }
 
     private static int highest(Atlas.Column c) {
@@ -112,16 +126,18 @@ public final class AtlasChunkGenerator extends ChunkGenerator {
     @Override
     public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState random) {
         Atlas.Column c = atlas().column(x, z);
-        for (int y = highest(c); y >= Atlas.MIN_Y; y--)
-            if (type.isOpaque().test(block(c, x, y, z))) return y + 1;
+        Atlas.Landmark mark = atlas().landmark(x, z);
+        for (int y = highest(c, mark); y >= Atlas.MIN_Y; y--)
+            if (type.isOpaque().test(block(c, mark, x, y, z))) return y + 1;
         return Atlas.MIN_Y;
     }
 
     @Override
     public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState random) {
         Atlas.Column c = atlas().column(x, z);
-        BlockState[] states = new BlockState[highest(c) - Atlas.MIN_Y + 1];
-        for (int i = 0; i < states.length; i++) states[i] = block(c, x, Atlas.MIN_Y + i, z);
+        Atlas.Landmark mark = atlas().landmark(x, z);
+        BlockState[] states = new BlockState[highest(c, mark) - Atlas.MIN_Y + 1];
+        for (int i = 0; i < states.length; i++) states[i] = block(c, mark, x, Atlas.MIN_Y + i, z);
         return new NoiseColumn(Atlas.MIN_Y, states);
     }
 

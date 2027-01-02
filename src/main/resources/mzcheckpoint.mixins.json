@@ -6,6 +6,7 @@
                    "WorldMixin",
                    "AttackTickerMixin",
                    "StructureKeepOutMixin",
+                   "AtlasSpawnersMixin",
                    "MultiNoiseParametersAccessor",
                    "SharedDeathDropsMixin"
                ],

@@ -51,6 +51,15 @@ public final class Atlas {
         }
     }
 
+    /** Construccion pequena propia que escribe el generador. kind: posta o umbral. */
+    public record Landmark(String kind, String id, String name, int x, int y, int z) {
+        public boolean covers(int px, int pz) { int r = kind.equals("umbral") ? 7 : 3; return Math.abs(px - x) <= r && Math.abs(pz - z) <= r; }
+    }
+    /** Zona agregada despues de publicar el atlas: dentro de sus limites rige el atlas compuesto, fuera no cambia nada. */
+    private record Expansion(int x0, int z0, int x1, int z1, Atlas composite) {
+        boolean contains(int x, int z) { return x >= x0 && x <= x1 && z >= z0 && z <= z1; }
+    }
+
     private static final ConcurrentHashMap<String, Atlas> CACHE = new ConcurrentHashMap<>();
 
     public static Atlas get(String name) {
@@ -74,10 +83,54 @@ public final class Atlas {
     private int[] valdoria, cave, priestella;
     private final Map<String, Gate> gates = new LinkedHashMap<>();
     private final List<Cave> caves = new ArrayList<>();
+    private final List<Landmark> landmarks = new ArrayList<>();
+    private volatile List<Expansion> expansions = List.of();
     /** Distancia entre una construccion y el punto donde el camino la enfrenta. */
     private static final int GATE_APPROACH = 60;
 
-    public Map<String, Site> sites() { return sites; }
+    public Map<String, Site> sites() {
+        if (expansions.isEmpty()) return sites;
+        Map<String, Site> all = new LinkedHashMap<>(sites);
+        for (Expansion e : expansions) e.composite().sites.forEach(all::putIfAbsent);
+        return all;
+    }
+
+    public List<Landmark> landmarks() {
+        if (expansions.isEmpty()) return landmarks;
+        List<Landmark> all = new ArrayList<>(landmarks);
+        for (Expansion e : expansions) for (Landmark m : e.composite().landmarks) if (e.contains(m.x(), m.z()) && !all.contains(m)) all.add(m);
+        return all;
+    }
+
+    /** El hito que ocupa esta columna, o null. */
+    public Landmark landmark(int x, int z) {
+        for (Expansion e : expansions) if (e.contains(x, z)) return e.composite().landmark(x, z);
+        for (Landmark m : landmarks) if (m.covers(x, z)) return m;
+        return null;
+    }
+
+    /**
+     * Reemplaza las expansiones activas de este mundo. Cada una es el contenido de un archivo con una linea
+     * "BOUNDS x0 z0 x1 z1" y lineas normales de atlas. Solo debe recibir zonas que el mundo aun no genero.
+     */
+    public void adopt(String name, List<List<String>> files) {
+        List<Expansion> out = new ArrayList<>();
+        List<String> lines = new ArrayList<>(resource("/data/mzcheckpoint/atlas/" + name + ".txt"));
+        for (List<String> file : files) {
+            int[] b = bounds(file);
+            for (String line : file) if (!line.strip().startsWith("BOUNDS")) lines.add(line);
+            out.add(new Expansion(b[0], b[1], b[2], b[3], new Atlas(lines)));
+        }
+        expansions = List.copyOf(out);
+    }
+
+    public static int[] bounds(List<String> file) {
+        for (String line : file) {
+            String[] f = line.strip().split("\\s+");
+            if (f[0].equals("BOUNDS")) return new int[] {Integer.parseInt(f[1]), Integer.parseInt(f[2]), Integer.parseInt(f[3]), Integer.parseInt(f[4])};
+        }
+        throw new IllegalArgumentException("atlas: expansion sin BOUNDS");
+    }
     public Map<String, int[]> netherSites() { return nether; }
     /** {x, y, z} */
     public int[] valdoria() { return valdoria.clone(); }
@@ -126,6 +179,8 @@ public final class Atlas {
                 }
                 case "NETHER" -> nether.put(f[1], new int[] {i(f, 2), i(f, 3)});
                 case "VALDORIA" -> { valdoria = new int[] {i(f, 1), i(f, 2), i(f, 3)}; pads.add(new Pad(valdoria[0], valdoria[2], valdoria[0], valdoria[2], 180, valdoria[1], false)); }
+                case "POSTA" -> landmark(new Landmark("posta", f[1], f[5].replace('_', ' '), i(f, 2), i(f, 4), i(f, 3)), 8);
+                case "UMBRAL" -> landmark(new Landmark("umbral", "umbral", "Umbral", i(f, 1), i(f, 2), i(f, 3)), 16);
                 case "CUEVA" -> { cave = new int[] {i(f, 1), i(f, 2), i(f, 3)}; pads.add(new Pad(cave[0] - 12, cave[2] - 14, cave[0] + 12, cave[2] + 10, 0, cave[1], false)); }
                 case "PRIESTELLA" -> {
                     priestella = new int[] {i(f, 1), i(f, 2)};
@@ -156,6 +211,11 @@ public final class Atlas {
                 if (p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3])
                     throw new IllegalStateException("[mzcheckpoint] atlas: se superponen " + names.get(a) + " y " + names.get(b));
             }
+    }
+
+    private void landmark(Landmark m, int radius) {
+        landmarks.add(m);
+        pads.add(new Pad(m.x(), m.z(), m.x(), m.z(), radius, m.y(), false));
     }
 
     private static int snap(double v) { return (int) Math.round(v / 16) * 16; }
@@ -251,6 +311,7 @@ public final class Atlas {
     }
 
     public Column column(int x, int z) {
+        for (Expansion e : expansions) if (e.contains(x, z)) return e.composite().column(x, z);
         double rough = relief(x, z);
         double h = baseHeight + rough * baseAmp;
         String biome = noise(x, z, 900, 4) + noise(x, z, 230, 5) * 0.4 > 0.12 ? "forest" : "plain";
@@ -344,6 +405,9 @@ public final class Atlas {
                 }
             }
         }
+
+        // alrededor de un hito no crece vegetacion
+        for (Landmark m : landmarks) if (Math.abs(x - m.x()) <= 9 && Math.abs(z - m.z()) <= 9) road = true;
 
         int top = (int) Math.max(MIN_Y + 8, Math.min(MAX_TOP, Math.round(h)));
         if (surface == Surface.LAND && mountain > 30) {

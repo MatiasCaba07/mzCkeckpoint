@@ -18,4 +18,5 @@ WORLD-01: toca `NaturalWorldgen`, `RegionLayout`, `RegionTerrain`, `StructureKee
 
 ## 2-ene-2027 — WORLD-01 y escala de estructuras
 - WORLD-01 no toca plantillas, `regions.json/tsv`, `PriestellaPlan` ni `RegionPlanner.ORIGIN_Y`. Ver `docs/world-01/WORLD-01-ESCALA-ESTRUCTURAS.md`.
-- Sin resolver: contigüidad Capital–Mathers (`docs/world/escala/`) contra Lifaus entre ambas (pedido de WORLD-01).
+- Resuelto por el usuario (2-ene): territorios contiguos con Lifaus como transición; sin 6 km. Aplicado en el atlas.
+- Pendiente de la cuenta de modelos: dimensiones definitivas de las estructuras.

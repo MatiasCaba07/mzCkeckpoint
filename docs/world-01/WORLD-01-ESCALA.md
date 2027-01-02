@@ -1,5 +1,7 @@
 # Escala
 
+> **2-ene-2027:** las posiciones y tiempos del oeste cambiaron; manda `WORLD-01-ESCALA-ESTRUCTURAS.md` y el atlas.
+
 1 bloque = 1 m.
 
 | Marco | Superficie en chunks si se generara todo |

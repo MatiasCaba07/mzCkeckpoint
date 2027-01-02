@@ -4,6 +4,8 @@ import com.mzcheckpoint.mixin.MultiNoiseParametersAccessor;
 import com.mzcheckpoint.worldgen.atlas.Atlas;
 import com.mzcheckpoint.worldgen.atlas.AtlasBiomeSource;
 import com.mzcheckpoint.worldgen.atlas.AtlasChunkGenerator;
+import com.mzcheckpoint.worldgen.atlas.AtlasExpansions;
+import com.mzcheckpoint.worldgen.atlas.AtlasTravel;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
 import net.fabricmc.api.ModInitializer;
@@ -42,11 +44,10 @@ public final class NaturalWorldgen implements ModInitializer {
         return source instanceof AtlasBiomeSource a ? a.atlas() : null;
     }
 
-    /** In an atlas world only this mod's own structures and strongholds may start: the geography is authored. */
+    /** In an atlas world only this mod's own structures may start: the geography is authored and the End portal is in the Umbral. */
     public static boolean atlasKeepsOut(String structureId) {
         MinecraftServer server = current;
-        return server != null && server.overworld() != null && structureId != null && !structureId.startsWith("mzcheckpoint:")
-            && !structureId.equals("minecraft:stronghold") && atlas(server) != null;   // sin fortalezas no habria portal al End
+        return server != null && server.overworld() != null && structureId != null && !structureId.startsWith("mzcheckpoint:") && atlas(server) != null;
     }
 
     private static final ResourceKey<MultiNoiseBiomeSourceParameterList> REGIONS_PARAMETERS = ResourceKey.create(
@@ -83,6 +84,8 @@ public final class NaturalWorldgen implements ModInitializer {
         BiomeModifications.addFeature(BiomeSelectors.foundInTheNether(), GenerationStep.Decoration.TOP_LAYER_MODIFICATION, regionSlice);
         IntegrationConfig.load(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir());
         RezeroCommand.register();
+        AtlasTravel.register();
+        AtlasExpansions.register();
         Registry.register(BuiltInRegistries.BIOME_SOURCE, Identifier.fromNamespaceAndPath("mzcheckpoint", "atlas"), AtlasBiomeSource.CODEC);
         Registry.register(BuiltInRegistries.CHUNK_GENERATOR, Identifier.fromNamespaceAndPath("mzcheckpoint", "atlas"), AtlasChunkGenerator.CODEC);
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath("mzcheckpoint", "zz_atlas_roads"), new AtlasRoadFeature());

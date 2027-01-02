@@ -28,6 +28,10 @@ public final class LugunicaBiomes {
         if (vanilla == Biomes.WINDSWEPT_HILLS) return key("cumbres_de_lugunica");
         if (vanilla == Biomes.SNOWY_TAIGA) return key("taiga_del_norte");   // alli viven las bestias de frio
         if (vanilla == Biomes.SWAMP) return key("cienaga_de_lugunica");
+        if (vanilla == Biomes.RIVER) return key("aguas_de_lugunica");
+        if (vanilla == Biomes.TAIGA) return key("taiga_del_norte");
+        if (vanilla == Biomes.STONY_PEAKS || vanilla == Biomes.DRIPSTONE_CAVES) return key("cumbres_de_lugunica");
+        if (vanilla == Biomes.BADLANDS) return key("desierto_de_augria");
         return null;
     }
 

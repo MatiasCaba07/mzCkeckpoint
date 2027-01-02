@@ -1737,3 +1737,5 @@ Ninguna aparece sola en el mundo (solo `/summon`, hasta que la campaña las use)
 - `coffin_centipede`: carga el ataúd; solo se defiende. Todavía no se puede montar ni sigue una ruta.
 - `black_serpent`: invisible e invulnerable (salvo `/kill`); deja sombra, envenena y marea a quien se acerque y se va a los 3 minutos. No cambia bloques.
 - Sin verificar: comportamiento con Return by Death de los conejos creados durante el combate.
+
+- WORLD-01 (2-ene): Capital–Mathers contiguas con Lifaus de transición, postas con carruaje (`/posta`), Umbral (acceso propio al End), sin apariciones vainilla, expansiones de atlas. Sin compilar ni probar. Ver `docs/world-01/WORLD-01-ESCALA-ESTRUCTURAS.md`.
