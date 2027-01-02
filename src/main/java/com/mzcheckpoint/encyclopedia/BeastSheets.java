@@ -143,5 +143,29 @@ final class BeastSheets {
             "Desiertos. Muy raro.",
             "Lo rodean pequeñas llamas, sus golpes prenden fuego y se regenera mientras no esté en llamas.",
             "Vida 180 · Daño 14. Botín: glándulas de brasas y huesos.");
+        EncyclopediaSheets.put("bestiary/great_rabbit", "great_rabbit", 16,
+            "Una de las tres grandes mabestias: no es un conejo gigante, es un enjambre de conejos blancos con un cuerno.",
+            "Siempre tiene hambre. Ataca a personas y animales y se sigue dividiendo mientras haya presas.",
+            "No aparece por sí solo.",
+            "Cuantos más queden vivos, más habrá. Nunca más de 24 a la vez.",
+            "Vida 3 · Daño 2 cada uno.");
+        EncyclopediaSheets.put("bestiary/crimson_scorpion", "crimson_scorpion", 40,
+            "Escorpión gigantesco de coraza oscura y articulaciones encendidas, ligado a Shaula.",
+            "Dispara una aguja de luz a distancia: primero traza la línea. Apártate.",
+            "No aparece por sí solo.",
+            "Su aguijón y sus agujas envenenan.",
+            "Vida 260 · Daño 12. Botín: ojos de araña y polvo de piedra luminosa.");
+        EncyclopediaSheets.put("bestiary/coffin_centipede", "coffin_centipede", 24,
+            "Mabestia de muchas patas que carga el ataúd de Daphne.",
+            "No ataca si la dejan en paz.",
+            "No aparece por sí sola.",
+            "Coraza dura.",
+            "Vida 80 · Daño 6. Botín: hilo y huesos.");
+        EncyclopediaSheets.put("bestiary/black_serpent", "black_serpent", 12,
+            "Una de las tres grandes mabestias. Nadie la ha visto: solo se la oye arrastrarse.",
+            "No se puede combatir. Donde pasa quedan la enfermedad y una sombra negra: aléjate.",
+            "No aparece por sí sola.",
+            "Envenena y enferma a quien se acerque.",
+            "Se retira sola a los pocos minutos.");
     }
 }

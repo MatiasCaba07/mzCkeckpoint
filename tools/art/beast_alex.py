@@ -679,7 +679,85 @@ def hungry_horse_king():
            "claw": (44, 24, 48), "horn": (44, 24, 56), "tail": (150, 50, 62), "glow": (255, 150, 34)}
     return bones, pal
 
-MODELS = {"sandworm": sandworm, "feathered_mole": feathered_mole, "hungry_horse_king": hungry_horse_king, "ruin_lizard": ruin_lizard, "ember_salamander": ember_salamander, "root_beetle": root_beetle, "cave_spider": cave_spider, "ash_crow": ash_crow,
+# =================================================================== Great Rabbit: one of the swarm (small, white, forehead horn)
+def great_rabbit():
+    bones = [B("root", None, (0, 0, 0)),
+        B("body", "root", (0, 6, 0), [C("snow", -3, 2, -3, 6, 5.4, 6), C("snow", -3.4, 2, 0, 6.8, 6.4, 5, (-10, 0, 0), (0, 5, 2)), C("shade", -2, 1.4, -2, 4, 1, 6), C("snow", -1.4, 6, 4.6, 2.8, 2.8, 2.4)] + both(C("snow^b", 3.5, 1.4, -2, 0, 3, 5))),
+        B("head", "body", (0, 7, -3), [C("snow", -2.6, 5, -7, 5.2, 4.8, 4.4), C("snow", -1.5, 5, -8.4, 3, 2.4, 1.6), C("nose", -0.5, 6.6, -8.7, 1, 0.8, 0.6), C("maw", -1.4, 4.6, -8.2, 2.8, 1, 1), C("fang", -1.2, 4.2, -8.5, 2.4, 1.6, 0),
+              C("horn", -0.5, 9.4, -6.4, 1, 2.6, 1, (18, 0, 0), (0, 9.6, -6))]
+            + both(C("glow", 1.3, 7.2, -7.3, 1.2, 1.2, 0.6), C("snow", 0.9, 9.4, -4.4, 1.8, 5.6, 1, (-22, 0, 14), (1.8, 9.6, -4)), C("ear", 1.3, 10, -4.6, 1, 4.4, 0.4, (-22, 0, 14), (1.8, 9.6, -4))))]
+    up = lambda f: (C("snow", 1.2, 1, -2.8, 1.8, 2.6, 2),) if f == "f" else (C("snow", 1.8, 0.8, 0.6, 2.4, 3.8, 4),)
+    low = lambda f: (C("shade", 1.3, 0, -3.8, 1.6, 1.2, 2.6),) if f == "f" else (C("shade", 1.9, 0, -1, 2.2, 1.2, 4.6),)
+    bones += legs4(2, 2, 1, -2, 2, up, low)
+    pal = {"snow": (236, 238, 244), "shade": (196, 198, 210), "nose": (214, 120, 132), "ear": (220, 160, 168), "maw": (120, 24, 34), "fang": (246, 244, 232), "horn": (224, 206, 160), "glow": (255, 44, 44)}
+    return bones, pal
+
+# =================================================================== Crimson Scorpion (Shaula), after the user's reference
+def crimson_scorpion():
+    import math
+    back = [C("shell", -11, 8, -12, 22, 9, 12), C("shell", -12, 8, -1, 24, 10, 10, (4, 0, 0), (0, 13, 3)), C("shell", -10, 8, 8, 20, 8, 9, (8, 0, 0), (0, 12, 10)), C("plate", -7, 16.4, -10, 14, 2, 8), C("plate", -8, 17.4, -1, 16, 2, 8, (4, 0, 0), (0, 13, 3)),
+            C("plate", -6, 15.6, 8, 12, 2, 7, (8, 0, 0), (0, 12, 10)), C("amber", -8, 7, -8, 16, 1.4, 22), C("star", -0.7, 19.4, -0.4, 1.4, 0.6, 6), C("star", -2.6, 19.5, 1.9, 5.2, 0.6, 1.4), C("star", -1.4, 19.6, 1.2, 2.8, 0.6, 2.8, (0, 45, 0), (0, 19.9, 2.6))]
+    bones = [B("root", None, (0, 0, 0)), B("body", "root", (0, 12, 0), back),
+        B("head", "body", (0, 12, -12), [C("shell", -8, 8, -19, 16, 8, 8), C("plate", -6, 15, -18, 12, 2, 7, (8, 0, 0), (0, 15, -12))]
+            + both(C("glow", 1.4, 13.4, -19.6, 2, 2, 0.8), C("glow", 4.6, 12.4, -19.4, 1.6, 1.6, 0.8), C("glow", 2.6, 16.6, -17.4, 1.4, 0.8, 1.4), C("amber", 2, 6.6, -20.6, 2.4, 3.6, 2.4, (-16, 0, 0), (3, 9, -19)), C("claw", 2.6, 4, -21.4, 1.2, 3, 1.2, (24, 0, 0), (3, 6, -21))))]
+    for i, (z, yaw) in enumerate(((-8, -48), (-2, -18), (5, 16), (11, 50))):
+        for side, sf in ((-1, "_r"), (1, "_l")):
+            m = lambda *cs, sf=sf: [x if sf == "_l" else flip(x) for x in cs]
+            n = f"leg{i + 1}{sf}"
+            bones += [B(n, "body", (10 * side, 11, z), m(C("shell", 10, 9, z - 2.4, 14, 4.6, 4.8), C("amber", 8.6, 9.4, z - 1.8, 2.6, 3.6, 3.6), C("plate", 12, 13, z - 1.8, 9, 1.4, 3.6)), (0, yaw * side, -30 * side)),
+                      B(n + "_low", n, (24 * side, 11, z), m(C("amber", 22.6, 9.4, z - 1.9, 3.4, 3.8, 3.8), C("shell", 25, 9.4, z - 2, 11, 3.8, 4), C("amber", 35.4, 9.8, z - 1.4, 2.4, 2.8, 2.8), C("shell", 37, 10, z - 1.2, 7, 2.4, 2.4), C("claw", 43.6, 10.4, z - 0.7, 3, 1.4, 1.4)), (0, 0, 90 * side))]
+    for side, sf in ((-1, "_r"), (1, "_l")):
+        m = lambda *cs, sf=sf: [x if sf == "_l" else flip(x) for x in cs]
+        bones += [B("pincer" + sf, "body", (8 * side, 11, -15), m(C("shell", 6.4, 8, -27, 7, 7, 14, (0, -24, 0), (9, 11, -15)), C("amber", 11, 8.6, -29.6, 5.6, 5.6, 5.6), C("shell", 10, 7.4, -40, 8.4, 8, 12, (0, -6, 0), (14, 11, -29))), (0, 0, 0)),
+                  B("claw" + sf, "pincer" + sf, (15 * side, 11, -38), m(C("shell", 9, 5.6, -49, 14, 11, 12), C("plate", 11, 16, -48, 10, 2, 10), C("amber", 9.6, 8, -52, 3.4, 5, 4), C("shell", 8.6, 8, -58, 4, 5, 8, (0, -8, 0), (11, 10, -50)), C("amber", 9.6, 9, -63, 2.4, 3, 6, (0, -18, 0), (11, 10, -57)),
+                          C("shell", 17.6, 8, -60, 4.6, 5.6, 12, (0, 8, 0), (20, 10, -49)), C("amber", 16.8, 8.8, -66, 3, 3.6, 7, (0, 20, 0), (19, 10, -59)), C("claw", 14.6, 9.6, -69, 1.6, 1.8, 4, (0, 30, 0), (17, 10, -65))))]
+    # tail: six armoured links curving up and forward over the back, ending in the stinger
+    prev, y, z = "body", 12.0, 16.0
+    for i, th in enumerate((55, 30, 6, -18, -44, -72)):
+        n = f"tail{i + 1}"; ln = 11.5 - i * 0.6; w = 9.4 - i * 0.9
+        rad = math.radians(th); piv_ = (0, y, z); rot = (-th, 0, 0)
+        bones.append(B(n, prev, piv_, [C("amber", -w * 0.32, y - 1, z - w * 0.32, w * 0.64, 3.4, w * 0.64, rot, piv_), C("shell", -w / 2, y + 2, z - w / 2, w, ln - 2, w, rot, piv_), C("plate", -w * 0.3, y + 3, z + w / 2 - 0.4, w * 0.6, ln - 4, 1.4, rot, piv_)]))
+        prev = n; y += ln * math.cos(rad); z += ln * math.sin(rad)
+    piv_, rot = (0, y, z), (104, 0, 0)
+    bones.append(B("stinger", prev, piv_, [C("amber", -2, y - 1, z - 2, 4, 3, 4, rot, piv_), C("shell", -3.8, y + 1.6, z - 3.8, 7.6, 9, 7.6, rot, piv_), C("shell", -2.6, y + 10, z - 2.6, 5.2, 4, 5.2, rot, piv_), C("amber", -1.4, y + 13.6, z - 1.4, 2.8, 4, 2.8, rot, piv_), C("claw", -0.6, y + 17, z - 0.6, 1.2, 3.4, 1.2, rot, piv_)]
+                   + [C("glow", x, y + 4 + k * 2.6, z + 3.5, 1.4, 1.4, 0.8, rot, piv_) for x, k in ((-2, 0), (0.6, 0), (-0.7, 1))]))
+    pal = {"shell": (52, 52, 64), "plate": (74, 74, 88), "amber": (244, 158, 26), "claw": (255, 192, 46), "star": (255, 222, 50), "glow": (236, 40, 44)}
+    return bones, pal
+
+# =================================================================== Coffin Centipede (Daphne): many legs under a black coffin
+def coffin_centipede():
+    bones = [B("root", None, (0, 0, 0)),
+        B("body", "root", (0, 9, 0), [C("coffin", -8, 14, -14, 16, 11, 30), C("coffin", -6, 14, -19, 12, 11, 5), C("coffin", -6, 14, 16, 12, 11, 5), C("trim", -8.6, 22, -14.4, 17.2, 1.4, 30.8), C("trim", -0.8, 25, -12, 1.6, 0.8, 22), C("trim", -4, 25.1, -8, 8, 0.8, 1.6), C("slot", -5, 19, -19.6, 10, 2.4, 0.8)]
+              + [C("chain", -8.9, 13, z, 17.8, 13, 1.4) for z in (-9, 9)])]
+    prev, z = "body", -18.0
+    for i in range(6):
+        seg = f"seg{i + 1}"; zz = -16 + 7.4 * i
+        bones.append(B(seg, "body", (0, 10, zz + 3), [C("hide", -7, 7, zz, 14, 6.4, 6.8), C("plate", -6, 13, zz + 0.6, 12, 1.4, 5.6)]))
+        for side, sf in ((-1, "_r"), (1, "_l")):
+            m = lambda *cs, sf=sf: [x if sf == "_l" else flip(x) for x in cs]
+            n = f"leg{i + 1}{sf}"
+            bones += [B(n, seg, (7 * side, 10, zz + 3), m(C("leg", 7, 8.8, zz + 2, 8, 2.4, 2.4), C("joint", 13.6, 8.6, zz + 1.8, 2.8, 2.8, 2.8)), (0, 0, -24 * side)),
+                      B(n + "_low", n, (15 * side, 10, zz + 3), m(C("leg", 15, 9, zz + 2.2, 12, 2, 2), C("claw", 26.4, 9.4, zz + 2.5, 3, 1.2, 1.2)), (0, 0, 88 * side))]
+    bones += [B("head", "body", (0, 10, -18), [C("hide", -6, 6, -27, 12, 8, 10), C("plate", -5, 13.6, -26, 10, 1.6, 8)]
+                + both(C("glow", 2.2, 10.6, -27.6, 2.2, 1.6, 0.8), C("claw", 4, 5, -32, 2, 2, 6, (0, -22, 0), (5, 6, -27)), C("claw", 2.6, 5, -35, 1.4, 1.6, 4, (0, -46, 0), (3.4, 6, -32)), C("leg", 2.4, 13, -32, 0.8, 0.8, 8, (26, -24, 0), (3, 14, -25)))),
+              B("tail1", "body", (0, 10, 29), [C("hide", -5, 7.4, 28, 10, 5.4, 7)] + both(C("claw", 2.4, 8.6, 34, 1.6, 1.6, 9, (10, 20, 0), (3, 9, 34))))]
+    pal = {"coffin": (36, 30, 38), "trim": (150, 122, 70), "slot": (10, 6, 10), "chain": (112, 112, 122), "hide": (108, 42, 44), "plate": (140, 62, 52), "leg": (86, 34, 40), "joint": (196, 130, 74), "claw": (226, 196, 140), "glow": (255, 190, 60)}
+    return bones, pal
+
+# =================================================================== Black Serpent: it is never seen; this shape only backs the entity
+def black_serpent():
+    bones = [B("root", None, (0, 0, 0)), B("body", "root", (0, 3, 0), [C("ink", -4, 0, -5, 8, 6, 10)])]
+    prev, z = "body", 5
+    for i in range(8):
+        w = 7.4 - 0.75 * i; n = f"tail{i + 1}"
+        bones.append(B(n, prev, (0, 2, z), [C("ink", -w / 2, 0, z - 0.4, w, w * 0.75, 6.4), C("smoke^t", 0, w * 0.75, z, 0, 3, 6)])); prev = n; z += 6
+    bones += [B("neck", "body", (0, 4, -5), [C("ink", -3.4, 2, -13, 6.8, 6, 9), C("smoke^t", 0, 8, -12, 0, 4, 7)], (-20, 0, 0)),
+              B("head", "neck", (0, 5, -13), [C("ink", -4.4, 3, -22, 8.8, 4.4, 9.4)] + both(C("glow", 2, 6, -21, 1.4, 1, 1.4))),
+              B("jaw", "head", (0, 3.6, -14), [C("ink", -3.6, 1.6, -21, 7.2, 1.6, 8)])]
+    pal = {"ink": (18, 14, 24), "smoke": (48, 38, 62), "glow": (150, 60, 220)}
+    return bones, pal
+
+MODELS = {"great_rabbit": great_rabbit, "crimson_scorpion": crimson_scorpion, "coffin_centipede": coffin_centipede, "black_serpent": black_serpent, "sandworm": sandworm, "feathered_mole": feathered_mole, "hungry_horse_king": hungry_horse_king, "ruin_lizard": ruin_lizard, "ember_salamander": ember_salamander, "root_beetle": root_beetle, "cave_spider": cave_spider, "ash_crow": ash_crow,
           "abonsconda": abonsconda, "misfortune_bird": misfortune_bird, "river_biter": river_biter, "lake_turtle": lake_turtle, "cliff_stalker": cliff_stalker,
           "horned_mouse": horned_mouse, "possum": possum, "benescy": benescy, "swamp_toad": swamp_toad, "borer_mole": borer_mole,
           "horned_wolf": horned_wolf, "guiltylowe": guiltylowe, "orthrus": orthrus, "snow_blight": snow_blight,
@@ -694,7 +772,7 @@ def enlarge(bones, k):
         b["pivot"] = [v * k for v in b["pivot"]]
         b["cubes"] = [(c[0],) + tuple(v * k for v in c[1:7]) + ((c[7], tuple(v * k for v in c[8])) if len(c) > 7 else ()) for c in b["cubes"]]
 
-SQUAT = {"swamp_toad", "lake_turtle", "benescy", "hungry_horse_king", "feathered_mole", "sandworm"}           # these are meant to be short
+SQUAT = {"swamp_toad", "lake_turtle", "benescy", "hungry_horse_king", "feathered_mole", "sandworm", "great_rabbit"}           # these are meant to be short
 
 def lengthen(name, bones, factor=0.45):
     """Quadrupeds get a longer trunk: the body bone's cubes are stretched along z and everything hanging from it moves rigidly with its end."""

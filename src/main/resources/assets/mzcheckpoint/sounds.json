@@ -5351,5 +5351,333 @@
         "attenuation_distance": 20
       }
     ]
+  },
+  "beast.great_rabbit.ambient": {
+    "subtitle": "subtitles.mzcheckpoint.beast.great_rabbit.ambient",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/great_rabbit_ambient_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/great_rabbit_ambient_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/great_rabbit_ambient_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.great_rabbit.alert": {
+    "subtitle": "subtitles.mzcheckpoint.beast.great_rabbit.alert",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/great_rabbit_alert_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "mzcheckpoint:beast/great_rabbit_alert_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.great_rabbit.attack": {
+    "subtitle": "subtitles.mzcheckpoint.beast.great_rabbit.attack",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/great_rabbit_attack_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/great_rabbit_attack_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.great_rabbit.hurt": {
+    "subtitle": "subtitles.mzcheckpoint.beast.great_rabbit.hurt",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/great_rabbit_hurt_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/great_rabbit_hurt_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.great_rabbit.death": {
+    "subtitle": "subtitles.mzcheckpoint.beast.great_rabbit.death",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/great_rabbit_death_1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.great_rabbit.step": {
+    "subtitle": "subtitles.mzcheckpoint.beast.great_rabbit.step",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/great_rabbit_step_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/great_rabbit_step_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/great_rabbit_step_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.crimson_scorpion.ambient": {
+    "subtitle": "subtitles.mzcheckpoint.beast.crimson_scorpion.ambient",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/crimson_scorpion_ambient_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/crimson_scorpion_ambient_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/crimson_scorpion_ambient_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.crimson_scorpion.alert": {
+    "subtitle": "subtitles.mzcheckpoint.beast.crimson_scorpion.alert",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/crimson_scorpion_alert_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "mzcheckpoint:beast/crimson_scorpion_alert_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.crimson_scorpion.attack": {
+    "subtitle": "subtitles.mzcheckpoint.beast.crimson_scorpion.attack",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/crimson_scorpion_attack_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/crimson_scorpion_attack_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.crimson_scorpion.hurt": {
+    "subtitle": "subtitles.mzcheckpoint.beast.crimson_scorpion.hurt",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/crimson_scorpion_hurt_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/crimson_scorpion_hurt_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.crimson_scorpion.death": {
+    "subtitle": "subtitles.mzcheckpoint.beast.crimson_scorpion.death",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/crimson_scorpion_death_1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.crimson_scorpion.step": {
+    "subtitle": "subtitles.mzcheckpoint.beast.crimson_scorpion.step",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/crimson_scorpion_step_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/crimson_scorpion_step_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/crimson_scorpion_step_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.coffin_centipede.ambient": {
+    "subtitle": "subtitles.mzcheckpoint.beast.coffin_centipede.ambient",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/coffin_centipede_ambient_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/coffin_centipede_ambient_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/coffin_centipede_ambient_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.coffin_centipede.alert": {
+    "subtitle": "subtitles.mzcheckpoint.beast.coffin_centipede.alert",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/coffin_centipede_alert_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "mzcheckpoint:beast/coffin_centipede_alert_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.coffin_centipede.attack": {
+    "subtitle": "subtitles.mzcheckpoint.beast.coffin_centipede.attack",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/coffin_centipede_attack_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/coffin_centipede_attack_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.coffin_centipede.hurt": {
+    "subtitle": "subtitles.mzcheckpoint.beast.coffin_centipede.hurt",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/coffin_centipede_hurt_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/coffin_centipede_hurt_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.coffin_centipede.death": {
+    "subtitle": "subtitles.mzcheckpoint.beast.coffin_centipede.death",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/coffin_centipede_death_1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.coffin_centipede.step": {
+    "subtitle": "subtitles.mzcheckpoint.beast.coffin_centipede.step",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/coffin_centipede_step_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/coffin_centipede_step_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/coffin_centipede_step_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.black_serpent.ambient": {
+    "subtitle": "subtitles.mzcheckpoint.beast.black_serpent.ambient",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/black_serpent_ambient_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/black_serpent_ambient_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/black_serpent_ambient_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.black_serpent.alert": {
+    "subtitle": "subtitles.mzcheckpoint.beast.black_serpent.alert",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/black_serpent_alert_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "mzcheckpoint:beast/black_serpent_alert_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.black_serpent.attack": {
+    "subtitle": "subtitles.mzcheckpoint.beast.black_serpent.attack",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/black_serpent_attack_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/black_serpent_attack_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.black_serpent.hurt": {
+    "subtitle": "subtitles.mzcheckpoint.beast.black_serpent.hurt",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/black_serpent_hurt_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/black_serpent_hurt_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "beast.black_serpent.death": {
+    "subtitle": "subtitles.mzcheckpoint.beast.black_serpent.death",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/black_serpent_death_1",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "beast.black_serpent.step": {
+    "subtitle": "subtitles.mzcheckpoint.beast.black_serpent.step",
+    "sounds": [
+      {
+        "name": "mzcheckpoint:beast/black_serpent_step_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/black_serpent_step_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "mzcheckpoint:beast/black_serpent_step_3",
+        "attenuation_distance": 20
+      }
+    ]
   }
 }

@@ -1726,3 +1726,11 @@ Aspecto según el canon (Sunamimizu, Hanemogura, Gabaō); números, tácticas y 
 - `hungry_horse_king`: según la imagen de referencia del usuario (violeta oscuro con franjas, torso alto, cuerno largo en espiral, brazos con garras y luces naranjas, llamas pequeñas alrededor).
 - `sandworm`: escala ×2,8 (unos 10 bloques, caja 3,4 × 9,5), 180 de vida, 14 de daño, círculo de aviso de 4,5 bloques.
 - `courtesan_bear`: erguido en dos patas, ~2,9 bloques, verde musgo, 70 de vida, 9 de daño, animaciones propias.
+
+## Criaturas excepcionales: Gran Conejo, Escorpión Carmesí, Ciempiés Ataúd y Serpiente Negra — SIN COMPILAR NI PROBAR
+Ninguna aparece sola en el mundo (solo `/summon`, hasta que la campaña las use).
+- `great_rabbit`: enjambre de conejos con cuerno; atacan personas y animales y se dividen mientras tienen presa, máximo 24 en 48 bloques.
+- `crimson_scorpion`: aspecto según la referencia del usuario; aguja de luz a distancia con línea de aviso, veneno.
+- `coffin_centipede`: carga el ataúd; solo se defiende. Todavía no se puede montar ni sigue una ruta.
+- `black_serpent`: invisible e invulnerable (salvo `/kill`); deja sombra, envenena y marea a quien se acerque y se va a los 3 minutos. No cambia bloques.
+- Sin verificar: comportamiento con Return by Death de los conejos creados durante el combate.

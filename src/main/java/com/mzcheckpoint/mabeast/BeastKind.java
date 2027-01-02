@@ -30,10 +30,15 @@ public enum BeastKind {
     // Augria
     SANDWORM(      "sandworm",       300.0, 0.22, 16.0, 8.0, 1.0, 48.0, 5.5F, 12.0F, 1, Temper.BURROW),
     FEATHERED_MOLE("feathered_mole",  60.0, 0.27,  8.0, 6.0, 0.6, 32.0, 1.5F, 1.4F, 1, Temper.BURROW),
-    HUNGRY_HORSE_KING("hungry_horse_king", 180.0, 0.30, 14.0, 8.0, 1.0, 40.0, 2.4F, 6.0F, 1, Temper.PURSUIT);
+    HUNGRY_HORSE_KING("hungry_horse_king", 180.0, 0.30, 14.0, 8.0, 1.0, 40.0, 2.4F, 6.0F, 1, Temper.PURSUIT),
+    // exceptional creatures: they never spawn by themselves
+    GREAT_RABBIT(  "great_rabbit",     3.0, 0.36,  2.0, 0.0, 0.0, 32.0, 0.4F, 0.6F, 24, Temper.SWARM),
+    CRIMSON_SCORPION("crimson_scorpion", 260.0, 0.28, 12.0, 10.0, 1.0, 48.0, 3.8F, 2.6F, 1, Temper.STINGER),
+    COFFIN_CENTIPEDE("coffin_centipede", 80.0, 0.24, 6.0, 8.0, 0.8, 16.0, 1.8F, 1.6F, 1, Temper.CARRIER),
+    BLACK_SERPENT( "black_serpent",   20.0, 0.16,  0.0, 0.0, 1.0, 24.0, 1.0F, 0.6F, 1, Temper.PRESENCE);
 
     /** What the creature does; {@link Beast} builds its goals from this. */
-    public enum Temper { AMBUSH, PURSUIT, TERRITORIAL, HUNTER, SKITTISH, PUFF, BOMB, CAMOUFLAGE, FLYER, BURROW }
+    public enum Temper { AMBUSH, PURSUIT, TERRITORIAL, HUNTER, SKITTISH, PUFF, BOMB, CAMOUFLAGE, FLYER, BURROW, SWARM, STINGER, CARRIER, PRESENCE }
 
     public final String id;
     public final double health, speed, damage, armor, knockbackResistance, follow;
@@ -47,5 +52,5 @@ public enum BeastKind {
     }
 
     /** Never picks a fight: it flees or only defends itself in place. */
-    public boolean harmless() { return temper == Temper.SKITTISH || temper == Temper.PUFF || temper == Temper.BOMB || temper == Temper.FLYER; }
+    public boolean harmless() { return temper == Temper.SKITTISH || temper == Temper.PUFF || temper == Temper.BOMB || temper == Temper.FLYER || temper == Temper.PRESENCE; }
 }

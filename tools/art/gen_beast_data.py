@@ -146,6 +146,30 @@ BEASTS = {
   "Desiertos. Muy raro.",
   "Lo rodean pequeñas llamas, sus golpes prenden fuego y se regenera mientras no esté en llamas.",
   "Vida 180 · Daño 14. Botín: glándulas de brasas y huesos."]),
+ "great_rabbit": ("Gran Conejo (Oosagi)", "Great Rabbit (Oousagi)", 16, [("minecraft:rabbit", 0, 1)], [
+  "Una de las tres grandes mabestias: no es un conejo gigante, es un enjambre de conejos blancos con un cuerno.",
+  "Siempre tiene hambre. Ataca a personas y animales y se sigue dividiendo mientras haya presas.",
+  "No aparece por sí solo.",
+  "Cuantos más queden vivos, más habrá. Nunca más de 24 a la vez.",
+  "Vida 3 · Daño 2 cada uno."]),
+ "crimson_scorpion": ("Escorpión Carmesí", "Crimson Scorpion", 40, [("minecraft:spider_eye", 2, 5), ("minecraft:glowstone_dust", 3, 8)], [
+  "Escorpión gigantesco de coraza oscura y articulaciones encendidas, ligado a Shaula.",
+  "Dispara una aguja de luz a distancia: primero traza la línea. Apártate.",
+  "No aparece por sí solo.",
+  "Su aguijón y sus agujas envenenan.",
+  "Vida 260 · Daño 12. Botín: ojos de araña y polvo de piedra luminosa."]),
+ "coffin_centipede": ("Ciempiés Ataúd", "Coffin Centipede", 24, [("minecraft:string", 2, 4), ("minecraft:bone", 1, 3)], [
+  "Mabestia de muchas patas que carga el ataúd de Daphne.",
+  "No ataca si la dejan en paz.",
+  "No aparece por sí sola.",
+  "Coraza dura.",
+  "Vida 80 · Daño 6. Botín: hilo y huesos."]),
+ "black_serpent": ("Serpiente Negra", "Black Serpent", 12, [], [
+  "Una de las tres grandes mabestias. Nadie la ha visto: solo se la oye arrastrarse.",
+  "No se puede combatir. Donde pasa quedan la enfermedad y una sombra negra: aléjate.",
+  "No aparece por sí sola.",
+  "Envenena y enferma a quien se acerque.",
+  "Se retira sola a los pocos minutos."]),
 }
 
 # id: (es, en, lore es, lore en, colour, shape, recipe ingredients, result, count)

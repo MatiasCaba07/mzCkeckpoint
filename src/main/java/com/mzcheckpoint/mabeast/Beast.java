@@ -126,6 +126,18 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
                 if (kind != BeastKind.SANDWORM) goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, true));
                 targetSelector.addGoal(2, kind == BeastKind.SANDWORM ? new Listener() : new NearestAttackableTargetGoal<>(this, Player.class, true));
             }
+            case SWARM -> {                                               // the Great Rabbit is always hungry: anything alive will do
+                goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, false));
+                targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+                targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Animal.class, true));
+            }
+            case STINGER -> {
+                goalSelector.addGoal(2, new Needle());
+                goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.15, true));
+                targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+            }
+            case CARRIER -> goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1, true));   // only hits back (HurtByTargetGoal)
+            case PRESENCE -> { }
             case SKITTISH, FLYER, PUFF, BOMB -> {
                 goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Wolgarm.class, 10.0F, 1.1, 1.4));
                 if (temper == BeastKind.Temper.SKITTISH || temper == BeastKind.Temper.FLYER) {
@@ -192,6 +204,66 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
                 if (p.hurtServer(sl, damageSources().mobAttack(Beast.this), (float) kind.damage)) p.push(0, 0.8, 0);
                 p.hurtMarked = true;
             }
+        }
+    }
+
+    /** Crimson Scorpion: locks a point, traces the line of light for a second and a half, then the needle arrives. Moving away avoids it. */
+    private final class Needle extends Goal {
+        private int time, cooldown;
+        private Vec3 spot;
+        Needle() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override public boolean canUse() {
+            if (cooldown > 0) { cooldown--; return false; }
+            LivingEntity t = getTarget();
+            return t != null && t.isAlive() && distanceToSqr(t) > 64 && hasLineOfSight(t);
+        }
+        @Override public boolean canContinueToUse() { return time < 30 && getTarget() != null; }
+        @Override public boolean requiresUpdateEveryTick() { return true; }
+        @Override public void start() { time = 0; spot = null; getNavigation().stop(); sound("alert"); }
+        @Override public void stop() { cooldown = 50; }
+        @Override public void tick() {
+            LivingEntity t = getTarget();
+            if (t == null || !(level() instanceof ServerLevel sl)) return;
+            getLookControl().setLookAt(t, 60, 30);
+            if (++time <= 14) spot = t.position().add(0, t.getBbHeight() * 0.5, 0);
+            if (spot == null) return;
+            Vec3 from = position().add(0, getBbHeight() * 1.5, 0);
+            for (int i = 1; i <= 20; i++) {
+                Vec3 p = from.lerp(spot, i / 20.0);
+                sl.sendParticles(time < 28 ? ParticleTypes.CRIT : ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.02, 0.02, 0.02, 0.0);
+            }
+            if (time == 28) {
+                triggerAnim("action", "attack");
+                sound("attack");
+                for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(spot, spot).inflate(1.5))) {
+                    if (e instanceof Beast || !e.hurtServer(sl, damageSources().mobAttack(Beast.this), (float) kind.damage)) continue;
+                    e.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0), Beast.this);
+                }
+            }
+        }
+    }
+
+    /** Great Rabbit: the swarm keeps dividing while it has prey, never past its cap nearby. */
+    private void swarm(ServerLevel sl, LivingEntity t) {
+        if (t == null || tickCount % 100 != 0 || random.nextInt(3) != 0) return;
+        if (sl.getEntitiesOfClass(Beast.class, getBoundingBox().inflate(48), b -> b.kind() == BeastKind.GREAT_RABBIT).size() >= kind.cap) return;
+        if (!(getType().create(sl, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED) instanceof Beast b)) return;
+        b.setPos(getX() + random.nextDouble() - 0.5, getY(), getZ() + random.nextDouble() - 0.5);
+        if (sl.addFreshEntity(b)) sl.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.3, getZ(), 8, 0.2, 0.2, 0.2, 0.02);
+    }
+
+    /** Black Serpent: nobody sees it. It drags itself along, poisons whoever is near and leaves after three minutes. No block is changed. */
+    private void presence(ServerLevel sl) {
+        setInvisible(true);
+        if (tickCount > 3600) { discard(); return; }
+        if (tickCount % 3 == 0) sl.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 0.1, getZ(), 2, 0.8, 0.05, 0.8, 0.0);
+        if (tickCount % 20 == 0) sl.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.3, getZ(), 12, 2.5, 0.2, 2.5, 0.0);
+        if (tickCount % 40 != 0) return;
+        for (Player p : sl.getEntitiesOfClass(Player.class, getBoundingBox().inflate(8.0, 3.0, 8.0))) {
+            if (p.isCreative() || p.isSpectator()) continue;
+            p.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0), this);
+            p.addEffect(new MobEffectInstance(MobEffects.HUNGER, 200, 1), this);
+            if (distanceToSqr(p) < 16) p.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 120, 0), this);
         }
     }
 
@@ -332,6 +404,8 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
             case CAMOUFLAGE -> camouflage(sl, t);
             case PUFF, BOMB -> puff(sl);
             case FLYER -> fly(sl);
+            case SWARM -> swarm(sl, t);
+            case PRESENCE -> presence(sl);
             default -> { }
         }
         if (t != null) {
@@ -445,6 +519,7 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
             anim = switch (bites++ % 3) { case 1 -> "attack2"; case 2 -> "attack3"; default -> "attack"; };
             if (hit && anim.equals("attack3") && target instanceof LivingEntity le) le.knockback(1.2, getX() - le.getX(), getZ() - le.getZ());
         }
+        if (hit && kind == BeastKind.CRIMSON_SCORPION && target instanceof LivingEntity stung) stung.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 1), this);
         if (hit && (kind == BeastKind.EMBER_SALAMANDER || kind == BeastKind.HUNGRY_HORSE_KING)) target.igniteForSeconds(4.0F);
         triggerAnim("action", anim);
         sound("attack");
@@ -454,6 +529,7 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (kind == BeastKind.BLACK_SERPENT && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;   // it cannot be fought
         boolean hurt = super.hurtServer(level, source, amount);
         if (hurt && isAlive() && kind == BeastKind.FEATHERED_MOLE && source.getEntity() instanceof LivingEntity a && inFront(a)) {
             hornDamage += amount;                              // its head is mostly horn: when the horn breaks, it dies

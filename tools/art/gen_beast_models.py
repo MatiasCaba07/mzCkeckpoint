@@ -623,6 +623,51 @@ def a_bear():
 MODELS = [(n, m, a_bear()) if n == "courtesan_bear" else (n, m, a) for n, m, a in MODELS]
 MODELS += [("sandworm", None, a_worm()), ("feathered_mole", None, a_extra(a_quad(("tail1",), heavy=True), mole_wings)), ("hungry_horse_king", None, a_extra(a_quad(("tail1",), heavy=True), king_arms))]
 
+# ------------------------------------------------------------------ special Mabeasts
+def a_legs(pairs, extra):
+    """Alternating gait for leg{i}_r/_l plus whatever else the creature moves (extra)."""
+    legs = [(f"leg{i + 1}{sf}", (i + (sf == "_l")) % 2 * 0.5, -1 if sf == "_r" else 1) for i in range(pairs) for sf in ("_r", "_l")]
+    def table():
+        def state(name, sweep, lift, speed=1.0):
+            def f(t):
+                out = {n: (0, sweep * S(speed * t + ph) * side, lift * max(0.0, CO(speed * t + ph)) * -side, 0) for n, ph, side in legs} if sweep else {}
+                return {**out, **extra(name, t)}
+            return f
+        return {"idle": (3.0, True, state("idle", 0, 0)), "walk": (1.0, True, state("walk", 14, 10)), "run": (0.6, True, state("run", 22, 16)), "rest": (5.0, True, state("rest", 0, 0)),
+                "eat": (1.8, True, state("eat", 0, 0)), "alert": (1.4, True, state("alert", 0, 0)), "attack": (0.9, False, state("attack", 0, 0)), "hurt": (0.3, False, state("hurt", 0, 0)),
+                "death": (1.2, "hold_on_last_frame", state("death", 0, 0))}
+    return table
+
+def scorpion_parts(state, t):
+    T = [f"tail{i}" for i in range(1, 7)]
+    sway = {n: (1.5 * S(t - i * .1), 3 * S(t - i * .15), 0, 0) for i, n in enumerate(T)}
+    snap = 7 * max(0.0, S(3 * t))
+    out = {**sway, "claw_r": (0, snap, 0, 0), "claw_l": (0, -snap, 0, 0)}
+    if state == "alert":
+        k = ramp(t, .4); out.update({"pincer_r": (-18 * k, 12 * k, 0, 0), "pincer_l": (-18 * k, -12 * k, 0, 0), "body": (-8 * k, 0, 0, 2 * k), "stinger": (12 * S(8 * t), 0, 0, 0)})
+    if state == "attack":
+        up, hit = bump(t, 0, .45), bump(t, .35, 1)
+        out.update({n: (-6 * up + 11 * hit, 0, 0, 0) for n in T}); out.update({"pincer_r": (0, 26 * hit, 0, 0), "pincer_l": (0, -26 * hit, 0, 0), "body": (6 * hit, 0, 0, 0), "stinger": (30 * hit, 0, 0, 0)})
+    if state == "rest":
+        out["body"] = (0, 0, 0, -4)
+    if state == "death":
+        k = ramp(t, .7); out.update({n: (14 * k, 0, 0, 0) for n in T}); out["body"] = (0, 0, 14 * k, -7 * k)
+    return out
+
+def centipede_parts(state, t):
+    sway = {f"seg{i}": (0, 3 * S(t - i * .14) if state in ("walk", "run") else 0.8 * S(t - i * .14), 0, 0) for i in range(1, 7)}
+    out = {**sway, "head": (3 * S(2 * t), 8 * S(t), 0, 0), "tail1": (0, 10 * S(t - .9), 0, 0), "body": (0, 0, 0, 0.5 * abs(S(2 * t)) if state in ("walk", "run") else 0.3 * S(t))}
+    if state == "attack":
+        out["head"] = (-24 * bump(t, 0, .5) + 30 * bump(t, .45, 1), 0, 0, 0)
+    if state == "rest":
+        out["body"] = (0, 0, 0, -5)
+    if state == "death":
+        k = ramp(t, .7); out["body"] = (0, 0, 30 * k, -7 * k)
+    return out
+
+MODELS += [("great_rabbit", None, a_quad()), ("crimson_scorpion", None, a_legs(4, scorpion_parts)), ("coffin_centipede", None, a_legs(6, centipede_parts)),
+           ("black_serpent", None, a_serpent(None, heads=("",), segs=8))]
+
 if __name__ == "__main__":
     for name, model, anims in MODELS:
         if name in beast_alex.MODELS:                      # hand-built in the approved style
