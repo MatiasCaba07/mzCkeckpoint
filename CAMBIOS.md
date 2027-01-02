@@ -1734,3 +1734,6 @@ Ninguna aparece sola en el mundo (solo `/summon`, hasta que la campaña las use)
 - `coffin_centipede`: carga el ataúd; solo se defiende. Todavía no se puede montar ni sigue una ruta.
 - `black_serpent`: invisible e invulnerable (salvo `/kill`); deja sombra, envenena y marea a quien se acerque y se va a los 3 minutos. No cambia bloques.
 - Sin verificar: comportamiento con Return by Death de los conejos creados durante el combate.
+
+## Wolgarm, Wagpig y rata alada negra: más pelaje — SIN COMPILAR, PROBAR NI PREVISUALIZAR
+Planos dentados de crines, cerdas y mechones añadidos a sus modelos (`tools/art/gen_mabeast_models.py` regenera `MabeastLayout.java`, texturas y ojos). Comportamiento sin cambios.
