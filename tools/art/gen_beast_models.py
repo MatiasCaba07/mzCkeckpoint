@@ -524,7 +524,7 @@ import types
 MODELS += beast_originals.build_all(types.SimpleNamespace(**globals()))
 
 # ------------------------------------------------------------------ Augria
-def a_worm():
+def a_worm(size=beast_alex.SCALE["sandworm"]):
     SEG = ["seg1", "seg2", "seg3", "seg4", "head"]
     def jaws(a):
         return {"jaw_n": (-a, 0, 0, 0), "jaw_s": (a, 0, 0, 0), "jaw_w": (0, 0, a, 0), "jaw_e": (0, 0, -a, 0)}
@@ -549,6 +549,11 @@ def a_worm():
             k = bump(t); return {"seg2": (-14 * k, 0, 10 * k, 0), "seg4": (-10 * k, 0, -8 * k, 0), **jaws(22 * k)}
         def death(t):
             k = ramp(t, .7); return {"seg1": (34 * k, 0, 0, 0), "seg2": (30 * k, 0, 10 * k, 0), "seg3": (28 * k, 0, 0, 0), "seg4": (24 * k, 0, 0, 0), "body": (0, 0, 0, -4 * k), **jaws(-16 * k)}
+        def grown(fn):                              # the height offsets grow with the model
+            def f(t):
+                return {n: (v[0], v[1], v[2], v[3] * size) + tuple(v[4:]) if len(v) > 3 else v for n, v in fn(t).items()}
+            return f
+        idle, walk, run, rest, eat, alert, attack, hurt, death = map(grown, (idle, walk, run, rest, eat, alert, attack, hurt, death))
         return {"idle": (4.0, True, idle), "walk": (1.6, True, walk), "run": (0.9, True, run), "rest": (5.0, True, rest), "eat": (2.0, True, eat),
                 "alert": (1.4, True, alert), "attack": (0.8, False, attack), "hurt": (0.35, False, hurt), "death": (1.4, "hold_on_last_frame", death)}
     return table
@@ -570,7 +575,7 @@ def mole_wings(state, t):
 def king_arms(state, t):
     if state == "attack":
         k, hit = bump(t, 0, .55), bump(t, .45, 1)
-        x = -110 * k + 20 * hit
+        x = -70 * k + 16 * hit
         return {"arm_r": (x, 0, 0, 0), "arm_l": (x, 0, 0, 0), "arm_r_low": (-20 * k, 0, 0, 0), "arm_l_low": (-20 * k, 0, 0, 0), "torso": (-10 * k + 22 * hit, 0, 0, 0), "jaw": (26 * bump(t), 0, 0, 0)}
     if state == "death":
         k = ramp(t, .7); return {"arm_r": (-30 * k, 0, 0, 0), "arm_l": (20 * k, 0, 0, 0), "torso": (26 * k, 0, 10 * k, 0), "jaw": (20 * k, 0, 0, 0)}
@@ -578,6 +583,42 @@ def king_arms(state, t):
     mouth = 20 * abs(S(3 * t)) if state == "eat" else 22 * ramp(t, .4) if state == "alert" else 5 * max(0.0, S(t))
     return {"arm_r": (swing * S(t), 0, 0, 0), "arm_l": (-swing * S(t), 0, 0, 0), "torso": (2 * S(t), 0, 0, 0), "jaw": (mouth, 0, 0, 0)}
 
+def a_bear():
+    """The Courtesan Bear stands on two legs; "stalk" is it crouched among its own flowers."""
+    def pose(arm, leg, low=0.0, fore=0.0):
+        return {"arm_r": (arm, 0, 0, 0), "arm_l": (arm, 0, 0, 0), "arm_r_low": (fore, 0, 0, 0), "arm_l_low": (fore, 0, 0, 0),
+                "leg_r": (leg, 0, 0, 0), "leg_l": (leg, 0, 0, 0), "leg_r_low": (low, 0, 0, 0), "leg_l_low": (low, 0, 0, 0)}
+    def steps(t, sw, knee, arm):
+        return {"leg_r": (sw * S(t), 0, 0, 0), "leg_l": (-sw * S(t), 0, 0, 0), "leg_r_low": (knee * max(0.0, CO(t)), 0, 0, 0), "leg_l_low": (knee * max(0.0, -CO(t)), 0, 0, 0),
+                "arm_r": (-arm * S(t), 0, 0, 0), "arm_l": (arm * S(t), 0, 0, 0)}
+    def table():
+        def idle(t):
+            return {**pose(2 * S(t), 0), "body": (0, 0, 0, 0.35 * S(t)), "head": (3 * S(t), 12 * S(t + .3), 0, 0)}
+        def walk(t):
+            return {**steps(t, 26, 30, 18), "body": (3, 0, 4 * S(t), 0.6 * abs(CO(t))), "head": (3 * S(2 * t), 0, -3 * S(t), 0)}
+        def run(t):
+            return {**steps(t, 42, 44, 40), "body": (18 + 3 * S(2 * t), 0, 3 * S(t), 1.4 * abs(S(t))), "head": (-14, 0, 0, 0)}
+        def stalk(t):
+            return {**pose(-42, -70, 100, -34), "body": (34, 0, 0, -12 + 0.15 * S(t)), "head": (30, 0, 0, 0)}
+        def rest(t):
+            return {**pose(-30, -82, 6), "body": (10, 0, 0, -9 + 0.3 * S(t)), "head": (16, 14, 0, 0)}
+        def eat(t):
+            return {**pose(-62 + 7 * S(4 * t), 0, 0, -50), "head": (20 + 8 * S(4 * t), 0, 0, 0), "body": (10, 0, 0, 0)}
+        def alert(t):
+            k = ramp(t, .4)
+            return {**pose(-125 * k, 0, 0, -20 * k), "body": (-8 * k, 0, 0, 0), "head": (-22 * k, 8 * S(7 * t), 0, 0)}
+        def attack(t):
+            up, hit = bump(t, 0, .55), bump(t, .45, 1)
+            return {**pose(-140 * up + 10 * hit, 0, 0, -24 * up), "body": (-12 * up + 26 * hit, 0, 0, 0), "head": (-12 * up + 18 * hit, 0, 0, 0)}
+        def hurt(t):
+            k = bump(t); return {"body": (-9 * k, 0, 7 * k, 0), "head": (-16 * k, 12 * k, 0, 0), **pose(14 * k, 0)}
+        def death(t):
+            k = ramp(t, .7); return {**pose(-30 * k, -40 * k, 50 * k), "body": (80 * k, 0, 8 * k, -10 * k), "head": (16 * k, 0, 12 * k, 0)}
+        return {"idle": (4.0, True, idle), "walk": (1.3, True, walk), "run": (0.7, True, run), "stalk": (4.0, True, stalk), "rest": (5.0, True, rest), "eat": (1.8, True, eat),
+                "alert": (1.6, True, alert), "attack": (0.8, False, attack), "hurt": (0.3, False, hurt), "death": (1.0, "hold_on_last_frame", death)}
+    return table
+
+MODELS = [(n, m, a_bear()) if n == "courtesan_bear" else (n, m, a) for n, m, a in MODELS]
 MODELS += [("sandworm", None, a_worm()), ("feathered_mole", None, a_extra(a_quad(("tail1",), heavy=True), mole_wings)), ("hungry_horse_king", None, a_extra(a_quad(("tail1",), heavy=True), king_arms))]
 
 if __name__ == "__main__":

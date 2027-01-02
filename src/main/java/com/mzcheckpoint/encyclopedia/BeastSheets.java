@@ -24,11 +24,11 @@ final class BeastSheets {
             "Explota y muere. La explosión hiere, pero nunca rompe bloques.",
             "Vida 8 · Daño de la explosión 8. Botín: pólvora (solo si la matas antes de que estalle).");
         EncyclopediaSheets.put("bestiary/courtesan_bear", "courtesan_bear", 20,
-            "Mabeast con forma de oso de pelaje negro, cubierto de flores parásitas, con un cuerno pequeño y garras como mazas.",
+            "Mabeast con forma de oso de pelaje verdoso que se para en dos patas, cubierto de flores parásitas, con un cuerno pequeño y garras como mazas.",
             "Se queda ovillado e inmóvil entre las flores. Ataca a quien se le acerca demasiado.",
             "Bosques floridos, praderas, cerezos y bosque oscuro.",
             "Camuflaje: parece un arbusto en flor. Fíjate en el cuerno.",
-            "Vida 40 · Daño 7 · Armadura 3. Botín: flor parásita y cuero.");
+            "Vida 70 · Daño 9 · Armadura 4. Botín: flor parásita y cuero.");
         EncyclopediaSheets.put("bestiary/abonsconda", "abonsconda", 16,
             "Serpiente de dos cabezas y escamas verde oscuro.",
             "Acecha pegada al suelo, se queda quieta si la miras y se lanza de cerca.",
@@ -130,7 +130,7 @@ final class BeastSheets {
             "Percibe las vibraciones: agachado casi no te detecta. Avanza bajo la arena.",
             "Desiertos.",
             "Antes de salir, la arena tiembla en un círculo: sal de él. No rompe bloques.",
-            "Vida 70 · Daño 10. Botín: cuero y arenisca.");
+            "Vida 180 · Daño 14. Botín: cuero y arenisca.");
         EncyclopediaSheets.put("bestiary/feathered_mole", "feathered_mole", 32,
             "Mabeast excavador con muchas extremidades parecidas a alas. No es un dragón.",
             "Se acerca bajo tierra y emerge junto a su presa.",
@@ -141,7 +141,7 @@ final class BeastSheets {
             "Mabeast gigantesco de Augria: cuerno en lugar de cabeza, sin ojos y con la boca en el torso.",
             "Percibe sonidos y vibraciones. Agáchate y aléjate.",
             "Desiertos. Muy raro.",
-            "Su lomo arde, sus golpes prenden fuego y se regenera mientras no esté en llamas.",
+            "Lo rodean pequeñas llamas, sus golpes prenden fuego y se regenera mientras no esté en llamas.",
             "Vida 180 · Daño 14. Botín: glándulas de brasas y huesos.");
     }
 }

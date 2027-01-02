@@ -162,7 +162,7 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
             if (!ground.isAir() && time % 2 == 0)
                 sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX(), getY() + 0.1, getZ(), 10, 0.4, 0.05, 0.4, 0.1);
             if (kind == BeastKind.SANDWORM) {                // stops under its prey and shakes the sand before coming out
-                if (distanceToSqr(t) < 9) { warn = 1; getNavigation().stop(); sound("alert"); }
+                if (distanceToSqr(t) < 16) { warn = 1; getNavigation().stop(); sound("alert"); }
             } else if (distanceToSqr(t) < 7) {
                 time = 100;
                 setDeltaMovement(getDeltaMovement().x, 0.45, getDeltaMovement().z);
@@ -176,17 +176,17 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
             getNavigation().stop();
             BlockState ground = level().getBlockState(blockPosition().below());
             if (!ground.isAir())
-                for (int i = 0; i < 12; i++) {
-                    double a = i * Math.PI / 6;
-                    sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX() + Math.cos(a) * 2.5, getY() + 0.1, getZ() + Math.sin(a) * 2.5, 2, 0.15, 0.05, 0.15, 0.05);
+                for (int i = 0; i < 24; i++) {
+                    double a = i * Math.PI / 12;
+                    sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX() + Math.cos(a) * 4.5, getY() + 0.1, getZ() + Math.sin(a) * 4.5, 3, 0.15, 0.05, 0.15, 0.05);
                 }
             if (++warn < 26) return;
             time = 100;
             setInvisible(false);
             triggerAnim("action", "attack");
             sound("attack");
-            for (Player p : sl.getEntitiesOfClass(Player.class, getBoundingBox().inflate(2.0, 1.0, 2.0))) {
-                if (p.isCreative() || p.isSpectator() || p.distanceToSqr(Beast.this) > 9) continue;
+            for (Player p : sl.getEntitiesOfClass(Player.class, getBoundingBox().inflate(3.0, 1.0, 3.0))) {
+                if (p.isCreative() || p.isSpectator() || p.distanceToSqr(Beast.this) > 22) continue;
                 if (p.hurtServer(sl, damageSources().mobAttack(Beast.this), (float) kind.damage)) p.push(0, 0.6, 0);
                 p.hurtMarked = true;
             }
@@ -312,6 +312,7 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
         if (kind == BeastKind.CLIFF_STALKER) resetFallDistance();
         LivingEntity t = getTarget();
         if (kind == BeastKind.HUNGRY_HORSE_KING && tickCount % 20 == 0 && getHealth() < getMaxHealth() && !isOnFire()) heal(2.0F);
+        if (kind == BeastKind.HUNGRY_HORSE_KING && tickCount % 4 == 0) sl.sendParticles(ParticleTypes.FLAME, getX(), getY() + 0.4, getZ(), 2, 2.2, 0.5, 2.2, 0.0);   // small fires around it
         if (retreatTicks > 0) retreatTicks--;
         if (t != null && !t.isAlive()) {                                  // the kill feeds it
             if (t instanceof Animal) hungryAt = tickCount + 6000;

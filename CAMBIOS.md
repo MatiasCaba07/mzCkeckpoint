@@ -1721,3 +1721,8 @@ Aspecto según el canon (Sunamimizu, Hanemogura, Gabaō); números, tácticas y 
 - `hungry_horse_king`: 5,6 bloques de alto, inmune al fuego, sus golpes prenden fuego, se regenera si no está en llamas y detecta como el gusano.
 - Aparecen solo en desiertos (el rey, muy raro). Botín con objetos ya existentes. Fichas, textos y sonidos sintetizados.
 - Probar: `/summon mzcheckpoint:sandworm`, `feathered_mole`, `hungry_horse_king`.
+
+## Rey Caballo, gusano de arena y Oso cortesano rehechos a pedido del usuario — SIN COMPILAR NI PROBAR
+- `hungry_horse_king`: según la imagen de referencia del usuario (violeta oscuro con franjas, torso alto, cuerno largo en espiral, brazos con garras y luces naranjas, llamas pequeñas alrededor).
+- `sandworm`: escala ×2,8 (unos 10 bloques, caja 3,4 × 9,5), 180 de vida, 14 de daño, círculo de aviso de 4,5 bloques.
+- `courtesan_bear`: erguido en dos patas, ~2,9 bloques, verde musgo, 70 de vida, 9 de daño, animaciones propias.
