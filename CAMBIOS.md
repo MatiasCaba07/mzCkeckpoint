@@ -1741,3 +1741,9 @@ Planos dentados de crines, cerdas y mechones añadidos a sus modelos (`tools/art
 ## Encargos de caza y Return by Death — SIN COMPILAR NI PROBAR
 - Dos encargos opcionales en `npc/Errands.java`: Ram pide 2 colmillos de Guiltylowe (etapas 45-69) y Beatrice 3 flores de Oiranguma (61-69). Se ofrecen cuando se completa su primer encargo. No cambian la historia principal.
 - `Beast` ahora restaura también el daño al cuerno del topo emplumado al volver con Return by Death. Según `Rewind`, las mabestias creadas después del checkpoint (como los conejos nuevos) se eliminan y las muertas vuelven.
+
+## Dragón terrestre: plumas en vez de bloques (SIN COMPILAR NI PROBAR EN EL JUEGO)
+- `tools/art/gen_fauna_models.py`: cresta, melena, penacho de la cola, flecos, pecho, cuello, brazos y muslos de `land_dragon` pasan a plumas planas en capas (silueta dentada y degradado). Mismos huesos y animaciones.
+- Regenerados `land_dragon.geo.json` y `land_dragon.png`. El dragón de agua y las Diana no cambian.
+- `tools/art/preview_beasts.py`: también dibuja modelos con UV de caja.
+- Vista previa por software; falta verlo en Minecraft.

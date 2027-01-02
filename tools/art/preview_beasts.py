@@ -28,7 +28,13 @@ def quads(name):
             # origin corner, u edge, v edge
             F = {"north": (P(1, 1, 0), P(0, 1, 0), P(1, 0, 0)), "south": (P(0, 1, 1), P(1, 1, 1), P(0, 0, 1)), "east": (P(1, 1, 1), P(1, 1, 0), P(1, 0, 1)),
                  "west": (P(0, 1, 0), P(0, 1, 1), P(0, 0, 0)), "up": (P(0, 1, 0), P(1, 1, 0), P(0, 1, 1)), "down": (P(0, 0, 1), P(1, 0, 1), P(0, 0, 0))}
-            out += [(F[k], c["uv"][k]) for k in F if k in c["uv"]]
+            uv = c["uv"]
+            if isinstance(uv, list):     # box UV
+                (u0, v0), (bw, bh, bd) = uv, [math.floor(v) for v in c["size"]]
+                uv = {k: {"uv": [a, b_], "uv_size": [s, t]} for k, a, b_, s, t in (("north", u0 + bd, v0 + bd, bw, bh), ("south", u0 + 2 * bd + bw, v0 + bd, bw, bh),
+                      ("east", u0, v0 + bd, bd, bh), ("west", u0 + bd + bw, v0 + bd, bd, bh), ("up", u0 + bd, v0 + bd - .01, bw, -bd), ("down", u0 + bd + bw, v0, bw, bd))}
+            k_ = Image.open(f"{A}/textures/entity/{name}.png").width / geo["description"]["texture_width"]
+            out += [(F[k], {"uv": [v * k_ for v in uv[k]["uv"]], "uv_size": [v * k_ for v in uv[k]["uv_size"]]}) for k in F if k in uv]
     return out
 
 def render(name, yaw, size):

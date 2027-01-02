@@ -72,31 +72,41 @@ PAL["ash_fox"] = {"fur": (122, 120, 126), "belly": (214, 210, 206), "tailtip": (
 # The saddle bone ("saddle") is hidden by the renderer when the dragon is not saddled (BoneSnapshot#skipRender). Rest-pose rotations build the digitigrade legs:
 # thigh -0.55 (knee forward), shin +1.05 (net +0.5, back), metatarsus -0.9 (net -0.4, forward), foot +0.4 (net 0, flat). Hip pivot y=8 puts the toes on the ground (y=24).
 ABS.clear()
+def F(x, y, z, w, h, d, tip="+z", col="dark", n=1, rot=None):
+    """A feather tuft: a zero-thickness plane (one of w/h/d is 0) with a cut-out outline. tip = where the points go; n = feathers side by side."""
+    c = (f"~{col}|{tip}|{n}", x, y, z, w, h, d)
+    return c + (rot, (0, 0, 0)) if rot else c
 def dleg_biped(n, x):
-    return [P(n, "", (x, 8, 4), [("scale", -1.75, -1, -2, 3.5, 7, 4), ("scale", -2.5, -1.5, -2.75, 5, 5, 5.5), ("feather2", -2, 3, 2.75, 4, 3, 1)], (-0.55, 0, 0)),
+    return [P(n, "", (x, 8, 4), [("scale", -1.75, -1, -2, 3.5, 7, 4), ("scale", -2.5, -1.5, -2.75, 5, 5, 5.5), F(-2.5, 2, 2.25, 5, 5, 0, "-y", "light", 3, (25, 0, 0))], (-0.55, 0, 0)),
             R(n + "_low", n, (0, 6, 0), [("scale", -1.25, 0, -1.25, 2.5, 7, 2.5)], (1.05, 0, 0)),
             R(n + "_meta", n + "_low", (0, 7, 0), [("leg", -1, 0, -1, 2, 5, 2), ("leather", -1.5, 0.5, -1.5, 3, 1.5, 3), ("brass", -1.5, 1, -2, 3, 0.5, 0.5)], (-0.9, 0, 0)),
             R(n + "_foot", n + "_meta", (0, 5, 0), [("leg", -2.25, -1.5, -4.5, 1.5, 1.5, 4.5), ("leg", -0.75, -1.5, -4.5, 1.5, 1.5, 4.5), ("leg", 0.75, -1.5, -4.5, 1.5, 1.5, 4.5),
                                                   ("claw", -2.25, -1, -5.5, 1.5, 1, 1), ("claw", -0.75, -1, -5.5, 1.5, 1, 1), ("claw", 0.75, -1, -5.5, 1.5, 1, 1), ("claw", -0.5, -1.5, 0, 1, 2, 1)], (0.4, 0, 0))]
 def darm(n, x, rz):
-    return [R(n, "body", (x, -3.5, -6.5), [("scale", -1, 0, -1, 2, 4, 2), ("feather", -0.5, 0.5, 1, 1, 3.5, 3.5), ("feather2", -0.5, 3.5, 1, 1, 1.5, 3.5)], (-0.7, 0, rz)),
+    return [R(n, "body", (x, -3.5, -6.5), [("scale", -1, 0, -1, 2, 4, 2), F(0, 0, 0.5, 0, 2.5, 6, "+z", "light", 1, (-10, 0, 0)), F(0, 1.5, 0.5, 0, 2.5, 7, "+z", "dark", 1, (-30, 0, 0)), F(0, 3, 0.5, 0, 2, 5.5, "+z", "dark", 1, (-52, 0, 0))], (-0.7, 0, rz)),
             R(n + "_low", n, (0, 4, 0), [("scale", -0.75, 0, -0.75, 1.5, 4, 1.5), ("claw", -1.25, 3.5, -1.25, 0.5, 2.5, 0.5), ("claw", -0.25, 3.5, -1.25, 0.5, 2.5, 0.5), ("claw", 0.75, 3.5, -1.25, 0.5, 2.5, 0.5)], (-1.0, 0, 0))]
 M["land_dragon"] = [
-    P("body", "", (0, 6.5, 0), [("scale", -4, -4.5, -9, 8, 9, 18), ("belly", -3.5, 3.5, -8.5, 7, 1.5, 17), ("belly", -2.5, -1, -9.5, 5, 5.5, 0.5), ("feather2", -3.5, -2.5, -10.5, 7, 6, 1.5), ("scale", -4.5, -5, -5, 9, 1.5, 11), ("scale", -3, -3, -11.5, 6, 5, 2.5), ("scale", -3.5, -4.5, 8.5, 7, 7, 2)]),
-    R("mane", "body", (0, -4.5, 5), [("feather", -2.5, -2.5, -1.5, 5, 3, 4)], (-0.3, 0, 0)),
-    R("neck", "body", (0, -2.5, -8), [("scale", -1.75, -7, -1.75, 3.5, 7, 3.5), ("belly", -1, -6.5, -2.25, 2, 6.5, 0.5), ("scale", -2.5, -4, -2.5, 5, 3, 5), ("feather2", -2.5, -1.5, -2.75, 5, 1.5, 5.5), ("leather", -2.25, -2, -2.25, 4.5, 1, 4.5), ("leather", -2.25, -6.5, -1.5, 0.5, 4.5, 1), ("leather", 1.75, -6.5, -1.5, 0.5, 4.5, 1)], (0.5, 0, 0)),
+    P("body", "", (0, 6.5, 0), [("scale", -4, -4.5, -9, 8, 9, 18), ("belly", -3.5, 3.5, -8.5, 7, 1.5, 17), ("belly", -2.5, -1, -9.5, 5, 5.5, 0.5), ("scale", -3.5, -2.5, -10.5, 7, 6, 1.5), F(-4, -2.5, -11, 8, 5.5, 0, "-y", "light", 4), F(-3.5, -3.5, -11.25, 7, 4.5, 0, "-y", "cream", 3, (-12, 0, 0)), ("scale", -4.5, -5, -5, 9, 1.5, 11), ("scale", -3, -3, -11.5, 6, 5, 2.5), ("scale", -3.5, -4.5, 8.5, 7, 7, 2)]),
+    R("mane", "body", (0, -4.5, 5), [F(-3, -0.5, -3, 6, 0, 7, "+z", "light", 3, (14, 0, 0)), F(-2.5, -1, -4, 5, 0, 6, "+z", "dark", 2, (28, 0, 0)),
+                                F(0, -4, -3, 0, 4, 7, "+z", "dark", 2, (10, 0, 0))], (-0.3, 0, 0)),
+    R("neck", "body", (0, -2.5, -8), [("scale", -1.75, -7, -1.75, 3.5, 7, 3.5), ("belly", -1, -6.5, -2.25, 2, 6.5, 0.5), ("scale", -2.5, -4, -2.5, 5, 3, 5), F(-3, -2.5, -3, 6, 4.5, 0, "-y", "light", 3, (-14, 0, 0)), F(-3, -2.5, 3, 6, 4.5, 0, "-y", "light", 3, (14, 0, 0)), F(-3, -2.5, -3, 0, 4.5, 6, "-y", "light", 3, (0, 0, 14)), F(3, -2.5, -3, 0, 4.5, 6, "-y", "light", 3, (0, 0, -14)), ("leather", -2.25, -2, -2.25, 4.5, 1, 4.5), ("leather", -2.25, -6.5, -1.5, 0.5, 4.5, 1), ("leather", 1.75, -6.5, -1.5, 0.5, 4.5, 1)], (0.5, 0, 0)),
     R("neck2", "neck", (0, -7, 0), [("scale", -1.5, -6, -1.5, 3, 6, 3), ("belly", -0.75, -5.5, -2, 1.5, 5.5, 0.5)], (-0.35, 0, 0)),
     R("head", "neck2", (0, -6, 0), [("scale", -2.5, -2.5, -3, 5, 5, 6), ("scale", -2, -0.5, -8, 4, 2.5, 5), ("scale", -1.5, -0.5, -10.5, 3, 2, 2.5), ("beak", -1, 0.5, -11.5, 2, 1.5, 1),
                                     ("leather", -2.25, -1, -7, 4.5, 3, 0.5), ("leather", -2.75, -1.5, -2.5, 0.5, 1, 3), ("leather", 2.25, -1.5, -2.5, 0.5, 1, 3), ("brass", -3, -1.5, -2, 0.5, 1.5, 1.5), ("brass", 2.5, -1.5, -2, 0.5, 1.5, 1.5)], (0.7, 0, 0)),
     R("jaw", "head", (0, 1.5, -3), [("snout", -1.75, 0, -5, 3.5, 1.5, 5)]),
-    R("crest", "head", (0, -2.5, 2.5), [("feather2", -1.5, -1, 0, 3, 1.5, 6.5)], (-0.6, 0, 0)),
-    R("crest_r", "head", (-2.5, -0.5, 1.5), [("feather2", -0.5, 0, 0, 1, 1.5, 3.5)], (-0.45, -0.15, 0)), R("crest_l", "head", (2.5, -0.5, 1.5), [("feather2", -0.5, 0, 0, 1, 1.5, 3.5)], (-0.45, 0.15, 0)),
+    R("crest", "head", (0, -2.5, 2.5), [F(-1.5, 0, -1, 3, 0, 10, "+z", "cream", 1, (8, 0, 0)), F(-2.25, 0.25, -0.5, 3, 0, 8.5, "+z", "light", 1, (-4, -20, 0)), F(-0.75, 0.25, -0.5, 3, 0, 8.5, "+z", "light", 1, (-4, 20, 0)),
+                                   F(0, -2.5, -1, 0, 3, 8, "+z", "dark", 1, (16, 0, 0))], (-0.6, 0, 0)),
+    R("crest_r", "head", (-2.5, -0.5, 1.5), [F(0, -0.5, 0, 0, 3, 6, "+z", "light", 1, (0, -10, 0))], (-0.45, -0.15, 0)), R("crest_l", "head", (2.5, -0.5, 1.5), [F(0, -0.5, 0, 0, 3, 6, "+z", "light", 1, (0, 10, 0))], (-0.45, 0.15, 0)),
     R("saddle", "body", (0, -4.5, 0), [("leather", -4.5, -1, -4, 9, 1.5, 8), ("saddle", -3.5, -2, -3.5, 7, 1, 7), ("saddle", -1.5, -3.5, -4, 3, 1.5, 1.5), ("saddle", -3, -3.5, 2.5, 6, 1.5, 1.5),
                                        ("leather", -4.5, 0, -1.5, 0.5, 9.5, 2), ("leather", 4, 0, -1.5, 0.5, 9.5, 2), ("leather", -4.5, 9, -1.5, 9, 0.5, 2), ("brass", -5, 3, -1, 0.5, 1.5, 1.5), ("brass", 4.5, 3, -1, 0.5, 1.5, 1.5)]),
-    R("tail", "body", (0, -1.5, 9), [("scale", -2.5, -2.5, 0, 5, 5, 8), ("belly", -2, 1.5, 0.5, 4, 1.5, 7.5), ("leather", -3, -3, 3, 6, 6, 1), ("feather", -3, -3, 1.5, 6, 1, 6.5)], (-0.04, 0, 0)),
-    R("tail2", "tail", (0, 0, 8), [("scale", -1.75, -1.75, 0, 3.5, 3.5, 8), ("belly", -1.25, 1, 0.5, 2.5, 1, 7.5), ("leather", -2.25, -2.25, 3, 4.5, 4.5, 1), ("feather", -2, -2.5, 1, 4, 0.5, 6.5)], (0.0, 0, 0)),
+    R("tail", "body", (0, -1.5, 9), [("scale", -2.5, -2.5, 0, 5, 5, 8), ("belly", -2, 1.5, 0.5, 4, 1.5, 7.5), ("leather", -3, -3, 3, 6, 6, 1), F(-4, -2.75, 1, 8, 0, 9, "+z", "light", 3, (6, 0, 0)), F(-2.6, -1, 1, 0, 4, 8, "+z", "dark", 2, (0, -8, 0)), F(2.6, -1, 1, 0, 4, 8, "+z", "dark", 2, (0, 8, 0))], (-0.04, 0, 0)),
+    R("tail2", "tail", (0, 0, 8), [("scale", -1.75, -1.75, 0, 3.5, 3.5, 8), ("belly", -1.25, 1, 0.5, 2.5, 1, 7.5), ("leather", -2.25, -2.25, 3, 4.5, 4.5, 1), F(-3.5, -2, 1, 7, 0, 9, "+z", "dark", 3, (5, 0, 0)), F(-1.9, -0.5, 1, 0, 3, 8, "+z", "light", 2, (0, -10, 0)), F(1.9, -0.5, 1, 0, 3, 8, "+z", "light", 2, (0, 10, 0))], (0.0, 0, 0)),
     R("tail3", "tail2", (0, 0, 8), [("scale", -1.25, -1.25, 0, 2.5, 2.5, 7), ("leather", -1.75, -1.75, 3, 3.5, 3.5, 1)], (0.0, 0, 0)),
-    R("plume", "tail3", (0, 0, 6.5), [("feather2", -0.5, -0.75, 0, 1, 1.5, 9), ("feather2", -3, -0.5, 1.5, 2.5, 1, 6.5), ("feather2", 0.5, -0.5, 1.5, 2.5, 1, 6.5), ("feather", -1, -1.25, 5.5, 2, 0.5, 3)], (0.08, 0, 0)),
+    R("plume", "tail3", (0, 0, 6.5), [F(-2, -0.25, -2, 4, 0, 16, "+z", "cream", 1, (9, 0, 0)),
+        F(-2.75, -0.5, -2, 4, 0, 15, "+z", "light", 1, (5, -16, 0)), F(-1.25, -0.5, -2, 4, 0, 15, "+z", "light", 1, (5, 16, 0)),
+        F(-3, 0, -2, 4, 0, 13, "+z", "dark", 1, (1, -33, 0)), F(-1, 0, -2, 4, 0, 13, "+z", "dark", 1, (1, 33, 0)),
+        F(-2.5, 0.5, -2, 5, 0, 11, "+z", "dark", 2, (-8, 0, 0)),
+        F(0, -4, -2, 0, 4, 12, "+z", "light", 1, (14, 0, 0)), F(0, -2, -2, 0, 3, 14, "+z", "dark", 1, (4, 0, 0))], (0.08, 0, 0)),
 ] + darm("arm_l", -3.5, 0.15) + darm("arm_r", 3.5, -0.15) + dleg_biped("leg_l", -3) + dleg_biped("leg_r", 3)
 PAL["land_dragon"] = {"scale": (92, 82, 80), "belly": (226, 208, 168), "leg": (44, 46, 52), "claw": (206, 196, 176), "snout": (226, 206, 170), "beak": (58, 48, 44), "feather": (82, 66, 60), "feather2": (216, 198, 152),
                       "leather": (148, 84, 60), "saddle": (176, 112, 74), "brass": (206, 164, 66)}
@@ -293,6 +303,38 @@ def eyes(px, sp, face, w, h):
     if sp == "water_dragon" and face in ("r", "l"):
         ex = w - 3 if face == "r" else 1; px[h // 3:h // 3 + 2, ex:ex + 2] = (120, 240, 226)
 
+FEATHER = {"land_dragon": {"cream": ((240, 230, 198), (150, 122, 96)), "light": ((224, 206, 160), (92, 74, 66)), "dark": ((140, 116, 98), (46, 36, 38))}}
+def per_face(x, y, z, w, h, d):   # face -> (origin, u edge end, v edge end, width, height), Bedrock per-face convention
+    V = lambda a, b, c: (x + a * w, y + b * h, z + c * d)
+    if h == 0: return {"up": (V(0, 0, 0), V(1, 0, 0), V(0, 0, 1), w, d), "down": (V(0, 0, 1), V(1, 0, 1), V(0, 0, 0), w, d)}
+    if w == 0: return {"east": (V(0, 1, 1), V(0, 1, 0), V(0, 0, 1), d, h), "west": (V(0, 1, 0), V(0, 1, 1), V(0, 0, 0), d, h)}
+    return {"north": (V(1, 1, 0), V(0, 1, 0), V(1, 0, 0), w, h), "south": (V(0, 1, 0), V(1, 1, 0), V(0, 0, 0), w, h)}
+
+def feather(sp, mat, size, face):
+    """Pixel art for one face of a tuft. Coordinates are model space (y up), so every face of the plane gets the same outline."""
+    col, tip, n = mat[1:].split("|"); n = int(n); c0, c1 = (np.array(v, float) for v in FEATHER[sp][col])
+    o, u, v, fw, fh = per_face(0, 0, 0, *size)[face]; pw, ph = max(1, round(fw * S)), max(1, round(fh * S))
+    axis = "xyz".index(tip[1]); other = next(k for k in range(3) if k != axis and size[k] > 0); long, wide = size[axis], size[other]
+    out = np.zeros((ph, pw, 4), np.uint8)
+    for j in range(ph):
+        for i in range(pw):
+            p = [o[k] + (i + .5) / pw * (u[k] - o[k]) + (j + .5) / ph * (v[k] - o[k]) for k in range(3)]
+            t = p[axis] / long; t = t if tip[0] == "+" else 1 - t
+            q = p[other] / wide * n; f = min(n - 1, int(q)); side = (q - f) * 2 - 1
+            reach = 1.0 if n == 1 else (0.78, 1.0, 0.86, 0.94)[f % 4]
+            r = t / reach
+            if r > 1: continue
+            hw = 0.5 + 0.5 * min(1, r / 0.4) if r < 0.6 else math.sqrt(max(0, 1 - ((r - 0.6) / 0.42) ** 2))
+            along, across = int(t * long * S), int(abs(side) * wide * S / n / 2)
+            if abs(side) > hw or (r > 0.28 and abs(side) > hw * 0.5 and (along - across) % 5 == 0): continue     # slanted notches between barbs
+            k = min(1, max(0, (r - 0.3) / 0.6)); k = round(k * 4) / 4
+            c = c0 * (1 - k) + c1 * k
+            if abs(side) * wide * S / n < 1.1 and r < 0.8: c = c * 1.14                                          # shaft
+            elif abs(side) > hw * 0.72: c = c * 0.8
+            elif (along - across) % 5 == 1: c = c * 0.9
+            out[j, i] = (*np.clip(c, 0, 255).astype(int), 255)
+    return Image.fromarray(out, "RGBA")
+
 def build(sp):
     W = WID.get(sp, 64); parts = M[sp]; cubes = []
     for pn, par, ofs, rot, cs in parts:
@@ -300,14 +342,22 @@ def build(sp):
             assert all((v * 2) % 1 == 0 for v in c[4:7]), (sp, pn, c)
             cubes.append((pn, c))
     x = y = rowh = 0; pos = []
-    for pn, c in cubes:
-        w, h, d = math.floor(c[4]), math.floor(c[5]), math.floor(c[6]); cw = 2 * (d + w) + 1; ch = d + h + 1     # GeckoLib floors the box-UV sizes (BakedModelFactory#buildQuad)
+    def place(cw, ch):
+        nonlocal x, y, rowh
         if x + cw > W: x = 0; y += rowh; rowh = 0
-        pos.append((x, y)); x += cw; rowh = max(rowh, ch)
+        at = (x, y); x += cw; rowh = max(rowh, ch); return at
+    for pn, c in cubes:
+        if c[0].startswith("~"):
+            pos.append({f: {"uv": list(place(round(q[3]) + 1, round(q[4]) + 1)), "uv_size": [round(q[3]), round(q[4])]} for f, q in per_face(0, 0, 0, *c[4:7]).items()}); continue
+        w, h, d = math.floor(c[4]), math.floor(c[5]), math.floor(c[6])     # GeckoLib floors the box-UV sizes (BakedModelFactory#buildQuad)
+        pos.append(place(2 * (d + w) + 1, d + h + 1))
     H = max(32, (y + rowh + 7) // 8 * 8)
     img = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); gimg = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); rnd = np.random.RandomState(sum(map(ord, sp)) * 7919 % 100000)
-    for (pn, c), (u, v) in zip(cubes, pos):
-        mat, w, h, d = c[0], math.floor(c[4]), math.floor(c[5]), math.floor(c[6])      # same floored sizes the engine uses to locate each face
+    for (pn, c), at in zip(cubes, pos):
+        if c[0].startswith("~"):
+            for f, q in at.items(): img.paste(feather(sp, c[0], c[4:7], f), (q["uv"][0] * S, q["uv"][1] * S))
+            continue
+        u, v = at; mat, w, h, d = c[0], math.floor(c[4]), math.floor(c[5]), math.floor(c[6])      # same floored sizes the engine uses to locate each face
         faces = {"top": (u + d, v, w, d), "bot": (u + d + w, v, w, d), "r": (u, v + d, d, h), "front": (u + d, v + d, w, h), "l": (u + d + w, v + d, d, h), "back": (u + 2 * d + w, v + d, w, h)}
         for f, (a, b, cw, ch) in faces.items():
             px, gl = paint(img, gimg, rnd, sp, mat, 0, 0, cw, ch, f)
@@ -337,8 +387,13 @@ def write_geo(sp, pos, H):
         if any(rot): b["rotation"] = [round(r * D, 3) for r in rot]
         cl = []
         for c in cs:
-            u, v = pos[i]; i += 1
-            cl.append({"origin": [round(a[0] + c[1], 3), round(24 - (a[1] + c[2] + c[5]), 3), round(a[2] + c[3], 3)], "size": [c[4], c[5], c[6]], "uv": [u, v]})
+            uv = pos[i]; i += 1
+            q = {"origin": [round(a[0] + c[1], 3), round(24 - (a[1] + c[2] + c[5]), 3), round(a[2] + c[3], 3)], "size": [c[4], c[5], c[6]], "uv": uv if isinstance(uv, dict) else list(uv)}
+            if len(c) > 7:     # a tuft turned about a point: degrees as in the file; by default the root of the feathers
+                tip = c[0].split("|")[1]; mid = [q["origin"][k] + q["size"][k] / 2 for k in range(3)]; ax = "xyz".index(tip[1])
+                mid[ax] = q["origin"][ax] + (0 if tip[0] == "+" else q["size"][ax])
+                q["rotation"] = [float(v) for v in c[7]]; q["pivot"] = [round(v, 3) for v in mid]
+            cl.append(q)
         b["cubes"] = cl; bones.append(b)
     g = {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": f"geometry.{sp}", "texture_width": tw, "texture_height": H, "visible_bounds_width": 6, "visible_bounds_height": 5, "visible_bounds_offset": [0, 1.5, 0]}, "bones": bones}]}
     json.dump(g, open(f"{GEO}/{sp}.geo.json", "w"), indent=1)
