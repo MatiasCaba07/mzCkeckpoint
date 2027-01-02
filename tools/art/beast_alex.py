@@ -863,7 +863,15 @@ def paint(mat, edge, face, pw, ph, pts, cube, pal, rnd):
             elif edge and min(w, h, d) == 0:
                 fz = (z - z0) / d if d else 0.5
                 fx = (x - x0) / w if w else 0.5
-                if edge == "b":
+                if edge == "f":                                                  # a leaf-shaped feather, pointed towards +z
+                    t = fz; u = (y - y0) / h if h else fx
+                    hw = 0.5 + 0.5 * min(1.0, t / 0.4) if t < 0.5 else max(0.12, 1 - ((t - 0.5) / 0.5) ** 2)
+                    u = abs(u * 2 - 1)
+                    if u > hw or (u > hw * 0.45 and (int(z - z0) + int(u * 3)) % 4 == 0 and t > 0.35):
+                        alpha = 0
+                    elif u < 0.2:
+                        col = colours[min(5, int(k) + 1)]
+                elif edge == "b":
                     t = JAG[i % 12]; alpha = 0 if h and (y - y0) < t else 255
                 elif edge == "t":
                     t = JAG[i % 12]; alpha = 0 if (y0 + h - y) < t + (1 if i % 3 == 0 else 0) else 255

@@ -650,5 +650,7 @@ def write_anims(sp):
     json.dump({"format_version": "1.8.0", "animations": out}, open(f"{ANI}/{sp}.animation.json", "w"), separators=(",", ":"))
 
 for sp in M:
-    pos, H, cubes = build(sp); write_geo(sp, pos, H); write_anims(sp)
+    if sp not in DRAGONS and sp not in DIANAS: pos, H, cubes = build(sp); write_geo(sp, pos, H)
+    else: cubes = [c for part in M[sp] for c in part[4]]      # dragons: shape and texture come from beast_dragons.py (only the skeleton here)
+    write_anims(sp)
     print(sp, "cubes", len(cubes), "bones", len(M[sp]), "anims", len(anim_table(sp)))
