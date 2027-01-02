@@ -523,6 +523,151 @@ import beast_originals
 import types
 MODELS += beast_originals.build_all(types.SimpleNamespace(**globals()))
 
+# ------------------------------------------------------------------ Augria
+def a_worm():
+    """The sandworm is a huge arch: small angles move the mouth by blocks. "rise" is it coming out of the sand."""
+    SEG = ["seg1", "seg2", "seg3", "seg4"]
+    def jaws(a):
+        return {"jaw_n": (-a, 0, 0, 0), "jaw_s": (a, 0, 0, 0), "jaw_w": (0, 0, a, 0), "jaw_e": (0, 0, -a, 0)}
+    def sway(t, x, z):
+        return {n: (x * S(t - i * .16), 0, z * CO(t - i * .16), 0) for i, n in enumerate(SEG)}
+    def bend(a, b, c, d):
+        return {"seg1": (a, 0, 0, 0), "seg2": (b, 0, 0, 0), "seg3": (c, 0, 0, 0), "seg4": (d, 0, 0, 0)}
+    def table():
+        def idle(t):
+            return {**sway(t, 1.2, 1.6), "maw": (3 * S(t), 0, 0, 0), **jaws(8 * S(2 * t))}
+        def walk(t):
+            return {**sway(t, 3, 2.5), **jaws(6)}
+        def run(t):
+            return {**sway(t, 5, 3), **jaws(12)}
+        def rest(t):
+            return {**bend(-6, 12 + S(t), 20, 16), **jaws(-16)}
+        def eat(t):
+            return {**bend(0, 10, 16, 14), **jaws(-10 + 18 * abs(S(3 * t)))}
+        def alert(t):
+            return {**sway(t, 2, 1), "maw": (-14 * ramp(t), 0, 4 * S(9 * t), 0), **jaws(28 * ramp(t))}
+        def rise(t):
+            k = ramp(t, .9); return {"body": (0, 0, 0, 0), "seg1": (-18 * (1 - k), 0, 0, -230 * (1 - k)), **jaws(30 * k)}
+        def attack(t):
+            up, hit = bump(t, 0, .45), bump(t, .35, 1)
+            return {"seg1": (-6 * up + 6 * hit, 0, 0, 0), "seg2": (-8 * up + 12 * hit, 0, 0, 0), "seg3": (-8 * up + 16 * hit, 0, 0, 0), "seg4": (14 * hit, 0, 0, 0), "maw": (10 * hit, 0, 0, 0), **jaws(40 * up - 16 * hit)}
+        def hurt(t):
+            k = bump(t); return {"seg2": (-4 * k, 0, 3 * k, 0), "seg4": (-5 * k, 0, -3 * k, 0), **jaws(22 * k)}
+        def death(t):
+            k = ramp(t, .8); return {**bend(8 * k, 22 * k, 30 * k, 26 * k), "body": (0, 0, 0, 0), **jaws(-16 * k)}
+        return {"idle": (6.0, True, idle), "walk": (2.4, True, walk), "run": (1.4, True, run), "rest": (7.0, True, rest), "eat": (2.4, True, eat), "alert": (1.8, True, alert),
+                "rise": (1.6, False, rise), "attack": (1.4, False, attack), "hurt": (0.4, False, hurt), "death": (2.4, "hold_on_last_frame", death)}
+    return table
+
+def a_extra(base, extra):
+    """A quadruped set plus the motion of the bones that set does not know (wings, arms)."""
+    def table():
+        out = {}
+        for state, (length, loop, fn) in base().items():
+            out[state] = (length, loop, lambda t, fn=fn, state=state: {**fn(t), **extra(state, t)})
+        return out
+    return table
+
+def mole_wings(state, t):
+    amp, speed, lift = {"run": (26, 1, 10), "walk": (10, 1, 0), "alert": (8, 6, 26), "attack": (30, 1, 20), "death": (0, 0, -30), "rest": (2, 1, -24)}.get(state, (6, 1, 0))
+    k = bump(t) if state == "attack" else ramp(t, .6) if state == "death" else 1.0
+    return {f"wing{i}{s}": (0, 0, (lift * k + amp * S(speed * t - i * .15)) * sg, 0) for i in (1, 2, 3) for s, sg in (("_r", -1), ("_l", 1))}
+
+def king_arms(state, t):
+    if state == "attack":
+        k, hit = bump(t, 0, .55), bump(t, .45, 1)
+        x = -70 * k + 16 * hit
+        return {"arm_r": (x, 0, 0, 0), "arm_l": (x, 0, 0, 0), "arm_r_low": (-20 * k, 0, 0, 0), "arm_l_low": (-20 * k, 0, 0, 0), "torso": (-10 * k + 22 * hit, 0, 0, 0), "jaw": (26 * bump(t), 0, 0, 0)}
+    if state == "death":
+        k = ramp(t, .7); return {"arm_r": (-30 * k, 0, 0, 0), "arm_l": (20 * k, 0, 0, 0), "torso": (26 * k, 0, 10 * k, 0), "jaw": (20 * k, 0, 0, 0)}
+    swing = {"walk": 22, "run": 38}.get(state, 4)
+    mouth = 20 * abs(S(3 * t)) if state == "eat" else 22 * ramp(t, .4) if state == "alert" else 5 * max(0.0, S(t))
+    return {"arm_r": (swing * S(t), 0, 0, 0), "arm_l": (-swing * S(t), 0, 0, 0), "torso": (2 * S(t), 0, 0, 0), "jaw": (mouth, 0, 0, 0)}
+
+def a_bear():
+    """The Courtesan Bear stands on two legs; "stalk" is it crouched among its own flowers."""
+    def pose(arm, leg, low=0.0, fore=0.0):
+        arm, fore = arm * 0.6, fore * 0.6          # the forearms are enormous: they move less
+        return {"arm_r": (arm, 0, 0, 0), "arm_l": (arm, 0, 0, 0), "arm_r_low": (fore, 0, 0, 0), "arm_l_low": (fore, 0, 0, 0),
+                "leg_r": (leg, 0, 0, 0), "leg_l": (leg, 0, 0, 0), "leg_r_low": (low, 0, 0, 0), "leg_l_low": (low, 0, 0, 0)}
+    def steps(t, sw, knee, arm):
+        return {"leg_r": (sw * S(t), 0, 0, 0), "leg_l": (-sw * S(t), 0, 0, 0), "leg_r_low": (knee * max(0.0, CO(t)), 0, 0, 0), "leg_l_low": (knee * max(0.0, -CO(t)), 0, 0, 0),
+                "arm_r": (-arm * S(t), 0, 0, 0), "arm_l": (arm * S(t), 0, 0, 0)}
+    def table():
+        def idle(t):
+            return {**pose(2 * S(t), 0), "body": (0, 0, 0, 0.35 * S(t)), "head": (3 * S(t), 12 * S(t + .3), 0, 0)}
+        def walk(t):
+            return {**steps(t, 26, 30, 18), "body": (3, 0, 4 * S(t), 0.6 * abs(CO(t))), "head": (3 * S(2 * t), 0, -3 * S(t), 0)}
+        def run(t):
+            return {**steps(t, 42, 44, 40), "body": (18 + 3 * S(2 * t), 0, 3 * S(t), 1.4 * abs(S(t))), "head": (-14, 0, 0, 0)}
+        def stalk(t):
+            return {**pose(-42, -70, 100, -34), "body": (34, 0, 0, -12 + 0.15 * S(t)), "head": (30, 0, 0, 0)}
+        def rest(t):
+            return {**pose(-30, -82, 6), "body": (10, 0, 0, -9 + 0.3 * S(t)), "head": (16, 14, 0, 0)}
+        def eat(t):
+            return {**pose(-62 + 7 * S(4 * t), 0, 0, -50), "head": (20 + 8 * S(4 * t), 0, 0, 0), "body": (10, 0, 0, 0)}
+        def alert(t):
+            k = ramp(t, .4)
+            return {**pose(-125 * k, 0, 0, -20 * k), "body": (-8 * k, 0, 0, 0), "head": (-22 * k, 8 * S(7 * t), 0, 0)}
+        def attack(t):
+            up, hit = bump(t, 0, .55), bump(t, .45, 1)
+            return {**pose(-140 * up + 10 * hit, 0, 0, -24 * up), "body": (-12 * up + 26 * hit, 0, 0, 0), "head": (-12 * up + 18 * hit, 0, 0, 0)}
+        def hurt(t):
+            k = bump(t); return {"body": (-9 * k, 0, 7 * k, 0), "head": (-16 * k, 12 * k, 0, 0), **pose(14 * k, 0)}
+        def death(t):
+            k = ramp(t, .7); return {**pose(-30 * k, -40 * k, 50 * k), "body": (80 * k, 0, 8 * k, -10 * k), "head": (16 * k, 0, 12 * k, 0)}
+        return {"idle": (4.0, True, idle), "walk": (1.3, True, walk), "run": (0.7, True, run), "stalk": (4.0, True, stalk), "rest": (5.0, True, rest), "eat": (1.8, True, eat),
+                "alert": (1.6, True, alert), "attack": (0.8, False, attack), "hurt": (0.3, False, hurt), "death": (1.0, "hold_on_last_frame", death)}
+    return table
+
+MODELS = [(n, m, a_bear()) if n == "courtesan_bear" else (n, m, a) for n, m, a in MODELS]
+MODELS += [("sandworm", None, a_worm()), ("feathered_mole", None, a_extra(a_quad(("tail1",), heavy=True), mole_wings)), ("hungry_horse_king", None, a_extra(a_quad(("tail1",), heavy=True), king_arms))]
+
+# ------------------------------------------------------------------ special Mabeasts
+def a_legs(pairs, extra):
+    """Alternating gait for leg{i}_r/_l plus whatever else the creature moves (extra)."""
+    legs = [(f"leg{i + 1}{sf}", (i + (sf == "_l")) % 2 * 0.5, -1 if sf == "_r" else 1) for i in range(pairs) for sf in ("_r", "_l")]
+    def table():
+        def state(name, sweep, lift, speed=1.0):
+            def f(t):
+                out = {n: (0, sweep * S(speed * t + ph) * side, lift * max(0.0, CO(speed * t + ph)) * -side, 0) for n, ph, side in legs} if sweep else {}
+                return {**out, **extra(name, t)}
+            return f
+        return {"idle": (3.0, True, state("idle", 0, 0)), "walk": (1.0, True, state("walk", 14, 10)), "run": (0.6, True, state("run", 22, 16)), "rest": (5.0, True, state("rest", 0, 0)),
+                "eat": (1.8, True, state("eat", 0, 0)), "alert": (1.4, True, state("alert", 0, 0)), "attack": (0.9, False, state("attack", 0, 0)), "hurt": (0.3, False, state("hurt", 0, 0)),
+                "death": (1.2, "hold_on_last_frame", state("death", 0, 0))}
+    return table
+
+def scorpion_parts(state, t):
+    T = [f"tail{i}" for i in range(1, 7)]
+    sway = {n: (1.5 * S(t - i * .1), 3 * S(t - i * .15), 0, 0) for i, n in enumerate(T)}
+    snap = 7 * max(0.0, S(3 * t))
+    out = {**sway, "claw_r": (0, snap, 0, 0), "claw_l": (0, -snap, 0, 0)}
+    if state == "alert":
+        k = ramp(t, .4); out.update({"pincer_r": (-18 * k, 12 * k, 0, 0), "pincer_l": (-18 * k, -12 * k, 0, 0), "body": (-8 * k, 0, 0, 2 * k), "stinger": (12 * S(8 * t), 0, 0, 0)})
+    if state == "attack":
+        up, hit = bump(t, 0, .45), bump(t, .35, 1)
+        out.update({n: (-6 * up + 11 * hit, 0, 0, 0) for n in T}); out.update({"pincer_r": (0, 26 * hit, 0, 0), "pincer_l": (0, -26 * hit, 0, 0), "body": (6 * hit, 0, 0, 0), "stinger": (30 * hit, 0, 0, 0)})
+    if state == "rest":
+        out["body"] = (0, 0, 0, -4)
+    if state == "death":
+        k = ramp(t, .7); out.update({n: (14 * k, 0, 0, 0) for n in T}); out["body"] = (0, 0, 14 * k, -7 * k)
+    return out
+
+def centipede_parts(state, t):
+    sway = {f"seg{i}": (0, 3 * S(t - i * .14) if state in ("walk", "run") else 0.8 * S(t - i * .14), 0, 0) for i in range(1, 7)}
+    out = {**sway, "head": (3 * S(2 * t), 8 * S(t), 0, 0), "tail1": (0, 10 * S(t - .9), 0, 0), "body": (0, 0, 0, 0.5 * abs(S(2 * t)) if state in ("walk", "run") else 0.3 * S(t))}
+    if state == "attack":
+        out["head"] = (-24 * bump(t, 0, .5) + 30 * bump(t, .45, 1), 0, 0, 0)
+    if state == "rest":
+        out["body"] = (0, 0, 0, -5)
+    if state == "death":
+        k = ramp(t, .7); out["body"] = (0, 0, 30 * k, -7 * k)
+    return out
+
+MODELS += [("great_rabbit", None, a_quad()), ("crimson_scorpion", None, a_legs(4, scorpion_parts)), ("coffin_centipede", None, a_legs(6, centipede_parts)),
+           ("black_serpent", None, a_serpent(None, heads=("",), segs=8))]
+
 if __name__ == "__main__":
     for name, model, anims in MODELS:
         if name in beast_alex.MODELS:                      # hand-built in the approved style

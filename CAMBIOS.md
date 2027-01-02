@@ -1691,3 +1691,49 @@ Parte 1 del documento de dragones del usuario (familia terrestre). El dragón te
 - Por pedido del dueño se quitó el sistema de daño localizado completo: partes del cuerpo, pérdida de miembros, vendas, torniquete, sutura y bolsa de sangre, HUD, miembros sueltos, mixins del cuerpo, puntos de regreso con estado corporal y las cinemáticas de muerte nuevas (`DeathScene`, `DeathContext`, sonidos `cine.death_*` y `limb_loss`), junto con sus textos, recetas, pruebas puras y documentos.
 - Return by Death, checkpoints y las escenas de otras sesiones (huidas con QTE, `SceneShield`) se conservan; `DirectorClient` mantiene sus opciones de escena porque las usan las huidas.
 - Sin compilar ni probar en el juego. Los commits anteriores siguen en el historial de git.
+
+## Etapa 1 del porte de First Aid Enhanced: náuseas y vómitos
+Clases puras adaptadas de Enhanced en `body/enh` (`NauseaRules`, `NauseaState`, `VomitingState`), `BodyNausea` (servidor: el efecto Náusea y la abstinencia de morfina generan náusea; hay vómitos con pérdida de hambre, partículas, sonido y frenado de movimiento). Prueba `NauseaSim` (19). Sin compilar en CI ni probar en juego. Plan: `PORTE_FIRSTAID_ENHANCED.md`.
+
+## Bestiario lote 3: 14 especies propias registradas — SIN COMPILAR NI PROBAR
+Especies originales del mod (no canon): `horned_wolf`, `thorn_deer`, `frost_fox`, `swamp_toad`, `borer_mole`, `river_biter`, `lake_turtle`, `plains_runner`, `cliff_stalker`, `ruin_lizard`, `root_beetle`, `cave_spider`, `ember_salamander`, `ash_crow`.
+- Registro, atributos, IA por temperamento, sonidos sintetizados, botín, fichas del bestiario y textos es/en. Objetos nuevos: `ember_gland` (3 cargas ígneas con carbón) y `root_carapace` (escudo con 6 tablas).
+- `river_biter` y `lake_turtle` aparecen en el agua. Sin bioma de ruinas: el lagarto sale en jungla y mesa. Sin bioma volcánico en el mundo normal: la salamandra sale en los deltas de basalto del Nether.
+- El topo excava solo de forma visual: no pone ni rompe bloques.
+- Probar: `/summon mzcheckpoint:<id>`.
+
+## Mabestias en el estilo aprobado, tanda 2 — SIN PROBAR EN EL JUEGO
+`courtesan_bear`, `thorn_deer`, `frost_fox` y `plains_runner` rehechos (`tools/art/beast_alex.py`), con los mismos huesos para conservar las animaciones. Revisados solo con la vista previa de `tools/art/preview_beasts.py`.
+
+## Mabestias en el estilo aprobado, tanda 3 — SIN PROBAR EN EL JUEGO
+`horned_mouse`, `possum`, `benescy`, `swamp_toad` y `borer_mole` rehechos con los mismos huesos; las grietas del Benescy brillan (glowmask). Revisados solo con la vista previa.
+
+## Mabestias en el estilo aprobado, tanda 4 — SIN PROBAR EN EL JUEGO
+`abonsconda`, `misfortune_bird`, `river_biter`, `lake_turtle` y `cliff_stalker` rehechos con los mismos huesos. Revisados solo con la vista previa.
+
+## Mabestias en el estilo aprobado, tanda 5 — SIN PROBAR EN EL JUEGO
+`ruin_lizard`, `ember_salamander`, `root_beetle`, `cave_spider` y `ash_crow` rehechos con los mismos huesos. Las grietas y la llama de la salamandra brillan. Con esto las 23 mabestias GeckoLib usan el estilo aprobado. Revisadas solo con la vista previa.
+
+## Rediseño de HUD e interfaces (SIN COMPILAR NI PROBAR)
+Diseño aprobado por el dueño (maqueta "vidrio violeta"). `ZeroUi`: paneles de vidrio con esquinas cortadas, brillo dorado y rombo, fondo nocturno con estrellas, barras con brillo y marcas, botones con resalte dorado, iconos de pixeles (`icon`), `chip` y `heading`. Como todas las pantallas RPG usan `ZeroUi`, se restilizan juntas. HUD del jugador rediseñado (rango, vida, resistencia, combo en rombos, efectos activos), barras de jefe, avisos y pantalla de muerte. Sin cambios de lógica.
+
+## Bestiario de Augria: gusano de arena, topo emplumado y Rey Caballo Hambriento — SIN COMPILAR NI PROBAR
+Aspecto según el canon (Sunamimizu, Hanemogura, Gabaō); números, tácticas y apariciones son del mod.
+- `sandworm`: sin ojos; un jugador agachado solo es detectado muy cerca. Avanza invisible bajo la arena, se detiene, marca un círculo de arena (~1,3 s) y emerge golpeando a quien siga dentro. No pone ni rompe bloques.
+- `feathered_mole`: excava igual que el topo perforador; si recibe 20 de daño de frente, se le rompe el cuerno y muere.
+- `hungry_horse_king`: 5,6 bloques de alto, inmune al fuego, sus golpes prenden fuego, se regenera si no está en llamas y detecta como el gusano.
+- Aparecen solo en desiertos (el rey, muy raro). Botín con objetos ya existentes. Fichas, textos y sonidos sintetizados.
+- Probar: `/summon mzcheckpoint:sandworm`, `feathered_mole`, `hungry_horse_king`.
+
+## Rey Caballo, gusano de arena y Oso cortesano rehechos a pedido del usuario — SIN COMPILAR NI PROBAR
+- `hungry_horse_king`: según la imagen de referencia del usuario (violeta oscuro con franjas, torso alto, cuerno largo en espiral, brazos con garras y luces naranjas, llamas pequeñas alrededor).
+- `sandworm`: escala ×2,8 (unos 10 bloques, caja 3,4 × 9,5), 180 de vida, 14 de daño, círculo de aviso de 4,5 bloques.
+- `courtesan_bear`: erguido en dos patas, ~2,9 bloques, verde musgo, 70 de vida, 9 de daño, animaciones propias.
+
+## Criaturas excepcionales: Gran Conejo, Escorpión Carmesí, Ciempiés Ataúd y Serpiente Negra — SIN COMPILAR NI PROBAR
+Ninguna aparece sola en el mundo (solo `/summon`, hasta que la campaña las use).
+- `great_rabbit`: enjambre de conejos con cuerno; atacan personas y animales y se dividen mientras tienen presa, máximo 24 en 48 bloques.
+- `crimson_scorpion`: aspecto según la referencia del usuario; aguja de luz a distancia con línea de aviso, veneno.
+- `coffin_centipede`: carga el ataúd; solo se defiende. Todavía no se puede montar ni sigue una ruta.
+- `black_serpent`: invisible e invulnerable (salvo `/kill`); deja sombra, envenena y marea a quien se acerque y se va a los 3 minutos. No cambia bloques.
+- Sin verificar: comportamiento con Return by Death de los conejos creados durante el combate.

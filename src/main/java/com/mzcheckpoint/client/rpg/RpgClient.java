@@ -93,14 +93,26 @@ public final class RpgClient implements ClientModInitializer {
     private static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (!active() || mc.options.hideGui || DirectorClient.hudHidden()) return;
-        // arriba a la izquierda: rango, vida, resistencia y combo
-        ZeroUi.panel(g, 4, 4, 150, 40);
+        // arriba a la izquierda: tarjeta del jugador (rango, vida, resistencia, combo) y efectos activos
+        ZeroUi.panel(g, 4, 4, 168, 50);
         float health = mc.player.getHealth(), max = Math.max(1.0F, mc.player.getMaxHealth());
-        g.drawString(mc.font, Component.translatable("rpg.mzcheckpoint.rank", RpgProfile.rankOf(state.xp())), 10, 9, ZeroUi.TITLE, true);
+        ZeroUi.chip(g, mc.font, Component.translatable("rpg.mzcheckpoint.rank", RpgProfile.rankOf(state.xp())).getString(),
+            10, 10, 0xFF4B2F94, ZeroUi.GOLD);
+        for (int i = 0; i < state.combo(); i++) ZeroUi.icon(g, "diamond", 120 + i * 7, 12, ZeroUi.GOLD);
+        ZeroUi.icon(g, "heart", 10, 25, ZeroUi.RED);
         String hp = (int) Math.ceil(health) + " / " + (int) Math.ceil(max);
-        g.drawString(mc.font, hp, 148 - mc.font.width(hp), 9, ZeroUi.TEXT, true);
-        ZeroUi.bar(g, 10, 21, 138, 7, health / max, 0xFFB0305C);
-        ZeroUi.bar(g, 10, 32, 138, 4, state.stamina() / (float) Math.max(1, state.maxStamina()), ZeroUi.VIOLET);
-        for (int i = 0; i < state.combo(); i++) g.fill(158 + i * 7, 8, 158 + i * 7 + 4, 14, ZeroUi.SILVER);
+        g.drawString(mc.font, hp, 166 - mc.font.width(hp), 24, ZeroUi.TEXT, true);
+        ZeroUi.bar(g, 20, 26, 90, 6, health / max, 0xFFD2264E);
+        ZeroUi.icon(g, "bolt", 11, 38, ZeroUi.BLUE);
+        ZeroUi.bar(g, 20, 40, 146, 5, state.stamina() / (float) Math.max(1, state.maxStamina()), 0xFF5A4FE0);
+        int y = 58;
+        for (net.minecraft.world.effect.MobEffectInstance e : mc.player.getActiveEffects()) {
+            if (y > 58 + 4 * 13) break;
+            int secs = Math.max(0, e.getDuration() / 20);
+            String label = e.getEffect().value().getDisplayName().getString() + "  " + secs / 60 + ":" + (secs % 60 < 10 ? "0" : "") + secs % 60;
+            boolean good = e.getEffect().value().isBeneficial();
+            ZeroUi.chip(g, mc.font, mc.font.plainSubstrByWidth(label, 150), 6, y, good ? 0xCC1F4A3A : 0xCC5A1F3A, good ? ZeroUi.GREEN : ZeroUi.RED);
+            y += 13;
+        }
     }
 }

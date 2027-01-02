@@ -83,19 +83,21 @@ public final class ZeroNotices {
         int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
         int y = h / 4;
         for (Notice n : cards) {
-            var lines = mc.font.split(n.text, CARD - 22);
-            int height = lines.size() * 10 + 10;
+            var lines = mc.font.split(n.text, CARD - 26);
+            int height = lines.size() * 10 + 12;
             // entra deslizándose desde el borde
             int x = w - CARD - 4 + Math.max(0, 6 - n.age) * 20;
             ZeroUi.panel(g, x, y, CARD, height);
-            g.fill(x + 7, y + height / 2 - 2, x + 11, y + height / 2 + 2, ZeroUi.GOLD);
-            for (int i = 0; i < lines.size(); i++) g.drawString(mc.font, lines.get(i), x + 16, y + 6 + i * 10, ZeroUi.TEXT, true);
+            ZeroUi.icon(g, "star", x + 6, y + height / 2 - 3, ZeroUi.GOLD);
+            g.fill(x + 6, y + height - 4, x + 6 + (CARD - 12) * Math.max(0, n.left) / LIFE, y + height - 3, 0xA0E8C97A);
+            for (int i = 0; i < lines.size(); i++) g.drawString(mc.font, lines.get(i), x + 18, y + 6 + i * 10, ZeroUi.TEXT, true);
             y += height + 3;
         }
         if (urgent != null) {
             int tw = Math.min(w - 20, mc.font.width(urgent.text) + 24), x = (w - tw) / 2;
-            ZeroUi.panel(g, x, h - 70, tw, 18);
-            g.drawCenteredString(mc.font, urgent.text, w / 2, h - 65, ZeroUi.GOLD);
+            ZeroUi.panel(g, x, h - 70, tw, 20);
+            ZeroUi.icon(g, "flame", x + 6, h - 64, ZeroUi.RED);
+            g.drawCenteredString(mc.font, urgent.text, w / 2, h - 64, ZeroUi.GOLD);
         }
     }
 }

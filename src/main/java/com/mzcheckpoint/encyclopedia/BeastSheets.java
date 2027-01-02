@@ -24,11 +24,11 @@ final class BeastSheets {
             "Explota y muere. La explosión hiere, pero nunca rompe bloques.",
             "Vida 8 · Daño de la explosión 8. Botín: pólvora (solo si la matas antes de que estalle).");
         EncyclopediaSheets.put("bestiary/courtesan_bear", "courtesan_bear", 20,
-            "Mabeast con forma de oso de pelaje negro, cubierto de flores parásitas, con un cuerno pequeño y garras como mazas.",
+            "Mabeast con forma de oso de pelaje negro que se para en dos patas, con antebrazos enormes cubiertos de musgo y flores parásitas, con un cuerno pequeño y garras como mazas.",
             "Se queda ovillado e inmóvil entre las flores. Ataca a quien se le acerca demasiado.",
             "Bosques floridos, praderas, cerezos y bosque oscuro.",
             "Camuflaje: parece un arbusto en flor. Fíjate en el cuerno.",
-            "Vida 40 · Daño 7 · Armadura 3. Botín: flor parásita y cuero.");
+            "Vida 90 · Daño 10 · Armadura 5. Botín: flor parásita y cuero.");
         EncyclopediaSheets.put("bestiary/abonsconda", "abonsconda", 16,
             "Serpiente de dos cabezas y escamas verde oscuro.",
             "Acecha pegada al suelo, se queda quieta si la miras y se lanza de cerca.",
@@ -41,5 +41,131 @@ final class BeastSheets {
             "Llanuras, pantanos, colinas ventosas y bosque oscuro.",
             "Vuelos cortos y llamadas de alerta.",
             "Vida 8. Botín: plumas y a veces tinta.");
+        EncyclopediaSheets.put("bestiary/horned_wolf", "horned_wolf", 20,
+            "Especie propia de ZeroCheckpoint. Lobo de montaña robusto, de pelaje gris y cuernos curvos.",
+            "Caza en manada: si hieres a uno, acuden los demás.",
+            "Colinas ventosas, picos de piedra y taiga, en la oscuridad.",
+            "Ataque en grupo.",
+            "Vida 30 · Daño 6. Botín: huesos y cuero.");
+        EncyclopediaSheets.put("bestiary/thorn_deer", "thorn_deer", 20,
+            "Especie propia de ZeroCheckpoint. Ciervo de astas irregulares, placas en el lomo y hojas entre el pelaje.",
+            "Defiende su territorio: avisa antes de embestir y no se aleja de su zona.",
+            "Bosques y taiga, en la oscuridad.",
+            "Embestida.",
+            "Vida 30 · Daño 6. Botín: cuero y palos.");
+        EncyclopediaSheets.put("bestiary/frost_fox", "frost_fox", 20,
+            "Especie propia de ZeroCheckpoint. Zorro blanco y gris de cola abundante y un cuerno pequeño. Inofensivo.",
+            "Huye de las personas.",
+            "Regiones nevadas.",
+            "Muy veloz.",
+            "Vida 12. Botín: bolas de nieve y piel de conejo.");
+        EncyclopediaSheets.put("bestiary/swamp_toad", "swamp_toad", 20,
+            "Especie propia de ZeroCheckpoint. Sapo grande de piel rugosa, ojos saltones y un cuerno.",
+            "Se queda quieto y salta sobre lo que se acerca.",
+            "Pantanos y manglares, en la oscuridad.",
+            "Salto de emboscada. No se ahoga.",
+            "Vida 18 · Daño 4. Botín: bolas de slime.");
+        EncyclopediaSheets.put("bestiary/borer_mole", "borer_mole", 20,
+            "Especie propia de ZeroCheckpoint. Topo musculoso de hocico reforzado y garras como palas.",
+            "Avanza bajo tierra, donde no se le ve, y sale junto a su presa. No rompe bloques.",
+            "Cuevas y colinas ventosas.",
+            "Vigila la tierra que salta: por ahí viene.",
+            "Vida 24 · Daño 5. Botín: a veces hierro en bruto y cuero.");
+        EncyclopediaSheets.put("bestiary/river_biter", "river_biter", 20,
+            "Especie propia de ZeroCheckpoint. Cazador anfibio alargado, con cresta y hocico lleno de dientes.",
+            "Acecha en el agua y se lanza sobre la orilla.",
+            "Ríos, de noche.",
+            "No se ahoga.",
+            "Vida 32 · Daño 7. Botín: pescado y cuero.");
+        EncyclopediaSheets.put("bestiary/lake_turtle", "lake_turtle", 20,
+            "Especie propia de ZeroCheckpoint. Tortuga enorme con caparazón lleno de púas y musgo.",
+            "Tranquila de lejos; avisa y muerde si te quedas cerca.",
+            "Lagunas de llanuras, bosques y pantanos.",
+            "Armadura muy gruesa. No se ahoga.",
+            "Vida 45 · Daño 6 · Armadura 12. Botín: a veces escudo de tortuga.");
+        EncyclopediaSheets.put("bestiary/plains_runner", "plains_runner", 20,
+            "Especie propia de ZeroCheckpoint. Depredador de dos patas, cresta roja y cola de contrapeso.",
+            "Persigue a toda velocidad; si la caza se alarga, desiste.",
+            "Llanuras y sabanas, en la oscuridad.",
+            "Gran velocidad.",
+            "Vida 28 · Daño 6. Botín: plumas y carne.");
+        EncyclopediaSheets.put("bestiary/cliff_stalker", "cliff_stalker", 20,
+            "Especie propia de ZeroCheckpoint. Bestia alada de los riscos, de piel como piedra y cuernos en el hocico.",
+            "Acecha desde lo alto y salta sobre su presa.",
+            "Picos y costas de piedra, en la oscuridad.",
+            "No sufre daño por caídas.",
+            "Vida 30 · Daño 6. Botín: a veces membrana.");
+        EncyclopediaSheets.put("bestiary/ruin_lizard", "ruin_lizard", 20,
+            "Especie propia de ZeroCheckpoint. Lagarto cubierto de placas que parecen escombros.",
+            "Inmóvil se confunde con ruinas; ataca a quien se acerca demasiado.",
+            "Selvas y tierras yermas, en la oscuridad.",
+            "Camuflaje.",
+            "Vida 24 · Daño 5 · Armadura 6. Botín: pedernal.");
+        EncyclopediaSheets.put("bestiary/root_beetle", "root_beetle", 20,
+            "Especie propia de ZeroCheckpoint. Escarabajo gigante de los bosques antiguos, con hongos en el caparazón.",
+            "Lento y territorial.",
+            "Taiga antigua y bosque oscuro.",
+            "Muy resistente al daño y al empuje.",
+            "Vida 50 · Daño 7 · Armadura 10. Botín: caparazón de raíz (escudo).");
+        EncyclopediaSheets.put("bestiary/cave_spider", "cave_spider", 20,
+            "Especie propia de ZeroCheckpoint. Araña de patas largas con un cuerno en el centro.",
+            "Caza en grupo y trepa paredes.",
+            "Cuevas.",
+            "Trepa.",
+            "Vida 20 · Daño 4. Botín: hilo y ojo de araña.");
+        EncyclopediaSheets.put("bestiary/ember_salamander", "ember_salamander", 20,
+            "Especie propia de ZeroCheckpoint. Salamandra de piel como basalto con grietas encendidas.",
+            "Ataca en grupo.",
+            "Deltas de basalto del Nether.",
+            "Inmune al fuego; su mordida prende fuego.",
+            "Vida 28 · Daño 5. Botín: glándula de brasas (cargas de fuego).");
+        EncyclopediaSheets.put("bestiary/ash_crow", "ash_crow", 20,
+            "Especie propia de ZeroCheckpoint. Cuervo grande de plumas cenicientas con un cuerno en la frente.",
+            "Vigila; da la alarma y vuela lejos si te acercas.",
+            "Bosque oscuro, taiga y tierras yermas.",
+            "Vuelos cortos.",
+            "Vida 14. Botín: plumas.");
+        EncyclopediaSheets.put("bestiary/sandworm", "sandworm", 32,
+            "Mabeast de las dunas de Augria: un gusano enorme, sin ojos y sin huesos.",
+            "Percibe las vibraciones: agachado casi no te detecta. Avanza bajo la arena.",
+            "Desiertos.",
+            "Al alzarse marca un círculo en la arena y baja la boca sobre él: sal antes. No rompe bloques.",
+            "Vida 300 · Daño 16. Botín: cuero y arenisca.");
+        EncyclopediaSheets.put("bestiary/feathered_mole", "feathered_mole", 32,
+            "Mabeast excavador con muchas extremidades parecidas a alas. No es un dragón.",
+            "Se acerca bajo tierra y emerge junto a su presa.",
+            "Desiertos.",
+            "Su cabeza es casi todo cuerno: si se lo rompes atacando de frente, muere.",
+            "Vida 60 · Daño 8. Botín: plumas y huesos.");
+        EncyclopediaSheets.put("bestiary/hungry_horse_king", "hungry_horse_king", 40,
+            "Mabeast gigantesco de Augria: cuerno en lugar de cabeza, sin ojos y con la boca en el torso.",
+            "Percibe sonidos y vibraciones. Agáchate y aléjate.",
+            "Desiertos. Muy raro.",
+            "Lo rodean pequeñas llamas, sus golpes prenden fuego y se regenera mientras no esté en llamas.",
+            "Vida 180 · Daño 14. Botín: glándulas de brasas y huesos.");
+        EncyclopediaSheets.put("bestiary/great_rabbit", "great_rabbit", 16,
+            "Una de las tres grandes mabestias: no es un conejo gigante, es un enjambre de conejos blancos con un cuerno.",
+            "Siempre tiene hambre. Ataca a personas y animales y se sigue dividiendo mientras haya presas.",
+            "No aparece por sí solo.",
+            "Cuantos más queden vivos, más habrá. Nunca más de 24 a la vez.",
+            "Vida 3 · Daño 2 cada uno.");
+        EncyclopediaSheets.put("bestiary/crimson_scorpion", "crimson_scorpion", 40,
+            "Escorpión gigantesco de coraza oscura y articulaciones encendidas, ligado a Shaula.",
+            "Dispara una aguja de luz a distancia: primero traza la línea. Apártate.",
+            "No aparece por sí solo.",
+            "Su aguijón y sus agujas envenenan.",
+            "Vida 260 · Daño 12. Botín: ojos de araña y polvo de piedra luminosa.");
+        EncyclopediaSheets.put("bestiary/coffin_centipede", "coffin_centipede", 24,
+            "Mabestia de muchas patas que carga el ataúd de Daphne.",
+            "No ataca si la dejan en paz.",
+            "No aparece por sí sola.",
+            "Coraza dura.",
+            "Vida 80 · Daño 6. Botín: hilo y huesos.");
+        EncyclopediaSheets.put("bestiary/black_serpent", "black_serpent", 12,
+            "Una de las tres grandes mabestias. Nadie la ha visto: solo se la oye arrastrarse.",
+            "No se puede combatir. Donde pasa quedan la enfermedad y una sombra negra: aléjate.",
+            "No aparece por sí sola.",
+            "Envenena y enferma a quien se acerque.",
+            "Se retira sola a los pocos minutos.");
     }
 }

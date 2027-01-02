@@ -24,6 +24,11 @@ public final class BeastClient implements ClientModInitializer {
             withRenderLayer(new AutoGlowingGeoLayer<>(this));
         }
 
+        /** The sandworm's arch reaches far beyond its hitbox: without this it would vanish when the base is off screen. */
+        protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(Beast beast) {
+            return beast.kind() == BeastKind.SANDWORM ? beast.getBoundingBox().inflate(20.0, 8.0, 20.0) : beast.getBoundingBox();
+        }
+
         @Override
         public void adjustModelBonesForRender(RenderPassInfo<R> info, BoneSnapshots snapshots) {
             R st = info.renderState();

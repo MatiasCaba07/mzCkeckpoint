@@ -86,9 +86,17 @@ def small(base, rough, hi, step=110.0, breathy=0.25, long=1.0):
 
 SPECIES = {"guiltylowe": guiltylowe, "orthrus": orthrus, "snow_blight": snow_blight,
            "horned_mouse": small(900, 30, 7000, 220, 0.3, 0.6), "possum": small(420, 45, 4500, 170, 0.6), "benescy": small(190, 55, 2400, 120, 0.8),
-           "courtesan_bear": small(95, 20, 1600, 70, 0.3, 1.8), "abonsconda": small(330, 70, 8000, 140, 1.6, 1.3), "misfortune_bird": small(620, 18, 6500, 200, 0.2, 1.1)}
+           "courtesan_bear": small(95, 20, 1600, 70, 0.3, 1.8), "abonsconda": small(330, 70, 8000, 140, 1.6, 1.3), "misfortune_bird": small(620, 18, 6500, 200, 0.2, 1.1),
+           "horned_wolf": small(150, 30, 2600, 90, 0.35, 1.7), "thorn_deer": small(210, 12, 2200, 100, 0.3, 1.9), "frost_fox": small(760, 22, 7500, 200, 0.2, 0.8),
+           "swamp_toad": small(110, 60, 1400, 80, 0.2, 1.2), "borer_mole": small(260, 50, 2000, 60, 0.6), "river_biter": small(80, 45, 1300, 75, 0.5, 1.9),
+           "lake_turtle": small(70, 8, 900, 55, 0.6, 2.2), "plains_runner": small(480, 35, 5500, 150, 0.4, 1.1), "cliff_stalker": small(340, 55, 6000, 130, 0.7, 1.4),
+           "ruin_lizard": small(230, 80, 3500, 110, 1.2), "root_beetle": small(55, 90, 3000, 65, 1.0, 1.5), "cave_spider": small(520, 110, 8000, 300, 1.8),
+           "ember_salamander": small(170, 65, 4200, 120, 1.4, 1.3), "ash_crow": small(390, 40, 5000, 190, 0.5, 1.2),
+           "great_rabbit": small(1100, 40, 8000, 240, 0.4, 0.8), "crimson_scorpion": small(70, 120, 5000, 90, 1.2, 1.9), "coffin_centipede": small(130, 100, 3500, 160, 1.5, 1.3), "black_serpent": small(40, 90, 1200, 45, 2.4, 3.0),
+           "sandworm": small(48, 70, 1800, 45, 1.4, 2.4), "feathered_mole": small(180, 45, 3000, 70, 0.6, 1.6), "hungry_horse_king": small(62, 35, 2000, 40, 0.5, 2.6)}
 NAMES = {"guiltylowe": "Guiltylowe", "orthrus": "Orthrus", "snow_blight": "Snow Blight", "horned_mouse": "Ratón de un cuerno", "possum": "Possum",
-         "benescy": "Benescy", "courtesan_bear": "Oso cortesano", "abonsconda": "Abonsconda", "misfortune_bird": "Ave del infortunio"}
+         "benescy": "Benescy", "courtesan_bear": "Oso cortesano", "abonsconda": "Abonsconda", "misfortune_bird": "Ave del infortunio",
+         "horned_wolf": "Lobo cornudo", "thorn_deer": "Ciervo de espinas", "frost_fox": "Zorro de escarcha", "swamp_toad": "Sapo de pantano", "borer_mole": "Topo perforador", "river_biter": "Mordedor de río", "lake_turtle": "Tortuga de lago", "plains_runner": "Corredor de las llanuras", "cliff_stalker": "Acechador de riscos", "ruin_lizard": "Lagarto de las ruinas", "root_beetle": "Escarabajo de raíz", "cave_spider": "Araña de las cavernas", "ember_salamander": "Salamandra de brasas", "ash_crow": "Cuervo de ceniza", "sandworm": "Gusano de arena", "great_rabbit": "Gran Conejo", "crimson_scorpion": "Escorpión Carmesí", "coffin_centipede": "Ciempiés Ataúd", "black_serpent": "Serpiente Negra", "feathered_mole": "Topo emplumado", "hungry_horse_king": "Rey Caballo Hambriento"}
 SUB = {"ambient": "gruñe", "alert": "amenaza", "attack": "ataca", "hurt": "se queja", "death": "muere", "step": "camina", "throw": "arroja nieve"}
 VARIANTS = {"ambient": 3, "alert": 2, "attack": 2, "hurt": 2, "death": 1, "step": 3, "throw": 2}
 
