@@ -1737,3 +1737,7 @@ Ninguna aparece sola en el mundo (solo `/summon`, hasta que la campaña las use)
 
 ## Wolgarm, Wagpig y rata alada negra: más pelaje — SIN COMPILAR, PROBAR NI PREVISUALIZAR
 Planos dentados de crines, cerdas y mechones añadidos a sus modelos (`tools/art/gen_mabeast_models.py` regenera `MabeastLayout.java`, texturas y ojos). Comportamiento sin cambios.
+
+## Encargos de caza y Return by Death — SIN COMPILAR NI PROBAR
+- Dos encargos opcionales en `npc/Errands.java`: Ram pide 2 colmillos de Guiltylowe (etapas 45-69) y Beatrice 3 flores de Oiranguma (61-69). Se ofrecen cuando se completa su primer encargo. No cambian la historia principal.
+- `Beast` ahora restaura también el daño al cuerno del topo emplumado al volver con Return by Death. Según `Rewind`, las mabestias creadas después del checkpoint (como los conejos nuevos) se eliminan y las muertas vuelven.

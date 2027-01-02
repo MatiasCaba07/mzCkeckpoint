@@ -227,7 +227,7 @@ final class Quests {
         for (Errands.Errand e : Errands.ALL) {
             if (stage < e.from() || stage > e.to()) continue;
             NpcProgress.Quest quest = Errands.state(data, p, e);
-            if (quest == NpcProgress.Quest.DONE) continue;
+            if (quest == NpcProgress.Quest.DONE || Errands.of(data, p, e.who(), stage) != e) continue;
             String who = switch (e.who()) {
                 case "rem" -> "Rem";
                 case "ram" -> "Ram";

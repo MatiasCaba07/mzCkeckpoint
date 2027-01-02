@@ -622,6 +622,7 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
         hornDamage = in.getFloatOr("HornDamage", 0.0F);
         home = in.getBooleanOr("HasHome", false) ? new BlockPos(in.getIntOr("HomeX", 0), in.getIntOr("HomeY", 0), in.getIntOr("HomeZ", 0)) : null;
     }
-    @Override public Object rewindState() { return home; }
-    @Override public void restoreRewind(Object o) { if (o instanceof BlockPos b) home = b; }
+    private record Rewound(BlockPos home, float horn) {}
+    @Override public Object rewindState() { return new Rewound(home, hornDamage); }
+    @Override public void restoreRewind(Object o) { if (o instanceof Rewound r) { home = r.home(); hornDamage = r.horn(); } }
 }

@@ -41,10 +41,23 @@ final class Errands {
             "Seis de trigo, cuando pueda.", "¡Justo a tiempo! Llévese pan, que está caliente."),
         new Errand("carbon", CARRIER, 51, 55, s -> s.is(ItemTags.COALS), 4, "de carbón", Items.EMERALD, 3,
             "Hiervo el agua antes de venderla y me quedé sin fuego. ¿Me consigue cuatro de carbón?", "Lo intento.",
-            "Cuatro de carbón. Aquí sigo.", "Con esto tiro hasta mañana. Lo justo es pagarle."));
+            "Cuatro de carbón. Aquí sigo.", "Con esto tiro hasta mañana. Lo justo es pagarle."),
+        // de caza (bestiario): se ofrecen después del primer encargo del mismo personaje
+        new Errand("colmillos", "ram", 45, 69, s -> is(s, "guiltylowe_fang"), 2, "colmillos de Guiltylowe", Items.EMERALD, 8,
+            "Algo merodea el bosque de la mansión y Ram no piensa ensuciarse. Dos colmillos de Guiltylowe, como prueba.", "Iré a cazarlo.",
+            "Dos colmillos. Procura volver entero, para no tener que limpiar.", "Vaya. Sigues con vida. Toma tu paga."),
+        new Errand("petalos", "beatrice", 61, 69, s -> is(s, "courtesan_flower"), 3, "flores de Oiranguma", Items.EXPERIENCE_BOTTLE, 12,
+            "Hay un oso que lleva flores parásitas encima. Betty quiere tres para sus estudios, supongo.", "Las conseguiré.",
+            "Tres flores. Betty no piensa ir a buscarlas.", "Están enteras. Más de lo que Betty esperaba, en realidad."));
 
-    static Errand of(String who, int stage) {
-        for (Errand e : ALL) if (e.who().equals(who) && stage >= e.from() && stage <= e.to()) return e;
+    private static boolean is(ItemStack s, String id) {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).toString().equals("mzcheckpoint:" + id);
+    }
+
+    /** El primer encargo sin terminar de ese personaje en esta etapa. */
+    static Errand of(NpcData data, ServerPlayer p, String who, int stage) {
+        for (Errand e : ALL)
+            if (e.who().equals(who) && stage >= e.from() && stage <= e.to() && state(data, p, e) != NpcProgress.Quest.DONE) return e;
         return null;
     }
 
@@ -56,10 +69,10 @@ final class Errands {
     static boolean talk(ServerPlayer p, String who, int stage) {
         MinecraftServer server = p.level().getServer();
         NpcData data = NpcStore.get(server);
-        Errand e = of(who, stage);
-        if (data == null || e == null || MathersMansion.busy(p)) return false;
+        if (data == null || MathersMansion.busy(p)) return false;
+        Errand e = of(data, p, who, stage);
+        if (e == null) return false;
         NpcProgress.Quest quest = state(data, p, e);
-        if (quest == NpcProgress.Quest.DONE) return false;
         if (quest == NpcProgress.Quest.NONE) {
             MathersMansion.start(p, new String[][] {{who, e.ask()}, {"?", e.key()}}, x -> {
                 if (NpcStore.update(server, d -> d.progress(e.key(), x.getUUID()).quest = NpcProgress.Quest.ACTIVE))
