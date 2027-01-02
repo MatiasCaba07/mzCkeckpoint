@@ -1,5 +1,6 @@
 package com.mzcheckpoint.lifaus;
 
+import com.mzcheckpoint.worldgen.atlas.LugunicaBiomes;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -244,7 +245,7 @@ public final class LifausService implements ModInitializer {
             public int seaLevel() { return gen.getSeaLevel(); }
             public boolean plains(int x, int z) {
                 var b = gen.getBiomeSource().getNoiseBiome(x >> 2, 16, z >> 2, rs.sampler());
-                return b.is(Biomes.PLAINS) || b.is(Biomes.SUNFLOWER_PLAINS);
+                return LugunicaBiomes.is(b, Biomes.PLAINS) || b.is(Biomes.SUNFLOWER_PLAINS);
             }
             public boolean structureNear(int x, int z, int radius) {
                 try {

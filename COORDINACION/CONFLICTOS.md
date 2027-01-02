@@ -13,3 +13,9 @@ Interacciones a vigilar:
 Git: RPG-01 se subió a `main` el 2027-01-01 por pedido del usuario, con `[skip ci]`. Sin compilar.
 
 Otra sesión también sube a `main` (p. ej. `ea4c716`, `RbdService`): hacer `git fetch` antes de cada commit o push.
+
+WORLD-01: toca `NaturalWorldgen`, `RegionLayout`, `RegionTerrain`, `StructureKeepOutMixin`, `CaveSite`, `ValdoriaSite`, `ValdoriaFeature`, `PriestellaSite`, `PetelgeuseSliceFeature`, idiomas y el tag de presets. `main` avanzó por separado (idiomas): revisar al integrar.
+
+## 2-ene-2027 — WORLD-01 y escala de estructuras
+- WORLD-01 no toca plantillas, `regions.json/tsv`, `PriestellaPlan` ni `RegionPlanner.ORIGIN_Y`. Ver `docs/world-01/WORLD-01-ESCALA-ESTRUCTURAS.md`.
+- Sin resolver: contigüidad Capital–Mathers (`docs/world/escala/`) contra Lifaus entre ambas (pedido de WORLD-01).

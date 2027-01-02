@@ -32,6 +32,7 @@ public abstract class StructureKeepOutMixin {
     private void mzcheckpoint$keepOut(StructureSet.StructureSelectionEntry entry, StructureManager sm, RegistryAccess ra, RandomState rs, StructureTemplateManager tm, long seed,
             ChunkAccess chunk, ChunkPos pos, SectionPos sec, ResourceKey<Level> dim, CallbackInfoReturnable<Boolean> cir) {
         if (BattleKeepOut.blocks(entry.structure().getRegisteredName(), pos.getMiddleBlockX(), pos.getMiddleBlockZ())) cir.setReturnValue(false);
+        else if (dim == Level.OVERWORLD && NaturalWorldgen.atlasKeepsOut(entry.structure().getRegisteredName())) cir.setReturnValue(false);
         // only surface structures: strongholds, mineshafts and other underground ones keep generating under the regions
         else if (dim == Level.OVERWORLD && entry.structure().value().step() == GenerationStep.Decoration.SURFACE_STRUCTURES
                 && NaturalWorldgen.regionKeepsOut(entry.structure().getRegisteredName(), pos.x, pos.z)) cir.setReturnValue(false);

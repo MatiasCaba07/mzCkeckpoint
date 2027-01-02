@@ -1,0 +1,76 @@
+# Atlas de Lugunica, version 1. Decisiones de diseno de ZeroCheckpoint: NO son canon.
+# +x = este, +z = sur, unidades en bloques (1 bloque = 1 m). Marco de planificacion: 100 x 100 km (+-50000).
+# REGLA: no editar este archivo despues de publicarlo (hay mundos que dependen de el). Los cambios van en lugunica_v2.txt.
+#
+# BASE  semilla altura amplitud
+BASE 918273 68 9
+# REGION id rol cx cz rx rz altura amplitud          (elipses; las ultimas ganan)
+REGION mathers forest -9200 200 4200 3600 72 14
+REGION lifaus plain -4200 0 2400 1700 66 3
+REGION capital plain 0 0 2000 1800 64 3
+REGION bosque_valdoria forest 1792 1600 700 650 70 7
+REGION bosque_santuario dark_forest -10700 -1550 1500 1200 70 9
+REGION priestella plain -36000 0 3200 3200 65 3
+REGION augria desert 32000 500 7500 6000 70 8
+REGION bosque_noreste forest 21000 -17000 7000 6000 74 14
+REGION sierra_noreste mountain 27000 -25000 9000 5000 110 40
+REGION bosque_sur forest 4000 20000 14000 9000 72 16
+REGION norte_frio taiga -8000 -26000 18000 9000 80 20
+REGION cienaga_rio swamp -2600 5200 1300 1500 63 3
+# RIDGE id ancho altura  x z  x z ...
+RIDGE capital_norte 800 55  -2600 -3200  0 -3900  2800 -3100
+RIDGE capital_este 750 48  3700 -2200  4200 0  3800 2600
+RIDGE capital_sur 800 52  2800 3700  0 4100  -2600 3300
+RIDGE cordillera_noreste 2400 95  14000 -24000  24000 -22000  34000 -26000
+RIDGE limite_sur 2600 70  -20000 26000  0 31000  22000 25000
+RIDGE lomas_oeste 1400 38  -22000 -5000  -18000 0  -22000 6000
+# RIVER id ancho profundidad  x z ...            (la superficie del agua siempre es y=62)
+RIVER tigracy 220 9  -40400 -50000  -40000 -20000  -40100 -4000  -39900 4000  -40500 22000  -40200 50000
+RIVER rio_lifaus 36 4  -1900 -3400  -2200 -1400  -2050 0  -2400 1500  -2100 3600  -3000 9000
+RIVER rio_oriental 70 5  9500 -20000  8800 -6000  9300 0  8600 9000  11000 22000
+# LAKE id cx cz rx rz profundidad
+LAKE lago_puerto 29620 4100 900 550 12
+LAKE lago_noreste 20140 -13300 700 520 14
+LAKE lago_mathers -7600 2900 420 300 7
+# PATH id tipo ancho  nodos        (tipo: main, road, hidden; nodo: x z altura, @sitio.entrada o @sitio.entrada> frente a ella)
+PATH camino_real main 7  @royal_capital.oeste @royal_capital.oeste>  -1500 60 65  -2600 0 66  -4200 40 66  -6400 -40 68  -7800 60 68  @mathers_group.aldea> @mathers_group.aldea
+PATH camino_mansion road 5  -7800 60 68  -8150 -950 68  @mathers_group.mansion> @mathers_group.mansion
+PATH camino_valdoria road 5  @royal_capital.este>  1400 300 66  1500 1100 68  1550 1450 70  1662 1612 70
+PATH camino_oeste road 5  -7800 60 68  -8300 1500 70  -10500 1900 72  -14000 1200 74  -19000 200 82  -26000 600 70  -31000 200 66  @priestella.este> @priestella.este
+PATH camino_este main 7  @royal_capital.este @royal_capital.este>  2200 -200 68  4200 0 78  6500 300 70  9300 0 66  14000 -200 70  20000 300 72  26000 -100 70  @augria.oeste> @augria.oeste
+PATH camino_noreste road 5  14000 -200 70  15500 -5000 74  18000 -9500 76  20600 -11800 68  @elven_lake_city.este> @elven_lake_city.este
+PATH camino_puerto road 5  26000 -100 70  28000 1800 68  29100 2900 64  @port_bloodsand.oeste> @port_bloodsand.oeste
+PATH sendero_santuario hidden 3  @mathers_group.mansion>  -8900 -800 69  -9500 -900 72  -9650 -1250 74  -10150 -1100 71  @sanctuary.sur> @sanctuary.sur
+# SITE grupo centro_x centro_z suelo     (grupos de regions.tsv; el tamano se lee de regions.tsv)
+SITE royal_capital -5 -1 61
+SITE great_tree -4198 -393 63
+SITE mathers_group -8799 5 63
+SITE sanctuary -10676 -1529 63
+SITE augria 32007 -4 61
+SITE port_bloodsand 29622 3323 61
+SITE elven_lake_city 20234 -12445 61
+# GATE sitio nombre u v lado    (u v: fraccion de la huella desde su esquina noroeste; lado o|e|n|s)
+GATE royal_capital oeste 0.249 0.471 o
+GATE royal_capital este 0.788 0.478 e
+GATE royal_capital sur 0.5 1.0 s
+GATE mathers_group aldea 0.855 0.897 e
+GATE mathers_group mansion 0.68 0.0 n
+GATE sanctuary sur 0.29 0.99 s
+GATE augria oeste 0.0 0.741 o
+GATE port_bloodsand oeste 0.01 0.455 o
+GATE elven_lake_city este 0.99 0.47 e
+# CAVE id radio  x z suelo ...    (cuevas generales; el primer punto es la boca, sobre la ladera)
+CAVE grieta_norte 5  -1400 -3560 70  -1300 -3700 52  -1000 -3850 40  -600 -3800 32  -200 -3920 28
+CAVE cueva_este 5  3900 900 70  4150 1000 50  4250 1400 38  4120 1800 34
+CAVE mina_noreste 6  15000 -22900 80  15400 -23600 55  16200 -24000 40  17000 -23500 30
+CAVE galeria_mathers 4  -7500 -1500 74  -7350 -1750 58  -7500 -2050 44  -7900 -2150 38
+# NETHER grupo x z
+NETHER snow_forest 2000 2000
+# Lugares fijos de sistemas propios
+VALDORIA 1792 70 1600
+CUEVA -9600 80 1000
+PRIESTELLA -36000 0 64
+# RESERVE id x z radio altura   (terreno llano libre para expansiones)
+RESERVE reserva_norte -2000 -12000 600 72
+RESERVE reserva_sur -6000 12000 600 70
+RESERVE reserva_sureste 16000 11000 600 70

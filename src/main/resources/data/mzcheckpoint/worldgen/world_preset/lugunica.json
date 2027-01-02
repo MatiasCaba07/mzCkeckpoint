@@ -1,0 +1,46 @@
+{
+  "dimensions": {
+    "minecraft:overworld": {
+      "type": "minecraft:overworld",
+      "generator": {
+        "type": "mzcheckpoint:atlas",
+        "biome_source": {
+          "type": "mzcheckpoint:atlas",
+          "atlas": "lugunica_v1",
+          "biomes": {
+            "plain": "mzcheckpoint:llanura_de_lugunica",
+            "forest": "mzcheckpoint:bosque_de_lugunica",
+            "dark_forest": "mzcheckpoint:bosque_velado",
+            "desert": "mzcheckpoint:desierto_de_augria",
+            "mountain": "mzcheckpoint:cumbres_de_lugunica",
+            "taiga": "mzcheckpoint:taiga_del_norte",
+            "river": "mzcheckpoint:aguas_de_lugunica",
+            "priestella": "mzcheckpoint:priestella",
+            "swamp": "mzcheckpoint:cienaga_de_lugunica"
+          }
+        }
+      }
+    },
+    "minecraft:the_nether": {
+      "type": "minecraft:the_nether",
+      "generator": {
+        "type": "minecraft:noise",
+        "settings": "minecraft:nether",
+        "biome_source": {
+          "type": "minecraft:multi_noise",
+          "preset": "minecraft:nether"
+        }
+      }
+    },
+    "minecraft:the_end": {
+      "type": "minecraft:the_end",
+      "generator": {
+        "type": "minecraft:noise",
+        "settings": "minecraft:end",
+        "biome_source": {
+          "type": "minecraft:the_end"
+        }
+      }
+    }
+  }
+}

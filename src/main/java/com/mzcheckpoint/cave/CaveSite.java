@@ -114,6 +114,11 @@ public final class CaveSite {
 
     private static Site choose(MinecraftServer server) throws IOException {
         // sin regiones (o sin Mathers colocado) el anillo rodea el centro del mundo
+        var atlas = NaturalWorldgen.atlas(server);
+        if (atlas != null) {   // sitio fijo: el atlas pone la roca sobre las salas, que bajan hacia +z
+            int[] c = atlas.cave();
+            return new Site(c[0], c[1], c[2], 0, true);
+        }
         int ax = 0, az = 0, aw = 0, ad = 0;
         if (NaturalWorldgen.regionsActive(server)) {
             RegionLayout.ensure(server);

@@ -1,5 +1,6 @@
 package com.mzcheckpoint.mabeast;
 
+import com.mzcheckpoint.worldgen.atlas.LugunicaBiomes;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -76,7 +77,7 @@ public final class BeastService implements ModInitializer {
 
     @SafeVarargs
     private static void spawn(BeastKind k, int weight, int min, int max, ResourceKey<Biome>... biomes) {
-        BiomeModifications.addSpawn(BiomeSelectors.includeByKey(biomes), k.harmless() ? MobCategory.AMBIENT : MobCategory.MONSTER, TYPES.get(k), weight, min, max);
+        BiomeModifications.addSpawn(BiomeSelectors.includeByKey(LugunicaBiomes.withOwn(biomes)), k.harmless() ? MobCategory.AMBIENT : MobCategory.MONSTER, TYPES.get(k), weight, min, max);
     }
 
     private static void item(String id) {

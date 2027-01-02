@@ -1,4 +1,13 @@
-# Continuación (2027-01-01, después de UI-03)
+# Continuación (2027-01-01, WORLD-01)
+
+**Estado:** WORLD-01 implementado sobre `wip/ui-01`, **sin compilar, sin probar y sin commit**. Se entregó como `world-01.patch`.
+**Primero:** aplicar el parche, compilar y corregir; después la prueba de `docs/world-01/WORLD-01-IMPLEMENTACION.md`.
+**Ojo:** `main` tiene 6 commits que `wip/ui-01` no tiene (incluyen cambios en los dos archivos de idioma).
+**Prompt para otra cuenta:** `docs/world-01/WORLD-01-CONTINUACION.md`.
+
+---
+
+## Nota anterior (histórica)
 
 **Estado:** `main` tiene la etapa RPG 1 y UI-01 a UI-03. `wip/ui-01` tiene además CAM-01 (probada por el usuario) y GEO-01.
 **Primero:** preguntar si CAM-01 pasa a `main`, y que el usuario decida la disposición del mundo: el canon consultado no fija direcciones ni distancias entre capital, Lifaus y Roswaal.

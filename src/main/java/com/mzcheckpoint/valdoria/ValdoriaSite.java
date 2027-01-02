@@ -1,5 +1,6 @@
 package com.mzcheckpoint.valdoria;
 
+import com.mzcheckpoint.worldgen.atlas.LugunicaBiomes;
 import com.mzcheckpoint.cave.CaveSite;
 import com.mzcheckpoint.worldgen.NaturalWorldgen;
 import com.mzcheckpoint.worldgen.RegionData;
@@ -99,6 +100,11 @@ public final class ValdoriaSite {
 
     private static Site choose(MinecraftServer server) throws IOException {
         if (NaturalWorldgen.regionsActive(server)) RegionLayout.ensure(server);
+        var atlas = NaturalWorldgen.atlas(server);
+        if (atlas != null) {   // sitio fijo, con el terreno ya nivelado por el atlas
+            int[] v = atlas.valdoria();
+            return new Site(v[0], v[1], v[2]);
+        }
         CaveSite.Site cave = CaveSite.get(server);
         ServerLevel level = server.overworld();
         Path regions = server.getWorldPath(LevelResource.ROOT).resolve("region");
@@ -137,7 +143,7 @@ public final class ValdoriaSite {
             int r = i == 0 ? 0 : 220;
             int px = x + (int) (r * Math.cos(i * Math.PI / 4)), pz = z + (int) (r * Math.sin(i * Math.PI / 4));
             var biome = source.getGenerator().getBiomeSource().getNoiseBiome(px >> 2, 80 >> 2, pz >> 2, source.randomState().sampler());
-            boolean green = biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_TAIGA) || biome.is(Biomes.PLAINS)
+            boolean green = biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_TAIGA) || LugunicaBiomes.is(biome, Biomes.PLAINS)
                 || biome.is(Biomes.SUNFLOWER_PLAINS) || biome.is(Biomes.MEADOW);
             if (i == 0 && !green) return false;
             if (green) good++;

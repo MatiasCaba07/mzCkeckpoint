@@ -21,7 +21,8 @@ public final class PetelgeuseSliceFeature extends Feature<NoneFeatureConfigurati
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
         var server = level.getLevel().getServer();
-        if (level.getLevel().dimension() != Level.OVERWORLD || !NaturalWorldgen.active(server)) return false;   // the feature is in the biomes of every world
+        if (level.getLevel().dimension() != Level.OVERWORLD || !NaturalWorldgen.active(server)
+            || NaturalWorldgen.atlas(server) != null) return false;   // the atlas already has the temple in its Mathers group   // the feature is in the biomes of every world
         int[] origin = ProtoLayout.get(level.getLevel());
         ChunkPos chunk = new ChunkPos(context.origin());
         BoundingBox box = new BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxY(), chunk.getMaxBlockZ());

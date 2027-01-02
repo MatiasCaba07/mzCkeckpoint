@@ -66,6 +66,11 @@ public final class PriestellaSite {
 
     /** El candidato con el terreno mas parejo y cerca del nivel del lago. */
     private static Origin choose(MinecraftServer server) throws IOException {
+        var atlas = NaturalWorldgen.atlas(server);
+        if (atlas != null) {
+            int[] c = atlas.priestella();
+            return new Origin(c[0], c[1]);
+        }
         RegionLayout.ensure(server);
         ServerLevel level = server.overworld();
         Path regions = server.getWorldPath(LevelResource.ROOT).resolve("region");

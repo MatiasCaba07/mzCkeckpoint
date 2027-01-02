@@ -1,5 +1,6 @@
 package com.mzcheckpoint.fauna;
 
+import com.mzcheckpoint.worldgen.atlas.LugunicaBiomes;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -93,11 +94,11 @@ public final class FaunaService implements ModInitializer {
         int bits = 0;
         if (b.is(BiomeTags.IS_FOREST)) bits |= Species.FOREST;
         if (b.is(BiomeTags.IS_TAIGA)) bits |= Species.TAIGA;
-        if (b.is(Biomes.PLAINS) || b.is(Biomes.SUNFLOWER_PLAINS) || b.is(Biomes.MEADOW)) bits |= Species.PLAINS;
-        if (b.is(Biomes.SWAMP) || b.is(Biomes.MANGROVE_SWAMP)) bits |= Species.SWAMP;
+        if (LugunicaBiomes.is(b, Biomes.PLAINS) || b.is(Biomes.SUNFLOWER_PLAINS) || b.is(Biomes.MEADOW)) bits |= Species.PLAINS;
+        if (LugunicaBiomes.is(b, Biomes.SWAMP) || b.is(Biomes.MANGROVE_SWAMP)) bits |= Species.SWAMP;
         if (b.is(BiomeTags.IS_MOUNTAIN) || b.is(BiomeTags.IS_HILL)) bits |= Species.MOUNTAIN;
         if (b.is(BiomeTags.IS_SAVANNA)) bits |= Species.SAVANNA;
-        if (b.is(Biomes.DESERT) || b.is(BiomeTags.IS_BADLANDS)) bits |= Species.DESERT;
+        if (LugunicaBiomes.is(b, Biomes.DESERT) || b.is(BiomeTags.IS_BADLANDS)) bits |= Species.DESERT;
         if (b.is(BiomeTags.IS_RIVER)) bits |= Species.WATER_EDGE;
         return bits;
     }

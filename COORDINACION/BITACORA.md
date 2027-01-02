@@ -39,3 +39,9 @@
 ## 2027-01-01 — Claude: CAM-01 verificada y GEO-01
 - El usuario informó que CAM-01 funcionó.
 - GEO-01: `data/mzcheckpoint/regions/geografia.json` (solo datos; ningún código lo lee todavía). Fuentes: wikis; varias páginas no cargaron y no se leyeron las novelas.
+
+## 2027-01-01 — Claude: WORLD-01
+- Recuperado: GEO-01 en `wip/ui-01`; no existían documentos ni código de WORLD-01.
+- Implementado el preset «Lugunica» (atlas, generador, fuente de biomas, caminos) reutilizando `RegionLayout`.
+- Revisión estática independiente: corregidos el bloqueo de fortalezas, dos caminos cortados, el orden de la feature y árboles sobre el camino de Valdoria.
+- Sin compilar, sin probar, sin commit ni push.

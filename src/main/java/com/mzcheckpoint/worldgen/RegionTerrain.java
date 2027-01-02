@@ -102,6 +102,12 @@ final class RegionTerrain {
         return false;
     }
 
+    /** Removes vegetation (never terrain, walls or lanterns) in one column, from {@code from} down to just above {@code floor}. */
+    static void clearVegetation(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z, int floor, int from) {
+        for (int y = from; y > floor; y--)
+            if (vegetation(level.getBlockState(pos.set(x, y, z)))) set(level, pos, Blocks.AIR.defaultBlockState());
+    }
+
     /** Removes vegetation (never terrain) above the constructions of the group. */
     static void trimVegetation(WorldGenLevel level, ChunkPos chunk, RegionData.Group g, RegionPlanner.Placement pl) {
         if (g.structures().stream().noneMatch(s -> s.touches(pl.x(), pl.z(), chunk.x, chunk.z, 0))) return;

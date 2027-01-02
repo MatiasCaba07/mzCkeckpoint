@@ -1,5 +1,6 @@
 package com.mzcheckpoint.mabeast;
 
+import com.mzcheckpoint.worldgen.atlas.LugunicaBiomes;
 import com.mzcheckpoint.crystal.CrystalService;
 
 import net.fabricmc.api.ModInitializer;
@@ -72,7 +73,7 @@ public final class MabeastEntities implements ModInitializer {
         // Wolgarm: dense dark forest most of all, then forests and taiga; packs of 2-4.
         BiomeModifications.addSpawn(forests, MobCategory.MONSTER, WOLGARM, 4, 2, 4);
         BiomeModifications.addSpawn(taiga, MobCategory.MONSTER, WOLGARM, 3, 2, 3);
-        BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.DARK_FOREST), MobCategory.MONSTER, WOLGARM, 8, 3, 5);
+        BiomeModifications.addSpawn(BiomeSelectors.includeByKey(LugunicaBiomes.withOwn(Biomes.DARK_FOREST)), MobCategory.MONSTER, WOLGARM, 8, 3, 5);
         // Black-Winged Rat: any forest, small flocks of 2-3.
         BiomeModifications.addSpawn(forests, MobCategory.AMBIENT, RAT, 4, 2, 3);
         // Wagpig: forests and taiga, alone or in pairs.

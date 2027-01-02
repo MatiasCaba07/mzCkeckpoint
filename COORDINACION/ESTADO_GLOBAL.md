@@ -2,6 +2,9 @@
 
 Objetivo: ver `DECISIONES.md`. Historial previo detallado: `ESTADO_DEL_PROYECTO.md` y `CAMBIOS.md`.
 
+## WORLD-01 (2027-01-01): SIN COMPILAR NI PROBAR
+Preset nuevo «Lugunica» con terreno, caminos y construcciones fijas (`worldgen/atlas/`, `data/mzcheckpoint/atlas/`). Ver `docs/world-01/`.
+
 ## Arquitectura
 Un entrypoint `ModInitializer` por sistema (`fabric.mod.json`), todo el código en `src/main/java` (cliente en `client/`). Persistencia en `<mundo>/mzcheckpoint/*.properties` con `campaign/ArcFiles`. Estado de jugador que RBD devuelve: `Rewind.PLAYER_STATE`. Cámara de escenas: `client/direct/DirectorClient`.
 

@@ -1,5 +1,6 @@
 package com.mzcheckpoint.cult;
 
+import com.mzcheckpoint.worldgen.atlas.LugunicaBiomes;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -253,8 +254,8 @@ public final class CultService implements ModInitializer {
         if (isExcluded(pos) || state.anyWithin(ax, az, CultRules.SITE_SPACING)) return null;
         if (com.mzcheckpoint.map.RezeroMap.active() && (com.mzcheckpoint.map.MapZones.contains(ax, az, r + 8) || com.mzcheckpoint.map.MapGuard.humanMade(level, ax, az, r + 8))) return null;   // never over the map's builds
         var b = level.getBiome(pos);
-        if (com.mzcheckpoint.map.RezeroMap.active() && !(b.is(BiomeTags.IS_FOREST) || b.is(BiomeTags.IS_TAIGA) || b.is(Biomes.DARK_FOREST))) return null;   // map: camps only in forests
-        if (!CultRules.biomeAllowed(type, b.is(BiomeTags.IS_FOREST), b.is(BiomeTags.IS_TAIGA), b.is(Biomes.SWAMP) || b.is(Biomes.MANGROVE_SWAMP), b.is(Biomes.DARK_FOREST))) return null;
+        if (com.mzcheckpoint.map.RezeroMap.active() && !(b.is(BiomeTags.IS_FOREST) || b.is(BiomeTags.IS_TAIGA) || LugunicaBiomes.is(b, Biomes.DARK_FOREST))) return null;   // map: camps only in forests
+        if (!CultRules.biomeAllowed(type, b.is(BiomeTags.IS_FOREST), b.is(BiomeTags.IS_TAIGA), LugunicaBiomes.is(b, Biomes.SWAMP) || b.is(Biomes.MANGROVE_SWAMP), LugunicaBiomes.is(b, Biomes.DARK_FOREST))) return null;
         if (!level.getEntities((Entity) null, new AABB(pos).inflate(64), e -> e.getType() == EntityType.VILLAGER).isEmpty()) return null;
         return new int[] {gy + 1};
     }

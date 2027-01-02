@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "mzcheckpoint:lugunica",
     "mzcheckpoint:rezero_proto",
     "mzcheckpoint:rezero_map",
     "mzcheckpoint:priestella_proto"

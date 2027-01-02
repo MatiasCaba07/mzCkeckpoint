@@ -1,6 +1,9 @@
 package com.mzcheckpoint.worldgen;
 
 import com.mzcheckpoint.mixin.MultiNoiseParametersAccessor;
+import com.mzcheckpoint.worldgen.atlas.Atlas;
+import com.mzcheckpoint.worldgen.atlas.AtlasBiomeSource;
+import com.mzcheckpoint.worldgen.atlas.AtlasChunkGenerator;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
 import net.fabricmc.api.ModInitializer;
@@ -26,10 +29,24 @@ public final class NaturalWorldgen implements ModInitializer {
     /** Only the full RezeroMap regions preset. */
     public static boolean regionsActive(MinecraftServer server) {
         var source = server.overworld().getChunkSource().getGenerator().getBiomeSource();
+        if (source instanceof AtlasBiomeSource) return true;   // mundo de atlas: mismas regiones y sistemas, en posiciones fijas
         if (source instanceof RezeroRegionsBiomeSource) return true;   // worlds created before the preset used a plain multi_noise source
         // Newer worlds: a real MultiNoiseBiomeSource (TerraBlender only adds modded biomes to that class), marked by its parameter list.
         return source instanceof MultiNoiseBiomeSource
             && ((MultiNoiseParametersAccessor) source).mzcheckpoint$parameters().right().map(list -> list.is(REGIONS_PARAMETERS)).orElse(false);
+    }
+
+    /** The atlas of this world, or null when it was not created with an atlas preset. */
+    public static Atlas atlas(MinecraftServer server) {
+        var source = server.overworld().getChunkSource().getGenerator().getBiomeSource();
+        return source instanceof AtlasBiomeSource a ? a.atlas() : null;
+    }
+
+    /** In an atlas world only this mod's own structures and strongholds may start: the geography is authored. */
+    public static boolean atlasKeepsOut(String structureId) {
+        MinecraftServer server = current;
+        return server != null && server.overworld() != null && structureId != null && !structureId.startsWith("mzcheckpoint:")
+            && !structureId.equals("minecraft:stronghold") && atlas(server) != null;   // sin fortalezas no habria portal al End
     }
 
     private static final ResourceKey<MultiNoiseBiomeSourceParameterList> REGIONS_PARAMETERS = ResourceKey.create(
@@ -66,12 +83,17 @@ public final class NaturalWorldgen implements ModInitializer {
         BiomeModifications.addFeature(BiomeSelectors.foundInTheNether(), GenerationStep.Decoration.TOP_LAYER_MODIFICATION, regionSlice);
         IntegrationConfig.load(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir());
         RezeroCommand.register();
+        Registry.register(BuiltInRegistries.BIOME_SOURCE, Identifier.fromNamespaceAndPath("mzcheckpoint", "atlas"), AtlasBiomeSource.CODEC);
+        Registry.register(BuiltInRegistries.CHUNK_GENERATOR, Identifier.fromNamespaceAndPath("mzcheckpoint", "atlas"), AtlasChunkGenerator.CODEC);
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath("mzcheckpoint", "zz_atlas_roads"), new AtlasRoadFeature());
+        BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
+            ResourceKey.create(Registries.PLACED_FEATURE, Identifier.fromNamespaceAndPath("mzcheckpoint", "zz_atlas_roads")));
         ServerLifecycleEvents.SERVER_STARTING.register(server -> current = server);
         // Last step: vanilla terrain, structures and this chunk's vegetation are already there.
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
             ResourceKey.create(Registries.PLACED_FEATURE, Identifier.fromNamespaceAndPath("mzcheckpoint", "petelgeuse_slice")));
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            if (!active(server)) return;
+            if (!active(server) || atlas(server) != null) return;
             int[] o = ProtoLayout.get(server.overworld());
             System.out.println("[mzcheckpoint] prototipo natural: templo de Petelgeuse en x=" + o[0] + " y=" + (o[1] + ProtoPlan.GROUND_IN_TEMPLATE) + " z=" + o[2]);
         });

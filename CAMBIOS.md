@@ -1,3 +1,6 @@
+## WORLD-01: mundo propio «Lugunica» (1-ene-2027): SIN COMPILAR NI PROBAR
+- Preset nuevo con geografía, ríos, lagos, montañas, caminos, puentes y construcciones en posiciones fijas. Los mundos existentes no cambian. Ver `docs/world-01/`.
+
 ## Huidas: animación al correr y huida del árbol como la de Petelgeuse (1-ene-2027): SIN COMPILAR NI PROBAR
 - El personaje ya no va rígido al correr: la animación de las piernas se actualiza a mano.
 - La huida del Árbol de Flugel ahora es una persecución cinematográfica (`leviathan/TreeEscape`, reutiliza `ChaseClient`): carrera automática alejándose del tronco, cámara delante, troncos que caen y QTE con esquiva visible. Reemplaza los avisos sueltos anteriores.

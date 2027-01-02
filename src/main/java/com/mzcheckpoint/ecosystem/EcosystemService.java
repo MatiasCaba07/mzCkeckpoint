@@ -1,5 +1,6 @@
 package com.mzcheckpoint.ecosystem;
 
+import com.mzcheckpoint.worldgen.atlas.LugunicaBiomes;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -257,7 +258,7 @@ public final class EcosystemService implements ModInitializer {
 
     private static int biomeClass(ServerLevel lv, BlockPos p) {
         var b = lv.getBiome(p);
-        if (b.is(Biomes.DARK_FOREST)) return EcoModel.DARK_FOREST;
+        if (LugunicaBiomes.is(b, Biomes.DARK_FOREST)) return EcoModel.DARK_FOREST;
         if (b.is(BiomeTags.IS_FOREST)) return EcoModel.FOREST;
         if (b.is(BiomeTags.IS_TAIGA)) return EcoModel.TAIGA;
         if (b.is(BiomeTags.IS_MOUNTAIN) || b.is(BiomeTags.IS_HILL)) return EcoModel.MOUNTAIN;

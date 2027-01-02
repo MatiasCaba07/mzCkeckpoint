@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "mzcheckpoint:llanura_de_lugunica",
+    "mzcheckpoint:bosque_de_lugunica",
+    "mzcheckpoint:bosque_velado",
+    "mzcheckpoint:desierto_de_augria",
+    "mzcheckpoint:cumbres_de_lugunica",
+    "mzcheckpoint:taiga_del_norte",
+    "mzcheckpoint:aguas_de_lugunica",
+    "mzcheckpoint:cienaga_de_lugunica"
+  ]
+}

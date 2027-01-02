@@ -1,6 +1,7 @@
 package com.mzcheckpoint.valdoria;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mzcheckpoint.worldgen.NaturalWorldgen;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -94,9 +95,13 @@ public final class ValdoriaFeature extends Feature<NoneFeatureConfiguration> {
         List<int[]> trees = new ArrayList<>(ValdoriaModel.trees(cx, cz));
         for (int[] g : ValdoriaModel.GIANTS)
             if (Math.abs(g[0] - (cx * 16 + 8)) <= 24 && Math.abs(g[1] - (cz * 16 + 8)) <= 24) trees.add(g);
+        var atlas = NaturalWorldgen.atlas(level.getLevel().getServer());
+        boolean[] road = new boolean[256];   // en mundos de atlas, ningun arbol sobre el camino que llega al pueblo
+        if (atlas != null)
+            for (int i = 0; i < 256; i++) road[i] = atlas.column(chunk.getMinBlockX() + (i >> 4), chunk.getMinBlockZ() + (i & 15)).road();
         Trees.Sink sink = (lx, y, lz, text) -> {
             int x = site.x() + lx, z = site.z() + lz;
-            if (x >> 4 != chunk.x || z >> 4 != chunk.z || y >= level.getMaxY()) return;
+            if (x >> 4 != chunk.x || z >> 4 != chunk.z || y >= level.getMaxY() || road[(x & 15) << 4 | z & 15]) return;
             BlockState now = level.getBlockState(pos.set(x, y, z));
             boolean leaves = text.contains("_leaves");
             if (leaves ? now.isAir() : now.isAir() || now.is(BlockTags.LEAVES) || now.canBeReplaced() && now.getFluidState().isEmpty())

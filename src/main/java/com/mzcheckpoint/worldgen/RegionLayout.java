@@ -71,6 +71,9 @@ public final class RegionLayout {
                     if (Boolean.parseBoolean(p.getProperty(g.name() + ".blend", "false"))) blended.add(g.name());
                     if (Boolean.parseBoolean(p.getProperty(g.name() + ".slope", "false"))) sloped.add(g.name());
                 }
+            } else if (NaturalWorldgen.atlas(server) != null) {
+                fromAtlas(NaturalWorldgen.atlas(server));
+                save();
             } else {
                 var result = RegionPlanner.plan(server.overworld().getSeed(), groups(), new LiveProbe(server.overworld()));
                 placed.putAll(result.placed()); unplaced.addAll(result.unplaced()); reasons.putAll(result.reasons());
@@ -96,6 +99,33 @@ public final class RegionLayout {
             }
         } catch (IOException e) { throw new UncheckedIOException("[mzcheckpoint] layout de regiones ilegible: " + f, e); }
         loadedFrom = f;
+    }
+
+    /** Atlas worlds: no search. Every group stands where the atlas levelled its ground. */
+    private static void fromAtlas(com.mzcheckpoint.worldgen.atlas.Atlas atlas) {
+        for (RegionData.Group g : groups()) {
+            int[] at;
+            int ground = 0;
+            if (g.nether()) at = atlas.netherSites().get(g.name());
+            else {
+                var site = atlas.sites().get(g.name());
+                at = site == null ? null : new int[] {site.x(), site.z()};
+                if (site != null) ground = site.ground();
+            }
+            if (at == null) {
+                unplaced.add(g.name());
+                reasons.put(g.name(), "el atlas no le asigna un sitio");
+                continue;
+            }
+            Map<String, Integer> ys = new HashMap<>();
+            for (RegionData.Structure s : g.structures())
+                ys.put(s.id(), g.nether() ? 128 : RegionPlanner.ORIGIN_Y.getOrDefault(s.id(), ground - s.ground()));
+            // same vertical offset between the Augria roads and its town as in the original map
+            var roads = g.structures().stream().filter(s -> s.id().equals("augria_roads")).findFirst().orElse(null);
+            var town = g.structures().stream().filter(s -> s.id().equals("augria_capital")).findFirst().orElse(null);
+            if (roads != null && town != null) ys.put(roads.id(), ys.get(town.id()) + roads.ry() - town.ry());
+            placed.put(g.name(), new RegionPlanner.Placement(g.name(), at[0], at[1], ys, new HashSet<>(), 0));
+        }
     }
 
     private static void save() throws IOException {
@@ -143,6 +173,7 @@ public final class RegionLayout {
         if (placed.containsKey(group)) return "La region " + group + " ya tiene sitio: x=" + placed.get(group).x() + " z=" + placed.get(group).z() + " (no se mueve).";
         RegionData.Group g = groups().stream().filter(x -> x.name().equals(group)).findFirst().orElse(null);
         if (g == null || !unplaced.contains(group)) return "Grupo desconocido: " + group;
+        if (NaturalWorldgen.atlas(server) != null) return "En un mundo de atlas las posiciones son fijas: " + reason(group);
         Map<String, RegionData.Group> by = new HashMap<>();
         for (RegionData.Group x : groups()) by.put(x.name(), x);
         int round = retries.getOrDefault(group, 0);
