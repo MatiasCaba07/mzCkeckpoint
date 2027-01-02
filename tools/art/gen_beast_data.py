@@ -128,6 +128,24 @@ BEASTS = {
   'Bosque oscuro, taiga y tierras yermas.',
   'Vuelos cortos.',
   'Vida 14. Botín: plumas.']),
+ "sandworm": ("Gusano de arena (Sunamimizu)", "Sandworm (Sunamimizu)", 32, [("minecraft:leather", 2, 5), ("minecraft:sandstone", 1, 3)], [
+  "Mabeast de las dunas de Augria: un gusano enorme, sin ojos y sin huesos.",
+  "Percibe las vibraciones: agachado casi no te detecta. Avanza bajo la arena.",
+  "Desiertos.",
+  "Antes de salir, la arena tiembla en un círculo: sal de él. No rompe bloques.",
+  "Vida 70 · Daño 10. Botín: cuero y arenisca."]),
+ "feathered_mole": ("Topo emplumado (Hanemogura)", "Feathered Mole (Hanemogura)", 32, [("minecraft:feather", 3, 8), ("minecraft:bone", 1, 3)], [
+  "Mabeast excavador con muchas extremidades parecidas a alas. No es un dragón.",
+  "Se acerca bajo tierra y emerge junto a su presa.",
+  "Desiertos.",
+  "Su cabeza es casi todo cuerno: si se lo rompes atacando de frente, muere.",
+  "Vida 60 · Daño 8. Botín: plumas y huesos."]),
+ "hungry_horse_king": ("Rey Caballo Hambriento (Gabaō)", "Hungry Horse King (Gabaō)", 40, [("mzcheckpoint:ember_gland", 3, 6), ("minecraft:bone", 4, 9)], [
+  "Mabeast gigantesco de Augria: cuerno en lugar de cabeza, sin ojos y con la boca en el torso.",
+  "Percibe sonidos y vibraciones. Agáchate y aléjate.",
+  "Desiertos. Muy raro.",
+  "Su lomo arde, sus golpes prenden fuego y se regenera mientras no esté en llamas.",
+  "Vida 180 · Daño 14. Botín: glándulas de brasas y huesos."]),
 }
 
 # id: (es, en, lore es, lore en, colour, shape, recipe ingredients, result, count)

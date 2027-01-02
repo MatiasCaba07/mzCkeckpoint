@@ -1713,3 +1713,11 @@ Especies originales del mod (no canon): `horned_wolf`, `thorn_deer`, `frost_fox`
 
 ## Rediseño de HUD e interfaces (SIN COMPILAR NI PROBAR)
 Diseño aprobado por el dueño (maqueta "vidrio violeta"). `ZeroUi`: paneles de vidrio con esquinas cortadas, brillo dorado y rombo, fondo nocturno con estrellas, barras con brillo y marcas, botones con resalte dorado, iconos de pixeles (`icon`), `chip` y `heading`. Como todas las pantallas RPG usan `ZeroUi`, se restilizan juntas. HUD del jugador rediseñado (rango, vida, resistencia, combo en rombos, efectos activos), barras de jefe, avisos y pantalla de muerte. Sin cambios de lógica.
+
+## Bestiario de Augria: gusano de arena, topo emplumado y Rey Caballo Hambriento — SIN COMPILAR NI PROBAR
+Aspecto según el canon (Sunamimizu, Hanemogura, Gabaō); números, tácticas y apariciones son del mod.
+- `sandworm`: sin ojos; un jugador agachado solo es detectado muy cerca. Avanza invisible bajo la arena, se detiene, marca un círculo de arena (~1,3 s) y emerge golpeando a quien siga dentro. No pone ni rompe bloques.
+- `feathered_mole`: excava igual que el topo perforador; si recibe 20 de daño de frente, se le rompe el cuerno y muere.
+- `hungry_horse_king`: 5,6 bloques de alto, inmune al fuego, sus golpes prenden fuego, se regenera si no está en llamas y detecta como el gusano.
+- Aparecen solo en desiertos (el rey, muy raro). Botín con objetos ya existentes. Fichas, textos y sonidos sintetizados.
+- Probar: `/summon mzcheckpoint:sandworm`, `feathered_mole`, `hungry_horse_king`.

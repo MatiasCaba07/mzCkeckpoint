@@ -579,14 +579,91 @@ def ash_crow():
     pal = {"soot": (46, 44, 54), "ash": (134, 126, 128), "bill": (88, 76, 68), "horn": (196, 166, 100), "horntip": (236, 214, 150), "eye": (255, 122, 30)}
     return bones, pal
 
-MODELS = {"ruin_lizard": ruin_lizard, "ember_salamander": ember_salamander, "root_beetle": root_beetle, "cave_spider": cave_spider, "ash_crow": ash_crow,
+# =================================================================== Augria: sandworm (eyeless, boneless)
+def sandworm():
+    bones = [B("root", None, (0, 0, 0)),
+        B("body", "root", (0, 0, 0), [C("sand", -10, 0, -8, 20, 3, 18), C("sand", -8, 2, -6, 16, 3, 14, (0, 30, 0), (0, 3, 1))] + both(C("stone", 8, 1, -8, 5, 5, 5, (20, 30, 20), (10, 3, -6)), C("stone", 7, 1, 7, 4, 4, 4, (-20, 0, 30), (9, 3, 9))))]
+    prev, y = "body", 2
+    for i, (w, h, lean) in enumerate(((14, 12, -12), (13, 11, 8), (12, 11, 14), (11, 10, 18))):
+        n = f"seg{i + 1}"
+        cubes = [C("hide", -w / 2, y - 1, -w / 2 + 2, w, h + 1, w), C("belly", -w / 2 + 1.5, y, -w / 2 + 1.2, w - 3, h - 1, 1), C("ring", -w / 2 - 0.6, y + h - 2, -w / 2 + 1.4, w + 1.2, 2, w + 1.2)]
+        cubes += both(C("spine", w / 2, y + 2, 1, 3, 1.4, 1.4, (0, 0, 30), (w / 2, y + 2, 2)), C("spine", w / 2, y + h - 4, 3, 2.4, 1.2, 1.2, (0, 0, 24), (w / 2, y + h - 4, 4)))
+        bones.append(B(n, prev, (0, y, 2), cubes, (lean, 0, 0))); prev = n; y += h
+    top = y
+    bones.append(B("head", prev, (0, top, 2), [C("hide", -6.4, top - 1, -4, 12.8, 7, 12), C("maw", -5, top + 5, -3, 10, 1.6, 10), C("ring", -7, top, -4.6, 14, 2, 13.2)], (24, 0, 0)))
+    j = top + 6
+    for name, x, z, rot, piv_, w, d in (("jaw_n", -5, -5, (26, 0, 0), (0, j, -4), 10, 3), ("jaw_s", -5, 6, (-26, 0, 0), (0, j, 8), 10, 3), ("jaw_w", -8, -2, (0, 0, -26), (-6, j, 2), 3, 8), ("jaw_e", 5, -2, (0, 0, 26), (6, j, 2), 3, 8)):
+        cubes = [C("hide", x, j - 1, z, w, 8, d), C("ring", x + w * 0.2, j + 7, z + d * 0.2, w * 0.6, 3, d * 0.6)]
+        inx, inz = (x + (w if x < -5 else -0.4), z) if name in ("jaw_w", "jaw_e") else (x, z + (d if z < 0 else -0.4))
+        for k in range(4):
+            if name in ("jaw_w", "jaw_e"):
+                cubes.append(C("fang", inx, j + 0.5 + 1.8 * k, z + 0.8 + (k % 2) * 3.6, 2, 1, 1.4))
+            else:
+                cubes.append(C("fang", x + 0.8 + 2.4 * k, j + 1 + (k % 2) * 3, inz - (0.6 if z >= 0 else 0), 1.2, 2.4, 1.6))
+        bones.append(B(name, "head", piv_, cubes, rot))
+    pal = {"sand": (202, 170, 112), "stone": (156, 132, 98), "hide": (176, 132, 96), "belly": (206, 170, 132), "ring": (132, 92, 70), "spine": (96, 70, 54), "maw": (110, 34, 40), "fang": (238, 230, 206)}
+    return bones, pal
+
+# =================================================================== Hanemogura: feathered mole (head mostly horn, wing-like limbs; not a dragon)
+def feathered_mole():
+    bones = [B("root", None, (0, 0, 0)),
+        B("body", "root", (0, 12, 0), [C("down", -8, 6, -8, 16, 13, 10), C("down", -7, 6, 1, 14, 11.6, 9, (-8, 0, 0), (0, 14, 2)), C("belly", -5, 4.6, -6, 10, 2, 13), C("down^t", 0, 18.6, -7, 0, 5, 15, (-6, 0, 0), (0, 19, 0))]
+          + both(C("down^b", 8.1, 3, -6, 0, 8, 12), C("down^k", 5, 11, -9, 0, 10, 8, (0, 18, 0), (5, 16, -9)))),
+        B("head", "body", (0, 13, -8), [C("down", -6, 7, -14, 12, 11, 7), C("horn", -5.4, 9, -20, 10.8, 9, 6.4), C("horn", -4, 11, -25, 8, 7, 5.4, (-6, 0, 0), (0, 14, -20)), C("horn", -2.8, 13.4, -30, 5.6, 5, 5.4, (-14, 0, 0), (0, 15, -25)),
+              C("horntip", -1.7, 16.4, -34.4, 3.4, 3.4, 5, (-26, 0, 0), (0, 17, -30)), C("horntip", -0.8, 19.6, -37, 1.6, 2, 3.6, (-42, 0, 0), (0, 20, -34)), C("nose", -2.6, 6, -16, 5.2, 3, 3), C("fang", -2.4, 4.8, -14.6, 4.8, 1.4, 0)]
+            + both(C("ridge", 3.6, 16.6, -21, 2, 2, 6, (14, 10, 0), (4, 17, -18))))]
+    def up(f):
+        return (C("down", 5, 3.4, -6.4 if f == "f" else 4, 4.4, 6.6, 5, (0, 0, -10), (7, 9, -4 if f == "f" else 6)),)
+    def low(f):
+        z = -8 if f == "f" else 3
+        return (C("paw", 5.4, 0, z, 5, 2.6, 5),) + tuple(C("claw", x, 0, z - 3.4, 1, 1.2, 3.6) for x in (5.6, 7.3, 9))
+    bones += legs4(7, 7, 2.6, -4, 6, up, low)
+    for i, (z, up_, ln) in enumerate(((-5, 44, 15), (0, 26, 17), (5, 8, 13))):
+        for s, sg in (("_r", -1), ("_l", 1)):
+            m = lambda *cs, s=s: [x if s == "_l" else flip(x) for x in cs]
+            bones.append(B(f"wing{i + 1}{s}", "body", (7 * sg, 16, z), m(C("ridge", 7, 15.4, z - 0.8, ln, 1.4, 1.6), C("plume^k", 8, 16, z, ln - 1, 0, 8), C("claw", 6.4 + ln, 15.2, z - 2, 1, 1.4, 2.4)), (0, (10 - 10 * i) * -sg, up_ * -sg)))
+    bones += [B("tail1", "body", (0, 10, 10), [C("down", -2, 8, 9.6, 4, 4, 4, (18, 0, 0), (0, 10, 10))])]
+    pal = {"down": (150, 118, 84), "belly": (206, 184, 148), "plume": (218, 198, 162), "ridge": (100, 74, 56), "horn": (188, 168, 128), "horntip": (234, 222, 186), "nose": (206, 128, 116), "paw": (180, 128, 108), "claw": (78, 60, 50), "fang": (236, 228, 204)}
+    return bones, pal
+
+# =================================================================== Gabao: Hungry Horse King (horn instead of head, no eyes, mouth on the torso, flaming back)
+def hungry_horse_king():
+    fire = []
+    for x, y, z, h in ((-3, 58, 10, 11), (1, 58, 4, 14), (-2, 58, -2, 12), (2, 57, 16, 9)):
+        fire += [C("flame^t", x, y, z, 0, h, 8, (0, 20 if x < 0 else -20, 0), (x, y, z + 4)), C("ember", x - 1, y - 0.6, z + 1, 2, 2.4, 5)]
+    bones = [B("root", None, (0, 0, 0)),
+        B("body", "root", (0, 46, 4), [C("hide", -11, 38, -12, 22, 20, 18), C("hide", -9.6, 40, 5, 19.2, 18, 18, (-5, 0, 0), (0, 52, 8)), C("belly", -8, 36, -9, 16, 3, 28)] + fire + both(C("ember^b", 11.2, 46, -2, 0, 8, 16))),
+        B("torso", "body", (0, 54, -9), [C("hide", -10, 52, -17, 20, 22, 13), C("hide", -12, 68, -16, 24, 15, 12), C("belly", -8, 66, -18, 16, 7, 2), C("maw", -7, 55, -17.8, 14, 11, 1.2),
+              *[C("fang", x, 63 - (x % 2), -18.6, 1.4, 3.4, 1.4) for x in (-6.6, -4.4, -2.2, 0, 2.2, 4.6)], C("flame^t", 0, 81, -6, 0, 13, 9), C("ember", -2, 78, -5, 4, 5, 3)]
+          + both(C("hide", 7, 79, -15, 7, 6, 10, (0, 0, 18), (9, 80, -10)), C("ember", 11.6, 70, -14, 0.8, 9, 1.2, (24, 0, 0), (12, 74, -13))), (6, 0, 0)),
+        B("jaw", "torso", (0, 55, -17), [C("lip", -7.6, 51.6, -19, 15.2, 4, 3), *[C("fang", x, 55, -18.8, 1.4, 3, 1.4) for x in (-5.6, -3.4, -1.2, 1.2, 3.6)], C("tongue", -2.4, 55.2, -19.4, 4.8, 1, 2)]),
+        B("head", "torso", (0, 83, -10), [C("ridge", -6, 82, -15, 12, 6, 11), C("horn", -4.4, 87, -14, 8.8, 9, 8.8, (10, 0, 0), (0, 88, -10)), C("horn", -3.2, 95, -14.4, 6.4, 8, 6.4, (20, 0, 0), (0, 95, -11)),
+              C("horn", -2.2, 101.6, -16.6, 4.4, 7, 4.4, (34, 0, 0), (0, 102, -14)), C("horntip", -1.2, 106.4, -20.6, 2.4, 7, 2.4, (52, 0, 0), (0, 107, -18))])]
+    for s, sg in (("_r", -1), ("_l", 1)):
+        m = lambda *cs, s=s: [x if s == "_l" else flip(x) for x in cs]
+        bones += [B("arm" + s, "torso", (13 * sg, 78, -10), m(C("hide", 11, 58, -14, 7, 22, 8), C("ember^b", 18.2, 56, -14, 0, 14, 8)), (-8, 0, -12 * sg)),
+                  B("arm" + s + "_low", "arm" + s, (14.5 * sg, 59, -10), m(C("leg", 11.6, 38, -13.4, 5.8, 22, 6.6), C("hide", 10.8, 32, -15, 7.6, 7, 9), *[C("claw", x, 27, -15, 1.6, 6, 2) for x in (11, 13.8, 16.6)]), (-22, 0, 0))]
+    def up(f):
+        if f == "f":
+            return (C("hide", 7, 22, -11, 8, 24, 10, (6, 0, 0), (11, 42, -6)),)
+        return (C("hide", 6.6, 22, 12, 9, 22, 12, (18, 0, 0), (11, 42, 18)),)
+    def low(f):
+        z = -6 if f == "f" else 19
+        return (C("leg", 8.4, 5, z - 3, 5.4, 19, 5.6, (-6 if f == "f" else -10, 0, 0), (11, 22, z)), C("leg^b", 14, 4, z - 3, 0, 9, 7), C("black", 7.6, 0, z - 5.4, 7, 6, 8.4))
+    bones += legs4(11, 42, 22, -6, 17, up, low)
+    bones += [B("tail1", "body", (0, 52, 22), [C("hide", -3, 48, 22, 6, 6, 10, (24, 0, 0), (0, 52, 22)), C("flame^k", 0, 32, 28, 0, 18, 14, (18, 0, 0), (0, 50, 28)), C("ember", -1.4, 43, 30, 2.8, 4, 6, (28, 0, 0), (0, 47, 30))])]
+    pal = {"hide": (92, 56, 52), "belly": (150, 108, 92), "leg": (70, 44, 44), "ridge": (62, 38, 38), "black": (30, 22, 24), "maw": (96, 20, 28), "lip": (130, 66, 60), "tongue": (178, 50, 62), "fang": (240, 232, 206),
+           "claw": (210, 196, 166), "horn": (168, 146, 112), "horntip": (232, 216, 178), "ember": (255, 128, 26), "flame": (255, 168, 40)}
+    return bones, pal
+
+MODELS = {"sandworm": sandworm, "feathered_mole": feathered_mole, "hungry_horse_king": hungry_horse_king, "ruin_lizard": ruin_lizard, "ember_salamander": ember_salamander, "root_beetle": root_beetle, "cave_spider": cave_spider, "ash_crow": ash_crow,
           "abonsconda": abonsconda, "misfortune_bird": misfortune_bird, "river_biter": river_biter, "lake_turtle": lake_turtle, "cliff_stalker": cliff_stalker,
           "horned_mouse": horned_mouse, "possum": possum, "benescy": benescy, "swamp_toad": swamp_toad, "borer_mole": borer_mole,
           "horned_wolf": horned_wolf, "guiltylowe": guiltylowe, "orthrus": orthrus, "snow_blight": snow_blight,
           "courtesan_bear": courtesan_bear, "thorn_deer": thorn_deer, "frost_fox": frost_fox, "plains_runner": plains_runner}
 
 # =================================================================== body length
-SQUAT = {"swamp_toad", "lake_turtle", "benescy"}           # these are meant to be short
+SQUAT = {"swamp_toad", "lake_turtle", "benescy", "hungry_horse_king", "feathered_mole"}           # these are meant to be short
 
 def lengthen(name, bones, factor=0.45):
     """Quadrupeds get a longer trunk: the body bone's cubes are stretched along z and everything hanging from it moves rigidly with its end."""

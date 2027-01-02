@@ -26,7 +26,11 @@ public enum BeastKind {
     ROOT_BEETLE(   "root_beetle",     50.0, 0.20,  7.0, 10.0, 0.9, 16.0, 1.5F, 1.2F, 2, Temper.TERRITORIAL),
     CAVE_SPIDER(   "cave_spider",     20.0, 0.30,  4.0, 0.0, 0.0, 24.0, 1.3F, 0.9F, 3, Temper.HUNTER),
     EMBER_SALAMANDER("ember_salamander", 28.0, 0.27, 5.0, 4.0, 0.3, 24.0, 1.2F, 0.8F, 3, Temper.HUNTER),
-    ASH_CROW(      "ash_crow",        14.0, 0.25,  0.0, 0.0, 0.0, 28.0, 0.8F, 1.3F, 3, Temper.FLYER);
+    ASH_CROW(      "ash_crow",        14.0, 0.25,  0.0, 0.0, 0.0, 28.0, 0.8F, 1.3F, 3, Temper.FLYER),
+    // Augria
+    SANDWORM(      "sandworm",        70.0, 0.24, 10.0, 4.0, 1.0, 32.0, 1.4F, 3.2F, 1, Temper.BURROW),
+    FEATHERED_MOLE("feathered_mole",  60.0, 0.27,  8.0, 6.0, 0.6, 32.0, 1.5F, 1.4F, 1, Temper.BURROW),
+    HUNGRY_HORSE_KING("hungry_horse_king", 180.0, 0.30, 14.0, 8.0, 1.0, 40.0, 2.4F, 5.6F, 1, Temper.PURSUIT);
 
     /** What the creature does; {@link Beast} builds its goals from this. */
     public enum Temper { AMBUSH, PURSUIT, TERRITORIAL, HUNTER, SKITTISH, PUFF, BOMB, CAMOUFLAGE, FLYER, BURROW }

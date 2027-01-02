@@ -523,6 +523,63 @@ import beast_originals
 import types
 MODELS += beast_originals.build_all(types.SimpleNamespace(**globals()))
 
+# ------------------------------------------------------------------ Augria
+def a_worm():
+    SEG = ["seg1", "seg2", "seg3", "seg4", "head"]
+    def jaws(a):
+        return {"jaw_n": (-a, 0, 0, 0), "jaw_s": (a, 0, 0, 0), "jaw_w": (0, 0, a, 0), "jaw_e": (0, 0, -a, 0)}
+    def sway(t, x, z):
+        return {n: (x * S(t - i * .14), 0, z * CO(t - i * .14), 0) for i, n in enumerate(SEG)}
+    def table():
+        def idle(t):
+            return {**sway(t, 3, 5), **jaws(6 * S(2 * t))}
+        def walk(t):
+            return {**sway(t, 9, 7), **jaws(4), "body": (0, 0, 0, 0.5 * abs(CO(t)))}
+        def run(t):
+            return {**sway(t, 15, 8), **jaws(14), "seg1": (18 + 10 * S(t), 0, 0, 0)}
+        def rest(t):
+            return {**sway(t, 1, 2), "body": (0, 0, 0, -12), "seg2": (24, 0, 0, 0), "seg3": (28, 0, 0, 0), **jaws(-18)}
+        def eat(t):
+            return {"seg3": (24, 0, 0, 0), "seg4": (28, 0, 0, 0), **jaws(-12 + 18 * abs(S(3 * t)))}
+        def alert(t):
+            k = ramp(t, .4); return {"body": (0, 0, 0, -20 * (1 - k)), **sway(t, 2, 3), "head": (-20 * k, 0, 3 * S(9 * t), 0), **jaws(30 * k)}
+        def attack(t):
+            k = bump(t); return {"body": (0, 0, 0, -8 * bump(t, 0, .3) + 6 * bump(t, .3, 1)), "seg2": (24 * bump(t, .4, 1), 0, 0, 0), "seg3": (30 * bump(t, .4, 1), 0, 0, 0), "head": (34 * bump(t, .45, 1), 0, 0, 0), **jaws(46 * bump(t, 0, .6) - 20 * bump(t, .6, 1))}
+        def hurt(t):
+            k = bump(t); return {"seg2": (-14 * k, 0, 10 * k, 0), "seg4": (-10 * k, 0, -8 * k, 0), **jaws(22 * k)}
+        def death(t):
+            k = ramp(t, .7); return {"seg1": (34 * k, 0, 0, 0), "seg2": (30 * k, 0, 10 * k, 0), "seg3": (28 * k, 0, 0, 0), "seg4": (24 * k, 0, 0, 0), "body": (0, 0, 0, -4 * k), **jaws(-16 * k)}
+        return {"idle": (4.0, True, idle), "walk": (1.6, True, walk), "run": (0.9, True, run), "rest": (5.0, True, rest), "eat": (2.0, True, eat),
+                "alert": (1.4, True, alert), "attack": (0.8, False, attack), "hurt": (0.35, False, hurt), "death": (1.4, "hold_on_last_frame", death)}
+    return table
+
+def a_extra(base, extra):
+    """A quadruped set plus the motion of the bones that set does not know (wings, arms)."""
+    def table():
+        out = {}
+        for state, (length, loop, fn) in base().items():
+            out[state] = (length, loop, lambda t, fn=fn, state=state: {**fn(t), **extra(state, t)})
+        return out
+    return table
+
+def mole_wings(state, t):
+    amp, speed, lift = {"run": (26, 1, 10), "walk": (10, 1, 0), "alert": (8, 6, 26), "attack": (30, 1, 20), "death": (0, 0, -30), "rest": (2, 1, -24)}.get(state, (6, 1, 0))
+    k = bump(t) if state == "attack" else ramp(t, .6) if state == "death" else 1.0
+    return {f"wing{i}{s}": (0, 0, (lift * k + amp * S(speed * t - i * .15)) * sg, 0) for i in (1, 2, 3) for s, sg in (("_r", -1), ("_l", 1))}
+
+def king_arms(state, t):
+    if state == "attack":
+        k, hit = bump(t, 0, .55), bump(t, .45, 1)
+        x = -110 * k + 20 * hit
+        return {"arm_r": (x, 0, 0, 0), "arm_l": (x, 0, 0, 0), "arm_r_low": (-20 * k, 0, 0, 0), "arm_l_low": (-20 * k, 0, 0, 0), "torso": (-10 * k + 22 * hit, 0, 0, 0), "jaw": (26 * bump(t), 0, 0, 0)}
+    if state == "death":
+        k = ramp(t, .7); return {"arm_r": (-30 * k, 0, 0, 0), "arm_l": (20 * k, 0, 0, 0), "torso": (26 * k, 0, 10 * k, 0), "jaw": (20 * k, 0, 0, 0)}
+    swing = {"walk": 22, "run": 38}.get(state, 4)
+    mouth = 20 * abs(S(3 * t)) if state == "eat" else 22 * ramp(t, .4) if state == "alert" else 5 * max(0.0, S(t))
+    return {"arm_r": (swing * S(t), 0, 0, 0), "arm_l": (-swing * S(t), 0, 0, 0), "torso": (2 * S(t), 0, 0, 0), "jaw": (mouth, 0, 0, 0)}
+
+MODELS += [("sandworm", None, a_worm()), ("feathered_mole", None, a_extra(a_quad(("tail1",), heavy=True), mole_wings)), ("hungry_horse_king", None, a_extra(a_quad(("tail1",), heavy=True), king_arms))]
+
 if __name__ == "__main__":
     for name, model, anims in MODELS:
         if name in beast_alex.MODELS:                      # hand-built in the approved style

@@ -91,10 +91,11 @@ SPECIES = {"guiltylowe": guiltylowe, "orthrus": orthrus, "snow_blight": snow_bli
            "swamp_toad": small(110, 60, 1400, 80, 0.2, 1.2), "borer_mole": small(260, 50, 2000, 60, 0.6), "river_biter": small(80, 45, 1300, 75, 0.5, 1.9),
            "lake_turtle": small(70, 8, 900, 55, 0.6, 2.2), "plains_runner": small(480, 35, 5500, 150, 0.4, 1.1), "cliff_stalker": small(340, 55, 6000, 130, 0.7, 1.4),
            "ruin_lizard": small(230, 80, 3500, 110, 1.2), "root_beetle": small(55, 90, 3000, 65, 1.0, 1.5), "cave_spider": small(520, 110, 8000, 300, 1.8),
-           "ember_salamander": small(170, 65, 4200, 120, 1.4, 1.3), "ash_crow": small(390, 40, 5000, 190, 0.5, 1.2)}
+           "ember_salamander": small(170, 65, 4200, 120, 1.4, 1.3), "ash_crow": small(390, 40, 5000, 190, 0.5, 1.2),
+           "sandworm": small(48, 70, 1800, 45, 1.4, 2.4), "feathered_mole": small(180, 45, 3000, 70, 0.6, 1.6), "hungry_horse_king": small(62, 35, 2000, 40, 0.5, 2.6)}
 NAMES = {"guiltylowe": "Guiltylowe", "orthrus": "Orthrus", "snow_blight": "Snow Blight", "horned_mouse": "Ratón de un cuerno", "possum": "Possum",
          "benescy": "Benescy", "courtesan_bear": "Oso cortesano", "abonsconda": "Abonsconda", "misfortune_bird": "Ave del infortunio",
-         "horned_wolf": "Lobo cornudo", "thorn_deer": "Ciervo de espinas", "frost_fox": "Zorro de escarcha", "swamp_toad": "Sapo de pantano", "borer_mole": "Topo perforador", "river_biter": "Mordedor de río", "lake_turtle": "Tortuga de lago", "plains_runner": "Corredor de las llanuras", "cliff_stalker": "Acechador de riscos", "ruin_lizard": "Lagarto de las ruinas", "root_beetle": "Escarabajo de raíz", "cave_spider": "Araña de las cavernas", "ember_salamander": "Salamandra de brasas", "ash_crow": "Cuervo de ceniza"}
+         "horned_wolf": "Lobo cornudo", "thorn_deer": "Ciervo de espinas", "frost_fox": "Zorro de escarcha", "swamp_toad": "Sapo de pantano", "borer_mole": "Topo perforador", "river_biter": "Mordedor de río", "lake_turtle": "Tortuga de lago", "plains_runner": "Corredor de las llanuras", "cliff_stalker": "Acechador de riscos", "ruin_lizard": "Lagarto de las ruinas", "root_beetle": "Escarabajo de raíz", "cave_spider": "Araña de las cavernas", "ember_salamander": "Salamandra de brasas", "ash_crow": "Cuervo de ceniza", "sandworm": "Gusano de arena", "feathered_mole": "Topo emplumado", "hungry_horse_king": "Rey Caballo Hambriento"}
 SUB = {"ambient": "gruñe", "alert": "amenaza", "attack": "ataca", "hurt": "se queja", "death": "muere", "step": "camina", "throw": "arroja nieve"}
 VARIANTS = {"ambient": 3, "alert": 2, "attack": 2, "hurt": 2, "death": 1, "step": 3, "throw": 2}
 

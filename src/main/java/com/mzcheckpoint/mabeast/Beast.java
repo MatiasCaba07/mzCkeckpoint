@@ -57,10 +57,13 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
     private static final EntityDataAccessor<Integer> MODE = SynchedEntityData.defineId(Beast.class, EntityDataSerializers.INT);
     /** Snow Blight never leaves this distance from home while chasing. */
     private static final int LEASH = 24;
+    /** Damage to the front that breaks the Feathered Mole's horn. */
+    private static final float HORN = 20.0F;
 
     private final BeastKind kind;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private BlockPos home;
+    private float hornDamage;
     private Vec3 flightDir = Vec3.ZERO;
     private int puffTicks, puffWait, airTicks;
     private int eatTicks, restTicks, alertTicks, retreatTicks, chaseTicks, bites, hungryAt = 2400;
@@ -110,7 +113,7 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
             }
             case PURSUIT, HUNTER -> {
                 goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.25, true));
-                targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+                targetSelector.addGoal(2, kind == BeastKind.HUNGRY_HORSE_KING ? new Listener() : new NearestAttackableTargetGoal<>(this, Player.class, true));
                 targetSelector.addGoal(3, new HungryHunt());
             }
             case TERRITORIAL -> {
@@ -121,7 +124,7 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
             case BURROW -> {
                 goalSelector.addGoal(2, new Burrow());
                 goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, true));
-                targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+                targetSelector.addGoal(2, kind == BeastKind.SANDWORM ? new Listener() : new NearestAttackableTargetGoal<>(this, Player.class, true));
             }
             case SKITTISH, FLYER, PUFF, BOMB -> {
                 goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Wolgarm.class, 10.0F, 1.1, 1.4));
@@ -135,7 +138,7 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
 
     /** Borer mole: travels unseen under the ground (only dirt flies up) and bursts out next to its prey. No block changes. */
     private final class Burrow extends Goal {
-        private int cooldown, time;
+        private int cooldown, time, warn;
         Burrow() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override public boolean canUse() {
             if (cooldown > 0) { cooldown--; return false; }
@@ -144,7 +147,7 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
         }
         @Override public boolean canContinueToUse() { return time < 100 && getTarget() != null && getTarget().isAlive() && hurtTime == 0; }
         @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void start() { time = 0; setInvisible(true); sound("alert"); }
+        @Override public void start() { time = 0; warn = 0; setInvisible(true); sound("alert"); }
         @Override public void stop() {
             setInvisible(false);
             cooldown = 60;                                   // canUse is polled every other tick: about 6 s
@@ -153,16 +156,47 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
             LivingEntity t = getTarget();
             if (t == null || !(level() instanceof ServerLevel sl)) return;
             time++;
+            if (warn > 0) { telegraph(sl); return; }
             getNavigation().moveTo(t, 1.15);
             BlockState ground = level().getBlockState(blockPosition().below());
             if (!ground.isAir() && time % 2 == 0)
                 sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX(), getY() + 0.1, getZ(), 10, 0.4, 0.05, 0.4, 0.1);
-            if (distanceToSqr(t) < 7) {
+            if (kind == BeastKind.SANDWORM) {                // stops under its prey and shakes the sand before coming out
+                if (distanceToSqr(t) < 9) { warn = 1; getNavigation().stop(); sound("alert"); }
+            } else if (distanceToSqr(t) < 7) {
                 time = 100;
                 setDeltaMovement(getDeltaMovement().x, 0.45, getDeltaMovement().z);
                 doHurtTarget(sl, t);
             }
         }
+
+        /** A ring of sand for a little over a second: whoever steps out of it is not hit. */
+        private void telegraph(ServerLevel sl) {
+            time = 0;                                           // the warning does not run out of patience
+            getNavigation().stop();
+            BlockState ground = level().getBlockState(blockPosition().below());
+            if (!ground.isAir())
+                for (int i = 0; i < 12; i++) {
+                    double a = i * Math.PI / 6;
+                    sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX() + Math.cos(a) * 2.5, getY() + 0.1, getZ() + Math.sin(a) * 2.5, 2, 0.15, 0.05, 0.15, 0.05);
+                }
+            if (++warn < 26) return;
+            time = 100;
+            setInvisible(false);
+            triggerAnim("action", "attack");
+            sound("attack");
+            for (Player p : sl.getEntitiesOfClass(Player.class, getBoundingBox().inflate(2.0, 1.0, 2.0))) {
+                if (p.isCreative() || p.isSpectator() || p.distanceToSqr(Beast.this) > 9) continue;
+                if (p.hurtServer(sl, damageSources().mobAttack(Beast.this), (float) kind.damage)) p.push(0, 0.6, 0);
+                p.hurtMarked = true;
+            }
+        }
+    }
+
+    /** Eyeless beasts hunt by vibration: a crouching player is only noticed when very close. No line of sight needed. */
+    private final class Listener extends NearestAttackableTargetGoal<Player> {
+        Listener() { super(Beast.this, Player.class, false); }
+        @Override public boolean canUse() { return super.canUse() && target != null && (!target.isShiftKeyDown() || distanceToSqr(target) < 16); }
     }
 
     /** Predators hunt farm and wild animals only when hungry. */
@@ -277,6 +311,7 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
         if (kind == BeastKind.SWAMP_TOAD || kind == BeastKind.RIVER_BITER || kind == BeastKind.LAKE_TURTLE) setAirSupply(getMaxAirSupply());   // amphibians
         if (kind == BeastKind.CLIFF_STALKER) resetFallDistance();
         LivingEntity t = getTarget();
+        if (kind == BeastKind.HUNGRY_HORSE_KING && tickCount % 20 == 0 && getHealth() < getMaxHealth() && !isOnFire()) heal(2.0F);
         if (retreatTicks > 0) retreatTicks--;
         if (t != null && !t.isAlive()) {                                  // the kill feeds it
             if (t instanceof Animal) hungryAt = tickCount + 6000;
@@ -407,7 +442,7 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
             anim = switch (bites++ % 3) { case 1 -> "attack2"; case 2 -> "attack3"; default -> "attack"; };
             if (hit && anim.equals("attack3") && target instanceof LivingEntity le) le.knockback(1.2, getX() - le.getX(), getZ() - le.getZ());
         }
-        if (hit && kind == BeastKind.EMBER_SALAMANDER) target.igniteForSeconds(4.0F);
+        if (hit && (kind == BeastKind.EMBER_SALAMANDER || kind == BeastKind.HUNGRY_HORSE_KING)) target.igniteForSeconds(4.0F);
         triggerAnim("action", anim);
         sound("attack");
         chaseTicks = 0;
@@ -417,11 +452,25 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && isAlive() && kind == BeastKind.FEATHERED_MOLE && source.getEntity() instanceof LivingEntity a && inFront(a)) {
+            hornDamage += amount;                              // its head is mostly horn: when the horn breaks, it dies
+            if (hornDamage >= HORN) {
+                sound("alert");
+                level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 1.0, getZ(), 30, 0.4, 0.4, 0.4, 0.3);
+                invulnerableTime = 0;
+                super.hurtServer(level, source, getMaxHealth() * 4);
+            }
+        }
         if (hurt && isAlive()) {
             triggerAnim("action", "hurt");
             restTicks = 0; eatTicks = 0; alertTicks = 0;
         }
         return hurt;
+    }
+
+    private boolean inFront(LivingEntity a) {
+        Vec3 to = a.position().subtract(position()).multiply(1, 0, 1).normalize();
+        return Vec3.directionFromRotation(0, yBodyRot).dot(to) > 0.7;
     }
 
     // ---- animation -------------------------------------------------------------------------------------
@@ -484,11 +533,13 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
     protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) {
         super.addAdditionalSaveData(out);
         out.putBoolean("HasHome", home != null);
+        out.putFloat("HornDamage", hornDamage);
         if (home != null) { out.putInt("HomeX", home.getX()); out.putInt("HomeY", home.getY()); out.putInt("HomeZ", home.getZ()); }
     }
     @Override
     protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
         super.readAdditionalSaveData(in);
+        hornDamage = in.getFloatOr("HornDamage", 0.0F);
         home = in.getBooleanOr("HasHome", false) ? new BlockPos(in.getIntOr("HomeX", 0), in.getIntOr("HomeY", 0), in.getIntOr("HomeZ", 0)) : null;
     }
     @Override public Object rewindState() { return home; }

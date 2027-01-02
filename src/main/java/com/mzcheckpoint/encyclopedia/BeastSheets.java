@@ -125,5 +125,23 @@ final class BeastSheets {
             "Bosque oscuro, taiga y tierras yermas.",
             "Vuelos cortos.",
             "Vida 14. Botín: plumas.");
+        EncyclopediaSheets.put("bestiary/sandworm", "sandworm", 32,
+            "Mabeast de las dunas de Augria: un gusano enorme, sin ojos y sin huesos.",
+            "Percibe las vibraciones: agachado casi no te detecta. Avanza bajo la arena.",
+            "Desiertos.",
+            "Antes de salir, la arena tiembla en un círculo: sal de él. No rompe bloques.",
+            "Vida 70 · Daño 10. Botín: cuero y arenisca.");
+        EncyclopediaSheets.put("bestiary/feathered_mole", "feathered_mole", 32,
+            "Mabeast excavador con muchas extremidades parecidas a alas. No es un dragón.",
+            "Se acerca bajo tierra y emerge junto a su presa.",
+            "Desiertos.",
+            "Su cabeza es casi todo cuerno: si se lo rompes atacando de frente, muere.",
+            "Vida 60 · Daño 8. Botín: plumas y huesos.");
+        EncyclopediaSheets.put("bestiary/hungry_horse_king", "hungry_horse_king", 40,
+            "Mabeast gigantesco de Augria: cuerno en lugar de cabeza, sin ojos y con la boca en el torso.",
+            "Percibe sonidos y vibraciones. Agáchate y aléjate.",
+            "Desiertos. Muy raro.",
+            "Su lomo arde, sus golpes prenden fuego y se regenera mientras no esté en llamas.",
+            "Vida 180 · Daño 14. Botín: glándulas de brasas y huesos.");
     }
 }

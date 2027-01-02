@@ -49,7 +49,7 @@ public final class BeastService implements ModInitializer {
             ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("mzcheckpoint", k.id));
             EntityType.Builder<Beast> builder = EntityType.Builder.<Beast>of((t, l) -> new Beast(t, l, k), k.harmless() ? MobCategory.AMBIENT : MobCategory.MONSTER)
                 .sized(k.width, k.height).clientTrackingRange(10);
-            if (k == BeastKind.EMBER_SALAMANDER) builder.fireImmune();
+            if (k == BeastKind.EMBER_SALAMANDER || k == BeastKind.HUNGRY_HORSE_KING) builder.fireImmune();
             EntityType<Beast> type = Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.build(key));
             TYPES.put(k, type);
             FabricDefaultAttributeRegistry.register(type, Beast.attributes(k));
@@ -87,6 +87,10 @@ public final class BeastService implements ModInitializer {
         spawn(BeastKind.CAVE_SPIDER, 4, 1, 2, Biomes.DRIPSTONE_CAVES, Biomes.LUSH_CAVES);
         spawn(BeastKind.EMBER_SALAMANDER, 4, 1, 2, Biomes.BASALT_DELTAS);
         spawn(BeastKind.ASH_CROW, 3, 1, 2, Biomes.DARK_FOREST, Biomes.TAIGA, Biomes.BADLANDS);
+        // Augria (desert)
+        spawn(BeastKind.SANDWORM, 3, 1, 1, Biomes.DESERT);
+        spawn(BeastKind.FEATHERED_MOLE, 2, 1, 1, Biomes.DESERT);
+        spawn(BeastKind.HUNGRY_HORSE_KING, 1, 1, 1, Biomes.DESERT);
     }
 
     private static final String[] ITEMS = {"ember_gland", "root_carapace", "guiltylowe_fang", "orthrus_horn", "snow_blight_pelt", "courtesan_flower", "abonsconda_scale"};
