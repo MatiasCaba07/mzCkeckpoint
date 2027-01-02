@@ -168,30 +168,30 @@ def legs4(x, hip, knee, zf, zb, upper, lower):
         out += sides(leg)
     return out
 
-# =================================================================== Courtesan Bear: a big mossy bear that stands up, crowned with parasite flowers
+# =================================================================== Courtesan Bear (Oiranguma), after the anime: black, huge shoulders, enormous mossy forearms
 def courtesan_bear():
     def bloom(spots):
         out = []
-        for i, (x, y, z, t) in enumerate(spots):
-            petal = "petal" if i % 2 == 0 else "petal2"
-            out += [C("vine", x - 0.5, y - 2, z - 0.5, 1, 2.4, 1, (0, 0, t), (x, y - 2, z)), C(petal, x - 2.5, y, z - 2.5, 5, 0.8, 5, (t * 0.5, 45 * (i % 2), t), (x, y, z)), C("pollen", x - 1, y + 0.6, z - 1, 2, 1.4, 2, (t * 0.5, 0, t), (x, y, z))]
+        for i, (x, y, z) in enumerate(spots):
+            out += [C("petal" if i % 2 == 0 else "petal2", x - 1.6, y, z - 1.6, 3.2, 0.8, 3.2, (0, 40 * i, 0), (x, y, z)), C("pollen", x - 0.6, y + 0.6, z - 0.6, 1.2, 0.8, 1.2)]
         return out
     bones = [B("root", None, (0, 0, 0)),
-        B("body", "root", (0, 16, 2), [C("fur", -8, 14, -4, 16, 12, 11), C("fur", -9.4, 24, -6, 18.8, 14, 13, (8, 0, 0), (0, 26, 0)), C("belly", -6, 17, -6.6, 12, 17, 3, (4, 0, 0), (0, 25, -5)),
-              C("moss^b", -8.6, 31, -7.6, 17.2, 6, 0, (10, 0, 0), (0, 37, -6)), C("moss^t", 0, 36, 3, 0, 5, 9, (24, 0, 0), (0, 36, 6)), C("vine", -8, 18, -6.4, 0.8, 18, 0.8, (0, 0, -34), (-6, 27, -6)), C("vine", 5, 16, -6.8, 0.8, 14, 0.8, (0, 0, 22), (5, 23, -6))]
-          + bloom(((-7, 39.6, -2, 22), (6, 40.2, 0, -18), (-3, 37.4, 7.4, 10), (5, 30, 8, -28), (-6, 25, 8, 30), (9.6, 36, -3, -40), (1, 22, 8, 6))) + both(C("moss^b", 8.2, 9, -3, 0, 7, 9), C("fur^k", 9.6, 24, -6, 0, 13, 11, (0, 12, 0), (9, 31, -6)))),
-        B("head", "body", (0, 38, -4), [C("fur", -6, 36, -11, 12, 11, 9.4), C("muzzle", -3, 36, -16, 6, 5, 5.4), C("black", -1.6, 39.2, -16.6, 3.2, 2, 1), C("fang", -2.6, 34.8, -15.6, 5.2, 1.6, 0), C("muzzle", -2.4, 33.6, -14.6, 4.8, 2, 5, (10, 0, 0), (0, 36, -10)),
-              C("horn", -1, 46.6, -9, 2, 2.8, 2, (20, 0, 0), (0, 47, -8)), C("horntip", -0.6, 49, -8.2, 1.2, 2.2, 1.2, (40, 0, 0), (0, 49, -8))]
-          + bloom(((3.6, 47.4, -5, 20), (-4.4, 46.8, -3, -26)))
-          + both(C("eye", 1.8, 42, -11.4, 2, 1.4, 1), C("black", 1.2, 43.4, -11.6, 3.4, 1.1, 1.4, (0, 0, 16), (1.6, 44, -11)), C("fur", 3.8, 45.6, -7, 3.4, 4, 1.8, (0, 0, 24), (4.6, 46, -6)), C("fur^k", 6.1, 34, -10, 0, 11, 8, (0, 20, 0), (6, 41, -10))))]
+        B("body", "root", (0, 18, 2), [C("fur", -9, 14, -5, 18, 12, 13), C("fur", -11, 18, -8, 22, 14, 16), C("fur", -14, 30, -7, 28, 15, 15, (6, 0, 0), (0, 32, 0)),
+              C("chest", -10, 34, -9.6, 20, 9, 4, (6, 0, 0), (0, 32, 0)), C("chest", -7, 20, -9.6, 14, 12, 2), C("fur", -10, 43, -3, 20, 6, 12, (10, 0, 0), (0, 44, 3)), C("fur^t", 0, 47, -2, 0, 5, 12, (14, 0, 0), (0, 47, 4))]
+              + both(C("fur", 9, 40, -6, 9, 9, 13, (0, 0, -22), (13, 44, 0)), C("moss", 10, 47.6, -5, 8, 2, 11, (0, 0, -22), (13, 44, 0)), C("moss^b", 18.2, 32, -6, 0, 12, 12))
+              + bloom(((14, 50.6, -2), (-13, 50.4, 3), (-15, 49, -3)))),
+        B("head", "body", (0, 44, -6), [C("fur", -5.4, 41, -15, 10.8, 10, 9), C("muzzle", -3, 41, -18.6, 6, 5, 4), C("black", -1.8, 44, -19.2, 3.6, 2, 1), C("fang", -2.2, 40.4, -18.4, 4.4, 1.2, 0), C("muzzle", -2.6, 39, -17.4, 5.2, 2, 4)]
+          + both(C("glow", 1.6, 46.4, -15.4, 2, 1.4, 1), C("black", 1, 47.8, -15.6, 3.4, 1.2, 1.4, (0, 0, 14), (1.4, 48, -15)), C("fur", 3.2, 50.4, -11, 3.4, 3.6, 2, (0, 0, 18), (4, 51, -10)), C("muzzle", 4, 50.8, -11.4, 1.8, 2, 0.8, (0, 0, 18), (4, 51, -10))))]
     for s, sg in (("_r", -1), ("_l", 1)):
         m = lambda *cs, s=s: [x if s == "_l" else flip(x) for x in cs]
-        bones += [B("arm" + s, "body", (11 * sg, 35, -1), m(C("fur", 8.6, 22, -4, 6.6, 15, 7.4, (0, 0, -8), (11, 35, -1)), C("moss^b", 15.4, 21, -4, 0, 11, 7)), (-8, 0, 0)),
-                  B("arm" + s + "_low", "arm" + s, (13 * sg, 23, -1), m(C("leg", 10, 11, -4.6, 6.2, 13, 7), C("claw", 9.2, 5.6, -6, 7.8, 6, 9), *[C("horntip", x, 2.4, -6.4 + zz, 1.4, 3.6, 1.4, (14, 0, 0), (x, 6, -6 + zz)) for x in (9.8, 12.4, 15) for zz in (0, 4.6)]), (-16, 0, 0)),
-                  B("leg" + s, "root", (5 * sg, 16, 3), m(C("fur", 1.8, 7, -1, 7, 11, 8.4, (-14, 0, 0), (5, 16, 3))), (0, 0, 0)),
-                  B("leg" + s + "_low", "leg" + s, (5 * sg, 8, 1), m(C("leg", 2.2, 1.4, -0.6, 6, 8, 6, (10, 0, 0), (5, 8, 2)), C("leg", 1.8, 0, -4.6, 6.8, 2.6, 10), *[C("claw", x, 0, -6.2, 1.2, 1.2, 1.8) for x in (2.4, 4.6, 6.8)]))]
-    pal = {"fur": (70, 104, 54), "belly": (132, 152, 88), "moss": (104, 142, 62), "leg": (54, 82, 46), "muzzle": (150, 130, 92), "black": (22, 26, 18), "eye": (255, 74, 58), "horn": (150, 122, 86), "horntip": (216, 200, 156),
-           "claw": (150, 140, 112), "fang": (234, 226, 204), "petal": (228, 98, 156), "petal2": (238, 216, 234), "pollen": (242, 194, 56), "vine": (50, 82, 40)}
+        claws = [C("claw", x, 0, z, 3, 7.4, 3.4, (a, 0, 0), (x, 6, z)) for x, z, a in ((12.4, -13, 20), (16.4, -13.6, 24), (20.4, -13, 20), (24, -10, 14))]
+        bones += [B("arm" + s, "body", (15 * sg, 40, -1), m(C("fur", 13, 24, -6, 10, 19, 11, (0, 0, -12), (16, 40, -1)), C("moss", 18.4, 30, -5, 5.4, 12, 9, (0, 0, -12), (16, 40, -1)), C("moss^b", 24, 24, -5, 0, 12, 9))),
+                  B("arm" + s + "_low", "arm" + s, (18 * sg, 25, -1), m(C("fur", 14, 17, -6.4, 10, 10, 11), C("moss", 12.4, 3.4, -9.4, 15, 9, 15), C("moss", 13.4, 11.6, -8, 12.6, 7, 12.6, (0, 0, -8), (18, 15, -1)), C("moss", 13.8, 17.6, -6.8, 11, 5, 11.4, (0, 0, -4), (18, 20, -1)), C("moss", 13.6, 2.4, -11, 12, 5, 3, (24, 0, 0), (19, 5, -9)), C("fur^b", 12.4, -0.4, -10, 16, 5, 0), C("moss^b", 28.6, 5, -9, 0, 14, 14), *claws,
+                                                              *bloom(((24, 20.4, -7), (28.8, 14, 1))))),
+                  B("leg" + s, "root", (6 * sg, 18, 3), m(C("fur", 2, 8, -2, 9.4, 13, 10, (-10, 0, 0), (6, 18, 3)))),
+                  B("leg" + s + "_low", "leg" + s, (6.6 * sg, 9, 2), m(C("fur", 3, 1.6, -0.6, 7.4, 9, 7.4, (8, 0, 0), (6, 9, 3)), C("fur", 2.6, 0, -4.4, 8.2, 3, 11), *[C("claw", x, 0, -6, 1.6, 1.6, 2) for x in (3.2, 5.8, 8.4)]))]
+    pal = {"fur": (34, 38, 40), "chest": (42, 47, 50), "muzzle": (62, 60, 52), "moss": (62, 80, 44), "black": (16, 18, 18), "eye": (236, 244, 255), "claw": (78, 30, 60),
+           "fang": (206, 200, 184), "petal": (170, 84, 124), "petal2": (150, 140, 190), "pollen": (214, 176, 66)}
     return bones, pal
 
 # =================================================================== thorn deer
@@ -575,29 +575,47 @@ def ash_crow():
     pal = {"soot": (46, 44, 54), "ash": (134, 126, 128), "bill": (88, 76, 68), "horn": (196, 166, 100), "horntip": (236, 214, 150), "eye": (255, 122, 30)}
     return bones, pal
 
-# =================================================================== Augria: sandworm (eyeless, boneless)
+# =================================================================== Augria: sandworm, a giant arch rising from the sand (user's size reference)
 def sandworm():
-    bones = [B("root", None, (0, 0, 0)),
-        B("body", "root", (0, 0, 0), [C("sand", -10, 0, -8, 20, 3, 18), C("sand", -8, 2, -6, 16, 3, 14, (0, 30, 0), (0, 3, 1))] + both(C("stone", 8, 1, -8, 5, 5, 5, (20, 30, 20), (10, 3, -6)), C("stone", 7, 1, 7, 4, 4, 4, (-20, 0, 30), (9, 3, 9))))]
-    prev, y = "body", 2
-    for i, (w, h, lean) in enumerate(((14, 12, -12), (13, 11, 8), (12, 11, 14), (11, 10, 18))):
-        n = f"seg{i + 1}"
-        cubes = [C("hide", -w / 2, y - 1, -w / 2 + 2, w, h + 1, w), C("belly", -w / 2 + 1.5, y, -w / 2 + 1.2, w - 3, h - 1, 1), C("ring", -w / 2 - 0.6, y + h - 2, -w / 2 + 1.4, w + 1.2, 2, w + 1.2)]
-        cubes += both(C("spine", w / 2, y + 2, 1, 3, 1.4, 1.4, (0, 0, 30), (w / 2, y + 2, 2)), C("spine", w / 2, y + h - 4, 3, 2.4, 1.2, 1.2, (0, 0, 24), (w / 2, y + h - 4, 4)))
-        bones.append(B(n, prev, (0, y, 2), cubes, (lean, 0, 0))); prev = n; y += h
-    top = y
-    bones.append(B("head", prev, (0, top, 2), [C("hide", -6.4, top - 1, -4, 12.8, 7, 12), C("maw", -5, top + 5, -3, 10, 1.6, 10), C("ring", -7, top, -4.6, 14, 2, 13.2)], (24, 0, 0)))
-    j = top + 6
-    for name, x, z, rot, piv_, w, d in (("jaw_n", -5, -5, (26, 0, 0), (0, j, -4), 10, 3), ("jaw_s", -5, 6, (-26, 0, 0), (0, j, 8), 10, 3), ("jaw_w", -8, -2, (0, 0, -26), (-6, j, 2), 3, 8), ("jaw_e", 5, -2, (0, 0, 26), (6, j, 2), 3, 8)):
-        cubes = [C("hide", x, j - 1, z, w, 8, d), C("ring", x + w * 0.2, j + 7, z + d * 0.2, w * 0.6, 3, d * 0.6)]
-        inx, inz = (x + (w if x < -5 else -0.4), z) if name in ("jaw_w", "jaw_e") else (x, z + (d if z < 0 else -0.4))
+    import math
+    P0, P1, P2, P3 = (0, -10), (14, 190), (-130, 340), (-262, 178)              # (z, y) centreline, 16 units = 1 block
+    def curve(t):
+        u = 1 - t
+        return tuple(u ** 3 * P0[k] + 3 * u * u * t * P1[k] + 3 * u * t * t * P2[k] + t ** 3 * P3[k] for k in (0, 1))
+    def angle(a, b):
+        return math.degrees(math.atan2(b[0] - a[0], b[1] - a[1]))              # from vertical, towards +z
+    N = 16
+    pts = [curve(i / N) for i in range(N + 1)]
+    rubble = [C(m, x, 0, z, w, h, w, (0, a, 0), (x + w / 2, 0, z + w / 2)) for m, x, z, w, h, a in (("sand", -74, -50, 40, 14, 20), ("sand", 34, -40, 44, 12, -30), ("sand", -60, 30, 42, 10, -15), ("stone", 44, 28, 26, 18, 35),
+              ("stone", -50, -62, 20, 12, 50), ("sand", -20, 48, 40, 8, 10), ("stone", 26, -66, 18, 10, -40))]
+    bones = [B("root", None, (0, 0, 0)), B("body", "root", (0, 0, 0), rubble + [C("sand", -56, 0, -52, 112, 6, 104)])]
+    prev = "body"
+    for i in range(N):
+        a, b = pts[i], pts[i + 1]
+        th = angle(a, b); ln = math.dist(a, b); t = i / (N - 1)
+        w = 74 + 16 * math.sin(math.pi * min(1.0, t * 1.15)) - 8 * t
+        piv_, rot = (0, a[1], a[0]), (-th, 0, 0)
+        cubes = [C("hide", -w / 2, a[1] - 4, a[0] - w / 2, w, ln + 8, w, rot, piv_), C("ring", -w / 2 - 3, a[1] + ln - 6, a[0] - w / 2 - 3, w + 6, 8, w + 6, rot, piv_),
+                 C("belly", -w * 0.3, a[1] - 2, a[0] - w / 2 - 2, w * 0.6, ln + 4, 3, rot, piv_)]
+        if i % 4 == 0:
+            name = f"seg{i // 4 + 1}"
+            bones.append(B(name, prev, piv_, cubes)); prev = name
+        else:
+            bones[-1]["cubes"] += cubes
+    end = pts[-1]; th = angle(pts[-2], end); y, z = end[1], end[0]
+    bones.append(B("maw", prev, (0, y, z), [C("hide", -37, y - 4, z - 37, 74, 16, 74), C("gum", -33, y + 10, z - 33, 66, 6, 66), C("maw", -24, y + 14, z - 24, 48, 3.6, 48), C("ring", -41, y - 2, z - 41, 82, 9, 82)]
+                   + [C("fang", x, y + 15, z + zz, 6, 13, 6) for x in (-27, -11, 7, 21) for zz in (-27, 21)] + [C("fang", x, y + 15, z + zz, 6, 13, 6) for x in (-27, 21) for zz in (-11, 7)], (-th, 0, 0)))
+    j = y + 10
+    for name, dx, dz, rot, hinge in (("jaw_n", 0, -1, (20, 0, 0), (0, j, z - 34)), ("jaw_s", 0, 1, (-20, 0, 0), (0, j, z + 34)), ("jaw_w", -1, 0, (0, 0, -20), (-34, j, z)), ("jaw_e", 1, 0, (0, 0, 20), (34, j, z))):
+        w, d = (58, 14) if dz else (14, 58)
+        cx, cz = dx * 34, z + dz * 34
+        cubes = [C("hide", cx - w / 2, j - 2, cz - d / 2, w, 34, d), C("gum", cx - w * 0.36 - dx * 3, j, cz - d * 0.36 - dz * 3, w * 0.72, 30, d * 0.72),
+                 C("ring", cx - w * 0.32, j + 31, cz - d * 0.32, w * 0.64, 14, d * 0.64)]
         for k in range(4):
-            if name in ("jaw_w", "jaw_e"):
-                cubes.append(C("fang", inx, j + 0.5 + 1.8 * k, z + 0.8 + (k % 2) * 3.6, 2, 1, 1.4))
-            else:
-                cubes.append(C("fang", x + 0.8 + 2.4 * k, j + 1 + (k % 2) * 3, inz - (0.6 if z >= 0 else 0), 1.2, 2.4, 1.6))
-        bones.append(B(name, "head", piv_, cubes, rot))
-    pal = {"sand": (202, 170, 112), "stone": (156, 132, 98), "hide": (176, 132, 96), "belly": (206, 170, 132), "ring": (132, 92, 70), "spine": (96, 70, 54), "maw": (110, 34, 40), "fang": (238, 230, 206)}
+            off = -21 + 13 * k
+            cubes.append(C("fang", cx + (off if dz else -dx * 10 - 3), j + 6 + (k % 2) * 14, cz + (off if dx else -dz * 10 - 3), 6, 11, 6))
+        bones.append(B(name, "maw", hinge, cubes, rot))
+    pal = {"sand": (206, 176, 118), "stone": (160, 136, 102), "hide": (150, 108, 66), "belly": (184, 142, 96), "ring": (122, 84, 52), "gum": (150, 70, 78), "maw": (86, 24, 34), "fang": (236, 228, 204)}
     return bones, pal
 
 # =================================================================== Hanemogura: feathered mole (head mostly horn, wing-like limbs; not a dragon)
@@ -668,14 +686,15 @@ MODELS = {"sandworm": sandworm, "feathered_mole": feathered_mole, "hungry_horse_
           "courtesan_bear": courtesan_bear, "thorn_deer": thorn_deer, "frost_fox": frost_fox, "plains_runner": plains_runner}
 
 # =================================================================== body length
-SCALE = {"sandworm": 2.8}
+SCALE = {}
+TEXEL = {"sandworm": 0.25}      # texture pixels per unit: the giant keeps block-sized pixels
 
 def enlarge(bones, k):
     for b in bones:
         b["pivot"] = [v * k for v in b["pivot"]]
         b["cubes"] = [(c[0],) + tuple(v * k for v in c[1:7]) + ((c[7], tuple(v * k for v in c[8])) if len(c) > 7 else ()) for c in b["cubes"]]
 
-SQUAT = {"swamp_toad", "lake_turtle", "benescy", "hungry_horse_king", "feathered_mole"}           # these are meant to be short
+SQUAT = {"swamp_toad", "lake_turtle", "benescy", "hungry_horse_king", "feathered_mole", "sandworm"}           # these are meant to be short
 
 def lengthen(name, bones, factor=0.45):
     """Quadrupeds get a longer trunk: the body bone's cubes are stretched along z and everything hanging from it moves rigidly with its end."""
@@ -787,6 +806,7 @@ def build(name, assets):
     rnd = random.Random("alex-" + name)
     cubes = [c for b in bones for c in b["cubes"]]
     faces = []
+    res = TEXEL.get(name, 1)
     for i, c in enumerate(cubes):
         x, y, z, w, h, d = c[1:7]
         V = lambda a, b_, cc, x=x, y=y, z=z, w=w, h=h, d=d: (x + a * w, y + b_ * h, z + cc * d)
@@ -794,8 +814,8 @@ def build(name, assets):
                 "west": (V(0, 1, 0), V(0, 1, 1), V(0, 0, 0), d, h), "up": (V(0, 1, 0), V(1, 1, 0), V(0, 1, 1), w, d), "down": (V(0, 0, 1), V(1, 0, 1), V(0, 0, 0), w, d)}
         for face, (o, u, v, fw, fh) in spec.items():
             if fw > 0 and fh > 0:
-                faces.append((i, face, max(1, round(fw)), max(1, round(fh)), o, u, v))
-    for tw in (128, 256, 512):
+                faces.append((i, face, max(1, round(fw * res)), max(1, round(fh * res)), o, u, v))
+    for tw in (128, 256, 512, 1024):
         uv, x, y, row = {}, 0, 0, 0
         for f in sorted(faces, key=lambda f: -f[3]):
             if x + f[2] > tw:

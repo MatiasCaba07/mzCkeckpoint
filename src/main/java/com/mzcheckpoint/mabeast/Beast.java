@@ -123,7 +123,7 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
             case CAMOUFLAGE -> goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.3, true));
             case BURROW -> {
                 goalSelector.addGoal(2, new Burrow());
-                goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, true));
+                if (kind != BeastKind.SANDWORM) goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, true));
                 targetSelector.addGoal(2, kind == BeastKind.SANDWORM ? new Listener() : new NearestAttackableTargetGoal<>(this, Player.class, true));
             }
             case SKITTISH, FLYER, PUFF, BOMB -> {
@@ -139,13 +139,14 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
     /** Borer mole: travels unseen under the ground (only dirt flies up) and bursts out next to its prey. No block changes. */
     private final class Burrow extends Goal {
         private int cooldown, time, warn;
+        private Vec3 spot;
         Burrow() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override public boolean canUse() {
             if (cooldown > 0) { cooldown--; return false; }
             LivingEntity t = getTarget();
-            return t != null && t.isAlive() && distanceToSqr(t) > 36 && onGround();
+            return t != null && t.isAlive() && (kind == BeastKind.SANDWORM || distanceToSqr(t) > 36) && onGround();
         }
-        @Override public boolean canContinueToUse() { return time < 100 && getTarget() != null && getTarget().isAlive() && hurtTime == 0; }
+        @Override public boolean canContinueToUse() { return time < 100 && getTarget() != null && getTarget().isAlive() && (warn > 0 || hurtTime == 0); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void start() { time = 0; warn = 0; setInvisible(true); sound("alert"); }
         @Override public void stop() {
@@ -161,8 +162,8 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
             BlockState ground = level().getBlockState(blockPosition().below());
             if (!ground.isAir() && time % 2 == 0)
                 sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX(), getY() + 0.1, getZ(), 10, 0.4, 0.05, 0.4, 0.1);
-            if (kind == BeastKind.SANDWORM) {                // stops under its prey and shakes the sand before coming out
-                if (distanceToSqr(t) < 16) { warn = 1; getNavigation().stop(); sound("alert"); }
+            if (kind == BeastKind.SANDWORM) {                // comes out within reach of its mouth and marks where it will strike
+                if (distanceToSqr(t) < 17 * 17) { warn = 1; spot = t.position(); getNavigation().stop(); setInvisible(false); triggerAnim("action", "rise"); sound("alert"); }
             } else if (distanceToSqr(t) < 7) {
                 time = 100;
                 setDeltaMovement(getDeltaMovement().x, 0.45, getDeltaMovement().z);
@@ -170,24 +171,25 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
             }
         }
 
-        /** A ring of sand for a little over a second: whoever steps out of it is not hit. */
+        /** The worm rears up and a wide ring of sand marks the spot: whoever leaves it before the mouth comes down is not hit. */
         private void telegraph(ServerLevel sl) {
             time = 0;                                           // the warning does not run out of patience
             getNavigation().stop();
-            BlockState ground = level().getBlockState(blockPosition().below());
+            float yaw = (float) (Mth.atan2(spot.z - getZ(), spot.x - getX()) * Mth.RAD_TO_DEG) - 90.0F;
+            setYRot(yaw); yBodyRot = yaw; yHeadRot = yaw;
+            BlockState ground = level().getBlockState(BlockPos.containing(spot).below());
             if (!ground.isAir())
                 for (int i = 0; i < 24; i++) {
                     double a = i * Math.PI / 12;
-                    sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX() + Math.cos(a) * 4.5, getY() + 0.1, getZ() + Math.sin(a) * 4.5, 3, 0.15, 0.05, 0.15, 0.05);
+                    sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), spot.x + Math.cos(a) * 5, spot.y + 0.1, spot.z + Math.sin(a) * 5, 3, 0.2, 0.05, 0.2, 0.05);
                 }
-            if (++warn < 26) return;
+            if (++warn == 34) { triggerAnim("action", "attack"); sound("attack"); }
+            if (warn < 48) return;                               // the mouth lands here
             time = 100;
-            setInvisible(false);
-            triggerAnim("action", "attack");
-            sound("attack");
-            for (Player p : sl.getEntitiesOfClass(Player.class, getBoundingBox().inflate(3.0, 1.0, 3.0))) {
-                if (p.isCreative() || p.isSpectator() || p.distanceToSqr(Beast.this) > 22) continue;
-                if (p.hurtServer(sl, damageSources().mobAttack(Beast.this), (float) kind.damage)) p.push(0, 0.6, 0);
+            if (!ground.isAir()) sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), spot.x, spot.y + 0.5, spot.z, 300, 3.0, 0.6, 3.0, 0.4);
+            for (Player p : sl.getEntitiesOfClass(Player.class, new net.minecraft.world.phys.AABB(spot, spot).inflate(5.0, 3.0, 5.0))) {
+                if (p.isCreative() || p.isSpectator() || p.distanceToSqr(spot) > 30) continue;
+                if (p.hurtServer(sl, damageSources().mobAttack(Beast.this), (float) kind.damage)) p.push(0, 0.8, 0);
                 p.hurtMarked = true;
             }
         }
@@ -502,6 +504,7 @@ public final class Beast extends Monster implements GeoEntity, RewindAware {
         action.triggerableAnim("hurt", once("hurt"));
         if (kind == BeastKind.ORTHRUS) { action.triggerableAnim("attack2", once("attack2")); action.triggerableAnim("attack3", once("attack3")); }
         if (kind == BeastKind.SNOW_BLIGHT) action.triggerableAnim("throw", once("throw"));
+        if (kind == BeastKind.SANDWORM) action.triggerableAnim("rise", once("rise"));
         controllers.add(action);
     }
 

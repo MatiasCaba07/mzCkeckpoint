@@ -48,7 +48,7 @@ public final class BeastService implements ModInitializer {
         for (BeastKind k : BeastKind.values()) {
             ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("mzcheckpoint", k.id));
             EntityType.Builder<Beast> builder = EntityType.Builder.<Beast>of((t, l) -> new Beast(t, l, k), k.harmless() ? MobCategory.AMBIENT : MobCategory.MONSTER)
-                .sized(k.width, k.height).clientTrackingRange(10);
+                .sized(k.width, k.height).clientTrackingRange(k == BeastKind.SANDWORM ? 16 : 10);
             if (k == BeastKind.EMBER_SALAMANDER || k == BeastKind.HUNGRY_HORSE_KING) builder.fireImmune();
             EntityType<Beast> type = Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.build(key));
             TYPES.put(k, type);

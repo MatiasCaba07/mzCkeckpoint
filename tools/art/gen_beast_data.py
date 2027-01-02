@@ -27,11 +27,11 @@ BEASTS = {
   "Explota y muere. La explosión hiere, pero nunca rompe bloques.",
   "Vida 8 · Daño de la explosión 8. Botín: pólvora (solo si la matas antes de que estalle)."]),
  "courtesan_bear": ("Oso cortesano (Oiranguma)", "Courtesan Bear (Oiranguma)", 20, [("mzcheckpoint:courtesan_flower", 1, 3), ("minecraft:leather", 1, 2)], [
-  "Mabeast con forma de oso de pelaje verdoso que se para en dos patas, cubierto de flores parásitas, con un cuerno pequeño y garras como mazas.",
+  "Mabeast con forma de oso de pelaje negro que se para en dos patas, con antebrazos enormes cubiertos de musgo y flores parásitas, con un cuerno pequeño y garras como mazas.",
   "Se queda ovillado e inmóvil entre las flores. Ataca a quien se le acerca demasiado.",
   "Bosques floridos, praderas, cerezos y bosque oscuro.",
   "Camuflaje: parece un arbusto en flor. Fíjate en el cuerno.",
-  "Vida 70 · Daño 9 · Armadura 4. Botín: flor parásita y cuero."]),
+  "Vida 90 · Daño 10 · Armadura 5. Botín: flor parásita y cuero."]),
  "abonsconda": ("Abonsconda", "Abonsconda", 16, [("mzcheckpoint:abonsconda_scale", 1, 2), ("minecraft:spider_eye", 0, 1)], [
   "Serpiente de dos cabezas y escamas verde oscuro.",
   "Acecha pegada al suelo, se queda quieta si la miras y se lanza de cerca.",
@@ -132,8 +132,8 @@ BEASTS = {
   "Mabeast de las dunas de Augria: un gusano enorme, sin ojos y sin huesos.",
   "Percibe las vibraciones: agachado casi no te detecta. Avanza bajo la arena.",
   "Desiertos.",
-  "Antes de salir, la arena tiembla en un círculo: sal de él. No rompe bloques.",
-  "Vida 180 · Daño 14. Botín: cuero y arenisca."]),
+  "Al alzarse marca un círculo en la arena y baja la boca sobre él: sal antes. No rompe bloques.",
+  "Vida 300 · Daño 16. Botín: cuero y arenisca."]),
  "feathered_mole": ("Topo emplumado (Hanemogura)", "Feathered Mole (Hanemogura)", 32, [("minecraft:feather", 3, 8), ("minecraft:bone", 1, 3)], [
   "Mabeast excavador con muchas extremidades parecidas a alas. No es un dragón.",
   "Se acerca bajo tierra y emerge junto a su presa.",

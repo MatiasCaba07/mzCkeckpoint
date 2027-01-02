@@ -524,38 +524,39 @@ import types
 MODELS += beast_originals.build_all(types.SimpleNamespace(**globals()))
 
 # ------------------------------------------------------------------ Augria
-def a_worm(size=beast_alex.SCALE["sandworm"]):
-    SEG = ["seg1", "seg2", "seg3", "seg4", "head"]
+def a_worm():
+    """The sandworm is a huge arch: small angles move the mouth by blocks. "rise" is it coming out of the sand."""
+    SEG = ["seg1", "seg2", "seg3", "seg4"]
     def jaws(a):
         return {"jaw_n": (-a, 0, 0, 0), "jaw_s": (a, 0, 0, 0), "jaw_w": (0, 0, a, 0), "jaw_e": (0, 0, -a, 0)}
     def sway(t, x, z):
-        return {n: (x * S(t - i * .14), 0, z * CO(t - i * .14), 0) for i, n in enumerate(SEG)}
+        return {n: (x * S(t - i * .16), 0, z * CO(t - i * .16), 0) for i, n in enumerate(SEG)}
+    def bend(a, b, c, d):
+        return {"seg1": (a, 0, 0, 0), "seg2": (b, 0, 0, 0), "seg3": (c, 0, 0, 0), "seg4": (d, 0, 0, 0)}
     def table():
         def idle(t):
-            return {**sway(t, 3, 5), **jaws(6 * S(2 * t))}
+            return {**sway(t, 1.2, 1.6), "maw": (3 * S(t), 0, 0, 0), **jaws(8 * S(2 * t))}
         def walk(t):
-            return {**sway(t, 9, 7), **jaws(4), "body": (0, 0, 0, 0.5 * abs(CO(t)))}
+            return {**sway(t, 3, 2.5), **jaws(6)}
         def run(t):
-            return {**sway(t, 15, 8), **jaws(14), "seg1": (18 + 10 * S(t), 0, 0, 0)}
+            return {**sway(t, 5, 3), **jaws(12)}
         def rest(t):
-            return {**sway(t, 1, 2), "body": (0, 0, 0, -12), "seg2": (24, 0, 0, 0), "seg3": (28, 0, 0, 0), **jaws(-18)}
+            return {**bend(-6, 12 + S(t), 20, 16), **jaws(-16)}
         def eat(t):
-            return {"seg3": (24, 0, 0, 0), "seg4": (28, 0, 0, 0), **jaws(-12 + 18 * abs(S(3 * t)))}
+            return {**bend(0, 10, 16, 14), **jaws(-10 + 18 * abs(S(3 * t)))}
         def alert(t):
-            k = ramp(t, .4); return {"body": (0, 0, 0, -20 * (1 - k)), **sway(t, 2, 3), "head": (-20 * k, 0, 3 * S(9 * t), 0), **jaws(30 * k)}
+            return {**sway(t, 2, 1), "maw": (-14 * ramp(t), 0, 4 * S(9 * t), 0), **jaws(28 * ramp(t))}
+        def rise(t):
+            k = ramp(t, .9); return {"body": (0, 0, 0, 0), "seg1": (-18 * (1 - k), 0, 0, -230 * (1 - k)), **jaws(30 * k)}
         def attack(t):
-            k = bump(t); return {"body": (0, 0, 0, -8 * bump(t, 0, .3) + 6 * bump(t, .3, 1)), "seg2": (24 * bump(t, .4, 1), 0, 0, 0), "seg3": (30 * bump(t, .4, 1), 0, 0, 0), "head": (34 * bump(t, .45, 1), 0, 0, 0), **jaws(46 * bump(t, 0, .6) - 20 * bump(t, .6, 1))}
+            up, hit = bump(t, 0, .45), bump(t, .35, 1)
+            return {"seg1": (-6 * up + 6 * hit, 0, 0, 0), "seg2": (-8 * up + 12 * hit, 0, 0, 0), "seg3": (-8 * up + 16 * hit, 0, 0, 0), "seg4": (14 * hit, 0, 0, 0), "maw": (10 * hit, 0, 0, 0), **jaws(40 * up - 16 * hit)}
         def hurt(t):
-            k = bump(t); return {"seg2": (-14 * k, 0, 10 * k, 0), "seg4": (-10 * k, 0, -8 * k, 0), **jaws(22 * k)}
+            k = bump(t); return {"seg2": (-4 * k, 0, 3 * k, 0), "seg4": (-5 * k, 0, -3 * k, 0), **jaws(22 * k)}
         def death(t):
-            k = ramp(t, .7); return {"seg1": (34 * k, 0, 0, 0), "seg2": (30 * k, 0, 10 * k, 0), "seg3": (28 * k, 0, 0, 0), "seg4": (24 * k, 0, 0, 0), "body": (0, 0, 0, -4 * k), **jaws(-16 * k)}
-        def grown(fn):                              # the height offsets grow with the model
-            def f(t):
-                return {n: (v[0], v[1], v[2], v[3] * size) + tuple(v[4:]) if len(v) > 3 else v for n, v in fn(t).items()}
-            return f
-        idle, walk, run, rest, eat, alert, attack, hurt, death = map(grown, (idle, walk, run, rest, eat, alert, attack, hurt, death))
-        return {"idle": (4.0, True, idle), "walk": (1.6, True, walk), "run": (0.9, True, run), "rest": (5.0, True, rest), "eat": (2.0, True, eat),
-                "alert": (1.4, True, alert), "attack": (0.8, False, attack), "hurt": (0.35, False, hurt), "death": (1.4, "hold_on_last_frame", death)}
+            k = ramp(t, .8); return {**bend(8 * k, 22 * k, 30 * k, 26 * k), "body": (0, 0, 0, 0), **jaws(-16 * k)}
+        return {"idle": (6.0, True, idle), "walk": (2.4, True, walk), "run": (1.4, True, run), "rest": (7.0, True, rest), "eat": (2.4, True, eat), "alert": (1.8, True, alert),
+                "rise": (1.6, False, rise), "attack": (1.4, False, attack), "hurt": (0.4, False, hurt), "death": (2.4, "hold_on_last_frame", death)}
     return table
 
 def a_extra(base, extra):
@@ -586,6 +587,7 @@ def king_arms(state, t):
 def a_bear():
     """The Courtesan Bear stands on two legs; "stalk" is it crouched among its own flowers."""
     def pose(arm, leg, low=0.0, fore=0.0):
+        arm, fore = arm * 0.6, fore * 0.6          # the forearms are enormous: they move less
         return {"arm_r": (arm, 0, 0, 0), "arm_l": (arm, 0, 0, 0), "arm_r_low": (fore, 0, 0, 0), "arm_l_low": (fore, 0, 0, 0),
                 "leg_r": (leg, 0, 0, 0), "leg_l": (leg, 0, 0, 0), "leg_r_low": (low, 0, 0, 0), "leg_l_low": (low, 0, 0, 0)}
     def steps(t, sw, knee, arm):
