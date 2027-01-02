@@ -219,6 +219,12 @@ public final class LifausService implements ModInitializer {
             log("el sitio guardado (" + d.cx + "," + d.cz + ") se eligio con reglas anteriores (sin Plains 400x400) y NO se construyo nada: se busca uno nuevo con las reglas v" + LifausSite.RULES);
             d = new LifausData(d.cx, d.cz);
         } else if (d.legacyKept()) log("AVISO: el sitio guardado (" + d.cx + "," + d.cz + ") se eligio con reglas anteriores pero ya tiene construccion o estado FALLEN: se conserva donde esta (nunca se mueve un arbol construido)");
+        int[] tree = atlasTree(srv);
+        if (tree != null && !d.isFallen() && !(d.isValidated() && d.hasBaseY())) {
+            d = new LifausData(tree[0], tree[2]);   // mundo de atlas: el Gran Arbol es la estructura ya colocada, no se busca sitio
+            d.markValidated(0, 0, tree[1] + 1, 0);
+            log("mundo de atlas: el Gran Arbol esta en " + d.cx + "," + d.cz);
+        }
         // an unvalidated site is searched progressively from tick() (a few ms per tick); nothing is built until it is validated
         if (d.state() == LifausData.State.FALLING && !com.mzcheckpoint.map.RezeroMap.active()) {   // map worlds resume the fall (MapTreeFall)
             log("el servidor se detuvo con el arbol cayendo: se cancela la caida (el arbol sigue entero)");
@@ -227,6 +233,18 @@ public final class LifausService implements ModInitializer {
         data = d;
         buildPending();
         saveNow();
+    }
+
+    /** Eje del Gran Arbol que fija el atlas, o null en otros mundos (y en atlas sin ese punto, que conservan su busqueda). */
+    private static int[] atlasTree(MinecraftServer srv) {
+        var atlas = com.mzcheckpoint.worldgen.NaturalWorldgen.atlas(srv);
+        return atlas == null ? null : atlas.point("great_tree.tronco");
+    }
+
+    /** El sitio es el arbol de la estructura: no se construye encima el arbol, la pradera ni la arena generados. */
+    private static boolean structureTree(MinecraftServer srv, LifausData d) {
+        int[] tree = atlasTree(srv);
+        return tree != null && d.cx == tree[0] && d.cz == tree[2];
     }
 
     private static LifausData readFile(Path p, String what) {
@@ -364,7 +382,7 @@ public final class LifausService implements ModInitializer {
         }
         ServerLevel ow = srv.overworld();
         if (job) runTpJobs(srv, now);
-        if (!com.mzcheckpoint.map.RezeroMap.active() && now % WORK_TICKS == 0 && (!shapePending.isEmpty() || decorPending(d))) work(srv, ow, d, now);
+        if (!com.mzcheckpoint.map.RezeroMap.active() && !structureTree(srv, d) && now % WORK_TICKS == 0 && (!shapePending.isEmpty() || decorPending(d))) work(srv, ow, d, now);
         if (now % FOG_TICKS == 0)
             for (ServerPlayer p : srv.getPlayerList().getPlayers()) {
                 boolean here = p.level() == ow && p.isAlive();

@@ -4,6 +4,46 @@ Sin compilar, sin CI, sin Minecraft, sin tocar estructuras ni generador. Medido 
 `src/main/resources/data/mzcheckpoint/structure/**` (idénticos en `main` y `feature/world-01`) y cruzado con
 `atlas/lugunica_v1.txt` y `regions/regions.tsv` de `feature/world-01` (cabeza `1d538d6`). Nada de esto fue probado en el juego.
 
+## Integración en WORLD-01: `lugunica_v2` (2-ene-2027, sin compilar ni probar)
+
+El preset "Lugunica (mundo propio)" usa ahora `lugunica_v2`. `lugunica_v1.txt` no cambió.
+
+### Diferencias v1 → v2
+| Punto | v1 | v2 | Motivo |
+|---|---|---|---|
+| Huella de Augria | 1550×1400 | 1550×1351, mismo origen (31232, −704) | 49 bloques finales sin contenido |
+| `lago_puerto` (centro z) | 4100 (a 104 del Puerto) | 4200 (≈204) | holgura ≥ 200 |
+| `lago_noreste` (centro z) | −13300 (a 172 de la Ciudad élfica) | −13340 (≈212) | holgura ≥ 200 |
+| Lifaus | sitio al azar a ~5 km, con un segundo árbol generado | eje del Gran Árbol real (−1736, −411) | un solo Árbol de Flugel, en la transición |
+| Camino al Árbol | no había | `camino_arbol` (345 m) | acceso |
+
+### Correcciones a las secciones 5 a 8
+- **Augria: no usar 1.238.** La ciudad de Augria llega a z = 1351 dentro del grupo; con 1.238 quedaba fuera. El valor correcto es 1.351.
+  Se recorta en el atlas (`SITE … 0 49`), no en `regions.tsv`, para no alterar otros presets ni mundos.
+- **Torre:** `ORIGIN_Y` = 35 (no 28). Bloque más alto en Y = 319, el límite: entra sin margen y no puede crecer en altura.
+- **Suelos:** coinciden con el atlas salvo desfases heredados del mapa original entre piezas de un grupo
+  (caminos de Augria +1, templo de Petelgeuse +2, base de la Torre +7). No se tocan.
+- **Bosque nevado:** `NETHER x z` es la esquina noroeste; ocupa x 2000..2860, z 2000..2873, Y desde 128.
+- **Lifaus:** la región del atlas es el territorio; el sistema del encuentro se centra en el Árbol y en atlas v2 no
+  genera su árbol, pradera ni arena procedurales.
+
+### Comprobaciones (script sobre los datos; nada ejecutado en el juego)
+- Sin solapes entre cajas medidas, Priestella, Valdoria (radio 400), cueva, postas y Umbral.
+- Capital–Árbol 1.019, Árbol–Mathers 1.021, Capital–Mathers 2.221, Mathers–Santuario 1.686, Mathers–cueva 676.
+- Ningún lago a menos de 200 de una construcción; ningún camino cruza una huella fuera de su tramo de entrada.
+
+### Mundos existentes
+Cada mundo guarda el nombre de su atlas: los de v1 siguen igual y no se mueve ni regenera nada. Un árbol de Lifaus ya
+validado o caído conserva su sitio. El alto recortado no cambia el origen de Augria.
+
+### Abierto (WORLD-01 **no** está terminado)
+1. **Mirula** no tiene sitio ni medidas.
+2. En v2 el Árbol **no se derriba físicamente** en el encuentro (solo cambia el estado) y no hay arena: falta un
+   derribo para la estructura, como `MapTreeFall` en mundos del mapa.
+3. Sin medida propia: Irlam, Palacio, jardines de la Mansión, Torre sin escudo.
+4. Accesos sin verificar en el juego (que las entradas tengan paso).
+
+---
 ## 0. Conceptos (se mantienen separados)
 - **Volumen físico**: espacio con bloques no-aire dentro de las piezas NBT. Es lo único medido aquí con certeza alta.
 - **Área funcional**: jardines, patios, caminos, accesos y zonas exteriores que la estructura necesita. Solo se da un valor donde hay dato en los archivos; el resto es **propuesta**.

@@ -6,7 +6,7 @@
         "type": "mzcheckpoint:atlas",
         "biome_source": {
           "type": "mzcheckpoint:atlas",
-          "atlas": "lugunica_v1",
+          "atlas": "lugunica_v2",
           "biomes": {
             "plain": "mzcheckpoint:llanura_de_lugunica",
             "forest": "mzcheckpoint:bosque_de_lugunica",

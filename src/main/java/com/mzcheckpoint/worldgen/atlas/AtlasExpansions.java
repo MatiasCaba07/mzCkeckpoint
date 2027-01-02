@@ -18,7 +18,7 @@ import net.minecraft.world.level.storage.LevelResource;
  */
 public final class AtlasExpansions {
     private AtlasExpansions() {}
-    private static final List<String> ATLASES = List.of("lugunica_v1");
+    private static final List<String> ATLASES = List.of("lugunica_v1", "lugunica_v2");
 
     public static void register() {
         ServerLifecycleEvents.SERVER_STARTING.register(AtlasExpansions::apply);

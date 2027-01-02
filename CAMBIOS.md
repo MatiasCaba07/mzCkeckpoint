@@ -1746,3 +1746,5 @@ Planos dentados de crines, cerdas y mechones añadidos a sus modelos (`tools/art
 ## Encargos de caza y Return by Death — SIN COMPILAR NI PROBAR
 - Dos encargos opcionales en `npc/Errands.java`: Ram pide 2 colmillos de Guiltylowe (etapas 45-69) y Beatrice 3 flores de Oiranguma (61-69). Se ofrecen cuando se completa su primer encargo. No cambian la historia principal.
 - `Beast` ahora restaura también el daño al cuerno del topo emplumado al volver con Return by Death. Según `Rewind`, las mabestias creadas después del checkpoint (como los conejos nuevos) se eliminan y las muertas vuelven.
+
+- WORLD-01 (2-ene): `lugunica_v2` con las medidas reales (Augria, lagos) y Lifaus anclado al Árbol de Flugel. v1 intacto. Sin compilar ni probar.

@@ -132,6 +132,11 @@ public final class Atlas {
         throw new IllegalArgumentException("atlas: expansion sin BOUNDS");
     }
     public Map<String, int[]> netherSites() { return nether; }
+    /** {x, y, z} de una entrada "sitio.nombre", o null si este atlas no la define. */
+    public int[] point(String gate) {
+        Gate g = gates.get(gate);
+        return g == null ? null : new int[] {(int) Math.round(g.x()), g.height(), (int) Math.round(g.z())};
+    }
     /** {x, y, z} */
     public int[] valdoria() { return valdoria.clone(); }
     /** {x, y, z} de la boca; la cueva baja hacia +z. */
@@ -164,7 +169,9 @@ public final class Atlas {
                     // el archivo fija el centro; el tamano sale de regions.tsv, asi una plantilla agrandada conserva su lugar
                     RegionData.Group g = groups.get(f[1]);
                     if (g == null) throw new IllegalArgumentException("atlas: grupo desconocido " + f[1]);
-                    Site s = new Site(f[1], snap(i(f, 2) - g.w() / 2.0), snap(i(f, 3) - g.d() / 2.0), g.w(), g.d(), i(f, 4));
+                    // margen sin bloques al este y al sur de la huella declarada, que no cuenta para centrar ni para solapes
+                    int w = g.w() - (f.length > 5 ? i(f, 5) : 0), d = g.d() - (f.length > 6 ? i(f, 6) : 0);
+                    Site s = new Site(f[1], snap(i(f, 2) - w / 2.0), snap(i(f, 3) - d / 2.0), w, d, i(f, 4));
                     sites.put(s.group(), s);
                     pads.add(new Pad(s.x(), s.z(), s.x() + s.w() - 1, s.z() + s.d() - 1, 0, s.ground(), true));
                 }
