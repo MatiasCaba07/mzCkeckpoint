@@ -36,7 +36,7 @@ LAKE lago_mathers -4100 2900 420 300 7
 PATH camino_real main 7  @royal_capital.oeste @royal_capital.oeste>  -1500 0 65  -1750 30 66  -2150 60 68  @mathers_group.aldea> @mathers_group.aldea
 PATH camino_mansion road 5  -2150 60 68  -2500 -950 68  @mathers_group.mansion> @mathers_group.mansion
 PATH camino_valdoria road 5  @royal_capital.este>  1400 300 66  1500 1100 68  1550 1450 70  1662 1612 70
-PATH camino_oeste road 5  -2150 60 68  -2300 1500 70  -4800 1900 72  -8000 1500 70  -14000 1200 74  -19000 200 82  -26000 600 70  -31000 200 66  @priestella.este> @priestella.este
+PATH camino_oeste road 5  -2150 60 68  -1800 500 68  -1800 1700 70  -4800 1900 72  -8000 1500 70  -14000 1200 74  -19000 200 82  -26000 600 70  -31000 200 66  @priestella.este> @priestella.este
 PATH camino_este main 7  @royal_capital.este @royal_capital.este>  2200 -200 68  4200 0 78  6500 300 70  9300 0 66  14000 -200 70  20000 300 72  26000 -100 70  @augria.oeste> @augria.oeste
 PATH camino_noreste road 5  14000 -200 70  15500 -5000 74  18000 -9500 76  20600 -11800 68  @elven_lake_city.este> @elven_lake_city.este
 PATH camino_puerto road 5  26000 -100 70  28000 1800 68  29100 2900 64  @port_bloodsand.oeste> @port_bloodsand.oeste
