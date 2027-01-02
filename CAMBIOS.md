@@ -1747,3 +1747,8 @@ Planos dentados de crines, cerdas y mechones añadidos a sus modelos (`tools/art
 - Regenerados `land_dragon.geo.json` y `land_dragon.png`. El dragón de agua y las Diana no cambian.
 - `tools/art/preview_beasts.py`: también dibuja modelos con UV de caja.
 - Vista previa por software; falta verlo en Minecraft.
+
+## Dragones: nuevo dragón terrestre y piel lisa en todos (SIN COMPILAR NI PROBAR EN EL JUEGO)
+- `land_dragon` rehecho según la referencia del usuario (reemplaza las plumas de la entrada anterior): gris carbón, panza color arena, pecho hondo y cintura fina, cola levantada con bandas de cuero, penachos compactos (cabeza, grupa y cola), casco y riendas. Mismos huesos, animaciones y montura.
+- Dragón de agua y Diana: la piel y las aletas ya no tienen patrón de escamas/cuadrícula. Su forma no cambia.
+- Vista previa por software; falta verlo en Minecraft.
